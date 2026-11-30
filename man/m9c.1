@@ -318,7 +318,8 @@ statement's position \(em
 .IR NAME \(em
 instead of the bare name, because
 .B \-g
-records the site per statement.  One store per statement, so it stays
+records the site per statement.
+One store per statement, so it stays
 out of builds that did not ask for it.
 .IP
 Implies
@@ -519,7 +520,8 @@ unit or a foreign
 unit anywhere outside the trusted library directories \(em
 .B $M9LIBRARY
 and the installed library \(em naming each refused unit and its
-file, before anything is generated.  The shipped library's own
+file, before anything is generated.
+The shipped library's own
 foreign units pass; the point is that untrusted code gets the
 checked language and nothing underneath it, so an operating-system
 sandbox around the compiled program is a second wall rather than
@@ -530,14 +532,17 @@ With
 .B \-\-run
 or
 .BR \-\-cell :
-compile the modules FILE.m9 imports into DIR and run nothing.  DIR is
+compile the modules FILE.m9 imports into DIR and run nothing.
+DIR is
 a cache a package ships beside the library's sources (a directory
 .I cache
 there), so that a script's first run compiles no library module.
 .B m9c
 looks for a module in the user's cache, then in that one, and compiles
-into the user's when neither has it.  The package's cache is never
-written at run time.  Its keys hold the version, the C compiler's
+into the user's when neither has it.
+The package's cache is never
+written at run time.
+Its keys hold the version, the C compiler's
 name and the sources, so it can be unpacked anywhere; a file
 .I stamp
 in it names the m9c binary that filled it, and no other uses it.
@@ -545,13 +550,18 @@ in it names the m9c binary that filled it, and no other uses it.
 .B \-\-verify\-claims
 Keep the subscript checks in the body of a
 .B FOR [INRANGE b]
-whose claim was TRUE.  Without this option such a body is not
-checked: the author has said that its subscripts are in range.  With
+whose claim was TRUE.
+Without this option such a body is not
+checked: the author has said that its subscripts are in range.
+With
 it, a subscript out of range there stops the program and names the
 claim: `m9: the INRANGE claim at line N of Mod.Proc was false: index
-I, extent N'.  It is not an exception and no handler takes it: the
-claim is a statement in the program's text, and it was wrong.  Build
-tests this way.  Every module of the program is compiled the same
+I, extent N'.
+It is not an exception and no handler takes it: the
+claim is a statement in the program's text, and it was wrong.
+Build
+tests this way.
+Every module of the program is compiled the same
 way;
 .B \-\-make
 rebuilds one that was compiled the other way.
@@ -571,11 +581,13 @@ Print the version and exit.
 .TP
 .B \-\-explain \fINAME\fR|\fITEXT\fR ...
 Print the entry of a refusal and exit: its message, cause and fix, and
-where its program is in the diagnostics table.  A
+where its program is in the diagnostics table.
+A
 .I NAME
 is a probe's, as printed under a refusal; any other argument is read as
 the text of a refusal, whole or in part, and prints every entry it
-matches.  Exits 1 when an argument matches nothing.
+matches.
+Exits 1 when an argument matches nothing.
 .TP
 .B \-\-guide
 Print the guide for an agent writing M9 and exit: the working loop, the
@@ -584,7 +596,8 @@ it, and where this
 .B m9c
 keeps the language report, the diagnostics table
 .RI ( diagnose.md )
-and the Claude Code skills.  Each place is the source tree's when
+and the Claude Code skills.
+Each place is the source tree's when
 .B m9c
 runs from one, else the installed copy under
 .IR share ,

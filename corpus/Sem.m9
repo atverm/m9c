@@ -435,6 +435,8 @@ VAR
   curUnsafe : BOOL ;
   curPure : BOOL ;                 (* inside a [PURE] body, par 3.2 *)
   curFresh : BOOL ;                (* inside a [FRESH] body, par 7 *)
+  keptOuter : BOOL ;               (* the callee may keep this KEPT argument
+                                      in one that outlives the frame (CallType) *)
   ownModule : BOOL ;               (* the module body: its variables are
                                       owned candidates there (2026-10-10) *)
   curInBody : BOOL ;               (* the module init body, whose frame
@@ -4702,11 +4704,21 @@ END HandsBackDeep ;
 PROCEDURE PoolInto (RO qual: UTF ; pr: ProcInfo ; i, j: I64) : BOOL ;
 
 (* PoolValue is TRUE when the value e is storage allocated in the pool
-   named pn. *)
+   named pn: `NEW (pn, ...)', or a call that takes pn.  The NEW was
+   missing until 2026-11-30.  `r.v := NEW (pool, I64, 4)' in a callee
+   handed a local pool passed, and the caller read freed memory
+   (airgradient's Escape.m9). *)
 PROCEDURE PoolValue (k: Ast.Kid ; RO pn: UTF) : BOOL =
 VAR a : I64 ;
 BEGIN
   IF k IS SOME e THEN
+    IF e.kind = Ast.NNewExpr THEN
+      IF e.kids[0] IS SOME d THEN
+        IF d.kind = Ast.NDesignator AND d.nkids = 0 AND Text.Eq (d.au, pn) THEN
+          RETURN TRUE
+        END
+      END
+    END ;
     IF e.kind = Ast.NCallExpr THEN
       IF e.kids[1] IS SOME al THEN
         FOR a := 0 TO al.nkids - 1 DO
@@ -4818,6 +4830,301 @@ BEGIN
   IF res THEN AnsSet (key, 'yes') ELSE AnsSet (key, 'no') END ;
   RETURN res
 END PoolInto ;
+
+(* KeptInto asks: DOES A CALLEE KEEP ITS KEPT PARAMETER J IN ITS VAR
+   PARAMETER I?  The keeper exemption needs it (CheckArg).  A KEPT
+   argument in a local pool may be handed beside another frame value,
+   which can keep it as long as it lives.  But when the call also hands
+   over a VAR argument that outlives the frame, the callee may keep the
+   value there (Keeper.m9, 2026-11-30).  KEPT says that a parameter is
+   kept, not where, and zarrm9's PanelStation keeps its two in local Zip
+   objects, never in its VAR b.  So the walk reads the body.  First it
+   collects the names that carry J: J itself, and every local given a
+   value that mentions a carrier, or handed as a VAR argument beside
+   one (CarrierNames).  The evidence is an assignment rooted at I whose
+   value mentions a carrier, or a call that hands a carrier and an
+   I-rooted designator on to a callee that keeps the one in the other.
+   A call through a procedure value, or of a procedure with no body
+   here, keeps.  The memo is 'kinto', and a cycle is FALSE. *)
+PROCEDURE KeptInto (RO qual: UTF ; pr: ProcInfo ; i, j: I64) : BOOL ;
+PROCEDURE TyBearing (RO u: UTF) : BOOL ;
+
+(* Mentions is TRUE when the expression k names one of the first n
+   names in cs as the root of a designator.  A NEW is fresh storage,
+   whatever its counts name. *)
+
+(* Holds is FALSE for an assigned value whose type the typed tree
+   records as one that bears no storage: a number, a BOOL.  Such a
+   value keeps nothing.  The value is asked, not the target: a target
+   such as `b.prow[i]' has no type recorded.  An unrecorded type
+   holds. *)
+PROCEDURE Holds (k: Ast.Kid) : BOOL =
+BEGIN
+  IF k IS SOME v THEN
+    IF Text.BLen (Ast.TyStrAt (v.id)) = 0 THEN RETURN TRUE END ;
+    RETURN TyBearing (Ast.TyStrAt (v.id))
+  END ;
+  RETURN TRUE
+END Holds ;
+PROCEDURE Mentions (k: Ast.Kid ; RO cs: SLICE OF UTF ; n: I64) : BOOL =
+VAR i : I64 ;
+BEGIN
+  IF k IS SOME e THEN
+    IF e.kind = Ast.NNewExpr THEN RETURN FALSE END ;
+    IF e.kind = Ast.NDesignator THEN
+      FOR i := 0 TO n - 1 DO
+        IF Text.Eq (e.au, cs[i]) THEN RETURN TRUE END
+      END
+    END ;
+    FOR i := 0 TO e.nkids - 1 DO
+      IF Mentions (e.kids[i], cs, n) THEN RETURN TRUE END
+    END
+  END ;
+  RETURN FALSE
+END Mentions ;
+
+(* AddName adds nm to the first n names of cs, unless it is there.  It
+   answers the new count, or -1 when cs is full. *)
+PROCEDURE AddName (VAR cs: SLICE OF UTF ; n: I64 ; RO KEPT nm: UTF) : I64 =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO n - 1 DO
+    IF Text.Eq (cs[i], nm) THEN RETURN n END
+  END ;
+  IF n >= LEN (cs) THEN RETURN -1 END ;
+  cs[n] := nm ;
+  RETURN n + 1
+END AddName ;
+
+(* CarrierPass walks body k once and adds the names that take a
+   carrier.  An assignment's root takes one when its value mentions
+   one.  In a call that hands a carrier to a KEPT parameter, the roots
+   of the VAR and OWN arguments that are not pools take one.  A callee
+   this unit cannot read hands it to every designator argument.  It
+   answers the new count, or -1 when the table is full.  The VAR
+   parameter cn never takes one here: whether a call keeps a carrier
+   in it is KintoWalk's question.  With cn a carrier, `b.prow := NEW
+   (b, I64, n)' counted as evidence (zarrm9's PanelStation). *)
+PROCEDURE CarrierPass (KEPT k: Ast.Kid ; VAR cs: SLICE OF UTF ; n: I64 ; RO cn: UTF ; RO mod: UTF) : I64 =
+VAR
+  i, a, g, j, m, na : I64 ;
+  pr : ProcInfo ;
+  found, keeps : BOOL ;
+  va : SLICE OF I64 ;
+BEGIN
+  m := n ;
+  IF k IS SOME e THEN
+    IF e.kind = Ast.NAssign THEN
+      IF e.kids[0] IS SOME l THEN
+        IF l.kind = Ast.NDesignator AND NOT Text.Eq (l.au, cn) AND Holds (e.kids[1]) AND Mentions (e.kids[1], cs, m) THEN
+          m := AddName (cs, m, l.au) ;
+          IF m < 0 THEN RETURN -1 END
+        END
+      END
+    ELSIF (e.kind = Ast.NCallStmt OR e.kind = Ast.NCallExpr) AND Mentions (e.kids[1], cs, m) THEN
+      IF e.kids[1] IS SOME al THEN
+        na := al.nkids ;
+        va := NEW (I64, na + 1) ;
+        keeps := FALSE ;
+        found := FALSE ;
+        IF e.kids[0] IS SOME dn THEN
+          IF dn.kind = Ast.NDesignator THEN pr := ProcNamed (mod, DesigName (dn), found) END
+        END ;
+        IF found AND Text.BLen (pr.foreign) = 0 THEN
+          IF pr.node IS SOME pd THEN
+            IF pd.kids[0] IS SOME pl THEN
+              a := 0 ;
+              FOR g := 0 TO pl.nkids - 1 DO
+                IF pl.kids[g] IS SOME grp THEN
+                  IF grp.kids[0] IS SOME ids THEN
+                    FOR j := 0 TO ids.nkids - 1 DO
+                      IF a < na THEN
+                        IF grp.f4 AND Mentions (al.kids[a], cs, m) THEN keeps := TRUE END ;
+                        IF (grp.f1 OR grp.f2) AND NOT PoolParam (grp.kids[1]) THEN va[a] := 1 END
+                      END ;
+                      a := a + 1
+                    END
+                  END
+                END
+              END
+            END
+          END
+        ELSE
+          keeps := TRUE ;
+          FOR a := 0 TO na - 1 DO va[a] := 1 END
+        END ;
+        IF keeps THEN
+          FOR i := 0 TO na - 1 DO
+            IF va[i] = 1 THEN
+              IF al.kids[i] IS SOME x THEN
+                IF x.kind = Ast.NDesignator AND NOT Text.Eq (x.au, cn) THEN
+                  m := AddName (cs, m, x.au) ;
+                  IF m < 0 THEN RETURN -1 END
+                END
+              END
+            END
+          END
+        END
+      END
+    END ;
+    FOR i := 0 TO e.nkids - 1 DO
+      m := CarrierPass (e.kids[i], cs, m, cn, mod) ;
+      IF m < 0 THEN RETURN -1 END
+    END
+  END ;
+  RETURN m
+END CarrierPass ;
+
+(* KintoWalk looks in body k for the evidence that a carrier among the
+   first n of cs is kept in what is rooted at cn. *)
+PROCEDURE KintoWalk (k: Ast.Kid ; RO cn: UTF ; RO cs: SLICE OF UTF ; n: I64 ;
+                     RO mod: UTF) : BOOL =
+VAR
+  i, a, b, g, j, na : I64 ;
+  pr : ProcInfo ;
+  found : BOOL ;
+  ka, va : SLICE OF I64 ;
+BEGIN
+  IF k IS SOME e THEN
+    IF e.kind = Ast.NAssign THEN
+      IF e.kids[0] IS SOME l THEN
+        IF l.kind = Ast.NDesignator AND Text.Eq (l.au, cn) AND Holds (e.kids[1]) THEN
+          IF Mentions (e.kids[1], cs, n) THEN RETURN TRUE END
+        END
+      END
+    ELSIF (e.kind = Ast.NCallStmt OR e.kind = Ast.NCallExpr) AND Mentions (e.kids[1], cs, n) THEN
+      IF e.kids[0] IS SOME dn THEN
+        IF dn.kind # Ast.NDesignator THEN RETURN TRUE END ;
+        pr := ProcNamed (mod, DesigName (dn), found) ;
+        IF found AND Text.BLen (pr.foreign) = 0 THEN
+          IF pr.node IS SOME pd THEN
+            IF pd.kids[0] IS SOME pl THEN
+              IF e.kids[1] IS SOME al THEN
+                (* the callee's KEPT parameters and its VAR ones *)
+                na := al.nkids ;
+                ka := NEW (I64, na + 1) ;
+                va := NEW (I64, na + 1) ;
+                a := 0 ;
+                FOR g := 0 TO pl.nkids - 1 DO
+                  IF pl.kids[g] IS SOME grp THEN
+                    IF grp.kids[0] IS SOME ids THEN
+                      FOR j := 0 TO ids.nkids - 1 DO
+                        IF a < na THEN
+                          IF grp.f4 THEN ka[a] := 1 END ;
+                          IF (grp.f1 OR grp.f2) AND NOT PoolParam (grp.kids[1]) THEN va[a] := 1 END
+                        END ;
+                        a := a + 1
+                      END
+                    END
+                  END
+                END ;
+                FOR a := 0 TO na - 1 DO
+                  IF ka[a] = 1 AND Mentions (al.kids[a], cs, n) THEN
+                    FOR b := 0 TO na - 1 DO
+                      IF va[b] = 1 THEN
+                        IF al.kids[b] IS SOME xb THEN
+                          IF xb.kind = Ast.NDesignator AND Text.Eq (xb.au, cn) THEN
+                            IF KeptInto (Qualify (pr.modName, pr.name), pr, b, a) THEN
+                              RETURN TRUE
+                            END
+                          END
+                        END
+                      END
+                    END
+                  END
+                END
+              END
+            END
+          END
+        ELSIF NOT (dn.nkids = 0 AND Text.OneOf (STR (DesigName (dn)), ScalarFns)) AND
+              NOT (dn.nkids = 0 AND Text.Eq (dn.au, 'UTF')) THEN
+          (* a procedure value, or a callee this unit cannot read: it
+             keeps, if it is handed what cn roots *)
+          IF e.kids[1] IS SOME alf THEN
+            FOR a := 0 TO alf.nkids - 1 DO
+              IF alf.kids[a] IS SOME xf THEN
+                IF xf.kind = Ast.NDesignator AND Text.Eq (xf.au, cn) THEN RETURN TRUE END
+              END
+            END
+          END
+        END
+      END
+    END ;
+    FOR i := 0 TO e.nkids - 1 DO
+      IF KintoWalk (e.kids[i], cn, cs, n, mod) THEN RETURN TRUE END
+    END
+  END ;
+  RETURN FALSE
+END KintoWalk ;
+
+PROCEDURE KeptInto (RO qual: UTF ; pr: ProcInfo ; i, j: I64) : BOOL =
+VAR
+  n, m, pass : I64 ;
+  key, cn, kn : UTF ;
+  cs : SLICE OF UTF ;
+  res : BOOL ;
+BEGIN
+  IF i = j THEN RETURN FALSE END ;
+  IF Text.BLen (pr.foreign) > 0 THEN RETURN TRUE END ;
+  key := Text.Keep (pool, S5 ('kinto ', qual, '#', ItoA (i), Cat ('#', ItoA (j)))) ;
+  n := AnsFind (key) ;
+  IF n >= 0 THEN RETURN AnsYes (n) END ;
+  AnsSet (key, 'busy') ;
+  res := TRUE ;
+  IF pr.body IS SOME d THEN
+    cn := ParamNameAt (d, i) ;
+    kn := ParamNameAt (d, j) ;
+    IF Text.BLen (cn) > 0 AND Text.BLen (kn) > 0 AND d.nkids > 4 THEN
+      cs := NEW (UTF, 64) ;
+      cs[0] := kn ;
+      n := 1 ;
+      pass := 0 ;
+      m := CarrierPass (d.kids[4], cs, n, cn, pr.modName) ;
+      WHILE m > n AND pass < 16 DO
+        n := m ;
+        m := CarrierPass (d.kids[4], cs, n, cn, pr.modName) ;
+        pass := pass + 1
+      END ;
+      (* a table that overflowed, or no fixpoint, keeps *)
+      IF m >= 0 AND m = n THEN
+        res := KintoWalk (d.kids[4], cn, cs, n, pr.modName)
+      END
+    END
+  END ;
+  IF res THEN AnsSet (key, 'yes') ELSE AnsSet (key, 'no') END ;
+  RETURN res
+END KeptInto ;
+
+(* KeptOuterAt asks whether the callee may keep its K-th argument, a
+   KEPT one, in a VAR or OWN argument whose root outlives this frame:
+   a module variable or a parameter of the caller.  The keeper
+   exemption gives way then (CheckArg). *)
+PROCEDURE KeptOuterAt (pr: ProcInfo ; pd: PTR Ast.Node ; argl: Ast.Kid ; k: I64) : BOOL =
+VAR g, j, b : I64 ;
+BEGIN
+  IF argl IS SOME al THEN
+    IF pd.kids[0] IS SOME pl THEN
+      b := 0 ;
+      FOR g := 0 TO pl.nkids - 1 DO
+        IF pl.kids[g] IS SOME grp THEN
+          IF grp.kids[0] IS SOME ids THEN
+            FOR j := 0 TO ids.nkids - 1 DO
+              IF b < al.nkids AND b # k AND (grp.f1 OR grp.f2) AND NOT PoolParam (grp.kids[1]) THEN
+                IF al.kids[b] IS SOME x THEN
+                  IF x.kind = Ast.NDesignator AND NOT Text.Eq (ScopeMode (x.au), ModeLocal) THEN
+                    IF KeptInto (Qualify (pr.modName, pr.name), pr, b, k) THEN RETURN TRUE END
+                  END
+                END
+              END ;
+              b := b + 1
+            END
+          END
+        END
+      END
+    END
+  END ;
+  RETURN FALSE
+END KeptOuterAt ;
 
 
 (* AnswersViewAt asks whether the callee answers a VIEW of its J-th
@@ -9876,6 +10183,32 @@ BEGIN
                             Cat (' is local to this procedure and its storage dies at its END -- pass a pool that lives as long as ',
                                  Cat (xb.au, ' (par 4.3)')))))
                         END
+                      ELSIF Text.Eq (m, ModeLocal) THEN
+                        (* A local the callee fills from the local pool
+                           holds that pool's storage.  A local declared
+                           IN a local pool dies with it and is sound.
+                           Declared IN another pool, it outlives the
+                           storage.  A plain local takes an assignment's
+                           taint, so a RETURN of it or a copy out is
+                           refused where it happens.  Escape.m9 returned
+                           one (2026-11-30). *)
+                        IF PoolInto (Qualify (pr.modName, pr.name), pr, b, a) THEN
+                          IF DeclPool (ScopeType (xb.au)) IS SOME dp THEN
+                            IF NOT Text.Eq (ScopeMode (dp.au), ModeLocal) THEN
+                              ErrN (site, ctx, S5 ('a call of ', name, ' stores what it allocates in pool ',
+                                xa.au, S5 (' into ', xb.au, ', which outlives it: ', xa.au,
+                                  Cat (' is local to this procedure and its storage dies at its END -- pass a pool that lives as long as ',
+                                       Cat (xb.au, ' (par 4.3)')))))
+                            END
+                          ELSE
+                            FvalAdd (Text.Keep (pool, xb.au),
+                                     Text.Keep (pool, Cat ('an allocation in pool ', xa.au))) ;
+                            IF xb.nkids > 0 THEN
+                              FvalAdd (Text.Keep (pool, DesigPath (xb)),
+                                       Text.Keep (pool, Cat ('an allocation in pool ', xa.au)))
+                            END
+                          END
+                        END
                       END
                     END
                   END
@@ -10267,6 +10600,8 @@ BEGIN
                   IF NOT isVar AND NOT grp.f3 THEN
                     RoArg (site, ctx, name, k, aNode[k], pTy, aTy[k])
                   END ;
+                  (* set here, as a nested call may have reset it *)
+                  keptOuter := grp.f4 AND KeptOuterAt (pr, pn, argl, k) ;
                   CheckArg (site, ctx, name, k, pTy, aTy[k], aNode[k],
                             isVar, grp.f2, grp.f4, nFrameKept,
                             grp.f1 AND PtrParamTy (grp.kids[1]) AND
@@ -10989,7 +11324,13 @@ BEGIN
        and Args9 builds its vector in the frame.  So the measurement
        became one false site repaired against one escape found (probe
        frame-view-kept-arg). *)
-    IF Text.BLen (what) > 0 AND nFrameKept <= 1 AND
+    (* The keeper exemption does not hold for a local pool's storage
+       that the callee may keep in a VAR or OWN argument outliving this
+       frame (KeptOuterAt).  A local pool is freed at the END and never
+       re-homed.  `Keep (b, ks, out)' with b and ks in sp put ks in out,
+       the caller's (Keeper.m9, 2026-11-30). *)
+    IF Text.BLen (what) > 0 AND
+       (nFrameKept <= 1 OR (keptOuter AND Text.BLen (KindPool (what)) > 0)) AND
        NOT PoolAmong (args, KindPool (what)) THEN
       ErrN (site, ctx, S4 ('argument ', ItoA (k + 1), ' of ',
         S4 (name, ': a KEPT parameter cannot take ', what,
@@ -13781,7 +14122,14 @@ BEGIN
               ' -- allocate it in a module pool (VAR mpool : POOL ; NEW (mpool, T)), or copy a string: Text.Keep (mpool, s)')))
         ELSIF Text.Eq (dmode, ModeRo) OR
               ((Text.Eq (dmode, ModeVar) OR Text.Eq (dmode, ModeOwn) OR
-                Text.Eq (dmode, ModeVal)) AND lhs.nkids > 0) THEN
+                Text.Eq (dmode, ModeVal)) AND lhs.nkids > 0) OR
+              ((Text.Eq (dmode, ModeVar) OR Text.Eq (dmode, ModeOwn)) AND
+               Text.BLen (KindPool (what)) > 0 AND NOT StrTyIs (u)) THEN
+          (* A bare VAR or OWN parameter's target is re-homed at exit
+             when it holds frame storage, but a local pool's storage is
+             freed and never re-homed (par 4.3).  A string is the
+             exception, as for a RETURN.  `r := s' with s.v in a local
+             pool passed until 2026-11-30 (BareVar.m9). *)
           ErrN (frhs, ctx, S4 (what, ' dies with this frame; it cannot be stored through ',
             lhs.au, S3 (', which outlives it (par ', par, ')')))
         ELSIF lhs.nkids = 0 AND IsFrameMode (dmode) THEN

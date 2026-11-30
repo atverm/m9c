@@ -121,6 +121,7 @@ fields.
 - `n : I64` -- bytes held
 - `eof : BOOL`
 - `gotAny : BOOL` -- a byte of THIS response arrived
+- `timedOut : BOOL` -- a read ran out of its time limit
 
 ### TYPE Cookie
 
@@ -142,6 +143,7 @@ _(undocumented)_
 - `host : STR`
 - `port : I64`
 - `kept : I64` -- requests answered on a kept connection
+- `connectMs, readMs : I64` -- the limits SetTimeout sets; 0 is none
 
 ### NewClient (VAR pool: POOL) : PTR Client IN pool
 
@@ -166,6 +168,26 @@ Request.
 CloseClient closes the kept connection, if any; the jar stays.  A
 Client whose pool dies with a connection open leaks a descriptor,
 so a long-lived program closes what it opened.
+
+### SetTimeout (VAR cl: PTR Client ; connectMs: I64 ; readMs: I64) RAISES ValueRange
+
+SetTimeout sets the Client's two time limits, in milliseconds;
+0 is no limit.  A negative one raises ValueRange.
+
+connectMs limits the making of a connection: the TCP connect over
+every address the host resolves to, and for https the TLS
+handshake, all together.  The name lookup is not limited, because
+the system's resolver takes no time limit.
+
+readMs limits each wait for the server: a wait that gets no byte
+in readMs raises 'read timed out'.  It is no limit on the whole
+response.  A stream that sends a line every second never runs out
+of a limit of two seconds.  A request that timed out is not sent
+again on a fresh connection, because the server may still be
+working on it.  Sending is not limited.
+
+The limits hold from the next connection on, and readMs at once on
+a connection the Client keeps.
 
 ### Kept (cl: PTR Client) : I64
 
@@ -286,13 +308,22 @@ java.time's formatter (2026-10-10, cp-kernel's proposal;
 HttpServer wrote its Date header with a private copy of this,
 which now calls it).
 
-### Connect (host: C.ConstPtr ; port: C.Int) : C.Int [SERIAL]
+### ConnectMs (host: C.ConstPtr ; port: C.Int ; ms: C.SSizeT) : C.Int [SERIAL]
 
-The shim resolves and connects.  Connect is SERIAL until its
-thread safety is audited, not asserted: REENTRANT is a claim, not
-a default.
+The shim resolves and connects, in at most ms milliseconds when
+ms > 0, and answers -2 when they ran out.  ConnectMs is SERIAL
+until its thread safety is audited, not asserted: REENTRANT is a
+claim, not a default.
 
 ### Read (fd: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT [REENTRANT]
+
+_(undocumented)_
+
+### ReadTo (fd: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT [REENTRANT]
+
+_(undocumented)_
+
+### RcvTimeo (fd: C.Int ; ms: C.SSizeT) : C.Int [REENTRANT]
 
 _(undocumented)_
 
@@ -304,11 +335,15 @@ _(undocumented)_
 
 _(undocumented)_
 
-### TlsConnect (host: C.ConstPtr ; port: C.Int) : C.Int [REENTRANT]
+### TlsConnectMs (host: C.ConstPtr ; port: C.Int ; ms: C.SSizeT) : C.Int [REENTRANT]
 
 _(undocumented)_
 
-### TlsRead (h: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT [REENTRANT]
+### TlsReadTo (h: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT [REENTRANT]
+
+_(undocumented)_
+
+### TlsRcvTimeo (h: C.Int ; ms: C.SSizeT) : C.Int [REENTRANT]
 
 _(undocumented)_
 

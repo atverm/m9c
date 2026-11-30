@@ -1,0 +1,114 @@
+MODULE httptask ;
+
+(* httptask CONNECTMS READMS URL [URL ...]   (`- -': no SetTimeout)
+     -> httpget's limit mode, from inside a TASK: one Http.Client with
+        those limits for every URL in turn, one line each, `status <n>
+        <body> ms <t>` or `transport: <why> ms <t>`.
+
+   A task waits for its socket in the poller, not in the socket, so
+   the limits take another path in the shims than a thread's
+   (tcpshim.c, tlsshim.c).  httpget.sh drives this program beside
+   httpget and holds the two to the same lines.  It is a program of its
+   own because a program that starts a TASK runs its body as a task
+   too: httpget's other checks stay on a thread's path. *)
+
+IMPORT Http ;
+IMPORT Io ;
+IMPORT Text ;
+IMPORT Time ;
+
+TYPE
+  Done = MONITOR RECORD
+    over : BOOL ;
+  END ;
+
+  Job = RECORD
+    cms, rms : I64 ;
+    set : BOOL ;                  (* FALSE for `- -': no SetTimeout *)
+    done : Done ;
+  END [SHARABLE] ;
+
+PROCEDURE Finish (VAR d: Done) =
+BEGIN
+  d.over := TRUE ;
+  SIGNAL (d)
+END Finish ;
+
+PROCEDURE AwaitOver (VAR d: Done) =
+BEGIN
+  WHILE NOT d.over DO WAIT (d) END
+END AwaitOver ;
+
+(* Num reads a count in digits; anything else in it is skipped. *)
+PROCEDURE Num (RO s: STR) : I64 RAISES ValueRange =
+VAR i, v : I64 ;
+BEGIN
+  v := 0 ;
+  FOR i := 0 TO Text.BLen (s) - 1 DO
+    IF I64 (Text.BAt (s, i)) >= ORD ('0') AND I64 (Text.BAt (s, i)) <= ORD ('9') THEN v := v * 10 + (I64 (Text.BAt (s, i)) - 48) END
+  END ;
+  RETURN v
+END Num ;
+
+(* One is one request, with its own handler, so the next URL goes on
+   the same Client after a failure. *)
+PROCEDURE One (VAR pool: POOL ; VAR c: PTR Http.Client ; RO u: STR)
+  RAISES ValueRange =
+VAR
+  t : Time.Instant ;
+  got, rh, why : STR ;
+  status : I64 ;
+BEGIN
+  t := Time.Now () ;
+  got := Http.SendText (pool, c, 'GET', u, '', '', 4194304, status, rh) ;
+  Io.Write ('status ') ; Io.WriteI64 (status) ; Io.Write (' ') ;
+  Io.Write (got) ; Io.Write (' ms ') ;
+  Io.WriteI64 (I64 (Time.Elapsed (t, Time.Now ()) * 1000.0)) ; Io.WriteLine ('')
+EXCEPT
+| Http.TransportError (m) :
+    why := m ;
+    Io.Write ('transport: ') ; Io.Write (why) ; Io.Write (' ms ') ;
+    Io.WriteI64 (I64 (Time.Elapsed (t, Time.Now ()) * 1000.0)) ; Io.WriteLine ('')
+END One ;
+
+PROCEDURE Run (VAR j: Job) =
+VAR
+  pool : POOL ;
+  cl : PTR Http.Client IN pool ;
+  url : STR ;
+  i : I64 ;
+BEGIN
+  BEGIN
+    cl := Http.NewClient (pool) ;
+    IF j.set THEN Http.SetTimeout (cl, j.cms, j.rms) END ;
+    i := 3 ;
+    WHILE i < Io.ArgCount () DO
+      url := Io.Arg (pool, i) ;
+      One (pool, cl, url) ;
+      i := i + 1
+    END ;
+    Http.CloseClient (cl)
+  EXCEPT
+  | ValueRange : Io.WriteLine ('value range')
+  END ;
+  Finish (j.done)
+END Run ;
+
+VAR
+  pool : POOL ;
+  j : PTR Job IN pool ;
+
+BEGIN
+  IF Io.ArgCount () < 4 THEN
+    Io.ErrLine ('usage: httptask CONNECTMS READMS URL [URL ...]') ;
+    Io.Halt (2)
+  END ;
+  j := NEW (pool, Job) ;
+  j.set := NOT Text.Eq (Io.Arg (pool, 1), '-') ;
+  j.cms := Num (Io.Arg (pool, 1)) ;
+  j.rms := Num (Io.Arg (pool, 2)) ;
+  TASK (Run, j) ;
+  AwaitOver (j.done)
+EXCEPT
+| ValueRange : Io.WriteLine ('value range') ; Io.Halt (1)
+END httptask .

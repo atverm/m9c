@@ -85,7 +85,7 @@ else
 fi
 
 cp tasktest.m9 taskfix/*.m9 "$REPO/bench/TaskCost.m9" "$OUT/"
-for m in tasktest Mixed Herd ChanStress Preempt Poison Overflow Deadlock TaskCost; do
+for m in tasktest Mixed Herd ChanStress Preempt Poison Overflow Deadlock TaskCost ThreadTask; do
   ( cd "$OUT" && "$M9C" --make -o "$m" "$m.m9" -I. ) || fail "building $m"
 done
 
@@ -98,6 +98,15 @@ for i in 1 2 3 4 5; do
   [ "$got" = "rounds 1000" ] || { fail "Mixed run $i said '$got'"; break; }
 done
 echo "  Mixed: a THREAD and a TASK, 1,000 rounds each way, five runs"
+
+# A THREAD's first TASK on one carrier waits for a worker to register.
+# The worker is held back 50 ms, longer than the old wait of 1000
+# yields; with that wait every run said oom (flock on a slow runner).
+for i in 1 2 3; do
+  got=$(M9_CARRIERS=1 M9_WORKER_DELAY_MS=50 timeout 30 "$OUT/ThreadTask" 2>&1) || true
+  [ "$got" = "ok" ] || { fail "ThreadTask with a worker 50 ms late said '$got'"; break; }
+done
+echo "  ThreadTask: a THREAD's first TASK waits for a worker 50 ms late, three runs"
 
 for i in 1 2 3 4 5; do
   got=$(timeout 60 "$OUT/Herd" 2>&1) || true

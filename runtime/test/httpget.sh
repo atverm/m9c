@@ -15,22 +15,35 @@ REPO=$(cd ../.. && pwd)
 . ./lib/freshm9c.sh   # M9C: built from runtime/gen, or the caller's $M9C
 command -v python3 >/dev/null 2>&1 || { echo "SKIP: httpget (no python3)"; exit 0; }
 
-OUT=/tmp/m9httpget
+# Sabotage.m9 (kind httpget) hands a folder, a port base and broken
+# copies of the library and the runtime; alone the gate uses its own.
+OUT=${HTTPGET_W:-/tmp/m9httpget}
+B=${HTTPGET_PORT:-18991}
+RT=${M9RUNTIME_OVERRIDE:-$REPO/runtime}
 rm -rf "$OUT"; mkdir -p "$OUT"
 cp httpget.m9 httpfix.py "$OUT/"
-export M9RUNTIME="$REPO/runtime"
-export M9LIBRARY="$REPO/corpus"
+export M9RUNTIME="$RT"
+export M9LIBRARY="${M9LIBRARY_OVERRIDE:-$REPO/corpus}"
 # Compile with -c and then link with gcc by hand.  m9c links m9rt,
 # tcpshim and fmtshim on its own but not tlsshim, which needs OpenSSL
 # named.  CCFLAGS passed after -- would make m9c stand aside from its
 # own -O2 and -flto, which this repository has already paid for once.
 ( cd "$OUT" && "$M9C" --make -c httpget.m9 -I. >/dev/null )
-gcc -O2 -iquote "$REPO/runtime" "$OUT"/*.o \
-    "$REPO/runtime/m9rt.c" "$REPO/runtime/tcpshim.c" \
-    "$REPO/runtime/tlsshim.c" -lssl -lcrypto -lm -o "$OUT/httpget" \
+gcc -O2 -iquote "$RT" "$OUT"/*.o \
+    "$RT/m9rt.c" "$RT/tcpshim.c" \
+    "$RT/tlsshim.c" -lssl -lcrypto -lm -o "$OUT/httpget" \
   || { echo "FAIL: httpget does not link"; exit 1; }
+# httptask makes the limit checks from inside a TASK.  It builds in a
+# folder of its own: the link above takes every object in $OUT.
+mkdir -p "$OUT/task"
+cp httptask.m9 "$OUT/task/"
+( cd "$OUT/task" && "$M9C" --make -c httptask.m9 -I. >/dev/null )
+gcc -O2 -iquote "$RT" "$OUT"/task/*.o \
+    "$RT/m9rt.c" "$RT/tcpshim.c" \
+    "$RT/tlsshim.c" -lssl -lcrypto -lm -lpthread -o "$OUT/httptask" \
+  || { echo "FAIL: httptask does not link"; exit 1; }
 
-PORT=18991
+PORT=$B
 python3 "$OUT/httpfix.py" $PORT & FIXPID=$!
 trap 'kill $FIXPID 2>/dev/null' EXIT INT TERM
 i=0
@@ -182,7 +195,7 @@ ck "and the name in any case" \
 # was taken for the port, and the connect failed.  The fixture runs a
 # second time on ::1.  A machine without an IPv6 loopback skips this
 # by name.
-PORT6=18992
+PORT6=$((B+1))
 python3 "$OUT/httpfix.py" $PORT6 ::1 & FIX6=$!
 # The trap must not fail: under set -e, dash exits 1 when an EXIT
 # trap's kill finds a process already gone.
@@ -433,6 +446,80 @@ ck "a slow stream: the status, two lines, the end" \
    "status 200 at at end" "$(sed 's/^at [0-9]*$/at/' "$OUT/sse.slow" | tr '\n' ' ' | sed 's/ $//')"
 between "the first line came before the pause" 0 700 "$(sed -n 2p "$OUT/sse.slow" | cut -d' ' -f2)"
 between "the second after it" 900 1800 "$(sed -n 3p "$OUT/sse.slow" | cut -d' ' -f2)"
+
+# ---- a Client's time limits (Http.SetTimeout, 2026-11-27) ----
+# A fixture of its own serves these: one thread per connection, and on
+# LP+1 a listener whose backlog is full, so a connect there waits.
+LP=$((B+2))
+python3 "$OUT/httpfix.py" limits $LP & LIMPID=$!
+trap 'kill $FIXPID $LIMPID 2>/dev/null' EXIT INT TERM
+i=0
+until python3 -c "import socket; socket.create_connection(('127.0.0.1', $LP), 0.2).close()" 2>/dev/null; do
+  i=$((i + 1)); [ $i -lt 100 ] || { echo "FAIL: the limits fixture never listened"; exit 1; }
+done
+L=http://127.0.0.1:$LP
+H=http://127.0.0.1:$((LP + 1))
+# msof answers the ms at the end of a limit-mode line, outof the rest.
+msof () { echo "$1" | sed -n 's/.* ms \([0-9]*\)$/\1/p'; }
+outof () { echo "$1" | sed 's/ ms [0-9]*$//'; }
+
+# Each check runs twice: from a thread (httpget's limit mode) and from
+# a TASK (httptask).  A task waits in the poller, a thread in the
+# socket, so the two are different paths through the shims.
+for D in "httpget limit" httptask; do
+  case $D in httptask) W="in a TASK" ;; *) W="in a thread" ;; esac
+  # $D unquoted: "httpget limit" is the program and its mode
+  drv () { "$OUT/"$D "$@"; }
+
+  r=$(drv 300 0 "$H/ok")
+  ck "$W: a connect that gets no answer ends at the limit, by name" \
+     "transport: connect timed out" "$(outof "$r")"
+  between "$W: and it took the limit of 300 ms" 250 1500 "$(msof "$r")"
+
+  # Without a limit the same connect still waits: 0 is no limit, and a
+  # new Client has none (`- -' calls no SetTimeout).  The program is
+  # started directly, so $! is its PID and the kill ends it.
+  for lim in "0 0" "- -"; do
+    case $lim in 0*) what="a limit of 0" ;; *) what="a new Client's limits" ;; esac
+    "$OUT/"$D $lim "$H/ok" > "$OUT/nolimit" 2>&1 & NLPID=$!
+    sleep 1.5
+    if kill -0 $NLPID 2>/dev/null; then got=waiting; else got="ended: $(cat "$OUT/nolimit")"; fi
+    # The kill finds nothing when the program ended: no `set -e' exit.
+    kill $NLPID 2>/dev/null || :; wait $NLPID 2>/dev/null || :
+    ck "$W: with $what the connect is still waiting after 1.5 s" waiting "$got"
+  done
+
+  r=$(drv 300 0 "https://127.0.0.1:$LP/x")
+  ck "$W: a TLS handshake that gets no answer ends at the connect limit" \
+     "transport: connect timed out" "$(outof "$r")"
+  between "$W: and it took the limit of 300 ms" 250 1500 "$(msof "$r")"
+
+  r=$(drv 0 300 "$L/stall")
+  ck "$W: a server that answers nothing ends at the read limit, by name" \
+     "transport: read timed out" "$(outof "$r")"
+  between "$W: and it took the limit of 300 ms" 250 1500 "$(msof "$r")"
+
+  # This is the danger a read limit brings.  A timeout taken for the
+  # close would answer this body, framed by the close, as complete.
+  r=$(drv 0 300 "$L/half")
+  ck "$W: a body framed by the close that stops is not answered as complete" \
+     "transport: read timed out" "$(outof "$r")"
+
+  r=$(drv 0 1000 "$L/drip")
+  ck "$W: a limit of 1 s holds each wait, not the whole: four ticks 400 ms apart" \
+     "status 200 tick|tick|tick|tick|" "$(outof "$r" | tr '\n' '|' | sed 's/|$//')"
+  between "$W: and the whole took more than the limit" 1400 3000 "$(msof "$(echo "$r" | tail -1)")"
+
+  # A request that timed out on a kept connection is not sent again:
+  # the server may still be working on it.  The fixture counts the
+  # /stallk requests it got, and /count sets the count back to 0.  The
+  # next Send makes a fresh connection.
+  drv 0 300 "$L/ok" "$L/stallk" "$L/ok" "$L/count" > "$OUT/kept" 2>&1 || :
+  ck "$W: a kept connection: ok, read timed out, ok on a fresh one, 1 stall seen" \
+     "status 200 ok|transport: read timed out|status 200 ok|status 200 1" \
+     "$(while read -r ln; do outof "$ln"; done < "$OUT/kept" | tr '\n' '|' | sed 's/|$//')"
+  between "$W: and the stall took one limit, not two" 250 550 "$(msof "$(sed -n 2p "$OUT/kept")")"
+done
 
 if [ "${M9HTTP_LIVE:-0}" = "1" ]; then
   D=$("$OUT/httpget" text 'https://doi.org/10.18160/JZ2X-GZGU' 'application/ld+json' | head -1)

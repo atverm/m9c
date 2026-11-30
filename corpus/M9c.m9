@@ -51,6 +51,7 @@ TYPE
 VAR
   pool : POOL ;
   selfTime : I64 ;          (* Older: this binary's mtime, read once *)
+  rtTime : I64 ;            (* Older: m9rt.h's mtime, read once; -1 none *)
   failed : BOOL ;
   (* words holds THE COMMAND BEING COMPOSED, AS A LIST OF WORDS, never
      as one string.  Until 2026-09-06 m9c composed a shell line for
@@ -256,7 +257,7 @@ CONST
      compiler is the one artifact that cannot read its own package
      version, and a generated file would drag the build system into
      the bootstrap. *)
-  Version = '0.29.2' ;
+  Version = '0.29.3' ;
   (* StdInclude is where its runtime lives, which --help quotes so
      that the example a user copies out of it actually compiles. *)
   StdInclude = '/usr/include/m9' ;
@@ -1821,6 +1822,15 @@ BEGIN
      binary's mtime is what --run's key uses too. *)
   IF selfTime = 0 THEN selfTime := Io.ModTime (System.ExecutableUtf (pool)) END ;
   IF to < selfTime THEN RETURN TRUE END ;
+  (* An object older than the runtime header it reads is stale too.  A
+     change to m9_pool's layout (2026-11-22) left objects that --make
+     reused, and the program crashed.  The header is the one this run
+     compiles against (RtBase). *)
+  IF rtTime = 0 THEN
+    rtTime := -1 ;
+    IF Text.BLen (RtBase ()) > 0 THEN rtTime := Io.ModTime (Cat (RtBase (), '/m9rt.h')) END
+  END ;
+  IF to < rtTime THEN RETURN TRUE END ;
   ts := Io.ModTime (src) ;
   IF ts < 0 THEN RETURN FALSE END ;       (* no source to be older than *)
   RETURN to < ts

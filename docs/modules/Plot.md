@@ -143,9 +143,13 @@ _(documented with the group below)_
 
 SetLogX and SetLogY give a base-10 logarithmic axis, for lines,
 dots and bars alike.
-Ticks land on the decades rather than on NiceStep's round
-numbers, and are labelled as the values themselves (100, not
-10^2), which is what a reader of a small chart wants.
+Over more than three decades the ticks land on the decades.
+Over one to three they land on 1, 2 and 5 of each decade, and
+under one on 1 to 9 of each.  When that gives fewer than two,
+NiceStep's round values are placed on the log axis.  A tick is
+labelled as the value itself (100, not 10^2), which is what a
+reader of a small chart wants.  No tick is drawn outside the
+axis (until 2026-11-30 the decade below the lower end was).
 
 A value that cannot be shown on a log axis (zero or negative)
 is SKIPPED, the same treatment NaN gets, rather than clamped
@@ -254,6 +258,21 @@ _(undocumented)_
 Chart answers the document.  A spec with nothing in its window
 still answers a figure: the axes, and a line saying there is no
 data.
+
+### SetZone (RO at, off: SLICE OF I64)
+
+SetZone sets the clock Chart labels its time axis in.  The clock
+holds until the next SetZone.  off[0] is the offset east of UTC in
+seconds from the start.  off[i] holds from the epoch second at[i]
+on, and at[0] is not read.  At most 64 entries are kept.  None, or
+empty slices, give UTC, the clock before any SetZone.
+
+The x values stay epoch days, and only the ticks move.  Each tick
+falls on a whole step of the local clock.  So a clock set back
+labels the repeated hour twice, and one set forward skips it.  The
+day ticks, on windows of 3 to 62 days, fall on local midnights.
+It was added for the airgradient project's charts, which show
+local time (2026-11-30).
 
 ### MonthName (m: I64) : STR
 

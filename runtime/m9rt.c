@@ -4408,7 +4408,14 @@ M9_TLSFN static m9_carrier *m9_carrier_new (int main)
    the carrier has switched to a task. */
 static void *m9_worker (void *p)
 {
-  m9_carrier *c = m9_carrier_new (0);
+  m9_carrier *c;
+  /* M9_WORKER_DELAY_MS holds a new worker back before it registers, as
+     a starved machine does.  A gate uses it: a slow GitHub runner gave
+     a THREAD's first TASK OutOfMemory (2026-11-22, flock), and no
+     loaded machine here reproduced it (2026-11-30). */
+  const char *dly = getenv ("M9_WORKER_DELAY_MS");
+  if (dly != NULL && atoi (dly) > 0) usleep ((useconds_t) atoi (dly) * 1000);
+  c = m9_carrier_new (0);
   (void) p;
   if (c == NULL) return NULL;
   for (;;) m9_task_sched (m9_car_now ());
@@ -4594,7 +4601,12 @@ M9_TLSFN static m9_carrier *m9_task_home (void)
   m9_lock_rt (&m9_sched_mu);
   if (m9_nworkers == 0) m9_worker_start ();
   pthread_mutex_unlock (&m9_sched_mu);
-  for (k = 0; k < 1000; k++) {
+  /* The worker registers on its own thread.  The wait yields 1000
+     times, then sleeps 1 ms at a time for up to 10 s: only a worker
+     that never comes is OutOfMemory.  Until 2026-11-30 the wait was
+     the 1000 yields alone, less than 5 ms, and a starved runner gave
+     flock's first bird OutOfMemory (M9_WORKER_DELAY_MS=5 did too). */
+  for (k = 0; k < 1000 + 10000; k++) {
     n = __atomic_load_n (&m9_ncars, __ATOMIC_ACQUIRE);
     if (n > 0) {
       unsigned i = __atomic_fetch_add (&m9_rr, 1, __ATOMIC_RELAXED);
@@ -4604,7 +4616,11 @@ M9_TLSFN static m9_carrier *m9_task_home (void)
         if (!v->main) return v;
       }
     }
-    sched_yield ();
+    if (k < 1000) sched_yield ();
+    else {
+      struct timespec ms = { 0, 1000000 };
+      nanosleep (&ms, NULL);
+    }
   }
   return NULL;
 }

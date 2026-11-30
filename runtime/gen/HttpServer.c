@@ -11,12 +11,15 @@
 const m9_exc HttpServer_BindError = { "BindError" };
 const m9_exc HttpServer_Frozen = { "Frozen" };
 
-extern int tcp_connect (const void *, int);
+extern int tcp_connect_ms (const void *, int, int64_t);
 extern int64_t tcp_read (int, void *, size_t);
+extern int64_t tcp_read_to (int, void *, size_t);
+extern int tcp_rcvtimeo (int, int64_t);
 extern int64_t tcp_write (int, const void *, size_t);
 extern int tcp_close (int);
-extern int tls_connect (const void *, int);
-extern int64_t tls_read (int, void *, size_t);
+extern int tls_connect_ms (const void *, int, int64_t);
+extern int64_t tls_read_to (int, void *, size_t);
+extern int tls_rcvtimeo (int, int64_t);
 extern int64_t tls_write (int, const void *, size_t);
 extern int tls_close (int);
 extern double m9_now (void);

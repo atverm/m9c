@@ -175,6 +175,7 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `argument 1 of Grow: a KEPT parameter cannot take the pool n.pool -- it dies with this frame` | the POOL field of a record reached through a local handed to a KEPT POOL parameter: the rule reads the root, a local, which may die with this frame (par 4.1) | name the pool through a module variable, or use HEAP or a module pool | `kept-pool-in-pooled-local` |
 | `argument 1 of Grow: a KEPT parameter cannot take the pool scratch -- it dies with this frame (par 4.1); give it a pool that outlives the call: HEAP, a module's pool, or a POOL parameter declared KEPT` | a local pool handed to a KEPT POOL parameter: the callee keeps what it allocates there past the call, and the pool dies with this frame (par 4.1) | allocate in HEAP or a module's pool (VAR mpool : POOL), or hand on a POOL parameter declared KEPT | `kept-pool-local` |
 | `argument 1 of Grow: a KEPT parameter cannot take the pool r.pool -- it dies with this frame` | the POOL field of a local record handed to a KEPT POOL parameter: the record and its pool die with this frame (par 4.1) | use a module variable's pool field, or a module pool | `kept-pool-local-field` |
+| `argument 2 of Keep: a KEPT parameter cannot take an allocation in pool sp -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T)` | a KEPT argument holds storage of a local pool, and the call also hands over a VAR or OWN argument that outlives this frame, where the callee may keep it; another frame value among the arguments no longer excuses it, since a local pool is freed at the END and never re-homed -- accepted until 2026-11-30 | allocate the kept value in a pool that lives as long as the outer argument -- the caller's own POOL parameter or a module pool (par 4.1, 4.3) | `kept-pool-outer-keeper` |
 | `argument 1 of Grow: a KEPT parameter cannot take the pool h.pool -- it dies when h is disposed` | the POOL field of an owned object handed to a KEPT POOL parameter: DISPOSE frees the pool while the callee's state still points into it (par 4.1) | keep what outlives the object in a module pool; use the object's pool only for what dies with it | `kept-pool-owned-field` |
 | `argument 1 of Grow: borrowed o is kept by the callee -- declare KEPT o (par 4.1)` | the POOL field of a VAR parameter handed to a KEPT POOL parameter: the caller's record may be a local whose pool dies first (par 4.1) | declare the VAR parameter KEPT, as for any borrow the callee keeps | `kept-pool-param-field` |
 | `undeclared retention: borrowed p reaches module state -- declare KEPT p (par 4.1)` | a RECORD handed by value whose fields hold references (a STR, a slice, a pointer) is stored in module state, through a VAR parameter or into the answer; since 2026-10-08 a record value counts as the references it holds | declare the parameter KEPT; a record of scalars needs nothing | `kept-record-value` |
@@ -228,10 +229,13 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `unhandled RAISES Overflow from RAISE -- add it to this procedure's RAISES, or handle it: EXCEPT \| Overflow : ...` | the module declares an EXCEPTION named like a predeclared one -- Overflow, IndexError, OutOfMemory -- and raises it undeclared; until 2026-10-21 the exemption of the predeclared three was by bare name and covered it (par 5) | declare it in the RAISES or handle it; or rename the module's exception so it does not read as the predeclared one | `own-overflow-checked` |
 | `cannot pass UTF where I64 is expected` | a parameter (or a local) has the name of a module CONST and is used as the parameter it is; the refusal shown is an ordinary type error, and the point is that the checker now reads the name as the PARAMETER -- until 2026-10-01 it read it as the constant, so the type error went unseen and the generated C used the parameter | nothing to change in a correct program; give the parameter another name if the shadowing confuses the reader | `param-shadows-const` |
 | `d is declared IN scratch but allocated in p (par 4.3)` | the IN clause of a declaration is the pool rule 2 hands to every callee that grows the object, so it must be the pool the object was allocated in; a buffer grown in the declared pool while the head lives in another dies at the wrong time (par 4.3) | declare the variable IN the pool it is allocated in, or allocate it in the pool it is declared in | `pool-clause-disagrees` |
+| `an allocation in pool scratch dies with this frame; it cannot be stored through r, which outlives it (par 4.3)` | a value holding storage of a local pool is assigned whole to a bare VAR or OWN parameter; frame storage there is re-homed at exit, but a local pool is freed and never re-homed -- accepted until 2026-11-30 | allocate in the caller's pool, handed in as a VAR pool parameter, or in the frame (NEW with no pool), which is re-homed (par 4.3) | `pool-escape-bare-var` |
 | `an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)` | a component of a local record was itself given storage from a local pool (c.pix := NEW (scratch, BYTE, n)) and is answered or stored where it outlives the frame; until 2026-10-03 only the whole record was refused and the field passed (museum/escape-by-component.m9, Png.Raster's crash) | allocate the component in the caller's pool, or build the answer in the frame (NEW (BYTE, n)) so that it is re-homed; a value READ out of a slice that merely lives in a local pool is not this case and stays legal (par 4.3) | `pool-escape-by-component` |
 | `an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)` | the RETURN rule for a name declared IN a local pool, applied by SHAPE: a pool-less name holding an allocation made in a local pool, or a view of one, answers storage that is freed when the frame exits; a STR alone is re-homed at exit (par 4.3) | answer frame storage (NEW (T), rule 1) or allocate in a pool the caller hands in | `pool-escape-by-shape` |
 | `pool-interior pointer escapes its pool` | PTR T IN pool cannot outlive its pool, and this pool dies with the frame | take the pool as a VAR parameter so the caller owns it, or return by value (docs/pools.md) | `pool-escape-on-return` |
 | `an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)` | a call whose callee takes a POOL and answers a pointer-bearing value (a slice, a pointer, a record holding one) answers INTO that pool, as the parameter promises; handed a LOCAL pool, the answer dies with the frame, and here it is returned or stored where the frame's end would be read -- a string answer is exempt, being copied out at exit | give the callee a pool that outlives the use -- the caller's, through a VAR pool parameter of your own -- or build the answer in the frame (NEW with no pool) and let the frame rules re-home it; copying a scratch-pool answer into a KEPT parameter is the same escape | `pool-escape-via-callee` |
+| `an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)` | a callee filled a local of this procedure from a pool local to it, so the local holds that pool's storage, and the local is returned or copied where it outlives the frame -- the call left the local untainted until 2026-11-30, and the caller read freed memory | fill it from a pool the caller hands in, through a VAR pool parameter of your own, or read what you need from the local before the frame ends (par 4.3) | `pool-into-local-returned` |
+| `a call of Fill stores what it allocates in pool p into g, which outlives it: p is local to this procedure and its storage dies at its END -- pass a pool that lives as long as g (par 4.3)` | the callee stores NEW (pool, ...) in a field of its VAR parameter, so the variable holds storage of the pool it was handed; handed a pool local to the caller, the storage dies at the caller's END while the variable lives on -- the summary missed a NEW and saw only calls, accepted until 2026-11-30 (airgradient's Escape.m9) | hand the call a pool that lives as long as the variable -- the caller's own POOL parameter or a module pool -- or keep the result in a local of the same procedure (par 4.3) | `pool-into-var-by-new` |
 | `a call of Fill stores what it allocates in pool p into g, which outlives it: p is local to this procedure and its storage dies at its END -- pass a pool that lives as long as g (par 4.3)` | the callee keeps what it allocates in its POOL parameter in its VAR parameter (directly or through a further call), so the variable points into that pool; a pool local to the caller dies at the caller's END while the variable lives on -- oneflux's PeriodPool, a use after free accepted until 2026-10-30 | hand the call a pool that lives as long as the variable -- the caller's own POOL parameter or a module pool -- or keep the result in a local of the same procedure | `pool-into-var-outlives` |
 | `an allocation in pool p, the caller's, may die before module variable last is read (par 4.3)` | an allocation in a POOL parameter -- the caller's pool, perhaps a local that dies when the caller returns -- is kept in a module variable (par 4.3) | allocate it in the module's own pool (VAR mpool : POOL ; NEW (mpool, T)) or in HEAP, or copy a string: Text.Keep (mpool, s) | `pool-param-into-module` |
 | `an allocation in pool scratch dies with this frame; it cannot be stored through v, which outlives it (par 4.3)` | an allocation in a LOCAL pool, or a name declared IN one, dies with the frame and is neither re-homed nor adopted at exit, so it may not be stored through a reference parameter, in a module variable, through KEPT, or in a name declared IN a pool that outlives the frame (par 4.3) | allocate in the pool the destination lives in, or in the frame (NEW (T)) so that the store adopts it | `pool-ptr-via-var` |
@@ -4228,6 +4232,54 @@ BEGIN
 END m.
 ```
 
+### kept-pool-outer-keeper
+
+`argument 2 of Keep: a KEPT parameter cannot take an allocation in pool sp -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T)`
+
+```
+(* A KEPT argument holds a local pool's storage, and another argument
+   is a frame value too, so the keeper exemption let it pass.  But the
+   call also hands over the caller's VAR record, and the callee kept the
+   value there.  A local pool is freed at the END and never re-homed.
+   This passed until 2026-11-30 (Keeper.m9).  The legal form comes
+   first: the same call with the local keeper only. *)
+MODULE m ;
+TYPE
+  R = RECORD
+    v : SLICE OF I64 ;
+  END ;
+PROCEDURE Link (VAR b: R ; RO KEPT ks: SLICE OF I64) =
+BEGIN
+  b.v := ks
+END Link ;
+PROCEDURE Keep (VAR b: R ; RO KEPT ks: SLICE OF I64 ; VAR out: R) =
+BEGIN
+  out.v := ks
+END Keep ;
+PROCEDURE Local () =
+VAR
+  sp : POOL ;
+  b : R ;
+  ks : SLICE OF I64 ;
+BEGIN
+  b.v := NEW (sp, I64, 4) ;
+  ks := NEW (sp, I64, 4) ;
+  Link (b, ks)
+END Local ;
+PROCEDURE Bad (VAR out: R) =
+VAR
+  sp : POOL ;
+  b : R ;
+  ks : SLICE OF I64 ;
+BEGIN
+  b.v := NEW (sp, I64, 4) ;
+  ks := NEW (sp, I64, 4) ;
+  Keep (b, ks, out)
+END Bad ;
+BEGIN
+END m.
+```
+
 ### kept-pool-owned-field
 
 `argument 1 of Grow: a KEPT parameter cannot take the pool h.pool -- it dies when h is disposed`
@@ -5679,6 +5731,40 @@ BEGIN
 END m.
 ```
 
+### pool-escape-bare-var
+
+`an allocation in pool scratch dies with this frame; it cannot be stored through r, which outlives it (par 4.3)`
+
+```
+(* A record holding a local pool's storage is assigned whole to a bare
+   VAR parameter.  The generator re-homes a bare VAR parameter's frame
+   storage at exit, but a local pool's storage is freed and never
+   re-homed.  This passed until 2026-11-30, and the caller read freed
+   memory.  The legal form comes first: frame storage through the bare
+   VAR parameter. *)
+MODULE m ;
+TYPE
+  R = RECORD
+    v : SLICE OF I64 ;
+  END ;
+PROCEDURE Frame (VAR r: R) =
+VAR s : R ;
+BEGIN
+  s.v := NEW (I64, 4) ;
+  r := s
+END Frame ;
+PROCEDURE Bad (VAR r: R) =
+VAR
+  scratch : POOL ;
+  s : R ;
+BEGIN
+  s.v := NEW (scratch, I64, 4) ;
+  r := s
+END Bad ;
+BEGIN
+END m.
+```
+
 ### pool-escape-by-component
 
 `an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)`
@@ -5764,6 +5850,99 @@ BEGIN RETURN s + '' END AsText ;
 PROCEDURE F (RO s: STR) : SLICE OF BYTE RAISES ValueRange =
 VAR scratch : POOL ;
 BEGIN RETURN Octets (scratch, s) END F ;
+BEGIN
+END m.
+```
+
+### pool-into-local-returned
+
+`an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)`
+
+```
+(* A callee fills a LOCAL record from the caller's local pool, and the
+   caller returns the record.  The answer holds a slice of a pool that
+   dies at the RETURN.  Until 2026-11-30 the call left the local
+   untainted, so the RETURN passed.  The caller read freed memory
+   (airgradient's Escape.m9).  Legal forms come first: the local read
+   inside the frame, and a record filled from the caller's own pool and
+   returned. *)
+MODULE m ;
+TYPE
+  R = RECORD
+    v : SLICE OF I64 ;
+  END ;
+PROCEDURE Fill (VAR pool: POOL ; VAR r: R) =
+BEGIN
+  r.v := NEW (pool, I64, 4)
+END Fill ;
+PROCEDURE Count () : I64 =
+VAR
+  scratch : POOL ;
+  r : R ;
+BEGIN
+  Fill (scratch, r) ;
+  RETURN LEN (r.v)
+END Count ;
+PROCEDURE Make (VAR pool: POOL) : R =
+VAR r : R ;
+BEGIN
+  Fill (pool, r) ;
+  RETURN r
+END Make ;
+PROCEDURE Bad () : R =
+VAR
+  scratch : POOL ;
+  r : R ;
+BEGIN
+  Fill (scratch, r) ;
+  RETURN r
+END Bad ;
+BEGIN
+END m.
+```
+
+### pool-into-var-by-new
+
+`a call of Fill stores what it allocates in pool p into g, which outlives it: p is local to this procedure and its storage dies at its END -- pass a pool that lives as long as g (par 4.3)`
+
+```
+(* The callee stores NEW (pool, ...) itself into a field of its VAR
+   record parameter.  It is handed a pool local to the caller and a
+   module variable.  The variable keeps a slice of a pool that dies at
+   the caller's END.  The summary saw a call that takes the pool and
+   missed the NEW.  So this passed until 2026-11-30, and the caller read
+   freed memory (airgradient's Escape.m9).  Legal forms come first: a
+   local pool filling a local read in the frame, and a module pool
+   filling the module variable. *)
+MODULE m ;
+TYPE
+  R = RECORD
+    v : SLICE OF I64 ;
+  END ;
+VAR
+  g : R ;
+  mp : POOL ;
+PROCEDURE Fill (VAR pool: POOL ; VAR r: R) =
+BEGIN
+  r.v := NEW (pool, I64, 4)
+END Fill ;
+PROCEDURE Local () : I64 =
+VAR
+  p : POOL ;
+  r : R ;
+BEGIN
+  Fill (p, r) ;
+  RETURN LEN (r.v)
+END Local ;
+PROCEDURE Module () =
+BEGIN
+  Fill (mp, g)
+END Module ;
+PROCEDURE Bad () =
+VAR p : POOL ;
+BEGIN
+  Fill (p, g)
+END Bad ;
 BEGIN
 END m.
 ```

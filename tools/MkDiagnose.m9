@@ -379,7 +379,11 @@ CONST
     'interp-void-call',
     'interp-char-array',
     'interp-kept',
-    'task-argument-record'
+    'task-argument-record',
+    'pool-into-var-by-new',
+    'pool-into-local-returned',
+    'pool-escape-bare-var',
+    'kept-pool-outer-keeper'
   ] ;
   Cause = [
     'ADR takes the address of a value, which is the one thing the memory rules cannot check',
@@ -724,7 +728,11 @@ CONST
     'a hole holds a call of a procedure that answers nothing, so there is no value to write',
     'a hole holds a SLICE OF CHAR, which is characters edited in place and no string; nothing converts it silently',
     'an interpolation literal is the concatenation it stands for, built in this frame; a KEPT parameter would keep it past the frame, as it would a chain of +',
-    'a THREAD or a TASK is handed a record that is not a monitor, such as a VAR parameter of the procedure that starts it; a thread takes one word, a pointer or a monitor by its address'
+    'a THREAD or a TASK is handed a record that is not a monitor, such as a VAR parameter of the procedure that starts it; a thread takes one word, a pointer or a monitor by its address',
+    "the callee stores NEW (pool, ...) in a field of its VAR parameter, so the variable holds storage of the pool it was handed; handed a pool local to the caller, the storage dies at the caller's END while the variable lives on -- the summary missed a NEW and saw only calls, accepted until 2026-11-30 (airgradient's Escape.m9)",
+    "a callee filled a local of this procedure from a pool local to it, so the local holds that pool's storage, and the local is returned or copied where it outlives the frame -- the call left the local untainted until 2026-11-30, and the caller read freed memory",
+    'a value holding storage of a local pool is assigned whole to a bare VAR or OWN parameter; frame storage there is re-homed at exit, but a local pool is freed and never re-homed -- accepted until 2026-11-30',
+    'a KEPT argument holds storage of a local pool, and the call also hands over a VAR or OWN argument that outlives this frame, where the callee may keep it; another frame value among the arguments no longer excuses it, since a local pool is freed at the END and never re-homed -- accepted until 2026-11-30'
   ] ;
   Fix = [
     'put the procedure in an UNSAFE module, or pass a SLICE/VAR instead of an address (par 7)',
@@ -1069,7 +1077,11 @@ CONST
     'call a function that answers a value, or make the call a statement of its own before the literal (par 2.3)',
     'write ${UTF (cs)}, which makes the string and RAISES ValueRange for a character no text holds (par 2.3)',
     'copy what is kept: Text.Keep (pool, $"...") in a pool that lives as long as the keeper (par 4.1)',
-    'hand the thread the PTR the record is reached through: start it where that pointer is, or pass the pointer down to the procedure that starts it (par 6)'
+    'hand the thread the PTR the record is reached through: start it where that pointer is, or pass the pointer down to the procedure that starts it (par 6)',
+    "hand the call a pool that lives as long as the variable -- the caller's own POOL parameter or a module pool -- or keep the result in a local of the same procedure (par 4.3)",
+    'fill it from a pool the caller hands in, through a VAR pool parameter of your own, or read what you need from the local before the frame ends (par 4.3)',
+    "allocate in the caller's pool, handed in as a VAR pool parameter, or in the frame (NEW with no pool), which is re-homed (par 4.3)",
+    "allocate the kept value in a pool that lives as long as the outer argument -- the caller's own POOL parameter or a module pool (par 4.1, 4.3)"
   ] ;
 
 VAR

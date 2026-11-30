@@ -1,0 +1,52 @@
+MODULE ThreadTask ;
+
+(* ThreadTask starts one TASK from a THREAD and prints `ok', or `oom'
+   when the TASK could not be started.  With M9_CARRIERS=1 the THREAD's
+   task needs a worker carrier that does not exist yet.  tasks.sh holds
+   the worker back (M9_WORKER_DELAY_MS): the start waited 1000 yields,
+   under 5 ms, and a slow runner gave flock OutOfMemory (2026-11-30). *)
+
+IMPORT Io ;
+
+TYPE
+  Done = MONITOR RECORD
+    over, oom : BOOL ;
+  END ;
+
+  Job = RECORD
+    done : Done ;
+  END [SHARABLE] ;
+
+PROCEDURE Finish (VAR d: Done ; oom: BOOL) =
+BEGIN
+  d.oom := oom ;
+  d.over := TRUE ;
+  SIGNAL (d)
+END Finish ;
+
+PROCEDURE AwaitOver (VAR d: Done) : BOOL =
+BEGIN
+  WHILE NOT d.over DO WAIT (d) END ;
+  RETURN d.oom
+END AwaitOver ;
+
+PROCEDURE Nothing (VAR j: Job) =
+BEGIN
+END Nothing ;
+
+PROCEDURE Starter (VAR j: Job) =
+BEGIN
+  TASK (Nothing, jp) ;
+  Finish (j.done, FALSE)
+EXCEPT
+| OutOfMemory : Finish (j.done, TRUE)
+END Starter ;
+
+VAR
+  pool : POOL ;
+  jp : PTR Job IN pool ;
+BEGIN
+  jp := NEW (pool, Job) ;
+  THREAD (Starter, jp) ;
+  IF AwaitOver (jp.done) THEN Io.WriteLine ('oom') ELSE Io.WriteLine ('ok') END
+END ThreadTask.

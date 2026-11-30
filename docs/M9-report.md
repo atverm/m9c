@@ -2214,6 +2214,23 @@ filling anything, is fine (since 2026-10-30; probe
 `pool-into-var-outlives`; until then oneflux's PeriodPool, a use after
 free, was accepted).
 
+Since 2026-11-30 (0.29.3) four more shapes of the same escape are
+refused; each was a use after free that every compiler accepted.  A
+callee keeps what it allocates when it stores `NEW (pool, ...)` in a
+field of its `VAR` parameter, not only when it stores a call's answer
+(`pool-into-var-by-new`).  A plain local that such a callee fills from
+a local pool carries the pool's storage, so a `RETURN` of it or a copy
+of it out is refused where it happens (`pool-into-local-returned`).
+A record holding a local pool's storage may not be assigned whole to a
+bare `VAR` or `OWN` parameter: frame storage there is re-homed at
+exit, a local pool's is freed (`pool-escape-bare-var`; a string is
+still re-homed).  And a `KEPT` argument in a local pool is no longer
+excused by another frame value among the arguments when the callee
+may keep it in a `VAR` or `OWN` argument that outlives the frame
+(`kept-pool-outer-keeper`).  The checker asks the callee's body which
+`KEPT` parameter it keeps in which `VAR` one; a callee it cannot read
+keeps.  The airgradient project's `Escape.m9` found the first two.
+
 A VIEW of frame storage is frame storage (since 2026-10-11): a `SLICE`
 or `GRID` over a concatenation, or the answer of a function that
 answers a view of its argument (`Text.Trim`), may not be kept in a

@@ -9,7 +9,7 @@ MODULE Sabotage ;
    then exits 1 and names it.
 
      runtime/test/Sabotage.m9 srvfix|smtp|rdf M9C PY [NAME-PART]
-     runtime/test/Sabotage.m9 pg|regex|rsa|xml|numpyexact M9C [NAME-PART]
+     runtime/test/Sabotage.m9 pg|regex|rsa|xml|numpyexact|httpget|plotticks M9C [NAME-PART]
 
    Run it from the repository root, or name the root with --root=DIR.
    M9C is the compiler.  PY is a Python with h11 (srvfix), with
@@ -61,14 +61,26 @@ MODULE Sabotage ;
              W3C suites that runtime/test/gold/Rdf.gold lists into a
              folder of the entry's own, and PY runs rdfjudge.py on it.
              At least one of the two must go red; the line says which.
-     The test kinds (pg, regex, xml, rsa, rdf, numpyexact) write no files of their
+       httpget runtime/test/httplimitsabotage.txt, default file
+             corpus/Http.m9; some entries edit runtime/tcpshim.c or
+             tlsshim.c.  The program copies corpus/ and the runtime and
+             runs httpget.sh with the copies as M9LIBRARY_OVERRIDE and
+             M9RUNTIME_OVERRIDE, a folder of its own as HTTPGET_W and
+             HTTPGET_PORT = 41000 + 10 * slot.  Http.SetTimeout
+             (2026-11-27).
+     plotticks  runtime/test/plotticksabotage.txt, default file
+             corpus/Plot.m9.  The program copies corpus/ and runs
+             plotticks.sh with the copy as M9LIBRARY_OVERRIDE.  Plot's
+             ticks (2026-11-30).
+   The test kinds (pg, regex, xml, rsa, rdf, numpyexact) write no files of their
      own outside the entry's folder, so every kind runs side by side.
      docs/datalib-plan.md for pg, regex, xml and rdf.
 
    The entries run SABOTAGE_JOBS at a time (half the cores by default).
    Each of that many threads is one slot: it takes the next entry from
    a monitor, runs it, and reports the verdict through the monitor.  A
-   gate stopped at its limit is red for srvfix and smtp (the gate hung
+   gate stopped at its limit is red for srvfix, smtp, httpget and
+   plotticks (the gate hung
    on the break).  For the test kinds it is HUNG and held: the test did
    not judge.  An entry is HELD when its text is not in the file
    exactly once (stale), when the copy does not build, when the gate
@@ -95,13 +107,18 @@ CONST
   Rsa = 5 ;
   Xml = 6 ;
   Numpy = 7 ;
-  Kinds = ['srvfix', 'smtp', 'pg', 'rdf', 'regex', 'rsa', 'xml', 'numpyexact'] ;
+  HttpGet = 8 ;
+  Ticks = 9 ;
+  Kinds = ['srvfix', 'smtp', 'pg', 'rdf', 'regex', 'rsa', 'xml', 'numpyexact',
+           'httpget', 'plotticks'] ;
   Suite = '/runtime/test/xmlconf/xmlconf' ;
   JldBase = 'https://w3c.github.io/json-ld-api/tests/' ;
   SrvPort0 = 21000 ;
   SrvStep = 100 ;
   SmtpPort0 = 31000 ;
   SmtpStep = 10 ;
+  HttpPort0 = 41000 ;
+  HttpStep = 10 ;
   Limit = 240.0 ;   (* a gate run; a normal srvfix run takes about 60 s *)
   Excluded = ['test', 'gen'] ;   (* runtime folders the copy leaves out *)
 
@@ -355,10 +372,10 @@ BEGIN
 END FreePorts ;
 
 (* CopiesRuntime says whether a kind edits a copy of the runtime too:
-   srvfix (m9rt.c) and rsa (tlsshim.c). *)
+   srvfix (m9rt.c), rsa (tlsshim.c) and httpget (tcpshim.c, tlsshim.c). *)
 PROCEDURE CopiesRuntime (kind: I64) : BOOL =
 BEGIN
-  RETURN kind = Srv OR kind = Rsa
+  RETURN kind = Srv OR kind = Rsa OR kind = HttpGet
 END CopiesRuntime ;
 
 (* CopyTrees copies corpus/ to lib.  For srvfix and rsa it copies the
@@ -471,6 +488,50 @@ BEGIN
     Say (j.b, 'sabotage: red, as it must be: ' + name + ' -- ' + Verdict (r.out, 'FAIL:', FALSE, 150), FALSE)
   END
 END GateSmtp ;
+
+(* GateScript runs a gate script of runtime/test with the copies: the
+   library always, the runtime, a folder and a port block for httpget.
+   It prints the verdict, with the gate's last lines when it passed. *)
+PROCEDURE GateScript (VAR j: Job ; RO name, w, rt, lib: STR ; slot: I64)
+  RAISES ValueRange, Failed =
+VAR
+  p : POOL ;
+  env : SLICE OF STR ;
+  r : System.Result ;
+  base : I64 ;
+  script : STR ;
+BEGIN
+  base := HttpPort0 + HttpStep * slot ;
+  env := NEW (p, STR, 5) ;
+  env[0] := Text.Keep (p, 'M9C=' + j.m9c) ;
+  env[1] := Text.Keep (p, 'M9LIBRARY_OVERRIDE=' + lib) ;
+  IF j.kind = HttpGet THEN
+    script := 'httpget.sh' ;
+    env[2] := Text.Keep (p, 'M9RUNTIME_OVERRIDE=' + rt) ;
+    env[3] := Text.Keep (p, 'HTTPGET_W=' + w + '/work') ;
+    env[4] := Text.Keep (p, 'HTTPGET_PORT=' + Fmt.I64Str (base)) ;
+    BEGIN
+      r := Run (p, j.root + '/runtime/test/' + script, NEW (p, STR, 0), env, Limit)
+    FINALLY
+      FreePorts (base, HttpStep)
+    END
+  ELSE
+    script := 'plotticks.sh' ;
+    r := Run (p, j.root + '/runtime/test/' + script, NEW (p, STR, 0), SLICE (env, 0, 2), Limit)
+  END ;
+  IF r.stopped THEN
+    Say (j.b, 'sabotage: red, as it must be: ' + name + ' -- ' + script + ' hung for 240 s', FALSE)
+  ELSIF Text.Contains (r.out, 'does not link') OR Text.Contains (r.out, 'does not build') THEN
+    (* a copy that does not build judged nothing: held, not red (the
+       httpget kind on a Mac without OpenSSL's paths, 2026-11-30) *)
+    Say (j.b, 'sabotage: HELD (the copy does not build): ' + name + ' -- '
+              + Verdict (r.out, 'FAIL', FALSE, 150), TRUE)
+  ELSIF r.status = 0 THEN
+    Say (j.b, 'sabotage: PASSED (' + script + ' missed it): ' + name + 0AC + Tail (r.out, 20), TRUE)
+  ELSE
+    Say (j.b, 'sabotage: red, as it must be: ' + name + ' -- ' + Verdict (r.out, 'FAIL', TRUE, 150), FALSE)
+  END
+END GateScript ;
 
 (* CheckOnly checks the edited module with m9c --check and runs no
    gate.  It finds a stale @new fast, without the test or a server.  An
@@ -777,6 +838,7 @@ BEGIN
     | Smtp : GateSmtp (j, e.name, w, slot)
     | Rdf : GateRdf (j, e.name, w, rt, lib)
     | Numpy : GateNumpy (j, e.name, w, lib)
+    | HttpGet, Ticks : GateScript (j, e.name, w, rt, lib, slot)
     ELSE GateTest (j, e.name, w, rt, lib)
     END
   FINALLY
@@ -935,7 +997,7 @@ BEGIN
   IF i = Srv OR i = Smtp OR i = Rdf THEN np := 3 END ;
   IF i < 0 OR LEN (pos) < np OR LEN (pos) > np + 1 THEN
     Io.ErrLine ('usage: Sabotage.m9 srvfix|smtp|rdf M9C PY [NAME-PART] [--root=DIR] [--data=FILE] [--list]') ;
-    Io.ErrLine ('       Sabotage.m9 pg|regex|rsa|xml|numpyexact M9C [NAME-PART] [--root=DIR] [--data=FILE] [--list]') ;
+    Io.ErrLine ('       Sabotage.m9 pg|regex|rsa|xml|numpyexact|httpget|plotticks M9C [NAME-PART] [--root=DIR] [--data=FILE] [--list]') ;
     RETURN 2
   END ;
   j := NEW (pool, Job) ;
@@ -961,6 +1023,12 @@ BEGIN
   | Numpy :
       data := 'runtime/test/numpyexactsabotage.txt' ;
       dflt := 'corpus/NumpyExact.m9'
+  | HttpGet :
+      data := 'runtime/test/httplimitsabotage.txt' ;
+      dflt := 'corpus/Http.m9'
+  | Ticks :
+      data := 'runtime/test/plotticksabotage.txt' ;
+      dflt := 'corpus/Plot.m9'
   ELSE data := 'runtime/test/xmlsabotage.txt' ; dflt := 'corpus/Xml.m9'
   END ;
   data := Absolute (pool, j.root, System.Value ('--data', data)) ;

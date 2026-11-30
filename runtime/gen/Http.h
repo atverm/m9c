@@ -54,6 +54,7 @@ struct Http_Conn {
   int64_t n;
   bool eof;
   bool gotAny;
+  bool timedOut;
 };
 
 typedef struct Http_Cookie Http_Cookie;
@@ -77,6 +78,8 @@ struct Http_Client {
   m9_sl_UTF8 host;
   int64_t port;
   int64_t kept;
+  int64_t connectMs;
+  int64_t readMs;
 };
 
 typedef struct Http_Stream Http_Stream;
@@ -104,6 +107,7 @@ Http_Client * Http_NewClient (m9_pool *pool, m9_state *err);
 m9_sl_BYTE Http_Send (m9_pool *pool, Http_Client * *cl, m9_pool *cl_pool, m9_sl_UTF8 method, m9_sl_UTF8 url, m9_sl_UTF8 headers, m9_sl_BYTE body, int64_t cap, int64_t *status, m9_sl_UTF8 *respHeaders, m9_state *err);
 m9_sl_UTF8 Http_SendText (m9_pool *pool, Http_Client * *cl, m9_pool *cl_pool, m9_sl_UTF8 method, m9_sl_UTF8 url, m9_sl_UTF8 headers, m9_sl_UTF8 text, int64_t cap, int64_t *status, m9_sl_UTF8 *respHeaders, m9_state *err);
 void Http_CloseClient (Http_Client * *cl, m9_pool *cl_pool, m9_state *err);
+void Http_SetTimeout (Http_Client * *cl, m9_pool *cl_pool, int64_t connectMs, int64_t readMs, m9_state *err);
 int64_t Http_Kept (Http_Client * cl, m9_state *err);
 m9_sl_UTF8 Http_CookieValue (Http_Client * cl, m9_sl_UTF8 name, m9_state *err);
 Http_Stream * Http_Open (m9_pool *pool, m9_sl_UTF8 method, m9_sl_UTF8 url, m9_sl_UTF8 headers, m9_sl_BYTE body, m9_state *err);

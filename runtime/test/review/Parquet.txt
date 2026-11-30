@@ -3,9 +3,9 @@ REVIEW Parquet -- 90 procedures with a body, 41 of them functions; 8 headings in
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path              41
   assignments                                   469
-  arguments                                    1242
+  arguments                                    1254
   RETURN values                                  72
-  operands of a comparison or an operator       668
+  operands of a comparison or an operator       669
   CASE labels                                     0
   THREAD arguments                                0
   CASE over variants, proved total                1
@@ -39,7 +39,7 @@ TRUSTED -- outside what the checker can see
 
 COUNTED -- how much there was to check
   CASE statements                                 1
-  RAISE statements                               99
+  RAISE statements                              101
   handlers                                       40
   NEW in the frame                                1
   NEW in a named pool                            38

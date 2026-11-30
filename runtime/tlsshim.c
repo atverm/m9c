@@ -90,9 +90,11 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
+#include <time.h>
 #endif
 
 int tcp_connect (const char *host, int port);   /* tcpshim.c */
+int tcp_connect_ms (const char *host, int port, int64_t ms);  /* tcpshim.c */
 int tcp_close (int fd);                         /* tcpshim.c */
 int tcp_rcvtimeo (int fd, int64_t ms);          /* tcpshim.c */
 
@@ -295,20 +297,49 @@ static void expect_host (SSL *ssl, const char *host)
     X509_VERIFY_PARAM_set1_host (vp, host, 0);
 }
 
-static int handshake (SSL *ssl, int fd, int nb)
+/* now_ms answers a monotonic clock in ms, for a handshake's
+   deadline, as tcpshim.c's does for a connect's. */
+static int64_t now_ms (void)
+{
+#ifdef _WIN32
+  return (int64_t) GetTickCount64 ();
+#else
+  struct timespec t;
+  clock_gettime (CLOCK_MONOTONIC, &t);
+  return (int64_t) t.tv_sec * 1000 + t.tv_nsec / 1000000;
+#endif
+}
+
+/* The handshake ends by `end' on the monotonic clock, or never when
+   end is negative.  The deadline holds only where the socket is
+   non-blocking (nb).  A blocking one waits in the socket. */
+static int handshake (SSL *ssl, int fd, int nb, int64_t end)
 {
   int r;
+  int64_t left;
   for (;;) {
     ERR_clear_error ();
     r = SSL_connect (ssl);
     if (r == 1) return 1;
-    if (!nb || !wait_ssl (fd, SSL_get_error (ssl, r), -1)) return 0;
+    left = -1;
+    if (end >= 0 && (left = end - now_ms ()) <= 0) return 0;
+    if (!nb || !wait_ssl (fd, SSL_get_error (ssl, r), left)) return 0;
   }
 }
 
-int tls_connect (const char *host, int port)
+/* connect_tls is tls_connect with a limit of ms for the connection
+   and the handshake together; ms <= 0 is no limit.  It answers -2
+   when the limit ran out.  A thread's socket is made non-blocking for
+   the handshake alone, so that the handshake keeps the deadline as
+   a task's does.  Windows has no poll here: its socket waits at most
+   ms in each read of the handshake instead (SO_RCVTIMEO). */
+static int connect_tls (const char *host, int port, int64_t ms)
 {
-  int h, fd, nb;
+  int h, fd, nb, tmp = 0, ok, timed;
+  int64_t end = ms > 0 ? now_ms () + ms : -1;
+#ifndef _WIN32
+  int f = 0;
+#endif
   SSL *ssl;
 
   ctx_init ();
@@ -319,28 +350,58 @@ int tls_connect (const char *host, int port)
 
   /* Everything below is OUTSIDE the lock.  The handshake is the
      expensive part, and serialising it would defeat the exercise. */
-  fd = tcp_connect (host, port);
-  if (fd < 0) { release (h); return -1; }
+  fd = ms > 0 ? tcp_connect_ms (host, port, ms) : tcp_connect (host, port);
+  if (fd < 0) { release (h); return fd; }
 
   ssl = SSL_new (shared_ctx);
   if (ssl == NULL) { tcp_close (fd); release (h); return -1; }
 
   nb = go_nonblocking (fd);
+  if (ms > 0 && !nb) {
+#ifndef _WIN32
+    f = fcntl (fd, F_GETFL);
+    tmp = f >= 0 && fcntl (fd, F_SETFL, f | O_NONBLOCK) == 0;
+#else
+    tcp_rcvtimeo (fd, ms);
+#endif
+  }
   SSL_set_fd (ssl, fd);
   SSL_set_tlsext_host_name (ssl, host);
   expect_host (ssl, host);
-  if (!handshake (ssl, fd, nb))
+  ok = handshake (ssl, fd, nb || tmp, nb || tmp ? end : -1);
+#ifndef _WIN32
+  if (tmp) fcntl (fd, F_SETFL, f);
+#else
+  if (ms > 0 && !nb) tcp_rcvtimeo (fd, 0);
+#endif
+  if (!ok)
   {
+    timed = end >= 0 && now_ms () >= end;
+#ifdef _WIN32
+    timed = timed || (ms > 0 && WSAGetLastError () == WSAETIMEDOUT);
+#endif
     SSL_free (ssl);
     tcp_close (fd);
     release (h);
-    return -1;
+    return timed ? -2 : -1;
   }
 
   slots[h].ssl = ssl;
   slots[h].fd = fd;
   slots[h].nb = nb;
   return h;
+}
+
+int tls_connect (const char *host, int port)
+{
+  return connect_tls (host, port, 0);
+}
+
+/* tls_connect_ms answers -2 when ms ran out (2026-11-27, Http's
+   connect timeout). */
+int tls_connect_ms (const char *host, int port, int64_t ms)
+{
+  return connect_tls (host, port, ms);
 }
 
 /* tls_wrap runs TLS over a socket the caller already has and has
@@ -363,7 +424,7 @@ int tls_wrap (int fd, const char *host)
   SSL_set_fd (ssl, fd);
   SSL_set_tlsext_host_name (ssl, host);
   expect_host (ssl, host);
-  if (!handshake (ssl, fd, nb))
+  if (!handshake (ssl, fd, nb, -1))
   {
     SSL_free (ssl);
 #ifndef _WIN32
@@ -382,10 +443,11 @@ int tls_wrap (int fd, const char *host)
 /* tls_read and tls_write call again after a wait only on a task's
    handle.  On a thread's, WANT_READ means SO_RCVTIMEO ran out, and
    the answer is -1 as before. */
-int64_t tls_read (int h, void *buf, size_t n)
+static int64_t read_tls (int h, void *buf, size_t n, int *timed)
 {
   int got, e;
   SSL *ssl;
+  *timed = 0;
   if (h < 0 || h >= TLS_MAX || !slots[h].used || slots[h].ssl == NULL)
     return -1;
   ssl = slots[h].ssl;
@@ -396,9 +458,32 @@ int64_t tls_read (int h, void *buf, size_t n)
     e = SSL_get_error (ssl, got);
     /* a clean shutdown is end of data, not an error */
     if (e == SSL_ERROR_ZERO_RETURN) return 0;
-    if (!slots[h].nb || !wait_ssl (slots[h].fd, e, rcv_ms (slots[h].fd)))
+    if (!slots[h].nb || !wait_ssl (slots[h].fd, e, rcv_ms (slots[h].fd))) {
+      /* WANT_READ here means the wait ran out.  Windows reports the
+         socket's own timeout as a failed call. */
+      *timed = e == SSL_ERROR_WANT_READ || e == SSL_ERROR_WANT_WRITE;
+#ifdef _WIN32
+      *timed = *timed || (e == SSL_ERROR_SYSCALL && WSAGetLastError () == WSAETIMEDOUT);
+#endif
       return got == 0 ? 0 : -1;
+    }
   }
+}
+
+int64_t tls_read (int h, void *buf, size_t n)
+{
+  int timed;
+  return read_tls (h, buf, n, &timed);
+}
+
+/* tls_read_to is tls_read that tells a timeout apart, as tcp_read_to
+   does: -2 when the receive timeout ran out, -1 for any other
+   failure. */
+int64_t tls_read_to (int h, void *buf, size_t n)
+{
+  int timed;
+  int64_t r = read_tls (h, buf, n, &timed);
+  return r < 0 && timed ? -2 : r;
 }
 
 int64_t tls_write (int h, const void *buf, size_t n)

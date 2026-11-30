@@ -15,6 +15,7 @@ Prints one FAIL line per disagreement and `PASS (n checks) -- NAME`, or
 `SKIP: ...` when the reader is not installed; exits 1 on any FAIL."""
 import math
 import struct
+import json
 import sys
 
 checks = 0
@@ -69,7 +70,7 @@ NOTE = ["", "ok", "°C", "µmol m-2 s-1", "a", "b", "c", "d", "e", "f"]
 DAY = [r % 3 == 0 for r in range(ROWS)]
 US = [1672531200000000 + r * 1800000000 for r in range(ROWS)]
 NS = [u * 1000 for u in US]
-COLUMNS = ["TA", "SW", "QC", "Q16", "H", "N", "B", "NOTE", "DAY", "time", "tns"]
+COLUMNS = ["TA", "SW", "QC", "Q16", "H", "N", "B", "NOTE", "DAY", "time", "tns", "tus"]
 
 
 def same_reals(got, want, width):
@@ -104,7 +105,8 @@ def parquet(d):
     ok("opt: ten rows", t.num_rows == ROWS)
     want = {"TA": pa.float32(), "SW": pa.float64(), "QC": pa.int8(), "Q16": pa.int8(),
             "H": pa.int16(), "N": pa.int64(), "B": pa.uint8(), "NOTE": pa.string(),
-            "DAY": pa.bool_(), "time": pa.timestamp("us"), "tns": pa.timestamp("ns", tz="UTC")}
+            "DAY": pa.bool_(), "time": pa.timestamp("us"), "tns": pa.timestamp("ns", tz="UTC"),
+            "tus": pa.timestamp("us", tz="UTC")}
     for c in COLUMNS:
         ok(f"opt: {c} is {want[c]} (pyarrow says {t.schema.field(c).type})",
            t.schema.field(c).type == want[c])
@@ -115,15 +117,15 @@ def parquet(d):
         if c in ("QC", "Q16"):
             ok(f"opt: {c} is INT32 annotated INT(8, signed) ({col.logical_type}, {col.converted_type})",
                col.physical_type == "INT32" and col.converted_type == "INT_8")
-        if c == "time":
-            lt = col.logical_type.to_json()
-            ok(f"opt: time is TIMESTAMP(MICROS, not adjusted to UTC) ({lt})",
-               col.physical_type == "INT64" and '"timeUnit": "microseconds"' in lt
-               and '"isAdjustedToUTC": false' in lt)
-        if c == "tns":
-            lt = col.logical_type.to_json()
-            ok(f"opt: tns is TIMESTAMP(NANOS, adjusted to UTC) ({lt})",
-               '"timeUnit": "nanoseconds"' in lt and '"isAdjustedToUTC": true' in lt)
+        # the logical type's JSON is compared by parsed value: pyarrow 26
+        # writes it without the spaces 25 put after a colon
+        if c in ("time", "tns", "tus"):
+            lt = json.loads(col.logical_type.to_json())
+            unit, utc = {"time": ("microseconds", False), "tns": ("nanoseconds", True),
+                         "tus": ("microseconds", True)}[c]
+            ok(f"opt: {c} is TIMESTAMP({unit}, {'adjusted to' if utc else 'not adjusted to'} UTC) ({lt})",
+               col.physical_type == "INT64" and lt.get("Type") == "Timestamp"
+               and lt.get("timeUnit") == unit and lt.get("isAdjustedToUTC") is utc)
         nullable = c not in ("NOTE", "DAY")
         ok(f"opt: {c} is {'OPTIONAL' if nullable else 'REQUIRED'}",
            (col.max_definition_level == 1) == nullable)
@@ -140,6 +142,8 @@ def parquet(d):
     ok("opt: time, microseconds since the epoch",
        t.column("time").cast(pa.int64()).to_pylist() == US)
     ok("opt: tns, nanoseconds", t.column("tns").cast(pa.int64()).to_pylist() == NS)
+    ok("opt: tus, microseconds since the epoch, in UTC",
+       t.column("tus").cast(pa.int64()).to_pylist() == US)
     ok("opt: the null count is the missing cells and no more",
        sum(t.column(c).null_count for c in COLUMNS) == 2 + 2 + 1 + 1 + 1 + 1)
     kv = md.metadata or {}
@@ -173,6 +177,7 @@ def parquet(d):
     ok("plain: QC is int32 with its sentinel",
        p.schema.field("QC").type == pa.int32() and p.column("QC").to_pylist()[4] == -2147483648)
     ok("plain: time is a bare int64", p.schema.field("time").type == pa.int64())
+    ok("plain: tus is a bare int64", p.schema.field("tus").type == pa.int64())
     ok("plain: no key-value metadata", not pq.ParquetFile(d + "/plain.parquet").metadata.metadata)
     done("columnar parquet (pyarrow reads M9)")
 

@@ -1,0 +1,28 @@
+(* EXPECT: an allocation in pool scratch dies with this frame; it cannot be stored through r, which outlives it (par 4.3) *)
+(* A record holding a local pool's storage is assigned whole to a bare
+   VAR parameter.  The generator re-homes a bare VAR parameter's frame
+   storage at exit, but a local pool's storage is freed and never
+   re-homed.  This passed until 2026-11-30, and the caller read freed
+   memory.  The legal form comes first: frame storage through the bare
+   VAR parameter. *)
+MODULE m ;
+TYPE
+  R = RECORD
+    v : SLICE OF I64 ;
+  END ;
+PROCEDURE Frame (VAR r: R) =
+VAR s : R ;
+BEGIN
+  s.v := NEW (I64, 4) ;
+  r := s
+END Frame ;
+PROCEDURE Bad (VAR r: R) =
+VAR
+  scratch : POOL ;
+  s : R ;
+BEGIN
+  s.v := NEW (scratch, I64, 4) ;
+  r := s
+END Bad ;
+BEGIN
+END m.

@@ -141,9 +141,13 @@ PROCEDURE SetLogX (on: BOOL) ;
 PROCEDURE SetLogY (on: BOOL) ;
   (* SetLogX and SetLogY give a base-10 logarithmic axis, for lines,
      dots and bars alike.
-     Ticks land on the decades rather than on NiceStep's round
-     numbers, and are labelled as the values themselves (100, not
-     10^2), which is what a reader of a small chart wants.
+     Over more than three decades the ticks land on the decades.
+     Over one to three they land on 1, 2 and 5 of each decade, and
+     under one on 1 to 9 of each.  When that gives fewer than two,
+     NiceStep's round values are placed on the log axis.  A tick is
+     labelled as the value itself (100, not 10^2), which is what a
+     reader of a small chart wants.  No tick is drawn outside the
+     axis (until 2026-11-30 the decade below the lower end was).
 
      A value that cannot be shown on a log axis (zero or negative)
      is SKIPPED, the same treatment NaN gets, rather than clamped
@@ -233,8 +237,9 @@ PROCEDURE RenderTaylor (RO title: STR ;
 (* ---- a time-series chart (2026-10-03; the author: "lift chart into
    plot" -- m9curve's Chart.m9, which drew the ICOS Curve) ----------
 
-   Chart draws one figure: a time axis in years, months or days as the
-   window asks, a value axis with a hairline grid, a shaded band in two
+   Chart draws one figure: a time axis in years, months, days or, for
+   a window of three days or less, clock times in UTC (hh:mm, hh:mm:ss
+   for a step under a minute, the date at midnight), a value axis with a hairline grid, a shaded band in two
    depths, lines, a cloud of small dots, a legend that wraps, a label at
    the end of a line when there is room for every one, and an invisible
    hover layer a page's script can read.  Everything about the DATA is
@@ -308,6 +313,20 @@ PROCEDURE Chart (RO s: ChartSpec) : STR
      still answers a figure: the axes, and a line saying there is no
      data. *)
 
+PROCEDURE SetZone (RO at, off: SLICE OF I64) ;
+  (* SetZone sets the clock Chart labels its time axis in.  The clock
+     holds until the next SetZone.  off[0] is the offset east of UTC in
+     seconds from the start.  off[i] holds from the epoch second at[i]
+     on, and at[0] is not read.  At most 64 entries are kept.  None, or
+     empty slices, give UTC, the clock before any SetZone.
+
+     The x values stay epoch days, and only the ticks move.  Each tick
+     falls on a whole step of the local clock.  So a clock set back
+     labels the repeated hour twice, and one set forward skips it.  The
+     day ticks, on windows of 3 to 62 days, fall on local midnights.
+     It was added for the airgradient project's charts, which show
+     local time (2026-11-30). *)
+
 PROCEDURE MonthName (m: I64) : STR ;
   (* MonthName answers 'Jan' .. 'Dec' for 1 .. 12. *)
 
@@ -361,8 +380,14 @@ IMPORT Time ;
 VAR
   heatLo, heatHi : F64 ;
   heatFixed : BOOL ;
+  zAt, zOff : ARRAY 64 OF I64 ;    (* SetZone's clock, MaxZone entries *)
+  zN : I64 ;                       (* the entries kept; 0 is UTC *)
 
 CONST
+  (* SubDay holds the clock steps of a short time axis, in seconds. *)
+  SubDay = [ 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800,
+             3600, 7200, 10800, 21600, 43200 ] ;
+  MaxZone = 64 ;          (* SetZone's entries kept *)
   MaxSer  = 4 ;
   MaxPts  = 8192 ;        (* was 1024: a year of hourly-selected obs
                              at one station is ~1 700 rows, and the
@@ -607,6 +632,57 @@ BEGIN
   IF lg THEN RETURN Log10 (v) END ;
   RETURN v
 END Axis ;
+
+PROCEDURE SetZone (RO at, off: SLICE OF I64) =
+VAR
+  i : I64 ;
+BEGIN
+  zN := 0 ;
+  FOR i := 0 TO LEN (off) - 1 DO
+    IF (i < MaxZone) AND (i < LEN (at)) THEN
+      zAt[i] := at[i] ;
+      zOff[i] := off[i] ;
+      zN := i + 1
+    END
+  END
+END SetZone ;
+
+(* ZoneTicks writes the ticks of one step, in seconds, between the epoch
+   seconds lo and hi.  The ticks fall where SetZone's clock is a whole
+   step, in each part of constant offset.  A step of whole days is
+   labelled with the local date, any other with ClockLabel. *)
+PROCEDURE ZoneTicks (VAR d: PTR DynStr.DString ; RO g: Geo ; lo, hi, step: I64)
+  RAISES ValueRange =
+VAR
+  i, n, a, b, off, loc, guard, y, m, dd : I64 ;
+BEGIN
+  n := zN ;
+  IF n = 0 THEN n := 1 END ;
+  guard := 0 ;
+  FOR i := 0 TO n - 1 DO
+    off := 0 ;
+    IF zN > 0 THEN off := zOff[i] END ;
+    a := lo ;
+    IF (i > 0) AND (zAt[i] > a) THEN a := zAt[i] END ;
+    b := hi ;
+    IF (i + 1 < n) AND (zAt[i + 1] - 1 < b) THEN b := zAt[i + 1] - 1 END ;
+    IF a <= b THEN
+      loc := a + off ;
+      IF loc MOD step # 0 THEN loc := loc + step - loc MOD step END ;
+      WHILE (loc - off <= b) AND (guard < 64) DO
+        IF step MOD 86400 = 0 THEN
+          y := 0 ; m := 0 ; dd := 0 ;
+          Time.CivilFromDays (loc DIV 86400, y, m, dd) ;
+          Tick (d, g, F64 (loc - off) / 86400.0, Fmt.I64Str (dd) + ' ' + MonthName (m))
+        ELSE
+          Tick (d, g, F64 (loc - off) / 86400.0, ClockLabel (loc, step))
+        END ;
+        loc := loc + step ;
+        guard := guard + 1
+      END
+    END
+  END
+END ZoneTicks ;
 
 PROCEDURE SetLogX (on: BOOL) =
 BEGIN
@@ -866,6 +942,95 @@ BEGIN
   nSer := nSer + 1
 END AddLine ;
 
+(* LogAxis writes the ticks of a log axis over the coordinates [lo, hi],
+   which are logarithms.  It ticks every decade over more than three
+   decades, as before.  It ticks 1, 2 and 5 of each decade over one to
+   three, and 1 to 9 of each under one.  When that gives fewer than two
+   ticks, it places NiceStep's round values between the ends.  It writes
+   no tick off the axis. *)
+PROCEDURE LogAxis (VAR d: PTR DynStr.DString ; lo, hi: F64 ; xAxis: BOOL)
+  RAISES ValueRange =
+VAR
+  t, v, step, a, b : F64 ;
+  m, n : I64 ;
+BEGIN
+  n := 0 ;
+  IF hi - lo < 1.0 THEN
+    t := DecadeFloor (lo) ;
+    WHILE t <= hi DO
+      FOR m := 1 TO 9 DO
+        v := F64 (m) * Pow10 (t) ;
+        IF (Log10 (v) >= lo) AND (Log10 (v) <= hi) THEN n := n + 1 END
+      END ;
+      t := t + 1.0
+    END ;
+    IF (n < 2) AND (hi > lo) THEN
+      (* The round values of a linear axis go on the log one.  An axis
+         of no width gets none: NiceStep (0) never ends. *)
+      a := Exp10 (lo) ;
+      b := Exp10 (hi) ;
+      step := NiceStep (b - a) ;
+      v := FloorMul (a, step) ;
+      WHILE v < a DO v := v + step END ;
+      WHILE v <= b DO
+        IF v > 0.0 THEN LogTick (d, Log10 (v), v, lo, hi, xAxis) END ;
+        v := v + step
+      END ;
+      RETURN
+    END
+  END ;
+  t := DecadeFloor (lo) ;
+  WHILE t <= hi DO
+    FOR m := 1 TO 9 DO
+      v := F64 (m) * Pow10 (t) ;
+      IF (m = 1) OR (hi - lo < 1.0) OR ((hi - lo <= 3.0) AND ((m = 2) OR (m = 5))) THEN
+        IF (Log10 (v) >= lo) AND (Log10 (v) <= hi) THEN LogTick (d, Log10 (v), v, lo, hi, xAxis) END
+      END
+    END ;
+    t := t + 1.0
+  END
+END LogAxis ;
+
+(* Exp10 answers 10 to a real power.  It multiplies the decade's Pow10
+   by exp of the remainder times ln 10. *)
+PROCEDURE Exp10 (k: F64) : F64 RAISES ValueRange =
+VAR f : F64 ;
+BEGIN
+  f := DecadeFloor (k) ;
+  RETURN Pow10 (f) * Math.Exp ((k - f) * 2.302585092994046)
+END Exp10 ;
+
+(* LogTick writes one gridline and its label.  It writes the bytes the
+   decade ticks wrote. *)
+PROCEDURE LogTick (VAR d: PTR DynStr.DString ; at, v, lo, hi: F64 ; xAxis: BOOL)
+  RAISES ValueRange =
+BEGIN
+  IF xAxis THEN
+    DynStr.Append (d, '<line x1="') ; EmitR (d, PXof (at, lo, hi)) ;
+    DynStr.Append (d, '" y1="') ; EmitR (d, MTop) ;
+    DynStr.Append (d, '" x2="') ; EmitR (d, PXof (at, lo, hi)) ;
+    DynStr.Append (d, '" y2="') ;
+    EmitR (d, FigH - MBottom) ;
+    DynStr.Append (d, '" stroke="#e0e0e0" stroke-width="1"/>') ;
+    DynStr.Append (d, '<text x="') ; EmitR (d, PXof (at, lo, hi)) ;
+    DynStr.Append (d, '" y="') ;
+    EmitR (d, FigH - MBottom + 18.0) ;
+    DynStr.Append (d, '" font-size="11" fill="#444" text-anchor="middle">')
+  ELSE
+    DynStr.Append (d, '<line x1="') ; EmitR (d, MLeft) ;
+    DynStr.Append (d, '" y1="') ; EmitR (d, PYof (at, lo, hi)) ;
+    DynStr.Append (d, '" x2="') ; EmitR (d, FigW - MRight) ;
+    DynStr.Append (d, '" y2="') ; EmitR (d, PYof (at, lo, hi)) ;
+    DynStr.Append (d, '" stroke="#e0e0e0" stroke-width="1"/>') ;
+    DynStr.Append (d, '<text x="') ; EmitR (d, MLeft - 8.0) ;
+    DynStr.Append (d, '" y="') ;
+    EmitR (d, PYof (at, lo, hi) + 4.0) ;
+    DynStr.Append (d, '" font-size="11" fill="#444" text-anchor="end">')
+  END ;
+  EmitR (d, v) ;
+  DynStr.Append (d, '</text>')
+END LogTick ;
+
 PROCEDURE Render (RO title: STR ;
                   RO xlabel: STR ;
                   RO ylabel: STR) : STR
@@ -971,6 +1136,14 @@ BEGIN
   IF pad = 0.0 THEN pad := 1.0 END ;
   ymin := ymin - pad ;
   ymax := ymax + pad ;
+  (* An x range of no width, a single point or one x for all, is
+     widened by 1 on each side, as the y range is: a decade on a log
+     axis.  Until 2026-11-30 every x coordinate divided by zero and the
+     figure held NaN (the airgradient project's report). *)
+  IF xmax = xmin THEN
+    xmin := xmin - 1.0 ;
+    xmax := xmax + 1.0
+  END ;
 
   d := DynStr.New (pool) ;
   DynStr.Append (d, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" ') ;
@@ -984,21 +1157,7 @@ BEGIN
      figure that never asks for a log axis still emits the bytes the
      Modula-2 original emitted. *)
   IF logY THEN
-    t := DecadeFloor (ymin) ;
-    WHILE t <= ymax DO
-      DynStr.Append (d, '<line x1="') ; EmitR (d, MLeft) ;
-      DynStr.Append (d, '" y1="') ; EmitR (d, PYof (t, ymin, ymax)) ;
-      DynStr.Append (d, '" x2="') ; EmitR (d, FigW - MRight) ;
-      DynStr.Append (d, '" y2="') ; EmitR (d, PYof (t, ymin, ymax)) ;
-      DynStr.Append (d, '" stroke="#e0e0e0" stroke-width="1"/>') ;
-      DynStr.Append (d, '<text x="') ; EmitR (d, MLeft - 8.0) ;
-      DynStr.Append (d, '" y="') ;
-      EmitR (d, PYof (t, ymin, ymax) + 4.0) ;
-      DynStr.Append (d, '" font-size="11" fill="#444" text-anchor="end">') ;
-      EmitR (d, Pow10 (t)) ;
-      DynStr.Append (d, '</text>') ;
-      t := t + 1.0
-    END
+    LogAxis (d, ymin, ymax, FALSE)
   ELSE
   step := NiceStep (ymax - ymin) ;
   t := FloorMul (ymin, step) ;
@@ -1019,22 +1178,7 @@ BEGIN
   END
   END ;
   IF logX THEN
-    t := DecadeFloor (xmin) ;
-    WHILE t <= xmax DO
-      DynStr.Append (d, '<line x1="') ; EmitR (d, PXof (t, xmin, xmax)) ;
-      DynStr.Append (d, '" y1="') ; EmitR (d, MTop) ;
-      DynStr.Append (d, '" x2="') ; EmitR (d, PXof (t, xmin, xmax)) ;
-      DynStr.Append (d, '" y2="') ;
-      EmitR (d, FigH - MBottom) ;
-      DynStr.Append (d, '" stroke="#e0e0e0" stroke-width="1"/>') ;
-      DynStr.Append (d, '<text x="') ; EmitR (d, PXof (t, xmin, xmax)) ;
-      DynStr.Append (d, '" y="') ;
-      EmitR (d, FigH - MBottom + 18.0) ;
-      DynStr.Append (d, '" font-size="11" fill="#444" text-anchor="middle">') ;
-      EmitR (d, Pow10 (t)) ;
-      DynStr.Append (d, '</text>') ;
-      t := t + 1.0
-    END
+    LogAxis (d, xmin, xmax, TRUE)
   ELSE
   step := NiceStep (xmax - xmin) ;
   t := FloorMul (xmin, step) ;
@@ -2011,7 +2155,7 @@ PROCEDURE XAxis (VAR d: PTR DynStr.DString ; RO g: Geo)
   RAISES ValueRange =
 VAR
   span, room : F64 ;
-  y, m, dd, y1, m1, d1, step, k, first, last, day, guard : I64 ;
+  y, m, dd, y1, m1, d1, step, k, first, last, day : I64 ;
 BEGIN
   span := g.x1 - g.x0 ;
   y := 0 ; m := 0 ; dd := 0 ; y1 := 0 ; m1 := 0 ; d1 := 0 ;
@@ -2052,7 +2196,7 @@ BEGIN
             MonthName (k MOD 12 + 1) + ' ' + Fmt.I64Str (k DIV 12)) ;
       k := k + step
     END
-  ELSE
+  ELSIF span > 3.0 THEN
     room := (g.right - g.left) / 60.0 ;
     step := 1 ;
     WHILE span / F64 (step) > room DO
@@ -2061,17 +2205,45 @@ BEGIN
       ELSE step := step * 2
       END
     END ;
-    day := I64 (Math.Ceil (g.x0)) ;
-    WHILE day MOD step # 0 DO day := day + 1 END ;
-    guard := 0 ;
-    WHILE F64 (day) <= g.x1 AND guard < 64 DO
-      Time.CivilFromDays (day, y, m, dd) ;
-      Tick (d, g, F64 (day), Fmt.I64Str (dd) + ' ' + MonthName (m)) ;
-      day := day + step ;
-      guard := guard + 1
-    END
+    (* the day ticks fall on midnights of SetZone's clock *)
+    ZoneTicks (d, g, I64 (Math.Ceil (g.x0 * 86400.0 - 0.001)),
+               I64 (Math.Floor (g.x1 * 86400.0 + 0.001)), step * 86400)
+  ELSE
+    (* A window of three days or less is ticked on SetZone's clock,
+       UTC unless set.  The step is the first of SubDay that leaves room
+       for every label.  Until 2026-11-30 the day ticks took these windows too,
+       and a window under a day had no label at all (the airgradient
+       project's hour of history). *)
+    room := (g.right - g.left) / 72.0 ;
+    k := 0 ;
+    WHILE (span * 86400.0 / F64 (SubDay[k]) > room) AND (k < LEN (SubDay) - 1) DO
+      k := k + 1
+    END ;
+    step := SubDay[k] ;
+    ZoneTicks (d, g, I64 (Math.Ceil (g.x0 * 86400.0 - 0.001)),
+               I64 (Math.Floor (g.x1 * 86400.0 + 0.001)), step)
   END
 END XAxis ;
+
+(* ClockLabel answers a clock tick's text.  The text is hh:mm, or
+   hh:mm:ss when the step is under a minute.  At midnight it is the
+   date. *)
+PROCEDURE ClockLabel (sec, step: I64) : STR RAISES ValueRange =
+VAR
+  tod, y, m, dd, h, mi, s : I64 ;
+BEGIN
+  tod := sec MOD 86400 ;
+  IF tod = 0 THEN
+    y := 0 ; m := 0 ; dd := 0 ;
+    Time.CivilFromDays (sec DIV 86400, y, m, dd) ;
+    RETURN Fmt.I64Str (dd) + ' ' + MonthName (m)
+  END ;
+  h := tod DIV 3600 ;
+  mi := (tod MOD 3600) DIV 60 ;
+  s := tod MOD 60 ;
+  IF step < 60 THEN RETURN $'${h:02}:${mi:02}:${s:02}' END ;
+  RETURN $'${h:02}:${mi:02}'
+END ClockLabel ;
 
 (* one depth of the band: a closed shape for every run of months
    that has both its edges *)

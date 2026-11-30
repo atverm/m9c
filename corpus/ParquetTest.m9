@@ -561,6 +561,25 @@ BEGIN
   Check.EqStr (t, 'a column in both nsCols and usCols', OptRefusal (2, o),
                'a column in both nsCols and usCols: time') ;
   o := AllAsked () ;
+  o.usUtcCols := Names1 ('time') ;
+  Check.EqStr (t, 'a column in both usCols and usUtcCols', OptRefusal (2, o),
+               'a column in both usCols and usUtcCols: time') ;
+  o := AllAsked () ;
+  o.usCols := NEW (pool, STR, 0) ;
+  o.usUtcCols := Names1 ('time') ;
+  o.nsCols := Names1 ('time') ;
+  Check.EqStr (t, 'a column in both nsCols and usUtcCols', OptRefusal (2, o),
+               'a column in both nsCols and usUtcCols: time') ;
+  o := AllAsked () ;
+  o.usCols := NEW (pool, STR, 0) ;
+  o.usUtcCols := Names1 ('QC') ;
+  Check.EqStr (t, 'usUtcCols naming an I32 column', OptRefusal (2, o),
+               'usUtcCols names a column of another kind: QC') ;
+  o := AllAsked () ;
+  o.usCols := NEW (pool, STR, 0) ;
+  o.usUtcCols := Names1 ('time') ;
+  Check.EqStr (t, 'usUtcCols on an I64 column is written', OptRefusal (2, o), '') ;
+  o := AllAsked () ;
   o.kvV := NEW (pool, STR, 0) ;
   Check.EqStr (t, 'keys without their values', OptRefusal (2, o),
                'key_value_metadata: keys and values differ in number') ;

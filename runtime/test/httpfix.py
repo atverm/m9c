@@ -9,6 +9,7 @@ both a 302 and a 200, and a body whose only framing is the close.
 
   usage: httpfix.py <port> [address]
          httpfix.py sselines
+         httpfix.py limits <port>      (Http's time limits; port+1 too)
 """
 import socket
 import sys
@@ -444,7 +445,98 @@ class Server6(HTTPServer):
     address_family = socket.AF_INET6
 
 
+# ---- Http's time limits (2026-11-27) ----
+# This is a server of its own, one thread per connection.  These paths
+# hold a connection for seconds, and the HTTPServer above answers one
+# request at a time.  The paths:
+#   /ok     "ok", with a Content-Length, and the connection kept
+#   /stall  reads the request and answers nothing; so does /stallk
+#   /half   headers and part of a body framed by the close, then nothing
+#   /drip   a body framed by the close, "tick\n" every 400 ms, 4 times
+#   /count  how many requests /stallk has had, and the count starts again
+# Port+1 accepts nothing.  Two connections of its own fill its backlog
+# of one, so a connect to it waits for ever (macOS and Linux).
+STALLS = [0]
+
+
+def _limit_conn(c):
+    # No connection waits for ever, whatever comes: a client that hangs
+    # in a TLS handshake against this plain server must see it close.
+    c.settimeout(10)
+    try:
+        while True:
+            req = b""
+            while b"\r\n\r\n" not in req:
+                got = c.recv(4096)
+                if not got:
+                    return
+                req += got
+            path = req.split(b" ", 2)[1]
+            if path == b"/ok":
+                c.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
+                continue
+            if path == b"/count":
+                body = str(STALLS[0]).encode()
+                STALLS[0] = 0
+                c.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n"
+                          b"Connection: close\r\n\r\n%s" % (len(body), body))
+                return
+            if path.startswith(b"/stall"):
+                STALLS[0] += path == b"/stallk"
+            elif path == b"/half":
+                c.sendall(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\npart")
+            elif path == b"/drip":
+                c.sendall(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n")
+                for _ in range(4):
+                    time.sleep(0.4)
+                    c.sendall(b"tick\n")
+                return
+            else:
+                c.sendall(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n"
+                          b"Connection: close\r\n\r\n")
+                return
+            # /stall* and /half hold the connection until the client
+            # goes, ten seconds at most.
+            try:
+                while c.recv(4096):
+                    pass
+            except OSError:
+                pass
+            return
+    except OSError:
+        pass
+    finally:
+        c.close()
+
+
+def serve_limits(port):
+    import threading
+    hole = socket.socket()
+    hole.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    hole.bind(("127.0.0.1", port + 1))
+    hole.listen(1)
+    fill = []
+    for _ in range(2):
+        f = socket.socket()
+        f.setblocking(False)
+        try:
+            f.connect(("127.0.0.1", port + 1))
+        except BlockingIOError:
+            pass
+        fill.append(f)
+    ls = socket.socket()
+    ls.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    ls.bind(("127.0.0.1", port))
+    ls.listen(16)
+    while True:
+        c, _ = ls.accept()
+        threading.Thread(target=_limit_conn, args=(c,), daemon=True).start()
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "limits":
+        serve_limits(int(sys.argv[2]))
+        sys.exit(0)
     if sys.argv[1] == "sselines":
         # what Http.NextLine must answer, one line each, then `end`
         for ln in SSE_LINES:

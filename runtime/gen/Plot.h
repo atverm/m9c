@@ -36,6 +36,7 @@ static const m9_sl_UTF8 __attribute__((__unused__)) Plot_Cmap_names[] = {
 #define Plot_BarDiscrete INT64_C(1)
 #define Plot_TaylorMax (1.65)
 #define Plot_ChartSlots INT64_C(6)
+#define Plot_MaxZone INT64_C(64)
 #define Plot_MaxSer INT64_C(4)
 #define Plot_MaxPts INT64_C(8192)
 #define Plot_FigW (720.0)
@@ -78,6 +79,10 @@ typedef struct { Plot_Trace *p; int64_t len; } m9_sl_Plot_Trace;
 #define M9SL_m9_sl_m9_sl_UTF8
 typedef struct { m9_sl_UTF8 *p; int64_t len; } m9_sl_m9_sl_UTF8;
 #endif
+#ifndef M9SL_m9_arr_64_int64_t
+#define M9SL_m9_arr_64_int64_t
+typedef struct { int64_t v[64]; } m9_arr_64_int64_t;
+#endif
 #ifndef M9SL_m9_arr_32768_double
 #define M9SL_m9_arr_32768_double
 typedef struct { double v[32768]; } m9_arr_32768_double;
@@ -97,6 +102,10 @@ typedef struct { m9_sl_F64 v[4]; } m9_arr_4_m9_sl_F64;
 #ifndef M9SL_m9_arr_4_bool
 #define M9SL_m9_arr_4_bool
 typedef struct { bool v[4]; } m9_arr_4_bool;
+#endif
+#ifndef M9SL_m9_arr_17_int64_t
+#define M9SL_m9_arr_17_int64_t
+typedef struct { int64_t v[17]; } m9_arr_17_int64_t;
 #endif
 #ifndef M9SL_m9_arr_6_double
 #define M9SL_m9_arr_6_double
@@ -199,6 +208,7 @@ void Plot_SetHeatRange (double lo, double hi, m9_state *err);
 bool Plot_TaylorXY (double ratio, double corr, double *x, double *y, m9_state *err);
 m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_double corr, m9_sl_m9_sl_UTF8 cases, m9_sl_m9_sl_UTF8 names, m9_state *err);
 m9_sl_UTF8 Plot_Chart (Plot_ChartSpec *s, m9_state *err);
+void Plot_SetZone (m9_sl_I64 at, m9_sl_I64 off, m9_state *err);
 m9_sl_UTF8 Plot_MonthName (int64_t m, m9_state *err);
 m9_sl_UTF8 Plot_Panels (int64_t cols, int64_t rows, m9_sl_m9_sl_UTF8 figures, m9_sl_UTF8 title, int64_t width, int64_t height, m9_state *err);
 

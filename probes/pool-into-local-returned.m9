@@ -1,0 +1,41 @@
+(* EXPECT: an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3) *)
+(* A callee fills a LOCAL record from the caller's local pool, and the
+   caller returns the record.  The answer holds a slice of a pool that
+   dies at the RETURN.  Until 2026-11-30 the call left the local
+   untainted, so the RETURN passed.  The caller read freed memory
+   (airgradient's Escape.m9).  Legal forms come first: the local read
+   inside the frame, and a record filled from the caller's own pool and
+   returned. *)
+MODULE m ;
+TYPE
+  R = RECORD
+    v : SLICE OF I64 ;
+  END ;
+PROCEDURE Fill (VAR pool: POOL ; VAR r: R) =
+BEGIN
+  r.v := NEW (pool, I64, 4)
+END Fill ;
+PROCEDURE Count () : I64 =
+VAR
+  scratch : POOL ;
+  r : R ;
+BEGIN
+  Fill (scratch, r) ;
+  RETURN LEN (r.v)
+END Count ;
+PROCEDURE Make (VAR pool: POOL) : R =
+VAR r : R ;
+BEGIN
+  Fill (pool, r) ;
+  RETURN r
+END Make ;
+PROCEDURE Bad () : R =
+VAR
+  scratch : POOL ;
+  r : R ;
+BEGIN
+  Fill (scratch, r) ;
+  RETURN r
+END Bad ;
+BEGIN
+END m.

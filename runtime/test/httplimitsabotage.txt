@@ -1,0 +1,98 @@
+# The breaks httpget.sh's time-limit checks must see (Http.SetTimeout,
+# 2026-11-27).  Each entry is one small break of a COPY of
+# corpus/Http.m9 (the default file) or of a shim in runtime/.  The form
+# is runtime/test/Sabotage.m9's (see rsasabotage.txt).  Sabotage.m9 has
+# no kind for httpget yet: the first run was by hand, each entry in a
+# container of its own on the CI host, the gate stopped at 300 s.
+# 2026-11-27: 11 of 11 red, each on the check its name gives; the
+# unbroken copy passed (113 checks).  The first run found two holes.
+# "a new Client has a connect limit" passed: the check set 0 0 itself.
+# The same entry was then red only because a `kill' under `set -e'
+# ended the gate.  "the TLS handshake ignores the deadline" was red
+# only by hanging, until the fixture gave up on a silent client.
+#
+# Each @name says what the edit breaks and, after the dash, the check
+# that must go red.
+
+@name thread: the connect waits past its limit -- the connect limit, in a thread
+@file runtime/tcpshim.c
+@old
+      do w = poll (&p, 1, m9_poll_ms (ms)); while (w < 0 && errno == EINTR);
+@new
+      do w = poll (&p, 1, m9_poll_ms (-1)); while (w < 0 && errno == EINTR);
+@end
+
+@name task: the connect waits past its limit -- the connect limit, in a TASK
+@file runtime/tcpshim.c
+@old
+    w = m9_in_task () ? m9_task_wait_fd (fd, 1, ms) : -1;
+@new
+    w = m9_in_task () ? m9_task_wait_fd (fd, 1, -1) : -1;
+@end
+
+@name a connect that timed out is reported as refused -- connect timed out, by name
+@file runtime/tcpshim.c
+@old
+    if (w == 0) r = -2;
+@new
+    if (w == 0) r = -1;
+@end
+
+@name a read that timed out is not told apart -- read timed out, by name; the cut body
+@file runtime/tcpshim.c
+@old
+    return e == EAGAIN || e == EWOULDBLOCK ? -2 : -1;
+@new
+    return e == EAGAIN || e == EWOULDBLOCK ? -1 : -1;
+@end
+
+@name the TLS handshake ignores the deadline -- the TLS handshake limit
+@file runtime/tlsshim.c
+@old
+    if (end >= 0 && (left = end - now_ms ()) <= 0) return 0;
+@new
+    (void) end;
+@end
+
+@name a handshake that timed out is reported as refused -- the TLS handshake limit, by name
+@file runtime/tlsshim.c
+@old
+    return timed ? -2 : -1;
+@new
+    return -1;
+@end
+
+@name Http takes a timed-out read for the end -- the body framed by the close
+@old
+  IF got = -2 THEN
+@new
+  IF got = -3 THEN
+@end
+
+@name a timed-out request is sent again on a fresh connection -- one stall, one limit
+@old
+    IF fresh OR c.gotAny OR c.timedOut THEN RAISE TransportError (m) END ;
+@new
+    IF fresh OR c.gotAny THEN RAISE TransportError (m) END ;
+@end
+
+@name Send reuses the connection a raised request closed -- ok on a fresh one
+@old
+    IF NOT cl.open OR cl.c.fd < 0 OR cl.secure # secure OR cl.port # port OR
+@new
+    IF NOT cl.open OR cl.secure # secure OR cl.port # port OR
+@end
+
+@name a new Client has a connect limit -- with no limit, still waiting
+@old
+  cl.connectMs := 0 ; cl.readMs := 0 ;
+@new
+  cl.connectMs := 1000 ; cl.readMs := 0 ;
+@end
+
+@name SetTimeout drops the read limit -- the read limit
+@old
+  cl.readMs := readMs ;
+@new
+  cl.readMs := 0 ;
+@end

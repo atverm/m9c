@@ -17,6 +17,12 @@ IMPORT Text ;
      -> Http.RequestRetry with a backoff factor of FACTORMS
         milliseconds: `status <n> tries <n> <body>` on one line, or
         `transport: <why> tries <n>` when the last try failed
+   httpget limit CONNECTMS READMS URL [URL ...]
+     -> one Http.Client with those limits (Http.SetTimeout; `- -' calls
+        no SetTimeout) for every
+        URL in turn, one line each: `status <n> <body> ms <t>`, or
+        `transport: <why> ms <t>`, where t is how long the request
+        took.  A failed request does not end the run.
    httpget stream URL [at]
      -> Http.Open and NextLine: `status <n>`, then `line <text>` per
         line of the body, then `end`.  With `at`, each line is
@@ -85,6 +91,25 @@ EXCEPT
     Io.Halt (1)
 END Retry ;
 
+(* Limited is one request of the limit mode, with its own handler, so
+   the next URL goes on the same Client after a failure. *)
+PROCEDURE Limited (VAR c: PTR Http.Client ; RO u: STR) RAISES ValueRange =
+VAR
+  t : Time.Instant ;
+  got, why : STR ;
+BEGIN
+  t := Time.Now () ;
+  got := Http.SendText (pool, c, 'GET', u, '', '', 4194304, status, rh) ;
+  Io.Write ('status ') ; Io.WriteI64 (status) ; Io.Write (' ') ;
+  Io.Write (got) ; Io.Write (' ms ') ;
+  Io.WriteI64 (I64 (Time.Elapsed (t, Time.Now ()) * 1000.0)) ; Io.WriteLine ('')
+EXCEPT
+| Http.TransportError (m) :
+    why := m ;
+    Io.Write ('transport: ') ; Io.Write (why) ; Io.Write (' ms ') ;
+    Io.WriteI64 (I64 (Time.Elapsed (t, Time.Now ()) * 1000.0)) ; Io.WriteLine ('')
+END Limited ;
+
 BEGIN
   IF Io.ArgCount () < 3 THEN
     Io.ErrLine ('usage: httpget text|file URL [ACCEPT [COOKIE [DEST]]]') ;
@@ -112,6 +137,19 @@ BEGIN
       i := i + 1
     END ;
     Io.Write ('kept ') ; Io.WriteI64 (Http.Kept (cl)) ; Io.WriteLine ('') ;
+    Http.CloseClient (cl)
+  ELSIF Text.Eq (mode, 'limit') THEN
+    cl := Http.NewClient (pool) ;
+    (* `- -' sets no limits: the Client keeps what NewClient gave it. *)
+    IF NOT Text.Eq (Io.Arg (pool, 2), '-') THEN
+      Http.SetTimeout (cl, Num (Io.Arg (pool, 2)), Num (Io.Arg (pool, 3)))
+    END ;
+    i := 4 ;
+    WHILE i < Io.ArgCount () DO
+      url := Io.Arg (pool, i) ;
+      Limited (cl, url) ;
+      i := i + 1
+    END ;
     Http.CloseClient (cl)
   ELSIF Text.Eq (mode, 'stream') THEN
     st := Http.Open (pool, 'GET', Io.Arg (pool, 2), '', fb) ;

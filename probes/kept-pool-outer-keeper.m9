@@ -1,0 +1,42 @@
+(* EXPECT: argument 2 of Keep: a KEPT parameter cannot take an allocation in pool sp -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T) *)
+(* A KEPT argument holds a local pool's storage, and another argument
+   is a frame value too, so the keeper exemption let it pass.  But the
+   call also hands over the caller's VAR record, and the callee kept the
+   value there.  A local pool is freed at the END and never re-homed.
+   This passed until 2026-11-30 (Keeper.m9).  The legal form comes
+   first: the same call with the local keeper only. *)
+MODULE m ;
+TYPE
+  R = RECORD
+    v : SLICE OF I64 ;
+  END ;
+PROCEDURE Link (VAR b: R ; RO KEPT ks: SLICE OF I64) =
+BEGIN
+  b.v := ks
+END Link ;
+PROCEDURE Keep (VAR b: R ; RO KEPT ks: SLICE OF I64 ; VAR out: R) =
+BEGIN
+  out.v := ks
+END Keep ;
+PROCEDURE Local () =
+VAR
+  sp : POOL ;
+  b : R ;
+  ks : SLICE OF I64 ;
+BEGIN
+  b.v := NEW (sp, I64, 4) ;
+  ks := NEW (sp, I64, 4) ;
+  Link (b, ks)
+END Local ;
+PROCEDURE Bad (VAR out: R) =
+VAR
+  sp : POOL ;
+  b : R ;
+  ks : SLICE OF I64 ;
+BEGIN
+  b.v := NEW (sp, I64, 4) ;
+  ks := NEW (sp, I64, 4) ;
+  Keep (b, ks, out)
+END Bad ;
+BEGIN
+END m.

@@ -1,11 +1,11 @@
-REVIEW Http -- 79 procedures with a body, 62 of them functions; 28 headings in a DEFINITION
+REVIEW Http -- 81 procedures with a body, 62 of them functions; 29 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path              62
-  assignments                                   563
-  arguments                                     983
+  assignments                                   577
+  arguments                                    1006
   RETURN values                                 139
-  operands of a comparison or an operator       539
+  operands of a comparison or an operator       547
   CASE labels                                     0
   THREAD arguments                                0
   CASE over variants, proved total                0
@@ -30,17 +30,17 @@ DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
 
 TRUSTED -- outside what the checker can see
   UNSAFE units                                    2   csock, Http
-  foreign procedures                             10
+  foreign procedures                             13
     of them [SERIAL]                              1
-    of them [REENTRANT]                           9
+    of them [REENTRANT]                          12
   THREADs writing STATEFUL state                  0
   ADR sites (C reading or writing M9 storage)     6   writes or reads in ConnRead, writes or reads in ConnRead, reads in SendAll, reads in SendAll, writes or reads in OpenConn, writes or reads in OpenConn
     of them filling a descriptor ([FRESH])        0
 
 COUNTED -- how much there was to check
   CASE statements                                 0
-  RAISE statements                               39
-  handlers                                       17
+  RAISE statements                               43
+  handlers                                       18
   NEW in the frame                                1
   NEW in a named pool                            12
   calls of a STR form with a UTF twin             0

@@ -1,0 +1,129 @@
+# The breaks plotticks.sh must see (Plot's clock and log ticks,
+# 2026-11-30).  Each entry is one small break of a COPY of
+# corpus/Plot.m9.  The form is runtime/test/Sabotage.m9's (see
+# rsasabotage.txt).  Sabotage.m9 has no kind for plotticks yet: the
+# first run was by hand, each entry on a copy of the tree.
+#
+# 2026-11-30: 10 of 10 red, each on the check its name gives; the
+# unbroken copy passed.  The same day SetZone added 4 entries (the
+# last four), and the off-grid entry moved into ZoneTicks, which took
+# the clock ticks over: 14 of 14 red.  Then the y side (yscale.py) and
+# the x range of a single point added the last two.  Widening that range
+# made the entry for LogAxis's zero-width guard pass: Render no longer
+# hands LogAxis an axis of no width, so the guard is a defence that no
+# figure reaches, and the entry left the list.  15 of 15 red.  The first list's 1..9 entry moved the first
+# block's threshold to 0.5 and passed.  It was no fault: that block
+# only counts and picks the fallback, the second loop still ticked 1 to
+# 9, and half a decade always holds two such ticks.  The entry now
+# breaks the second loop.
+#
+# Each @name says what the edit breaks and, after the dash, the check
+# that must go red.
+
+@name the clock step leaves too little room -- clock: 5 to 16 ticks
+@old
+    room := (g.right - g.left) / 72.0 ;
+@new
+    room := (g.right - g.left) / 20.0 ;
+@end
+
+@name seconds are shown on a step of a minute or more -- clock: seconds shown
+@old
+  IF step < 60 THEN RETURN $'${h:02}:${mi:02}:${s:02}' END ;
+@new
+  IF step < 600 THEN RETURN $'${h:02}:${mi:02}:${s:02}' END ;
+@end
+
+@name midnight is labelled with the clock, not the date -- the midnight check
+@old
+  IF tod = 0 THEN
+@new
+  IF tod = 1 THEN
+@end
+
+@name the first clock tick is off the step's grid -- clock: each label at its time
+@old
+      IF loc MOD step # 0 THEN loc := loc + step - loc MOD step END ;
+@new
+      IF loc MOD step # 0 THEN loc := loc + step - loc MOD step END ;
+      loc := loc + 7 ;
+@end
+
+@name a window of two to three days keeps the day ticks -- clock: the 3-day chart
+@old
+  ELSIF span > 3.0 THEN
+@new
+  ELSIF span > 2.0 THEN
+@end
+
+@name 1-3 ticks for one to three decades instead of 1-2-5 -- log: the 1-2-5 rule
+@old
+      IF (m = 1) OR (hi - lo < 1.0) OR ((hi - lo <= 3.0) AND ((m = 2) OR (m = 5))) THEN
+@new
+      IF (m = 1) OR (hi - lo < 1.0) OR ((hi - lo <= 3.0) AND ((m = 2) OR (m = 3))) THEN
+@end
+
+@name under one decade only 1, 2 and 5 are ticked -- log: the 1..9 rule
+@old
+      IF (m = 1) OR (hi - lo < 1.0) OR ((hi - lo <= 3.0) AND ((m = 2) OR (m = 5))) THEN
+@new
+      IF (m = 1) OR (hi - lo < 0.5) OR ((hi - lo <= 3.0) AND ((m = 2) OR (m = 5))) THEN
+@end
+
+@name no round steps when 1 to 9 give fewer than two -- log: the round-step rule
+@old
+    IF (n < 2) AND (hi > lo) THEN
+@new
+    IF (n < 0) AND (hi > lo) THEN
+@end
+
+@name a tick below the axis's lower end is drawn -- log: no gridline outside the axes
+@old
+        IF (Log10 (v) >= lo) AND (Log10 (v) <= hi) THEN LogTick (d, Log10 (v), v, lo, hi, xAxis) END
+@new
+        IF (Log10 (v) >= lo - 0.5) AND (Log10 (v) <= hi) THEN LogTick (d, Log10 (v), v, lo, hi, xAxis) END
+@end
+
+@name the zone's offset is ignored -- zone: the local clock
+@old
+    IF zN > 0 THEN off := zOff[i] END ;
+@new
+    IF zN < 0 THEN off := zOff[i] END ;
+@end
+
+@name SetZone keeps the first entry only -- zone: the autumn change
+@old
+      zN := i + 1
+@new
+      zN := 1
+@end
+
+@name a part of constant offset runs an hour past its change -- zone: the repeated hour
+@old
+    IF (i + 1 < n) AND (zAt[i + 1] - 1 < b) THEN b := zAt[i + 1] - 1 END ;
+@new
+    IF (i + 1 < n) AND (zAt[i + 1] + 3599 < b) THEN b := zAt[i + 1] + 3599 END ;
+@end
+
+@name a day tick is labelled with the UTC date -- zone: local midnights
+@old
+          Time.CivilFromDays (loc DIV 86400, y, m, dd) ;
+@new
+          Time.CivilFromDays ((loc - off) DIV 86400, y, m, dd) ;
+@end
+
+@name a log y label is drawn 3 px off its gridline -- yscale: vertices on the y labels' scale
+@old
+    EmitR (d, PYof (at, lo, hi) + 4.0) ;
+@new
+    EmitR (d, PYof (at, lo, hi) + 7.0) ;
+@end
+
+@name an x range of no width is not widened -- the single point answered
+@old
+  IF xmax = xmin THEN
+    xmin := xmin - 1.0 ;
+@new
+  IF xmax = xmin + 1.0E300 THEN
+    xmin := xmin - 1.0 ;
+@end

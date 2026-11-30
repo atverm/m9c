@@ -88,6 +88,7 @@ TYPE
     i8Cols : SLICE OF STR ;     (* an I16 or I32 column as INT_8 *)
     nulls : BOOL ;              (* missing cells as Parquet nulls *)
     codec : I64 ;               (* CodecNone, CodecSnappy, CodecGzip, CodecZstd *)
+    usUtcCols : SLICE OF STR ;  (* INT64 as TIMESTAMP(MICROS, UTC) *)
   END ;
   (* Options holds what WriteX takes, and three things a dataframe
      written for pandas and pyarrow needs.  The cp-kernel's time
@@ -113,8 +114,18 @@ TYPE
        codec  -- every page compressed so, and said in the column's
                  metadata; another number is BadArg.
 
+       usUtcCols -- INT64 columns (microseconds since the epoch)
+                 annotated TIMESTAMP(MICROS, isAdjustedToUTC true):
+                 polars' Datetime('us', 'UTC') and pandas'
+                 datetime64[us, UTC].  The icos-atm port asked for it
+                 (2026-11-20): a file with usCols beside one polars
+                 wrote compared a zoned time with a naive one.  It was
+                 added last, so a record value built in field order
+                 keeps its meaning.  A column in two of nsCols, usCols
+                 and usUtcCols is BadArg.
+
      A zeroed record is WriteX with nothing asked: empty slices,
-     nulls FALSE, CodecNone.  Every name in usCols and i8Cols must be a column
+     nulls FALSE, CodecNone.  Every name in usCols, usUtcCols and i8Cols must be a column
      of the frame of the right kind, or BadArg says which (nsCols is
      not held to the frame, as WriteX never held it).               *)
 
@@ -755,12 +766,13 @@ BEGIN
 END SnapCopy ;
 
 PROCEDURE SchemaElem (VAR pool: POOL ; VAR u: Buf ; RO name: STR ;
-                      k: I64 ; ns, us, i8, optional: BOOL)
+                      k: I64 ; ns, us, usUtc, i8, optional: BOOL)
   RAISES ValueRange, Overflow, Faults.BadArg =
-  (* ns and us are each a TIMESTAMP logical type: NANOS said UTC,
-     MICROS said local.  Neither has a converted_type here: the
-     legacy TIMESTAMP_MICROS means adjusted-to-UTC, and a reader
-     that prefers it would put a zone on a time that has none. *)
+  (* ns, us and usUtc are each a TIMESTAMP logical type: NANOS said
+     UTC, MICROS said local, MICROS said UTC.  None has a
+     converted_type here: the legacy TIMESTAMP_MICROS means
+     adjusted-to-UTC, and a reader that prefers it would put a zone on
+     a time that has none. *)
 VAR last, l2, l3, l4 : I64 ;
 BEGIN
   last := 0 ;
@@ -776,7 +788,7 @@ BEGIN
   ELSIF ColConv (k) >= 0 THEN
     PI32F (pool, u, last, 6, ColConv (k))
   END ;
-  IF ns OR us THEN
+  IF ns OR us OR usUtc THEN
     (* This writes logicalType = TIMESTAMP { isAdjustedToUTC, unit }:
        SchemaElement field 10, nested unions as one-field structs,
        an empty unit struct inside (MICROS is the union's field 2,
@@ -786,7 +798,7 @@ BEGIN
     l2 := 0 ;
     PField (pool, u, l2, 8, CtStruct) ;         (* TIMESTAMP *)
     l3 := 0 ;
-    IF ns THEN
+    IF ns OR usUtc THEN
       PField (pool, u, l3, 1, CtTrue)           (* utc-adjusted *)
     ELSE
       PField (pool, u, l3, 1, CtFalse)          (* local: no zone *)
@@ -911,10 +923,19 @@ BEGIN
   (* nsCols is not held to the frame: WriteX never did, and a caller
      naming a column it did not add got a file, not a refusal *)
   CheckNames (f, 'usCols', o.usCols, KI64, KI64) ;
+  CheckNames (f, 'usUtcCols', o.usUtcCols, KI64, KI64) ;
   CheckNames (f, 'i8Cols', o.i8Cols, KI32, KI16) ;
   FOR i := 0 TO LEN (o.usCols) - 1 DO
     IF InList (o.usCols[i], o.nsCols) THEN
       RAISE Faults.BadArg ('a column in both nsCols and usCols: ' + o.usCols[i])
+    END ;
+    IF InList (o.usCols[i], o.usUtcCols) THEN
+      RAISE Faults.BadArg ('a column in both usCols and usUtcCols: ' + o.usCols[i])
+    END
+  END ;
+  FOR i := 0 TO LEN (o.usUtcCols) - 1 DO
+    IF InList (o.usUtcCols[i], o.nsCols) THEN
+      RAISE Faults.BadArg ('a column in both nsCols and usUtcCols: ' + o.usUtcCols[i])
     END
   END ;
   IF o.codec # CodecNone AND o.codec # CodecSnappy AND o.codec # CodecGzip
@@ -964,7 +985,7 @@ BEGIN
   FOR c := 0 TO nc - 1 DO
     SchemaElem (pool, meta, names[c], kinds[c],
                 InList (names[c], o.nsCols), InList (names[c], o.usCols),
-                InList (names[c], o.i8Cols), opt[c])
+                InList (names[c], o.usUtcCols), InList (names[c], o.i8Cols), opt[c])
   END ;
   PI64F (pool, meta, last, 3, Frame.Rows (f)) ; (* num_rows *)
   PListF (pool, meta, last, 4, CtStruct, 1) ;   (* row_groups *)

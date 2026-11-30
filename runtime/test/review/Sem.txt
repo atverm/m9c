@@ -1,11 +1,11 @@
-REVIEW Sem -- 693 procedures with a body, 480 of them functions; 95 headings in a DEFINITION
+REVIEW Sem -- 700 procedures with a body, 487 of them functions; 97 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path             480
-  assignments                                  2811
-  arguments                                   12087
-  RETURN values                                1736
-  operands of a comparison or an operator      3652
+  functions answering on every path             487
+  assignments                                  2852
+  arguments                                   12280
+  RETURN values                                1763
+  operands of a comparison or an operator      3724
   CASE labels                                   191
   THREAD arguments                                0
   CASE over variants, proved total                0
@@ -17,7 +17,7 @@ DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    1   pool
   local pools                                     2   SigOf.scratch, ItoA.scratch
   pool parameters                                 2   RaisesOf, RaisesSpelled
-  KEPT parameters                                96   PushErr, NewMod, NxAdd, NxSet, AddProc, AddType, +90 more
+  KEPT parameters                                98   PushErr, NewMod, NxAdd, NxSet, AddProc, AddType, +92 more
   HEAP named                                      0
   NEW (OWN, T)                                    0
   DISPOSE                                         0
@@ -26,7 +26,7 @@ DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   TASK                                            0
   INRANGE claims                                  0
   [SHARABLE] records                              0
-  module variables                              218   showName, shown, shownRaises, mods, nmods, impB, +212 more
+  module variables                              219   showName, shown, shownRaises, mods, nmods, impB, +213 more
 
 TRUSTED -- outside what the checker can see
   UNSAFE units                                    0
@@ -41,7 +41,7 @@ COUNTED -- how much there was to check
   CASE statements                                18
   RAISE statements                                4
   handlers                                        4
-  NEW in the frame                               23
+  NEW in the frame                               27
   NEW in a named pool                           165
   calls of a STR form with a UTF twin             0
   STR subscripts, writes and LEN                  0

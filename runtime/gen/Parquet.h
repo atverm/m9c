@@ -110,6 +110,7 @@ struct Parquet_Options {
   m9_sl_m9_sl_UTF8 i8Cols;
   bool nulls;
   int64_t codec;
+  m9_sl_m9_sl_UTF8 usUtcCols;
 };
 
 void Parquet_Write (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, m9_state *err);

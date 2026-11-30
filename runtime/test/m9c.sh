@@ -1111,6 +1111,33 @@ t2=$(ls -l --time-style=+%s Get.o 2>/dev/null | awk '{print $6}')
   { echo "FAIL: a --make with nothing changed rebuilt Get.o"; exit 1; }
 echo "m9c: --make rebuilds an importer after an outside compile of its dependency, and keeps it when nothing moved"
 
+# An object older than the runtime header it was compiled against is
+# stale too.  A change to m9_pool's layout (2026-11-22, the grow slots)
+# left objects in an old folder that --make reused, and the program
+# crashed.  The runtime here is a copy whose m9rt.h is made newer than
+# Get.o, named by $M9RUNTIME.
+RTC="$OUT/rtcopy"      # inside the gate's own folder, cleared each run
+mkdir -p "$RTC"
+for f in "$GEN"/../*.h "$GEN"/../*.c; do cp "$f" "$RTC/"; done   # GEN is runtime/gen
+sleep 1
+touch "$RTC/m9rt.h"
+M9RUNTIME="$RTC" M9LIBRARY="$SRC" "$M9C" --make -o laymain LayMain.m9 >lay.txt 2>&1 ||
+  { echo "FAIL: --make with a newer m9rt.h:"; head -5 lay.txt; exit 1; }
+t3=$(ls -l --time-style=+%s Get.o 2>/dev/null | awk '{print $6}')
+[ -n "$t3" ] || t3=$(stat -f %m Get.o)
+[ "$t3" != "$t2" ] ||
+  { echo "FAIL: --make kept Get.o older than the m9rt.h it was compiled against"; exit 1; }
+[ "$(./laymain)" = "b=42" ] ||
+  { echo "FAIL: the program rebuilt for a newer m9rt.h answers $(./laymain)"; exit 1; }
+sleep 1
+M9RUNTIME="$RTC" M9LIBRARY="$SRC" "$M9C" --make -o laymain LayMain.m9 >lay.txt 2>&1 ||
+  { echo "FAIL: a --make after the m9rt.h rebuild:"; head -5 lay.txt; exit 1; }
+t4=$(ls -l --time-style=+%s Get.o 2>/dev/null | awk '{print $6}')
+[ -n "$t4" ] || t4=$(stat -f %m Get.o)
+[ "$t3" = "$t4" ] ||
+  { echo "FAIL: --make rebuilt Get.o again with m9rt.h unchanged"; exit 1; }
+echo "m9c: --make rebuilds an object older than m9rt.h, and only once"
+
 # SizeOf gives the type size (compile-time C sizeof), and ByteSize a
 # slice's data bytes (LEN * element size).  The check is runnable
 # because the values are the contract: 8, 4, 800, 250.  A slice's own

@@ -1,0 +1,181 @@
+MODULE plotticks ;
+
+(* plotticks OUT -> the figures plotticks.sh hands to the tick oracle
+   (tools/plotticks/ticks.py), written into the folder OUT.
+
+   clock-NAME.svg is a Plot.Chart over a short window, NAME its length.
+   Each file's window, in epoch seconds, is one line of OUT/clock.txt:
+   `NAME FROM TO'.
+
+   log-NAME.svg is a log-log Plot.Render of one line, and log-NAME.json
+   is its answer in the oracle's form: one device, its points (tau,
+   adev).  Each case is one line of OUT/log.txt: `NAME TAU0 TAU1', the
+   taus' bounds in whole seconds.
+
+   one.svg is a log-log Render of a single point: an axis of no width.
+   It hung until the zero-width fix (NiceStep (0)), and held NaN until
+   the x range was widened.  one.json is its answer.  onelin.svg is the
+   same point on linear axes.
+
+plotticks zone OUT NAME FROM TO TZ -> OUT/clock-NAME.svg, a Chart over
+   the epoch seconds FROM to TO on the local clock TZ gives (SetZone).
+   TZ is the oracle's tzparam: the offset in minutes at FROM, then
+   `,EPOCH:MINUTES' for each change after it. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Math ;
+IMPORT Plot ;
+IMPORT Text ;
+
+CONST
+  T0 = 1764460800 ;          (* 2025-11-30 00:00 UTC: a midnight *)
+
+VAR
+  pool : POOL ;
+  out : STR ;
+  clockList, logList : STR ;
+
+(* Clock writes the chart over [from, from + secs], a line through it. *)
+PROCEDURE Clock (RO name: STR ; from, secs: I64)
+  RAISES ValueRange, Io.IOError =
+VAR
+  s : Plot.ChartSpec ;
+  lines : SLICE OF Plot.Trace ;
+  k : I64 ;
+BEGIN
+  s.width := 960 ;
+  s.height := 560 ;
+  s.title := 'ticks ' + name ;
+  s.ylabel := 'value' ;
+  s.unit := '' ;
+  s.x0 := F64 (from) / 86400.0 ;
+  s.x1 := F64 (from + secs) / 86400.0 ;
+  lines := NEW (pool, Plot.Trace, 1) ;
+  lines[0].x := NEW (pool, F64, 11) ;
+  lines[0].y := NEW (pool, F64, 11) ;
+  FOR k := 0 TO 10 DO
+    lines[0].x[k] := s.x0 + (s.x1 - s.x0) * F64 (k) / 10.0 ;
+    lines[0].y[k] := 400.0 + F64 (k MOD 3)
+  END ;
+  lines[0].label := 'series' ;
+  lines[0].key := 's1' ;
+  lines[0].width := 1.5 ;
+  s.lines := lines ;
+  Io.WriteFile (out + '/clock-' + name + '.svg', Plot.Chart (s)) ;
+  clockList := Text.Keep (pool, clockList + name + ' ' + Fmt.I64Str (from) + ' ' +
+                                Fmt.I64Str (from + secs) + 0AC)
+END Clock ;
+
+(* Log writes a log-log figure of adev = 0.01 / sqrt (tau) at n taus
+   spread evenly in log from tau0 to tau1, and its answer. *)
+PROCEDURE Log (RO name: STR ; tau0, tau1: F64 ; n: I64)
+  RAISES ValueRange, Overflow, Io.IOError =
+VAR
+  xs, ys : SLICE OF F64 ;
+  k : I64 ;
+  json : STR ;
+BEGIN
+  xs := NEW (pool, F64, n) ;
+  ys := NEW (pool, F64, n) ;
+  json := '{"devices": [{"serial": "s", "interval": null, "points": [' ;
+  FOR k := 0 TO n - 1 DO
+    xs[k] := tau0 * Math.Pow (tau1 / tau0, F64 (k) / F64 (n - 1)) ;
+    ys[k] := 0.01 / Math.Sqrt (xs[k]) ;
+    IF k > 0 THEN json := json + ', ' END ;
+    json := json + '{"tau": ' + Fmt.Short (xs[k]) + ', "adev": ' + Fmt.Short (ys[k]) + '}'
+  END ;
+  json := json + ']}]}' + 0AC ;
+  Plot.ClearFigure () ;
+  Plot.SetLogX (TRUE) ;
+  Plot.SetLogY (TRUE) ;
+  Plot.AddLine (xs, ys, 0, 's') ;
+  Io.WriteFile (out + '/log-' + name + '.svg', Plot.Render ('ticks ' + name, 'tau (s)', 'adev')) ;
+  Io.WriteFile (out + '/log-' + name + '.json', json) ;
+  (* the oracle reads the window as whole seconds: it only selects
+     the points, and every point lies inside these bounds *)
+  logList := Text.Keep (pool, logList + name + ' ' + Fmt.I64Str (I64 (Math.Floor (tau0))) + ' ' +
+                              Fmt.I64Str (I64 (Math.Ceil (tau1))) + 0AC)
+END Log ;
+
+(* One writes the single-point figure. *)
+PROCEDURE One () RAISES ValueRange, Io.IOError =
+VAR xs, ys : SLICE OF F64 ;
+BEGIN
+  xs := NEW (pool, F64, 1) ;
+  ys := NEW (pool, F64, 1) ;
+  xs[0] := 10.0 ;
+  ys[0] := 0.001 ;
+  Plot.ClearFigure () ;
+  Plot.SetLogX (TRUE) ;
+  Plot.SetLogY (TRUE) ;
+  Plot.AddLine (xs, ys, 0, 's') ;
+  Io.WriteFile (out + '/one.svg', Plot.Render ('one point', 'tau (s)', 'adev')) ;
+  Io.WriteFile (out + '/one.json',
+    '{"devices": [{"serial": "s", "interval": null, "points": [{"tau": 10.0, "adev": 0.001}]}]}' + 0AC) ;
+  Plot.ClearFigure () ;
+  Plot.AddLine (xs, ys, 0, 's') ;
+  Io.WriteFile (out + '/onelin.svg', Plot.Render ('one point', 'x', 'y'))
+END One ;
+
+(* Zone draws one chart on the clock the tzparam text tz gives. *)
+PROCEDURE Zone (RO name: STR ; from, upto: I64 ; RO tz: STR)
+  RAISES ValueRange, Io.IOError =
+VAR
+  parts : SLICE OF STR ;
+  at, off : SLICE OF I64 ;
+  i, c : I64 ;
+BEGIN
+  parts := Text.Split (tz, ',') ;
+  at := NEW (pool, I64, LEN (parts)) ;
+  off := NEW (pool, I64, LEN (parts)) ;
+  at[0] := from ;
+  off[0] := Io.ParseI64 (parts[0]) * 60 ;
+  FOR i := 1 TO LEN (parts) - 1 DO
+    c := Text.FindChar (parts[i], ':') ;
+    IF c < 0 THEN RAISE ValueRange END ;
+    at[i] := Io.ParseI64 (SLICE (parts[i], 0, c)) ;
+    off[i] := Io.ParseI64 (SLICE (parts[i], c + 1, Text.BLen (parts[i]) - c - 1)) * 60
+  END ;
+  Plot.SetZone (at, off) ;
+  Clock (name, from, upto - from)
+EXCEPT
+| IndexError : RAISE ValueRange
+END Zone ;
+
+BEGIN
+  IF Io.ArgCount () >= 7 THEN
+    IF Text.Eq (Io.Arg (pool, 1), 'zone') THEN
+      out := Text.Keep (pool, Io.Arg (pool, 2)) ;
+      clockList := '' ;
+      Zone (Io.Arg (pool, 3), Io.ParseI64 (Io.Arg (pool, 4)), Io.ParseI64 (Io.Arg (pool, 5)),
+            Io.Arg (pool, 6)) ;
+      Io.Halt (0)
+    END
+  END ;
+  IF Io.ArgCount () < 2 THEN
+    Io.ErrLine ('usage: plotticks OUT') ;
+    Io.Halt (2)
+  END ;
+  out := Text.Keep (pool, Io.Arg (pool, 1)) ;
+  clockList := '' ;
+  logList := '' ;
+  (* the clock steps: seconds, minutes and hours *)
+  Clock ('90s', T0 + 37, 90) ;
+  Clock ('20min', T0 + 3600 * 9 + 125, 1200) ;
+  Clock ('1h', T0 + 3600 * 13 + 600, 3600) ;
+  Clock ('4h', T0 + 3600 * 22, 14400) ;
+  Clock ('2d', T0 - 3600 * 5, 172800) ;
+  Clock ('3d', T0, 259200) ;
+  (* the log rules: 1 to 3 decades, under one, the round steps, over 3 *)
+  Log ('2dec', 1.0, 256.0, 9) ;
+  Log ('sub', 2.0, 9.0, 8) ;
+  Log ('round', 2.1, 2.9, 7) ;
+  Log ('5dec', 1.0, 100000.0, 12) ;
+  One () ;
+  Io.WriteFile (out + '/clock.txt', clockList) ;
+  Io.WriteFile (out + '/log.txt', logList)
+EXCEPT
+| ValueRange, Overflow : Io.ErrLine ('plotticks: a value out of range') ; Io.Halt (1)
+| Io.IOError (why) : Io.ErrLine ('plotticks: ' + why) ; Io.Halt (1)
+END plotticks.

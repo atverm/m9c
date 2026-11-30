@@ -208,7 +208,13 @@ PROCEDURE UrlDecode (RO s: STR) : STR RAISES ValueRange ;
 
    The pool every call takes is the Client's own, exactly as
    DynStr.Append's is the string's: the kept connection's buffer, the
-   jar's text and the response body are carved from it.            *)
+   jar's text and the response body are carved from it.
+
+   A Client can have time limits (2026-11-27, 0.29.3).  SetTimeout
+   names two, in milliseconds, and 0 is no limit, which is what a new
+   Client has.  The calls without a Client have no limits either.  A
+   limit that runs out raises TransportError by name: 'connect timed
+   out' or 'read timed out'.                                        *)
 
 CONST
   JarMax = 256 ;
@@ -227,6 +233,7 @@ TYPE
     n : I64 ;                     (* bytes held *)
     eof : BOOL ;
     gotAny : BOOL ;               (* a byte of THIS response arrived *)
+    timedOut : BOOL ;             (* a read ran out of its time limit *)
   END ;
 
   Cookie = RECORD
@@ -244,6 +251,7 @@ TYPE
     host : STR ;
     port : I64 ;
     kept : I64 ;                  (* requests answered on a kept connection *)
+    connectMs, readMs : I64 ;     (* the limits SetTimeout sets; 0 is none *)
   END ;
 
 PROCEDURE NewClient (VAR pool: POOL) : PTR Client IN pool ;
@@ -274,6 +282,26 @@ PROCEDURE CloseClient (VAR cl: PTR Client)
   (* CloseClient closes the kept connection, if any; the jar stays.  A
      Client whose pool dies with a connection open leaks a descriptor,
      so a long-lived program closes what it opened. *)
+
+PROCEDURE SetTimeout (VAR cl: PTR Client ; connectMs: I64 ; readMs: I64)
+  RAISES ValueRange ;
+  (* SetTimeout sets the Client's two time limits, in milliseconds;
+     0 is no limit.  A negative one raises ValueRange.
+
+     connectMs limits the making of a connection: the TCP connect over
+     every address the host resolves to, and for https the TLS
+     handshake, all together.  The name lookup is not limited, because
+     the system's resolver takes no time limit.
+
+     readMs limits each wait for the server: a wait that gets no byte
+     in readMs raises 'read timed out'.  It is no limit on the whole
+     response.  A stream that sends a line every second never runs out
+     of a limit of two seconds.  A request that timed out is not sent
+     again on a fresh connection, because the server may still be
+     working on it.  Sending is not limited.
+
+     The limits hold from the next connection on, and readMs at once on
+     a connection the Client keeps. *)
 
 PROCEDURE Kept (cl: PTR Client) : I64 ;
   (* Kept answers how many Sends so far were answered over a
@@ -462,11 +490,13 @@ END Http.
 
 UNSAFE DEFINITION MODULE FOR "C" csock ;
 
-PROCEDURE Connect = "tcp_connect" (host: C.ConstPtr ; port: C.Int)
+PROCEDURE ConnectMs = "tcp_connect_ms" (host: C.ConstPtr ; port: C.Int ;
+                                        ms: C.SSizeT)
   : C.Int  [SERIAL] ;
-  (* The shim resolves and connects.  Connect is SERIAL until its
-     thread safety is audited, not asserted: REENTRANT is a claim, not
-     a default. *)
+  (* The shim resolves and connects, in at most ms milliseconds when
+     ms > 0, and answers -2 when they ran out.  ConnectMs is SERIAL
+     until its thread safety is audited, not asserted: REENTRANT is a
+     claim, not a default. *)
 
 (* The three I/O calls are the shim's, not libc's: a socket is a
    descriptor on POSIX and read/write/close serve, but on Windows it
@@ -474,6 +504,14 @@ PROCEDURE Connect = "tcp_connect" (host: C.ConstPtr ; port: C.Int)
    recv/send/closesocket there and the generated C names neither.  *)
 PROCEDURE Read = "tcp_read" (fd: C.Int ; buf: C.MutPtr ; n: C.SizeT)
   : C.SSizeT  [REENTRANT] ;
+
+(* ReadTo is Read that answers -2 when the receive timeout ran out.
+   RcvTimeo sets that timeout; 0 is none. *)
+PROCEDURE ReadTo = "tcp_read_to" (fd: C.Int ; buf: C.MutPtr ; n: C.SizeT)
+  : C.SSizeT  [REENTRANT] ;
+
+PROCEDURE RcvTimeo = "tcp_rcvtimeo" (fd: C.Int ; ms: C.SSizeT)
+  : C.Int  [REENTRANT] ;
 
 PROCEDURE Write = "tcp_write" (fd: C.Int ; buf: C.ConstPtr ; n: C.SizeT)
   : C.SSizeT  [REENTRANT] ;
@@ -496,11 +534,16 @@ PROCEDURE Close = "tcp_close" (fd: C.Int) : C.Int  [REENTRANT] ;
    it is for a plain fd.  runtime/test/threads.sh gates this: it fetches
    concurrently over a real TLS server and compares every byte.       *)
 
-PROCEDURE TlsConnect = "tls_connect" (host: C.ConstPtr ; port: C.Int)
+PROCEDURE TlsConnectMs = "tls_connect_ms" (host: C.ConstPtr ; port: C.Int ;
+                                           ms: C.SSizeT)
   : C.Int  [REENTRANT] ;
 
-PROCEDURE TlsRead = "tls_read" (h: C.Int ; buf: C.MutPtr ; n: C.SizeT)
+PROCEDURE TlsReadTo = "tls_read_to" (h: C.Int ; buf: C.MutPtr ;
+                                     n: C.SizeT)
   : C.SSizeT  [REENTRANT] ;
+
+PROCEDURE TlsRcvTimeo = "tls_rcvtimeo" (h: C.Int ; ms: C.SSizeT)
+  : C.Int  [REENTRANT] ;
 
 PROCEDURE TlsWrite = "tls_write" (h: C.Int ; buf: C.ConstPtr ;
                                   n: C.SizeT)
@@ -530,8 +573,9 @@ IMPORT Text ;
    Everything else is checked code; the audit surface is this file,
    grep ADR.                                                         *)
 
-FROM csock IMPORT Connect, Read, Write, Close ;
-FROM csock IMPORT TlsConnect, TlsRead, TlsWrite, TlsClose, NowSec, SleepMs ;
+FROM csock IMPORT ConnectMs, ReadTo, RcvTimeo, Write, Close ;
+FROM csock IMPORT TlsConnectMs, TlsReadTo, TlsRcvTimeo, TlsWrite, TlsClose ;
+FROM csock IMPORT NowSec, SleepMs ;
 IMPORT DynStr ;
 IMPORT Io ;
 
@@ -547,15 +591,23 @@ CONST
   IoBlock = 65536 ;               (* one socket read, and the peak *)
   HdrMax = 16384 ;                (* a response header block *)
 
+(* ConnRead answers 0 at the end of the stream.  A read that ran out
+   of the connection's time limit raises instead (2026-11-27).  Taken
+   for the end, it would have answered a body framed by the close as
+   complete when it was cut short. *)
 PROCEDURE ConnRead (VAR c: Conn) : I64
-  RAISES ValueRange =
+  RAISES TransportError, ValueRange =
 VAR got : I64 ;
 BEGIN
   IF c.eof THEN RETURN 0 END ;
   IF c.secure THEN
-    got := I64 (TlsRead (C.Int (c.fd), ADR (c.buf), C.SizeT (LEN (c.buf))))
+    got := I64 (TlsReadTo (C.Int (c.fd), ADR (c.buf), C.SizeT (LEN (c.buf))))
   ELSE
-    got := I64 (Read (C.Int (c.fd), ADR (c.buf), C.SizeT (LEN (c.buf))))
+    got := I64 (ReadTo (C.Int (c.fd), ADR (c.buf), C.SizeT (LEN (c.buf))))
+  END ;
+  IF got = -2 THEN
+    c.timedOut := TRUE ; c.eof := TRUE ; c.at := 0 ; c.n := 0 ;
+    RAISE TransportError ('read timed out')
   END ;
   IF got <= 0 THEN c.eof := TRUE ; c.at := 0 ; c.n := 0 ; RETURN 0 END ;
   c.at := 0 ; c.n := got ;
@@ -565,7 +617,7 @@ END ConnRead ;
 
 (* ConnByte answers one byte, or -1 at end of stream. *)
 PROCEDURE ConnByte (VAR c: Conn) : I64
-  RAISES ValueRange, IndexError =
+  RAISES TransportError, ValueRange, IndexError =
 VAR v : I64 ;
 BEGIN
   IF c.at >= c.n THEN
@@ -654,7 +706,7 @@ END HexVal ;
    line that is not UTF-8 keeps one CHAR per octet.  So a Location
    comes back out as the octets it came in as. *)
 PROCEDURE Line (VAR c: Conn ; VAR out: STR) : I64
-  RAISES ValueRange, IndexError =
+  RAISES TransportError, ValueRange, IndexError =
 VAR
   pool : POOL ;
   d : PTR DynStr.DString IN pool ;
@@ -770,7 +822,7 @@ END Cat1 ;
    through ConnByte would spend its time in the buffer arithmetic. *)
 PROCEDURE Pull (VAR c: Conn ; VAR out: SLICE OF BYTE ; at: I64 ;
                 want: I64) : I64
-  RAISES ValueRange, IndexError =
+  RAISES TransportError, ValueRange, IndexError =
 VAR i, have : I64 ;
 BEGIN
   IF want <= 0 THEN RETURN 0 END ;
@@ -839,8 +891,11 @@ TYPE
 (* OpenConn makes a fresh connection to host:port.  The read buffer is
    carved from `pool` the first time and kept across reconnections of
    the same Conn, which is how a Client pays for it once. *)
+(* OpenConn's connectMs and readMs are a Client's limits, 0 for none
+   (SetTimeout's contract). *)
 PROCEDURE OpenConn (VAR pool: POOL ; VAR c: Conn ; secure: BOOL ;
-                    RO host: STR ; port: I64)
+                    RO host: STR ; port: I64 ;
+                    connectMs: I64 ; readMs: I64)
   RAISES TransportError, ValueRange =
 VAR
   scratch : POOL ;
@@ -849,14 +904,29 @@ BEGIN
   hz := DynStr.Wire (scratch, host, TRUE) ;
   c.secure := secure ;
   c.at := 0 ; c.n := 0 ; c.eof := FALSE ; c.gotAny := FALSE ;
+  c.timedOut := FALSE ;
   IF LEN (c.buf) = 0 THEN c.buf := NEW (pool, BYTE, IoBlock) END ;
   IF secure THEN
-    c.fd := I64 (TlsConnect (ADR (hz), C.Int (port)))
+    c.fd := I64 (TlsConnectMs (ADR (hz), C.Int (port), C.SSizeT (connectMs)))
   ELSE
-    c.fd := I64 (Connect (ADR (hz), C.Int (port)))
+    c.fd := I64 (ConnectMs (ADR (hz), C.Int (port), C.SSizeT (connectMs)))
   END ;
-  IF c.fd < 0 THEN RAISE TransportError ('connect failed') END
+  IF c.fd = -2 THEN c.fd := -1 ; RAISE TransportError ('connect timed out') END ;
+  IF c.fd < 0 THEN RAISE TransportError ('connect failed') END ;
+  IF readMs > 0 THEN Limit (c, readMs) END
 END OpenConn ;
+
+(* Limit sets the receive timeout of c's socket: ms of silence end a
+   read, and 0 is none. *)
+PROCEDURE Limit (VAR c: Conn ; ms: I64)
+  RAISES TransportError, ValueRange =
+VAR rc : I64 ;
+BEGIN
+  IF c.secure THEN rc := I64 (TlsRcvTimeo (C.Int (c.fd), C.SSizeT (ms)))
+  ELSE rc := I64 (RcvTimeo (C.Int (c.fd), C.SSizeT (ms)))
+  END ;
+  IF rc # 0 THEN RAISE TransportError ('the read timeout could not be set') END
+END Limit ;
 
 (* ExtraHost finds the line of `extra' whose name is Host, any case.
    It answers its offset, and its length without the line end in n;
@@ -1189,7 +1259,7 @@ BEGIN
   rq.cap := cap ;
   FOR hop := 0 TO MaxHop DO
     rq.host := host ; rq.port := port ; rq.path := path ; rq.cookie := ck ;
-    OpenConn (scratch, c, secure, host, port) ;
+    OpenConn (scratch, c, secure, host, port, 0, 0) ;
     Once (pool, c, rq, none, rs) ;
     bytes := rs.bytes ; text := rs.text ;
     IF rs.status < 300 OR rs.status > 399 OR Text.BLen (rs.loc) = 0 THEN
@@ -1239,7 +1309,7 @@ BEGIN
   rq.body := none ; rq.toFile := FALSE ; rq.toSink := TRUE ;
   rq.keepHdrs := FALSE ; rq.keep := FALSE ; rq.cap := 0 ;
   sink := body ;
-  OpenConn (scratch, c, secure, host, port) ;
+  OpenConn (scratch, c, secure, host, port, 0, 0) ;
   Once (scratch, c, rq, sink, rs) ;
   bodyLen := rs.bytes ;
   RETURN rs.status
@@ -1290,7 +1360,7 @@ BEGIN
   rq.accept := '' ; rq.cookie := '' ; rq.dest := '' ;
   rq.toFile := FALSE ; rq.toSink := FALSE ; rq.keepHdrs := TRUE ;
   rq.keep := FALSE ; rq.cap := cap ;
-  OpenConn (scratch, c, secure, host, port) ;
+  OpenConn (scratch, c, secure, host, port, 0, 0) ;
   Once (pool, c, rq, none, rs) ;
   status := rs.status ; respHeaders := rs.hdrs ;
   (* the accumulator holds octets, one per scalar *)
@@ -1324,7 +1394,7 @@ BEGIN
   rq.keep := FALSE ; rq.cap := 0 ;
   s := NEW (pool, Stream) ;
   s.c.fd := -1 ;
-  OpenConn (pool, s.c, secure, host, port) ;
+  OpenConn (pool, s.c, secure, host, port, 0, 0) ;
   ok := FALSE ;
   BEGIN
     Head (pool, s.c, rq, rs, fr) ;
@@ -1524,9 +1594,26 @@ BEGIN
   cl.n := 0 ;
   cl.open := FALSE ; cl.secure := FALSE ; cl.host := '' ; cl.port := 0 ;
   cl.kept := 0 ;
+  cl.connectMs := 0 ; cl.readMs := 0 ;
   cl.c.fd := -1 ;
+  cl.c.timedOut := FALSE ;
   RETURN cl
 END NewClient ;
+
+PROCEDURE SetTimeout (VAR cl: PTR Client ; connectMs: I64 ; readMs: I64)
+  RAISES ValueRange =
+BEGIN
+  IF connectMs < 0 OR readMs < 0 THEN RAISE ValueRange END ;
+  cl.connectMs := connectMs ;
+  cl.readMs := readMs ;
+  IF cl.open AND cl.c.fd >= 0 THEN
+    Limit (cl.c, readMs)
+  END
+EXCEPT
+| TransportError (m) :
+    (* A kept connection that refuses the limit is not kept. *)
+    CloseConn (cl.c) ; cl.open := FALSE
+END SetTimeout ;
 
 PROCEDURE EqNoCase (RO a: STR ; RO b: STR) : BOOL
   RAISES ValueRange =
@@ -1992,7 +2079,9 @@ BEGIN
   RETURN TRUE
 EXCEPT
 | TransportError (m) :
-    IF fresh OR c.gotAny THEN RAISE TransportError (m) END ;
+    (* A read that timed out is not tried again: the server may be
+       working on the request still. *)
+    IF fresh OR c.gotAny OR c.timedOut THEN RAISE TransportError (m) END ;
     RETURN FALSE
 END Attempt ;
 
@@ -2023,10 +2112,12 @@ BEGIN
   fresh := FALSE ;
   LOOP
     fresh := FALSE ;
-    IF NOT cl.open OR cl.secure # secure OR cl.port # port OR
+    (* Once closes the connection of a request that raised, so a
+       Client whose last Send raised has nothing to keep (fd -1). *)
+    IF NOT cl.open OR cl.c.fd < 0 OR cl.secure # secure OR cl.port # port OR
        NOT EqNoCase (cl.host, host) THEN
       IF cl.open THEN CloseConn (cl.c) ; cl.open := FALSE END ;
-      OpenConn (pool, cl.c, secure, host, port) ;
+      OpenConn (pool, cl.c, secure, host, port, cl.connectMs, cl.readMs) ;
       cl.open := TRUE ; cl.secure := secure ; cl.port := port ;
       cl.host := Cat1 (pool, host) ;
       fresh := TRUE
@@ -2179,7 +2270,7 @@ VAR
 BEGIN
   made := FALSE ;
   answered := FALSE ;
-  OpenConn (scratch, c, secure, rq.host, port) ;
+  OpenConn (scratch, c, secure, rq.host, port, 0, 0) ;
   made := TRUE ;
   Once (pool, c, rq, none, rs) ;
   RETURN TRUE

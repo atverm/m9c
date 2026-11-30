@@ -98,6 +98,7 @@ BEGIN
   Frame.AddBools (pool, f, 'DAY', day) ;
   Frame.AddI64 (pool, f, 'time', us, -9223372036854775807 - 1) ;
   Frame.AddI64 (pool, f, 'tns', ns, -9223372036854775807 - 1) ;
+  Frame.AddI64 (pool, f, 'tus', us, -9223372036854775807 - 1) ;
   RETURN f
 END Sample ;
 
@@ -112,6 +113,8 @@ BEGIN
   o.usCols[0] := 'time' ;
   o.nsCols := NEW (pool, STR, 1) ;
   o.nsCols[0] := 'tns' ;
+  o.usUtcCols := NEW (pool, STR, 1) ;
+  o.usUtcCols[0] := 'tus' ;
   o.i8Cols := NEW (pool, STR, 2) ;
   o.i8Cols[0] := 'QC' ; o.i8Cols[1] := 'Q16' ;
   o.nulls := TRUE ;

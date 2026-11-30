@@ -98,8 +98,18 @@ found them:
   codec  -- every page compressed so, and said in the column's
             metadata; another number is BadArg.
 
+  usUtcCols -- INT64 columns (microseconds since the epoch)
+            annotated TIMESTAMP(MICROS, isAdjustedToUTC true):
+            polars' Datetime('us', 'UTC') and pandas'
+            datetime64[us, UTC].  The icos-atm port asked for it
+            (2026-11-20): a file with usCols beside one polars
+            wrote compared a zoned time with a naive one.  It was
+            added last, so a record value built in field order
+            keeps its meaning.  A column in two of nsCols, usCols
+            and usUtcCols is BadArg.
+
 A zeroed record is WriteX with nothing asked: empty slices,
-nulls FALSE, CodecNone.  Every name in usCols and i8Cols must be a column
+nulls FALSE, CodecNone.  Every name in usCols, usUtcCols and i8Cols must be a column
 of the frame of the right kind, or BadArg says which (nsCols is
 not held to the frame, as WriteX never held it).
 
@@ -109,6 +119,7 @@ not held to the frame, as WriteX never held it).
 - `i8Cols : SLICE OF STR` -- an I16 or I32 column as INT_8
 - `nulls : BOOL` -- missing cells as Parquet nulls
 - `codec : I64` -- CodecNone, CodecSnappy, CodecGzip, CodecZstd
+- `usUtcCols : SLICE OF STR` -- INT64 as TIMESTAMP(MICROS, UTC)
 
 ### WriteOpt (VAR pool: POOL ; f: PTR Frame.Fr ; RO path: STR ; RO o: Options) RAISES Io.IOError, Faults.BadArg, ValueRange, Overflow, IndexError
 

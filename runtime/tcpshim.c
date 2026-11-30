@@ -475,6 +475,110 @@ int tcp_connect (const char *host, int port)
   return fd == BAD_SOCK ? -1 : fd_of (fd);
 }
 
+/* now_ms answers a monotonic clock in ms.  A connect's deadline is
+   taken from it, so a change of the wall clock moves no deadline. */
+static int64_t now_ms (void)
+{
+#ifdef _WIN32
+  return (int64_t) GetTickCount64 ();
+#else
+  struct timespec t;
+  clock_gettime (CLOCK_MONOTONIC, &t);
+  return (int64_t) t.tv_sec * 1000 + t.tv_nsec / 1000000;
+#endif
+}
+
+/* connect_within connects fd to one address and waits at most ms
+   (ms > 0).  It answers 0 when connected, -2 when the wait ran out,
+   and -1 when the address refused.  The socket goes back to blocking
+   either way.  A task parks in the poller and a thread waits in poll.
+   Windows waits in select, because WSAPoll did not report a failed
+   connect before Windows 10 2004. */
+static int connect_within (sock_t fd, const struct addrinfo *ai, int64_t ms)
+{
+#ifdef _WIN32
+  u_long on = 1, off = 0;
+  fd_set w, x;
+  struct timeval tv;
+  int r, err = 0, l = sizeof err;
+  ioctlsocket (fd, FIONBIO, &on);
+  if (connect (fd, ai->ai_addr, (int) ai->ai_addrlen) == 0) r = 0;
+  else if (WSAGetLastError () != WSAEWOULDBLOCK) r = -1;
+  else {
+    FD_ZERO (&w); FD_ZERO (&x);
+    FD_SET (fd, &w); FD_SET (fd, &x);
+    tv.tv_sec = (long) (ms / 1000);
+    tv.tv_usec = (long) ((ms % 1000) * 1000);
+    r = select (0, NULL, &w, &x, &tv);
+    if (r == 0) r = -2;
+    else if (r < 0 || FD_ISSET (fd, &x)) r = -1;
+    else r = getsockopt (fd, SOL_SOCKET, SO_ERROR, (char *) &err, &l) == 0
+             && err == 0 ? 0 : -1;
+  }
+  ioctlsocket (fd, FIONBIO, &off);
+  return r;
+#else
+  int f = fcntl (fd, F_GETFL), err = 0, r, w;
+  socklen_t l = sizeof err;
+  fcntl (fd, F_SETFL, f | O_NONBLOCK);
+  if (connect (fd, ai->ai_addr, (socklen_t) ai->ai_addrlen) == 0) r = 0;
+  else if (errno != EINPROGRESS) r = -1;
+  else {
+    w = m9_in_task () ? m9_task_wait_fd (fd, 1, ms) : -1;
+    if (w < 0) {                       /* a thread, or the poller refused it */
+      struct pollfd p;
+      p.fd = fd;
+      p.events = POLLOUT;
+      p.revents = 0;
+      do w = poll (&p, 1, m9_poll_ms (ms)); while (w < 0 && errno == EINTR);
+    }
+    if (w == 0) r = -2;
+    else if (w < 0) r = -1;
+    else r = getsockopt (fd, SOL_SOCKET, SO_ERROR, &err, &l) == 0
+             && err == 0 ? 0 : -1;
+  }
+  fcntl (fd, F_SETFL, f);
+  return r;
+#endif
+}
+
+/* tcp_connect_ms is tcp_connect with a limit: ms in all, over every
+   address getaddrinfo answers.  It answers -2 when the limit ran out
+   before any address answered, and -1 when they all refused.  An ms
+   of 0 or less is no limit, and the call is tcp_connect's.  The name
+   lookup itself is not limited: getaddrinfo takes no timeout. */
+int tcp_connect_ms (const char *host, int port, int64_t ms)
+{
+  char ps[16];
+  struct addrinfo hints, *res, *ai;
+  sock_t fd = BAD_SOCK;
+  int64_t end, left;
+  int timed = 0, r;
+
+  if (ms <= 0) return tcp_connect (host, port);
+  if (!wsa ()) return -1;
+  end = now_ms () + ms;
+  memset (&hints, 0, sizeof hints);
+  snprintf (ps, sizeof ps, "%d", port);
+  hints.ai_socktype = SOCK_STREAM;
+  if (getaddrinfo (host, ps, &hints, &res)) return -1;
+  for (ai = res; ai; ai = ai->ai_next) {
+    left = end - now_ms ();
+    if (left <= 0) { timed = 1; break; }
+    fd = socket (ai->ai_family, ai->ai_socktype | M9_SOCK_CE, ai->ai_protocol);
+    if (fd == BAD_SOCK) continue;
+    m9_ce (fd);
+    r = connect_within (fd, ai, left);
+    if (r == 0) break;
+    if (r == -2) timed = 1;
+    sock_close (fd);
+    fd = BAD_SOCK;
+  }
+  freeaddrinfo (res);
+  if (fd == BAD_SOCK) return timed ? -2 : -1;
+  return fd_of (fd);
+}
+
 int64_t tcp_read (int fd, void *buf, size_t n)
 {
 #ifdef _WIN32
@@ -496,6 +600,29 @@ int64_t tcp_read (int fd, void *buf, size_t n)
     }
   }
   return (int64_t) read (fd, buf, n);
+#endif
+}
+
+#ifndef _WIN32
+M9_NOINL static int last_errno (void) { return errno; }
+#endif
+
+/* tcp_read_to is tcp_read that tells a timeout apart.  It answers -2
+   when SO_RCVTIMEO ran out with nothing read, and -1 for any other
+   failure.  Http reads through it, so a silent server is not taken
+   for the end of a body (2026-11-27).  errno is read through a call
+   that is never inlined, for the reason try_io gives. */
+int64_t tcp_read_to (int fd, void *buf, size_t n)
+{
+  int64_t r = tcp_read (fd, buf, n);
+  if (r >= 0) return r;
+#ifdef _WIN32
+  return WSAGetLastError () == WSAETIMEDOUT ? -2 : -1;
+#else
+  {
+    int e = last_errno ();
+    return e == EAGAIN || e == EWOULDBLOCK ? -2 : -1;
+  }
 #endif
 }
 
