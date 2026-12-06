@@ -1569,6 +1569,11 @@ int  m9_remove (const void *path);
 int  m9_exists (const void *path);          /* readable? */
 int  m9_mkdir (const void *path);           /* 0 ok (or exists) */
 int  m9_rename (const void *from, const void *to);
+int  m9_symlink (const void *target, const void *path);
+int64_t m9_readlink (const void *path, void *buf, int64_t cap);  /* -1 on Windows */
+int  m9_islink (const void *path);          /* lstat: the link itself */
+int  m9_isdir (const void *path);           /* lstat: a real directory, not a link to one */
+int  m9_rmdir (const void *path);           /* an empty directory */
 int64_t m9_repr_double (double v, void *b);  /* Python repr(float) */
 double m9_strtod (const void *s);            /* It answers the
    nearest double to a decimal.  It runs Eisel-Lemire in m9rt.c where

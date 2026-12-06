@@ -9,7 +9,7 @@ MODULE Sabotage ;
    then exits 1 and names it.
 
      runtime/test/Sabotage.m9 srvfix|smtp|rdf M9C PY [NAME-PART]
-     runtime/test/Sabotage.m9 pg|regex|rsa|xml|numpyexact|httpget|plotticks M9C [NAME-PART]
+     runtime/test/Sabotage.m9 pg|regex|rsa|xml|numpyexact|httpget|plotticks|tcp M9C [NAME-PART]
 
    Run it from the repository root, or name the root with --root=DIR.
    M9C is the compiler.  PY is a Python with h11 (srvfix), with
@@ -72,6 +72,13 @@ MODULE Sabotage ;
              corpus/Plot.m9.  The program copies corpus/ and runs
              plotticks.sh with the copy as M9LIBRARY_OVERRIDE.  Plot's
              ticks (2026-11-30).
+     tcp     runtime/test/tcpfix/sabotage.txt, default file
+             corpus/Tcp.m9; some entries edit runtime/tcpshim.c.  The
+             program copies corpus/ and the runtime and runs tcp.sh
+             with the copies as M9LIBRARY_OVERRIDE and
+             M9RUNTIME_OVERRIDE, a folder of its own as TCP_W and
+             TCP_PORT = 46000 + 20 * slot.  The Tcp module
+             (2026-12-01).
    The test kinds (pg, regex, xml, rsa, rdf, numpyexact) write no files of their
      own outside the entry's folder, so every kind runs side by side.
      docs/datalib-plan.md for pg, regex, xml and rdf.
@@ -79,8 +86,8 @@ MODULE Sabotage ;
    The entries run SABOTAGE_JOBS at a time (half the cores by default).
    Each of that many threads is one slot: it takes the next entry from
    a monitor, runs it, and reports the verdict through the monitor.  A
-   gate stopped at its limit is red for srvfix, smtp, httpget and
-   plotticks (the gate hung
+   gate stopped at its limit is red for srvfix, smtp, httpget,
+   plotticks and tcp (the gate hung
    on the break).  For the test kinds it is HUNG and held: the test did
    not judge.  An entry is HELD when its text is not in the file
    exactly once (stale), when the copy does not build, when the gate
@@ -109,8 +116,9 @@ CONST
   Numpy = 7 ;
   HttpGet = 8 ;
   Ticks = 9 ;
+  Tcp = 10 ;
   Kinds = ['srvfix', 'smtp', 'pg', 'rdf', 'regex', 'rsa', 'xml', 'numpyexact',
-           'httpget', 'plotticks'] ;
+           'httpget', 'plotticks', 'tcp'] ;
   Suite = '/runtime/test/xmlconf/xmlconf' ;
   JldBase = 'https://w3c.github.io/json-ld-api/tests/' ;
   SrvPort0 = 21000 ;
@@ -119,6 +127,8 @@ CONST
   SmtpStep = 10 ;
   HttpPort0 = 41000 ;
   HttpStep = 10 ;
+  TcpPort0 = 46000 ;
+  TcpStep = 20 ;     (* tcp.sh uses 17 ports from its base *)
   Limit = 240.0 ;   (* a gate run; a normal srvfix run takes about 60 s *)
   Excluded = ['test', 'gen'] ;   (* runtime folders the copy leaves out *)
 
@@ -372,10 +382,11 @@ BEGIN
 END FreePorts ;
 
 (* CopiesRuntime says whether a kind edits a copy of the runtime too:
-   srvfix (m9rt.c), rsa (tlsshim.c) and httpget (tcpshim.c, tlsshim.c). *)
+   srvfix (m9rt.c), rsa (tlsshim.c), httpget (tcpshim.c, tlsshim.c)
+   and tcp (tcpshim.c). *)
 PROCEDURE CopiesRuntime (kind: I64) : BOOL =
 BEGIN
-  RETURN kind = Srv OR kind = Rsa OR kind = HttpGet
+  RETURN kind = Srv OR kind = Rsa OR kind = HttpGet OR kind = Tcp
 END CopiesRuntime ;
 
 (* CopyTrees copies corpus/ to lib.  For srvfix and rsa it copies the
@@ -490,7 +501,8 @@ BEGIN
 END GateSmtp ;
 
 (* GateScript runs a gate script of runtime/test with the copies: the
-   library always, the runtime, a folder and a port block for httpget.
+   library always, the runtime, a folder and a port block for httpget
+   and tcp.
    It prints the verdict, with the gate's last lines when it passed. *)
 PROCEDURE GateScript (VAR j: Job ; RO name, w, rt, lib: STR ; slot: I64)
   RAISES ValueRange, Failed =
@@ -514,6 +526,17 @@ BEGIN
       r := Run (p, j.root + '/runtime/test/' + script, NEW (p, STR, 0), env, Limit)
     FINALLY
       FreePorts (base, HttpStep)
+    END
+  ELSIF j.kind = Tcp THEN
+    base := TcpPort0 + TcpStep * slot ;
+    script := 'tcp.sh' ;
+    env[2] := Text.Keep (p, 'M9RUNTIME_OVERRIDE=' + rt) ;
+    env[3] := Text.Keep (p, 'TCP_W=' + w + '/work') ;
+    env[4] := Text.Keep (p, 'TCP_PORT=' + Fmt.I64Str (base)) ;
+    BEGIN
+      r := Run (p, j.root + '/runtime/test/' + script, NEW (p, STR, 0), env, Limit)
+    FINALLY
+      FreePorts (base, TcpStep)
     END
   ELSE
     script := 'plotticks.sh' ;
@@ -838,7 +861,7 @@ BEGIN
     | Smtp : GateSmtp (j, e.name, w, slot)
     | Rdf : GateRdf (j, e.name, w, rt, lib)
     | Numpy : GateNumpy (j, e.name, w, lib)
-    | HttpGet, Ticks : GateScript (j, e.name, w, rt, lib, slot)
+    | HttpGet, Ticks, Tcp : GateScript (j, e.name, w, rt, lib, slot)
     ELSE GateTest (j, e.name, w, rt, lib)
     END
   FINALLY
@@ -997,7 +1020,7 @@ BEGIN
   IF i = Srv OR i = Smtp OR i = Rdf THEN np := 3 END ;
   IF i < 0 OR LEN (pos) < np OR LEN (pos) > np + 1 THEN
     Io.ErrLine ('usage: Sabotage.m9 srvfix|smtp|rdf M9C PY [NAME-PART] [--root=DIR] [--data=FILE] [--list]') ;
-    Io.ErrLine ('       Sabotage.m9 pg|regex|rsa|xml|numpyexact|httpget|plotticks M9C [NAME-PART] [--root=DIR] [--data=FILE] [--list]') ;
+    Io.ErrLine ('       Sabotage.m9 pg|regex|rsa|xml|numpyexact|httpget|plotticks|tcp M9C [NAME-PART] [--root=DIR] [--data=FILE] [--list]') ;
     RETURN 2
   END ;
   j := NEW (pool, Job) ;
@@ -1029,6 +1052,9 @@ BEGIN
   | Ticks :
       data := 'runtime/test/plotticksabotage.txt' ;
       dflt := 'corpus/Plot.m9'
+  | Tcp :
+      data := 'runtime/test/tcpfix/sabotage.txt' ;
+      dflt := 'corpus/Tcp.m9'
   ELSE data := 'runtime/test/xmlsabotage.txt' ; dflt := 'corpus/Xml.m9'
   END ;
   data := Absolute (pool, j.root, System.Value ('--data', data)) ;

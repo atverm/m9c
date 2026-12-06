@@ -2430,8 +2430,9 @@ BEGIN
     ELSIF d.nkids = 1 THEN
       IF d.kids[0] IS SOME sel THEN
         IF sel.kind = Ast.NSelField THEN
+          (* C.T is a type as Mod.T is: Sem.NewForm's rule *)
           IF Text.BLen (ScopeMode (d.au)) = 0 AND
-             MFind (extMods, d.au) >= 0 THEN
+             (MFind (extMods, d.au) >= 0 OR Text.Eq (d.au, 'C')) THEN
             isVar := FALSE
           END
         END
@@ -4016,6 +4017,9 @@ END OriginPool ;
    subscript are plain arithmetic: the claim says the index is in
    range, which an overflowed sum is not.  They are computed unsigned,
    so the C has no undefined overflow whatever the claim was worth.
+   Signed arithmetic was tried for vectorization (2026-12-05): gcc 12,
+   13 and 16 vectorized the same loops either way, at -O2, -O3 and
+   -O2 with the cheap cost model, on TM5's claimed modules too.
    Anything else in the subscript, a call's argument too, is emitted
    as everywhere. *)
 PROCEDURE IxC (k: Ast.Kid) : UTF =
@@ -5203,13 +5207,73 @@ END DesigRaises ;
 (* A designator READ is tested after its copy (NnCopy, m9_nn); one
    WRITTEN is not.  Following a pointer is guarded in place (NnGuard,
    its own goto), so only a checked subscript leaves a test behind. *)
+(* Claimed asks whether d's subscripts take the claimed accessors:
+   the body of a FOR whose INRANGE claim held, and a root that is a
+   variable in scope, so DES hands it to DESSel.  A module's CONST
+   table is such a variable.  A name DES finds only among the
+   constants keeps its check (m9_at), and Claimed says FALSE for it. *)
+PROCEDURE Claimed (d: PTR Ast.Node) : BOOL =
+BEGIN
+  IF unchk > 0 THEN
+    IF ScopeNode (d.au) IS SOME t THEN RETURN TRUE END
+  END ;
+  RETURN FALSE
+END Claimed ;
+
+(* IxRaises is ExprRaises for a subscript, read as IxC emits it.  In
+   a claimed body IxC writes the I64 sums, differences and products
+   as plain unsigned arithmetic, which cannot raise.  The two must take
+   the same cases: a case IxC checks and IxRaises calls plain would
+   leave its error untested. *)
+PROCEDURE IxRaises (k: Ast.Kid) : BOOL =
+BEGIN
+  IF unchk > 0 THEN
+    IF k IS SOME e THEN
+      IF e.kind = Ast.NParen THEN RETURN IxRaises (e.kids[0]) END ;
+      IF e.kind = Ast.NBin AND
+         (Text.Eq (e.au, '+') OR Text.Eq (e.au, '-') OR Text.Eq (e.au, '*')) AND
+         Text.Eq (TagOfExpr (k), 'I64') AND
+         Text.Eq (TagOfExpr (e.kids[0]), 'I64') AND Text.Eq (TagOfExpr (e.kids[1]), 'I64') THEN
+        RETURN IxRaises (e.kids[0]) OR IxRaises (e.kids[1])
+      END
+    END
+  END ;
+  RETURN ExprRaises (k)
+END IxRaises ;
+
+(* SelsRaise is KidsRaise over a designator's selectors.  A claimed
+   designator's subscripts are read by IxRaises. *)
+PROCEDURE SelsRaise (d: PTR Ast.Node) : BOOL =
+VAR i, j : I64 ;
+BEGIN
+  FOR i := 0 TO d.nkids - 1 DO
+    IF d.kids[i] IS SOME sel THEN
+      IF sel.kind = Ast.NSelIndex AND Claimed (d) THEN
+        FOR j := 0 TO sel.nkids - 1 DO
+          IF IxRaises (sel.kids[j]) THEN RETURN TRUE END
+        END
+      ELSIF ExprRaises (d.kids[i]) THEN
+        RETURN TRUE
+      END
+    END
+  END ;
+  RETURN FALSE
+END SelsRaise ;
+
+(* In a claimed body a subscript of rank 1 to 4 takes m9_uat or
+   m9_ugatN, which have no error slot.  With --verify-claims it takes
+   m9_vat or m9_vgatN, which stop the program on a false claim and set
+   no error either.  A grid of rank 5 or more stays checked. *)
 PROCEDURE DesigRaisesAt (d: PTR Ast.Node ; copied: BOOL) : BOOL =
 VAR i : I64 ;
 BEGIN
   IF copied AND NnCopy (d) THEN RETURN TRUE END ;
   FOR i := 0 TO d.nkids - 1 DO
     IF d.kids[i] IS SOME sel THEN
-      IF sel.kind = Ast.NSelIndex THEN
+      IF sel.kind = Ast.NSelIndex AND sel.nkids >= 1 AND sel.nkids <= 4 AND
+         Claimed (d) THEN
+        (* the claimed accessors *)
+      ELSIF sel.kind = Ast.NSelIndex THEN
         (* an enumeration value indexes without a check (DESSel) *)
         IF sel.nkids >= 1 THEN
           IF NOT StartsW (TagOfExpr (sel.kids[0]), 'CR:') THEN RETURN TRUE END
@@ -5353,7 +5417,7 @@ BEGIN
     | Ast.NInt, Ast.NReal, Ast.NChar, Ast.NString, Ast.NTrue, Ast.NFalse,
       Ast.NNoneLit :
         RETURN FALSE
-    | Ast.NDesignator : RETURN DesigRaises (e) OR KidsRaise (e)
+    | Ast.NDesignator : RETURN DesigRaises (e) OR SelsRaise (e)
     | Ast.NCallExpr : RETURN CallRaises (e)
     | Ast.NCallSel : RETURN TRUE
     | Ast.NNewExpr, Ast.NGridOf, Ast.NSliceOf3 : RETURN TRUE
@@ -5410,7 +5474,7 @@ BEGIN
   r := FALSE ;
   IF k IS SOME d THEN
     sv := irLeft ; irLeft := TRUE ;
-    r := DesigRaisesAt (d, FALSE) OR KidsRaise (d) ;
+    r := DesigRaisesAt (d, FALSE) OR SelsRaise (d) ;
     irLeft := sv
   END ;
   RETURN r
@@ -5941,6 +6005,21 @@ BEGIN
   RETURN Text.Keep (gpool, S3 (ItoA (id), ':', ItoA (k)))
 END IrKey ;
 
+(* WireBytes answers a wire-boundary argument as the byte slice the
+   runtime takes.  An ARRAY OF BYTE is lent as a slice over its
+   elements, whose count C knows (2026-12-04: it was passed as the
+   array's struct, and C refused the call). *)
+PROCEDURE WireBytes (k: Ast.Kid) : UTF =
+VAR
+  e : UTF ;
+BEGIN
+  e := EX (k, '') ;
+  IF Text.Eq (TagOfExpr (k), 'ARR') THEN
+    RETURN S5 ('((m9_sl_BYTE){ (', e, ').v, (int64_t) sizeof ((', e, ').v) })')
+  END ;
+  RETURN e
+END WireBytes ;
+
 PROCEDURE CallC0 (dn: Ast.Kid ; argl: Ast.Kid ; VAR tag: UTF) : UTF =
 VAR
   name, args, at, want2, tn, vn, cfunc, e1, e2, res, cnt, at2, ex2, pre, plain : UTF ;
@@ -6439,9 +6518,9 @@ BEGIN
       tag := tn ;
       IF argl IS SOME alf THEN
         IF Text.Eq (tn, 'F64') THEN
-          RETURN S3 ('m9_f64_from_le (', EX (alf.kids[0], ''), ', err)')
+          RETURN S3 ('m9_f64_from_le (', WireBytes (alf.kids[0]), ', err)')
         END ;
-        RETURN S3 ('m9_f32_from_le (', EX (alf.kids[0], ''), ', err)')
+        RETURN S3 ('m9_f32_from_le (', WireBytes (alf.kids[0]), ', err)')
       END ;
       RETURN '0'
     END ;
@@ -6453,7 +6532,7 @@ BEGIN
       tag := '?' ;
       IF argl IS SOME alt THEN
         e1 := EX (alt.kids[0], '') ;
-        e2 := EX (alt.kids[1], '') ;
+        e2 := WireBytes (alt.kids[1]) ;
         IF Text.Eq (tn, 'F64') THEN
           RETURN S5 ('m9_f64_to_le (', e1, ', ', e2, ', err)')
         END ;
@@ -8392,6 +8471,8 @@ VAR
   l, l2, r, tg, cnd, w : UTF ;
   j, i2, j2, k2 : I64 ;
   fields : Ast.Kid ;
+  many : BOOL ;
+  tmps : SLICE OF UTF ;
 BEGIN
   l := '' ;
   l2 := '' ;
@@ -8411,6 +8492,29 @@ BEGIN
   (* payload: I64-class into i[], F64 into d[], slices into s[] *)
   IF st.kids[1] IS SOME pay THEN
     i2 := 0 ; j2 := 0 ; k2 := 0 ;
+    (* EVERY ARGUMENT IS EVALUATED BEFORE A SLOT IS WRITTEN.  The slots
+       are err's, and a call in a later argument that raises and
+       catches an exception with fields writes them too: RAISE Refused
+       (502, F (x)) gave its handler F's inner first field as status,
+       up to 0.29.3 (agweb's register handler answered HTTP status 1,
+       2026-12-04; runfix/RaiseOrder.m9).  With two arguments or more
+       each goes to a temporary first, in a block of its own. *)
+    many := pay.nkids >= 2 ;
+    tmps := NEW (UTF, pay.nkids) ;
+    IF many THEN
+      Line (KPbuf, ind, '{') ;
+      FOR j := 0 TO pay.nkids - 1 DO
+        IF Text.Eq (TagOfExpr (pay.kids[j]), 'UTF') OR Text.Eq (FieldTagAt (fields, j), 'UTF') THEN
+          cnd := EX (pay.kids[j], 'UTF')
+        ELSE
+          cnd := EX (pay.kids[j], '')
+        END ;
+        tmps[j] := NewTmp () ;
+        (* __auto_type: the argument's text once (a __typeof__ of it
+           would repeat its statement expressions) *)
+        Line (KPbuf, ind + 1, S5 ('__auto_type ', tmps[j], ' = ', cnd, ';'))
+      END
+    END ;
     FOR j := 0 TO pay.nkids - 1 DO
       tg := TagOfExpr (pay.kids[j]) ;
       (* the FIELD says where a value travels: a one-character string
@@ -8427,7 +8531,9 @@ BEGIN
            with want '' it is a CHAR slice, and the handler takes the
            slot as octets -- ZipTest's refusal texts read as
            `n   o   t' under the rehearsed switch (2026-10-24) *)
-        cnd := EX (pay.kids[j], 'UTF')
+        IF many THEN cnd := tmps[j] ELSE cnd := EX (pay.kids[j], 'UTF') END
+      ELSIF many THEN
+        cnd := tmps[j]                 (* evaluated once, above *)
       ELSE
         cnd := EX (pay.kids[j], '')
       END ;
@@ -8473,7 +8579,8 @@ BEGIN
         Line (KPbuf, ind, S5 ('err->i[', ItoA (i2), '] = ', cnd, ';')) ;
         i2 := i2 + 1
       END
-    END
+    END ;
+    IF many THEN Line (KPbuf, ind, '}') END
   END ;
   Line (KPbuf, ind, S3 ('m9_raise (err, ', r, ');')) ;
   Line (KPbuf, ind, S3 ('m9_site (err, ', ItoA (st.line), ', m9pn);')) ;

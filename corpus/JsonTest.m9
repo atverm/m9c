@@ -53,6 +53,16 @@ EXCEPT
 | Json.TypeMismatch (m) : RETURN FALSE
 END NotJson ;
 
+PROCEDURE NotDoc (RO text: STR) : BOOL =
+  (* NotDoc asks whether Parse refuses text. *)
+VAR n : PTR Json.Node ;
+BEGIN
+  n := Json.Parse (text) ;
+  RETURN FALSE
+EXCEPT
+| Json.ParseError (m, l, c) : RETURN TRUE
+END NotDoc ;
+
 PROCEDURE NotNumber (RO text: STR) : BOOL =
 VAR n : PTR Json.Node ;
 BEGIN
@@ -62,6 +72,24 @@ EXCEPT
 | Json.ParseError (m, l, c) : RETURN FALSE
 | Json.TypeMismatch (m) : RETURN TRUE
 END NotNumber ;
+
+(* Extremes holds the integer edges to json.loads: the smallest and the
+   largest I64 read as integers, one past either reads as a float. *)
+PROCEDURE Extremes () =
+VAR
+  root : PTR Json.Node ;
+BEGIN
+  root := Json.Parse ('[-9223372036854775808, 9223372036854775807, 9223372036854775808, -9223372036854775809]') ;
+  Check.EqI64 (t, 'the smallest I64 reads as an integer', Json.AsI64 (Json.Item (root, 0)), -9223372036854775807 - 1) ;
+  Check.EqStr (t, 'and prints as one', Json.NumText (Json.Item (root, 0)), '-9223372036854775808') ;
+  Check.EqI64 (t, 'the largest I64 reads as an integer', Json.AsI64 (Json.Item (root, 1)), 9223372036854775807) ;
+  Check.EqStr (t, 'one past it reads as a float', Json.NumText (Json.Item (root, 2)), '9.223372036854776e+18') ;
+  Check.EqStr (t, 'and one below the smallest', Json.NumText (Json.Item (root, 3)), '-9.223372036854776e+18')
+EXCEPT
+| Json.ParseError (m, l, c) : Check.That (t, 'the integer edges parse', FALSE)
+| Json.TypeMismatch (m) : Check.That (t, 'the integer edges are numbers', FALSE)
+| ValueRange, IndexError : Check.That (t, 'the integer edges read', FALSE)
+END Extremes ;
 
 PROCEDURE Pooled () =
 VAR n : PTR Json.Node IN pool ;
@@ -220,14 +248,93 @@ EXCEPT
 | ValueRange : Check.That (t, 'Walk: ValueRange', FALSE)
 END Walk ;
 
+PROCEDURE At (doc: PTR Json.Node ; RO path: STR) : STR =
+  (* At answers what Json.Path finds, compact: '(none)' for NONE,
+     '(outside)' or '(refused)' for a path Path refuses. *)
+BEGIN
+  IF Json.Path (doc, path) IS SOME hit THEN RETURN Json.Compact (hit) END ;
+  RETURN '(none)'
+EXCEPT
+| Json.ParseError (m, l, k) :
+    IF Text.StartsWith (m, 'JSONPath: outside the subset') THEN RETURN '(outside)' END ;
+    RETURN '(refused)'
+| Json.TypeMismatch (m2) : RETURN '(mismatch)'
+| ValueRange : RETURN '(range)'
+END At ;
+
+PROCEDURE Paths () =
+  (* Paths holds Json.Path and PathStr on one document, with the
+     answers written by hand.  The RFC's suite holds the syntax
+     (runtime/test/jsonpath.sh).  The name of the second preview
+     holds an escaped quote, so a raw comparison would miss it. *)
+VAR doc : PTR Json.Node ;
+BEGIN
+  doc := Json.Parse ('{"main":"a\"b","previews":[{"name":"first","embed":"/e1"},'
+                     + '{"name":"a\"b","embed":"/e2","n":[1,2,3]}],"mode":null,"k":{"x":1.0}}') ;
+  Check.EqStr (t, 'Path: the element named by another member',
+               At (doc, '$.previews[?@.name == $.main].embed'), '"/e2"') ;
+  Check.EqStr (t, 'Path: the first that differs',
+               At (doc, '$.previews[?@.name != $.main].embed'), '"/e1"') ;
+  Check.EqStr (t, 'Path: the walk goes on to the next element that holds',
+               At (doc, "$.previews[?@.embed != ''].n[0]"), '1') ;
+  Check.EqStr (t, 'Path: a name and an index', At (doc, '$.previews[0].name'), '"first"') ;
+  Check.EqStr (t, 'Path: an index from the end', At (doc, '$.previews[-1].n[-1]'), '3') ;
+  Check.EqStr (t, 'Path: a name in brackets', At (doc, "$['previews'][1]['embed']"), '"/e2"') ;
+  Check.EqStr (t, 'Path: a filter over member values, 1 equal to 1.0', At (doc, '$.k[?@ == 1]'), '1.0') ;
+  Check.EqStr (t, 'Path: no element holds', At (doc, "$.previews[?@.name == 'nobody']"), '(none)') ;
+  Check.EqStr (t, 'Path: a member that is not there', At (doc, '$.nothing.deeper[3]'), '(none)') ;
+  Check.EqStr (t, 'Path: an index past the end', At (doc, '$.previews[2]'), '(none)') ;
+  Check.EqStr (t, 'Path: the wildcard is outside the subset', At (doc, '$.previews[*]'), '(outside)') ;
+  Check.EqStr (t, 'Path: an open bracket is refused', At (doc, '$.previews['), '(refused)') ;
+  Check.EqStr (t, 'Path: a bad path is refused where the walk found nothing',
+               At (doc, '$.nothing[?@.a ==]'), '(refused)') ;
+  Check.EqStr (t, 'Path: a path without $ is refused', At (doc, 'previews'), '(refused)') ;
+  Check.EqStr (t, 'PathStr: the text, decoded', Json.PathStr (doc, '$.main', 'd'), 'a"b') ;
+  Check.EqStr (t, 'PathStr: through a filter',
+               Json.PathStr (doc, '$.previews[?@.name == $.main].embed', ''), '/e2') ;
+  Check.EqStr (t, 'PathStr: null gives the default', Json.PathStr (doc, '$.mode', 'd'), 'd') ;
+  Check.EqStr (t, 'PathStr: a number gives the default', Json.PathStr (doc, '$.k.x', 'd'), 'd') ;
+  Check.EqStr (t, 'PathStr: nothing gives the default', Json.PathStr (doc, '$.missing', 'd'), 'd') ;
+  (* Equality by value.  The suite has no case of these inside the
+     subset.  Each first element is nearly equal and must be passed. *)
+  (* The first s is written a, backslash, u0062.  The backslash is
+     5CC here.  An editing tool decoded the escape once when it wrote
+     this file, and the document then held a plain b. *)
+  doc := Json.Parse ('[{"id":1,"s":"a' + 5CC + 'u0062","v":[1,3],"o":{"a":1}},'
+                     + '{"id":2,"s":"ab","v":[1,2],"o":{"a":1,"b":2}},'
+                     + '{"id":3,"s":"ab","v":[1,2],"o":{"b":2,"a":1}}]') ;
+  Check.EqStr (t, 'Path: strings are equal decoded', At (doc, "$[?@.s == 'ab'].id"), '1') ;
+  Check.EqStr (t, 'Path: arrays are equal by their elements', At (doc, '$[?@.v == $[2].v].id'), '2') ;
+  Check.EqStr (t, 'Path: objects are equal by their members, in any order, and no fewer',
+               At (doc, '$[?@.o == $[2].o].id'), '2') ;
+  Check.EqStr (t, 'Path: != between objects', At (doc, '$[?@.o != $[1].o].id'), '1')
+EXCEPT
+| Json.ParseError (m, l, k) : Check.That (t, 'Paths: refused: ' + m, FALSE)
+END Paths ;
+
 BEGIN
   FOR i := 0 TO LEN (Raws) - 1 DO Kept (Raws[i]) END ;
   Pooled () ;
+  Extremes () ;
   Unicode () ;
   Walk () ;
   Indexed () ;
+  Paths () ;
   Check.That (t, 'NewRaw refuses what is no JSON: 1.', NotJson ('1.')) ;
   Check.That (t, 'and 0x10', NotJson ('0x10')) ;
+  (* A leading zero, as json.loads refuses it (2026-12-05). *)
+  Check.That (t, 'NewRaw refuses 01', NotJson ('01')) ;
+  Check.That (t, 'Parse refuses 01', NotDoc ('01')) ;
+  Check.That (t, 'and 00', NotDoc ('00')) ;
+  Check.That (t, 'and -01', NotDoc ('-01')) ;
+  Check.That (t, 'and [1, 02]', NotDoc ('[1, 02]')) ;
+  Check.That (t, 'and 01.5', NotDoc ('01.5')) ;
+  Check.That (t, 'Parse takes 0', NOT NotDoc ('0')) ;
+  Check.That (t, 'and -0', NOT NotDoc ('-0')) ;
+  Check.That (t, 'and 0.5', NOT NotDoc ('0.5')) ;
+  Check.That (t, 'and 0e1', NOT NotDoc ('0e1')) ;
+  Check.That (t, 'and 10', NOT NotDoc ('10')) ;
+  Check.That (t, 'and [0, 0]', NOT NotDoc ('[0, 0]')) ;
   Check.That (t, 'and two numbers', NotJson ('1 2')) ;
   Check.That (t, 'and a value of another kind: a string', NotNumber ('"1"')) ;
   Check.That (t, 'an array', NotNumber ('[1]')) ;

@@ -101,9 +101,27 @@ static int64_t rcv_ms (int fd)
 #define M9_NOINL __attribute__ ((noinline, noipa))
 #endif
 
+/* MACOS BLOCKS IN send (MSG_DONTWAIT) ON A BLOCKING SOCKET.  It
+   returned all of 8 MB after the peer had slept a second, so a task
+   that wrote to a slow reader held its carrier (macOS 26.7, found by
+   runtime/test/tcp.sh's Write sabotage, 2026-12-01).  recv honours the
+   flag there, and Linux honours it for both.  So on macOS a task's
+   send makes the socket non-blocking for that one call and puts it
+   back: a THREAD that uses the same socket still blocks. */
 M9_NOINL static ssize_t try_io (int fd, void *buf, size_t n, int w, int *e)
 {
-  ssize_t r = w ? send (fd, buf, n, MSG_DONTWAIT) : recv (fd, buf, n, MSG_DONTWAIT);
+  ssize_t r;
+#if defined (__APPLE__)
+  if (w) {
+    int f = fcntl (fd, F_GETFL);
+    if (f >= 0 && !(f & O_NONBLOCK)) fcntl (fd, F_SETFL, f | O_NONBLOCK);
+    r = send (fd, buf, n, 0);
+    *e = r < 0 ? errno : 0;
+    if (f >= 0 && !(f & O_NONBLOCK)) fcntl (fd, F_SETFL, f);
+    return r;
+  }
+#endif
+  r = w ? send (fd, buf, n, MSG_DONTWAIT) : recv (fd, buf, n, MSG_DONTWAIT);
   *e = r < 0 ? errno : 0;
   return r;
 }

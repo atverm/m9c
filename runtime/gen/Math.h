@@ -39,6 +39,8 @@ double Math_Round (double x, m9_state *err);
 int64_t Math_Trunc (double x, m9_state *err);
 double Math_Fmod (double x, double y, m9_state *err);
 double Math_Hypot (double x, double y, m9_state *err);
+double Math_Atanh (double x, m9_state *err);
+double Math_Log1p (double x, m9_state *err);
 double Math_Erf (double x, m9_state *err);
 double Math_Erfc (double x, m9_state *err);
 bool Math_IsNaN (double x, m9_state *err);

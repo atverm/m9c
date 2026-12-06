@@ -25,6 +25,11 @@ extern int64_t m9_read_file (const void *, void *, int64_t);
 extern int64_t m9_utf_adopt_p (const void *, int64_t, void *);
 extern int m9_mkdir (const void *);
 extern int m9_rename (const void *, const void *);
+extern int m9_symlink (const void *, const void *);
+extern int64_t m9_readlink (const void *, void *, int64_t);
+extern int m9_islink (const void *);
+extern int m9_isdir (const void *);
+extern int m9_rmdir (const void *);
 extern int m9_write_file (const void *, const void *, size_t);
 extern int m9_append_file (const void *, const void *, size_t);
 
@@ -35,8 +40,12 @@ struct Io_Adopted {
 
 static m9_pool m9mframe = {0};
 
+static const uint8_t m9s0[27] = { 82, 101, 109, 111, 118, 101, 84, 114, 101, 101, 32, 114, 101, 102, 117, 115, 101, 115, 32, 97, 32, 114, 111, 111, 116, 58, 32 };
+static const uint8_t m9s1[1] = { 47 };
+
 static m9_mon *m9_gate_cio;
 
+static bool Io_IsRoot (m9_sl_UTF8 path, m9_state *err);
 static m9_sl_BYTE Io_PathZUtf (m9_pool *scratch, m9_sl_UTF8 path, m9_state *err);
 
 
@@ -51,15 +60,15 @@ void Io_WriteI64 (int64_t v, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   DynStr_DString * d = NULL; (void) d;
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 474; goto L_ret; };
+    if (err->exc) { m9ln = 519; goto L_ret; };
     d = m9v;
   }
   DynStr_AppendI64 (&(d), &(scratch), v, err);
-  if (err->exc) { m9ln = 475; goto L_ret; };
+  if (err->exc) { m9ln = 520; goto L_ret; };
   { __typeof__(DynStr_View (d, err)) m9a1 = DynStr_View (d, err);
-    if (err->exc) { m9ln = 476; goto L_ret; };
+    if (err->exc) { m9ln = 521; goto L_ret; };
   Io_WriteUtf (m9a1, err);
-  if (err->exc) { m9ln = 476; goto L_ret; };
+  if (err->exc) { m9ln = 521; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -77,8 +86,8 @@ void Io_WriteBytes (m9_sl_BYTE b, m9_state *err)
   err->res = &m9frame;
   static const char m9pn[] = "Io.WriteBytes"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  ({ __auto_type m9_fam9t1 = (((void *)(b).p)); __auto_type m9_fam9t2 = (((size_t) m9_u64 ((b).len, err))); if (err->exc) { m9ln = 453; goto L_ret; }; m9_put_bytes (m9_fam9t1, m9_fam9t2); });
-  if (err->exc) { m9ln = 453; goto L_ret; };
+  ({ __auto_type m9_fam9t1 = (((void *)(b).p)); __auto_type m9_fam9t2 = (((size_t) m9_u64 ((b).len, err))); if (err->exc) { m9ln = 498; goto L_ret; }; m9_put_bytes (m9_fam9t1, m9_fam9t2); });
+  if (err->exc) { m9ln = 498; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -117,7 +126,7 @@ void Io_Halt (int64_t code, m9_state *err)
   c = INT64_C(255);
   if (((code >= INT64_C(0)) && (code <= INT64_C(255)))) {
     { __typeof__(c) m9v = m9_i32 (code, err);
-      if (err->exc) { m9ln = 491; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 536; goto L_hdl_m9t1; };
       c = m9v;
     }
   }
@@ -152,23 +161,23 @@ m9_sl_BYTE Io_ReadStdin (int64_t cap, m9_state *err)
   if ((cap <= INT64_C(0))) {
     err->res = m9res;
     m9ret = M9_POOL_SL (m9_sl_BYTE, uint8_t, err->res, INT64_C(0), err);
-    if (err->exc) { m9ln = 726; goto L_ret; };
+    if (err->exc) { m9ln = 771; goto L_ret; };
     goto L_ret;
   }
   { __typeof__(b) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, err->res, cap, err);
-    if (err->exc) { m9ln = 727; goto L_ret; };
+    if (err->exc) { m9ln = 772; goto L_ret; };
     b = m9v;
   }
   n = (int64_t)(({ __auto_type m9_fam9t1 = (((void *)(b).p)); __auto_type m9_fam9t2 = (((int64_t)(cap))); m9_mon *m9_gm = m9_gate (&m9_gate_cio, "cio"); m9_mon_enter (m9_gm); __typeof__(m9_read_stdin (m9_fam9t1, m9_fam9t2)) m9_gv = m9_read_stdin (m9_fam9t1, m9_fam9t2); m9_mon_leave (m9_gm); m9_gv; }));
   if ((n <= INT64_C(0))) {
     err->res = m9res;
     m9ret = ({ __auto_type m9t3 = b; int64_t m9t3a = INT64_C(0), m9t3n = INT64_C(0); int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; });
-    if (err->exc) { m9ln = 729; goto L_ret; };
+    if (err->exc) { m9ln = 774; goto L_ret; };
     goto L_ret;
   }
   err->res = m9res;
   m9ret = ({ __auto_type m9t4 = b; int64_t m9t4a = INT64_C(0), m9t4n = n; int64_t m9t4o = m9_chk_slice (m9t4a, m9t4n, m9t4.len, err); (__typeof__(m9t4)){ m9t4.p + m9t4o, err->exc ? 0 : m9t4n }; });
-  if (err->exc) { m9ln = 730; goto L_ret; };
+  if (err->exc) { m9ln = 775; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -208,29 +217,29 @@ m9_sl_BYTE Io_ReadFileHead (m9_pool *pool, m9_sl_UTF8 path, int64_t cap, m9_stat
   m9_sl_BYTE b = {0}; (void) b;
   int64_t n = 0; (void) n;
   { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
-    if (err->exc) { m9ln = 773; goto L_ret; };
+    if (err->exc) { m9ln = 818; goto L_ret; };
     pb = m9v;
   }
   if ((cap <= INT64_C(0))) {
     err->res = m9res;
     m9ret = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 774; goto L_ret; };
+    if (err->exc) { m9ln = 819; goto L_ret; };
     goto L_ret;
   }
   { __typeof__(b) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), cap, err);
-    if (err->exc) { m9ln = 775; goto L_ret; };
+    if (err->exc) { m9ln = 820; goto L_ret; };
     b = m9v;
   }
   n = (int64_t)(m9_read_file (((void *)(pb).p), ((void *)(b).p), ((int64_t)(cap))));
   if ((n < INT64_C(0))) {
     { __typeof__(path) m9t4 = path; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 777, m9pn);
+    m9_site (err, 822, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = ({ __auto_type m9t5 = b; int64_t m9t5a = INT64_C(0), m9t5n = n; int64_t m9t5o = m9_chk_slice (m9t5a, m9t5n, m9t5.len, err); (__typeof__(m9t5)){ m9t5.p + m9t5o, err->exc ? 0 : m9t5n }; });
-  if (err->exc) { m9ln = 778; goto L_ret; };
+  if (err->exc) { m9ln = 823; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -257,27 +266,27 @@ m9_sl_BYTE Io_ReadFileAt (m9_pool *pool, m9_sl_UTF8 path, int64_t off, int64_t c
   if ((cap <= INT64_C(0))) {
     err->res = m9res;
     m9ret = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 789; goto L_ret; };
+    if (err->exc) { m9ln = 834; goto L_ret; };
     goto L_ret;
   }
   { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
-    if (err->exc) { m9ln = 790; goto L_ret; };
+    if (err->exc) { m9ln = 835; goto L_ret; };
     pb = m9v;
   }
   { __typeof__(b) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), cap, err);
-    if (err->exc) { m9ln = 791; goto L_ret; };
+    if (err->exc) { m9ln = 836; goto L_ret; };
     b = m9v;
   }
   n = (int64_t)(m9_read_at (((void *)(pb).p), ((void *)(b).p), ((int64_t)(cap)), ((int64_t)(off))));
   if ((n < INT64_C(0))) {
     { __typeof__(path) m9t5 = path; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 793, m9pn);
+    m9_site (err, 838, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = ({ __auto_type m9t6 = b; int64_t m9t6a = INT64_C(0), m9t6n = n; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, m9t6.len, err); (__typeof__(m9t6)){ m9t6.p + m9t6o, err->exc ? 0 : m9t6n }; });
-  if (err->exc) { m9ln = 794; goto L_ret; };
+  if (err->exc) { m9ln = 839; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -286,6 +295,260 @@ L_ret: ;
   m9_pool_free (&m9frame);
   m9_pool_free (&scratch);
   return m9ret;
+}
+
+void Io_Symlink (m9_sl_UTF8 target, m9_sl_UTF8 path, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Io.Symlink"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_pool scratch = {0}; (void) scratch;
+  m9_sl_BYTE tb = {0}; (void) tb;
+  m9_sl_BYTE pb = {0}; (void) pb;
+  { __typeof__(tb) m9v = Io_PathZUtf (&(scratch), target, err);
+    if (err->exc) { m9ln = 890; goto L_ret; };
+    tb = m9v;
+  }
+  { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
+    if (err->exc) { m9ln = 891; goto L_ret; };
+    pb = m9v;
+  }
+  if (((int64_t)(m9_symlink (((void *)(tb).p), ((void *)(pb).p))) != INT64_C(0))) {
+    { __typeof__(path) m9t3 = path; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
+    m9_raise (err, &Io_IOError);
+    m9_site (err, 892, m9pn);
+    goto L_ret;
+  }
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  m9_pool_free (&scratch);
+  return;
+}
+
+m9_sl_UTF8 Io_ReadLink (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Io.ReadLink"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_sl_UTF8 m9ret = {0};
+  m9_pool scratch = {0}; (void) scratch;
+  m9_sl_BYTE pb = {0}; (void) pb;
+  m9_sl_BYTE buf = {0}; (void) buf;
+  int64_t cap = 0; (void) cap;
+  int64_t n = 0; (void) n;
+  { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
+    if (err->exc) { m9ln = 902; goto L_ret; };
+    pb = m9v;
+  }
+  cap = INT64_C(256);
+  for (;;) {
+    { __typeof__(buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), cap, err);
+      if (err->exc) { m9ln = 907; goto L_ret; };
+      buf = m9v;
+    }
+    n = (int64_t)(m9_readlink (((void *)(pb).p), ((void *)(buf).p), ((int64_t)(cap))));
+    if ((n < INT64_C(0))) {
+      { __typeof__(path) m9t4 = path; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+      m9_raise (err, &Io_IOError);
+      m9_site (err, 909, m9pn);
+      goto L_ret;
+    }
+    if ((n < cap)) {
+      break;
+    }
+    if ((cap >= INT64_C(1048576))) {
+      { __typeof__(path) m9t5 = path; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
+      m9_raise (err, &Io_IOError);
+      m9_site (err, 911, m9pn);
+      goto L_ret;
+    }
+    { __typeof__(cap) m9v = m9_mul_i64 (cap, INT64_C(16), err);
+      if (err->exc) { m9ln = 912; goto L_ret; };
+      cap = m9v;
+    }
+  }
+  err->res = m9res;
+  m9ret = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t6 = buf; int64_t m9t6a = INT64_C(0), m9t6n = n; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, m9t6.len, err); (__typeof__(m9t6)){ m9t6.p + m9t6o, err->exc ? 0 : m9t6n }; }), err);
+  if (err->exc) { m9ln = 914; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9ret = m9_rehome_utf (&m9frame, m9res, m9ret, err);
+  m9ret = m9_rehome_utf (&scratch, m9res, m9ret, err);
+  m9_pool_free (&m9frame);
+  m9_pool_free (&scratch);
+  return m9ret;
+}
+
+bool Io_IsLink (m9_sl_UTF8 path, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Io.IsLink"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  bool m9ret = false;
+  m9_pool scratch = {0}; (void) scratch;
+  m9_sl_BYTE pb = {0}; (void) pb;
+  { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
+    if (err->exc) { m9ln = 922; goto L_ret; };
+    pb = m9v;
+  }
+  err->res = m9res;
+  m9ret = ((int64_t)(m9_islink (((void *)(pb).p))) == INT64_C(1));
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  m9_pool_free (&scratch);
+  return m9ret;
+}
+
+bool Io_IsDir (m9_sl_UTF8 path, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Io.IsDir"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  bool m9ret = false;
+  m9_pool scratch = {0}; (void) scratch;
+  m9_sl_BYTE pb = {0}; (void) pb;
+  { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
+    if (err->exc) { m9ln = 931; goto L_ret; };
+    pb = m9v;
+  }
+  err->res = m9res;
+  m9ret = ((int64_t)(m9_isdir (((void *)(pb).p))) == INT64_C(1));
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  m9_pool_free (&scratch);
+  return m9ret;
+}
+
+void Io_RemoveDir (m9_sl_UTF8 path, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Io.RemoveDir"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_pool scratch = {0}; (void) scratch;
+  m9_sl_BYTE pb = {0}; (void) pb;
+  { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
+    if (err->exc) { m9ln = 940; goto L_ret; };
+    pb = m9v;
+  }
+  if (((int64_t)(m9_rmdir (((void *)(pb).p))) != INT64_C(0))) {
+    { __typeof__(path) m9t2 = path; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
+    m9_raise (err, &Io_IOError);
+    m9_site (err, 941, m9pn);
+    goto L_ret;
+  }
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  m9_pool_free (&scratch);
+  return;
+}
+
+void Io_RemoveTree (m9_sl_UTF8 path, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Io.RemoveTree"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_pool scratch = {0}; (void) scratch;
+  m9_sl_m9_sl_UTF8 names = {0}; (void) names;
+  int64_t i = 0; (void) i;
+  bool m9t3 = Io_IsRoot (path, err);
+  if (err->exc) { m9ln = 974; goto L_hdl_m9t1; };
+  if (m9t3) {
+    { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s0, 27 }), path, err)) m9t4 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s0, 27 }), path, err); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+    m9_raise (err, &Io_IOError);
+    m9_site (err, 974, m9pn);
+    goto L_hdl_m9t1;
+  }
+  bool m9t5 = (Io_IsLink (path, err) || (!Io_IsDir (path, err)));
+  if (err->exc) { m9ln = 976; goto L_hdl_m9t1; };
+  if (m9t5) {
+    bool m9t6 = ((!Io_IsLink (path, err)) && (!Io_ExistsUtf (path, err)));
+    if (err->exc) { m9ln = 977; goto L_hdl_m9t1; };
+    if (m9t6) {
+      { __typeof__(path) m9t7 = path; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
+      m9_raise (err, &Io_IOError);
+      m9_site (err, 977, m9pn);
+      goto L_hdl_m9t1;
+    }
+    bool m9t8 = (!Io_RemoveUtf (path, err));
+    if (err->exc) { m9ln = 978; goto L_hdl_m9t1; };
+    if (m9t8) {
+      { __typeof__(path) m9t9 = path; err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
+      m9_raise (err, &Io_IOError);
+      m9_site (err, 978, m9pn);
+      goto L_hdl_m9t1;
+    }
+    goto L_ret;
+  }
+  { __typeof__(names) m9v = Io_ListDirUtf (&(scratch), path, err);
+    if (err->exc) { m9ln = 981; goto L_hdl_m9t1; };
+    names = m9v;
+  }
+  { __typeof__(i) m9t10to;
+  i = INT64_C(0);
+  m9t10to = m9_sub_i64 ((names).len, INT64_C(1), err);
+  if (err->exc) { m9ln = 982; goto L_hdl_m9t1; };
+  if (i <= m9t10to) for (;;) {
+    M9_YCHK ();
+    m9_mark m9t11 = m9_pool_mark (err->res);
+    { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, path, ((m9_sl_UTF8){ (uint8_t *) m9s1, 1 }), err), (*(m9_sl_UTF8 *) m9_at (names.p, i, names.len, sizeof (m9_sl_UTF8), err)), err)) m9a2 = m9_utf_cat (err->res, m9_utf_cat (err->res, path, ((m9_sl_UTF8){ (uint8_t *) m9s1, 1 }), err), (*(m9_sl_UTF8 *) m9_at (names.p, i, names.len, sizeof (m9_sl_UTF8), err)), err);
+      if (err->exc) { m9ln = 983; goto L_hdl_m9t1; };
+    Io_RemoveTree (m9a2, err);
+    if (err->exc) { m9ln = 983; goto L_hdl_m9t1; };
+    }
+    m9_pool_release (err->res, m9t11);
+    if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  Io_RemoveDir (path, err);
+  if (err->exc) { m9ln = 985; goto L_hdl_m9t1; };
+  goto L_dn_m9t2;
+L_hdl_m9t1: ;
+  if (err->exc == &m9_exc_IndexError) {
+    err->exc = NULL;
+    { __typeof__(path) m9t12 = path; err->s[0].p = m9t12.p; err->s[0].len = m9t12.len; m9_pay_keep (err, 0, sizeof (*m9t12.p)); }
+    m9_raise (err, &Io_IOError);
+    m9_site (err, 987, m9pn);
+    goto L_ret;
+    goto L_dn_m9t2;
+  }
+  goto L_ret;
+L_dn_m9t2: ;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  m9_pool_free (&scratch);
+  return;
 }
 
 void Io_WriteUtf (m9_sl_UTF8 u, m9_state *err)
@@ -297,7 +560,7 @@ void Io_WriteUtf (m9_sl_UTF8 u, m9_state *err)
   static const char m9pn[] = "Io.WriteUtf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Io_WriteBytes (m9_utf_octets (u), err);
-  if (err->exc) { m9ln = 875; goto L_ret; };
+  if (err->exc) { m9ln = 1026; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -315,11 +578,11 @@ void Io_WriteLineUtf (m9_sl_UTF8 u, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   m9_sl_UTF8 line = {0}; (void) line;
   { __typeof__(line) m9v = m9_utf_cat (err->res, u, m9_utf_of_char (err->res, 10u, err), err);
-    if (err->exc) { m9ln = 881; goto L_ret; };
+    if (err->exc) { m9ln = 1032; goto L_ret; };
     line = m9v;
   }
   Io_WriteBytes (m9_utf_octets (line), err);
-  if (err->exc) { m9ln = 882; goto L_ret; };
+  if (err->exc) { m9ln = 1033; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -338,12 +601,12 @@ void Io_ErrLineUtf (m9_sl_UTF8 u, m9_state *err)
   m9_sl_UTF8 line = {0}; (void) line;
   m9_sl_BYTE o = {0}; (void) o;
   { __typeof__(line) m9v = m9_utf_cat (err->res, u, m9_utf_of_char (err->res, 10u, err), err);
-    if (err->exc) { m9ln = 890; goto L_ret; };
+    if (err->exc) { m9ln = 1041; goto L_ret; };
     line = m9v;
   }
   o = m9_utf_octets (line);
-  ({ __auto_type m9_fam9t1 = (((void *)(o).p)); __auto_type m9_fam9t2 = (((size_t) m9_u64 ((o).len, err))); if (err->exc) { m9ln = 892; goto L_ret; }; m9_put_bytes_err (m9_fam9t1, m9_fam9t2); });
-  if (err->exc) { m9ln = 892; goto L_ret; };
+  ({ __auto_type m9_fam9t1 = (((void *)(o).p)); __auto_type m9_fam9t2 = (((size_t) m9_u64 ((o).len, err))); if (err->exc) { m9ln = 1043; goto L_ret; }; m9_put_bytes_err (m9_fam9t1, m9_fam9t2); });
+  if (err->exc) { m9ln = 1043; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -366,14 +629,14 @@ m9_sl_UTF8 Io_ReadFileUtf (m9_sl_UTF8 path, m9_state *err)
   int64_t n = 0; (void) n;
   Io_Adopted h = {0}; (void) h;
   { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
-    if (err->exc) { m9ln = 947; goto L_ret; };
+    if (err->exc) { m9ln = 1098; goto L_ret; };
     pb = m9v;
   }
   n = (int64_t)(m9_read_file (((void *)(pb).p), ((void *)(b).p), ((int64_t)(INT64_C(0)))));
   if ((n < INT64_C(0))) {
     { __typeof__(path) m9t4 = path; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 949, m9pn);
+    m9_site (err, 1100, m9pn);
     goto L_ret;
   }
   if ((n == INT64_C(0))) {
@@ -382,19 +645,19 @@ m9_sl_UTF8 Io_ReadFileUtf (m9_sl_UTF8 path, m9_state *err)
     goto L_ret;
   }
   { __typeof__(b) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, err->res, m9_add_i64 (n, INT64_C(1), err), err);
-    if (err->exc) { m9ln = 951; goto L_ret; };
+    if (err->exc) { m9ln = 1102; goto L_ret; };
     b = m9v;
   }
   n = (int64_t)(m9_read_file (((void *)(pb).p), ((void *)(b).p), ((int64_t)(n))));
   if ((n < INT64_C(0))) {
     { __typeof__(path) m9t8 = path; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 953, m9pn);
+    m9_site (err, 1104, m9pn);
     goto L_ret;
   }
   if (((int64_t)(m9_utf_adopt_p (((void *)(b).p), ((int64_t)(n)), ((void *) &(h)))) >= INT64_C(0))) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 954, m9pn);
+    m9_site (err, 1105, m9pn);
     goto L_ret;
   }
   err->res = m9res;
@@ -419,7 +682,7 @@ void Io_WriteFileUtf (m9_sl_UTF8 path, m9_sl_UTF8 content, m9_state *err)
   static const char m9pn[] = "Io.WriteFileUtf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Io_WriteFileBytesUtf (path, m9_utf_octets (content), err);
-  if (err->exc) { m9ln = 985; goto L_ret; };
+  if (err->exc) { m9ln = 1136; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -436,7 +699,7 @@ void Io_AppendFileUtf (m9_sl_UTF8 path, m9_sl_UTF8 content, m9_state *err)
   static const char m9pn[] = "Io.AppendFileUtf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Io_AppendFileBytesUtf (path, m9_utf_octets (content), err);
-  if (err->exc) { m9ln = 991; goto L_ret; };
+  if (err->exc) { m9ln = 1142; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -456,7 +719,7 @@ int64_t Io_RunUtf (m9_sl_UTF8 cmd, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   m9_sl_BYTE b = {0}; (void) b;
   { __typeof__(b) m9v = Io_PathZUtf (&(scratch), cmd, err);
-    if (err->exc) { m9ln = 999; goto L_ret; };
+    if (err->exc) { m9ln = 1150; goto L_ret; };
     b = m9v;
   }
   err->res = m9res;
@@ -484,15 +747,15 @@ m9_sl_UTF8 Io_EnvUtf (m9_pool *pool, m9_sl_UTF8 name, m9_state *err)
   m9_sl_BYTE buf = {0}; (void) buf;
   int64_t n = 0; (void) n;
   { __typeof__(nb) m9v = Io_PathZUtf (&(scratch), name, err);
-    if (err->exc) { m9ln = 1009; goto L_ret; };
+    if (err->exc) { m9ln = 1160; goto L_ret; };
     nb = m9v;
   }
   { __typeof__(buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), Io_MaxEnv, err);
-    if (err->exc) { m9ln = 1010; goto L_ret; };
+    if (err->exc) { m9ln = 1161; goto L_ret; };
     buf = m9v;
   }
-  { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t1 = (((void *)(nb).p)); __auto_type m9_fam9t2 = (((void *)(buf).p)); __auto_type m9_fam9t3 = (((int) m9_i32 (Io_MaxEnv, err))); if (err->exc) { m9ln = 1011; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cio, "cio"); m9_mon_enter (m9_gm); __typeof__(m9_getenv (m9_fam9t1, m9_fam9t2, m9_fam9t3)) m9_gv = m9_getenv (m9_fam9t1, m9_fam9t2, m9_fam9t3); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1011; goto L_ret; };
+  { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t1 = (((void *)(nb).p)); __auto_type m9_fam9t2 = (((void *)(buf).p)); __auto_type m9_fam9t3 = (((int) m9_i32 (Io_MaxEnv, err))); if (err->exc) { m9ln = 1162; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cio, "cio"); m9_mon_enter (m9_gm); __typeof__(m9_getenv (m9_fam9t1, m9_fam9t2, m9_fam9t3)) m9_gv = m9_getenv (m9_fam9t1, m9_fam9t2, m9_fam9t3); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1162; goto L_ret; };
     n = m9v;
   }
   if ((n < INT64_C(0))) {
@@ -502,11 +765,11 @@ m9_sl_UTF8 Io_EnvUtf (m9_pool *pool, m9_sl_UTF8 name, m9_state *err)
   }
   if ((n > Io_MaxEnv)) {
     { __typeof__(buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), n, err);
-      if (err->exc) { m9ln = 1014; goto L_ret; };
+      if (err->exc) { m9ln = 1165; goto L_ret; };
       buf = m9v;
     }
-    { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((void *)(nb).p)); __auto_type m9_fam9t5 = (((void *)(buf).p)); __auto_type m9_fam9t6 = (((int) m9_i32 (n, err))); if (err->exc) { m9ln = 1015; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cio, "cio"); m9_mon_enter (m9_gm); __typeof__(m9_getenv (m9_fam9t4, m9_fam9t5, m9_fam9t6)) m9_gv = m9_getenv (m9_fam9t4, m9_fam9t5, m9_fam9t6); m9_mon_leave (m9_gm); m9_gv; }));
-      if (err->exc) { m9ln = 1015; goto L_ret; };
+    { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((void *)(nb).p)); __auto_type m9_fam9t5 = (((void *)(buf).p)); __auto_type m9_fam9t6 = (((int) m9_i32 (n, err))); if (err->exc) { m9ln = 1166; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cio, "cio"); m9_mon_enter (m9_gm); __typeof__(m9_getenv (m9_fam9t4, m9_fam9t5, m9_fam9t6)) m9_gv = m9_getenv (m9_fam9t4, m9_fam9t5, m9_fam9t6); m9_mon_leave (m9_gm); m9_gv; }));
+      if (err->exc) { m9ln = 1166; goto L_ret; };
       n = m9v;
     }
     if ((n > (buf).len)) {
@@ -515,7 +778,7 @@ m9_sl_UTF8 Io_EnvUtf (m9_pool *pool, m9_sl_UTF8 name, m9_state *err)
   }
   err->res = m9res;
   m9ret = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t7 = buf; int64_t m9t7a = INT64_C(0), m9t7n = n; int64_t m9t7o = m9_chk_slice (m9t7a, m9t7n, m9t7.len, err); (__typeof__(m9t7)){ m9t7.p + m9t7o, err->exc ? 0 : m9t7n }; }), err);
-  if (err->exc) { m9ln = 1018; goto L_ret; };
+  if (err->exc) { m9ln = 1169; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -539,28 +802,32 @@ m9_sl_UTF8 Io_ArgUtf (m9_pool *pool, int64_t i, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   int64_t n = 0; (void) n;
   m9_sl_BYTE b = {0}; (void) b;
-  { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (i, err))); if (err->exc) { m9ln = 1028; goto L_ret; }; m9_arg_len (m9_fam9t1); }));
-    if (err->exc) { m9ln = 1028; goto L_ret; };
+  { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (i, err))); if (err->exc) { m9ln = 1179; goto L_ret; }; m9_arg_len (m9_fam9t1); }));
+    if (err->exc) { m9ln = 1179; goto L_ret; };
     n = m9v;
   }
   if ((n < INT64_C(0))) {
-    err->i[0] = i;
-    err->i[1] = Io_ArgCount (err);
+    {
+      __auto_type m9t2 = i;
+      __auto_type m9t3 = Io_ArgCount (err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1029, m9pn);
+    m9_site (err, 1180, m9pn);
     goto L_ret;
   }
   { __typeof__(b) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), n, err);
-    if (err->exc) { m9ln = 1030; goto L_ret; };
+    if (err->exc) { m9ln = 1181; goto L_ret; };
     b = m9v;
   }
-  { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 (i, err))); if (err->exc) { m9ln = 1031; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(b).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (n, err))); if (err->exc) { m9ln = 1031; goto L_ret; }; m9_arg_copy (m9_fam9t2, m9_fam9t3, m9_fam9t4); }));
-    if (err->exc) { m9ln = 1031; goto L_ret; };
+  { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((int) m9_i32 (i, err))); if (err->exc) { m9ln = 1182; goto L_ret; }; __auto_type m9_fam9t5 = (((void *)(b).p)); __auto_type m9_fam9t6 = (((int) m9_i32 (n, err))); if (err->exc) { m9ln = 1182; goto L_ret; }; m9_arg_copy (m9_fam9t4, m9_fam9t5, m9_fam9t6); }));
+    if (err->exc) { m9ln = 1182; goto L_ret; };
     n = m9v;
   }
   err->res = m9res;
-  m9ret = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t5 = b; int64_t m9t5a = INT64_C(0), m9t5n = n; int64_t m9t5o = m9_chk_slice (m9t5a, m9t5n, m9t5.len, err); (__typeof__(m9t5)){ m9t5.p + m9t5o, err->exc ? 0 : m9t5n }; }), err);
-  if (err->exc) { m9ln = 1032; goto L_ret; };
+  m9ret = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t7 = b; int64_t m9t7a = INT64_C(0), m9t7n = n; int64_t m9t7o = m9_chk_slice (m9t7a, m9t7n, m9t7.len, err); (__typeof__(m9t7)){ m9t7.p + m9t7o, err->exc ? 0 : m9t7n }; }), err);
+  if (err->exc) { m9ln = 1183; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -584,7 +851,7 @@ bool Io_ExistsUtf (m9_sl_UTF8 path, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   m9_sl_BYTE b = {0}; (void) b;
   { __typeof__(b) m9v = Io_PathZUtf (&(scratch), path, err);
-    if (err->exc) { m9ln = 1040; goto L_ret; };
+    if (err->exc) { m9ln = 1191; goto L_ret; };
     b = m9v;
   }
   err->res = m9res;
@@ -609,8 +876,8 @@ int64_t Io_ModTimeUtf (m9_sl_UTF8 path, m9_state *err)
   int64_t m9ret = 0;
   m9_pool scratch = {0}; (void) scratch;
   err->res = m9res;
-  m9ret = (int64_t)(({ __auto_type m9_fam9t1 = (((void *)(Io_PathZUtf (&(scratch), path, err)).p)); if (err->exc) { m9ln = 1047; goto L_ret; }; m9_mtime (m9_fam9t1); }));
-  if (err->exc) { m9ln = 1047; goto L_ret; };
+  m9ret = (int64_t)(({ __auto_type m9_fam9t1 = (((void *)(Io_PathZUtf (&(scratch), path, err)).p)); if (err->exc) { m9ln = 1198; goto L_ret; }; m9_mtime (m9_fam9t1); }));
+  if (err->exc) { m9ln = 1198; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -632,7 +899,7 @@ bool Io_RemoveUtf (m9_sl_UTF8 path, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   m9_sl_BYTE b = {0}; (void) b;
   { __typeof__(b) m9v = Io_PathZUtf (&(scratch), path, err);
-    if (err->exc) { m9ln = 1055; goto L_ret; };
+    if (err->exc) { m9ln = 1206; goto L_ret; };
     b = m9v;
   }
   err->res = m9res;
@@ -660,14 +927,14 @@ int64_t Io_FileSizeUtf (m9_sl_UTF8 path, m9_state *err)
   m9_sl_BYTE b = {0}; (void) b;
   int64_t n = 0; (void) n;
   { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
-    if (err->exc) { m9ln = 1066; goto L_ret; };
+    if (err->exc) { m9ln = 1217; goto L_ret; };
     pb = m9v;
   }
   n = (int64_t)(m9_read_file (((void *)(pb).p), ((void *)(b).p), ((int64_t)(INT64_C(0)))));
   if ((n < INT64_C(0))) {
     { __typeof__(path) m9t4 = path; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 1068, m9pn);
+    m9_site (err, 1219, m9pn);
     goto L_ret;
   }
   err->res = m9res;
@@ -693,14 +960,14 @@ void Io_MkDirUtf (m9_sl_UTF8 path, m9_state *err)
   m9_sl_BYTE pb = {0}; (void) pb;
   int rc = {0}; (void) rc;
   { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
-    if (err->exc) { m9ln = 1079; goto L_ret; };
+    if (err->exc) { m9ln = 1230; goto L_ret; };
     pb = m9v;
   }
   rc = m9_mkdir (((void *)(pb).p));
   if (((int64_t)(rc) != INT64_C(0))) {
     { __typeof__(path) m9t2 = path; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 1081, m9pn);
+    m9_site (err, 1232, m9pn);
     goto L_ret;
   }
 L_ret: ;
@@ -725,19 +992,19 @@ void Io_MkDirsUtf (m9_sl_UTF8 path, m9_state *err)
   { __typeof__(i) m9t1to;
   i = INT64_C(1);
   m9t1to = m9_sub_i64 ((o).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1094; goto L_ret; };
+  if (err->exc) { m9ln = 1245; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     bool m9t2 = (((*(uint8_t *) m9_at (o.p, i, o.len, sizeof (uint8_t), err)) == m9_byte (INT64_C(47), err)) || ((*(uint8_t *) m9_at (o.p, i, o.len, sizeof (uint8_t), err)) == m9_byte (INT64_C(92), err)));
-    if (err->exc) { m9ln = 1095; goto L_ret; };
+    if (err->exc) { m9ln = 1246; goto L_ret; };
     if (m9t2) {
       bool m9t3 = (((*(uint8_t *) m9_at (o.p, m9_sub_i64 (i, INT64_C(1), err), o.len, sizeof (uint8_t), err)) != m9_byte (INT64_C(47), err)) && ((*(uint8_t *) m9_at (o.p, m9_sub_i64 (i, INT64_C(1), err), o.len, sizeof (uint8_t), err)) != m9_byte (INT64_C(92), err)));
-      if (err->exc) { m9ln = 1096; goto L_ret; };
+      if (err->exc) { m9ln = 1247; goto L_ret; };
       if (m9t3) {
-        { __typeof__(m9_utf_slice (path, INT64_C(0), i, err)) m9a2 = m9_utf_slice (path, INT64_C(0), i, err);
-          if (err->exc) { m9ln = 1097; goto L_ret; };
-        Io_MkDirUtf (m9a2, err);
-        if (err->exc) { m9ln = 1097; goto L_ret; };
+        { __typeof__(m9_utf_slice (path, INT64_C(0), i, err)) m9a3 = m9_utf_slice (path, INT64_C(0), i, err);
+          if (err->exc) { m9ln = 1248; goto L_ret; };
+        Io_MkDirUtf (m9a3, err);
+        if (err->exc) { m9ln = 1248; goto L_ret; };
         }
       }
     }
@@ -745,7 +1012,7 @@ void Io_MkDirsUtf (m9_sl_UTF8 path, m9_state *err)
     i += 1;
   } }
   Io_MkDirUtf (path, err);
-  if (err->exc) { m9ln = 1101; goto L_ret; };
+  if (err->exc) { m9ln = 1252; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -766,18 +1033,18 @@ void Io_RenameUtf (m9_sl_UTF8 from, m9_sl_UTF8 to, m9_state *err)
   m9_sl_BYTE tb = {0}; (void) tb;
   int rc = {0}; (void) rc;
   { __typeof__(fb) m9v = Io_PathZUtf (&(scratch), from, err);
-    if (err->exc) { m9ln = 1111; goto L_ret; };
+    if (err->exc) { m9ln = 1262; goto L_ret; };
     fb = m9v;
   }
   { __typeof__(tb) m9v = Io_PathZUtf (&(scratch), to, err);
-    if (err->exc) { m9ln = 1112; goto L_ret; };
+    if (err->exc) { m9ln = 1263; goto L_ret; };
     tb = m9v;
   }
   rc = m9_rename (((void *)(fb).p), ((void *)(tb).p));
   if (((int64_t)(rc) != INT64_C(0))) {
     { __typeof__(to) m9t3 = to; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 1114, m9pn);
+    m9_site (err, 1265, m9pn);
     goto L_ret;
   }
 L_ret: ;
@@ -806,19 +1073,19 @@ m9_sl_m9_sl_UTF8 Io_ListDirUtf (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   int64_t start = 0; (void) start;
   int64_t count = 0; (void) count;
   int64_t k = 0; (void) k;
-  { __typeof__(need) m9v = (int64_t)(({ __auto_type m9_fam9t1 = (((void *)(Io_PathZUtf (&(scratch), path, err)).p)); if (err->exc) { m9ln = 1125; goto L_ret; }; __auto_type m9_fam9t2 = (((void *)(buf).p)); __auto_type m9_fam9t3 = (((int64_t)(INT64_C(0)))); m9_listdir (m9_fam9t1, m9_fam9t2, m9_fam9t3); }));
-    if (err->exc) { m9ln = 1125; goto L_ret; };
+  { __typeof__(need) m9v = (int64_t)(({ __auto_type m9_fam9t1 = (((void *)(Io_PathZUtf (&(scratch), path, err)).p)); if (err->exc) { m9ln = 1276; goto L_ret; }; __auto_type m9_fam9t2 = (((void *)(buf).p)); __auto_type m9_fam9t3 = (((int64_t)(INT64_C(0)))); m9_listdir (m9_fam9t1, m9_fam9t2, m9_fam9t3); }));
+    if (err->exc) { m9ln = 1276; goto L_ret; };
     need = m9v;
   }
   if ((need < INT64_C(0))) {
     { __typeof__(path) m9t4 = path; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 1127, m9pn);
+    m9_site (err, 1278, m9pn);
     goto L_ret;
   }
   if ((need == INT64_C(0))) {
     { __typeof__(names) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), INT64_C(0), err);
-      if (err->exc) { m9ln = 1129; goto L_ret; };
+      if (err->exc) { m9ln = 1280; goto L_ret; };
       names = m9v;
     }
     err->res = m9res;
@@ -826,30 +1093,30 @@ m9_sl_m9_sl_UTF8 Io_ListDirUtf (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
     goto L_ret;
   }
   { __typeof__(buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), need, err);
-    if (err->exc) { m9ln = 1132; goto L_ret; };
+    if (err->exc) { m9ln = 1283; goto L_ret; };
     buf = m9v;
   }
-  { __typeof__(got) m9v = (int64_t)(({ __auto_type m9_fam9t5 = (((void *)(Io_PathZUtf (&(scratch), path, err)).p)); if (err->exc) { m9ln = 1133; goto L_ret; }; __auto_type m9_fam9t6 = (((void *)(buf).p)); __auto_type m9_fam9t7 = (((int64_t)(need))); m9_listdir (m9_fam9t5, m9_fam9t6, m9_fam9t7); }));
-    if (err->exc) { m9ln = 1133; goto L_ret; };
+  { __typeof__(got) m9v = (int64_t)(({ __auto_type m9_fam9t5 = (((void *)(Io_PathZUtf (&(scratch), path, err)).p)); if (err->exc) { m9ln = 1284; goto L_ret; }; __auto_type m9_fam9t6 = (((void *)(buf).p)); __auto_type m9_fam9t7 = (((int64_t)(need))); m9_listdir (m9_fam9t5, m9_fam9t6, m9_fam9t7); }));
+    if (err->exc) { m9ln = 1284; goto L_ret; };
     got = m9v;
   }
   if ((got != need)) {
     { __typeof__(path) m9t8 = path; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 1135, m9pn);
+    m9_site (err, 1286, m9pn);
     goto L_ret;
   }
   count = INT64_C(0);
   { __typeof__(i) m9t9to;
   i = INT64_C(0);
   m9t9to = m9_sub_i64 (need, INT64_C(1), err);
-  if (err->exc) { m9ln = 1137; goto L_ret; };
+  if (err->exc) { m9ln = 1288; goto L_ret; };
   if (i <= m9t9to) for (;;) {
     bool m9t10 = ((*(uint8_t *) m9_at (buf.p, i, buf.len, sizeof (uint8_t), err)) == m9_byte (INT64_C(0), err));
-    if (err->exc) { m9ln = 1138; goto L_ret; };
+    if (err->exc) { m9ln = 1289; goto L_ret; };
     if (m9t10) {
       { __typeof__(count) m9v = m9_add_i64 (count, INT64_C(1), err);
-        if (err->exc) { m9ln = 1138; goto L_ret; };
+        if (err->exc) { m9ln = 1289; goto L_ret; };
         count = m9v;
       }
     }
@@ -857,7 +1124,7 @@ m9_sl_m9_sl_UTF8 Io_ListDirUtf (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
     i += 1;
   } }
   { __typeof__(names) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), count, err);
-    if (err->exc) { m9ln = 1140; goto L_ret; };
+    if (err->exc) { m9ln = 1291; goto L_ret; };
     names = m9v;
   }
   start = INT64_C(0);
@@ -865,22 +1132,22 @@ m9_sl_m9_sl_UTF8 Io_ListDirUtf (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   { __typeof__(i) m9t11to;
   i = INT64_C(0);
   m9t11to = m9_sub_i64 (need, INT64_C(1), err);
-  if (err->exc) { m9ln = 1143; goto L_ret; };
+  if (err->exc) { m9ln = 1294; goto L_ret; };
   if (i <= m9t11to) for (;;) {
     bool m9t12 = ((*(uint8_t *) m9_at (buf.p, i, buf.len, sizeof (uint8_t), err)) == m9_byte (INT64_C(0), err));
-    if (err->exc) { m9ln = 1144; goto L_ret; };
+    if (err->exc) { m9ln = 1295; goto L_ret; };
     if (m9t12) {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, k, names.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t13 = buf; int64_t m9t13a = start, m9t13n = m9_sub_i64 (i, start, err); int64_t m9t13o = m9_chk_slice (m9t13a, m9t13n, m9t13.len, err); (__typeof__(m9t13)){ m9t13.p + m9t13o, err->exc ? 0 : m9t13n }; }), err);
-        if (err->exc) { m9ln = 1145; goto L_ret; };
+        if (err->exc) { m9ln = 1296; goto L_ret; };
         (*(m9_sl_UTF8 *) m9_at (names.p, k, names.len, sizeof (m9_sl_UTF8), err)) = m9v;
-        if (err->exc) { m9ln = 1145; goto L_ret; };
+        if (err->exc) { m9ln = 1296; goto L_ret; };
       }
       { __typeof__(k) m9v = m9_add_i64 (k, INT64_C(1), err);
-        if (err->exc) { m9ln = 1146; goto L_ret; };
+        if (err->exc) { m9ln = 1297; goto L_ret; };
         k = m9v;
       }
       { __typeof__(start) m9v = m9_add_i64 (i, INT64_C(1), err);
-        if (err->exc) { m9ln = 1147; goto L_ret; };
+        if (err->exc) { m9ln = 1298; goto L_ret; };
         start = m9v;
       }
     }
@@ -913,36 +1180,36 @@ m9_sl_BYTE Io_ReadFileBytesUtf (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   m9_sl_BYTE b = {0}; (void) b;
   int64_t n = 0; (void) n;
   { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
-    if (err->exc) { m9ln = 916; goto L_ret; };
+    if (err->exc) { m9ln = 1067; goto L_ret; };
     pb = m9v;
   }
   n = (int64_t)(m9_read_file (((void *)(pb).p), ((void *)(b).p), ((int64_t)(INT64_C(0)))));
   if ((n < INT64_C(0))) {
     { __typeof__(path) m9t4 = path; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 918, m9pn);
+    m9_site (err, 1069, m9pn);
     goto L_ret;
   }
   { __typeof__(b) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), m9_add_i64 (n, INT64_C(1), err), err);
-    if (err->exc) { m9ln = 919; goto L_ret; };
+    if (err->exc) { m9ln = 1070; goto L_ret; };
     b = m9v;
   }
   if ((n == INT64_C(0))) {
     err->res = m9res;
     m9ret = ({ __auto_type m9t5 = b; int64_t m9t5a = INT64_C(0), m9t5n = INT64_C(0); int64_t m9t5o = m9_chk_slice (m9t5a, m9t5n, m9t5.len, err); (__typeof__(m9t5)){ m9t5.p + m9t5o, err->exc ? 0 : m9t5n }; });
-    if (err->exc) { m9ln = 920; goto L_ret; };
+    if (err->exc) { m9ln = 1071; goto L_ret; };
     goto L_ret;
   }
   n = (int64_t)(m9_read_file (((void *)(pb).p), ((void *)(b).p), ((int64_t)(n))));
   if ((n < INT64_C(0))) {
     { __typeof__(path) m9t9 = path; err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 922, m9pn);
+    m9_site (err, 1073, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = ({ __auto_type m9t10 = b; int64_t m9t10a = INT64_C(0), m9t10n = n; int64_t m9t10o = m9_chk_slice (m9t10a, m9t10n, m9t10.len, err); (__typeof__(m9t10)){ m9t10.p + m9t10o, err->exc ? 0 : m9t10n }; });
-  if (err->exc) { m9ln = 923; goto L_ret; };
+  if (err->exc) { m9ln = 1074; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -965,17 +1232,17 @@ void Io_WriteFileBytesUtf (m9_sl_UTF8 path, m9_sl_BYTE content, m9_state *err)
   m9_sl_BYTE pb = {0}; (void) pb;
   int rc = {0}; (void) rc;
   { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
-    if (err->exc) { m9ln = 965; goto L_ret; };
+    if (err->exc) { m9ln = 1116; goto L_ret; };
     pb = m9v;
   }
-  { __typeof__(rc) m9v = ({ __auto_type m9_fam9t1 = (((void *)(pb).p)); __auto_type m9_fam9t2 = (((void *)(content).p)); __auto_type m9_fam9t3 = (((size_t) m9_u64 ((content).len, err))); if (err->exc) { m9ln = 966; goto L_ret; }; m9_write_file (m9_fam9t1, m9_fam9t2, m9_fam9t3); });
-    if (err->exc) { m9ln = 966; goto L_ret; };
+  { __typeof__(rc) m9v = ({ __auto_type m9_fam9t1 = (((void *)(pb).p)); __auto_type m9_fam9t2 = (((void *)(content).p)); __auto_type m9_fam9t3 = (((size_t) m9_u64 ((content).len, err))); if (err->exc) { m9ln = 1117; goto L_ret; }; m9_write_file (m9_fam9t1, m9_fam9t2, m9_fam9t3); });
+    if (err->exc) { m9ln = 1117; goto L_ret; };
     rc = m9v;
   }
   if (((int64_t)(rc) != INT64_C(0))) {
     { __typeof__(path) m9t4 = path; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 967, m9pn);
+    m9_site (err, 1118, m9pn);
     goto L_ret;
   }
 L_ret: ;
@@ -998,17 +1265,17 @@ void Io_AppendFileBytesUtf (m9_sl_UTF8 path, m9_sl_BYTE content, m9_state *err)
   m9_sl_BYTE pb = {0}; (void) pb;
   int rc = {0}; (void) rc;
   { __typeof__(pb) m9v = Io_PathZUtf (&(scratch), path, err);
-    if (err->exc) { m9ln = 977; goto L_ret; };
+    if (err->exc) { m9ln = 1128; goto L_ret; };
     pb = m9v;
   }
-  { __typeof__(rc) m9v = ({ __auto_type m9_fam9t1 = (((void *)(pb).p)); __auto_type m9_fam9t2 = (((void *)(content).p)); __auto_type m9_fam9t3 = (((size_t) m9_u64 ((content).len, err))); if (err->exc) { m9ln = 978; goto L_ret; }; m9_append_file (m9_fam9t1, m9_fam9t2, m9_fam9t3); });
-    if (err->exc) { m9ln = 978; goto L_ret; };
+  { __typeof__(rc) m9v = ({ __auto_type m9_fam9t1 = (((void *)(pb).p)); __auto_type m9_fam9t2 = (((void *)(content).p)); __auto_type m9_fam9t3 = (((size_t) m9_u64 ((content).len, err))); if (err->exc) { m9ln = 1129; goto L_ret; }; m9_append_file (m9_fam9t1, m9_fam9t2, m9_fam9t3); });
+    if (err->exc) { m9ln = 1129; goto L_ret; };
     rc = m9v;
   }
   if (((int64_t)(rc) != INT64_C(0))) {
     { __typeof__(path) m9t4 = path; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Io_IOError);
-    m9_site (err, 979, m9pn);
+    m9_site (err, 1130, m9pn);
     goto L_ret;
   }
 L_ret: ;
@@ -1036,11 +1303,11 @@ int64_t Io_ParseI64Utf (m9_sl_UTF8 s, m9_state *err)
   o = m9_utf_octets (s);
   if (((o).len == INT64_C(0))) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 1160, m9pn);
+    m9_site (err, 1311, m9pn);
     goto L_ret;
   }
   { __typeof__(neg) m9v = ((*(uint8_t *) m9_at (o.p, INT64_C(0), o.len, sizeof (uint8_t), err)) == m9_byte (INT64_C(45), err));
-    if (err->exc) { m9ln = 1161; goto L_ret; };
+    if (err->exc) { m9ln = 1312; goto L_ret; };
     neg = m9v;
   }
   first = INT64_C(0);
@@ -1049,24 +1316,24 @@ int64_t Io_ParseI64Utf (m9_sl_UTF8 s, m9_state *err)
   }
   if (((o).len == first)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 1164, m9pn);
+    m9_site (err, 1315, m9pn);
     goto L_ret;
   }
   v = INT64_C(0);
   { __typeof__(i) m9t1to;
   i = first;
   m9t1to = m9_sub_i64 ((o).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1166; goto L_ret; };
+  if (err->exc) { m9ln = 1317; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     bool m9t2 = (((*(uint8_t *) m9_at (o.p, i, o.len, sizeof (uint8_t), err)) < m9_byte (INT64_C(48), err)) || ((*(uint8_t *) m9_at (o.p, i, o.len, sizeof (uint8_t), err)) > m9_byte (INT64_C(57), err)));
-    if (err->exc) { m9ln = 1167; goto L_ret; };
+    if (err->exc) { m9ln = 1318; goto L_ret; };
     if (m9t2) {
       m9_raise (err, &m9_exc_ValueRange);
-      m9_site (err, 1167, m9pn);
+      m9_site (err, 1318, m9pn);
       goto L_ret;
     }
     { __typeof__(v) m9v = m9_sub_i64 (m9_mul_i64 (v, INT64_C(10), err), (m9_sub_i64 ((int64_t)((*(uint8_t *) m9_at (o.p, i, o.len, sizeof (uint8_t), err))), INT64_C(48), err)), err);
-      if (err->exc) { m9ln = 1168; goto L_ret; };
+      if (err->exc) { m9ln = 1319; goto L_ret; };
       v = m9v;
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
@@ -1079,7 +1346,7 @@ int64_t Io_ParseI64Utf (m9_sl_UTF8 s, m9_state *err)
   }
   err->res = m9res;
   m9ret = m9_sub_i64 (INT64_C(0), v, err);
-  if (err->exc) { m9ln = 1171; goto L_ret; };
+  if (err->exc) { m9ln = 1322; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1098,13 +1365,77 @@ void Io_ErrUtf (m9_sl_UTF8 u, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   m9_sl_BYTE o = {0}; (void) o;
   o = m9_utf_octets (u);
-  ({ __auto_type m9_fam9t1 = (((void *)(o).p)); __auto_type m9_fam9t2 = (((size_t) m9_u64 ((o).len, err))); if (err->exc) { m9ln = 1178; goto L_ret; }; m9_put_bytes_err (m9_fam9t1, m9_fam9t2); });
-  if (err->exc) { m9ln = 1178; goto L_ret; };
+  ({ __auto_type m9_fam9t1 = (((void *)(o).p)); __auto_type m9_fam9t2 = (((size_t) m9_u64 ((o).len, err))); if (err->exc) { m9ln = 1329; goto L_ret; }; m9_put_bytes_err (m9_fam9t1, m9_fam9t2); });
+  if (err->exc) { m9ln = 1329; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
   m9_pool_free (&m9frame);
   return;
+}
+
+static bool Io_IsRoot (m9_sl_UTF8 path, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Io.IsRoot"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  bool m9ret = false;
+  m9_sl_BYTE o = {0}; (void) o;
+  int64_t i = 0; (void) i;
+  int64_t n = 0; (void) n;
+  int64_t start = 0; (void) start;
+  int64_t c = 0; (void) c;
+  o = m9_utf_octets (path);
+  n = (o).len;
+  start = INT64_C(0);
+  if ((n >= INT64_C(2))) {
+    { __typeof__(c) m9v = (int64_t)((*(uint8_t *) m9_at (o.p, INT64_C(0), o.len, sizeof (uint8_t), err)));
+      if (err->exc) { m9ln = 955; goto L_hdl_m9t1; };
+      c = m9v;
+    }
+    bool m9t3 = (((int64_t)((*(uint8_t *) m9_at (o.p, INT64_C(1), o.len, sizeof (uint8_t), err))) == INT64_C(58)) && (((((c >= INT64_C(65)) && (c <= INT64_C(90)))) || (((c >= INT64_C(97)) && (c <= INT64_C(122)))))));
+    if (err->exc) { m9ln = 956; goto L_hdl_m9t1; };
+    if (m9t3) {
+      start = INT64_C(2);
+    }
+  }
+  { __typeof__(i) m9t4to;
+  i = start;
+  m9t4to = m9_sub_i64 (n, INT64_C(1), err);
+  if (err->exc) { m9ln = 960; goto L_hdl_m9t1; };
+  if (i <= m9t4to) for (;;) {
+    bool m9t5 = (((int64_t)((*(uint8_t *) m9_at (o.p, i, o.len, sizeof (uint8_t), err))) != INT64_C(47)) && ((int64_t)((*(uint8_t *) m9_at (o.p, i, o.len, sizeof (uint8_t), err))) != INT64_C(92)));
+    if (err->exc) { m9ln = 961; goto L_hdl_m9t1; };
+    if (m9t5) {
+      err->res = m9res;
+      m9ret = false;
+      goto L_ret;
+    }
+    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  err->res = m9res;
+  m9ret = true;
+  goto L_ret;
+  goto L_dn_m9t2;
+L_hdl_m9t1: ;
+  if (err->exc == &m9_exc_IndexError) {
+    err->exc = NULL;
+    err->res = m9res;
+    m9ret = true;
+    goto L_ret;
+    goto L_dn_m9t2;
+  }
+  goto L_ret;
+L_dn_m9t2: ;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  return m9ret;
 }
 
 static m9_sl_BYTE Io_PathZUtf (m9_pool *scratch, m9_sl_UTF8 path, m9_state *err)
@@ -1121,18 +1452,18 @@ static m9_sl_BYTE Io_PathZUtf (m9_pool *scratch, m9_sl_UTF8 path, m9_state *err)
   int64_t i = 0; (void) i;
   u = m9_utf_octets (path);
   { __typeof__(z) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*scratch)), m9_add_i64 ((u).len, INT64_C(1), err), err);
-    if (err->exc) { m9ln = 904; goto L_ret; };
+    if (err->exc) { m9ln = 1055; goto L_ret; };
     z = m9v;
   }
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 ((u).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 905; goto L_ret; };
+  if (err->exc) { m9ln = 1056; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     { __typeof__((*(uint8_t *) m9_at (z.p, i, z.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (u.p, i, u.len, sizeof (uint8_t), err));
-      if (err->exc) { m9ln = 905; goto L_ret; };
+      if (err->exc) { m9ln = 1056; goto L_ret; };
       (*(uint8_t *) m9_at (z.p, i, z.len, sizeof (uint8_t), err)) = m9v;
-      if (err->exc) { m9ln = 905; goto L_ret; };
+      if (err->exc) { m9ln = 1056; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;

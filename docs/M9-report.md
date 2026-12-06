@@ -499,7 +499,10 @@ allocation, footprint, a compression ratio measured on data already
 in memory -- because they ask *this* machine's layout; a **wire**
 format still uses the exact-width types and `ToBytesLE`/`FromBytesLE`,
 which fix the width regardless of the host. Asking `SizeOf` at the
-wire is the `LONGREAL`-stride bug in a new hat.
+wire is the `LONGREAL`-stride bug in a new hat.  The wire boundary
+takes bytes: `F64.FromBytesLE` and `F32`'s, and `ToBytesLE`, take a
+`SLICE OF BYTE` or an `ARRAY OF BYTE`, and refuse anything else by
+name (since 0.30.0, probe `frombytes-not-bytes`).
 
 ### 2.2.y A block copy: `COPY (to, from)`
 
@@ -2231,6 +2234,20 @@ may keep it in a `VAR` or `OWN` argument that outlives the frame
 `KEPT` parameter it keeps in which `VAR` one; a callee it cannot read
 keeps.  The airgradient project's `Escape.m9` found the first two.
 
+Since 0.30.0 a record that a function answers carries what its fields
+hold, as a slice answer does.  A borrowed string stored in a field of
+the answer (`e.name := name ; RETURN e`, or `RETURN Entry (name, 0)`)
+is a retention of `name`.  A caller that stores the answer past the
+string's frame is refused unless the parameter is `KEPT`
+(`kept-via-answer-record`, `kept-via-answer-ctor`).  A record answered
+by a function that takes no pool, its fields filled with frame `NEW`s,
+holds frame storage.  Stored past the frame, through a `VAR` slice or
+a field, it is refused (`frame-answer-record-via-var`).  An empty
+`NEW (T, 0)` holds nothing and stays accepted.  Both were uses after
+free that every compiler accepted.  The common form was
+`HttpServer.Reply` or `ReplyBytes` of a body built in a local pool and
+returned, which three applications had.
+
 A VIEW of frame storage is frame storage (since 2026-10-11): a `SLICE`
 or `GRID` over a concatenation, or the answer of a function that
 answers a view of its argument (`Text.Trim`), may not be kept in a
@@ -2349,6 +2366,12 @@ allocated over them since, 1000 times in 1000
 (`runtime/test/runfix/RaisePayload.m9`).  A string kept past the
 handler that bound it must be copied by the program, as any frame
 value must.
+A `RAISE` evaluates every argument before it writes any field of the
+payload (since 0.30.0).  An argument may call a procedure that raises
+and catches an exception of its own, which uses the same per-thread
+payload.  Until then `RAISE E (502, F (x))` wrote 502, called `F`, and
+the handler of `E` read `F`'s field in place of 502
+(`runtime/test/runfix/RaiseOrder.m9`).
 A handler's binders are typed: `| E (m, n) :` binds `m` and `n` to
 the first and second field of E's declaration, at the field's type,
 qualified in the module that declared E -- so `s := n` with `n` an

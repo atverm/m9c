@@ -1,0 +1,112 @@
+MODULE TcpTest ;
+
+(* TcpTest holds the Tcp calls that need no peer: what a closed
+   connection or listener does, and the arguments refused before any
+   socket is touched.  runtime/test/tcp.sh holds the rest, against
+   Python's sockets. *)
+
+IMPORT Check ;
+IMPORT Io ;
+IMPORT Tcp ;
+
+VAR
+  t : Check.T ;
+
+PROCEDURE Closed () =
+VAR
+  c : Tcp.Conn ;
+  l : Tcp.Listener ;
+  buf : SLICE OF BYTE ;
+  n : I64 ;
+  raised : BOOL ;
+BEGIN
+  c.fd := -1 ;
+  l.fd := -1 ;
+  buf := NEW (BYTE, 8) ;
+  Check.That (t, 'a Conn with no socket is not open', NOT Tcp.IsOpen (c)) ;
+  Tcp.Close (c) ;
+  Tcp.Close (c) ;
+  Check.That (t, 'closing a closed Conn twice leaves it closed', NOT Tcp.IsOpen (c)) ;
+  raised := FALSE ;
+  BEGIN n := Tcp.Read (c, buf, 0, 8)
+  EXCEPT | Tcp.Error (msg) : raised := TRUE | Tcp.Timeout, ValueRange : END ;
+  Check.That (t, 'a read on a closed Conn raises Error', raised) ;
+  raised := FALSE ;
+  BEGIN Tcp.Write (c, buf)
+  EXCEPT | Tcp.Error (msg) : raised := TRUE | ValueRange : END ;
+  Check.That (t, 'a write on a closed Conn raises Error', raised) ;
+  raised := FALSE ;
+  BEGIN Tcp.SetReadLimit (c, 100)
+  EXCEPT | Tcp.Error (msg) : raised := TRUE | ValueRange : END ;
+  Check.That (t, 'a read limit on a closed Conn raises Error', raised) ;
+  raised := FALSE ;
+  BEGIN
+    IF Tcp.Accept (l, 10, c) THEN Tcp.Close (c) END
+  EXCEPT | Tcp.Error (msg) : raised := TRUE | ValueRange : END ;
+  Check.That (t, 'Accept on a closed Listener raises Error', raised) ;
+  Tcp.CloseListener (l) ;
+  Tcp.CloseListener (l) ;
+  Check.EqI64 (t, 'closing a closed Listener twice leaves it closed', l.fd, -1)
+END Closed ;
+
+PROCEDURE Opened () =
+VAR
+  l : Tcp.Listener ;
+  c, s : Tcp.Conn ;
+  buf : SLICE OF BYTE ;
+  n : I64 ;
+  raised, got : BOOL ;
+BEGIN
+  buf := NEW (BYTE, 8) ;
+  BEGIN
+    l := Tcp.Listen ('127.0.0.1', 18690, 0) ;
+    c := Tcp.Connect ('127.0.0.1', 18690, 2000) ;
+    got := Tcp.Accept (l, 2000, s) ;
+    Check.That (t, 'a listener on the loopback accepts its own connect', got) ;
+    Check.That (t, 'a connected Conn is open', Tcp.IsOpen (c)) ;
+    raised := FALSE ;
+    BEGIN n := Tcp.Read (c, buf, 4, 8)
+    EXCEPT | Tcp.Error (msg) : raised := TRUE | Tcp.Timeout, ValueRange : END ;
+    Check.That (t, 'a read past the end of its buffer raises Error', raised) ;
+    raised := FALSE ;
+    BEGIN n := Tcp.Read (c, buf, 0, 0)
+    EXCEPT | Tcp.Error (msg) : raised := TRUE | Tcp.Timeout, ValueRange : END ;
+    Check.That (t, 'a read of 0 octets raises Error', raised) ;
+    Check.That (t, 'ReadFull of 0 octets answers TRUE at once', Tcp.ReadFull (c, buf, 8, 0)) ;
+    Tcp.Close (c) ;
+    Check.That (t, 'a closed Conn is not open', NOT Tcp.IsOpen (c)) ;
+    IF got THEN Tcp.Close (s) END ;
+    Tcp.CloseListener (l)
+  EXCEPT
+  | Tcp.Error (msg) : Check.That (t, 'loopback: ' + msg, FALSE)
+  | Tcp.Timeout : Check.That (t, 'loopback: a read timed out', FALSE)
+  | ValueRange : Check.That (t, 'loopback: ValueRange', FALSE)
+  END
+END Opened ;
+
+PROCEDURE Refused () =
+VAR
+  l : Tcp.Listener ;
+  c : Tcp.Conn ;
+  raised : BOOL ;
+BEGIN
+  raised := FALSE ;
+  BEGIN l := Tcp.Listen ('127.0.0.1', -1, 0)
+  EXCEPT | Tcp.Error (msg) : raised := TRUE | ValueRange : END ;
+  Check.That (t, 'Listen refuses a negative port', raised) ;
+  raised := FALSE ;
+  BEGIN c := Tcp.Connect ('127.0.0.1', 0, 100)
+  EXCEPT | Tcp.Error (msg) : raised := TRUE | ValueRange : END ;
+  Check.That (t, 'Connect refuses port 0', raised) ;
+  raised := FALSE ;
+  BEGIN c := Tcp.Connect ('127.0.0.1', 65536, 100)
+  EXCEPT | Tcp.Error (msg) : raised := TRUE | ValueRange : END ;
+  Check.That (t, 'Connect refuses a port past 65535', raised)
+END Refused ;
+
+BEGIN
+  Closed () ;
+  Opened () ;
+  Refused () ;
+  Io.Halt (Check.Done (t, 'Tcp'))
+END TcpTest.

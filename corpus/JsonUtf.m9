@@ -367,6 +367,13 @@ BEGIN
   neg := FALSE ;
   IF Cur (c) = '-' THEN neg := TRUE ; Bump (c) END ;
   IF Cur (c) < '0' OR Cur (c) > '9' THEN Fail (c, 'digit expected') END ;
+  (* A number is 0 or opens with 1 to 9, as in Json (2026-12-05).  A
+     digit is one octet, so the next octet is the next character. *)
+  IF Cur (c) = '0' AND c.pos + 1 < Text.BLen (c.src) THEN
+    IF Text.BChar (c.src, c.pos + 1) >= '0' AND Text.BChar (c.src, c.pos + 1) <= '9' THEN
+      Fail (c, 'a number does not open with 0')
+    END
+  END ;
   ip := 0 ; r := 0.0 ; isInt := TRUE ;
   WHILE Cur (c) >= '0' AND Cur (c) <= '9' DO
     d := ORD (Cur (c)) - ORD ('0') ;

@@ -68,6 +68,19 @@ the compressed-side read size
 
 Open reads the central directory, nothing else.
 
+### OpenUrl (VAR pool: POOL ; RO url: STR) : PTR Archive IN pool RAISES Error, Io.IOError, ValueRange
+
+OpenUrl is Open of an archive on an HTTP server, read by ranges:
+the size from a `bytes=0-0' answer's Content-Range, the end of the
+central directory from the last 64 KB, the directory in one range,
+and a member, through OpenMember and Read as usual, a block a
+request.  So one member of a large archive costs its own bytes and
+a few requests, not the archive.  A 3xx is followed, ten at most,
+as a download link to a store's object needs.  A server that
+answers a range with the whole file, or with another range, is
+refused by name: Error, as is a failed request.  (2026-12-05, the
+maps port's Koppen-Geiger map, one member of a figshare zip.)
+
 ### Count (a: PTR Archive) : I64
 
 _(documented with the group below)_

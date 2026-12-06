@@ -3830,11 +3830,33 @@ BEGIN
   RETURN TRUE
 END NewIsFrameIn ;
 
+(* EmptyNew asks whether a frame NEW is `NEW (T, 0)': a slice of no
+   elements, which no index reaches, so it holds no storage to die with
+   the frame.  `it.pts := NEW (F64, 0)' sets an empty field to fill
+   later, as Geom.Empty does; counting it as frame storage refused the
+   maps port's builders falsely (2026-12-04). *)
+PROCEDURE EmptyNew (e: PTR Ast.Node) : BOOL =
+BEGIN
+  (* the frame form keeps the extent in kids[1] and a NONE in kids[2]
+     when no second extent follows (Parse.PNew) *)
+  IF e.nkids < 2 OR e.nkids > 3 THEN RETURN FALSE END ;
+  IF e.nkids = 3 THEN
+    IF e.kids[2] IS SOME more THEN RETURN FALSE END
+  END ;
+  IF e.kids[1] IS SOME c THEN
+    RETURN c.kind = Ast.NInt AND Text.Eq (c.au, '0')
+  END ;
+  RETURN FALSE
+END EmptyNew ;
+
 PROCEDURE ExprEvidence (k: Ast.Kid ; RO mod: UTF ; isStr: BOOL ;
                         body: Ast.Kid ; depth: I64) : BOOL ;
 
 (* AssignEvidence asks whether any `NAME := rhs` under K has frame
-   evidence on its right. *)
+   evidence on its right.  A store into a component of NAME counts
+   too, `s.paths := NEW (Path, 1)' or `s.paths[0] := NEW (F64, n)':
+   the local then holds frame storage, and answering it answers that
+   (2026-12-04, probe frame-answer-record-via-var). *)
 PROCEDURE AssignEvidence (k: Ast.Kid ; RO name: UTF ; RO mod: UTF ;
                           isStr: BOOL ; body: Ast.Kid ; depth: I64) : BOOL =
 VAR i : I64 ;
@@ -3842,7 +3864,7 @@ BEGIN
   IF k IS SOME e THEN
     IF e.kind = Ast.NAssign THEN
       IF e.kids[0] IS SOME lhs THEN
-        IF lhs.kind = Ast.NDesignator AND lhs.nkids = 0 THEN
+        IF lhs.kind = Ast.NDesignator THEN
           IF Text.Eq (lhs.au, name) THEN
             IF ExprEvidence (e.kids[1], mod, isStr, body, depth) THEN
               RETURN TRUE
@@ -3872,14 +3894,16 @@ PROCEDURE ExprEvidence (k: Ast.Kid ; RO mod: UTF ; isStr: BOOL ;
 VAR
   found : BOOL ;
   pr : ProcInfo ;
-  nm : UTF ;
+  nm, om, was : UTF ;
+  i, nflat : I64 ;
+  flat : SLICE OF AKid ;
 BEGIN
   IF depth > 4 THEN RETURN FALSE END ;
   IF k IS SOME e THEN
     IF e.kind = Ast.NParen OR e.kind = Ast.NSomeExpr THEN
       RETURN ExprEvidence (e.kids[0], mod, isStr, body, depth)
     END ;
-    IF e.kind = Ast.NNewExpr THEN RETURN NewIsFrameIn (e, mod) END ;
+    IF e.kind = Ast.NNewExpr THEN RETURN NewIsFrameIn (e, mod) AND NOT EmptyNew (e) END ;
     IF e.kind = Ast.NBin THEN
       RETURN isStr AND Text.Eq (e.au, '+')
     END ;
@@ -3893,6 +3917,21 @@ BEGIN
       RETURN ExprEvidence (SOME (oa), mod, isStr, body, depth)
     END ;
     IF e.kind = Ast.NCallExpr THEN
+      (* a value CONSTRUCTED around frame storage is frame storage:
+         `RETURN Shape (NEW (Path, 1), n)' *)
+      was := canonCtx ;
+      canonCtx := Text.Keep (pool, mod) ;
+      om := '' ;
+      nflat := CtorFields (k, flat, om) ;
+      canonCtx := was ;
+      IF nflat >= 0 THEN
+        IF e.kids[1] IS SOME cal THEN
+          FOR i := 0 TO cal.nkids - 1 DO
+            IF ExprEvidence (cal.kids[i], mod, FALSE, body, depth + 1) THEN RETURN TRUE END
+          END
+        END ;
+        RETURN FALSE
+      END ;
       IF e.kids[0] IS SOME dn THEN
         IF dn.kind = Ast.NDesignator THEN
           nm := DesigName (dn) ;
@@ -4463,7 +4502,9 @@ PROCEDURE ViewExprEvidence (k: Ast.Kid ; d: PTR Ast.Node ; RO mod: UTF ;
 VAR
   found : BOOL ;
   pr : ProcInfo ;
-  i : I64 ;
+  i, nflat : I64 ;
+  flat : SLICE OF AKid ;
+  om, fty, was : UTF ;
 BEGIN
   IF depth > 8 THEN RETURN FALSE END ;
   IF k IS SOME e THEN
@@ -4491,6 +4532,33 @@ BEGIN
          (oneflux's FrameTextLines). *)
       IF LocalSelBearing (d, e) THEN RETURN ViewCarrier (e.au, d, mod, depth + 1, nm) END ;
       RETURN FALSE
+    END ;
+    (* A value CONSTRUCTED around the parameter carries it, as the
+       parameter itself would (`RETURN Entry (name, 0)').  Each argument
+       whose field can hold a view counts, as CheckAssign counts it in
+       a store (2026-12-04, probe kept-via-answer-ctor). *)
+    IF e.kind = Ast.NCallExpr THEN
+      was := canonCtx ;
+      canonCtx := Text.Keep (pool, mod) ;
+      om := '' ;
+      nflat := CtorFields (k, flat, om) ;
+      canonCtx := was ;
+      IF nflat >= 0 THEN
+        IF e.kids[1] IS SOME cal THEN
+          FOR i := 0 TO cal.nkids - 1 DO
+            IF i < nflat THEN
+              was := canonCtx ;
+              canonCtx := om ;
+              fty := CanonT (flat[i], 0) ;
+              canonCtx := was ;
+              IF TyBearing (fty) THEN
+                IF ViewExprEvidence (cal.kids[i], d, mod, depth + 1, nm) THEN RETURN TRUE END
+              END
+            END
+          END
+        END ;
+        RETURN FALSE
+      END
     END ;
     IF e.kind = Ast.NCallExpr THEN
       IF e.kids[0] IS SOME dn THEN
@@ -5133,6 +5201,33 @@ END KeptOuterAt ;
    further callee.  Then its answer CARRIES the argument handed to J:
    the borrow is handed back, not kept (par 4.1, 2026-10-18).  It is
    memoised per parameter, and 'busy' breaks a cycle as FALSE. *)
+(* AnswerAggregate asks whether an answer of type T, read in module
+   MOD, is a record, an array or a variant that can hold a view: a
+   string, a slice or a pointer (PtrBearing).  Such an answer carries a
+   parameter as a SLICE answer does when the callee puts the parameter
+   in it and answers it: `e.name := name ; RETURN e'.  Until 2026-12-04
+   only SLICE and GRID answers were asked.  The maps port's Blank (RO
+   name: STR) : Entry was stored into a pool-held slice, passed, and
+   its GeoPackage schema read back freed bytes (probe
+   kept-via-answer-record). *)
+PROCEDURE AnswerAggregate (RO mod: UTF ; t: Ast.Kid) : BOOL =
+VAR
+  was : UTF ;
+  r : Ast.Kid ;
+  agg : BOOL ;
+BEGIN
+  was := canonCtx ;
+  canonCtx := Text.Keep (pool, mod) ;
+  r := ResolveType (t) ;
+  canonCtx := was ;
+  agg := FALSE ;
+  IF r IS SOME rn THEN
+    agg := rn.kind = Ast.NRecordType OR rn.kind = Ast.NArrayType OR
+           rn.kind = Ast.NCaseRecordType
+  END ;
+  RETURN agg AND PtrBearingIn (mod, t)
+END AnswerAggregate ;
+
 PROCEDURE AnswersViewAt (RO qual: UTF ; pr: ProcInfo ; j: I64) : BOOL =
 VAR
   i : I64 ;
@@ -5149,7 +5244,8 @@ BEGIN
     IF d.kids[1] IS SOME rt THEN
       t := CanonIn (pr.modName, d.kids[1]) ;
       IF Text.BLen (nm) > 0 AND
-         (Text.StartsWith (t, 'SLICE OF ') OR Text.StartsWith (t, 'GRID ')) THEN
+         (Text.StartsWith (t, 'SLICE OF ') OR Text.StartsWith (t, 'GRID ') OR
+          AnswerAggregate (pr.modName, d.kids[1])) THEN
         res := ViewEvidence (d.kids[4], d, pr.modName, nm)
       END
     END
@@ -5517,6 +5613,11 @@ BEGIN
         END
       END
     END ;
+    (* A record, array or variant answer holding a reference carries
+       the frame storage its fields were built in: `s.paths := NEW
+       (Path, 1) ; RETURN s' (2026-12-04, the maps port's shapes,
+       probe frame-answer-record-via-var). *)
+    IF NOT ref THEN ref := AnswerAggregate (pr.modName, pn.kids[1]) END ;
     IF ref THEN RETURN name END
   END ;
   RETURN ''
@@ -8576,7 +8677,12 @@ BEGIN
     ELSIF d.nkids = 1 THEN
       IF d.kids[0] IS SOME sel THEN
         IF sel.kind = Ast.NSelField THEN
-          IF ScopeFind (d.au) < 0 AND FindMod (d.au) >= 0 THEN
+          (* Mod.T names a type, and so does C.T: C is no module, but
+             its types are the ones a FOR "C" binding and an UNSAFE
+             unit name (2026-12-05: NEW (C.MutPtr, 1) said "unknown
+             name: C" where an alias of C.MutPtr was taken; the
+             m9viewerkit's Jpeg) *)
+          IF ScopeFind (d.au) < 0 AND (FindMod (d.au) >= 0 OR Text.Eq (d.au, 'C')) THEN
             isVar := FALSE
           END
         END
@@ -10222,6 +10328,17 @@ BEGIN
   END
 END PoolIntoCheck ;
 
+(* WireBytes refuses a wire-boundary argument that is not bytes: a
+   SLICE OF BYTE or an ARRAY OF BYTE.  An unknown type ('') says
+   nothing, as elsewhere. *)
+PROCEDURE WireBytes (site: PTR Ast.Node ; RO ctx, name, ty: UTF) =
+BEGIN
+  IF Text.BLen (ty) = 0 THEN RETURN END ;
+  IF Text.Eq (ty, 'SLICE OF BYTE') THEN RETURN END ;
+  IF Text.StartsWith (ty, 'ARRAY ') AND Text.EndsWith (ty, ' OF BYTE') THEN RETURN END ;
+  ErrN (site, ctx, Cat (Cat (name, ' needs a SLICE OF BYTE or an ARRAY OF BYTE, not '), TyName (ty)))
+END WireBytes ;
+
 PROCEDURE CallType (dn: Ast.Kid ; argl: Ast.Kid ; site: PTR Ast.Node ;
                     RO ctx: UTF) : UTF =
 VAR
@@ -10499,14 +10616,20 @@ BEGIN
     END ;
     RETURN 'I64'
   END ;
+  (* The wire boundary takes bytes: a SLICE OF BYTE, or an ARRAY OF
+     BYTE, which the generator lends as a slice.  Until 2026-12-04 the
+     argument was counted, not typed, and an array failed in C (probe
+     frombytes-not-bytes). *)
   IF Text.Eq (name, 'F64.FromBytesLE') OR
      Text.Eq (name, 'F32.FromBytesLE') THEN
     Arity (site, ctx, name, 1, nargs) ;
+    IF nargs >= 1 THEN WireBytes (site, ctx, name, aTy[0]) END ;
     RETURN SLICE (name, 0, 3)
   END ;
   IF Text.Eq (name, 'F64.ToBytesLE') OR
      Text.Eq (name, 'F32.ToBytesLE') THEN
     Arity (site, ctx, name, 2, nargs) ;
+    IF nargs >= 2 THEN WireBytes (site, ctx, name, aTy[1]) END ;
     RETURN '<void>'
   END ;
   IF Text.StartsWith (name, 'C.') THEN

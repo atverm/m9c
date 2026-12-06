@@ -155,6 +155,17 @@ PROCEDURE Hypot (x, y: F64) : F64 RAISES ValueRange, Overflow ;
   (* Hypot answers sqrt (x*x + y*y) without the intermediate
      overflow. *)
 
+PROCEDURE Atanh (x: F64) : F64 RAISES ValueRange ;
+  (* Atanh answers the inverse hyperbolic tangent.  Its domain is
+     -1 < x < 1.  At -1 and 1 C answers an infinity, and this raises,
+     as Log (0.0) does.  The maps port asked for it: the authalic
+     latitude of an ellipsoid is built on it. *)
+
+PROCEDURE Log1p (x: F64) : F64 RAISES ValueRange ;
+  (* Log1p answers log (1 + x) without the rounding of 1 + x.  For a
+     small x, Log (1.0 + x) loses x's digits and Log1p keeps them.
+     Its domain is x > -1; at -1 it raises, as Log (0.0) does. *)
+
 PROCEDURE Erf (x: F64) : F64 RAISES ValueRange ;
 PROCEDURE Erfc (x: F64) : F64 RAISES ValueRange ;
   (* Erf and Erfc are the error function and its complement.  They
@@ -244,6 +255,8 @@ PROCEDURE CRound = "round" (x: C.Double) : C.Double  [REENTRANT] ;
 PROCEDURE CFabs  = "fabs"  (x: C.Double) : C.Double  [REENTRANT] ;
 PROCEDURE CErf   = "erf"   (x: C.Double) : C.Double  [REENTRANT] ;
 PROCEDURE CErfc  = "erfc"  (x: C.Double) : C.Double  [REENTRANT] ;
+PROCEDURE CAtanh = "atanh" (x: C.Double) : C.Double  [REENTRANT] ;
+PROCEDURE CLog1p = "log1p" (x: C.Double) : C.Double  [REENTRANT] ;
 PROCEDURE CHypot = "hypot" (x: C.Double ; y: C.Double) : C.Double
   [REENTRANT] ;
 
@@ -291,7 +304,8 @@ IMPLEMENTATION MODULE Math ;
 
 FROM cmath IMPORT CSqrt, CLog, CLog10, CLog2, CExp, CPow, CSin, CCos,
                   CTan, CAsin, CAcos, CAtan, CAtan2, CFloor, CCeil,
-                  CRound, CFabs, CHypot, CFmod, CErf, CErfc ;
+                  CRound, CFabs, CHypot, CFmod, CErf, CErfc, CAtanh,
+                  CLog1p ;
 
 FROM cmathf IMPORT CSqrtF32, CLogF32, CLog10F32, CLog2F32, CExpF32,
                    CPowF32, CSinF32, CCosF32, CTanF32, CAsinF32,
@@ -521,6 +535,22 @@ BEGIN
   Arg (x) ;
   RETURN F64 (CErfc (C.Double (x)))
 END Erfc ;
+
+PROCEDURE Atanh (x: F64) : F64 RAISES ValueRange =
+BEGIN
+  Arg (x) ;
+  (* atanh (+-1) is an infinity, not a NaN, so Ans would pass it *)
+  IF x <= -1.0 OR x >= 1.0 THEN RAISE ValueRange END ;
+  RETURN Ans (F64 (CAtanh (C.Double (x))))
+END Atanh ;
+
+PROCEDURE Log1p (x: F64) : F64 RAISES ValueRange =
+BEGIN
+  Arg (x) ;
+  (* log1p (-1) is -infinity, not a NaN, so Ans would pass it *)
+  IF x <= -1.0 THEN RAISE ValueRange END ;
+  RETURN Ans (F64 (CLog1p (C.Double (x))))
+END Log1p ;
 
 PROCEDURE Fmod (x, y: F64) : F64 RAISES ValueRange =
 BEGIN

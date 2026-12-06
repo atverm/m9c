@@ -31,6 +31,11 @@ extern int64_t m9_read_file (const void *, void *, int64_t);
 extern int64_t m9_utf_adopt_p (const void *, int64_t, void *);
 extern int m9_mkdir (const void *);
 extern int m9_rename (const void *, const void *);
+extern int m9_symlink (const void *, const void *);
+extern int64_t m9_readlink (const void *, void *, int64_t);
+extern int m9_islink (const void *);
+extern int m9_isdir (const void *);
+extern int m9_rmdir (const void *);
 extern int m9_write_file (const void *, const void *, size_t);
 extern int m9_append_file (const void *, const void *, size_t);
 extern double m9_now (void);
@@ -506,34 +511,47 @@ void Csv_Parse (m9_pool *pool, Csv_Table * *t, m9_pool *t_pool, m9_state *err)
         bool m9t6 = ((*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.len, sizeof (int64_t), err)) == Csv_ErrFields);
         if (err->exc) { m9ln = 1271; goto L_ret; };
         if (m9t6) {
-          { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s0, 22 })) m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 22 }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
-          err->i[0] = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.len, sizeof (int64_t), err));
-          err->i[1] = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.len, sizeof (int64_t), err));
+          {
+            __auto_type m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 22 });
+            __auto_type m9t8 = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.len, sizeof (int64_t), err));
+            __auto_type m9t9 = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.len, sizeof (int64_t), err));
+          { __typeof__(m9t7) m9t10 = m9t7; err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
+          err->i[0] = m9t8;
+          err->i[1] = m9t9;
+          }
           m9_raise (err, &Csv_ParseError);
           m9_site (err, 1272, m9pn);
           goto L_ret;
         } else {
-          bool m9t8 = ((*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.len, sizeof (int64_t), err)) == Csv_ErrRange);
+          bool m9t11 = ((*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.len, sizeof (int64_t), err)) == Csv_ErrRange);
           if (err->exc) { m9ln = 1272; goto L_ret; };
-          if (m9t8) {
-            err->i[0] = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.len, sizeof (int64_t), err));
-            err->i[1] = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.len, sizeof (int64_t), err));
+          if (m9t11) {
+            {
+              __auto_type m9t12 = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.len, sizeof (int64_t), err));
+              __auto_type m9t13 = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.len, sizeof (int64_t), err));
+            err->i[0] = m9t12;
+            err->i[1] = m9t13;
+            }
             m9_raise (err, &Csv_RangeError);
             m9_site (err, 1274, m9pn);
             goto L_ret;
         } else {
-          bool m9t9 = ((*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.len, sizeof (int64_t), err)) == Csv_ErrValue);
+          bool m9t14 = ((*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.len, sizeof (int64_t), err)) == Csv_ErrValue);
           if (err->exc) { m9ln = 1274; goto L_ret; };
-          if (m9t9) {
+          if (m9t14) {
             m9_raise (err, &m9_exc_ValueRange);
             m9_site (err, 1276, m9pn);
             goto L_ret;
         } else {
-          bool m9t10 = ((*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.len, sizeof (int64_t), err)) == Csv_ErrIndex);
+          bool m9t15 = ((*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErr.len, sizeof (int64_t), err)) == Csv_ErrIndex);
           if (err->exc) { m9ln = 1276; goto L_ret; };
-          if (m9t10) {
-            err->i[0] = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.len, sizeof (int64_t), err));
-            err->i[1] = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.len, sizeof (int64_t), err));
+          if (m9t15) {
+            {
+              __auto_type m9t16 = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrA.len, sizeof (int64_t), err));
+              __auto_type m9t17 = (*(int64_t *) m9_at (({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.p, k, ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bErrB.len, sizeof (int64_t), err));
+            err->i[0] = m9t16;
+            err->i[1] = m9t17;
+            }
             m9_raise (err, &m9_exc_IndexError);
             m9_site (err, 1278, m9pn);
             goto L_ret;
@@ -1316,9 +1334,14 @@ static void Csv_ParseBand (Csv_Table * *t, m9_pool *t_pool, int64_t band, m9_sta
       if (err->exc) { m9ln = 1228; goto L_ret; };
       if (m9t14) {
         if ((c != ({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols)) {
-          { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s1, 22 })) m9t15 = ((m9_sl_UTF8){ (uint8_t *) m9s1, 22 }); err->s[0].p = m9t15.p; err->s[0].len = m9t15.len; m9_pay_keep (err, 0, sizeof (*m9t15.p)); }
-          err->i[0] = m9_add_i64 (row, INT64_C(2), err);
-          err->i[1] = c;
+          {
+            __auto_type m9t15 = ((m9_sl_UTF8){ (uint8_t *) m9s1, 22 });
+            __auto_type m9t16 = m9_add_i64 (row, INT64_C(2), err);
+            __auto_type m9t17 = c;
+          { __typeof__(m9t15) m9t18 = m9t15; err->s[0].p = m9t18.p; err->s[0].len = m9t18.len; m9_pay_keep (err, 0, sizeof (*m9t18.p)); }
+          err->i[0] = m9t16;
+          err->i[1] = m9t17;
+          }
           m9_raise (err, &Csv_ParseError);
           m9_site (err, 1230, m9pn);
           goto L_ret;
@@ -1892,9 +1915,14 @@ static Csv_Table * Csv_Build (m9_pool *pool, m9_sl_BYTE buf, Csv_Options *opt, m
     }
   }
   if ((i >= (t->buf).len)) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s2, 13 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 13 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
-    err->i[0] = m9_add_i64 ((*opt).skipLines, INT64_C(1), err);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 13 });
+      __auto_type m9t4 = m9_add_i64 ((*opt).skipLines, INT64_C(1), err);
+      __auto_type m9t5 = INT64_C(0);
+    { __typeof__(m9t3) m9t6 = m9t3; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &Csv_ParseError);
     m9_site (err, 741, m9pn);
     goto L_ret;
@@ -1916,14 +1944,14 @@ static Csv_Table * Csv_Build (m9_pool *pool, m9_sl_BYTE buf, Csv_Options *opt, m
     if (err->exc) { m9ln = 747; goto L_ret; };
     t->formats = m9v;
   }
-  { __typeof__(i) m9t4to;
+  { __typeof__(i) m9t7to;
   i = INT64_C(0);
-  m9t4to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t7to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 751; goto L_ret; };
-  if (i <= m9t4to) for (;;) {
+  if (i <= m9t7to) for (;;) {
     (*(Csv_Kind *) m9_at (t->kinds.p, i, t->kinds.len, sizeof (Csv_Kind), err)) = ((Csv_Kind){ .tag = Csv_Kind_Skip });
     if (err->exc) { m9ln = 751; goto L_ret; };
-    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   if ((*opt).header) {
@@ -1932,9 +1960,9 @@ static Csv_Table * Csv_Build (m9_pool *pool, m9_sl_BYTE buf, Csv_Options *opt, m
     i = from;
     for (;;) {
       if (!((i < (t->buf).len))) break;
-      bool m9t5 = (((int64_t)((*(uint8_t *) m9_at (t->buf.p, i, t->buf.len, sizeof (uint8_t), err))) == INT64_C(10)) || ((int64_t)((*(uint8_t *) m9_at (t->buf.p, i, t->buf.len, sizeof (uint8_t), err))) == t->delim));
+      bool m9t8 = (((int64_t)((*(uint8_t *) m9_at (t->buf.p, i, t->buf.len, sizeof (uint8_t), err))) == INT64_C(10)) || ((int64_t)((*(uint8_t *) m9_at (t->buf.p, i, t->buf.len, sizeof (uint8_t), err))) == t->delim));
       if (err->exc) { m9ln = 758; goto L_ret; };
-      if (m9t5) {
+      if (m9t8) {
         (*(int64_t *) m9_at (t->nameOfs.p, n, t->nameOfs.len, sizeof (int64_t), err)) = start;
         if (err->exc) { m9ln = 759; goto L_ret; };
         { __typeof__((*(int64_t *) m9_at (t->nameLen.p, n, t->nameLen.len, sizeof (int64_t), err))) m9v = m9_sub_i64 (i, start, err);
@@ -1942,12 +1970,12 @@ static Csv_Table * Csv_Build (m9_pool *pool, m9_sl_BYTE buf, Csv_Options *opt, m
           (*(int64_t *) m9_at (t->nameLen.p, n, t->nameLen.len, sizeof (int64_t), err)) = m9v;
           if (err->exc) { m9ln = 760; goto L_ret; };
         }
-        bool m9t6 = ((*(int64_t *) m9_at (t->nameLen.p, n, t->nameLen.len, sizeof (int64_t), err)) > INT64_C(0));
+        bool m9t9 = ((*(int64_t *) m9_at (t->nameLen.p, n, t->nameLen.len, sizeof (int64_t), err)) > INT64_C(0));
         if (err->exc) { m9ln = 762; goto L_ret; };
-        if (m9t6) {
-          bool m9t7 = ((int64_t)((*(uint8_t *) m9_at (t->buf.p, m9_sub_i64 (i, INT64_C(1), err), t->buf.len, sizeof (uint8_t), err))) == INT64_C(13));
+        if (m9t9) {
+          bool m9t10 = ((int64_t)((*(uint8_t *) m9_at (t->buf.p, m9_sub_i64 (i, INT64_C(1), err), t->buf.len, sizeof (uint8_t), err))) == INT64_C(13));
           if (err->exc) { m9ln = 763; goto L_ret; };
-          if (m9t7) {
+          if (m9t10) {
             { __typeof__((*(int64_t *) m9_at (t->nameLen.p, n, t->nameLen.len, sizeof (int64_t), err))) m9v = m9_sub_i64 ((*(int64_t *) m9_at (t->nameLen.p, n, t->nameLen.len, sizeof (int64_t), err)), INT64_C(1), err);
               if (err->exc) { m9ln = 764; goto L_ret; };
               (*(int64_t *) m9_at (t->nameLen.p, n, t->nameLen.len, sizeof (int64_t), err)) = m9v;
@@ -1967,9 +1995,9 @@ static Csv_Table * Csv_Build (m9_pool *pool, m9_sl_BYTE buf, Csv_Options *opt, m
           if (err->exc) { m9ln = 771; goto L_ret; };
           start = m9v;
         }
-        bool m9t8 = ((int64_t)((*(uint8_t *) m9_at (t->buf.p, i, t->buf.len, sizeof (uint8_t), err))) == INT64_C(10));
+        bool m9t11 = ((int64_t)((*(uint8_t *) m9_at (t->buf.p, i, t->buf.len, sizeof (uint8_t), err))) == INT64_C(10));
         if (err->exc) { m9ln = 772; goto L_ret; };
-        if (m9t8) {
+        if (m9t11) {
           break;
         }
       }
@@ -1983,16 +2011,16 @@ static Csv_Table * Csv_Build (m9_pool *pool, m9_sl_BYTE buf, Csv_Options *opt, m
       t->hdrEnd = m9v;
     }
   } else {
-    { __typeof__(i) m9t9to;
+    { __typeof__(i) m9t12to;
     i = INT64_C(0);
-    m9t9to = m9_sub_i64 (t->ncols, INT64_C(1), err);
+    m9t12to = m9_sub_i64 (t->ncols, INT64_C(1), err);
     if (err->exc) { m9ln = 780; goto L_ret; };
-    if (i <= m9t9to) for (;;) {
+    if (i <= m9t12to) for (;;) {
       (*(int64_t *) m9_at (t->nameOfs.p, i, t->nameOfs.len, sizeof (int64_t), err)) = from;
       if (err->exc) { m9ln = 781; goto L_ret; };
       (*(int64_t *) m9_at (t->nameLen.p, i, t->nameLen.len, sizeof (int64_t), err)) = INT64_C(0);
       if (err->exc) { m9ln = 782; goto L_ret; };
-      if ((uint64_t) m9t9to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t12to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     t->hdrEnd = from;
@@ -2512,8 +2540,12 @@ static int64_t Csv_FieldI64 (m9_sl_BYTE b, int64_t ofs, int64_t n, int64_t row, 
     bool m9t3 = (!Csv_IsDigit (m9a8, err));
     if (err->exc) { m9ln = 1050; goto L_ret; };
     if (m9t3) {
-      err->i[0] = row;
-      err->i[1] = col;
+      {
+        __auto_type m9t4 = row;
+        __auto_type m9t5 = col;
+      err->i[0] = m9t4;
+      err->i[1] = m9t5;
+      }
       m9_raise (err, &Csv_RangeError);
       m9_site (err, 1050, m9pn);
       goto L_ret;
@@ -2662,8 +2694,12 @@ static Time_Instant Csv_FieldStamp (m9_sl_BYTE b, int64_t ofs, int64_t n, int64_
   }
   if ((format == Csv_StampYmdHms)) {
     if ((n != INT64_C(14))) {
-      err->i[0] = row;
-      err->i[1] = col;
+      {
+        __auto_type m9t1 = row;
+        __auto_type m9t2 = col;
+      err->i[0] = m9t1;
+      err->i[1] = m9t2;
+      }
       m9_raise (err, &Csv_RangeError);
       m9_site (err, 1111, m9pn);
       goto L_ret;
@@ -2680,8 +2716,12 @@ static Time_Instant Csv_FieldStamp (m9_sl_BYTE b, int64_t ofs, int64_t n, int64_
     goto L_ret;
   }
   if ((n != INT64_C(12))) {
-    err->i[0] = row;
-    err->i[1] = col;
+    {
+      __auto_type m9t3 = row;
+      __auto_type m9t4 = col;
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &Csv_RangeError);
     m9_site (err, 1115, m9pn);
     goto L_ret;

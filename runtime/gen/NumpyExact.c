@@ -22,6 +22,8 @@ extern double round (double);
 extern double fabs (double);
 extern double erf (double);
 extern double erfc (double);
+extern double atanh (double);
+extern double log1p (double);
 extern double hypot (double, double);
 extern float fmodf (float, float);
 extern float sqrtf (float);

@@ -161,9 +161,58 @@ BEGIN
   RETURN s
 END Once ;
 
+(* In a claimed body what is still checked must still raise.  The
+   claimed accessors have no error slot, so the generator leaves out
+   the error tests after them, and only after them.  A call inside a
+   subscript's sum raises through it.  So does a conversion, whose
+   error is tested after the statement, as the subscript's was: ViaConv
+   holds that the sum around it is not taken for plain.  A grid of
+   five axes keeps its checks, and ViaGrid5's claim is false on
+   purpose, to show the check is still there and its error is still
+   taken.  A lost test does not lose the error, which is still set
+   when the procedure returns: it lets the statements after the
+   faulting one run.  So each loop sets reached after its access, and
+   reached must name the index before the fault. *)
+VAR reached : I64 ;
+
+PROCEDURE Pick (k: I64) : I64 RAISES Refused =
+BEGIN
+  IF k = 3 THEN RAISE Refused END ;
+  RETURN 0
+END Pick ;
+
+PROCEDURE ViaCall (RO a: SLICE OF I64) : I64 RAISES Refused =
+VAR k, s : I64 ;
+BEGIN
+  s := 0 ;
+  FOR [INRANGE TRUE] k := 0 TO LEN (a) - 1 DO
+    reached := k ;
+    s := s + a[k + Pick (k)]
+  END ;
+  RETURN s
+END ViaCall ;
+
+PROCEDURE ViaConv (RO a: SLICE OF I64 ; RO q: SLICE OF F64 ; VAR b: SLICE OF I64) RAISES ValueRange =
+VAR k : I64 ;
+BEGIN
+  FOR [INRANGE LEN (q) = LEN (a) AND LEN (b) = LEN (a)] k := 0 TO LEN (a) - 1 DO
+    b[k] := a[k + I64 (q[k])] ;
+    reached := k
+  END
+END ViaConv ;
+
+PROCEDURE ViaGrid5 () =
 VAR
-  v : SLICE OF F64 ;
-  w : SLICE OF I64 ;
+  g : GRID 5 OF I64 ;
+  k : I64 ;
+BEGIN
+  g := NEW (I64, 1, 1, 1, 1, 2) ;
+  FOR [INRANGE TRUE] k := 0 TO 2 DO g[0, 0, 0, 0, k] := k ; reached := k END
+END ViaGrid5 ;
+
+VAR
+  v, q : SLICE OF F64 ;
+  w, b : SLICE OF I64 ;
   i, n : I64 ;
 
 BEGIN
@@ -196,6 +245,28 @@ BEGIN
     Io.WriteLine ('call sums DIFFER')
   END ;
   Fill (v, 0, 4) ;
+
+  reached := -1 ;
+  BEGIN
+    n := ViaCall (w)
+  EXCEPT
+  | Refused : Io.WriteLine ('a call in a claimed subscript raised at ' + Fmt.I64Str (reached))
+  END ;
+  q := NEW (F64, LEN (w)) ;
+  b := NEW (I64, LEN (w)) ;
+  q[3] := 1.0E300 ;
+  reached := -1 ;
+  BEGIN
+    ViaConv (w, q, b)
+  EXCEPT
+  | ValueRange : Io.WriteLine ('a conversion in a claimed subscript raised after ' + Fmt.I64Str (reached))
+  END ;
+  reached := -1 ;
+  BEGIN
+    ViaGrid5 ()
+  EXCEPT
+  | IndexError (ix, len) : Io.WriteLine ('a grid of five axes in a claimed body raised: ' + Fmt.I64Str (ix) + ' of ' + Fmt.I64Str (len) + ' after ' + Fmt.I64Str (reached))
+  END ;
 
   asked := 0 ;
   BEGIN

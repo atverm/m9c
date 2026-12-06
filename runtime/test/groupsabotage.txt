@@ -1,0 +1,90 @@
+# The breaks of corpus/Parquet.m9's Footer and ReadGroups that
+# groupread.sh (pyarrow 21.0.0 judging) must see.  Sabotage.m9's form:
+# @name says what the edit breaks and, after the dash, text of the
+# FAIL line that must appear.  Run by m9bus P1's runner until
+# Sabotage.m9 has a kind for it (2026-12-02).
+#
+# Not listed, being no fault for these files: preferring the
+# deprecated min and max to min_value and max_value.  pyarrow writes
+# both, equal, for an INT64 column.
+
+@name min_value and max_value read swapped -- min
+@old
+      IF ok AND id = 5 THEN newMax := v ; hasNewMax := TRUE END ;
+      IF ok AND id = 6 THEN newMin := v ; hasNewMin := TRUE END
+@new
+      IF ok AND id = 6 THEN newMax := v ; hasNewMax := TRUE END ;
+      IF ok AND id = 5 THEN newMin := v ; hasNewMin := TRUE END
+@end
+
+@name a negative statistic read without its sign -- groupread: overflow
+@old
+  IF hi >= 2147483648 THEN RETURN (hi - 4294967296) * 4294967296 + lo END ;
+  RETURN hi * 4294967296 + lo
+END RI64Bin ;
+@new
+  RETURN hi * 4294967296 + lo
+END RI64Bin ;
+@end
+
+@name null_count not read -- null_count
+@old
+      m.chunks[k].snull := RZig (r)
+@new
+      m.chunks[k].snull := RZig (r) * 0 - 1
+@end
+
+@name a statistic kept for a column that is not INT64 -- statistics kept
+@old
+  int64 := m.cols[k MOD m.ncols].phys = PtInt64 ;
+@new
+  int64 := TRUE ;
+@end
+
+@name ReadGroups reads from the first group, not g0 -- more values than the file has rows
+@old
+  FOR g := g0 TO g0 + gn - 1 DO
+    ch := m.chunks[g * m.ncols + c] ;
+@new
+  FOR g := 0 TO gn - 1 DO
+    ch := m.chunks[g * m.ncols + c] ;
+@end
+
+@name the mask column not added -- has its mask column
+@old
+  IF k.masked THEN AddBoolsQ (pool, f, ci.name + nullSuffix, k.nul) END
+@new
+  IF FALSE THEN AddBoolsQ (pool, f, ci.name + nullSuffix, k.nul) END
+@end
+
+@name a null BOOLEAN still refused when masked -- groupread
+@old
+  IF k.masked THEN
+    k.nul[k.at] := TRUE ;
+@new
+  IF k.masked AND k.kind # SkBool THEN
+    k.nul[k.at] := TRUE ;
+@end
+
+@name key-value pairs capped at eight again -- key-value pairs
+@old
+  m.nkv := m.nkv + 1
+END ReadKV ;
+@new
+  IF m.nkv < 7 THEN m.nkv := m.nkv + 1 END
+END ReadKV ;
+@end
+
+@name the column choice ignored -- alone
+@old
+    IF LEN (cols) = 0 OR InList (m.cols[c].name, cols) THEN
+@new
+    IF TRUE THEN
+@end
+
+@name a row group's size taken from the file's rows -- another number of rows than the file says
+@old
+    IF m.ncols > 0 THEN r := m.chunks[g * m.ncols].nvals END ;
+@new
+    IF m.ncols > 0 THEN r := m.rows END ;
+@end

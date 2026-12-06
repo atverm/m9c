@@ -3,9 +3,9 @@ REVIEW JsonUtf -- 72 procedures with a body, 56 of them functions; 44 headings i
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path              56
   assignments                                   292
-  arguments                                     476
+  arguments                                     484
   RETURN values                                  84
-  operands of a comparison or an operator       193
+  operands of a comparison or an operator       200
   CASE labels                                     3
   THREAD arguments                                0
   CASE over variants, proved total                2

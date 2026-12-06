@@ -257,7 +257,7 @@ CONST
      compiler is the one artifact that cannot read its own package
      version, and a generated file would drag the build system into
      the bootstrap. *)
-  Version = '0.29.3' ;
+  Version = '0.30.0' ;
   (* StdInclude is where its runtime lives, which --help quotes so
      that the example a user copies out of it actually compiles. *)
   StdInclude = '/usr/include/m9' ;
@@ -2449,9 +2449,10 @@ BEGIN
   Io.WriteLine ('                   downstream of something rebuilt') ;
   Io.WriteLine ('  --run FILE.m9 [ARG ...]') ;
   Io.WriteLine ('                   build FILE.m9 into the cache and') ;
-  Io.WriteLine ('                   run it with the ARGs; the last') ;
-  Io.WriteLine ('                   option, only -I, -v and --no-unsafe') ;
-  Io.WriteLine ('                   before it') ;
+  Io.WriteLine ('                   run it with the ARGs.  -I, -v and') ;
+  Io.WriteLine ('                   --no-unsafe go before FILE.m9,') ;
+  Io.WriteLine ('                   before or after --run; every word') ;
+  Io.WriteLine ("                   after FILE.m9 is the program's") ;
   Io.WriteLine ('  --cell FILE.m9   build FILE.m9 and its closure as shared') ;
   Io.WriteLine ('                   objects for the notebook session and') ;
   Io.WriteLine ('                   print what it loads; Linux and macOS') ;
@@ -2683,13 +2684,43 @@ BEGIN
   RETURN ''
 END PrefixOf ;
 
+(* TakesValue answers whether option a takes the next word as its value. *)
+PROCEDURE TakesValue (RO a: UTF) : BOOL =
+BEGIN
+  RETURN Text.Eq (a, '-o') OR Text.Eq (a, '-I') OR
+         Text.Eq (a, '--ar') OR Text.Eq (a, '--so') OR
+         Text.Eq (a, '--out-dir') OR Text.Eq (a, '--prefix') OR
+         Text.Eq (a, '--fill-cache')
+END TakesValue ;
+
+(* RunFileAt answers where the file of the --run or --cell at index i
+   is: after the compiler's own options, if any follow --run, each with
+   its value.  `m9c --run -I src FILE' is `m9c -I src --run FILE'.  The
+   first word that is no option is the file; every word after it is
+   the program's, whatever it looks like.  Io.ArgCount () when there is
+   none.  (2026-12-05: `--run -I src' said "cannot find: -I".) *)
+PROCEDURE RunFileAt (i: I64) : I64 RAISES ValueRange, IndexError =
+VAR
+  j : I64 ;
+  a : UTF ;
+BEGIN
+  j := i + 1 ;
+  WHILE j < Io.ArgCount () DO
+    a := Io.ArgUtf (pool, j) ;
+    IF Text.BLen (a) < 2 OR B (a, 0) # ORD ('-') OR Text.Eq (a, '--') THEN RETURN j END ;
+    IF TakesValue (a) THEN j := j + 2 ELSE j := j + 1 END
+  END ;
+  RETURN Io.ArgCount ()
+END RunFileAt ;
+
 PROCEDURE ScanArgs () RAISES ValueRange, IndexError =
 VAR
-  i : I64 ;
+  i, limit : I64 ;
   a : UTF ;
 BEGIN
   i := 1 ;
-  WHILE i < Io.ArgCount () DO
+  limit := Io.ArgCount () ;
+  WHILE i < limit DO
     a := Io.ArgUtf (pool, i) ;
     IF Text.Eq (a, '--') THEN
       ccFrom := i + 1 ;
@@ -2753,27 +2784,28 @@ BEGIN
       doTypeOf := TRUE
     ELSIF Text.Eq (a, '--cell') THEN
       (* --cell is --run's twin for the notebook session: the file
-         follows. *)
-      IF i + 1 >= Io.ArgCount () THEN
+         follows, after any of the compiler's options (RunFileAt). *)
+      runAt := RunFileAt (i) ;
+      IF runAt >= Io.ArgCount () THEN
         Io.ErrLine ('m9c: --cell wants a file') ;
         failed := TRUE ;
         RETURN
       END ;
       doCell := TRUE ;
-      runAt := i + 1 ;
-      RETURN
+      limit := runAt
     ELSIF Text.Eq (a, '--run') THEN
-      (* It is the LAST option: the file follows, and every word after
-         the file is the program's, whatever it looks like.  A script's
-         `-v` is not this compiler's. *)
-      IF i + 1 >= Io.ArgCount () THEN
+      (* It is the LAST option before the file: the compiler's options
+         may follow it, and then the file, and every word after the
+         file is the program's, whatever it looks like.  A script's
+         `-v` is not this compiler's (RunFileAt). *)
+      runAt := RunFileAt (i) ;
+      IF runAt >= Io.ArgCount () THEN
         Io.ErrLine ('m9c: --run wants a file') ;
         failed := TRUE ;
         RETURN
       END ;
       doRun := TRUE ;
-      runAt := i + 1 ;
-      RETURN
+      limit := runAt
     ELSIF Text.Eq (a, '--fill-cache') THEN
       IF i + 1 >= Io.ArgCount () THEN
         Io.ErrLine ('m9c: --fill-cache wants a directory') ;
@@ -2869,8 +2901,8 @@ BEGIN
     IF Text.Eq (a, '--') THEN RETURN '' END ;
     IF Text.Eq (a, '--run') OR Text.Eq (a, '--cell') THEN
       (* This is the one source, and nothing after it is another. *)
-      IF n = seen AND i + 1 < Io.ArgCount () THEN
-        RETURN Io.ArgUtf (pool, i + 1)
+      IF n = seen AND RunFileAt (i) < Io.ArgCount () THEN
+        RETURN Io.ArgUtf (pool, RunFileAt (i))
       END ;
       RETURN ''
     END ;
@@ -4741,7 +4773,7 @@ END ShowHandlers ;
 PROCEDURE ShowProbe (VAR raises: UTF) : UTF RAISES ValueRange =
 VAR
   self, a, ty : UTF ;
-  i, nl : I64 ;
+  i, nl, k : I64 ;
   r : System.ResultUtf ;
 BEGIN
   self := System.ExecutableUtf (pool) ;
@@ -4751,8 +4783,10 @@ BEGIN
   WHILE i < Io.ArgCount () DO
     a := Io.ArgUtf (pool, i) ;
     IF Text.Eq (a, '--run') OR Text.Eq (a, '--cell') THEN
+      (* the compiler's options between --run and the file go on *)
+      FOR k := i + 1 TO RunFileAt (i) - 1 DO Word (Io.ArgUtf (pool, k)) END ;
       Word ('--type-of') ;
-      Word (Io.ArgUtf (pool, i + 1)) ;
+      Word (Io.ArgUtf (pool, RunFileAt (i))) ;
       i := Io.ArgCount ()
     ELSIF NOT Text.Eq (a, '--show') THEN
       Word (a)

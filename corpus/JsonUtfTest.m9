@@ -184,9 +184,31 @@ EXCEPT
 | ValueRange : Check.That (t, 'Indexed: ValueRange', FALSE)
 END Indexed ;
 
+PROCEDURE NotDoc (RO text: UTF) : BOOL =
+  (* NotDoc asks whether Parse refuses text. *)
+VAR n : PTR JsonUtf.Node ;
+BEGIN
+  n := JsonUtf.Parse (text) ;
+  RETURN FALSE
+EXCEPT
+| JsonUtf.ParseError (m, l, c) : RETURN TRUE
+END NotDoc ;
+
 BEGIN
   Document () ;
   Position () ;
   Indexed () ;
+  (* A leading zero, as json.loads refuses it (2026-12-05). *)
+  Check.That (t, 'Parse refuses 01', NotDoc ('01')) ;
+  Check.That (t, 'and 00', NotDoc ('00')) ;
+  Check.That (t, 'and -01', NotDoc ('-01')) ;
+  Check.That (t, 'and [1, 02]', NotDoc ('[1, 02]')) ;
+  Check.That (t, 'and 01.5', NotDoc ('01.5')) ;
+  Check.That (t, 'Parse takes 0', NOT NotDoc ('0')) ;
+  Check.That (t, 'and -0', NOT NotDoc ('-0')) ;
+  Check.That (t, 'and 0.5', NOT NotDoc ('0.5')) ;
+  Check.That (t, 'and 0e1', NOT NotDoc ('0e1')) ;
+  Check.That (t, 'and 10', NOT NotDoc ('10')) ;
+  Check.That (t, 'and [0, 0]', NOT NotDoc ('[0, 0]')) ;
   Io.Halt (Check.Done (t, 'JsonUtf'))
 END JsonUtfTest.

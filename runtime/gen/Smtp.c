@@ -658,8 +658,12 @@ void Smtp_Send (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF8 user
   bool m9t1 = (m9_add_i64 (m9_add_i64 (m->nto, m->ncc, err), m->nbcc, err) == INT64_C(0));
   if (err->exc) { m9ln = 812; goto L_ret; };
   if (m9t1) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s20, 33 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s20, 33 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
-    err->i[0] = INT64_C(0);
+    {
+      __auto_type m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s20, 33 });
+      __auto_type m9t3 = INT64_C(0);
+    { __typeof__(m9t2) m9t4 = m9t2; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+    err->i[0] = m9t3;
+    }
     m9_raise (err, &Smtp_Error);
     m9_site (err, 812, m9pn);
     goto L_ret;
@@ -669,11 +673,11 @@ void Smtp_Send (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF8 user
     rcpts = m9v;
   }
   n = INT64_C(0);
-  { __typeof__(i) m9t3to;
+  { __typeof__(i) m9t5to;
   i = INT64_C(0);
-  m9t3to = m9_sub_i64 (m->nto, INT64_C(1), err);
+  m9t5to = m9_sub_i64 (m->nto, INT64_C(1), err);
   if (err->exc) { m9ln = 815; goto L_ret; };
-  if (i <= m9t3to) for (;;) {
+  if (i <= m9t5to) for (;;) {
     { __typeof__((*(m9_sl_UTF8 *) m9_at (rcpts.p, n, rcpts.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at (m->to.p, i, m->to.len, sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 815; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (rcpts.p, n, rcpts.len, sizeof (m9_sl_UTF8), err)) = m9v;
@@ -683,14 +687,14 @@ void Smtp_Send (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF8 user
       if (err->exc) { m9ln = 815; goto L_ret; };
       n = m9v;
     }
-    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  { __typeof__(i) m9t4to;
+  { __typeof__(i) m9t6to;
   i = INT64_C(0);
-  m9t4to = m9_sub_i64 (m->ncc, INT64_C(1), err);
+  m9t6to = m9_sub_i64 (m->ncc, INT64_C(1), err);
   if (err->exc) { m9ln = 816; goto L_ret; };
-  if (i <= m9t4to) for (;;) {
+  if (i <= m9t6to) for (;;) {
     { __typeof__((*(m9_sl_UTF8 *) m9_at (rcpts.p, n, rcpts.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at (m->cc.p, i, m->cc.len, sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 816; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (rcpts.p, n, rcpts.len, sizeof (m9_sl_UTF8), err)) = m9v;
@@ -700,14 +704,14 @@ void Smtp_Send (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF8 user
       if (err->exc) { m9ln = 816; goto L_ret; };
       n = m9v;
     }
-    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  { __typeof__(i) m9t5to;
+  { __typeof__(i) m9t7to;
   i = INT64_C(0);
-  m9t5to = m9_sub_i64 (m->nbcc, INT64_C(1), err);
+  m9t7to = m9_sub_i64 (m->nbcc, INT64_C(1), err);
   if (err->exc) { m9ln = 817; goto L_ret; };
-  if (i <= m9t5to) for (;;) {
+  if (i <= m9t7to) for (;;) {
     { __typeof__((*(m9_sl_UTF8 *) m9_at (rcpts.p, n, rcpts.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at (m->bcc.p, i, m->bcc.len, sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 817; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (rcpts.p, n, rcpts.len, sizeof (m9_sl_UTF8), err)) = m9v;
@@ -717,10 +721,10 @@ void Smtp_Send (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF8 user
       if (err->exc) { m9ln = 817; goto L_ret; };
       n = m9v;
     }
-    if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  m9_mark m9t6 = m9_pool_mark (err->res);
+  m9_mark m9t8 = m9_pool_mark (err->res);
   { __typeof__(Smtp_Wire (m, err)) m9a9 = Smtp_Wire (m, err);
     if (err->exc) { m9ln = 822; goto L_ret; };
   { __typeof__(m9_utf_octets (m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, Smtp_Stuffed (m9a9, err), ((m9_sl_UTF8){ (uint8_t *) m9s21, 1 }), err), m9_utf_of_char (err->res, 13u, err), err), m9_utf_of_char (err->res, 10u, err), err))) m9a10 = m9_utf_octets (m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, Smtp_Stuffed (m9a9, err), ((m9_sl_UTF8){ (uint8_t *) m9s21, 1 }), err), m9_utf_of_char (err->res, 13u, err), err), m9_utf_of_char (err->res, 10u, err), err));
@@ -729,7 +733,7 @@ void Smtp_Send (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF8 user
   if (err->exc) { m9ln = 822; goto L_ret; };
   }
   }
-  m9_pool_release (err->res, m9t6);
+  m9_pool_release (err->res, m9t8);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -794,8 +798,12 @@ void Smtp_SendOctets (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF
   int64_t n = 0; (void) n;
   bool atLineStart = false; (void) atLineStart;
   if (((to).len == INT64_C(0))) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s22, 33 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s22, 33 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-    err->i[0] = INT64_C(0);
+    {
+      __auto_type m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s22, 33 });
+      __auto_type m9t2 = INT64_C(0);
+    { __typeof__(m9t1) m9t3 = m9t1; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
+    err->i[0] = m9t2;
+    }
     m9_raise (err, &Smtp_Error);
     m9_site (err, 836, m9pn);
     goto L_ret;
@@ -807,17 +815,17 @@ void Smtp_SendOctets (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF
   o = INT64_C(0);
   atLineStart = true;
   n = (octets).len;
-  { __typeof__(i) m9t2to;
+  { __typeof__(i) m9t4to;
   i = INT64_C(0);
-  m9t2to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t4to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 844; goto L_ret; };
-  if (i <= m9t2to) for (;;) {
-    bool m9t3 = ((int64_t)((*(uint8_t *) m9_at (octets.p, i, octets.len, sizeof (uint8_t), err))) == INT64_C(10));
+  if (i <= m9t4to) for (;;) {
+    bool m9t5 = ((int64_t)((*(uint8_t *) m9_at (octets.p, i, octets.len, sizeof (uint8_t), err))) == INT64_C(10));
     if (err->exc) { m9ln = 845; goto L_ret; };
-    if (m9t3) {
-      bool m9t4 = ((o == INT64_C(0)) || ((int64_t)((*(uint8_t *) m9_at (data.p, m9_sub_i64 (o, INT64_C(1), err), data.len, sizeof (uint8_t), err))) != INT64_C(13)));
+    if (m9t5) {
+      bool m9t6 = ((o == INT64_C(0)) || ((int64_t)((*(uint8_t *) m9_at (data.p, m9_sub_i64 (o, INT64_C(1), err), data.len, sizeof (uint8_t), err))) != INT64_C(13)));
       if (err->exc) { m9ln = 846; goto L_ret; };
-      if (m9t4) {
+      if (m9t6) {
         (*(uint8_t *) m9_at (data.p, o, data.len, sizeof (uint8_t), err)) = INT64_C(13);
         if (err->exc) { m9ln = 846; goto L_ret; };
         { __typeof__(o) m9v = m9_add_i64 (o, INT64_C(1), err);
@@ -833,9 +841,9 @@ void Smtp_SendOctets (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF
       }
       atLineStart = true;
     } else {
-      bool m9t5 = (atLineStart && ((int64_t)((*(uint8_t *) m9_at (octets.p, i, octets.len, sizeof (uint8_t), err))) == INT64_C(46)));
+      bool m9t7 = (atLineStart && ((int64_t)((*(uint8_t *) m9_at (octets.p, i, octets.len, sizeof (uint8_t), err))) == INT64_C(46)));
       if (err->exc) { m9ln = 850; goto L_ret; };
-      if (m9t5) {
+      if (m9t7) {
         (*(uint8_t *) m9_at (data.p, o, data.len, sizeof (uint8_t), err)) = INT64_C(46);
         if (err->exc) { m9ln = 850; goto L_ret; };
         { __typeof__(o) m9v = m9_add_i64 (o, INT64_C(1), err);
@@ -854,7 +862,7 @@ void Smtp_SendOctets (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF
       }
       atLineStart = false;
     }
-    if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   if ((!atLineStart)) {
@@ -877,7 +885,7 @@ void Smtp_SendOctets (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF
     if (err->exc) { m9ln = 856; goto L_ret; };
     o = m9v;
   }
-  { __typeof__(({ __auto_type m9t6 = data; int64_t m9t6a = INT64_C(0), m9t6n = o; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, m9t6.len, err); (__typeof__(m9t6)){ m9t6.p + m9t6o, err->exc ? 0 : m9t6n }; })) m9a12 = ({ __auto_type m9t6 = data; int64_t m9t6a = INT64_C(0), m9t6n = o; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, m9t6.len, err); (__typeof__(m9t6)){ m9t6.p + m9t6o, err->exc ? 0 : m9t6n }; });
+  { __typeof__(({ __auto_type m9t8 = data; int64_t m9t8a = INT64_C(0), m9t8n = o; int64_t m9t8o = m9_chk_slice (m9t8a, m9t8n, m9t8.len, err); (__typeof__(m9t8)){ m9t8.p + m9t8o, err->exc ? 0 : m9t8n }; })) m9a12 = ({ __auto_type m9t8 = data; int64_t m9t8a = INT64_C(0), m9t8n = o; int64_t m9t8o = m9_chk_slice (m9t8a, m9t8n, m9t8.len, err); (__typeof__(m9t8)){ m9t8.p + m9t8o, err->exc ? 0 : m9t8n }; });
     if (err->exc) { m9ln = 857; goto L_ret; };
   Smtp_Dialogue (host, port, security, user, pass, from, to, m9a12, INT64_C(0), err);
   if (err->exc) { m9ln = 857; goto L_ret; };
@@ -1903,8 +1911,12 @@ static void Smtp_WrAll (Smtp_Conn *c, m9_sl_BYTE b, m9_state *err)
       }
     }
     if ((n <= INT64_C(0))) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s58, 41 })) m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s58, 41 }); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
-      err->i[0] = INT64_C(0);
+      {
+        __auto_type m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s58, 41 });
+        __auto_type m9t10 = INT64_C(0);
+      { __typeof__(m9t9) m9t11 = m9t9; err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
+      err->i[0] = m9t10;
+      }
       m9_raise (err, &Smtp_Error);
       m9_site (err, 672, m9pn);
       goto L_ret;
@@ -1970,8 +1982,12 @@ static int64_t Smtp_Reply (Smtp_Conn *c, m9_sl_UTF8 *text, m9_state *err)
     if (!((!done))) break;
     M9_YCHK ();
     if ((total >= Smtp_ReplyMax)) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s59, 31 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s59, 31 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-      err->i[0] = INT64_C(0);
+      {
+        __auto_type m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s59, 31 });
+        __auto_type m9t2 = INT64_C(0);
+      { __typeof__(m9t1) m9t3 = m9t1; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
+      err->i[0] = m9t2;
+      }
       m9_raise (err, &Smtp_Error);
       m9_site (err, 700, m9pn);
       goto L_ret;
@@ -1981,19 +1997,23 @@ static int64_t Smtp_Reply (Smtp_Conn *c, m9_sl_UTF8 *text, m9_state *err)
       want = m9v;
     }
     if ((*c).secure) {
-      { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 703; goto L_ret; }; __auto_type m9_fam9t4 = (((void *)(({ __auto_type m9t3 = buf; int64_t m9t3a = total, m9t3n = want; int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; })).p)); if (err->exc) { m9ln = 703; goto L_ret; }; __auto_type m9_fam9t5 = (((size_t) m9_u64 (want, err))); if (err->exc) { m9ln = 703; goto L_ret; }; tls_read (m9_fam9t2, m9_fam9t4, m9_fam9t5); }));
+      { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 703; goto L_ret; }; __auto_type m9_fam9t6 = (((void *)(({ __auto_type m9t5 = buf; int64_t m9t5a = total, m9t5n = want; int64_t m9t5o = m9_chk_slice (m9t5a, m9t5n, m9t5.len, err); (__typeof__(m9t5)){ m9t5.p + m9t5o, err->exc ? 0 : m9t5n }; })).p)); if (err->exc) { m9ln = 703; goto L_ret; }; __auto_type m9_fam9t7 = (((size_t) m9_u64 (want, err))); if (err->exc) { m9ln = 703; goto L_ret; }; tls_read (m9_fam9t4, m9_fam9t6, m9_fam9t7); }));
         if (err->exc) { m9ln = 703; goto L_ret; };
         n = m9v;
       }
     } else {
-      { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t6 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 705; goto L_ret; }; __auto_type m9_fam9t8 = (((void *)(({ __auto_type m9t7 = buf; int64_t m9t7a = total, m9t7n = want; int64_t m9t7o = m9_chk_slice (m9t7a, m9t7n, m9t7.len, err); (__typeof__(m9t7)){ m9t7.p + m9t7o, err->exc ? 0 : m9t7n }; })).p)); if (err->exc) { m9ln = 705; goto L_ret; }; __auto_type m9_fam9t9 = (((size_t) m9_u64 (want, err))); if (err->exc) { m9ln = 705; goto L_ret; }; tcp_read (m9_fam9t6, m9_fam9t8, m9_fam9t9); }));
+      { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t8 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 705; goto L_ret; }; __auto_type m9_fam9t10 = (((void *)(({ __auto_type m9t9 = buf; int64_t m9t9a = total, m9t9n = want; int64_t m9t9o = m9_chk_slice (m9t9a, m9t9n, m9t9.len, err); (__typeof__(m9t9)){ m9t9.p + m9t9o, err->exc ? 0 : m9t9n }; })).p)); if (err->exc) { m9ln = 705; goto L_ret; }; __auto_type m9_fam9t11 = (((size_t) m9_u64 (want, err))); if (err->exc) { m9ln = 705; goto L_ret; }; tcp_read (m9_fam9t8, m9_fam9t10, m9_fam9t11); }));
         if (err->exc) { m9ln = 705; goto L_ret; };
         n = m9v;
       }
     }
     if ((n <= INT64_C(0))) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s60, 79 })) m9t10 = ((m9_sl_UTF8){ (uint8_t *) m9s60, 79 }); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
-      err->i[0] = INT64_C(0);
+      {
+        __auto_type m9t12 = ((m9_sl_UTF8){ (uint8_t *) m9s60, 79 });
+        __auto_type m9t13 = INT64_C(0);
+      { __typeof__(m9t12) m9t14 = m9t12; err->s[0].p = m9t14.p; err->s[0].len = m9t14.len; m9_pay_keep (err, 0, sizeof (*m9t14.p)); }
+      err->i[0] = m9t13;
+      }
       m9_raise (err, &Smtp_Error);
       m9_site (err, 708, m9pn);
       goto L_ret;
@@ -2005,15 +2025,15 @@ static int64_t Smtp_Reply (Smtp_Conn *c, m9_sl_UTF8 *text, m9_state *err)
     ls = INT64_C(0);
     i = INT64_C(0);
     for (;;) {
-      bool m9t11 = ((m9_add_i64 (i, INT64_C(1), err) < total) && (!done));
+      bool m9t15 = ((m9_add_i64 (i, INT64_C(1), err) < total) && (!done));
       if (err->exc) { m9ln = 713; goto L_ret; };
-      if (!(m9t11)) break;
-      bool m9t12 = (((int64_t)((*(uint8_t *) m9_at (buf.p, i, buf.len, sizeof (uint8_t), err))) == INT64_C(13)) && ((int64_t)((*(uint8_t *) m9_at (buf.p, m9_add_i64 (i, INT64_C(1), err), buf.len, sizeof (uint8_t), err))) == INT64_C(10)));
+      if (!(m9t15)) break;
+      bool m9t16 = (((int64_t)((*(uint8_t *) m9_at (buf.p, i, buf.len, sizeof (uint8_t), err))) == INT64_C(13)) && ((int64_t)((*(uint8_t *) m9_at (buf.p, m9_add_i64 (i, INT64_C(1), err), buf.len, sizeof (uint8_t), err))) == INT64_C(10)));
       if (err->exc) { m9ln = 714; goto L_ret; };
-      if (m9t12) {
-        bool m9t16 = (({ bool m9t15 = ({ bool m9t14 = ({ bool m9t13 = (m9_sub_i64 (i, ls, err) >= INT64_C(4)); if (m9t13) { { __typeof__((*(uint8_t *) m9_at (buf.p, ls, buf.len, sizeof (uint8_t), err))) m9a37 = (*(uint8_t *) m9_at (buf.p, ls, buf.len, sizeof (uint8_t), err));   if (err->exc) { m9ln = 715; goto L_ret; }; m9t13 = (Smtp_IsDigit (m9a37, err)); } } m9t13; }); if (m9t14) { { __typeof__((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(1), err), buf.len, sizeof (uint8_t), err))) m9a38 = (*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(1), err), buf.len, sizeof (uint8_t), err));   if (err->exc) { m9ln = 715; goto L_ret; }; m9t14 = (Smtp_IsDigit (m9a38, err)); } } m9t14; }); if (m9t15) { { __typeof__((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(2), err), buf.len, sizeof (uint8_t), err))) m9a39 = (*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(2), err), buf.len, sizeof (uint8_t), err));   if (err->exc) { m9ln = 715; goto L_ret; }; m9t15 = (Smtp_IsDigit (m9a39, err)); } } m9t15; }) && ((int64_t)((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(3), err), buf.len, sizeof (uint8_t), err))) == INT64_C(32)));
+      if (m9t16) {
+        bool m9t20 = (({ bool m9t19 = ({ bool m9t18 = ({ bool m9t17 = (m9_sub_i64 (i, ls, err) >= INT64_C(4)); if (m9t17) { { __typeof__((*(uint8_t *) m9_at (buf.p, ls, buf.len, sizeof (uint8_t), err))) m9a37 = (*(uint8_t *) m9_at (buf.p, ls, buf.len, sizeof (uint8_t), err));   if (err->exc) { m9ln = 715; goto L_ret; }; m9t17 = (Smtp_IsDigit (m9a37, err)); } } m9t17; }); if (m9t18) { { __typeof__((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(1), err), buf.len, sizeof (uint8_t), err))) m9a38 = (*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(1), err), buf.len, sizeof (uint8_t), err));   if (err->exc) { m9ln = 715; goto L_ret; }; m9t18 = (Smtp_IsDigit (m9a38, err)); } } m9t18; }); if (m9t19) { { __typeof__((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(2), err), buf.len, sizeof (uint8_t), err))) m9a39 = (*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(2), err), buf.len, sizeof (uint8_t), err));   if (err->exc) { m9ln = 715; goto L_ret; }; m9t19 = (Smtp_IsDigit (m9a39, err)); } } m9t19; }) && ((int64_t)((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(3), err), buf.len, sizeof (uint8_t), err))) == INT64_C(32)));
         if (err->exc) { m9ln = 715; goto L_ret; };
-        if (m9t16) {
+        if (m9t20) {
           { __typeof__(code) m9v = m9_sub_i64 (m9_add_i64 (m9_add_i64 (m9_mul_i64 ((m9_sub_i64 ((int64_t)((*(uint8_t *) m9_at (buf.p, ls, buf.len, sizeof (uint8_t), err))), INT64_C(48), err)), INT64_C(100), err), m9_mul_i64 ((m9_sub_i64 ((int64_t)((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(1), err), buf.len, sizeof (uint8_t), err))), INT64_C(48), err)), INT64_C(10), err), err), (int64_t)((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ls, INT64_C(2), err), buf.len, sizeof (uint8_t), err))), err), INT64_C(48), err);
             if (err->exc) { m9ln = 717; goto L_ret; };
             code = m9v;
@@ -2036,7 +2056,7 @@ static int64_t Smtp_Reply (Smtp_Conn *c, m9_sl_UTF8 *text, m9_state *err)
       }
     }
   }
-  { __typeof__(({ __auto_type m9t17 = buf; int64_t m9t17a = INT64_C(0), m9t17n = total; int64_t m9t17o = m9_chk_slice (m9t17a, m9t17n, m9t17.len, err); (__typeof__(m9t17)){ m9t17.p + m9t17o, err->exc ? 0 : m9t17n }; })) m9a40 = ({ __auto_type m9t17 = buf; int64_t m9t17a = INT64_C(0), m9t17n = total; int64_t m9t17o = m9_chk_slice (m9t17a, m9t17n, m9t17.len, err); (__typeof__(m9t17)){ m9t17.p + m9t17o, err->exc ? 0 : m9t17n }; });
+  { __typeof__(({ __auto_type m9t21 = buf; int64_t m9t21a = INT64_C(0), m9t21n = total; int64_t m9t21o = m9_chk_slice (m9t21a, m9t21n, m9t21.len, err); (__typeof__(m9t21)){ m9t21.p + m9t21o, err->exc ? 0 : m9t21n }; })) m9a40 = ({ __auto_type m9t21 = buf; int64_t m9t21a = INT64_C(0), m9t21n = total; int64_t m9t21o = m9_chk_slice (m9t21a, m9t21n, m9t21.len, err); (__typeof__(m9t21)){ m9t21.p + m9t21o, err->exc ? 0 : m9t21n }; });
     if (err->exc) { m9ln = 730; goto L_ret; };
   { __typeof__((*text)) m9v = DynStr_Decoded (&(scratch), m9a40, err);
     if (err->exc) { m9ln = 730; goto L_ret; };
@@ -2091,8 +2111,12 @@ static void Smtp_Need (Smtp_Conn *c, int64_t want, m9_sl_UTF8 stage, m9_sl_UTF8 
   bool m9t1 = ((((want == INT64_C(2)) && (m9_div_i64 (code, INT64_C(100), err) != INT64_C(2)))) || (((want != INT64_C(2)) && (code != want))));
   if (err->exc) { m9ln = 746; goto L_ret; };
   if (m9t1) {
-    { __typeof__(({ m9_sl_UTF8 m9t2 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s61, 6 }), stage, err), ((m9_sl_UTF8){ (uint8_t *) m9s62, 2 }), err); m9_utf_cat (err->res, m9t2, Text_TrimUtf ((*text), err), err); })) m9t3 = ({ m9_sl_UTF8 m9t2 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s61, 6 }), stage, err), ((m9_sl_UTF8){ (uint8_t *) m9s62, 2 }), err); m9_utf_cat (err->res, m9t2, Text_TrimUtf ((*text), err), err); }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
-    err->i[0] = code;
+    {
+      __auto_type m9t3 = ({ m9_sl_UTF8 m9t2 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s61, 6 }), stage, err), ((m9_sl_UTF8){ (uint8_t *) m9s62, 2 }), err); m9_utf_cat (err->res, m9t2, Text_TrimUtf ((*text), err), err); });
+      __auto_type m9t4 = code;
+    { __typeof__(m9t3) m9t5 = m9t3; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
+    err->i[0] = m9t4;
+    }
     m9_raise (err, &Smtp_Error);
     m9_site (err, 747, m9pn);
     goto L_ret;
@@ -2340,8 +2364,12 @@ static void Smtp_Dialogue (m9_sl_UTF8 host, int64_t port, int64_t security, m9_s
   }
   params = ((m9_sl_UTF8){ NULL, 0 });
   if ((((security != Smtp_Plain) && (security != Smtp_Tls)) && (security != Smtp_StartTls))) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s72, 40 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s72, 40 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-    err->i[0] = INT64_C(0);
+    {
+      __auto_type m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s72, 40 });
+      __auto_type m9t2 = INT64_C(0);
+    { __typeof__(m9t1) m9t3 = m9t1; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
+    err->i[0] = m9t2;
+    }
     m9_raise (err, &Smtp_Error);
     m9_site (err, 901, m9pn);
     goto L_ret;
@@ -2352,19 +2380,23 @@ static void Smtp_Dialogue (m9_sl_UTF8 host, int64_t port, int64_t security, m9_s
   }
   c.secure = (security == Smtp_Tls);
   if (c.secure) {
-    { __typeof__(c.fd) m9v = (int64_t)(({ __auto_type m9_fam9t2 = (((void *)(hz).p)); __auto_type m9_fam9t3 = (((int) m9_i32 (port, err))); if (err->exc) { m9ln = 905; goto L_ret; }; tls_connect (m9_fam9t2, m9_fam9t3); }));
+    { __typeof__(c.fd) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((void *)(hz).p)); __auto_type m9_fam9t5 = (((int) m9_i32 (port, err))); if (err->exc) { m9ln = 905; goto L_ret; }; tls_connect (m9_fam9t4, m9_fam9t5); }));
       if (err->exc) { m9ln = 905; goto L_ret; };
       c.fd = m9v;
     }
   } else {
-    { __typeof__(c.fd) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((void *)(hz).p)); __auto_type m9_fam9t5 = (((int) m9_i32 (port, err))); if (err->exc) { m9ln = 906; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_csmtp, "csmtp"); m9_mon_enter (m9_gm); __typeof__(tcp_connect (m9_fam9t4, m9_fam9t5)) m9_gv = tcp_connect (m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
+    { __typeof__(c.fd) m9v = (int64_t)(({ __auto_type m9_fam9t6 = (((void *)(hz).p)); __auto_type m9_fam9t7 = (((int) m9_i32 (port, err))); if (err->exc) { m9ln = 906; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_csmtp, "csmtp"); m9_mon_enter (m9_gm); __typeof__(tcp_connect (m9_fam9t6, m9_fam9t7)) m9_gv = tcp_connect (m9_fam9t6, m9_fam9t7); m9_mon_leave (m9_gm); m9_gv; }));
       if (err->exc) { m9ln = 906; goto L_ret; };
       c.fd = m9v;
     }
   }
   if ((c.fd < INT64_C(0))) {
-    { __typeof__(({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s73, 24 }), host, err), ((m9_sl_UTF8){ (uint8_t *) m9s74, 1 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (port, err), err); })) m9t7 = ({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s73, 24 }), host, err), ((m9_sl_UTF8){ (uint8_t *) m9s74, 1 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (port, err), err); }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
-    err->i[0] = INT64_C(0);
+    {
+      __auto_type m9t9 = ({ m9_sl_UTF8 m9t8 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s73, 24 }), host, err), ((m9_sl_UTF8){ (uint8_t *) m9s74, 1 }), err); m9_utf_cat (err->res, m9t8, Fmt_I64Str (port, err), err); });
+      __auto_type m9t10 = INT64_C(0);
+    { __typeof__(m9t9) m9t11 = m9t9; err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
+    err->i[0] = m9t10;
+    }
     m9_raise (err, &Smtp_Error);
     m9_site (err, 908, m9pn);
     goto L_ret;
@@ -2374,138 +2406,150 @@ static void Smtp_Dialogue (m9_sl_UTF8 host, int64_t port, int64_t security, m9_s
     h = Smtp_ReplyMs;
   }
   if (c.secure) {
-    { __typeof__(h) m9v = (int64_t)(({ __auto_type m9_fam9t8 = (((int) m9_i32 (c.fd, err))); if (err->exc) { m9ln = 914; goto L_ret; }; __auto_type m9_fam9t9 = (((int64_t)(h))); tls_rcvtimeo (m9_fam9t8, m9_fam9t9); }));
+    { __typeof__(h) m9v = (int64_t)(({ __auto_type m9_fam9t12 = (((int) m9_i32 (c.fd, err))); if (err->exc) { m9ln = 914; goto L_ret; }; __auto_type m9_fam9t13 = (((int64_t)(h))); tls_rcvtimeo (m9_fam9t12, m9_fam9t13); }));
       if (err->exc) { m9ln = 914; goto L_ret; };
       h = m9v;
     }
   } else {
-    { __typeof__(h) m9v = (int64_t)(({ __auto_type m9_fam9t10 = (((int) m9_i32 (c.fd, err))); if (err->exc) { m9ln = 915; goto L_ret; }; __auto_type m9_fam9t11 = (((int64_t)(h))); tcp_rcvtimeo (m9_fam9t10, m9_fam9t11); }));
+    { __typeof__(h) m9v = (int64_t)(({ __auto_type m9_fam9t14 = (((int) m9_i32 (c.fd, err))); if (err->exc) { m9ln = 915; goto L_ret; }; __auto_type m9_fam9t15 = (((int64_t)(h))); tcp_rcvtimeo (m9_fam9t14, m9_fam9t15); }));
       if (err->exc) { m9ln = 915; goto L_ret; };
       h = m9v;
     }
   }
-  bool m9t12 = false; (void) m9t12;
+  bool m9t16 = false; (void) m9t16;
   Smtp_Need (&(c), INT64_C(220), ((m9_sl_UTF8){ (uint8_t *) m9s75, 12 }), &(text), err);
-  if (err->exc) { m9ln = 918; goto L_fin_m9t13; };
+  if (err->exc) { m9ln = 918; goto L_fin_m9t17; };
   Smtp_Cmd (&(c), ((m9_sl_UTF8){ (uint8_t *) m9s76, 7 }), err);
-  if (err->exc) { m9ln = 919; goto L_fin_m9t13; };
+  if (err->exc) { m9ln = 919; goto L_fin_m9t17; };
   Smtp_Need (&(c), INT64_C(250), ((m9_sl_UTF8){ (uint8_t *) m9s77, 4 }), &(ehlo), err);
-  if (err->exc) { m9ln = 920; goto L_fin_m9t13; };
+  if (err->exc) { m9ln = 920; goto L_fin_m9t17; };
   if ((security == Smtp_StartTls)) {
-    bool m9t14 = (!Smtp_Offers (ehlo, ((m9_sl_UTF8){ (uint8_t *) m9s78, 8 }), err));
-    if (err->exc) { m9ln = 922; goto L_fin_m9t13; };
-    if (m9t14) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s79, 40 })) m9t15 = ((m9_sl_UTF8){ (uint8_t *) m9s79, 40 }); err->s[0].p = m9t15.p; err->s[0].len = m9t15.len; m9_pay_keep (err, 0, sizeof (*m9t15.p)); }
-      err->i[0] = INT64_C(250);
+    bool m9t18 = (!Smtp_Offers (ehlo, ((m9_sl_UTF8){ (uint8_t *) m9s78, 8 }), err));
+    if (err->exc) { m9ln = 922; goto L_fin_m9t17; };
+    if (m9t18) {
+      {
+        __auto_type m9t19 = ((m9_sl_UTF8){ (uint8_t *) m9s79, 40 });
+        __auto_type m9t20 = INT64_C(250);
+      { __typeof__(m9t19) m9t21 = m9t19; err->s[0].p = m9t21.p; err->s[0].len = m9t21.len; m9_pay_keep (err, 0, sizeof (*m9t21.p)); }
+      err->i[0] = m9t20;
+      }
       m9_raise (err, &Smtp_Error);
       m9_site (err, 923, m9pn);
-      goto L_fin_m9t13;
+      goto L_fin_m9t17;
     }
     Smtp_Cmd (&(c), ((m9_sl_UTF8){ (uint8_t *) m9s80, 8 }), err);
-    if (err->exc) { m9ln = 925; goto L_fin_m9t13; };
+    if (err->exc) { m9ln = 925; goto L_fin_m9t17; };
     Smtp_Need (&(c), INT64_C(220), ((m9_sl_UTF8){ (uint8_t *) m9s81, 8 }), &(text), err);
-    if (err->exc) { m9ln = 926; goto L_fin_m9t13; };
-    { __typeof__(h) m9v = (int64_t)(({ __auto_type m9_fam9t16 = (((int) m9_i32 (c.fd, err))); if (err->exc) { m9ln = 927; goto L_fin_m9t13; }; __auto_type m9_fam9t17 = (((void *)(hz).p)); tls_wrap (m9_fam9t16, m9_fam9t17); }));
-      if (err->exc) { m9ln = 927; goto L_fin_m9t13; };
+    if (err->exc) { m9ln = 926; goto L_fin_m9t17; };
+    { __typeof__(h) m9v = (int64_t)(({ __auto_type m9_fam9t22 = (((int) m9_i32 (c.fd, err))); if (err->exc) { m9ln = 927; goto L_fin_m9t17; }; __auto_type m9_fam9t23 = (((void *)(hz).p)); tls_wrap (m9_fam9t22, m9_fam9t23); }));
+      if (err->exc) { m9ln = 927; goto L_fin_m9t17; };
       h = m9v;
     }
     if ((h < INT64_C(0))) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s82, 45 })) m9t18 = ((m9_sl_UTF8){ (uint8_t *) m9s82, 45 }); err->s[0].p = m9t18.p; err->s[0].len = m9t18.len; m9_pay_keep (err, 0, sizeof (*m9t18.p)); }
-      err->i[0] = INT64_C(0);
+      {
+        __auto_type m9t24 = ((m9_sl_UTF8){ (uint8_t *) m9s82, 45 });
+        __auto_type m9t25 = INT64_C(0);
+      { __typeof__(m9t24) m9t26 = m9t24; err->s[0].p = m9t26.p; err->s[0].len = m9t26.len; m9_pay_keep (err, 0, sizeof (*m9t26.p)); }
+      err->i[0] = m9t25;
+      }
       m9_raise (err, &Smtp_Error);
       m9_site (err, 928, m9pn);
-      goto L_fin_m9t13;
+      goto L_fin_m9t17;
     }
     c.fd = h;
     c.secure = true;
     Smtp_Cmd (&(c), ((m9_sl_UTF8){ (uint8_t *) m9s83, 7 }), err);
-    if (err->exc) { m9ln = 931; goto L_fin_m9t13; };
+    if (err->exc) { m9ln = 931; goto L_fin_m9t17; };
     Smtp_Need (&(c), INT64_C(250), ((m9_sl_UTF8){ (uint8_t *) m9s84, 19 }), &(ehlo), err);
-    if (err->exc) { m9ln = 932; goto L_fin_m9t13; };
+    if (err->exc) { m9ln = 932; goto L_fin_m9t17; };
   }
   if (utf8) {
-    bool m9t19 = (!Smtp_Offers (ehlo, ((m9_sl_UTF8){ (uint8_t *) m9s85, 8 }), err));
-    if (err->exc) { m9ln = 938; goto L_fin_m9t13; };
-    if (m9t19) {
+    bool m9t27 = (!Smtp_Offers (ehlo, ((m9_sl_UTF8){ (uint8_t *) m9s85, 8 }), err));
+    if (err->exc) { m9ln = 938; goto L_fin_m9t17; };
+    if (m9t27) {
       Smtp_Cmd (&(c), ((m9_sl_UTF8){ (uint8_t *) m9s86, 4 }), err);
-      if (err->exc) { m9ln = 939; goto L_fin_m9t13; };
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s87, 65 })) m9t20 = ((m9_sl_UTF8){ (uint8_t *) m9s87, 65 }); err->s[0].p = m9t20.p; err->s[0].len = m9t20.len; m9_pay_keep (err, 0, sizeof (*m9t20.p)); }
-      err->i[0] = INT64_C(250);
+      if (err->exc) { m9ln = 939; goto L_fin_m9t17; };
+      {
+        __auto_type m9t28 = ((m9_sl_UTF8){ (uint8_t *) m9s87, 65 });
+        __auto_type m9t29 = INT64_C(250);
+      { __typeof__(m9t28) m9t30 = m9t28; err->s[0].p = m9t30.p; err->s[0].len = m9t30.len; m9_pay_keep (err, 0, sizeof (*m9t30.p)); }
+      err->i[0] = m9t29;
+      }
       m9_raise (err, &Smtp_Error);
       m9_site (err, 940, m9pn);
-      goto L_fin_m9t13;
+      goto L_fin_m9t17;
     }
     params = ((m9_sl_UTF8){ (uint8_t *) m9s88, 9 });
-    bool m9t21 = Smtp_Offers (ehlo, ((m9_sl_UTF8){ (uint8_t *) m9s89, 8 }), err);
-    if (err->exc) { m9ln = 943; goto L_fin_m9t13; };
-    if (m9t21) {
+    bool m9t31 = Smtp_Offers (ehlo, ((m9_sl_UTF8){ (uint8_t *) m9s89, 8 }), err);
+    if (err->exc) { m9ln = 943; goto L_fin_m9t17; };
+    if (m9t31) {
       { __typeof__(params) m9v = m9_utf_cat (err->res, params, ((m9_sl_UTF8){ (uint8_t *) m9s90, 14 }), err);
-        if (err->exc) { m9ln = 943; goto L_fin_m9t13; };
+        if (err->exc) { m9ln = 943; goto L_fin_m9t17; };
         params = m9v;
       }
     }
   }
-  bool m9t22 = (Text_BLen (user, err) > INT64_C(0));
-  if (err->exc) { m9ln = 945; goto L_fin_m9t13; };
-  if (m9t22) {
+  bool m9t32 = (Text_BLen (user, err) > INT64_C(0));
+  if (err->exc) { m9ln = 945; goto L_fin_m9t17; };
+  if (m9t32) {
     Smtp_Auth (&(c), ehlo, user, pass, err);
-    if (err->exc) { m9ln = 945; goto L_fin_m9t13; };
+    if (err->exc) { m9ln = 945; goto L_fin_m9t17; };
   }
-  m9_mark m9t23 = m9_pool_mark (err->res);
+  m9_mark m9t33 = m9_pool_mark (err->res);
   { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s91, 11 }), from, err), ((m9_sl_UTF8){ (uint8_t *) m9s92, 1 }), err), params, err)) m9a47 = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s91, 11 }), from, err), ((m9_sl_UTF8){ (uint8_t *) m9s92, 1 }), err), params, err);
-    if (err->exc) { m9ln = 946; goto L_fin_m9t13; };
+    if (err->exc) { m9ln = 946; goto L_fin_m9t17; };
   Smtp_Cmd (&(c), m9a47, err);
-  if (err->exc) { m9ln = 946; goto L_fin_m9t13; };
+  if (err->exc) { m9ln = 946; goto L_fin_m9t17; };
   }
-  m9_pool_release (err->res, m9t23);
+  m9_pool_release (err->res, m9t33);
   Smtp_Need (&(c), INT64_C(2), ((m9_sl_UTF8){ (uint8_t *) m9s93, 9 }), &(text), err);
-  if (err->exc) { m9ln = 947; goto L_fin_m9t13; };
-  { __typeof__(i) m9t24to;
+  if (err->exc) { m9ln = 947; goto L_fin_m9t17; };
+  { __typeof__(i) m9t34to;
   i = INT64_C(0);
-  m9t24to = m9_sub_i64 ((rcpts).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 948; goto L_fin_m9t13; };
-  if (i <= m9t24to) for (;;) {
+  m9t34to = m9_sub_i64 ((rcpts).len, INT64_C(1), err);
+  if (err->exc) { m9ln = 948; goto L_fin_m9t17; };
+  if (i <= m9t34to) for (;;) {
     M9_YCHK ();
-    m9_mark m9t25 = m9_pool_mark (err->res);
+    m9_mark m9t35 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s94, 9 }), (*(m9_sl_UTF8 *) m9_at (rcpts.p, i, rcpts.len, sizeof (m9_sl_UTF8), err)), err), ((m9_sl_UTF8){ (uint8_t *) m9s95, 1 }), err)) m9a48 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s94, 9 }), (*(m9_sl_UTF8 *) m9_at (rcpts.p, i, rcpts.len, sizeof (m9_sl_UTF8), err)), err), ((m9_sl_UTF8){ (uint8_t *) m9s95, 1 }), err);
-      if (err->exc) { m9ln = 949; goto L_fin_m9t13; };
+      if (err->exc) { m9ln = 949; goto L_fin_m9t17; };
     Smtp_Cmd (&(c), m9a48, err);
-    if (err->exc) { m9ln = 949; goto L_fin_m9t13; };
+    if (err->exc) { m9ln = 949; goto L_fin_m9t17; };
     }
-    m9_pool_release (err->res, m9t25);
+    m9_pool_release (err->res, m9t35);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s96, 8 }), (*(m9_sl_UTF8 *) m9_at (rcpts.p, i, rcpts.len, sizeof (m9_sl_UTF8), err)), err)) m9a49 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s96, 8 }), (*(m9_sl_UTF8 *) m9_at (rcpts.p, i, rcpts.len, sizeof (m9_sl_UTF8), err)), err);
-      if (err->exc) { m9ln = 950; goto L_fin_m9t13; };
+      if (err->exc) { m9ln = 950; goto L_fin_m9t17; };
     Smtp_Need (&(c), INT64_C(2), m9a49, &(text), err);
-    if (err->exc) { m9ln = 950; goto L_fin_m9t13; };
+    if (err->exc) { m9ln = 950; goto L_fin_m9t17; };
     }
-    if ((uint64_t) m9t24to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t34to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   Smtp_Cmd (&(c), ((m9_sl_UTF8){ (uint8_t *) m9s97, 4 }), err);
-  if (err->exc) { m9ln = 952; goto L_fin_m9t13; };
+  if (err->exc) { m9ln = 952; goto L_fin_m9t17; };
   Smtp_Need (&(c), INT64_C(354), ((m9_sl_UTF8){ (uint8_t *) m9s98, 4 }), &(text), err);
-  if (err->exc) { m9ln = 953; goto L_fin_m9t13; };
+  if (err->exc) { m9ln = 953; goto L_fin_m9t17; };
   Smtp_WrAll (&(c), data, err);
-  if (err->exc) { m9ln = 954; goto L_fin_m9t13; };
+  if (err->exc) { m9ln = 954; goto L_fin_m9t17; };
   Smtp_Need (&(c), INT64_C(2), ((m9_sl_UTF8){ (uint8_t *) m9s99, 15 }), &(text), err);
-  if (err->exc) { m9ln = 955; goto L_fin_m9t13; };
+  if (err->exc) { m9ln = 955; goto L_fin_m9t17; };
   Smtp_Cmd (&(c), ((m9_sl_UTF8){ (uint8_t *) m9s100, 4 }), err);
-  if (err->exc) { m9ln = 956; goto L_fin_m9t13; };
-L_fin_m9t13: ;
-  m9_fin m9t12f; m9_fin_save (err, &m9t12f);
+  if (err->exc) { m9ln = 956; goto L_fin_m9t17; };
+L_fin_m9t17: ;
+  m9_fin m9t16f; m9_fin_save (err, &m9t16f);
   if (c.secure) {
-    { __typeof__(i) m9v = (int64_t)(({ __auto_type m9_fam9t26 = (((int) m9_i32 (c.fd, err))); if (err->exc) { m9ln = 958; goto L_ret; }; tls_close (m9_fam9t26); }));
+    { __typeof__(i) m9v = (int64_t)(({ __auto_type m9_fam9t36 = (((int) m9_i32 (c.fd, err))); if (err->exc) { m9ln = 958; goto L_ret; }; tls_close (m9_fam9t36); }));
       if (err->exc) { m9ln = 958; goto L_ret; };
       i = m9v;
     }
   } else {
-    { __typeof__(i) m9v = (int64_t)(({ __auto_type m9_fam9t27 = (((int) m9_i32 (c.fd, err))); if (err->exc) { m9ln = 959; goto L_ret; }; tcp_close (m9_fam9t27); }));
+    { __typeof__(i) m9v = (int64_t)(({ __auto_type m9_fam9t37 = (((int) m9_i32 (c.fd, err))); if (err->exc) { m9ln = 959; goto L_ret; }; tcp_close (m9_fam9t37); }));
       if (err->exc) { m9ln = 959; goto L_ret; };
       i = m9v;
     }
   }
-  m9_fin_restore (err, &m9t12f);
-  if (m9t12) goto L_ret;
+  m9_fin_restore (err, &m9t16f);
+  if (m9t16) goto L_ret;
   if (err->exc) { m9ln = 959; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);

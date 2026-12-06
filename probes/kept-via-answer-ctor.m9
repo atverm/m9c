@@ -1,0 +1,35 @@
+(* EXPECT: undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1) *)
+(* This probe is kept-via-answer-record with the record CONSTRUCTED in
+   the RETURN: `RETURN Entry (name, 0)'.  The constructor's argument
+   lands in a string field, so the answer carries `name', and Add's
+   store of it into the caller's slice is the retention.  The legal
+   form comes first: a constructor whose string field holds a literal
+   carries nothing. *)
+MODULE m ;
+TYPE
+  Entry = RECORD name : STR ; n : I64 END ;
+  H = RECORD entries : SLICE OF Entry ; n : I64 END ;
+PROCEDURE Sized (RO name: STR) : Entry =
+BEGIN
+  RETURN Entry ('fixed', LEN (OCTETS (name)))
+END Sized ;
+PROCEDURE Blank (RO name: STR) : Entry =
+BEGIN
+  RETURN Entry (name, 0)
+END Blank ;
+PROCEDURE Keep (VAR h: H ; RO name: STR) =
+BEGIN
+  h.entries[h.n] := Sized (name) ;
+  h.n := h.n + 1
+EXCEPT
+| IndexError : RETURN
+END Keep ;
+PROCEDURE Add (VAR h: H ; RO name: STR) =
+BEGIN
+  h.entries[h.n] := Blank (name) ;
+  h.n := h.n + 1
+EXCEPT
+| IndexError : RETURN
+END Add ;
+BEGIN
+END m.

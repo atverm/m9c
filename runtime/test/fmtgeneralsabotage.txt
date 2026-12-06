@@ -1,0 +1,76 @@
+# The breaks of corpus/Fmt.m9's General and Round that FmtTest
+# (runtime/test/gold/FmtGeneral.gold, CPython's '%.*g' and round
+# judging) must see.  Sabotage.m9's form: @name says what the edit
+# breaks and, after the dash, text of the FAIL line that must appear.
+# Run by hand until Sabotage.m9 has a kind for FmtTest: build FmtTest
+# against a copy of corpus/ with the edit, run it from the root
+# (2026-12-04: 9 of 9 red, each on its own line).
+#
+# Not listed, being no fault: deleting Round's check of a negative
+# count.  The count then reaches ParseF64 as "e--2", which raises
+# ValueRange all the same; the entry below lets the count through.
+
+@name General's exponent form from -5, not -4 -- General = Python
+@old
+  IF x < -4 OR x >= digits THEN
+@new
+  IF x < -5 OR x >= digits THEN
+@end
+
+@name General's exponent form from digits + 1 -- General = Python
+@old
+  IF x < -4 OR x >= digits THEN
+@new
+  IF x < -4 OR x > digits THEN
+@end
+
+@name General's exponent written with one digit -- General = Python
+@old
+    IF x < 10 THEN out := out + '0' END ;
+@new
+    IF x < 0 THEN out := out + '0' END ;
+@end
+
+@name General keeps a trailing point -- General = Python
+@old
+  IF Cc (o, n - 1) = '.' THEN n := n - 1 END ;
+@new
+  IF FALSE THEN n := n - 1 END ;
+@end
+
+@name General drops the sign -- General = Python
+@old
+  IF neg THEN out := '-' + out END ;
+@new
+  IF FALSE THEN out := '-' + out END ;
+@end
+
+@name Round drops the sign -- Round = Python
+@old
+  IF SignBit (v) THEN s := '-' + s END ;
+@new
+  IF FALSE THEN s := '-' + s END ;
+@end
+
+@name Round answers v from 31 decimals, not 324 -- Round = Python
+@old
+  IF decimals > NDigitsMax THEN RETURN v END ;
+@new
+  IF decimals > 30 THEN RETURN v END ;
+@end
+
+@name Round takes a negative count as 0 -- Round refuses negative
+@old
+  IF decimals < 0 THEN RAISE ValueRange END ;
+  IF v # v OR
+@new
+  IF decimals < 0 THEN decimals := 0 END ;
+  IF v # v OR
+@end
+
+@name a tie rounds up, not to even -- Round = Python
+@old
+        up := BigBit (n, -e)                   (* a tie: to even *)
+@new
+        up := TRUE
+@end

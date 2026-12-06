@@ -41,6 +41,11 @@ extern int64_t m9_read_file (const void *, void *, int64_t);
 extern int64_t m9_utf_adopt_p (const void *, int64_t, void *);
 extern int m9_mkdir (const void *);
 extern int m9_rename (const void *, const void *);
+extern int m9_symlink (const void *, const void *);
+extern int64_t m9_readlink (const void *, void *, int64_t);
+extern int m9_islink (const void *);
+extern int m9_isdir (const void *);
+extern int m9_rmdir (const void *);
 extern int m9_write_file (const void *, const void *, size_t);
 extern int m9_append_file (const void *, const void *, size_t);
 extern double m9_strtod (const void *);
@@ -67,6 +72,8 @@ extern double round (double);
 extern double fabs (double);
 extern double erf (double);
 extern double erfc (double);
+extern double atanh (double);
+extern double log1p (double);
 extern double hypot (double, double);
 extern float fmodf (float, float);
 extern float sqrtf (float);
@@ -887,9 +894,14 @@ static Frame_Fr * NbCells_Fetch (m9_pool *pool, m9_sl_UTF8 name, int64_t k, m9_s
     goto L_ret;
   }
   if ((have != k)) {
-    { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
-    { __typeof__(NbCells_Kind (name, err)) m9t3 = NbCells_Kind (name, err); err->s[1].p = m9t3.p; err->s[1].len = m9t3.len; m9_pay_keep (err, 1, sizeof (*m9t3.p)); }
-    { __typeof__(NbCells_KindName (k, err)) m9t4 = NbCells_KindName (k, err); err->s[2].p = m9t4.p; err->s[2].len = m9t4.len; m9_pay_keep (err, 2, sizeof (*m9t4.p)); }
+    {
+      __auto_type m9t2 = name;
+      __auto_type m9t3 = NbCells_Kind (name, err);
+      __auto_type m9t4 = NbCells_KindName (k, err);
+    { __typeof__(m9t2) m9t5 = m9t2; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
+    { __typeof__(m9t3) m9t6 = m9t3; err->s[1].p = m9t6.p; err->s[1].len = m9t6.len; m9_pay_keep (err, 1, sizeof (*m9t6.p)); }
+    { __typeof__(m9t4) m9t7 = m9t4; err->s[2].p = m9t7.p; err->s[2].len = m9t7.len; m9_pay_keep (err, 2, sizeof (*m9t7.p)); }
+    }
     m9_raise (err, &NbCells_WrongType);
     m9_site (err, 195, m9pn);
     goto L_ret;

@@ -21,6 +21,8 @@ extern double round (double);
 extern double fabs (double);
 extern double erf (double);
 extern double erfc (double);
+extern double atanh (double);
+extern double log1p (double);
 extern double hypot (double, double);
 extern float fmodf (float, float);
 extern float sqrtf (float);
@@ -64,7 +66,7 @@ double Math_Abs (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 346; goto L_ret; };
+  if (err->exc) { m9ln = 360; goto L_ret; };
   err->res = m9res;
   m9ret = (double)(fabs (((double)(x))));
   goto L_ret;
@@ -106,7 +108,7 @@ int64_t Math_AbsI64 (int64_t v, m9_state *err)
   if ((v < INT64_C(0))) {
     err->res = m9res;
     m9ret = m9_neg_i64 (v, err);
-    if (err->exc) { m9ln = 357; goto L_ret; };
+    if (err->exc) { m9ln = 371; goto L_ret; };
     goto L_ret;
   }
   err->res = m9res;
@@ -178,9 +180,9 @@ int64_t Math_ClampI64 (int64_t v, int64_t lo, int64_t hi, m9_state *err)
   int64_t m9ret = 0;
   err->res = m9res;
   { __typeof__(Math_MinI64 (v, hi, err)) m9a1 = Math_MinI64 (v, hi, err);
-    if (err->exc) { m9ln = 375; goto L_ret; };
+    if (err->exc) { m9ln = 389; goto L_ret; };
   m9ret = Math_MaxI64 (lo, m9a1, err);
-  if (err->exc) { m9ln = 375; goto L_ret; };
+  if (err->exc) { m9ln = 389; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -200,9 +202,9 @@ double Math_Min (double a, double b, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (a, err);
-  if (err->exc) { m9ln = 380; goto L_ret; };
+  if (err->exc) { m9ln = 394; goto L_ret; };
   Math_Arg (b, err);
-  if (err->exc) { m9ln = 381; goto L_ret; };
+  if (err->exc) { m9ln = 395; goto L_ret; };
   if ((b < a)) {
     err->res = m9res;
     m9ret = b;
@@ -228,9 +230,9 @@ double Math_Max (double a, double b, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (a, err);
-  if (err->exc) { m9ln = 388; goto L_ret; };
+  if (err->exc) { m9ln = 402; goto L_ret; };
   Math_Arg (b, err);
-  if (err->exc) { m9ln = 389; goto L_ret; };
+  if (err->exc) { m9ln = 403; goto L_ret; };
   if ((b > a)) {
     err->res = m9res;
     m9ret = b;
@@ -257,9 +259,9 @@ double Math_Clamp (double v, double lo, double hi, m9_state *err)
   double m9ret = 0;
   err->res = m9res;
   { __typeof__(Math_Min (v, hi, err)) m9a2 = Math_Min (v, hi, err);
-    if (err->exc) { m9ln = 396; goto L_ret; };
+    if (err->exc) { m9ln = 410; goto L_ret; };
   m9ret = Math_Max (lo, m9a2, err);
-  if (err->exc) { m9ln = 396; goto L_ret; };
+  if (err->exc) { m9ln = 410; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -279,10 +281,10 @@ double Math_Sqrt (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 401; goto L_ret; };
+  if (err->exc) { m9ln = 415; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(sqrt (((double)(x)))), err);
-  if (err->exc) { m9ln = 402; goto L_ret; };
+  if (err->exc) { m9ln = 416; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -301,15 +303,15 @@ double Math_Log (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 407; goto L_ret; };
+  if (err->exc) { m9ln = 421; goto L_ret; };
   if ((x <= 0.0)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 409, m9pn);
+    m9_site (err, 423, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = Math_Ans ((double)(log (((double)(x)))), err);
-  if (err->exc) { m9ln = 410; goto L_ret; };
+  if (err->exc) { m9ln = 424; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -328,15 +330,15 @@ double Math_Log10 (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 415; goto L_ret; };
+  if (err->exc) { m9ln = 429; goto L_ret; };
   if ((x <= 0.0)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 416, m9pn);
+    m9_site (err, 430, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = Math_Ans ((double)(log10 (((double)(x)))), err);
-  if (err->exc) { m9ln = 417; goto L_ret; };
+  if (err->exc) { m9ln = 431; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -355,15 +357,15 @@ double Math_Log2 (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 422; goto L_ret; };
+  if (err->exc) { m9ln = 436; goto L_ret; };
   if ((x <= 0.0)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 423, m9pn);
+    m9_site (err, 437, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = Math_Ans ((double)(log2 (((double)(x)))), err);
-  if (err->exc) { m9ln = 424; goto L_ret; };
+  if (err->exc) { m9ln = 438; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -382,10 +384,10 @@ double Math_Exp (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 429; goto L_ret; };
+  if (err->exc) { m9ln = 443; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsFinite ((double)(exp (((double)(x)))), err);
-  if (err->exc) { m9ln = 430; goto L_ret; };
+  if (err->exc) { m9ln = 444; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -404,12 +406,12 @@ double Math_Pow (double x, double y, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 435; goto L_ret; };
+  if (err->exc) { m9ln = 449; goto L_ret; };
   Math_Arg (y, err);
-  if (err->exc) { m9ln = 436; goto L_ret; };
+  if (err->exc) { m9ln = 450; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsFinite ((double)(pow (((double)(x)), ((double)(y)))), err);
-  if (err->exc) { m9ln = 437; goto L_ret; };
+  if (err->exc) { m9ln = 451; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -428,10 +430,10 @@ double Math_Sin (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 442; goto L_ret; };
+  if (err->exc) { m9ln = 456; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(sin (((double)(x)))), err);
-  if (err->exc) { m9ln = 443; goto L_ret; };
+  if (err->exc) { m9ln = 457; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -450,10 +452,10 @@ double Math_Cos (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 448; goto L_ret; };
+  if (err->exc) { m9ln = 462; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(cos (((double)(x)))), err);
-  if (err->exc) { m9ln = 449; goto L_ret; };
+  if (err->exc) { m9ln = 463; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -472,10 +474,10 @@ double Math_Tan (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 454; goto L_ret; };
+  if (err->exc) { m9ln = 468; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(tan (((double)(x)))), err);
-  if (err->exc) { m9ln = 455; goto L_ret; };
+  if (err->exc) { m9ln = 469; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -494,10 +496,10 @@ double Math_Asin (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 460; goto L_ret; };
+  if (err->exc) { m9ln = 474; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(asin (((double)(x)))), err);
-  if (err->exc) { m9ln = 461; goto L_ret; };
+  if (err->exc) { m9ln = 475; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -516,10 +518,10 @@ double Math_Acos (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 466; goto L_ret; };
+  if (err->exc) { m9ln = 480; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(acos (((double)(x)))), err);
-  if (err->exc) { m9ln = 467; goto L_ret; };
+  if (err->exc) { m9ln = 481; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -538,10 +540,10 @@ double Math_Atan (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 472; goto L_ret; };
+  if (err->exc) { m9ln = 486; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(atan (((double)(x)))), err);
-  if (err->exc) { m9ln = 473; goto L_ret; };
+  if (err->exc) { m9ln = 487; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -560,12 +562,12 @@ double Math_Atan2 (double y, double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (y, err);
-  if (err->exc) { m9ln = 478; goto L_ret; };
+  if (err->exc) { m9ln = 492; goto L_ret; };
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 479; goto L_ret; };
+  if (err->exc) { m9ln = 493; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(atan2 (((double)(y)), ((double)(x)))), err);
-  if (err->exc) { m9ln = 480; goto L_ret; };
+  if (err->exc) { m9ln = 494; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -584,10 +586,10 @@ double Math_Floor (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 485; goto L_ret; };
+  if (err->exc) { m9ln = 499; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(floor (((double)(x)))), err);
-  if (err->exc) { m9ln = 486; goto L_ret; };
+  if (err->exc) { m9ln = 500; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -606,10 +608,10 @@ double Math_Ceil (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 491; goto L_ret; };
+  if (err->exc) { m9ln = 505; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(ceil (((double)(x)))), err);
-  if (err->exc) { m9ln = 492; goto L_ret; };
+  if (err->exc) { m9ln = 506; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -628,10 +630,10 @@ double Math_Round (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 497; goto L_ret; };
+  if (err->exc) { m9ln = 511; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(round (((double)(x)))), err);
-  if (err->exc) { m9ln = 498; goto L_ret; };
+  if (err->exc) { m9ln = 512; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -651,7 +653,7 @@ int64_t Math_Trunc (double x, m9_state *err)
   int64_t m9ret = 0;
   err->res = m9res;
   m9ret = m9_i64_f64 ((double)(x), err);
-  if (err->exc) { m9ln = 503; goto L_ret; };
+  if (err->exc) { m9ln = 517; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -670,12 +672,12 @@ double Math_Fmod (double x, double y, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 527; goto L_ret; };
+  if (err->exc) { m9ln = 557; goto L_ret; };
   Math_Arg (y, err);
-  if (err->exc) { m9ln = 528; goto L_ret; };
+  if (err->exc) { m9ln = 558; goto L_ret; };
   err->res = m9res;
   m9ret = Math_Ans ((double)(fmod (((double)(x)), ((double)(y)))), err);
-  if (err->exc) { m9ln = 529; goto L_ret; };
+  if (err->exc) { m9ln = 559; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -694,12 +696,66 @@ double Math_Hypot (double x, double y, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 508; goto L_ret; };
+  if (err->exc) { m9ln = 522; goto L_ret; };
   Math_Arg (y, err);
-  if (err->exc) { m9ln = 509; goto L_ret; };
+  if (err->exc) { m9ln = 523; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsFinite ((double)(hypot (((double)(x)), ((double)(y)))), err);
-  if (err->exc) { m9ln = 510; goto L_ret; };
+  if (err->exc) { m9ln = 524; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+double Math_Atanh (double x, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Math.Atanh"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  double m9ret = 0;
+  Math_Arg (x, err);
+  if (err->exc) { m9ln = 541; goto L_ret; };
+  if (((x <= (- 1.0)) || (x >= 1.0))) {
+    m9_raise (err, &m9_exc_ValueRange);
+    m9_site (err, 543, m9pn);
+    goto L_ret;
+  }
+  err->res = m9res;
+  m9ret = Math_Ans ((double)(atanh (((double)(x)))), err);
+  if (err->exc) { m9ln = 544; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+double Math_Log1p (double x, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Math.Log1p"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  double m9ret = 0;
+  Math_Arg (x, err);
+  if (err->exc) { m9ln = 549; goto L_ret; };
+  if ((x <= (- 1.0))) {
+    m9_raise (err, &m9_exc_ValueRange);
+    m9_site (err, 551, m9pn);
+    goto L_ret;
+  }
+  err->res = m9res;
+  m9ret = Math_Ans ((double)(log1p (((double)(x)))), err);
+  if (err->exc) { m9ln = 552; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -718,7 +774,7 @@ double Math_Erf (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 515; goto L_ret; };
+  if (err->exc) { m9ln = 529; goto L_ret; };
   err->res = m9res;
   m9ret = (double)(erf (((double)(x))));
   goto L_ret;
@@ -739,7 +795,7 @@ double Math_Erfc (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   Math_Arg (x, err);
-  if (err->exc) { m9ln = 521; goto L_ret; };
+  if (err->exc) { m9ln = 535; goto L_ret; };
   err->res = m9res;
   m9ret = (double)(erfc (((double)(x))));
   goto L_ret;
@@ -803,7 +859,7 @@ float Math_AbsF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 604; goto L_ret; };
+  if (err->exc) { m9ln = 634; goto L_ret; };
   err->res = m9res;
   m9ret = (float)(fabsf (((float)(x))));
   goto L_ret;
@@ -843,10 +899,10 @@ float Math_SqrtF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 615; goto L_ret; };
+  if (err->exc) { m9ln = 645; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(sqrtf (((float)(x)))), err);
-  if (err->exc) { m9ln = 616; goto L_ret; };
+  if (err->exc) { m9ln = 646; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -865,15 +921,15 @@ float Math_LogF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 621; goto L_ret; };
+  if (err->exc) { m9ln = 651; goto L_ret; };
   if ((x <= 0.0f)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 623, m9pn);
+    m9_site (err, 653, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(logf (((float)(x)))), err);
-  if (err->exc) { m9ln = 624; goto L_ret; };
+  if (err->exc) { m9ln = 654; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -892,15 +948,15 @@ float Math_Log10F32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 629; goto L_ret; };
+  if (err->exc) { m9ln = 659; goto L_ret; };
   if ((x <= 0.0f)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 630, m9pn);
+    m9_site (err, 660, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(log10f (((float)(x)))), err);
-  if (err->exc) { m9ln = 631; goto L_ret; };
+  if (err->exc) { m9ln = 661; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -919,15 +975,15 @@ float Math_Log2F32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 636; goto L_ret; };
+  if (err->exc) { m9ln = 666; goto L_ret; };
   if ((x <= 0.0f)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 637, m9pn);
+    m9_site (err, 667, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(log2f (((float)(x)))), err);
-  if (err->exc) { m9ln = 638; goto L_ret; };
+  if (err->exc) { m9ln = 668; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -946,10 +1002,10 @@ float Math_ExpF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 643; goto L_ret; };
+  if (err->exc) { m9ln = 673; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsFiniteF32 ((float)(expf (((float)(x)))), err);
-  if (err->exc) { m9ln = 644; goto L_ret; };
+  if (err->exc) { m9ln = 674; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -968,12 +1024,12 @@ float Math_PowF32 (float x, float y, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 649; goto L_ret; };
+  if (err->exc) { m9ln = 679; goto L_ret; };
   Math_ArgF32 (y, err);
-  if (err->exc) { m9ln = 650; goto L_ret; };
+  if (err->exc) { m9ln = 680; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsFiniteF32 ((float)(powf (((float)(x)), ((float)(y)))), err);
-  if (err->exc) { m9ln = 651; goto L_ret; };
+  if (err->exc) { m9ln = 681; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -992,10 +1048,10 @@ float Math_SinF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 656; goto L_ret; };
+  if (err->exc) { m9ln = 686; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(sinf (((float)(x)))), err);
-  if (err->exc) { m9ln = 657; goto L_ret; };
+  if (err->exc) { m9ln = 687; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1014,10 +1070,10 @@ float Math_CosF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 662; goto L_ret; };
+  if (err->exc) { m9ln = 692; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(cosf (((float)(x)))), err);
-  if (err->exc) { m9ln = 663; goto L_ret; };
+  if (err->exc) { m9ln = 693; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1036,10 +1092,10 @@ float Math_TanF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 668; goto L_ret; };
+  if (err->exc) { m9ln = 698; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(tanf (((float)(x)))), err);
-  if (err->exc) { m9ln = 669; goto L_ret; };
+  if (err->exc) { m9ln = 699; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1058,10 +1114,10 @@ float Math_AsinF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 674; goto L_ret; };
+  if (err->exc) { m9ln = 704; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(asinf (((float)(x)))), err);
-  if (err->exc) { m9ln = 675; goto L_ret; };
+  if (err->exc) { m9ln = 705; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1080,10 +1136,10 @@ float Math_AcosF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 680; goto L_ret; };
+  if (err->exc) { m9ln = 710; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(acosf (((float)(x)))), err);
-  if (err->exc) { m9ln = 681; goto L_ret; };
+  if (err->exc) { m9ln = 711; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1102,10 +1158,10 @@ float Math_AtanF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 686; goto L_ret; };
+  if (err->exc) { m9ln = 716; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(atanf (((float)(x)))), err);
-  if (err->exc) { m9ln = 687; goto L_ret; };
+  if (err->exc) { m9ln = 717; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1124,12 +1180,12 @@ float Math_Atan2F32 (float y, float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (y, err);
-  if (err->exc) { m9ln = 692; goto L_ret; };
+  if (err->exc) { m9ln = 722; goto L_ret; };
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 693; goto L_ret; };
+  if (err->exc) { m9ln = 723; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(atan2f (((float)(y)), ((float)(x)))), err);
-  if (err->exc) { m9ln = 694; goto L_ret; };
+  if (err->exc) { m9ln = 724; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1148,10 +1204,10 @@ float Math_FloorF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 699; goto L_ret; };
+  if (err->exc) { m9ln = 729; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(floorf (((float)(x)))), err);
-  if (err->exc) { m9ln = 700; goto L_ret; };
+  if (err->exc) { m9ln = 730; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1170,10 +1226,10 @@ float Math_CeilF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 705; goto L_ret; };
+  if (err->exc) { m9ln = 735; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(ceilf (((float)(x)))), err);
-  if (err->exc) { m9ln = 706; goto L_ret; };
+  if (err->exc) { m9ln = 736; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1192,10 +1248,10 @@ float Math_RoundF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 711; goto L_ret; };
+  if (err->exc) { m9ln = 741; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(roundf (((float)(x)))), err);
-  if (err->exc) { m9ln = 712; goto L_ret; };
+  if (err->exc) { m9ln = 742; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1215,7 +1271,7 @@ int64_t Math_TruncF32 (float x, m9_state *err)
   int64_t m9ret = 0;
   err->res = m9res;
   m9ret = m9_i64_f64 ((double)(x), err);
-  if (err->exc) { m9ln = 717; goto L_ret; };
+  if (err->exc) { m9ln = 747; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1234,12 +1290,12 @@ float Math_FmodF32 (float x, float y, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 741; goto L_ret; };
+  if (err->exc) { m9ln = 771; goto L_ret; };
   Math_ArgF32 (y, err);
-  if (err->exc) { m9ln = 742; goto L_ret; };
+  if (err->exc) { m9ln = 772; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsF32 ((float)(fmodf (((float)(x)), ((float)(y)))), err);
-  if (err->exc) { m9ln = 743; goto L_ret; };
+  if (err->exc) { m9ln = 773; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1258,12 +1314,12 @@ float Math_HypotF32 (float x, float y, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 722; goto L_ret; };
+  if (err->exc) { m9ln = 752; goto L_ret; };
   Math_ArgF32 (y, err);
-  if (err->exc) { m9ln = 723; goto L_ret; };
+  if (err->exc) { m9ln = 753; goto L_ret; };
   err->res = m9res;
   m9ret = Math_AnsFiniteF32 ((float)(hypotf (((float)(x)), ((float)(y)))), err);
-  if (err->exc) { m9ln = 724; goto L_ret; };
+  if (err->exc) { m9ln = 754; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1282,7 +1338,7 @@ float Math_ErfF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 729; goto L_ret; };
+  if (err->exc) { m9ln = 759; goto L_ret; };
   err->res = m9res;
   m9ret = (float)(erff (((float)(x))));
   goto L_ret;
@@ -1303,7 +1359,7 @@ float Math_ErfcF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   float m9ret = 0;
   Math_ArgF32 (x, err);
-  if (err->exc) { m9ln = 735; goto L_ret; };
+  if (err->exc) { m9ln = 765; goto L_ret; };
   err->res = m9res;
   m9ret = (float)(erfcf (((float)(x))));
   goto L_ret;
@@ -1367,7 +1423,7 @@ static void Math_Arg (double x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   if ((x != x)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 327, m9pn);
+    m9_site (err, 341, m9pn);
     goto L_ret;
   }
 L_ret: ;
@@ -1388,7 +1444,7 @@ static double Math_Ans (double v, m9_state *err)
   double m9ret = 0;
   if ((v != v)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 333, m9pn);
+    m9_site (err, 347, m9pn);
     goto L_ret;
   }
   err->res = m9res;
@@ -1412,12 +1468,12 @@ static double Math_AnsFinite (double v, m9_state *err)
   double m9ret = 0;
   if ((v != v)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 339, m9pn);
+    m9_site (err, 353, m9pn);
     goto L_ret;
   }
   if (((v > Math_Huge) || (v < (- Math_Huge)))) {
     m9_raise (err, &m9_exc_Overflow);
-    m9_site (err, 340, m9pn);
+    m9_site (err, 354, m9pn);
     goto L_ret;
   }
   err->res = m9res;
@@ -1440,7 +1496,7 @@ static void Math_ArgF32 (float x, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   if ((x != x)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 586, m9pn);
+    m9_site (err, 616, m9pn);
     goto L_ret;
   }
 L_ret: ;
@@ -1461,7 +1517,7 @@ static float Math_AnsF32 (float v, m9_state *err)
   float m9ret = 0;
   if ((v != v)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 591, m9pn);
+    m9_site (err, 621, m9pn);
     goto L_ret;
   }
   err->res = m9res;
@@ -1485,12 +1541,12 @@ static float Math_AnsFiniteF32 (float v, m9_state *err)
   float m9ret = 0;
   if ((v != v)) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 597, m9pn);
+    m9_site (err, 627, m9pn);
     goto L_ret;
   }
   if (((v > ((float) Math_HugeF32)) || (v < (- ((float) Math_HugeF32))))) {
     m9_raise (err, &m9_exc_Overflow);
-    m9_site (err, 598, m9pn);
+    m9_site (err, 628, m9pn);
     goto L_ret;
   }
   err->res = m9res;

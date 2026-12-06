@@ -1,11 +1,11 @@
-REVIEW Fmt -- 48 procedures with a body, 38 of them functions; 16 headings in a DEFINITION
+REVIEW Fmt -- 53 procedures with a body, 42 of them functions; 18 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              38
-  assignments                                   292
-  arguments                                     308
-  RETURN values                                  66
-  operands of a comparison or an operator       407
+  functions answering on every path              42
+  assignments                                   328
+  arguments                                     347
+  RETURN values                                  75
+  operands of a comparison or an operator       462
   CASE labels                                     0
   THREAD arguments                                0
   CASE over variants, proved total                0
@@ -39,7 +39,7 @@ TRUSTED -- outside what the checker can see
 
 COUNTED -- how much there was to check
   CASE statements                                 0
-  RAISE statements                               23
+  RAISE statements                               28
   handlers                                        1
   NEW in the frame                                0
   NEW in a named pool                             7

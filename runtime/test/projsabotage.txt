@@ -1,0 +1,125 @@
+# The breaks of corpus/Proj.m9 that ProjTest (runtime/test/gold/
+# Proj.gold, pyproj 3.8.0 judging) must see.  Sabotage.m9's form:
+# @name says what the edit breaks and, after the dash, text of the
+# FAIL line that must appear.  Run by hand until Sabotage.m9 has a kind
+# for a corpus test: build ProjTest against a copy of corpus/ with the
+# edit, run it from the root.
+#
+# Not listed, being no fault within what the gate holds: atanh by the
+# log formula 0.5 * log ((1 + x) / (1 - x)) instead of libm's.  Every
+# answer stays within its tolerance; the Mac's bit-identical count
+# falls from 17,284 to about 16,450.  That is above the floor (14,500),
+# which must sit below x86-64 Linux's 14,914, where libm differs.  So
+# is the authalic series cut at five terms instead of six: the sixth
+# is about 1e-17.  The DEG_TO_RAD entry below is judged by the floor,
+# on the Mac.
+
+@name DEG_TO_RAD one ulp off -- to the bit on at least
+@file Proj.m9
+@test ProjTest
+@old
+  DegToRad = 0.017453292519943296 ;
+@new
+  DegToRad = 0.0174532925199433 ;
+@end
+
+@name the longitude not taken relative to lon_0 -- agrees with pyproj on every case
+@file Proj.m9
+@test ProjTest
+@old
+  lam := Adjlon (lam - c.lam0) ;
+@new
+  lam := Adjlon (lam) ;
+@end
+
+@name the inverse not adding lon_0 back -- agrees with pyproj on every case
+@file Proj.m9
+@test ProjTest
+@old
+  lam := lam + 0.0 + c.lam0 ;
+@new
+  lam := lam + 0.0 ;
+@end
+
+@name Robinson's table read as doubles, not C floats -- agrees with pyproj on every case
+@file Proj.m9
+@test ProjTest
+@old
+  RETURN F64 (F32 (v))
+@new
+  RETURN v
+@end
+
+@name the antipode of an azimuthal centre answered -- agrees with pyproj on every case
+@file Proj.m9
+@test ProjTest
+@old
+    IF Math.Fabs (b) < Eps10 THEN RETURN Fail (x, y) END ;
+@new
+    IF Math.Fabs (b) < 0.0 THEN RETURN Fail (x, y) END ;
+@end
+
+@name an inverse past the LAEA disc answered -- agrees with pyproj on every case
+@file Proj.m9
+@test ProjTest
+@old
+        IF arg > 1.0 THEN RETURN Fail (lon, lat) END ;
+@new
+        IF arg > 1.0 THEN arg := 1.0 END ;
+@end
+
+@name Robinson's inverse Newton stopped early -- agrees with pyproj on every case
+@file Proj.m9
+@test ProjTest
+@old
+        IF Math.Fabs (t1) < RobEps THEN iters := -1 ELSE iters := iters - 1 END
+@new
+        IF Math.Fabs (t1) < 1.0E-3 THEN iters := -1 ELSE iters := iters - 1 END
+@end
+
+@name EPSG:3035's false origin swapped -- agrees with pyproj on every case
+@file Proj.m9
+@test ProjTest
+@old
+  RETURN LaeaOn (298.257222101, 52.0, 10.0, 4321000.0, 3210000.0,
+@new
+  RETURN LaeaOn (298.257222101, 52.0, 10.0, 3210000.0, 4321000.0,
+@end
+
+@name EPSG:3035 on WGS84, not GRS80 -- agrees with pyproj on every case
+@file Proj.m9
+@test ProjTest
+@old
+  RETURN LaeaOn (298.257222101, 52.0, 10.0, 4321000.0, 3210000.0,
+@new
+  RETURN LaeaOn (298.257223563, 52.0, 10.0, 4321000.0, 3210000.0,
+@end
+
+@name the unit Robinson on the Earth's radius -- agrees with pyproj on every case
+@file Proj.m9
+@test ProjTest
+@old
+  c.a := 1.0 ;
+  c.ra := 1.0 ;
+@new
+  c.a := 6378137.0 ;
+  c.ra := 1.0 / 6378137.0 ;
+@end
+
+@name a centre past the pole taken -- Laea refuses a centre past the pole
+@file Proj.m9
+@test ProjTest
+@old
+  IF NOT Math.IsFinite (lat0) OR NOT Math.IsFinite (lon0) OR Math.Fabs (lat0) > 90.0 THEN
+@new
+  IF NOT Math.IsFinite (lat0) OR NOT Math.IsFinite (lon0) OR Math.Fabs (lat0) > 900.0 THEN
+@end
+
+@name a NaN transformed, not kept -- Transform keeps a NaN
+@file Proj.m9
+@test ProjTest
+@old
+  IF Math.IsNaN (x) OR Math.IsNaN (y) THEN tx := x ; ty := y ; RETURN FALSE END ;
+@new
+  IF Math.IsNaN (x) OR Math.IsNaN (y) THEN tx := 0.0 ; ty := y ; RETURN FALSE END ;
+@end

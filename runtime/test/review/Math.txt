@@ -1,11 +1,11 @@
-REVIEW Math -- 63 procedures with a body, 61 of them functions; 57 headings in a DEFINITION
+REVIEW Math -- 65 procedures with a body, 63 of them functions; 59 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              61
+  functions answering on every path              63
   assignments                                     0
-  arguments                                     150
-  RETURN values                                  68
-  operands of a comparison or an operator        29
+  arguments                                     156
+  RETURN values                                  70
+  operands of a comparison or an operator        32
   CASE labels                                     0
   THREAD arguments                                0
   CASE over variants, proved total                0
@@ -30,16 +30,16 @@ DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
 
 TRUSTED -- outside what the checker can see
   UNSAFE units                                    2   cmath, cmathf
-  foreign procedures                             42
+  foreign procedures                             44
     of them [SERIAL]                              0
-    of them [REENTRANT]                          42
+    of them [REENTRANT]                          44
   THREADs writing STATEFUL state                  0
   ADR sites (C reading or writing M9 storage)     0
     of them filling a descriptor ([FRESH])        0
 
 COUNTED -- how much there was to check
   CASE statements                                 0
-  RAISE statements                               14
+  RAISE statements                               16
   handlers                                        0
   NEW in the frame                                0
   NEW in a named pool                             0

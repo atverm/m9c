@@ -259,6 +259,42 @@ PROCEDURE Rename (RO from: STR ; RO to: STR)
      temp file, Rename over the target, and a reader never sees a
      half-written document.                                        *)
 
+PROCEDURE Symlink (RO target: STR ; RO path: STR)
+  RAISES ValueRange, IOError ;
+  (* Symlink makes path a symbolic link to target, as symlink(2): the
+     target is stored as written, relative or absolute, and need not
+     exist.  Renaming a new link over an old one (Rename) is the atomic
+     switch a release makes.  On Windows it is CreateSymbolicLinkW, which
+     needs Developer Mode or the privilege.  IOError names path.
+     (2026-12-05, from the maps port's release publishing.) *)
+
+PROCEDURE ReadLink (VAR pool: POOL ; RO path: STR) : STR
+  RAISES ValueRange, IOError ;
+  (* ReadLink answers the target a link holds, as written, as
+     readlink(2), decoded from UTF-8 as ReadFile decodes: a target
+     that is not UTF-8 raises ValueRange.  IOError for what is no
+     link.  Windows has no plain readlink, so there it raises
+     IOError. *)
+
+PROCEDURE IsLink (RO path: STR) : BOOL RAISES ValueRange ;
+PROCEDURE IsDir (RO path: STR) : BOOL RAISES ValueRange ;
+  (* IsLink answers whether path is a symbolic link, dangling or not;
+     IsDir whether it is a directory and no link to one.  Neither
+     follows a link (lstat). *)
+
+PROCEDURE RemoveDir (RO path: STR) RAISES ValueRange, IOError ;
+  (* RemoveDir removes an empty directory, as rmdir(2).  IOError names
+     path when it is not empty, not a directory, or not there. *)
+
+PROCEDURE RemoveTree (RO path: STR) RAISES ValueRange, IOError ;
+  (* RemoveTree removes path and everything under it, as
+     shutil.rmtree.  It never follows a link: a link, to a file or to a
+     directory, is removed as the link, and what it points to stays.  It
+     refuses an empty path and a filesystem root ('/', '\', 'C:/') with
+     IOError, and raises IOError naming the first path it cannot
+     remove, as rmtree raises; what was removed before stays removed.
+     A path that is not there raises IOError too. *)
+
 PROCEDURE WriteFileBytes (RO path: STR ; RO content: SLICE OF BYTE)
   RAISES ValueRange, IOError ;
 
@@ -406,6 +442,15 @@ PROCEDURE CMkDir = "m9_mkdir" (path: C.ConstPtr) : C.Int
 PROCEDURE CRename = "m9_rename" (from: C.ConstPtr ; to: C.ConstPtr)
   : C.Int
   [REENTRANT] ;
+PROCEDURE CSymlink = "m9_symlink" (target: C.ConstPtr ; path: C.ConstPtr)
+  : C.Int  [REENTRANT] ;
+PROCEDURE CReadLink = "m9_readlink" (path: C.ConstPtr ; buf: C.MutPtr ;
+                                     cap: C.SSizeT) : C.SSizeT  [REENTRANT] ;
+PROCEDURE CIsLink = "m9_islink" (path: C.ConstPtr) : C.Int  [REENTRANT] ;
+PROCEDURE CIsDir = "m9_isdir" (path: C.ConstPtr) : C.Int  [REENTRANT] ;
+PROCEDURE CRmDir = "m9_rmdir" (path: C.ConstPtr) : C.Int  [REENTRANT] ;
+  (* m9rt.c's link and directory calls: each touches only its paths,
+     so REENTRANT as CRename is. *)
 PROCEDURE WriteWhole = "m9_write_file" (path: C.ConstPtr ;
                                         buf: C.ConstPtr ; n: C.SizeT)
   : C.Int  [REENTRANT] ;
@@ -437,7 +482,7 @@ IMPORT DynStr ;
 FROM cio IMPORT PutChars, PutBytes, PutErrBytes, ArgC, ArgLen, ArgCopy, ReadWhole, WriteWhole, CAdopt,
                 Exit, PutErr, RunCmd, GetEnv, Stat, Unlink, Access,
                 LsDir, CMkDir, CRename, ReadIn, ReadAt, FlushOut,
-                AppendWhole ;
+                AppendWhole, CSymlink, CReadLink, CIsLink, CIsDir, CRmDir ;
 
 CONST
   MaxArg = 4096 ;
@@ -835,6 +880,112 @@ BEGIN
   rc := CRename (ADR (fb), ADR (tb)) ;
   IF I64 (rc) # 0 THEN RAISE IOError (to) END
 END Rename ;
+
+PROCEDURE Symlink (RO target: STR ; RO path: STR)
+  RAISES ValueRange, IOError =
+VAR
+  scratch : POOL ;
+  tb, pb : SLICE OF BYTE ;
+BEGIN
+  tb := PathZ (scratch, target) ;
+  pb := PathZ (scratch, path) ;
+  IF I64 (CSymlink (ADR (tb), ADR (pb))) # 0 THEN RAISE IOError (path) END
+END Symlink ;
+
+PROCEDURE ReadLink (VAR pool: POOL ; RO path: STR) : STR
+  RAISES ValueRange, IOError =
+VAR
+  scratch : POOL ;
+  pb, buf : SLICE OF BYTE ;
+  cap, n : I64 ;
+BEGIN
+  pb := PathZ (scratch, path) ;
+  (* readlink truncates silently: a length that fills the buffer may
+     be cut, so it is asked again with a larger one *)
+  cap := 256 ;
+  LOOP
+    buf := NEW (scratch, BYTE, cap) ;
+    n := I64 (CReadLink (ADR (pb), ADR (buf), C.SSizeT (cap))) ;
+    IF n < 0 THEN RAISE IOError (path) END ;
+    IF n < cap THEN EXIT END ;
+    IF cap >= 1048576 THEN RAISE IOError (path) END ;
+    cap := cap * 16
+  END ;
+  RETURN UTF (pool, SLICE (buf, 0, n))
+END ReadLink ;
+
+PROCEDURE IsLink (RO path: STR) : BOOL RAISES ValueRange =
+VAR
+  scratch : POOL ;
+  pb : SLICE OF BYTE ;
+BEGIN
+  pb := PathZ (scratch, path) ;
+  RETURN I64 (CIsLink (ADR (pb))) = 1
+END IsLink ;
+
+PROCEDURE IsDir (RO path: STR) : BOOL RAISES ValueRange =
+VAR
+  scratch : POOL ;
+  pb : SLICE OF BYTE ;
+BEGIN
+  pb := PathZ (scratch, path) ;
+  RETURN I64 (CIsDir (ADR (pb))) = 1
+END IsDir ;
+
+PROCEDURE RemoveDir (RO path: STR) RAISES ValueRange, IOError =
+VAR
+  scratch : POOL ;
+  pb : SLICE OF BYTE ;
+BEGIN
+  pb := PathZ (scratch, path) ;
+  IF I64 (CRmDir (ADR (pb))) # 0 THEN RAISE IOError (path) END
+END RemoveDir ;
+
+(* IsRoot answers whether path names a filesystem root, or nothing:
+   '', every '/' and '\', and a drive with or without its slashes. *)
+PROCEDURE IsRoot (RO path: STR) : BOOL =
+VAR
+  o : SLICE OF BYTE ;
+  i, n, start, c : I64 ;
+BEGIN
+  o := OCTETS (path) ;
+  n := LEN (o) ;
+  start := 0 ;
+  IF n >= 2 THEN
+    c := I64 (o[0]) ;
+    IF I64 (o[1]) = 58 AND ((c >= 65 AND c <= 90) OR (c >= 97 AND c <= 122)) THEN
+      start := 2                                   (* a drive, C: *)
+    END
+  END ;
+  FOR i := start TO n - 1 DO
+    IF I64 (o[i]) # 47 AND I64 (o[i]) # 92 THEN RETURN FALSE END   (* / and \ *)
+  END ;
+  RETURN TRUE
+EXCEPT
+| IndexError : RETURN TRUE
+END IsRoot ;
+
+PROCEDURE RemoveTree (RO path: STR) RAISES ValueRange, IOError =
+VAR
+  scratch : POOL ;
+  names : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  IF IsRoot (path) THEN RAISE IOError ('RemoveTree refuses a root: ' + path) END ;
+  (* a link goes as the link, never followed; so does a file *)
+  IF IsLink (path) OR NOT IsDir (path) THEN
+    IF NOT IsLink (path) AND NOT Exists (path) THEN RAISE IOError (path) END ;
+    IF NOT Remove (path) THEN RAISE IOError (path) END ;
+    RETURN
+  END ;
+  names := ListDir (scratch, path) ;
+  FOR i := 0 TO LEN (names) - 1 DO
+    RemoveTree (path + '/' + names[i])
+  END ;
+  RemoveDir (path)
+EXCEPT
+| IndexError : RAISE IOError (path)
+END RemoveTree ;
 
 PROCEDURE WriteFileBytes (RO path: STR ; RO content: SLICE OF BYTE)
   RAISES ValueRange, IOError =

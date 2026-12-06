@@ -18,17 +18,12 @@ Fmt has two float paths, with different promises, both stated:
         NaN and the infinities too.  It is ugly for humans,
         correct for machines and for test goldens.
 
-  Fixed is HUMAN, and its accuracy is MEASURED, not claimed.  It
-        scales by a power of ten and rounds half to even, the rule
-        printf uses.  Against printf over a hundred thousand
-        in-range values it disagrees on 0.71%, always by one in
-        the last digit.  The cause is not the tie rule; that was
-        tried and moved the rate by 0.01.  The cause is the
-        scaling: v * 10^d rounds before any decision is taken.
-        Removing that needs exact decimal conversion of the Dragon4
-        kind, which nobody has written here yet.  The driver prints
-        the rate on every run and fails above 1%, so the number
-        cannot quietly rot.
+  Fixed is HUMAN, and EXACT since 2026-10-10.  It prints the
+        double's own decimal expansion rounded half to even at the
+        decimals asked, printf's %.*f to the character.  Until
+        then it scaled by a power of ten in F64 and disagreed with
+        printf on 0.71% of values; that number is history now.
+        Sci and General are exact the same way.
 
 Use Bits when a value must survive the round trip; use Fixed when
 a person is going to read it.  Saying which is which is the point.
@@ -135,6 +130,30 @@ it, Fmt's own exact code elsewhere: 19 to 25 times sooner.
 SciPad is Sci, right-aligned in width with blanks: the `:x:y` of
 the scientific form.  A short exponent makes the field ragged on
 the right, which is what the width is for.
+
+### General (v: F64 ; digits: I64) : STR RAISES ValueRange
+
+General answers printf's %.*g, C's and Python's, to the
+character: v to `digits' significant digits, half to even on the
+exact value.  It takes the exponent form when the decimal
+exponent is below -4 or at least `digits', else the positional
+one, and drops trailing zeros and a trailing point.  The exponent
+is C's, signed and at least two digits: 1e-05, 1.5e+20.  Digits
+0 counts as 1, as in C; above MaxDecimals + 1 it raises
+ValueRange.  -0.0 is '-0'; NaN is 'nan', the infinities 'inf'
+and '-inf'.  It came from the maps port, which writes coordinates
+as Python's '%.10g' does.
+
+### Round (v: F64 ; decimals: I64) : F64 RAISES ValueRange
+
+Round answers Python's round (v, decimals): the double nearest
+to v rounded to `decimals' places, half to even on v's EXACT
+value.  So Round (2.675, 2) is 2.67, because the double 2.675 is
+below the half.  A naive Floor (v * 100 + 0.5) / 100 gets 2.68.
+Decimals above 323 answer v, as CPython does; a negative
+`decimals' raises ValueRange (Python's round takes it; no caller
+has asked).  NaN and the infinities come back as they went in,
+and a value that rounds to zero keeps its sign.
 
 ### Short (v: F64) : STR
 

@@ -1,0 +1,28 @@
+DEFINITION MODULE NewCType ;
+
+(* NewCType allocates slices of a C type in an UNSAFE implementation,
+   named both ways: through an alias and directly.  Until 2026-12-05
+   `NEW (C.MutPtr, 1)' said "unknown name: C" while `NEW (Ptr, 1)' with
+   `Ptr = C.MutPtr' was taken (the m9viewerkit's Jpeg). *)
+
+PROCEDURE Count () : I64 ;
+
+END NewCType.
+
+UNSAFE IMPLEMENTATION MODULE NewCType ;
+
+TYPE Ptr = C.MutPtr ;
+
+PROCEDURE Count () : I64 =
+VAR
+  a : SLICE OF Ptr ;
+  b : SLICE OF C.MutPtr ;
+  c : SLICE OF C.Int ;
+BEGIN
+  a := NEW (Ptr, 1) ;
+  b := NEW (C.MutPtr, 2) ;
+  c := NEW (C.Int, 3) ;
+  RETURN LEN (a) + LEN (b) + LEN (c)
+END Count ;
+
+END NewCType.

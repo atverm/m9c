@@ -164,6 +164,57 @@ be a type confusion the way AsI64 can.
 
 _(documented with the group below)_
 
+### Path (n: PTR Node ; RO path: STR) : OPT PTR Node RAISES ParseError
+
+Path answers the first node a JSONPath (RFC 9535) selects in n,
+in document order, or NONE when it selects nothing.
+  hit := Json.Path (doc, '$.previews[?@.name == $.main]')
+It reads one value out of a document in one call.  The walk by
+Field, Item and a loop took eleven lines for that path.
+
+Path takes a subset of the RFC, in the RFC's own syntax:
+  $                       the node given
+  .name   ['a name']      that member of an object
+  [0]     [-1]            that element of an array; a negative
+                          index counts from the end
+  [?@.a == $.b]           the elements of an array, or the
+                          member values of an object, for which
+                          the comparison holds
+A comparison is == or != between two of: a path from the element
+(@), a path from the root ($), a string, a number, true, false,
+null.  The paths in a comparison hold names and indexes only.
+Values compare as the RFC says.  Strings compare decoded.  1 and
+1.0 are equal.  Arrays and objects compare by their contents.  A
+path that selects nothing equals only another that selects
+nothing.
+
+Path is total on the document.  A member that is not there, an
+index past the end, a string where an object was expected: each
+answers NONE.
+
+Path refuses the path itself with ParseError, whatever the
+document holds.  The column is the place in the path.  A path
+the RFC allows and this subset does not is refused with a
+message that starts 'JSONPath: outside the subset'.  Those are
+the wildcard, slices, .., several selectors in one bracket,
+< and >, && and ||, !, parentheses, functions and a filter
+without a comparison.  Refusing is deliberate.  A subset that
+ignored what it does not know would answer the wrong node.
+
+The compliance test suite of the RFC judges it
+(runtime/test/jsonpath.sh).
+  n    -- the root.  $ names it.
+  path -- the JSONPath.  It starts with $.
+
+### PathStr (n: PTR Node ; RO path: STR ; RO default: STR) : STR RAISES ParseError
+
+PathStr answers the DECODED text of the string that Path finds,
+as Text decodes it.  It answers default when the path selects
+nothing, or selects a value that is not a string.
+  mode := Json.PathStr (config, '$.run.mode', 'fast')
+A string with a malformed escape is answered as it is written.
+  default -- the answer when no string is there.
+
 ### CompactSorted (n: PTR Node) : STR RAISES TypeMismatch, ValueRange, IndexError
 
 CompactSorted is Compact with every object's members sorted by

@@ -162,6 +162,57 @@ PROCEDURE StrIs (n: PTR Node ; RO s: STR) : BOOL ;
 
 PROCEDURE IsNull (n: PTR Node) : BOOL ;
 
+PROCEDURE Path (n: PTR Node ; RO path: STR) : OPT PTR Node
+  RAISES ParseError ;
+  (* Path answers the first node a JSONPath (RFC 9535) selects in n,
+     in document order, or NONE when it selects nothing.
+       hit := Json.Path (doc, '$.previews[?@.name == $.main]')
+     It reads one value out of a document in one call.  The walk by
+     Field, Item and a loop took eleven lines for that path.
+
+     Path takes a subset of the RFC, in the RFC's own syntax:
+       $                       the node given
+       .name   ['a name']      that member of an object
+       [0]     [-1]            that element of an array; a negative
+                               index counts from the end
+       [?@.a == $.b]           the elements of an array, or the
+                               member values of an object, for which
+                               the comparison holds
+     A comparison is == or != between two of: a path from the element
+     (@), a path from the root ($), a string, a number, true, false,
+     null.  The paths in a comparison hold names and indexes only.
+     Values compare as the RFC says.  Strings compare decoded.  1 and
+     1.0 are equal.  Arrays and objects compare by their contents.  A
+     path that selects nothing equals only another that selects
+     nothing.
+
+     Path is total on the document.  A member that is not there, an
+     index past the end, a string where an object was expected: each
+     answers NONE.
+
+     Path refuses the path itself with ParseError, whatever the
+     document holds.  The column is the place in the path.  A path
+     the RFC allows and this subset does not is refused with a
+     message that starts 'JSONPath: outside the subset'.  Those are
+     the wildcard, slices, .., several selectors in one bracket,
+     < and >, && and ||, !, parentheses, functions and a filter
+     without a comparison.  Refusing is deliberate.  A subset that
+     ignored what it does not know would answer the wrong node.
+
+     The compliance test suite of the RFC judges it
+     (runtime/test/jsonpath.sh).
+       n    -- the root.  $ names it.
+       path -- the JSONPath.  It starts with $.                     *)
+
+PROCEDURE PathStr (n: PTR Node ; RO path: STR ; RO default: STR) : STR
+  RAISES ParseError ;
+  (* PathStr answers the DECODED text of the string that Path finds,
+     as Text decodes it.  It answers default when the path selects
+     nothing, or selects a value that is not a string.
+       mode := Json.PathStr (config, '$.run.mode', 'fast')
+     A string with a malformed escape is answered as it is written.
+       default -- the answer when no string is there.               *)
+
 PROCEDURE CompactSorted (n: PTR Node) : STR
   RAISES TypeMismatch, ValueRange, IndexError ;
   (* CompactSorted is Compact with every object's members sorted by
@@ -681,12 +732,27 @@ BEGIN
   neg := FALSE ;
   IF Cur (c) = '-' THEN neg := TRUE ; Bump (c) END ;
   IF Cur (c) < '0' OR Cur (c) > '9' THEN Fail (c, 'digit expected') END ;
+  (* A number is 0 or opens with 1 to 9 (RFC 8259).  Until 2026-12-05
+     Parse read 01 as 1 and 00 as 0, where json.loads refuses both.
+     The JSONPath suite showed it: Path took 01 as a number. *)
+  IF Cur (c) = '0' AND c.pos + 1 < Text.BLen (c.src) THEN
+    IF Text.BChar (c.src, c.pos + 1) >= '0' AND Text.BChar (c.src, c.pos + 1) <= '9' THEN
+      Fail (c, 'a number does not open with 0')
+    END
+  END ;
+  (* ip gathers the integer NEGATED, so that the smallest I64 fits:
+     its magnitude is one past the largest (2026-12-04, GeoJsonTest
+     read -9223372036854775808 as a float, where json.loads reads an
+     int).  -922337203685477580 is the smallest I64 DIV 10. *)
   ip := 0 ; r := 0.0 ; isInt := TRUE ;
   WHILE Cur (c) >= '0' AND Cur (c) <= '9' DO
     d := ORD (Cur (c)) - ORD ('0') ;
     r := r * 10.0 + F64 (d) ;
-    IF isInt AND (ip <= (MAX (I64) - d) DIV 10) THEN ip := ip * 10 + d
-    ELSE isInt := FALSE END ;
+    IF isInt AND (ip > -922337203685477580 OR (ip = -922337203685477580 AND d <= 8)) THEN
+      ip := ip * 10 - d
+    ELSE
+      isInt := FALSE
+    END ;
     (* overflow never traps here: past I64 the number demotes to F64.
        The M2 version wrapped silently.  Par 2.1's Overflow trap is
        for arithmetic, not for deciding a representation.             *)
@@ -725,7 +791,13 @@ BEGIN
       ex := ex - 1
     END
   END ;
-  IF neg THEN r := -r ; ip := -ip END ;
+  IF neg THEN
+    r := -r
+  ELSIF ip = -9223372036854775807 - 1 THEN
+    isInt := FALSE                   (* 2^63 is no I64 *)
+  ELSE
+    ip := -ip
+  END ;
   IF NOT isInt THEN
     (* the accumulated r is an ulp off for some tokens; a document
        held to Python's bytes takes libc's value, the same strtod
@@ -1560,6 +1632,562 @@ BEGIN
   ELSE RETURN FALSE
   END
 END IsNull ;
+
+(* ---- JSONPath (RFC 9535), a subset: Path and PathStr.
+
+   The path is not parsed into a tree.  PWalk reads it and walks the
+   document in the same pass, with the place in the path as pos.  A
+   step that finds nothing goes on with NONE, so the rest of the path
+   is still read and a bad path is refused whatever the document
+   holds.  A filter reads its comparison once with no node (the dry
+   pass), then once for each element.
+
+   The operands of a comparison are nodes.  A literal becomes a node
+   of the frame.  So one procedure, Same, compares them all. ---- *)
+
+PROCEDURE Plain (RO t: STR) : STR =
+  (* Plain answers the decoded text of a string or a member name.  It
+     answers the text as written when an escape is malformed. *)
+BEGIN
+  RETURN DecodeStr (t)
+EXCEPT
+| TypeMismatch (m) : RETURN t
+| ValueRange : RETURN t
+END Plain ;
+
+PROCEDURE Same (a: PTR Node ; b: PTR Node) : BOOL =
+  (* Same is the RFC's == between two values (2.3.5.2.2). *)
+VAR
+  ca, cb : OPT PTR Node ;
+  found : BOOL ;
+  n, m : I64 ;
+BEGIN
+  CASE a.v OF
+  | Null : RETURN IsNull (b)
+  | Bool (x) :
+      CASE b.v OF
+      | Bool (y) : RETURN x = y
+      ELSE RETURN FALSE
+      END
+  | Num (r, i, isInt) :
+      CASE b.v OF
+      | Num (r2, i2, isInt2) :
+          IF isInt AND isInt2 THEN RETURN i = i2 END ;
+          RETURN AsF64 (a) = AsF64 (b)
+      ELSE RETURN FALSE
+      END
+  | Str (s) :
+      CASE b.v OF
+      | Str (s2) : RETURN Text.Eq (Plain (s), Plain (s2))
+      ELSE RETURN FALSE
+      END
+  | Arr (first, count) :
+      CASE b.v OF
+      | Arr (first2, count2) :
+          IF count # count2 THEN RETURN FALSE END ;
+          ca := first ;
+          cb := first2 ;
+          WHILE ca IS SOME ea DO
+            IF cb IS SOME eb THEN
+              IF NOT Same (ea, eb) THEN RETURN FALSE END ;
+              cb := eb.next
+            ELSE
+              RETURN FALSE
+            END ;
+            ca := ea.next
+          END ;
+          RETURN TRUE
+      ELSE RETURN FALSE
+      END
+  | Object (first) :
+      CASE b.v OF
+      | Object (first2) :
+          (* Each member of a has an equal member of that name in b,
+             and b has no more members than a. *)
+          n := 0 ;
+          ca := first ;
+          WHILE ca IS SOME ma DO
+            n := n + 1 ;
+            found := FALSE ;
+            cb := first2 ;
+            WHILE cb IS SOME mb DO
+              IF Text.Eq (Plain (ma.name), Plain (mb.name)) THEN
+                found := Same (ma, mb) ;
+                cb := NONE
+              ELSE
+                cb := mb.next
+              END
+            END ;
+            IF NOT found THEN RETURN FALSE END ;
+            ca := ma.next
+          END ;
+          m := 0 ;
+          cb := first2 ;
+          WHILE cb IS SOME mb2 DO m := m + 1 ; cb := mb2.next END ;
+          RETURN n = m
+      ELSE RETURN FALSE
+      END
+  END
+EXCEPT
+| TypeMismatch (msg) : RETURN FALSE
+END Same ;
+
+PROCEDURE PAt (RO p: STR ; pos: I64) : CHAR =
+  (* PAt answers the octet of the path at pos, 0C past its end. *)
+BEGIN
+  IF pos >= 0 AND pos < Text.BLen (p) THEN RETURN Text.BChar (p, pos) END ;
+  RETURN 0C
+END PAt ;
+
+PROCEDURE PSkip (RO p: STR ; VAR pos: I64) =
+  (* PSkip passes the RFC's blank space: space, tab, LF, CR. *)
+BEGIN
+  WHILE PAt (p, pos) = ' ' OR PAt (p, pos) = 09C OR PAt (p, pos) = 0AC
+        OR PAt (p, pos) = 0DC DO
+    pos := pos + 1
+  END
+END PSkip ;
+
+PROCEDURE PDigit (ch: CHAR) : BOOL =
+BEGIN
+  RETURN ch >= '0' AND ch <= '9'
+END PDigit ;
+
+PROCEDURE PNameFirst (ch: CHAR) : BOOL =
+  (* PNameFirst asks whether ch may open a name written after a dot:
+     a letter, _ or any octet of a character past ASCII. *)
+BEGIN
+  RETURN (ch >= 'a' AND ch <= 'z') OR (ch >= 'A' AND ch <= 'Z') OR ch = '_'
+         OR ORD (ch) >= 128
+END PNameFirst ;
+
+PROCEDURE PQuote (ch: CHAR) : BOOL =
+  (* PQuote asks whether ch opens a string: ' (39) or " (34). *)
+BEGIN
+  RETURN ORD (ch) = 39 OR ORD (ch) = 34
+END PQuote ;
+
+PROCEDURE PHex4 (RO p: STR ; at: I64) : I64 =
+  (* PHex4 reads four hex digits at 'at'.  It answers -1 when they
+     are not there. *)
+VAR v, k, h : I64 ;
+BEGIN
+  v := 0 ;
+  FOR k := 0 TO 3 DO
+    h := HexVal (PAt (p, at + k)) ;
+    IF h < 0 THEN RETURN -1 END ;
+    v := v * 16 + h
+  END ;
+  RETURN v
+END PHex4 ;
+
+PROCEDURE PString (RO p: STR ; VAR pos: I64) : STR
+  RAISES ParseError, ValueRange =
+  (* PString reads a string literal that opens at pos, in either
+     quote, and answers its decoded text.  The escapes are JSON's,
+     and the quote that opened the string. *)
+VAR
+  scratch : POOL ;
+  d : PTR DynStr.DString IN scratch ;
+  q, ch : CHAR ;
+  v, lo, from : I64 ;
+BEGIN
+  q := PAt (p, pos) ;
+  pos := pos + 1 ;
+  d := DynStr.New (scratch) ;
+  from := pos ;
+  WHILE pos < Text.BLen (p) DO
+    ch := Text.BChar (p, pos) ;
+    IF ch = q THEN
+      DynStr.Append (d, SLICE (p, from, pos - from)) ;
+      pos := pos + 1 ;
+      RETURN DynStr.View (d)
+    ELSIF ORD (ch) < 32 THEN
+      RAISE ParseError ('JSONPath: a control character in a string', 1, pos + 1)
+    ELSIF ORD (ch) = 92 THEN
+      DynStr.Append (d, SLICE (p, from, pos - from)) ;
+      ch := PAt (p, pos + 1) ;
+      pos := pos + 2 ;
+      IF ch = q OR ch = '/' OR ORD (ch) = 92 THEN DynStr.AppendChar (d, ch)
+      ELSIF ch = 'b' THEN DynStr.AppendChar (d, 08C)
+      ELSIF ch = 't' THEN DynStr.AppendChar (d, 09C)
+      ELSIF ch = 'n' THEN DynStr.AppendChar (d, 0AC)
+      ELSIF ch = 'f' THEN DynStr.AppendChar (d, 0CC)
+      ELSIF ch = 'r' THEN DynStr.AppendChar (d, 0DC)
+      ELSIF ch = 'u' THEN
+        v := PHex4 (p, pos) ;
+        IF v < 0 THEN
+          RAISE ParseError ('JSONPath: four hex digits expected after \u', 1, pos + 1)
+        END ;
+        pos := pos + 4 ;
+        IF v >= 55296 AND v <= 56319 THEN
+          (* A high surrogate is legal only with a low one right
+             after it. *)
+          lo := -1 ;
+          IF ORD (PAt (p, pos)) = 92 AND PAt (p, pos + 1) = 'u' THEN
+            lo := PHex4 (p, pos + 2)
+          END ;
+          IF lo < 56320 OR lo > 57343 THEN
+            RAISE ParseError ('JSONPath: a lone surrogate in a string', 1, pos + 1)
+          END ;
+          v := 65536 + (v - 55296) * 1024 + (lo - 56320) ;
+          pos := pos + 6
+        ELSIF v >= 56320 AND v <= 57343 THEN
+          RAISE ParseError ('JSONPath: a lone surrogate in a string', 1, pos + 1)
+        END ;
+        DynStr.AppendChar (d, CHR (v))
+      ELSE
+        RAISE ParseError ('JSONPath: an unknown escape in a string', 1, pos)
+      END ;
+      from := pos
+    ELSE
+      pos := pos + 1
+    END
+  END ;
+  RAISE ParseError ('JSONPath: a string without its closing quote', 1, pos + 1)
+END PString ;
+
+PROCEDURE PInt (RO p: STR ; VAR pos: I64) : I64
+  RAISES ParseError =
+  (* PInt reads an index: 0, or digits that do not open with 0, with
+     an optional minus.  The RFC holds it within 2^53 - 1 either
+     way, and refuses -0. *)
+VAR
+  v, digits : I64 ;
+  neg : BOOL ;
+BEGIN
+  neg := PAt (p, pos) = '-' ;
+  IF neg THEN pos := pos + 1 END ;
+  IF NOT PDigit (PAt (p, pos)) THEN
+    RAISE ParseError ('JSONPath: a digit expected in an index', 1, pos + 1)
+  END ;
+  IF PAt (p, pos) = '0' AND (neg OR PDigit (PAt (p, pos + 1))) THEN
+    RAISE ParseError ('JSONPath: an index is 0 or opens with 1 to 9', 1, pos + 1)
+  END ;
+  v := 0 ;
+  digits := 0 ;
+  WHILE PDigit (PAt (p, pos)) DO
+    digits := digits + 1 ;
+    IF digits > 16 THEN
+      RAISE ParseError ('JSONPath: an index beyond 2^53 - 1', 1, pos + 1)
+    END ;
+    v := v * 10 + (ORD (PAt (p, pos)) - ORD ('0')) ;
+    pos := pos + 1
+  END ;
+  IF v > 9007199254740991 THEN
+    RAISE ParseError ('JSONPath: an index beyond 2^53 - 1', 1, pos + 1)
+  END ;
+  IF neg THEN RETURN -v END ;
+  RETURN v
+END PInt ;
+
+PROCEDURE PMember (cur: OPT PTR Node ; RO name: STR) : OPT PTR Node =
+  (* PMember answers the member of cur whose decoded name is name.
+     It answers NONE when cur is no object or has no such member. *)
+VAR c : OPT PTR Node ;
+BEGIN
+  IF cur IS SOME n THEN
+    CASE n.v OF
+    | Object (first) : c := first
+    ELSE RETURN NONE
+    END ;
+    WHILE c IS SOME m DO
+      IF Text.Eq (Plain (m.name), name) THEN RETURN SOME (m) END ;
+      c := m.next
+    END
+  END ;
+  RETURN NONE
+END PMember ;
+
+PROCEDURE PIndex (cur: OPT PTR Node ; i: I64) : OPT PTR Node =
+  (* PIndex answers element i of cur, from the end when i is
+     negative.  It answers NONE when cur is no array or i is past
+     either end. *)
+VAR at : I64 ;
+BEGIN
+  IF cur IS SOME n THEN
+    CASE n.v OF
+    | Arr (first, count) :
+        at := i ;
+        IF at < 0 THEN at := count + at END ;
+        IF at < 0 OR at >= count THEN RETURN NONE END ;
+        RETURN SOME (Item (n, at))
+    ELSE RETURN NONE
+    END
+  END ;
+  RETURN NONE
+EXCEPT
+| TypeMismatch (m) : RETURN NONE
+| IndexError : RETURN NONE
+END PIndex ;
+
+PROCEDURE PWord (RO p: STR ; VAR pos: I64 ; RO word: STR) : BOOL =
+  (* PWord passes word when it stands at pos and no name character
+     follows it. *)
+VAR
+  k, n : I64 ;
+  after : CHAR ;
+BEGIN
+  n := Text.BLen (word) ;
+  FOR k := 0 TO n - 1 DO
+    IF PAt (p, pos + k) # Text.BChar (word, k) THEN RETURN FALSE END
+  END ;
+  after := PAt (p, pos + n) ;
+  IF PNameFirst (after) OR PDigit (after) OR after = '(' THEN RETURN FALSE END ;
+  pos := pos + n ;
+  RETURN TRUE
+END PWord ;
+
+PROCEDURE POperand (RO p: STR ; VAR pos: I64 ; root: PTR Node ;
+                    cur: OPT PTR Node) : OPT PTR Node
+  RAISES ParseError, ValueRange =
+  (* POperand reads one side of a comparison and answers its value:
+     the node a path selects, a node made of a literal, or NONE when
+     the path selects nothing. *)
+VAR
+  ch : CHAR ;
+  from : I64 ;
+BEGIN
+  ch := PAt (p, pos) ;
+  IF ch = '@' THEN
+    pos := pos + 1 ;
+    RETURN PWalk (p, pos, root, cur, TRUE)
+  ELSIF ch = '$' THEN
+    pos := pos + 1 ;
+    RETURN PWalk (p, pos, root, SOME (root), TRUE)
+  ELSIF PQuote (ch) THEN
+    RETURN SOME (NewStr (PString (p, pos)))
+  ELSIF ch = '-' OR PDigit (ch) THEN
+    from := pos ;
+    pos := pos + 1 ;
+    WHILE PDigit (PAt (p, pos)) OR PAt (p, pos) = '.' OR PAt (p, pos) = 'e'
+          OR PAt (p, pos) = 'E' OR PAt (p, pos) = '+' OR PAt (p, pos) = '-' DO
+      pos := pos + 1
+    END ;
+    BEGIN
+      RETURN SOME (NewRaw (SLICE (p, from, pos - from)))
+    EXCEPT
+    | ParseError (m, l, k) :
+        RAISE ParseError ('JSONPath: a number that is no JSON number', 1, from + 1)
+    | TypeMismatch (m2) :
+        RAISE ParseError ('JSONPath: a number that is no JSON number', 1, from + 1)
+    END
+  ELSIF PWord (p, pos, 'true') THEN RETURN SOME (NewBool (TRUE))
+  ELSIF PWord (p, pos, 'false') THEN RETURN SOME (NewBool (FALSE))
+  ELSIF PWord (p, pos, 'null') THEN RETURN SOME (NewNull ())
+  ELSIF ch = '!' THEN
+    RAISE ParseError ('JSONPath: outside the subset: !', 1, pos + 1)
+  ELSIF ch = '(' THEN
+    RAISE ParseError ('JSONPath: outside the subset: parentheses', 1, pos + 1)
+  ELSIF ch >= 'a' AND ch <= 'z' THEN
+    (* A function is a lower-case name and an opening parenthesis. *)
+    from := pos ;
+    WHILE (PAt (p, pos) >= 'a' AND PAt (p, pos) <= 'z') OR PAt (p, pos) = '_'
+          OR PDigit (PAt (p, pos)) DO
+      pos := pos + 1
+    END ;
+    IF PAt (p, pos) = '(' THEN
+      RAISE ParseError ('JSONPath: outside the subset: a function', 1, from + 1)
+    END ;
+    RAISE ParseError ('JSONPath: a value or a path expected', 1, from + 1)
+  ELSE
+    RAISE ParseError ('JSONPath: a value or a path expected', 1, pos + 1)
+  END
+END POperand ;
+
+PROCEDURE PCompare (RO p: STR ; VAR pos: I64 ; root: PTR Node ;
+                    cur: OPT PTR Node) : BOOL
+  RAISES ParseError, ValueRange =
+  (* PCompare reads a comparison at pos and answers whether it holds
+     for cur.  It leaves pos after the second operand. *)
+VAR
+  a, b : OPT PTR Node ;
+  eq, same : BOOL ;
+  ch, ch2 : CHAR ;
+BEGIN
+  PSkip (p, pos) ;
+  a := POperand (p, pos, root, cur) ;
+  PSkip (p, pos) ;
+  ch := PAt (p, pos) ;
+  ch2 := PAt (p, pos + 1) ;
+  IF ch = '=' AND ch2 = '=' THEN eq := TRUE
+  ELSIF ch = '!' AND ch2 = '=' THEN eq := FALSE
+  ELSIF ch = '<' OR ch = '>' THEN
+    RAISE ParseError ('JSONPath: outside the subset: < and >', 1, pos + 1)
+  ELSIF ch = ']' OR ch = '&' OR ch = '|' OR ch = ')' OR ch = ',' THEN
+    RAISE ParseError ('JSONPath: outside the subset: a filter without a comparison', 1, pos + 1)
+  ELSE
+    RAISE ParseError ('JSONPath: == or != expected', 1, pos + 1)
+  END ;
+  pos := pos + 2 ;
+  PSkip (p, pos) ;
+  b := POperand (p, pos, root, cur) ;
+  same := FALSE ;
+  IF a IS SOME x THEN
+    IF b IS SOME y THEN same := Same (x, y) END
+  ELSE
+    same := b IS NONE
+  END ;
+  RETURN same = eq
+END PCompare ;
+
+PROCEDURE PClose (RO p: STR ; VAR pos: I64)
+  RAISES ParseError =
+  (* PClose passes the ] that ends a bracket.  It names what the
+     subset leaves out when that stands there instead. *)
+VAR ch : CHAR ;
+BEGIN
+  PSkip (p, pos) ;
+  ch := PAt (p, pos) ;
+  IF ch = ']' THEN
+    pos := pos + 1
+  ELSIF ch = ',' THEN
+    RAISE ParseError ('JSONPath: outside the subset: several selectors', 1, pos + 1)
+  ELSIF ch = ':' THEN
+    RAISE ParseError ('JSONPath: outside the subset: a slice', 1, pos + 1)
+  ELSIF ch = '&' OR ch = '|' THEN
+    RAISE ParseError ('JSONPath: outside the subset: && and ||', 1, pos + 1)
+  ELSE
+    RAISE ParseError ('JSONPath: ] expected', 1, pos + 1)
+  END
+END PClose ;
+
+PROCEDURE PFilter (RO p: STR ; VAR pos: I64 ; root: PTR Node ;
+                   cur: OPT PTR Node) : OPT PTR Node
+  RAISES ParseError, ValueRange =
+  (* PFilter stands after the ? of a filter.  It reads the filter and
+     the rest of the path, and answers the first node the rest
+     selects under a child of cur for which the comparison holds.
+     The children are an array's elements or an object's member
+     values, in document order. *)
+VAR
+  at, endPos : I64 ;
+  kid, r : OPT PTR Node ;
+  holds : BOOL ;
+BEGIN
+  at := pos ;
+  (* The dry pass.  It refuses a bad path whatever cur holds, and
+     finds where the path ends. *)
+  holds := PCompare (p, pos, root, NONE) ;
+  PClose (p, pos) ;
+  r := PWalk (p, pos, root, NONE, FALSE) ;
+  endPos := pos ;
+  kid := NONE ;
+  IF cur IS SOME n THEN
+    CASE n.v OF
+    | Arr (first, count) : kid := first
+    | Object (first2) : kid := first2
+    ELSE kid := NONE
+    END
+  END ;
+  WHILE kid IS SOME k DO
+    pos := at ;
+    IF PCompare (p, pos, root, SOME (k)) THEN
+      PClose (p, pos) ;
+      r := PWalk (p, pos, root, SOME (k), FALSE) ;
+      IF r IS SOME hit THEN
+        pos := endPos ;
+        RETURN SOME (hit)
+      END
+    END ;
+    kid := k.next
+  END ;
+  pos := endPos ;
+  RETURN NONE
+END PFilter ;
+
+PROCEDURE PWalk (RO p: STR ; VAR pos: I64 ; root: PTR Node ;
+                 start: OPT PTR Node ; singular: BOOL) : OPT PTR Node
+  RAISES ParseError, ValueRange =
+  (* PWalk reads the segments at pos and follows them from start.  It
+     stops before the first text that opens no segment and answers
+     the node reached, NONE when a step found nothing.
+       singular -- the path stands in a comparison.  It may hold
+                   names and indexes only, so that it selects at most
+                   one node. *)
+VAR
+  cur : OPT PTR Node ;
+  save : I64 ;
+  ch : CHAR ;
+BEGIN
+  cur := start ;
+  WHILE TRUE DO
+    save := pos ;
+    PSkip (p, pos) ;
+    ch := PAt (p, pos) ;
+    IF ch = '.' THEN
+      IF PAt (p, pos + 1) = '.' THEN
+        RAISE ParseError ('JSONPath: outside the subset: ..', 1, pos + 1)
+      ELSIF PAt (p, pos + 1) = '*' THEN
+        RAISE ParseError ('JSONPath: outside the subset: the wildcard', 1, pos + 1)
+      END ;
+      pos := pos + 1 ;
+      IF NOT PNameFirst (PAt (p, pos)) THEN
+        RAISE ParseError ('JSONPath: a member name expected after the dot', 1, pos + 1)
+      END ;
+      save := pos ;
+      WHILE PNameFirst (PAt (p, pos)) OR PDigit (PAt (p, pos)) DO pos := pos + 1 END ;
+      cur := PMember (cur, SLICE (p, save, pos - save))
+    ELSIF ch = '[' THEN
+      pos := pos + 1 ;
+      PSkip (p, pos) ;
+      ch := PAt (p, pos) ;
+      IF PQuote (ch) THEN
+        cur := PMember (cur, PString (p, pos))
+      ELSIF ch = '-' OR PDigit (ch) THEN
+        cur := PIndex (cur, PInt (p, pos))
+      ELSIF ch = '*' THEN
+        RAISE ParseError ('JSONPath: outside the subset: the wildcard', 1, pos + 1)
+      ELSIF ch = ':' THEN
+        RAISE ParseError ('JSONPath: outside the subset: a slice', 1, pos + 1)
+      ELSIF ch = '?' THEN
+        IF singular THEN
+          RAISE ParseError ('JSONPath: outside the subset: a filter inside a filter', 1, pos + 1)
+        END ;
+        pos := pos + 1 ;
+        RETURN PFilter (p, pos, root, cur)
+      ELSE
+        RAISE ParseError ('JSONPath: a name, an index or a filter expected', 1, pos + 1)
+      END ;
+      PClose (p, pos)
+    ELSE
+      pos := save ;
+      RETURN cur
+    END
+  END ;
+  RETURN cur
+END PWalk ;
+
+PROCEDURE Path (n: PTR Node ; RO path: STR) : OPT PTR Node
+  RAISES ParseError =
+VAR
+  pos : I64 ;
+  r : OPT PTR Node ;
+BEGIN
+  IF PAt (path, 0) # '$' THEN
+    RAISE ParseError ('JSONPath: a path starts with $', 1, 1)
+  END ;
+  pos := 1 ;
+  r := PWalk (path, pos, n, SOME (n), FALSE) ;
+  IF pos # Text.BLen (path) THEN
+    RAISE ParseError ('JSONPath: text after the end of the path', 1, pos + 1)
+  END ;
+  RETURN r
+EXCEPT
+| ValueRange : RAISE ParseError ('JSONPath: a value out of range', 1, 1)
+END Path ;
+
+PROCEDURE PathStr (n: PTR Node ; RO path: STR ; RO default: STR) : STR
+  RAISES ParseError =
+BEGIN
+  IF Path (n, path) IS SOME hit THEN
+    CASE hit.v OF
+    | Str (t) : RETURN Plain (t)
+    ELSE RETURN default
+    END
+  END ;
+  RETURN default
+END PathStr ;
 
 (* ---- building a document: the bodies (moved here from the DEFINITION
    module 2026-09-27, where six of them had sat, compiled and shipped,

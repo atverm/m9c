@@ -33,6 +33,11 @@ extern int64_t m9_read_file (const void *, void *, int64_t);
 extern int64_t m9_utf_adopt_p (const void *, int64_t, void *);
 extern int m9_mkdir (const void *);
 extern int m9_rename (const void *, const void *);
+extern int m9_symlink (const void *, const void *);
+extern int64_t m9_readlink (const void *, void *, int64_t);
+extern int m9_islink (const void *);
+extern int m9_isdir (const void *);
+extern int m9_rmdir (const void *);
 extern int m9_write_file (const void *, const void *, size_t);
 extern int m9_append_file (const void *, const void *, size_t);
 extern int tcp_connect_ms (const void *, int, int64_t);
@@ -656,19 +661,27 @@ void Llm_Send (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, Llm_Reply *r, m9_poo
   }
   }
   if ((status != INT64_C(200))) {
-    { __typeof__(Llm_ErrorText (body, err)) m9t1 = Llm_ErrorText (body, err); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-    err->i[0] = status;
+    {
+      __auto_type m9t1 = Llm_ErrorText (body, err);
+      __auto_type m9t2 = status;
+    { __typeof__(m9t1) m9t3 = m9t1; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
+    err->i[0] = m9t2;
+    }
     m9_raise (err, &Llm_ServerError);
     m9_site (err, 472, m9pn);
     goto L_ret;
   }
   Llm_Parse (pool, body, r, r_pool, err);
   if (err->exc) { m9ln = 473; goto L_ret; };
-  bool m9t2 = (Text_EqUtf ((*r).finish, ((m9_sl_UTF8){ (uint8_t *) m9s53, 6 }), err) && (!(*c).allowTruncated));
+  bool m9t4 = (Text_EqUtf ((*r).finish, ((m9_sl_UTF8){ (uint8_t *) m9s53, 6 }), err) && (!(*c).allowTruncated));
   if (err->exc) { m9ln = 474; goto L_ret; };
-  if (m9t2) {
-    err->i[0] = (*r).completionTokens;
-    err->i[1] = (*r).reasoningTokens;
+  if (m9t4) {
+    {
+      __auto_type m9t5 = (*r).completionTokens;
+      __auto_type m9t6 = (*r).reasoningTokens;
+    err->i[0] = m9t5;
+    err->i[1] = m9t6;
+    }
     m9_raise (err, &Llm_Truncated);
     m9_site (err, 475, m9pn);
     goto L_ret;
@@ -918,8 +931,12 @@ Http_Stream * Llm_Stream (m9_pool *pool, Llm_Chat *c, m9_state *err)
     if (err->exc) { m9ln = 507; goto L_ret; };
     { __typeof__(DynStr_View (d, err)) m9a19 = DynStr_View (d, err);
       if (err->exc) { m9ln = 508; goto L_ret; };
-    { __typeof__(Llm_ErrorText (m9a19, err)) m9t3 = Llm_ErrorText (m9a19, err); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
-    err->i[0] = s->status;
+    {
+      __auto_type m9t3 = Llm_ErrorText (m9a19, err);
+      __auto_type m9t4 = s->status;
+    { __typeof__(m9t3) m9t5 = m9t3; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
+    err->i[0] = m9t4;
+    }
     m9_raise (err, &Llm_ServerError);
     m9_site (err, 508, m9pn);
     goto L_ret;
@@ -999,8 +1016,12 @@ bool Llm_Next (m9_pool *pool, Http_Stream * *s, m9_pool *s_pool, Llm_Delta *d, m
       if (e != NULL) {
         Http_CloseStream (s, s_pool, err);
         if (err->exc) { m9ln = 540; goto L_hdl_m9t1; };
-        { __typeof__(Llm_ErrorText (data, err)) m9t9 = Llm_ErrorText (data, err); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
-        err->i[0] = INT64_C(200);
+        {
+          __auto_type m9t9 = Llm_ErrorText (data, err);
+          __auto_type m9t10 = INT64_C(200);
+        { __typeof__(m9t9) m9t11 = m9t9; err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
+        err->i[0] = m9t10;
+        }
         m9_raise (err, &Llm_ServerError);
         m9_site (err, 541, m9pn);
         goto L_hdl_m9t1;
@@ -1030,12 +1051,12 @@ bool Llm_Next (m9_pool *pool, Http_Stream * *s, m9_pool *s_pool, Llm_Delta *d, m
             { Json_Node * tc = Json_Field (delta, ((m9_sl_UTF8){ (uint8_t *) m9s88, 10 }), err);
             if (err->exc) { m9ln = 550; goto L_hdl_m9t1; };
             if (tc != NULL) {
-              bool m9t10 = (!Json_IsNull (tc, err));
+              bool m9t12 = (!Json_IsNull (tc, err));
               if (err->exc) { m9ln = 551; goto L_hdl_m9t1; };
-              if (m9t10) {
+              if (m9t12) {
                 Http_CloseStream (s, s_pool, err);
                 if (err->exc) { m9ln = 552; goto L_hdl_m9t1; };
-                { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s89, 20 })) m9t11 = ((m9_sl_UTF8){ (uint8_t *) m9s89, 20 }); err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
+                { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s89, 20 })) m9t13 = ((m9_sl_UTF8){ (uint8_t *) m9s89, 20 }); err->s[0].p = m9t13.p; err->s[0].len = m9t13.len; m9_pay_keep (err, 0, sizeof (*m9t13.p)); }
                 m9_raise (err, &Llm_FormatError);
                 m9_site (err, 553, m9pn);
                 goto L_hdl_m9t1;
@@ -1046,7 +1067,7 @@ bool Llm_Next (m9_pool *pool, Http_Stream * *s, m9_pool *s_pool, Llm_Delta *d, m
       } else {
         Http_CloseStream (s, s_pool, err);
         if (err->exc) { m9ln = 559; goto L_hdl_m9t1; };
-        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s90, 23 })) m9t12 = ((m9_sl_UTF8){ (uint8_t *) m9s90, 23 }); err->s[0].p = m9t12.p; err->s[0].len = m9t12.len; m9_pay_keep (err, 0, sizeof (*m9t12.p)); }
+        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s90, 23 })) m9t14 = ((m9_sl_UTF8){ (uint8_t *) m9s90, 23 }); err->s[0].p = m9t14.p; err->s[0].len = m9t14.len; m9_pay_keep (err, 0, sizeof (*m9t14.p)); }
         m9_raise (err, &Llm_FormatError);
         m9_site (err, 560, m9pn);
         goto L_hdl_m9t1;
@@ -1054,9 +1075,9 @@ bool Llm_Next (m9_pool *pool, Http_Stream * *s, m9_pool *s_pool, Llm_Delta *d, m
       { Json_Node * u = Json_Field (doc, ((m9_sl_UTF8){ (uint8_t *) m9s91, 5 }), err);
       if (err->exc) { m9ln = 562; goto L_hdl_m9t1; };
       if (u != NULL) {
-        bool m9t13 = (!Json_IsNull (u, err));
+        bool m9t15 = (!Json_IsNull (u, err));
         if (err->exc) { m9ln = 563; goto L_hdl_m9t1; };
-        if (m9t13) {
+        if (m9t15) {
           { __typeof__((*d).promptTokens) m9v = Llm_CountOf (u, ((m9_sl_UTF8){ (uint8_t *) m9s92, 13 }), err);
             if (err->exc) { m9ln = 564; goto L_hdl_m9t1; };
             (*d).promptTokens = m9v;
@@ -1085,7 +1106,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     Http_CloseStream (s, s_pool, err);
     if (err->exc) { m9ln = 574; goto L_ret; };
-    { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s95, 26 }), m9_utf_of_i64 (err->res, (int64_t) (row), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s96, 1 }), err), m9_utf_of_i64 (err->res, (int64_t) (col), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s97, 2 }), err), m, err), ((m9_sl_UTF8){ (uint8_t *) m9s98, 1 }), err)) m9t14 = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s95, 26 }), m9_utf_of_i64 (err->res, (int64_t) (row), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s96, 1 }), err), m9_utf_of_i64 (err->res, (int64_t) (col), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s97, 2 }), err), m, err), ((m9_sl_UTF8){ (uint8_t *) m9s98, 1 }), err); err->s[0].p = m9t14.p; err->s[0].len = m9t14.len; m9_pay_keep (err, 0, sizeof (*m9t14.p)); }
+    { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s95, 26 }), m9_utf_of_i64 (err->res, (int64_t) (row), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s96, 1 }), err), m9_utf_of_i64 (err->res, (int64_t) (col), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s97, 2 }), err), m, err), ((m9_sl_UTF8){ (uint8_t *) m9s98, 1 }), err)) m9t16 = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s95, 26 }), m9_utf_of_i64 (err->res, (int64_t) (row), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s96, 1 }), err), m9_utf_of_i64 (err->res, (int64_t) (col), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s97, 2 }), err), m, err), ((m9_sl_UTF8){ (uint8_t *) m9s98, 1 }), err); err->s[0].p = m9t16.p; err->s[0].len = m9t16.len; m9_pay_keep (err, 0, sizeof (*m9t16.p)); }
     m9_raise (err, &Llm_FormatError);
     m9_site (err, 575, m9pn);
     goto L_ret;
@@ -1096,7 +1117,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     Http_CloseStream (s, s_pool, err);
     if (err->exc) { m9ln = 577; goto L_ret; };
-    { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s99, 21 }), m, err)) m9t15 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s99, 21 }), m, err); err->s[0].p = m9t15.p; err->s[0].len = m9t15.len; m9_pay_keep (err, 0, sizeof (*m9t15.p)); }
+    { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s99, 21 }), m, err)) m9t17 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s99, 21 }), m, err); err->s[0].p = m9t17.p; err->s[0].len = m9t17.len; m9_pay_keep (err, 0, sizeof (*m9t17.p)); }
     m9_raise (err, &Llm_FormatError);
     m9_site (err, 578, m9pn);
     goto L_ret;
@@ -1178,8 +1199,12 @@ void Llm_Collect (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, Http_Stream * *s,
   bool m9t3 = (Text_EqUtf ((*r).finish, ((m9_sl_UTF8){ (uint8_t *) m9s100, 6 }), err) && (!(*c).allowTruncated));
   if (err->exc) { m9ln = 608; goto L_ret; };
   if (m9t3) {
-    err->i[0] = (*r).completionTokens;
-    err->i[1] = (*r).reasoningTokens;
+    {
+      __auto_type m9t4 = (*r).completionTokens;
+      __auto_type m9t5 = (*r).reasoningTokens;
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &Llm_Truncated);
     m9_site (err, 609, m9pn);
     goto L_ret;

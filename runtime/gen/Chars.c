@@ -200,8 +200,12 @@ uint32_t Chars_StrI (m9_sl_UTF8 s, int64_t x, Chars_Index *ix, m9_state *err)
     goto L_ret;
   }
   if (((x < INT64_C(0)) || (x >= (*ix).count))) {
-    err->i[0] = x;
-    err->i[1] = (*ix).count;
+    {
+      __auto_type m9t4 = x;
+      __auto_type m9t5 = (*ix).count;
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 152, m9pn);
     goto L_ret;
@@ -210,11 +214,11 @@ uint32_t Chars_StrI (m9_sl_UTF8 s, int64_t x, Chars_Index *ix, m9_state *err)
     if (err->exc) { m9ln = 153; goto L_ret; };
     at = m9v;
   }
-  { __typeof__(w) m9t4to;
+  { __typeof__(w) m9t6to;
   w = m9_mul_i64 ((m9_div_i64 (x, Chars_Block, err)), (m9_div_i64 (Chars_Block, INT64_C(32), err)), err);
-  m9t4to = m9_sub_i64 (m9_div_i64 (x, INT64_C(32), err), INT64_C(1), err);
+  m9t6to = m9_sub_i64 (m9_div_i64 (x, INT64_C(32), err), INT64_C(1), err);
   if (err->exc) { m9ln = 154; goto L_ret; };
-  if (w <= m9t4to) for (;;) {
+  if (w <= m9t6to) for (;;) {
     { __typeof__((*(int64_t *) m9_at ((*ix).tags.p, w, (*ix).tags.len, sizeof (int64_t), err))) m9a4 = (*(int64_t *) m9_at ((*ix).tags.p, w, (*ix).tags.len, sizeof (int64_t), err));
       if (err->exc) { m9ln = 155; goto L_ret; };
     { __typeof__(at) m9v = m9_add_i64 (m9_add_i64 (at, INT64_C(32), err), Chars_Widths (m9a4, err), err);
@@ -222,7 +226,7 @@ uint32_t Chars_StrI (m9_sl_UTF8 s, int64_t x, Chars_Index *ix, m9_state *err)
       at = m9v;
     }
     }
-    if ((uint64_t) m9t4to - (uint64_t) w < (uint64_t) 1) break;
+    if ((uint64_t) m9t6to - (uint64_t) w < (uint64_t) 1) break;
     w += 1;
   } }
   { __typeof__(r) m9v = m9_mod_i64 (x, INT64_C(32), err);

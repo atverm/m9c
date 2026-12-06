@@ -2546,6 +2546,81 @@ int m9_remove (const void *path)
 #endif
 }
 
+/* ---- links and directories (Io.Symlink, ReadLink, IsLink, IsDir,
+   RemoveDir; 2026-12-05, from the maps port's release publishing).
+   Each answers 0 or a length on success and -1 on failure, errno set
+   on POSIX.  None follows a link where the caller asks about the link
+   itself: m9_islink and m9_isdir use lstat.  Windows has
+   CreateSymbolicLinkW, with the unprivileged flag that Developer Mode
+   or the privilege allows, and reparse-point attributes.  It has no
+   plain readlink, so m9_readlink answers -1 there, and Io says so. */
+int m9_symlink (const void *target, const void *path)
+{
+#ifdef _WIN32
+  wchar_t wt[M9_WPATH_MAX], wp[M9_WPATH_MAX];
+  DWORD flags = 0x2;                 /* SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE */
+  DWORD a;
+  if (m9_wide ((const char *) target, wt, M9_WPATH_MAX) != 0) return -1;
+  if (m9_wide ((const char *) path, wp, M9_WPATH_MAX) != 0) return -1;
+  a = GetFileAttributesW (wt);
+  if (a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY)) flags |= 0x1;
+  return CreateSymbolicLinkW (wp, wt, flags) ? 0 : -1;
+#else
+  return symlink ((const char *) target, (const char *) path) == 0 ? 0 : -1;
+#endif
+}
+
+int64_t m9_readlink (const void *path, void *buf, int64_t cap)
+{
+#ifdef _WIN32
+  (void) path; (void) buf; (void) cap;
+  return -1;
+#else
+  ssize_t n = readlink ((const char *) path, (char *) buf, (size_t) cap);
+  return n < 0 ? -1 : (int64_t) n;
+#endif
+}
+
+int m9_islink (const void *path)
+{
+#ifdef _WIN32
+  wchar_t wp[M9_WPATH_MAX];
+  DWORD a;
+  if (m9_wide ((const char *) path, wp, M9_WPATH_MAX) != 0) return 0;
+  a = GetFileAttributesW (wp);
+  return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_REPARSE_POINT) ? 1 : 0;
+#else
+  struct stat st;
+  return lstat ((const char *) path, &st) == 0 && S_ISLNK (st.st_mode) ? 1 : 0;
+#endif
+}
+
+int m9_isdir (const void *path)
+{
+#ifdef _WIN32
+  wchar_t wp[M9_WPATH_MAX];
+  DWORD a;
+  if (m9_wide ((const char *) path, wp, M9_WPATH_MAX) != 0) return 0;
+  a = GetFileAttributesW (wp);
+  return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY)
+         && !(a & FILE_ATTRIBUTE_REPARSE_POINT) ? 1 : 0;
+#else
+  struct stat st;
+  return lstat ((const char *) path, &st) == 0 && S_ISDIR (st.st_mode) ? 1 : 0;
+#endif
+}
+
+int m9_rmdir (const void *path)
+{
+#ifdef _WIN32
+  wchar_t wp[M9_WPATH_MAX];
+  if (m9_wide ((const char *) path, wp, M9_WPATH_MAX) != 0) return -1;
+  return _wrmdir (wp) == 0 ? 0 : -1;
+#else
+  return rmdir ((const char *) path) == 0 ? 0 : -1;
+#endif
+}
+
 /* ---- system log ------------------------------------------------
    Two libc traps are answered here rather than passed on.
 

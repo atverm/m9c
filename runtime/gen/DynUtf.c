@@ -274,8 +274,12 @@ m9_sl_UTF8 DynUtf_View (DynUtf_DString * d, m9_state *err)
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    err->i[0] = INT64_C(0);
-    err->i[1] = d->len;
+    {
+      __auto_type m9t4 = INT64_C(0);
+      __auto_type m9t5 = d->len;
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 207, m9pn);
     goto L_ret;
@@ -308,8 +312,12 @@ m9_sl_UTF8 DynUtf_ViewIn (m9_pool *pool, DynUtf_DString * d, m9_state *err)
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    err->i[0] = INT64_C(0);
-    err->i[1] = d->len;
+    {
+      __auto_type m9t4 = INT64_C(0);
+      __auto_type m9t5 = d->len;
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 214, m9pn);
     goto L_ret;
@@ -550,8 +558,12 @@ static void DynUtf_Put (DynUtf_DString * *d, m9_pool *d_pool, int64_t v, m9_stat
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    err->i[0] = v;
-    err->i[1] = INT64_C(256);
+    {
+      __auto_type m9t3 = v;
+      __auto_type m9t4 = INT64_C(256);
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 142, m9pn);
     goto L_ret;

@@ -1,0 +1,155 @@
+MODULE StreamWrite ;
+
+(* streamwrite DIR: the files streamwrite.sh holds Parquet's stream
+   writer (StreamBegin, StreamAdd, StreamEnd) to.  Every value is made
+   from the row's number from 0, so the rows r0 .. r0 + n - 1 can be
+   made as a frame of their own (Rows):
+
+     DIR/whole.parquet   2,500 rows by WriteOpt, row groups of 100
+     DIR/stream.parquet  the same rows streamed as 1,000 + 1,300 + 200:
+                         whole multiples of 100 but the last, so the
+                         bytes must be whole.parquet's
+     DIR/ragged.parquet  the same rows as 77 + 1,000 + 1,423: row
+                         groups of 77, 100 x 10, 100 x 14 and 23
+     DIR/refused.parquet rows 0 .. 999, then a frame with a column more
+                         (refused), then ended: the 1,000 rows
+
+   and it prints one line a refusal it met: "refused other columns"
+   and "refused no frame".  The options are those m9bus writes with:
+   row groups, INT64 statistics, NULLs by mask, zstd. *)
+
+IMPORT Faults ;
+IMPORT Frame ;
+IMPORT Io ;
+IMPORT Parquet ;
+
+CONST
+  N = 2500 ;
+
+VAR
+  pool : POOL ;
+
+(* Rows answers rows r0 .. r0 + n - 1; extra adds a column 'x'. *)
+PROCEDURE Rows (r0, n: I64 ; extra: BOOL) : PTR Frame.Fr IN pool
+  RAISES Faults.SizeError, Frame.Duplicate, ValueRange =
+VAR
+  f : PTR Frame.Fr IN pool ;
+  off, t, neg : SLICE OF I64 ;
+  v : SLICE OF F64 ;
+  st : SLICE OF STR ;
+  b, vn, sn, bn, nn : SLICE OF BOOL ;
+  i, r : I64 ;
+BEGIN
+  f := Frame.New (pool, n) ;
+  off := NEW (pool, I64, n) ;
+  t := NEW (pool, I64, n) ;
+  neg := NEW (pool, I64, n) ;
+  v := NEW (pool, F64, n) ;
+  st := NEW (pool, STR, n) ;
+  b := NEW (pool, BOOL, n) ;
+  vn := NEW (pool, BOOL, n) ;
+  sn := NEW (pool, BOOL, n) ;
+  bn := NEW (pool, BOOL, n) ;
+  nn := NEW (pool, BOOL, n) ;
+  FOR i := 0 TO n - 1 DO
+    r := r0 + i ;
+    off[i] := 1000 + r ;
+    t[i] := 1796000000000 + r * 2000 ;
+    neg[i] := 50 - r * 7 ;
+    v[i] := F64 (r) * 0.5 ;
+    b[i] := r MOD 2 = 0 ;
+    vn[i] := r MOD 4 = 1 ;
+    sn[i] := r MOD 5 = 2 ;
+    bn[i] := r MOD 3 = 0 ;
+    nn[i] := r MOD 6 = 5 OR (r >= 20 AND r <= 24) ;
+    st[i] := 'r' ;
+    IF r MOD 7 = 0 THEN st[i] := '' ELSIF r MOD 11 = 3 THEN st[i] := 'CO₂' ELSIF r MOD 13 = 5 THEN st[i] := 'é' END
+  END ;
+  Frame.AddI64 (pool, f, 'off', off, -9223372036854775807 - 1) ;
+  Frame.AddI64 (pool, f, 't', t, -9223372036854775807 - 1) ;
+  Frame.AddI64 (pool, f, 'neg', neg, -9223372036854775807 - 1) ;
+  Frame.AddF64 (pool, f, 'v', v, -9999.0) ;
+  Frame.AddStrs (pool, f, 's', st) ;
+  Frame.AddBools (pool, f, 'b', b) ;
+  Frame.AddBools (pool, f, 'v?', vn) ;
+  Frame.AddBools (pool, f, 's?', sn) ;
+  Frame.AddBools (pool, f, 'b?', bn) ;
+  Frame.AddBools (pool, f, 'neg?', nn) ;
+  IF extra THEN Frame.AddI64 (pool, f, 'x', off, -9223372036854775807 - 1) END ;
+  RETURN f
+END Rows ;
+
+PROCEDURE Opts () : Parquet.Options =
+VAR o : Parquet.Options ;
+BEGIN
+  o.rowGroup := 100 ;
+  o.statCols := NEW (pool, STR, 3) ;
+  o.statCols[0] := 'off' ; o.statCols[1] := 't' ; o.statCols[2] := 'neg' ;
+  o.nullOf := NEW (pool, STR, 4) ;
+  o.nullBy := NEW (pool, STR, 4) ;
+  o.nullOf[0] := 'v' ; o.nullBy[0] := 'v?' ;
+  o.nullOf[1] := 's' ; o.nullBy[1] := 's?' ;
+  o.nullOf[2] := 'b' ; o.nullBy[2] := 'b?' ;
+  o.nullOf[3] := 'neg' ; o.nullBy[3] := 'neg?' ;
+  o.codec := Parquet.CodecZstd ;
+  RETURN o
+END Opts ;
+
+(* Streamed writes the rows as frames of the sizes in parts. *)
+PROCEDURE Streamed (RO path: STR ; RO parts: SLICE OF I64)
+  RAISES Io.IOError, Faults.BadArg, Faults.SizeError, Frame.Duplicate, ValueRange, Overflow, IndexError =
+VAR
+  s : Parquet.Stream ;
+  i, r0 : I64 ;
+BEGIN
+  Parquet.StreamBegin (pool, path, Opts (), s) ;
+  r0 := 0 ;
+  FOR i := 0 TO LEN (parts) - 1 DO
+    Parquet.StreamAdd (pool, s, Rows (r0, parts[i], FALSE)) ;
+    r0 := r0 + parts[i]
+  END ;
+  Parquet.StreamEnd (pool, s)
+END Streamed ;
+
+CONST
+  Even = [1000, 1300, 200] ;
+  Ragged = [77, 1000, 1423] ;
+
+PROCEDURE Run (RO dir: STR)
+  RAISES Io.IOError, Faults.BadArg, Faults.SizeError, Frame.Duplicate, ValueRange, Overflow, IndexError =
+VAR
+  s, e : Parquet.Stream ;
+  even, ragged : SLICE OF I64 ;
+  i : I64 ;
+BEGIN
+  Parquet.WriteOpt (pool, Rows (0, N, FALSE), dir + '/whole.parquet', Opts ()) ;
+  even := NEW (pool, I64, LEN (Even)) ;
+  FOR i := 0 TO LEN (Even) - 1 DO even[i] := Even[i] END ;
+  ragged := NEW (pool, I64, LEN (Ragged)) ;
+  FOR i := 0 TO LEN (Ragged) - 1 DO ragged[i] := Ragged[i] END ;
+  Streamed (dir + '/stream.parquet', even) ;
+  Streamed (dir + '/ragged.parquet', ragged) ;
+  Parquet.StreamBegin (pool, dir + '/refused.parquet', Opts (), s) ;
+  Parquet.StreamAdd (pool, s, Rows (0, 1000, FALSE)) ;
+  BEGIN
+    Parquet.StreamAdd (pool, s, Rows (1000, 100, TRUE))
+  EXCEPT
+  | Faults.BadArg : Io.WriteLine ('refused other columns')
+  END ;
+  Parquet.StreamEnd (pool, s) ;
+  Parquet.StreamBegin (pool, dir + '/empty.parquet', Opts (), e) ;
+  BEGIN
+    Parquet.StreamEnd (pool, e)
+  EXCEPT
+  | Faults.BadArg : Io.WriteLine ('refused no frame')
+  END
+END Run ;
+
+BEGIN
+  Run (Io.Arg (pool, 1))
+EXCEPT
+| Io.IOError (m) : Io.ErrLine ('streamwrite: ' + m) ; Io.Halt (1)
+| Faults.BadArg (m) : Io.ErrLine ('streamwrite: ' + m) ; Io.Halt (1)
+| Frame.Duplicate : Io.ErrLine ('streamwrite: a duplicate column') ; Io.Halt (1)
+| Faults.SizeError, ValueRange, Overflow, IndexError : Io.ErrLine ('streamwrite: a value out of range') ; Io.Halt (1)
+END StreamWrite.

@@ -24,6 +24,11 @@ extern int64_t m9_read_file (const void *, void *, int64_t);
 extern int64_t m9_utf_adopt_p (const void *, int64_t, void *);
 extern int m9_mkdir (const void *);
 extern int m9_rename (const void *, const void *);
+extern int m9_symlink (const void *, const void *);
+extern int64_t m9_readlink (const void *, void *, int64_t);
+extern int m9_islink (const void *);
+extern int m9_isdir (const void *);
+extern int m9_rmdir (const void *);
 extern int m9_write_file (const void *, const void *, size_t);
 extern int m9_append_file (const void *, const void *, size_t);
 

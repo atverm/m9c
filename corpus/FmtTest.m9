@@ -160,9 +160,80 @@ EXCEPT
 | ValueRange : Check.That (t, 'the UTF parses raise nothing', FALSE)
 END Utfs ;
 
+(* Generals holds General to Python's '%.*g' and Round to Python's
+   round (x, n), both CPython's own dtoa (runtime/test/gold/
+   FmtGeneral.gold, written by tools/fmtgeneral.py).  Round's answers
+   are compared as Bits, so a sign of zero or a NaN counts. *)
+PROCEDURE Generals () =
+VAR
+  gold : STR ;
+  xs : SLICE OF F64 ;
+  ns : SLICE OF I64 ;
+  got, want : SLICE OF STR ;
+  rw : SLICE OF F64 ;
+  i : I64 ;
+BEGIN
+  gold := Check.GoldPath ('FmtGeneral.gold') ;
+  xs := Check.GoldF64s (t, gold, 'general.x') ;
+  ns := Check.GoldI64s (t, gold, 'general.n') ;
+  got := NEW (pool, STR, LEN (xs)) ;
+  FOR i := 0 TO LEN (xs) - 1 DO got[i] := Text.Keep (pool, Fmt.General (xs[i], ns[i])) END ;
+  Check.That (t, 'the golden file has General cases', LEN (xs) >= 3600) ;
+  Check.EqStrs (t, "General = Python's '%.*g'", got, Check.GoldStrs (t, gold, 'general.want')) ;
+
+  xs := Check.GoldF64s (t, gold, 'round.x') ;
+  ns := Check.GoldI64s (t, gold, 'round.n') ;
+  rw := Check.GoldF64s (t, gold, 'round.want') ;
+  got := NEW (pool, STR, LEN (xs)) ;
+  want := NEW (pool, STR, LEN (xs)) ;
+  FOR i := 0 TO LEN (xs) - 1 DO
+    got[i] := Text.Keep (pool, Fmt.Bits (Fmt.Round (xs[i], ns[i]))) ;
+    want[i] := Text.Keep (pool, Fmt.Bits (rw[i]))
+  END ;
+  Check.That (t, 'the golden file has Round cases', LEN (xs) >= 2400) ;
+  Check.EqStrs (t, "Round = Python's round (x, n), to the bit", got, want) ;
+
+  (* These checks are by hand, so that a reader sees the rule without
+     the golden. *)
+  Check.EqStr (t, 'General 1e-05 goes to the exponent form', Fmt.General (0.00001, 6), '1e-05') ;
+  Check.EqStr (t, 'General 0.0001 does not', Fmt.General (0.0001, 6), '0.0001') ;
+  Check.EqStr (t, 'General drops trailing zeros', Fmt.General (2.5, 10), '2.5') ;
+  Check.EqStr (t, 'General -0.0 keeps its sign', Fmt.General (-0.0, 6), '-0') ;
+  Check.EqStr (t, 'General: a carry moves the exponent', Fmt.General (99999.5, 5), '1e+05') ;
+  Check.That (t, 'Round 2.675 to 2 is 2.67: the double is below the half', Fmt.Round (2.675, 2) = 2.67) ;
+  Check.EqStr (t, 'Round -0.4 to 0 keeps the sign', Fmt.Bits (Fmt.Round (-0.4, 0)), Fmt.Bits (-0.0)) ;
+  Check.That (t, 'General refuses 19 digits', GeneralRefused (19)) ;
+  Check.That (t, 'and a negative count', GeneralRefused (-1)) ;
+  Check.That (t, 'Round refuses negative decimals', RoundRefused ())
+EXCEPT
+| ValueRange : Check.That (t, 'General or Round refused a golden value', FALSE)
+| IndexError : Check.That (t, 'the General golden lines differ in length', FALSE)
+END Generals ;
+
+PROCEDURE GeneralRefused (n: I64) : BOOL =
+VAR
+  s : STR ;
+BEGIN
+  s := Fmt.General (1.0, n) ;
+  RETURN FALSE
+EXCEPT
+| ValueRange : RETURN TRUE
+END GeneralRefused ;
+
+PROCEDURE RoundRefused () : BOOL =
+VAR
+  v : F64 ;
+BEGIN
+  v := Fmt.Round (1234.5, -2) ;
+  RETURN FALSE
+EXCEPT
+| ValueRange : RETURN TRUE
+END RoundRefused ;
+
 BEGIN
   Parses () ;
   Formats () ;
+  Generals () ;
   Check.That (t, 'Fixed refuses more than MaxDecimals', TooMany ()) ;
   Check.That (t, 'ParseF64 refuses a decimal beyond the largest double', Refused ('1.7976931348623159e308')) ;
   Check.That (t, 'and its negative', Refused ('-1e400')) ;

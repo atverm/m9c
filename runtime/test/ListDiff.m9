@@ -162,8 +162,9 @@ CONST
      it instead. *)
   NoBattery = ['Lex', 'Ast', 'Parse', 'Print', 'Sem', 'Gen', 'Doc', 'Diag',
                'M9c', 'Review', 'Check', 'Arrays', 'Numeric', 'Png', 'NbCells',
-               'NbShow', 'ExportDef', 'ExportUse', 'Pg', 'Sparql', 'Rdf', 'Regex', 'Xml', 'Hash', 'Smtp', 'Rsa', 'Map',
-               'Parquet', 'Seq', 'JsonUtf', 'Chars', 'DynUtf', 'Chan', 'Jobs', 'Sup', 'M9f', 'ExplainTab', 'Explain', 'Llm'] ;
+               'NbShow', 'ExportDef', 'ExportUse', 'Pg', 'Sparql', 'Rdf', 'Regex', 'Xml', 'Hash', 'Smtp', 'Tcp', 'Rsa', 'Map',
+               'Parquet', 'Seq', 'JsonUtf', 'Chars', 'DynUtf', 'Chan', 'Jobs', 'Sup', 'M9f', 'ExplainTab', 'Explain', 'Llm',
+               'Geom', 'GeoJson', 'Proj', 'Tiff'] ;
   NoBatteryWhy = ['lexdiff, comdiff and the token-count golden',
                   'parsediff (every node kind printed back)',
                   'parsediff and the parse probes',
@@ -189,6 +190,7 @@ CONST
                   'xml.sh (XmlTest over the W3C conformance suite, fetched) and m9test (the cases by hand)',
                   'm9test (HashTest, against hashlib goldens)',
                   'smtp.sh (SmtpFix against aiosmtpd, judged by Python email) and m9test (SmtpTest, the message against goldens)',
+                  'tcp.sh (TcpFix against Python sockets) and m9test (TcpTest)',
                   'm9test (RsaTest, against signatures and forgeries from Python cryptography)',
                   'm9test (MapTest, against pyproj, numpy and the Natural Earth file)',
                   "m9test (ParquetTest, pyarrow's files against what pyarrow reads) and columnar.sh (pyarrow reads what the writer wrote)",
@@ -202,7 +204,11 @@ CONST
                   'm9f (every tracked .m9 round-trips, a hand-written .m9f converts and checks)',
                   'diagdiff (MkDiagnose writes it, every probe finds its own entry)',
                   'diagdiff (the self-check) and m9c.sh (the line under real refusals)',
-                  'm9test (LlmTest offline, replies recorded from sglang) and llm.sh (llmfix plays the server, Python json judges the requests)'] ;
+                  'm9test (LlmTest offline, replies recorded from sglang) and llm.sh (llmfix plays the server, Python json judges the requests)',
+                  'm9test (GeoJsonTest writes the shapes it holds; GDAL 3.12.4 judges)',
+                  'm9test (GeoJsonTest, against GDAL 3.12.4 files and json.loads)',
+                  'm9test (ProjTest, against pyproj 3.8.0 forward, back and off the map)',
+                  'm9test (TiffTest, against files rasterio 1.5.2 wrote and its dataset.sample)'] ;
   GendiffFixtures = ['LibmGate', 'KindUse', 'EnumUse', 'Palette'] ;
 
 TYPE

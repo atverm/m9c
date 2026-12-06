@@ -274,6 +274,57 @@ EXCEPT
 | IndexError : Check.That (t, path + ': no IndexError', FALSE)
 END StrStore ;
 
+(* BoolStore holds dtype |b1 to zarr-python, read as 0 and 1, and the
+   fills of missing chunks (runtime/test/zarrbool/bools.zarr and
+   gold/ZarrBool.gold, tools/zarrboolgold.py).  fixed is the ICOS ocean
+   store's _obs/fixed, its metadata copied: 476 bools, blosc lz4,
+   fill null.  ontrue and onfalse fill a missing chunk with true and
+   false.  flags is |S1 with fill 'U' and a missing chunk, which read as
+   zero bytes until 2026-12-05. *)
+PROCEDURE BoolStore () RAISES ZarrStore.StoreError, ZarrStore.FormatError, ValueRange =
+VAR
+  st : SHARED PTR ZarrStore.Store ;
+  a : PTR ZarrStore.Array ;
+  bg : STR ;
+  want, got, idx : SLICE OF I64 ;
+  k, j, n, ones : I64 ;
+  name : STR ;
+  names : SLICE OF STR ;
+BEGIN
+  bg := Check.GoldPath ('ZarrBool.gold') ;
+  st := ZarrStore.Open ('file://runtime/test/zarrbool/bools.zarr/') ;
+  names := Text.Split ('fixed ontrue onfalse flags', ' ') ;
+  idx := NEW (pool, I64, 1) ;
+  FOR k := 0 TO LEN (names) - 1 DO
+    name := names[k] ;
+    a := ZarrStore.OpenArray (st, name) ;
+    want := Check.GoldI64s (t, bg, name + '.values') ;
+    n := ZarrStore.Extent (a, 0) ;
+    Check.EqI64 (t, name + ': its length', n, LEN (want)) ;
+    got := NEW (pool, I64, n) ;
+    ones := 0 ;
+    FOR j := 0 TO n - 1 DO
+      idx[0] := j ;
+      got[j] := ZarrStore.GetI64 (a, idx) ;
+      ones := ones + got[j]
+    END ;
+    Check.EqI64s (t, name + ': every value as zarr-python reads it, missing chunks as the fill', got, want) ;
+    IF NOT Text.Eq (name, 'flags') THEN
+      Check.EqI64 (t, name + ': the count of true', ones, Check.GoldI64 (t, bg, name + '.ones'))
+    END ;
+    ZarrStore.CloseArray (a)
+  END ;
+  a := ZarrStore.OpenArray (st, 'fixed') ;
+  Check.That (t, 'fixed: fill null is no fill', NOT ZarrStore.HasFill (a)) ;
+  ZarrStore.CloseArray (a) ;
+  a := ZarrStore.OpenArray (st, 'ontrue') ;
+  Check.That (t, 'ontrue: fill true is 1', ZarrStore.HasFill (a) AND I64 (ZarrStore.Fill (a)) = 1) ;
+  ZarrStore.CloseArray (a) ;
+  ZarrStore.Close (st)
+EXCEPT
+| IndexError : Check.That (t, 'bools.zarr: no IndexError', FALSE)
+END BoolStore ;
+
 BEGIN
   gold := Check.GoldPath ('ZarrStore.gold') ;
   IF Io.Exists (Co2 + '/.zarray') THEN
@@ -287,6 +338,7 @@ BEGIN
   END ;
   StrStore ('runtime/test/zarrvlen/names.zarr') ;
   StrStore ('runtime/test/zarrvlen/names-raw.zarr') ;
+  BoolStore () ;
   Io.Halt (Check.Done (t, 'ZarrStore'))
 EXCEPT
 | ZarrStore.StoreError (msg) :

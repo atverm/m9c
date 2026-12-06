@@ -261,10 +261,16 @@ Grib_Index Grib_BuildIndex (m9_sl_BYTE data, m9_state *err)
     }
   }
   if ((n == INT64_C(0))) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s4, 10 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s4, 10 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
-    { __typeof__(((m9_sl_UTF8){ NULL, 0 })) m9t4 = ((m9_sl_UTF8){ NULL, 0 }); err->s[1].p = m9t4.p; err->s[1].len = m9t4.len; m9_pay_keep (err, 1, sizeof (*m9t4.p)); }
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s5, 28 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s5, 28 }); err->s[2].p = m9t5.p; err->s[2].len = m9t5.len; m9_pay_keep (err, 2, sizeof (*m9t5.p)); }
-    err->i[0] = INT64_C(0);
+    {
+      __auto_type m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s4, 10 });
+      __auto_type m9t4 = ((m9_sl_UTF8){ NULL, 0 });
+      __auto_type m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s5, 28 });
+      __auto_type m9t6 = INT64_C(0);
+    { __typeof__(m9t3) m9t7 = m9t3; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
+    { __typeof__(m9t4) m9t8 = m9t4; err->s[1].p = m9t8.p; err->s[1].len = m9t8.len; m9_pay_keep (err, 1, sizeof (*m9t8.p)); }
+    { __typeof__(m9t5) m9t9 = m9t5; err->s[2].p = m9t9.p; err->s[2].len = m9t9.len; m9_pay_keep (err, 2, sizeof (*m9t9.p)); }
+    err->i[0] = m9t6;
+    }
     m9_raise (err, &Grib_Error);
     m9_site (err, 464, m9pn);
     goto L_ret;
@@ -281,13 +287,13 @@ Grib_Index Grib_BuildIndex (m9_sl_BYTE data, m9_state *err)
   n = INT64_C(0);
   p = INT64_C(0);
   for (;;) {
-    bool m9t6 = (m9_add_i64 (p, INT64_C(16), err) <= (data).len);
+    bool m9t10 = (m9_add_i64 (p, INT64_C(16), err) <= (data).len);
     if (err->exc) { m9ln = 471; goto L_ret; };
-    if (!(m9t6)) break;
+    if (!(m9t10)) break;
     M9_YCHK ();
-    bool m9t7 = Grib_MsgAt (data, p, &(len), err);
+    bool m9t11 = Grib_MsgAt (data, p, &(len), err);
     if (err->exc) { m9ln = 472; goto L_ret; };
-    if (m9t7) {
+    if (m9t11) {
       (*(int64_t *) m9_at (ix.off.p, n, ix.off.len, sizeof (int64_t), err)) = p;
       if (err->exc) { m9ln = 473; goto L_ret; };
       (*(int64_t *) m9_at (ix.len.p, n, ix.len.len, sizeof (int64_t), err)) = len;
@@ -631,8 +637,12 @@ void Grib_Floats (Grib_Message * m, m9_sl_UTF8 key, m9_sl_F32 out, m9_state *err
     want = m9v;
   }
   if (((out).len != want)) {
-    err->i[0] = (out).len;
-    err->i[1] = want;
+    {
+      __auto_type m9t1 = (out).len;
+      __auto_type m9t2 = want;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 631, m9pn);
     goto L_ret;
@@ -677,8 +687,12 @@ void Grib_Doubles (Grib_Message * m, m9_sl_UTF8 key, m9_sl_F64 out, m9_state *er
     want = m9v;
   }
   if (((out).len != want)) {
-    err->i[0] = (out).len;
-    err->i[1] = want;
+    {
+      __auto_type m9t1 = (out).len;
+      __auto_type m9t2 = want;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 614, m9pn);
     goto L_ret;
@@ -901,10 +915,16 @@ L_hdl_m9t1: ;
   }
   goto L_ret;
 L_dn_m9t2: ;
-  { __typeof__(op) m9t3 = op; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
-  { __typeof__(key) m9t4 = key; err->s[1].p = m9t4.p; err->s[1].len = m9t4.len; m9_pay_keep (err, 1, sizeof (*m9t4.p)); }
-  { __typeof__(detail) m9t5 = detail; err->s[2].p = m9t5.p; err->s[2].len = m9t5.len; m9_pay_keep (err, 2, sizeof (*m9t5.p)); }
-  err->i[0] = code;
+  {
+    __auto_type m9t3 = op;
+    __auto_type m9t4 = key;
+    __auto_type m9t5 = detail;
+    __auto_type m9t6 = code;
+  { __typeof__(m9t3) m9t7 = m9t3; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
+  { __typeof__(m9t4) m9t8 = m9t4; err->s[1].p = m9t8.p; err->s[1].len = m9t8.len; m9_pay_keep (err, 1, sizeof (*m9t8.p)); }
+  { __typeof__(m9t5) m9t9 = m9t5; err->s[2].p = m9t9.p; err->s[2].len = m9t9.len; m9_pay_keep (err, 2, sizeof (*m9t9.p)); }
+  err->i[0] = m9t6;
+  }
   m9_raise (err, &Grib_Error);
   m9_site (err, 328, m9pn);
   goto L_ret;

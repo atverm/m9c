@@ -1,0 +1,44 @@
+MODULE BytesArray ;
+
+(* The wire boundary takes an ARRAY OF BYTE as it takes a SLICE OF BYTE.
+   Until 2026-12-04 the checker passed an array and the C compiler
+   refused the call: the array's struct went where the runtime wants a
+   slice (found by the GeoTIFF reader).  It prints what it reads back
+   and exits 1 on a difference. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+
+VAR
+  a8 : ARRAY 8 OF BYTE ;
+  a4 : ARRAY 4 OF BYTE ;
+  a2 : ARRAY 2 OF BYTE ;
+  s : SLICE OF BYTE ;
+  d : F64 ;
+  f : F32 ;
+  i, wrong : I64 ;
+
+BEGIN
+  wrong := 0 ;
+  F64.ToBytesLE (2.5, a8) ;
+  d := F64.FromBytesLE (a8) ;
+  Io.WriteLine ('array 8: ' + Fmt.Bits (d)) ;
+  IF d # 2.5 THEN wrong := wrong + 1 END ;
+  s := NEW (BYTE, 8) ;
+  FOR i := 0 TO 7 DO s[i] := a8[i] END ;
+  IF F64.FromBytesLE (s) # 2.5 THEN wrong := wrong + 1 END ;
+  F32.ToBytesLE (F32 (-0.75), a4) ;
+  f := F32.FromBytesLE (a4) ;
+  Io.WriteLine ('array 4: ' + Fmt.Short (F64 (f))) ;
+  IF f # F32 (-0.75) THEN wrong := wrong + 1 END ;
+  BEGIN
+    d := F64.FromBytesLE (a2) ;
+    Io.WriteLine ('array 2: read') ;
+    wrong := wrong + 1
+  EXCEPT
+  | IndexError : Io.WriteLine ('array 2: IndexError')
+  END ;
+  IF wrong > 0 THEN Io.Halt (1) END
+EXCEPT
+| IndexError, ValueRange : Io.WriteLine ('raised') ; Io.Halt (1)
+END BytesArray.

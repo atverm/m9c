@@ -45,6 +45,11 @@ extern int64_t m9_read_file (const void *, void *, int64_t);
 extern int64_t m9_utf_adopt_p (const void *, int64_t, void *);
 extern int m9_mkdir (const void *);
 extern int m9_rename (const void *, const void *);
+extern int m9_symlink (const void *, const void *);
+extern int64_t m9_readlink (const void *, void *, int64_t);
+extern int m9_islink (const void *);
+extern int m9_isdir (const void *);
+extern int m9_rmdir (const void *);
 extern int m9_write_file (const void *, const void *, size_t);
 extern int m9_append_file (const void *, const void *, size_t);
 extern int64_t m9_repr_double (double, void *);
@@ -1741,8 +1746,12 @@ static HttpServer_Route * HttpServer_RouteAt (HttpServer_Router * r, int64_t i, 
   HttpServer_Route * c = NULL; (void) c;
   int64_t j = 0; (void) j;
   if (((i < INT64_C(0)) || (i >= r->count))) {
-    err->i[0] = i;
-    err->i[1] = r->count;
+    {
+      __auto_type m9t1 = i;
+      __auto_type m9t2 = r->count;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 749, m9pn);
     goto L_ret;
@@ -1763,8 +1772,12 @@ static HttpServer_Route * HttpServer_RouteAt (HttpServer_Router * r, int64_t i, 
     }
     c = rt->next;
   }
-  err->i[0] = i;
-  err->i[1] = r->count;
+  {
+    __auto_type m9t3 = i;
+    __auto_type m9t4 = r->count;
+  err->i[0] = m9t3;
+  err->i[1] = m9t4;
+  }
   m9_raise (err, &m9_exc_IndexError);
   m9_site (err, 757, m9pn);
   goto L_ret;

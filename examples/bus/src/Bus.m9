@@ -1,0 +1,332 @@
+MODULE Bus ;
+
+(* Bus is the bus's program.  `bus serve --data=DIR --port=N` serves the
+   log's HTTP API (docs/log.md) on 127.0.0.1, each connection in a
+   TASK.
+
+     GET  /healthz
+     GET  /api/v1/topics
+     GET  /api/v1/topics/{topic}              the topic's state
+     PUT  /api/v1/topics/{topic}              create, or change settings
+     POST /api/v1/topics/{topic}/records      produce a batch
+     GET  /api/v1/topics/{topic}/records      read: from|since, max, wait
+     GET  /api/v1/groups/{group}/topics/{topic}
+     PUT  /api/v1/groups/{group}/topics/{topic}
+     GET  /api/v1/series/{topic}              one field (docs/page.md)
+     GET  /api/v1/adapters                    the mappings' counts
+     GET  /bus/, /bus/topic                   the page (docs/page.md)
+
+   With --mqtt-port=M the MQTT broker (docs/mqtt.md) runs beside the
+   API, in a THREAD of its own, and DIR/adapters.json maps its messages
+   to records (docs/adapters.md).  `bus mqtt --port=M` runs the broker
+   alone.
+
+   A topic holds slashes, so the path after /api/v1/topics/ is the
+   topic, with /records at its end for the records.  The path is cut
+   here, not by HttpServer.Segments: an empty segment, as in a//b, must
+   reach the name check and be refused.
+
+   This is the core of the m9bus repository.  That repository also
+   serves an Air Connect API, polls AirGradient monitors and has an
+   admin console; those parts are not in this example. *)
+
+IMPORT Adapt ;
+IMPORT DynStr ;
+IMPORT Fmt ;
+IMPORT Http ;
+IMPORT HttpServer ;
+IMPORT Io ;
+IMPORT Log ;
+IMPORT Mqtt ;
+IMPORT Page ;
+IMPORT System ;
+IMPORT Text ;
+IMPORT Time ;
+
+CONST
+  Json8 = 'application/json' ;
+  Topics = '/api/v1/topics' ;
+  Groups = '/api/v1/groups/' ;
+  BodyMax = 4194304 ;
+
+TYPE
+  (* Listen is what the broker's THREAD is handed. *)
+  Listen = RECORD
+    bind : STR ;
+    port : I64 ;
+  END [SHARABLE] ;
+
+VAR
+  pool : POOL ;
+
+PROCEDURE Broker (VAR l: PTR Listen) =
+BEGIN
+  Mqtt.Serve (l.bind, l.port)
+EXCEPT
+| Mqtt.Failed (why) : Io.ErrLine ('bus: mqtt: ' + why)
+| ValueRange : Io.ErrLine ('bus: mqtt: ValueRange')
+END Broker ;
+
+PROCEDURE Ok (status: I64 ; RO text: STR) : HttpServer.Response =
+BEGIN
+  RETURN HttpServer.WithHeader (HttpServer.Reply (status, Json8, text), 'Cache-Control', 'no-store')
+END Ok ;
+
+PROCEDURE Fail (status: I64 ; RO why: STR) : HttpServer.Response =
+BEGIN
+  RETURN HttpServer.Reply (status, 'text/plain; charset=utf-8', why)
+END Fail ;
+
+(* After answers s from byte n on. *)
+PROCEDURE After (VAR p: POOL ; RO s: STR ; n: I64) : STR RAISES ValueRange =
+VAR
+  b : SLICE OF BYTE ;
+BEGIN
+  b := OCTETS (s) ;
+  IF n >= LEN (b) THEN RETURN '' END ;
+  RETURN DynStr.Decoded (p, SLICE (b, n, LEN (b) - n))
+EXCEPT
+| IndexError : RAISE ValueRange
+END After ;
+
+(* Before answers the first n bytes of s. *)
+PROCEDURE Before (VAR p: POOL ; RO s: STR ; n: I64) : STR RAISES ValueRange =
+VAR
+  b : SLICE OF BYTE ;
+BEGIN
+  b := OCTETS (s) ;
+  IF n <= 0 THEN RETURN '' END ;
+  RETURN DynStr.Decoded (p, SLICE (b, 0, n))
+EXCEPT
+| IndexError : RAISE ValueRange
+END Before ;
+
+(* Num reads a query parameter as a whole number.  has says whether
+   it was there; ok whether it read. *)
+PROCEDURE Num (RO req: HttpServer.Request ; RO name: STR ; VAR has, ok: BOOL) : I64 =
+VAR
+  v : STR ;
+BEGIN
+  has := HttpServer.Query (req, name, v) ;
+  ok := TRUE ;
+  IF NOT has THEN RETURN 0 END ;
+  RETURN Io.ParseI64 (v)
+EXCEPT
+| ValueRange : ok := FALSE ; RETURN 0
+END Num ;
+
+PROCEDURE TopicReq (RO req: HttpServer.Request ; RO rest: STR) : HttpServer.Response
+  RAISES Log.Refused, Log.Missing, Log.Conflict, Log.Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  topic, body : STR ;
+  records, created, has, ok, useSince : BOOL ;
+  from, since, max, wait : I64 ;
+  answer : STR ;
+BEGIN
+  records := Text.EndsWith (rest, '/records') ;
+  topic := rest ;
+  IF records THEN topic := Before (scratch, rest, Text.BLen (rest) - 8) END ;
+  topic := Http.UrlDecode (topic) ;
+  body := DynStr.Decoded (scratch, req.body) ;
+  IF records AND Text.Eq (req.method, 'POST') THEN
+    RETURN Ok (200, Log.Produce (topic, body))
+  ELSIF records AND Text.Eq (req.method, 'GET') THEN
+    from := Num (req, 'from', has, ok) ;
+    IF NOT ok THEN RAISE Log.Refused ('from is a whole number') END ;
+    since := Num (req, 'since', useSince, ok) ;
+    IF NOT ok THEN RAISE Log.Refused ('since is a whole number') END ;
+    max := Num (req, 'max', has, ok) ;
+    IF NOT ok THEN RAISE Log.Refused ('max is a whole number') END ;
+    IF NOT has THEN max := 1000 END ;
+    wait := Num (req, 'wait', has, ok) ;
+    IF NOT ok THEN RAISE Log.Refused ('wait is a whole number') END ;
+    RETURN Ok (200, Log.Read (topic, from, since, useSince, max, wait))
+  ELSIF NOT records AND Text.Eq (req.method, 'GET') THEN
+    RETURN Ok (200, Log.TopicState (topic))
+  ELSIF NOT records AND Text.Eq (req.method, 'PUT') THEN
+    answer := Log.PutTopic (topic, body, created) ;
+    IF created THEN RETURN Ok (201, answer) END ;
+    RETURN Ok (200, answer)
+  END ;
+  RETURN Fail (405, 'no such method here')
+END TopicReq ;
+
+PROCEDURE GroupReq (RO req: HttpServer.Request ; RO rest: STR) : HttpServer.Response
+  RAISES Log.Refused, Log.Missing, Log.Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  k : I64 ;
+  group, topic : STR ;
+BEGIN
+  k := Text.Find (rest, '/topics/') ;
+  IF k < 0 THEN RETURN Fail (404, 'no such resource') END ;
+  group := Http.UrlDecode (Before (scratch, rest, k)) ;
+  topic := Http.UrlDecode (After (scratch, rest, k + 8)) ;
+  IF Text.Eq (req.method, 'GET') THEN RETURN Ok (200, Log.Place (group, topic)) END ;
+  IF Text.Eq (req.method, 'PUT') THEN
+    RETURN Ok (200, Log.PutPlace (group, topic, DynStr.Decoded (scratch, req.body)))
+  END ;
+  RETURN Fail (405, 'no such method here')
+END GroupReq ;
+
+(* SeriesReq answers /api/v1/series/{topic}?field=F (docs/page.md),
+   and with from or to (ms) a span: from 2000 and to now when one is
+   not given, level raw, 1m, 1h or 1d, or chosen (S3). *)
+PROCEDURE SeriesReq (RO req: HttpServer.Request) : HttpServer.Response RAISES ValueRange =
+VAR
+  scratch : POOL ;
+  topic, field, a, b, level : STR ;
+  from, upto : I64 ;
+  hasA, hasB : BOOL ;
+BEGIN
+  topic := Http.UrlDecode (After (scratch, req.path, Text.BLen ('/api/v1/series/'))) ;
+  field := '' ;
+  IF HttpServer.Query (req, 'field', field) THEN END ;
+  a := '' ;
+  b := '' ;
+  level := '' ;
+  hasA := HttpServer.Query (req, 'from', a) ;
+  hasB := HttpServer.Query (req, 'to', b) ;
+  IF HttpServer.Query (req, 'level', level) THEN END ;
+  IF NOT hasA AND NOT hasB AND Text.BLen (level) = 0 THEN
+    RETURN Ok (200, Page.Series (topic, field))
+  END ;
+  BEGIN
+    from := Log.MinTime ;
+    upto := I64 (Time.Now ().t * 1000.0) ;
+    IF hasA THEN from := Io.ParseI64 (a) END ;
+    IF hasB THEN upto := Io.ParseI64 (b) END
+  EXCEPT
+  | ValueRange : RETURN Fail (400, 'from and to are whole numbers of ms')
+  END ;
+  RETURN Ok (200, Page.Range (topic, field, from, upto, level))
+EXCEPT
+| Page.Missing : RETURN Fail (404, 'no such topic')
+| Page.Bad (why) : RETURN Fail (400, why)
+END SeriesReq ;
+
+(* Api answers the log's API: topics, records, places, series,
+   adapters. *)
+PROCEDURE Api (RO req: HttpServer.Request) : HttpServer.Response
+  RAISES Log.Refused, Log.Missing, Log.Conflict, Log.Broken, ValueRange =
+VAR
+  scratch : POOL ;
+BEGIN
+  IF Text.Eq (req.path, Topics) AND Text.Eq (req.method, 'GET') THEN
+    RETURN Ok (200, Log.Topics ())
+  ELSIF Text.StartsWith (req.path, '/api/v1/series/') AND Text.Eq (req.method, 'GET') THEN
+    RETURN SeriesReq (req)
+  ELSIF Text.Eq (req.path, '/api/v1/adapters') AND Text.Eq (req.method, 'GET') THEN
+    RETURN Ok (200, Adapt.Counts ())
+  ELSIF Text.StartsWith (req.path, Topics + '/') THEN
+    RETURN TopicReq (req, After (scratch, req.path, Text.BLen (Topics) + 1))
+  ELSIF Text.StartsWith (req.path, Groups) THEN
+    RETURN GroupReq (req, After (scratch, req.path, Text.BLen (Groups)))
+  END ;
+  RETURN Fail (404, 'no such resource')
+END Api ;
+
+PROCEDURE Handle (RO req: HttpServer.Request) : HttpServer.Response =
+BEGIN
+  RETURN Api (req)
+EXCEPT
+| Log.Refused (why) : RETURN Fail (400, why)
+| Log.Missing (what) : RETURN Fail (404, what)
+| Log.Conflict (why) : RETURN Fail (409, why)
+| Log.Broken (why) :
+    Io.ErrLine ('bus: ' + why) ;
+    RETURN Fail (500, 'the bus could not read or write its files')
+| ValueRange : RETURN Fail (400, 'the request is not UTF-8 text, or a number is out of range')
+END Handle ;
+
+(* Home sends / to the page. *)
+PROCEDURE Home (RO req: HttpServer.Request) : HttpServer.Response =
+BEGIN
+  RETURN HttpServer.WithHeader (HttpServer.Reply (302, 'text/plain; charset=utf-8', '/bus/'), 'Location', '/bus/')
+END Home ;
+
+PROCEDURE Serve () RAISES HttpServer.Frozen, Log.Broken, Adapt.Bad, ValueRange =
+VAR
+  router : PTR HttpServer.Router IN pool ;
+  cfg : HttpServer.Config ;
+  st : HttpServer.Stats ;
+  why : I64 ;
+  data : STR ;
+  l : PTR Listen IN pool ;
+BEGIN
+  data := Text.Keep (pool, System.Value ('--data', 'data')) ;
+  (* --convert: closed segments to Parquet in a thread (async, the
+     default), before Produce answers (sync, for the gates), or not *)
+  (* --compact=off: a topic's complete months stay in their segments
+     (docs/scaling-plan.md, S5) *)
+  Log.SetCompact (NOT Text.Eq (System.Value ('--compact', 'on'), 'off')) ;
+  IF Text.Eq (System.Value ('--convert', 'async'), 'sync') THEN Log.SetConvert (Log.ConvertSync)
+  ELSIF Text.Eq (System.Value ('--convert', 'async'), 'off') THEN Log.SetConvert (Log.ConvertOff)
+  ELSE Log.SetConvert (Log.ConvertAsync)
+  END ;
+  Log.Open (data) ;
+  Adapt.Load (data) ;
+  (* --mqtt-port: the broker beside the HTTP API, in a THREAD of its
+     own, its messages mapped by adapters.json *)
+  IF Text.BLen (System.Value ('--mqtt-port', '')) > 0 THEN
+    l := NEW (pool, Listen) ;
+    l.bind := Text.Keep (pool, System.Value ('--bind', '127.0.0.1')) ;
+    l.port := Io.ParseI64 (System.Value ('--mqtt-port', '')) ;
+    THREAD (Broker, l)
+  END ;
+  router := HttpServer.NewRouter (pool) ;
+  HttpServer.AddRoute (router, 'GET', '/healthz', 200, 'text/plain; charset=utf-8', 'ok', 'liveness') ;
+  (* the bus's own page (docs/page.md) *)
+  HttpServer.AddHandler (router, 'GET', '/', Home, 'text/plain', 'to /bus/') ;
+  HttpServer.AddHandler (router, 'GET', '/bus/', Page.Topics, 'text/html', 'the topics, their records, newest and rate') ;
+  HttpServer.AddHandler (router, 'GET', '/bus/topic', Page.Topic, 'text/html', 'a plot of one field of a topic') ;
+  HttpServer.AddPrefix (router, 'GET', '/api/v1/', Handle, Json8, 'topics, records, places') ;
+  HttpServer.AddPrefix (router, 'PUT', '/api/v1/', Handle, Json8, 'topics, places') ;
+  HttpServer.AddPrefix (router, 'POST', '/api/v1/', Handle, Json8, 'records') ;
+  HttpServer.Freeze (router) ;
+  cfg := HttpServer.Defaults () ;
+  cfg.port := Io.ParseI64 (System.Value ('--port', '8150')) ;
+  cfg.bind := Text.Keep (pool, System.Value ('--bind', '127.0.0.1')) ;
+  cfg.workers := Io.ParseI64 (System.Value ('--workers', '64')) ;
+  cfg.bodyMax := BodyMax ;
+  cfg.tasks := TRUE ;
+  cfg.idleMs := Io.ParseI64 (System.Value ('--idle-ms', '30000')) ;
+  cfg.trusted := Text.Keep (pool, System.Value ('--trusted', '')) ;
+  Io.ErrLine ('bus: http://' + cfg.bind + ':' + System.Value ('--port', '8150') + '/  data ' + data) ;
+  why := HttpServer.Run (cfg, router, st) ;
+  IF why = HttpServer.ListenFail THEN
+    Io.ErrLine ('bus: the port could not be bound') ;
+    Io.Halt (1)
+  ELSIF why # HttpServer.Stopped AND why # HttpServer.Drained THEN
+    Io.ErrLine ('bus: the server stopped with reason ' + Fmt.I64Str (why)) ;
+    Io.Halt (1)
+  END
+EXCEPT
+| IndexError : Io.ErrLine ('bus: an argument is out of range') ; Io.Halt (2)
+END Serve ;
+
+BEGIN
+  BEGIN
+    IF Io.ArgCount () >= 2 AND Text.Eq (Io.Arg (pool, 1), 'mqtt') THEN
+      (* the broker alone (docs/mqtt.md) *)
+      Io.ErrLine ('bus: mqtt on ' + System.Value ('--bind', '127.0.0.1') + ' port '
+                  + System.Value ('--port', '1883')) ;
+      Mqtt.Serve (System.Value ('--bind', '127.0.0.1'), Io.ParseI64 (System.Value ('--port', '1883')))
+    ELSIF Io.ArgCount () < 2 OR NOT Text.Eq (Io.Arg (pool, 1), 'serve') THEN
+      Io.ErrLine ('usage: bus serve --data=DIR --port=N [--mqtt-port=M] [--bind=ADDR] [--workers=N]') ;
+      Io.ErrLine ('                 [--convert=async|sync|off] [--compact=on|off]') ;
+      Io.ErrLine ('       bus mqtt --port=N [--bind=ADDR]') ;
+      Io.Halt (2)
+    ELSE
+      Serve ()
+    END
+  EXCEPT
+  | HttpServer.Frozen (p) : Io.ErrLine ('bus: a route was added late') ; Io.Halt (2)
+  | Log.Broken (why) : Io.ErrLine ('bus: ' + why) ; Io.Halt (1)
+  | Mqtt.Failed (why) : Io.ErrLine ('bus: mqtt: ' + why) ; Io.Halt (1)
+  | Adapt.Bad (why) : Io.ErrLine ('bus: adapters.json: ' + why) ; Io.Halt (1)
+  | ValueRange : Io.ErrLine ('bus: an argument is not a number') ; Io.Halt (2)
+  | IndexError : Io.ErrLine ('bus: no argument') ; Io.Halt (2)
+  END
+END Bus.

@@ -1,0 +1,61 @@
+MODULE ZipRemote ;
+
+(* ZipRemote reads an archive on an HTTP server through Zip.OpenUrl, for
+   zipremote.py to judge against Python's zipfile:
+
+     ZipRemote list URL         a line a member: name, size, CRC-32
+     ZipRemote read URL NAME    the member's length and SHA-256
+
+   A refusal prints `Error: ' and Zip's reason. *)
+
+IMPORT Fmt ;
+IMPORT Hash ;
+IMPORT Io ;
+IMPORT System ;
+IMPORT Text ;
+IMPORT Zip ;
+
+VAR
+  pool : POOL ;
+  a : SLICE OF STR ;
+  z : PTR Zip.Archive ;
+  m : PTR Zip.Member ;
+  i, k, n, total : I64 ;
+  buf : SLICE OF BYTE ;
+  h : Hash.Sha256 ;
+
+BEGIN
+  a := System.Args (pool) ;
+  IF LEN (a) = 2 AND Text.Eq (a[0], 'list') THEN
+    z := Zip.OpenUrl (pool, a[1]) ;
+    FOR i := 0 TO Zip.Count (z) - 1 DO
+      Io.WriteLine (Zip.NameAt (z, i) + 09C + Fmt.I64Str (Zip.SizeAt (z, i)) + 09C +
+                    Fmt.I64Str (Zip.CrcAt (z, i)))
+    END
+  ELSIF LEN (a) = 3 AND Text.Eq (a[0], 'read') THEN
+    z := Zip.OpenUrl (pool, a[1]) ;
+    k := Zip.Find (z, a[2]) ;
+    IF k < 0 THEN
+      Io.WriteLine ('Error: no member ' + a[2])
+    ELSE
+      m := Zip.OpenMember (pool, z, k, 0) ;
+      buf := NEW (pool, BYTE, 65536) ;
+      Hash.Init (h) ;
+      total := 0 ;
+      n := Zip.Read (m, buf) ;
+      WHILE n > 0 DO
+        Hash.Update (h, SLICE (buf, 0, n)) ;
+        total := total + n ;
+        n := Zip.Read (m, buf)
+      END ;
+      Zip.Close (m) ;
+      Io.WriteLine (Fmt.I64Str (total) + ' ' + Hash.Hex (Hash.Final (h)))
+    END
+  ELSE
+    Io.WriteLine ('usage: ZipRemote list URL | read URL NAME')
+  END
+EXCEPT
+| Zip.Error (why) : Io.WriteLine ('Error: ' + why)
+| Io.IOError (why) : Io.WriteLine ('IOError: ' + why)
+| ValueRange, IndexError : Io.WriteLine ('raised')
+END ZipRemote.

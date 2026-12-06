@@ -1,0 +1,66 @@
+(* EXPECT: the answer of Make dies with this frame; it cannot be stored through out, which outlives it (par 2.3) *)
+(* This probe answers a RECORD whose slices are FRAME allocations.
+   Make takes no pool, so its NEWs build in its caller's arena (rule 1
+   of docs/pool-elision-plan.md), and the record it answers holds them.
+   Fill stores that answer into an element of a VAR slice, whose
+   storage is the caller's: the record outlives Fill's frame, and its
+   slices die with it.  Until 2026-12-04 only a PTR, SLICE or GRID
+   answer was taken as frame storage, and the maps port's shapes were
+   read back from a reused arena.  The legal forms come first: a frame
+   answer used in the frame, a record answer holding no reference, one
+   built in the caller's pool, and one whose only frame NEW is an empty
+   slice, `NEW (F64, 0)', which holds no storage to die. *)
+MODULE m ;
+TYPE
+  Path = SLICE OF F64 ;
+  Shape = RECORD paths : SLICE OF Path ; n : I64 END ;
+  Count = RECORD n : I64 END ;
+PROCEDURE Make (n: I64) : Shape =
+VAR s : Shape ;
+BEGIN
+  s.paths := NEW (Path, 1) ;
+  s.paths[0] := NEW (F64, n) ;
+  s.n := n ;
+  RETURN s
+EXCEPT
+| IndexError : RETURN s
+END Make ;
+PROCEDURE MakeIn (VAR pool: POOL ; n: I64) : Shape =
+VAR s : Shape ;
+BEGIN
+  s.paths := NEW (pool, Path, 1) ;
+  s.paths[0] := NEW (pool, F64, n) ;
+  s.n := n ;
+  RETURN s
+EXCEPT
+| IndexError : RETURN s
+END MakeIn ;
+PROCEDURE Empty () : Shape =
+VAR s : Shape ;
+BEGIN
+  s.paths := NEW (Path, 0) ;
+  s.n := 0 ;
+  RETURN s
+END Empty ;
+PROCEDURE Counted (n: I64) : Count =
+VAR c : Count ;
+BEGIN
+  c.n := n ;
+  RETURN c
+END Counted ;
+PROCEDURE Legal (VAR pool: POOL ; VAR out: SLICE OF Shape ; VAR cs: SLICE OF Count) : I64
+  RAISES IndexError =
+VAR s : Shape ;
+BEGIN
+  s := Make (3) ;
+  cs[0] := Counted (3) ;
+  out[0] := MakeIn (pool, 3) ;
+  out[1] := Empty () ;
+  RETURN s.n
+END Legal ;
+PROCEDURE Fill (VAR out: SLICE OF Shape) RAISES IndexError =
+BEGIN
+  out[0] := Make (3)
+END Fill ;
+BEGIN
+END m.

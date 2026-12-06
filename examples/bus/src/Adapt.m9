@@ -1,0 +1,851 @@
+STATEFUL DEFINITION MODULE Adapt ;
+
+(* Adapt is m9bus's mqttmap adapter, the rules of docs/adapters.md: a
+   message published to the broker whose topic a mapping's filter
+   matches becomes a record in the mapping's log topic.
+   tests/adaptercheck.py holds it to tests/adaptermodel.py.
+
+   The mappings are read once, by Load, from DIR/adapters.json, and
+   only read after that, so Message needs no claim for them.  The counts
+   are kept in a monitor: the broker's tasks call Message at once.
+
+   A collect mapping gathers one value per message into a group and
+   stores the group as one record.  The open groups are kept in a
+   second monitor.  Each group has a byte buffer of its own, taken once
+   at Load: a pool does not shrink, so a message must not allocate in
+   the module's pool.  A thread closes the groups that have been quiet. *)
+
+EXCEPTION
+  Bad (RO why: STR) ;        (* adapters.json breaks a rule *)
+
+PROCEDURE Load (RO dir: STR) RAISES Bad, ValueRange ;
+  (* Load reads dir/adapters.json; no file is no mapping. *)
+
+PROCEDURE Message (RO topic: STR ; RO payload: SLICE OF BYTE ; arrivalMs: I64) ;
+  (* Message maps one published message through every mapping that
+     matches it. *)
+
+PROCEDURE Counts () : STR RAISES ValueRange ;
+  (* Counts answers GET /api/v1/adapters: each mapping's counts. *)
+
+PROCEDURE Matches (RO f, t: STR) : BOOL ;
+  (* Matches says whether MQTT filter f matches topic t (par 4.7). *)
+
+PROCEDURE Cells (VAR p: POOL ; RO line: STR) : SLICE OF STR ;
+  (* Cells reads one RFC 4180 line into its cells: a cell in quotes
+     may hold commas, and "" in it is one quote. *)
+
+END Adapt.
+
+
+IMPLEMENTATION MODULE Adapt ;
+
+IMPORT DynStr ;
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Json ;
+IMPORT Log ;
+IMPORT Seq ;
+IMPORT Text ;
+IMPORT Time ;
+
+CONST
+  MaxMaps = 1000 ;
+  Lf = 0AC ;
+  Cr = 0DC ;
+  (* the time's kinds *)
+  IsoField = 0 ;
+  IsoColumn = 1 ;
+  NumField = 2 ;
+  NumColumn = 3 ;
+  Arrival = 4 ;
+  (* A group's buffer holds its entries.  An entry is the field's length
+     in two bytes, the field, the value's length in two bytes, the value. *)
+  GroupCap = 16384 ;
+  TopicCap = 1024 ;
+  Tick = 250 ;                       (* ms between looks for quiet groups *)
+  (* what Put did *)
+  Added = 0 ;
+  Closed = 1 ;
+  TooLong = 2 ;
+  Formats = ['json', 'csv', 'value'] ;
+
+TYPE
+  Map = RECORD
+    filter, topic : STR ;
+    collect : BOOL ;
+    value : BOOL ;                   (* format value: the payload is one JSON value *)
+    key, quiet, slot : I64 ;         (* under collect *)
+    csv : BOOL ;
+    names, paths : SLICE OF STR ;    (* paths under json *)
+    cols : SLICE OF I64 ;            (* columns under csv *)
+    timeKind : I64 ;
+    timePath, zone : STR ;
+    timeCol : I64 ;
+    unitMs : BOOL ;
+  END ;
+
+  Tally = MONITOR RECORD
+    mapped, stored, skipped, refused : SLICE OF I64 ;
+  END ;
+
+  (* Groups holds each collect mapping's open group, by slot: whether
+     one is open, its first and last arrival, its entries in buf and its
+     first message's MQTT topic in tbuf. *)
+  Groups = MONITOR RECORD
+    open : SLICE OF BOOL ;
+    first, last, used, tlen : SLICE OF I64 ;
+    buf, tbuf : SLICE OF BYTE ;
+  END ;
+
+  Job = RECORD
+    tick : I64 ;
+  END [SHARABLE] ;
+
+VAR
+  pool : POOL ;
+  maps : SLICE OF Map ;
+  nmaps, ncollect : I64 ;
+  tally : Tally ;
+  groups : Groups ;
+
+(* ---- the counts ---- *)
+
+PROCEDURE Ready (VAR t: Tally ; n: I64) =
+BEGIN
+  t.mapped := NEW (pool, I64, n + 1) ;
+  t.stored := NEW (pool, I64, n + 1) ;
+  t.skipped := NEW (pool, I64, n + 1) ;
+  t.refused := NEW (pool, I64, n + 1)
+END Ready ;
+
+PROCEDURE Add (VAR t: Tally ; i, mapped, stored, skipped, refused: I64) =
+BEGIN
+  t.mapped[i] := t.mapped[i] + mapped ;
+  t.stored[i] := t.stored[i] + stored ;
+  t.skipped[i] := t.skipped[i] + skipped ;
+  t.refused[i] := t.refused[i] + refused
+EXCEPT
+| IndexError :
+END Add ;
+
+PROCEDURE Row (VAR t: Tally ; i: I64) : STR RAISES ValueRange =
+BEGIN
+  RETURN ',"mapped":' + Fmt.I64Str (t.mapped[i]) + ',"stored":' + Fmt.I64Str (t.stored[i])
+         + ',"skipped":' + Fmt.I64Str (t.skipped[i]) + ',"refused":' + Fmt.I64Str (t.refused[i])
+EXCEPT
+| IndexError : RETURN ''
+END Row ;
+
+PROCEDURE Counts () : STR RAISES ValueRange =
+VAR
+  s : STR ;
+  i : I64 ;
+BEGIN
+  s := '[' ;
+  FOR i := 0 TO nmaps - 1 DO
+    IF i > 0 THEN s := s + ',' END ;
+    IF maps[i].collect THEN s := s + '{"collect":' ELSE s := s + '{"filter":' END ;
+    s := s + Json.Quote (maps[i].filter) + ',"topic":' + Json.Quote (maps[i].topic)
+         + Row (tally, i) + '}'
+  END ;
+  RETURN s + ']'
+EXCEPT
+| IndexError : RAISE ValueRange
+END Counts ;
+
+(* ---- the open groups ---- *)
+
+PROCEDURE GroupsReady (VAR g: Groups ; n: I64) =
+BEGIN
+  g.open := NEW (pool, BOOL, n + 1) ;
+  g.first := NEW (pool, I64, n + 1) ;
+  g.last := NEW (pool, I64, n + 1) ;
+  g.used := NEW (pool, I64, n + 1) ;
+  g.tlen := NEW (pool, I64, n + 1) ;
+  g.buf := NEW (pool, BYTE, n * GroupCap + 1) ;
+  g.tbuf := NEW (pool, BYTE, n * TopicCap + 1)
+END GroupsReady ;
+
+(* Put adds field f with value v to slot s's group.  A group that holds
+   f already, or has no room left for it, is closed first: Put copies
+   it out to ob and ot and answers Closed.  A message that cannot fit
+   an empty group answers TooLong and changes nothing. *)
+PROCEDURE Put (VAR g: Groups ; s: I64 ; RO f, v, tp: SLICE OF BYTE ; arrival: I64 ;
+               VAR ob, ot: SLICE OF BYTE ; VAR olen, otlen, ofirst: I64) : I64 =
+VAR
+  base, p, stop, fl, vl, k, need, at : I64 ;
+  same, closed : BOOL ;
+BEGIN
+  base := s * GroupCap ;
+  need := 4 + LEN (f) + LEN (v) ;
+  IF need > GroupCap OR LEN (tp) > TopicCap THEN RETURN TooLong END ;
+  closed := FALSE ;
+  IF g.open[s] THEN
+    p := base ;
+    stop := base + g.used[s] ;
+    same := FALSE ;
+    WHILE p < stop AND NOT same DO
+      fl := I64 (g.buf[p]) * 256 + I64 (g.buf[p + 1]) ;
+      vl := I64 (g.buf[p + 2 + fl]) * 256 + I64 (g.buf[p + 3 + fl]) ;
+      IF fl = LEN (f) THEN
+        same := TRUE ;
+        FOR k := 0 TO fl - 1 DO
+          IF g.buf[p + 2 + k] # f[k] THEN same := FALSE END
+        END
+      END ;
+      p := p + 4 + fl + vl
+    END ;
+    IF same OR g.used[s] + need > GroupCap THEN
+      FOR k := 0 TO g.used[s] - 1 DO ob[k] := g.buf[base + k] END ;
+      FOR k := 0 TO g.tlen[s] - 1 DO ot[k] := g.tbuf[s * TopicCap + k] END ;
+      olen := g.used[s] ;
+      otlen := g.tlen[s] ;
+      ofirst := g.first[s] ;
+      g.open[s] := FALSE ;
+      closed := TRUE
+    END
+  END ;
+  IF NOT g.open[s] THEN
+    g.open[s] := TRUE ;
+    g.used[s] := 0 ;
+    g.first[s] := arrival ;
+    FOR k := 0 TO LEN (tp) - 1 DO g.tbuf[s * TopicCap + k] := tp[k] END ;
+    g.tlen[s] := LEN (tp)
+  END ;
+  at := base + g.used[s] ;
+  g.buf[at] := BYTE (LEN (f) DIV 256) ;
+  g.buf[at + 1] := BYTE (LEN (f) MOD 256) ;
+  FOR k := 0 TO LEN (f) - 1 DO g.buf[at + 2 + k] := f[k] END ;
+  at := at + 2 + LEN (f) ;
+  g.buf[at] := BYTE (LEN (v) DIV 256) ;
+  g.buf[at + 1] := BYTE (LEN (v) MOD 256) ;
+  FOR k := 0 TO LEN (v) - 1 DO g.buf[at + 2 + k] := v[k] END ;
+  g.used[s] := g.used[s] + need ;
+  g.last[s] := arrival ;
+  IF closed THEN RETURN Closed END ;
+  RETURN Added
+EXCEPT
+| IndexError, ValueRange : RETURN TooLong
+END Put ;
+
+(* Take closes slot s's group when it has had no message for quiet ms,
+   copying it out as Put does. *)
+PROCEDURE Take (VAR g: Groups ; s, now, quiet: I64 ;
+                VAR ob, ot: SLICE OF BYTE ; VAR olen, otlen, ofirst: I64) : BOOL =
+VAR
+  k : I64 ;
+BEGIN
+  IF NOT g.open[s] OR now - g.last[s] < quiet THEN RETURN FALSE END ;
+  FOR k := 0 TO g.used[s] - 1 DO ob[k] := g.buf[s * GroupCap + k] END ;
+  FOR k := 0 TO g.tlen[s] - 1 DO ot[k] := g.tbuf[s * TopicCap + k] END ;
+  olen := g.used[s] ;
+  otlen := g.tlen[s] ;
+  ofirst := g.first[s] ;
+  g.open[s] := FALSE ;
+  RETURN TRUE
+EXCEPT
+| IndexError : RETURN FALSE
+END Take ;
+
+(* ---- loading ---- *)
+
+PROCEDURE Field (obj: PTR Json.Node ; RO name: STR) : PTR Json.Node RAISES Bad =
+BEGIN
+  IF Json.Field (obj, name) IS SOME v THEN RETURN v END ;
+  RAISE Bad ('a mapping has no ' + name)
+END Field ;
+
+PROCEDURE Whole (n: PTR Json.Node) : I64 RAISES Bad =
+VAR
+  t : STR ;
+BEGIN
+  t := Json.NumText (n) ;
+  IF NOT Text.AllIn (t, '0-9') THEN RAISE Bad ('a column is not a whole number') END ;
+  RETURN Io.ParseI64 (t)
+EXCEPT
+| Json.TypeMismatch, ValueRange : RAISE Bad ('a column is not a whole number')
+END Whole ;
+
+(* LoadValue reads a value mapping's field name; its time must be
+   arrival, as a bare value carries none. *)
+PROCEDURE LoadValue (m: PTR Json.Node ; k: I64) RAISES Bad =
+BEGIN
+  maps[k].names := NEW (pool, STR, 1) ;
+  maps[k].names[0] := 'value' ;
+  IF Json.Field (m, 'field') IS SOME f THEN maps[k].names[0] := Text.Keep (pool, Json.Text (f)) END ;
+  IF NOT Log.ValidName (maps[k].names[0]) THEN RAISE Bad ("a value mapping's field is not a log field name") END ;
+  IF NOT Json.StrIs (Field (m, 'time'), 'arrival') THEN RAISE Bad ('format value takes time "arrival"') END ;
+  maps[k].paths := NEW (pool, STR, 0) ;
+  maps[k].cols := NEW (pool, I64, 0) ;
+  maps[k].timeKind := Arrival ;
+  maps[k].zone := 'Z' ;
+  maps[k].timePath := '' ;
+  maps[k].timeCol := 0 ;
+  maps[k].unitMs := FALSE
+EXCEPT
+| Json.TypeMismatch, IndexError, ValueRange : RAISE Bad ('a value mapping has the wrong shape')
+END LoadValue ;
+
+PROCEDURE Load (RO dir: STR) RAISES Bad, ValueRange =
+VAR
+  scratch : POOL ;
+  doc, m, f, tm : PTR Json.Node ;
+  i, k, nf : I64 ;
+  format, unit : STR ;
+  j : PTR Job IN pool ;
+BEGIN
+  nmaps := 0 ;
+  ncollect := 0 ;
+  maps := NEW (pool, Map, MaxMaps) ;
+  IF NOT Io.Exists (dir + '/adapters.json') THEN Ready (tally, 0) ; GroupsReady (groups, 0) ; RETURN END ;
+  doc := Json.Parse (Io.ReadFile (dir + '/adapters.json')) ;
+  FOR i := 0 TO Json.Count (doc) - 1 DO
+    m := Json.Item (doc, i) ;
+    IF Json.Field (m, 'filter') IS SOME x THEN
+      IF nmaps >= MaxMaps THEN RAISE Bad ('more than 1,000 mappings') END ;
+      maps[nmaps].filter := Text.Keep (pool, Json.Text (x)) ;
+      maps[nmaps].topic := Text.Keep (pool, Json.Text (Field (m, 'topic'))) ;
+      maps[nmaps].collect := FALSE ;
+      format := Json.Text (Field (m, 'format')) ;
+      IF NOT Text.OneOf (format, Formats) THEN RAISE Bad ('format is json, csv or value') END ;
+      maps[nmaps].csv := Text.Eq (format, 'csv') ;
+      maps[nmaps].value := Text.Eq (format, 'value') ;
+      IF maps[nmaps].value THEN
+        LoadValue (m, nmaps)
+      ELSE
+        f := Field (m, 'fields') ;
+        nf := Json.MemberCount (f) ;
+        maps[nmaps].names := NEW (pool, STR, nf) ;
+        maps[nmaps].paths := NEW (pool, STR, nf) ;
+        maps[nmaps].cols := NEW (pool, I64, nf) ;
+        FOR k := 0 TO nf - 1 DO
+          maps[nmaps].names[k] := Text.Keep (pool, Json.NameAt (f, k)) ;
+          IF maps[nmaps].csv THEN
+            maps[nmaps].cols[k] := Whole (Json.MemberAt (f, k))
+          ELSE
+            maps[nmaps].paths[k] := Text.Keep (pool, Json.Text (Json.MemberAt (f, k)))
+          END
+        END ;
+        tm := Field (m, 'time') ;
+        maps[nmaps].zone := 'Z' ;
+        maps[nmaps].timePath := '' ;
+        maps[nmaps].timeCol := 0 ;
+        maps[nmaps].unitMs := FALSE ;
+        IF Json.StrIs (tm, 'arrival') THEN
+          maps[nmaps].timeKind := Arrival
+        ELSE
+          unit := '' ;
+          IF Json.Field (tm, 'unit') IS SOME u THEN unit := Json.Text (u) END ;
+          IF Json.Field (tm, 'zone') IS SOME z THEN maps[nmaps].zone := Text.Keep (pool, Json.Text (z)) END ;
+          maps[nmaps].unitMs := Text.Eq (unit, 'ms') ;
+          IF maps[nmaps].csv THEN
+            maps[nmaps].timeCol := Whole (Field (tm, 'column')) ;
+            IF Text.BLen (unit) > 0 THEN maps[nmaps].timeKind := NumColumn ELSE maps[nmaps].timeKind := IsoColumn END
+          ELSE
+            maps[nmaps].timePath := Text.Keep (pool, Json.Text (Field (tm, 'field'))) ;
+            IF Text.BLen (unit) > 0 THEN maps[nmaps].timeKind := NumField ELSE maps[nmaps].timeKind := IsoField END
+          END
+        END
+      END ;
+      nmaps := nmaps + 1
+    ELSIF Json.Field (m, 'collect') IS SOME c THEN
+      IF nmaps >= MaxMaps THEN RAISE Bad ('more than 1,000 mappings') END ;
+      maps[nmaps].filter := Text.Keep (pool, Json.Text (c)) ;
+      maps[nmaps].topic := Text.Keep (pool, Json.Text (Field (m, 'topic'))) ;
+      maps[nmaps].collect := TRUE ;
+      maps[nmaps].value := FALSE ;
+      maps[nmaps].key := Whole (Field (m, 'key')) ;
+      maps[nmaps].quiet := 3000 ;
+      IF Json.Field (m, 'quiet') IS SOME q THEN maps[nmaps].quiet := Whole (q) END ;
+      maps[nmaps].slot := ncollect ;
+      ncollect := ncollect + 1 ;
+      nmaps := nmaps + 1
+    END
+  END ;
+  Ready (tally, nmaps) ;
+  GroupsReady (groups, ncollect) ;
+  IF ncollect > 0 THEN
+    j := NEW (pool, Job) ;
+    j.tick := Tick ;
+    THREAD (Flush, j)
+  END
+EXCEPT
+| Io.IOError (w) : RAISE Bad ('cannot read adapters.json: ' + w)
+| Json.ParseError : RAISE Bad ('adapters.json is not JSON')
+| Json.TypeMismatch : RAISE Bad ('adapters.json has the wrong shape')
+| IndexError : RAISE Bad ('adapters.json: an index out of range')
+END Load ;
+
+(* ---- matching and the topic ---- *)
+
+PROCEDURE Matches (RO f, t: STR) : BOOL =
+VAR
+  fl, tl : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  fl := Text.Split (f, '/') ;
+  tl := Text.Split (t, '/') ;
+  IF Text.StartsWith (t, '$') AND (Text.Eq (fl[0], '+') OR Text.Eq (fl[0], '#')) THEN RETURN FALSE END ;
+  i := 0 ;
+  WHILE i < LEN (fl) DO
+    IF Text.Eq (fl[i], '#') THEN RETURN TRUE END ;
+    IF i >= LEN (tl) THEN RETURN FALSE END ;
+    IF NOT Text.Eq (fl[i], '+') AND NOT Text.Eq (fl[i], tl[i]) THEN RETURN FALSE END ;
+    i := i + 1
+  END ;
+  RETURN i = LEN (tl)
+EXCEPT
+| IndexError : RETURN FALSE
+END Matches ;
+
+(* TopicOf fills {N} with topic level N; ok FALSE when a level is
+   not there. *)
+PROCEDURE TopicOf (RO tpl, topic: STR ; VAR ok: BOOL) : STR =
+VAR
+  lv, parts : SLICE OF STR ;
+  out, digits : STR ;
+  i, n : I64 ;
+  k : I64 ;
+BEGIN
+  ok := TRUE ;
+  lv := Text.Split (topic, '/') ;
+  parts := Text.Split (tpl, '{') ;
+  out := parts[0] ;
+  FOR i := 1 TO LEN (parts) - 1 DO
+    k := Text.FindChar (parts[i], '}') ;
+    IF k < 1 THEN ok := FALSE ; RETURN '' END ;
+    digits := Head (parts[i], k) ;
+    IF NOT Text.AllDigits (digits) THEN ok := FALSE ; RETURN '' END ;
+    n := Io.ParseI64 (digits) ;
+    IF n >= LEN (lv) THEN ok := FALSE ; RETURN '' END ;
+    out := out + lv[n] + Tail (parts[i], k + 1)
+  END ;
+  RETURN out
+EXCEPT
+| IndexError, ValueRange : ok := FALSE ; RETURN ''
+END TopicOf ;
+
+PROCEDURE Head (RO s: STR ; n: I64) : STR RAISES ValueRange =
+VAR
+  b : SLICE OF BYTE ;
+BEGIN
+  b := OCTETS (s) ;
+  RETURN Text.FromUtf8 (SLICE (b, 0, n))
+EXCEPT
+| IndexError : RAISE ValueRange
+END Head ;
+
+PROCEDURE Tail (RO s: STR ; n: I64) : STR RAISES ValueRange =
+VAR
+  b : SLICE OF BYTE ;
+BEGIN
+  b := OCTETS (s) ;
+  IF n >= LEN (b) THEN RETURN '' END ;
+  RETURN Text.FromUtf8 (SLICE (b, n, LEN (b) - n))
+EXCEPT
+| IndexError : RAISE ValueRange
+END Tail ;
+
+(* ---- values ---- *)
+
+(* PathOf follows a dotted path; ok FALSE when it is not there or ends
+   at an array or an object. *)
+PROCEDURE PathOf (obj: PTR Json.Node ; RO p: STR ; VAR ok: BOOL) : PTR Json.Node =
+VAR
+  keys : SLICE OF STR ;
+  v : PTR Json.Node ;
+  i, k : I64 ;
+BEGIN
+  ok := FALSE ;
+  keys := Text.Split (p, '.') ;
+  v := obj ;
+  FOR i := 0 TO LEN (keys) - 1 DO
+    k := Json.MemberCount (v) ;
+    IF Json.Field (v, keys[i]) IS SOME x THEN v := x ELSE RETURN obj END
+  END ;
+  IF Complex (v) THEN RETURN obj END ;
+  ok := TRUE ;
+  RETURN v
+EXCEPT
+| Json.TypeMismatch, IndexError : ok := FALSE ; RETURN obj
+END PathOf ;
+
+PROCEDURE Complex (n: PTR Json.Node) : BOOL =
+VAR
+  k : I64 ;
+BEGIN
+  k := Json.Count (n) ;
+  RETURN TRUE
+EXCEPT
+| Json.TypeMismatch :
+    BEGIN
+      k := Json.MemberCount (n) ;
+      RETURN TRUE
+    EXCEPT
+    | Json.TypeMismatch : RETURN FALSE
+    END
+END Complex ;
+
+(* LaxNumber answers whether payload text t looks like a number but
+   breaks RFC 8259's grammar.  Json.Parse reads 01 as 1, so the text is
+   judged before it: JSON white space (space, tab, line feed, carriage
+   return) around it is dropped, and what starts with - or a digit must
+   be exactly a JSON number. *)
+PROCEDURE LaxNumber (RO t: STR) : BOOL =
+VAR
+  b : SLICE OF BYTE ;
+  i, j, c : I64 ;
+BEGIN
+  b := OCTETS (t) ;
+  i := 0 ;
+  j := LEN (b) ;
+  WHILE i < j AND Blank (I64 (b[i])) DO i := i + 1 END ;
+  WHILE j > i AND Blank (I64 (b[j - 1])) DO j := j - 1 END ;
+  IF i >= j THEN RETURN FALSE END ;
+  c := I64 (b[i]) ;
+  IF c # 45 AND (c < 48 OR c > 57) THEN RETURN FALSE END ;
+  RETURN NOT IsNumber (Text.FromUtf8 (SLICE (b, i, j - i)))
+EXCEPT
+| IndexError, ValueRange : RETURN TRUE
+END LaxNumber ;
+
+PROCEDURE Blank (c: I64) : BOOL =
+BEGIN
+  RETURN c = 32 OR c = 9 OR c = 10 OR c = 13
+END Blank ;
+
+(* IsNumber answers whether c is exactly a JSON number. *)
+PROCEDURE IsNumber (RO c: STR) : BOOL =
+VAR
+  b : SLICE OF BYTE ;
+  i, n : I64 ;
+  digits : BOOL ;
+BEGIN
+  b := OCTETS (c) ;
+  n := LEN (b) ;
+  i := 0 ;
+  IF i < n AND I64 (b[i]) = 45 THEN i := i + 1 END ;
+  IF i >= n THEN RETURN FALSE END ;
+  IF I64 (b[i]) = 48 THEN i := i + 1
+  ELSIF I64 (b[i]) >= 49 AND I64 (b[i]) <= 57 THEN
+    WHILE i < n AND I64 (b[i]) >= 48 AND I64 (b[i]) <= 57 DO i := i + 1 END
+  ELSE RETURN FALSE
+  END ;
+  IF i < n AND I64 (b[i]) = 46 THEN
+    i := i + 1 ;
+    digits := FALSE ;
+    WHILE i < n AND I64 (b[i]) >= 48 AND I64 (b[i]) <= 57 DO i := i + 1 ; digits := TRUE END ;
+    IF NOT digits THEN RETURN FALSE END
+  END ;
+  IF i < n AND (I64 (b[i]) = 101 OR I64 (b[i]) = 69) THEN
+    i := i + 1 ;
+    IF i < n AND (I64 (b[i]) = 43 OR I64 (b[i]) = 45) THEN i := i + 1 END ;
+    digits := FALSE ;
+    WHILE i < n AND I64 (b[i]) >= 48 AND I64 (b[i]) <= 57 DO i := i + 1 ; digits := TRUE END ;
+    IF NOT digits THEN RETURN FALSE END
+  END ;
+  RETURN i = n
+EXCEPT
+| IndexError : RETURN FALSE
+END IsNumber ;
+
+(* Cells reads one RFC 4180 line into its cells. *)
+PROCEDURE Cells (VAR p: POOL ; RO line: STR) : SLICE OF STR =
+VAR
+  out : Seq.Strs ;
+  cs : SLICE OF CHAR ;
+  i : I64 ;
+  cell : STR ;
+  quoted : BOOL ;
+BEGIN
+  cs := Text.Chars (line) ;
+  cell := '' ;
+  quoted := FALSE ;
+  i := 0 ;
+  WHILE i < LEN (cs) DO
+    IF quoted THEN
+      IF cs[i] = '"' THEN
+        IF i + 1 < LEN (cs) AND cs[i + 1] = '"' THEN cell := cell + '"' ; i := i + 1
+        ELSE quoted := FALSE
+        END
+      ELSE
+        cell := cell + cs[i]
+      END
+    ELSIF cs[i] = '"' THEN
+      quoted := TRUE
+    ELSIF cs[i] = ',' THEN
+      Seq.AddStr (p, out, cell) ;
+      cell := ''
+    ELSE
+      cell := cell + cs[i]
+    END ;
+    i := i + 1
+  END ;
+  Seq.AddStr (p, out, cell) ;
+  RETURN Seq.StrsOf (p, out)
+EXCEPT
+| IndexError : RETURN NEW (p, STR, 0)
+END Cells ;
+
+PROCEDURE CellJson (RO c: STR) : STR =
+BEGIN
+  IF Text.BLen (c) = 0 THEN RETURN 'null' END ;
+  IF IsNumber (c) THEN RETURN Json.Compact (Json.Parse (c)) END ;
+  RETURN Json.Quote (c)
+EXCEPT
+| Json.ParseError, Json.TypeMismatch, ValueRange : RETURN Json.Quote (c)
+END CellJson ;
+
+(* IsoMs answers an RFC 3339 time in ms, ok FALSE when it is none; a
+   time with no offset is read in zone. *)
+PROCEDURE IsoMs (RO s, zone: STR ; VAR ok: BOOL) : I64 =
+VAR
+  n : Time.Nanos ;
+BEGIN
+  ok := TRUE ;
+  BEGIN
+    n := Time.ParseRfc3339 (s)
+  EXCEPT
+  | ValueRange : n := Time.ParseRfc3339 (s + zone)
+  END ;
+  RETURN n.secs * 1000 + n.nanos DIV 1000000
+EXCEPT
+| ValueRange : ok := FALSE ; RETURN 0
+END IsoMs ;
+
+(* ---- one message ---- *)
+
+PROCEDURE Message (RO topic: STR ; RO payload: SLICE OF BYTE ; arrivalMs: I64) =
+VAR
+  i : I64 ;
+BEGIN
+  FOR i := 0 TO nmaps - 1 DO
+    IF Matches (maps[i].filter, topic) THEN
+      IF maps[i].collect THEN Collect (i, topic, payload, arrivalMs)
+      ELSE MapOne (i, topic, payload, arrivalMs)
+      END
+    END
+  END
+EXCEPT
+| IndexError :
+END Message ;
+
+(* ---- collect mappings ---- *)
+
+PROCEDURE Collect (i: I64 ; RO topic: STR ; RO payload: SLICE OF BYTE ; arrivalMs: I64) =
+VAR
+  scratch : POOL ;
+  levels : SLICE OF STR ;
+  field, text : STR ;
+  ob, ot : SLICE OF BYTE ;
+  olen, otlen, ofirst, r : I64 ;
+BEGIN
+  Add (tally, i, 1, 0, 0, 0) ;
+  text := Text.FromUtf8 (payload) ;
+  levels := Text.Split (topic, '/') ;
+  IF maps[i].key >= LEN (levels) THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+  field := levels[maps[i].key] ;
+  IF NOT Log.ValidName (field) THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+  IF Text.EndsWith (text, '' + Cr + Lf) THEN text := Head (text, Text.BLen (text) - 2)
+  ELSIF Text.EndsWith (text, '' + Lf) THEN text := Head (text, Text.BLen (text) - 1)
+  END ;
+  ob := NEW (scratch, BYTE, GroupCap) ;
+  ot := NEW (scratch, BYTE, TopicCap) ;
+  olen := 0 ;
+  otlen := 0 ;
+  ofirst := 0 ;
+  r := Put (groups, maps[i].slot, OCTETS (field), OCTETS (text), OCTETS (topic), arrivalMs,
+            ob, ot, olen, otlen, ofirst) ;
+  IF r = TooLong THEN Add (tally, i, 0, 0, 0, 1)
+  ELSIF r = Closed THEN Close (i, ob, ot, olen, otlen, ofirst)
+  END
+EXCEPT
+| ValueRange, IndexError : Add (tally, i, 0, 0, 0, 1)
+END Collect ;
+
+(* Close stores one closed group as one record: time, then its fields
+   in the order they came. *)
+PROCEDURE Close (i: I64 ; RO ob, ot: SLICE OF BYTE ; olen, otlen, first: I64) =
+VAR
+  name, topic, f, row, body : STR ;
+  ok : BOOL ;
+  p, fl, vl : I64 ;
+  ans : PTR Json.Node ;
+BEGIN
+  topic := Text.FromUtf8 (SLICE (ot, 0, otlen)) ;
+  name := TopicOf (maps[i].topic, topic, ok) ;
+  IF NOT ok THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+  f := '["time"' ;
+  row := '' ;
+  p := 0 ;
+  WHILE p < olen DO
+    fl := I64 (ob[p]) * 256 + I64 (ob[p + 1]) ;
+    vl := I64 (ob[p + 2 + fl]) * 256 + I64 (ob[p + 3 + fl]) ;
+    f := f + ',' + Json.Quote (Text.FromUtf8 (SLICE (ob, p + 2, fl))) ;
+    row := row + ',' + CellJson (Text.FromUtf8 (SLICE (ob, p + 4 + fl, vl))) ;
+    p := p + 4 + fl + vl
+  END ;
+  body := '{"fields":' + f + '],"rows":[[' + Fmt.I64Str (first) + row + ']]}' ;
+  ans := Json.Parse (Log.Produce (name, body)) ;
+  Answered (i, ans)
+EXCEPT
+| Json.ParseError, Json.TypeMismatch, ValueRange, IndexError : Add (tally, i, 0, 0, 0, 1)
+| Log.Refused, Log.Broken : Add (tally, i, 0, 0, 0, 1)
+END Close ;
+
+(* Flush closes, every tick ms, the groups quiet for their mapping's
+   quiet ms. *)
+PROCEDURE Flush (VAR j: PTR Job) =
+VAR
+  i : I64 ;
+BEGIN
+  LOOP
+    Time.Sleep (j.tick) ;
+    FOR i := 0 TO nmaps - 1 DO
+      IF maps[i].collect THEN FlushOne (i) END
+    END
+  END
+EXCEPT
+| IndexError, ValueRange :
+END Flush ;
+
+PROCEDURE FlushOne (i: I64) =
+VAR
+  scratch : POOL ;
+  ob, ot : SLICE OF BYTE ;
+  olen, otlen, ofirst : I64 ;
+BEGIN
+  ob := NEW (scratch, BYTE, GroupCap) ;
+  ot := NEW (scratch, BYTE, TopicCap) ;
+  olen := 0 ;
+  otlen := 0 ;
+  ofirst := 0 ;
+  IF Take (groups, maps[i].slot, I64 (Time.Now ().t * 1000.0), maps[i].quiet, ob, ot, olen, otlen, ofirst) THEN
+    Close (i, ob, ot, olen, otlen, ofirst)
+  END
+EXCEPT
+| IndexError, ValueRange :
+END FlushOne ;
+
+PROCEDURE MapOne (i: I64 ; RO topic: STR ; RO payload: SLICE OF BYTE ; arrivalMs: I64) =
+VAR
+  scratch : POOL ;
+  name, text, raw, body, row, f : STR ;
+  doc, v : PTR Json.Node ;
+  cells, lines : SLICE OF STR ;
+  ok : BOOL ;
+  t, j, k : I64 ;
+  ans : PTR Json.Node ;
+BEGIN
+  Add (tally, i, 1, 0, 0, 0) ;
+  name := TopicOf (maps[i].topic, topic, ok) ;
+  IF NOT ok THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+  text := DynStr.Decoded (scratch, payload) ;
+  row := '' ;
+  t := 0 ;
+  IF maps[i].value THEN
+    (* one JSON value, stored as JSON says; an array or object is refused *)
+    doc := Json.Parse (text) ;
+    IF Complex (doc) OR LaxNumber (text) THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+    row := ',' + Json.Compact (doc)
+  ELSIF maps[i].csv THEN
+    IF Text.EndsWith (text, '' + Cr + Lf) THEN text := Head (text, Text.BLen (text) - 2)
+    ELSIF Text.EndsWith (text, '' + Lf) THEN text := Head (text, Text.BLen (text) - 1)
+    END ;
+    IF Text.Contains (text, '' + Lf) OR Text.Contains (text, '' + Cr) THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+    cells := Cells (scratch, text) ;
+    FOR j := 0 TO LEN (maps[i].names) - 1 DO
+      k := maps[i].cols[j] ;
+      IF k < LEN (cells) THEN row := row + ',' + CellJson (cells[k]) ELSE row := row + ',null' END
+    END ;
+    IF maps[i].timeKind # Arrival THEN
+      IF maps[i].timeCol >= LEN (cells) THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+      raw := cells[maps[i].timeCol] ;
+      IF maps[i].timeKind = NumColumn THEN
+        IF NOT Text.AllIn (raw, '0-9-') THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+        t := Io.ParseI64 (raw) ;
+        IF NOT maps[i].unitMs THEN t := t * 1000 END
+      ELSE
+        t := IsoMs (raw, maps[i].zone, ok) ;
+        IF NOT ok THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END
+      END
+    END
+  ELSE
+    doc := Json.Parse (text) ;
+    IF NOT IsObject (doc) THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+    FOR j := 0 TO LEN (maps[i].names) - 1 DO
+      v := PathOf (doc, maps[i].paths[j], ok) ;
+      IF ok THEN row := row + ',' + Json.Compact (v) ELSE row := row + ',null' END
+    END ;
+    IF maps[i].timeKind # Arrival THEN
+      v := PathOf (doc, maps[i].timePath, ok) ;
+      IF NOT ok THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+      IF maps[i].timeKind = NumField THEN
+        raw := Json.NumText (v) ;
+        IF NOT Text.AllIn (raw, '0-9-') OR IsBool (v) THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+        t := Io.ParseI64 (raw) ;
+        IF NOT maps[i].unitMs THEN t := t * 1000 END
+      ELSE
+        IF NOT IsString (v) THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END ;
+        t := IsoMs (Json.Text (v), maps[i].zone, ok) ;
+        IF NOT ok THEN Add (tally, i, 0, 0, 0, 1) ; RETURN END
+      END
+    END
+  END ;
+  IF maps[i].timeKind = Arrival THEN t := arrivalMs END ;
+  f := '["time"' ;
+  FOR j := 0 TO LEN (maps[i].names) - 1 DO f := f + ',' + Json.Quote (maps[i].names[j]) END ;
+  body := '{"fields":' + f + '],"rows":[[' + Fmt.I64Str (t) + row + ']]}' ;
+  ans := Json.Parse (Log.Produce (name, body)) ;
+  Answered (i, ans)
+EXCEPT
+| Json.ParseError, Json.TypeMismatch, ValueRange, IndexError : Add (tally, i, 0, 0, 0, 1)
+| Log.Refused, Log.Broken : Add (tally, i, 0, 0, 0, 1)
+END MapOne ;
+
+(* Answered counts what the log answered to a produce. *)
+PROCEDURE Answered (i: I64 ; ans: PTR Json.Node) =
+BEGIN
+  Add (tally, i, 0, NumOf (ans, 'stored'), NumOf (ans, 'skipped'), 0)
+END Answered ;
+
+PROCEDURE NumOf (doc: PTR Json.Node ; RO name: STR) : I64 =
+BEGIN
+  IF Json.Field (doc, name) IS SOME n THEN RETURN Json.AsI64 (n) END ;
+  RETURN 0
+EXCEPT
+| Json.TypeMismatch, ValueRange : RETURN 0
+END NumOf ;
+
+PROCEDURE IsObject (n: PTR Json.Node) : BOOL =
+VAR
+  k : I64 ;
+BEGIN
+  k := Json.MemberCount (n) ;
+  RETURN TRUE
+EXCEPT
+| Json.TypeMismatch : RETURN FALSE
+END IsObject ;
+
+PROCEDURE IsBool (n: PTR Json.Node) : BOOL =
+VAR
+  b : BOOL ;
+BEGIN
+  b := Json.AsBool (n) ;
+  RETURN TRUE
+EXCEPT
+| Json.TypeMismatch : RETURN FALSE
+END IsBool ;
+
+PROCEDURE IsString (n: PTR Json.Node) : BOOL =
+VAR
+  s : STR ;
+BEGIN
+  s := Json.AsStr (n) ;
+  RETURN TRUE
+EXCEPT
+| Json.TypeMismatch : RETURN FALSE
+END IsString ;
+
+END Adapt.

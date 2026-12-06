@@ -29,6 +29,8 @@ extern double round (double);
 extern double fabs (double);
 extern double erf (double);
 extern double erfc (double);
+extern double atanh (double);
+extern double log1p (double);
 extern double hypot (double, double);
 extern float fmodf (float, float);
 extern float sqrtf (float);
@@ -24540,8 +24542,12 @@ m9_sl_BYTE Png_Encode (m9_pool *pool, m9_sl_BYTE rgb, int64_t width, int64_t hei
   bool m9t3 = ((rgb).len != m9_mul_i64 (m9_mul_i64 (INT64_C(3), width, err), height, err));
   if (err->exc) { m9ln = 1936; goto L_ret; };
   if (m9t3) {
-    err->i[0] = (rgb).len;
-    err->i[1] = m9_mul_i64 (m9_mul_i64 (INT64_C(3), width, err), height, err);
+    {
+      __auto_type m9t4 = (rgb).len;
+      __auto_type m9t5 = m9_mul_i64 (m9_mul_i64 (INT64_C(3), width, err), height, err);
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1937, m9pn);
     goto L_ret;

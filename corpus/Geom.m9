@@ -1,0 +1,131 @@
+(* SPDX-License-Identifier: GPL-3.0-or-later WITH Classpath-exception-2.0 *)
+DEFINITION MODULE Geom ;
+
+(* Geom is a vector shape as one record: what shapely's Point,
+   LineString, MultiLineString, Polygon and MultiPolygon are, and what a
+   GeoJSON geometry holds.  It came from the maps port (2026-12), which
+   carries boundaries, tracks and stations in it.
+
+   A path is a SLICE OF F64 of x, y pairs.  A line shape holds its lines
+   in `paths`.  A polygon shape holds every ring of every polygon in
+   `paths`, and `rings[k]` says how many of them belong to polygon k:
+   its exterior first, then its holes.  The kind keeps the geometry
+   type, because the outputs spell it.  A MultiLineString of one line
+   is not a LineString in GeoJSON's "type" or in a GeoPackage blob.
+
+   Geom holds coordinates and draws no conclusion from them: a ring is
+   not checked closed, an orientation is not checked.  GeoJson reads
+   and writes it (docs/modules/GeoJson.md). *)
+
+CONST
+  None = 0 ;
+  Point = 1 ;
+  LineString = 2 ;
+  MultiLineString = 3 ;
+  Polygon = 4 ;
+  MultiPolygon = 5 ;
+
+TYPE
+  Path = SLICE OF F64 ;
+  Paths = SLICE OF Path ;
+  Shape = RECORD
+    kind : I64 ;
+    x, y : F64 ;             (* a Point *)
+    paths : Paths ;          (* lines, or every ring *)
+    rings : SLICE OF I64 ;   (* rings a polygon, for the polygon kinds *)
+  END ;
+
+PROCEDURE Empty () : Shape ;
+  (* Empty answers the shape of no geometry: GeoJSON's null, Python's
+     None. *)
+
+PROCEDURE PointAt (x, y: F64) : Shape ;
+  (* PointAt answers the Point at x, y. *)
+
+PROCEDURE IsLine (RO s: Shape) : BOOL ;
+  (* IsLine answers whether s is a LineString or a MultiLineString. *)
+
+PROCEDURE IsPoly (RO s: Shape) : BOOL ;
+  (* IsPoly answers whether s is a Polygon or a MultiPolygon. *)
+
+PROCEDURE IsEmpty (RO s: Shape) : BOOL ;
+  (* IsEmpty answers shapely's is_empty, and TRUE for no geometry. *)
+
+PROCEDURE TypeName (kind: I64) : STR ;
+  (* TypeName answers the type's name as GeoJSON and shapely spell it:
+     'Point', 'LineString' and so on; '' for None or an unknown kind. *)
+
+PROCEDURE KindOf (RO name: STR) : I64 ;
+  (* KindOf answers the kind TypeName names, and None for any other
+     text. *)
+
+END Geom.
+
+
+IMPLEMENTATION MODULE Geom ;
+
+IMPORT Text ;
+
+PROCEDURE Empty () : Shape =
+VAR
+  s : Shape ;
+BEGIN
+  s.kind := None ;
+  s.x := 0.0 ;
+  s.y := 0.0 ;
+  s.paths := NEW (Path, 0) ;
+  s.rings := NEW (I64, 0) ;
+  RETURN s
+END Empty ;
+
+PROCEDURE PointAt (x, y: F64) : Shape =
+VAR
+  s : Shape ;
+BEGIN
+  s := Empty () ;
+  s.kind := Point ;
+  s.x := x ;
+  s.y := y ;
+  RETURN s
+END PointAt ;
+
+PROCEDURE IsLine (RO s: Shape) : BOOL =
+BEGIN
+  RETURN s.kind = LineString OR s.kind = MultiLineString
+END IsLine ;
+
+PROCEDURE IsPoly (RO s: Shape) : BOOL =
+BEGIN
+  RETURN s.kind = Polygon OR s.kind = MultiPolygon
+END IsPoly ;
+
+PROCEDURE IsEmpty (RO s: Shape) : BOOL =
+BEGIN
+  IF s.kind = None THEN RETURN TRUE END ;
+  IF s.kind = Point THEN RETURN FALSE END ;
+  RETURN LEN (s.paths) = 0
+END IsEmpty ;
+
+PROCEDURE TypeName (kind: I64) : STR =
+BEGIN
+  CASE kind OF
+  | Point : RETURN 'Point'
+  | LineString : RETURN 'LineString'
+  | MultiLineString : RETURN 'MultiLineString'
+  | Polygon : RETURN 'Polygon'
+  | MultiPolygon : RETURN 'MultiPolygon'
+  ELSE RETURN ''
+  END
+END TypeName ;
+
+PROCEDURE KindOf (RO name: STR) : I64 =
+VAR
+  k : I64 ;
+BEGIN
+  FOR k := Point TO MultiPolygon DO
+    IF Text.Eq (name, TypeName (k)) THEN RETURN k END
+  END ;
+  RETURN None
+END KindOf ;
+
+END Geom.

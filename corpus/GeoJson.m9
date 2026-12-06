@@ -1,0 +1,630 @@
+(* SPDX-License-Identifier: GPL-3.0-or-later WITH Classpath-exception-2.0 *)
+DEFINITION MODULE GeoJson ;
+
+(* GeoJson reads and writes a GeoJSON FeatureCollection of Geom.Shapes.
+   It came from the maps port (2026-12), which reads the GISCO
+   boundaries and writes a site's layers.
+
+   READING takes each feature's geometry as a Geom.Shape and the
+   properties the caller names as text.  A string reads as its text,
+   escapes decoded.  A number reads as Python's str () of the value
+   json.loads reads: 1.0000000000000001e+300 reads as '1e+300'.  true
+   and false read as themselves.  A missing or null property reads as
+   '' with its entry in `nulls' TRUE, so that a writer can tell it from
+   an empty string and write null again (the maps port's GISCO file has
+   a null NAME_ENGL).
+   A null geometry reads as Geom.None.
+
+   WRITING gives GDAL 3.12's GeoJSON driver's bytes, as geopandas'
+   to_file writes them (pyogrio 0.13.0).  The layout is GDAL's line by
+   line.  A string is escaped as json-c escapes it: no '/' escaped, text
+   beyond ASCII and DEL as themselves.  GDAL has two number rules
+   (ogrlibjsonutils.cpp, ogrutils.cpp):
+
+     a coordinate is printf's "%.15f", or "%.Nf" under
+       COORDINATE_PRECISION=N, then OGRFormatDouble's intelliround and
+       its trailing zeros removed, one kept after the point; a
+       coordinate beyond 1e50 in size is "%.17g";
+     a real property is "%.17g", retried with 16, 15 and 14 significant
+       digits while the digits after the point show ".999999" or
+       ".000000", then ".0" when no point or exponent was written.
+
+   Both rest on Fmt.Fixed and Fmt.General, which are exact.
+
+   UNDER COORDINATE_PRECISION GDAL DOES MORE, AND THIS DOES NOT.  GDAL
+   also reduces the geometry to the grid of that precision before it
+   writes it.  A line whose points round onto one point is written
+   with no coordinates, and so is a polygon that collapses.  A
+   geometry with a coordinate near the largest double is written as
+   null.  GeoJson only formats the coordinates at that precision.  At
+   GDAL's default (precision -1) nothing is reduced, and the bytes are
+   GDAL's for every geometry the gate has seen.
+
+   A document is Head, then the features' lines joined by ',' and a
+   newline, then Tail.  Document does all three.  runtime/test/gold/
+   geojson holds GDAL's own files for random and hand-made features at
+   no precision and at 0, 3, 6 and 8, written by tools/geojsongold.py,
+   and GeoJsonTest writes the same bytes and reads them back. *)
+
+IMPORT Geom, Io ;
+
+TYPE
+  Feature = RECORD
+    props : SLICE OF STR ;    (* in the order of the names asked for *)
+    nulls : SLICE OF BOOL ;   (* TRUE where that property is null or missing *)
+    shape : Geom.Shape ;
+  END ;
+
+EXCEPTION Bad (RO msg: STR) ;
+
+PROCEDURE Read (VAR pool: POOL ; RO path: STR ; RO names: SLICE OF STR)
+  : SLICE OF Feature RAISES Bad, Io.IOError, ValueRange ;
+  (* Read answers the features of the file at path, in file order, held
+     in pool.  A file that is not a FeatureCollection, a geometry of
+     another type and a property that is an object or an array raise
+     Bad, naming the path. *)
+
+PROCEDURE ReadText (VAR pool: POOL ; RO text: STR ; RO names: SLICE OF STR)
+  : SLICE OF Feature RAISES Bad, ValueRange ;
+  (* ReadText is Read of a document already in memory; Bad names no
+     path. *)
+
+PROCEDURE Head (RO name: STR ; precision: I64) : STR RAISES ValueRange ;
+  (* Head answers the lines before the first feature.  precision -1
+     means none given; 0 to 17 is COORDINATE_PRECISION, which adds the
+     "xy_coordinate_resolution" line.  Another precision raises
+     ValueRange. *)
+
+CONST Tail = 0AC + ']' + 0AC + '}' + 0AC ;
+  (* Tail ends the last feature's line and the document.  With no
+     feature, GDAL leaves an empty line between Head and Tail, and so
+     does this. *)
+
+PROCEDURE Document (RO name: STR ; precision: I64 ; RO features: SLICE OF STR)
+  : STR RAISES ValueRange ;
+  (* Document answers Head, the feature lines joined by ',' and a
+     newline, and Tail. *)
+
+PROCEDURE FeatureLine (RO props: SLICE OF STR ; RO s: Geom.Shape ; precision: I64)
+  : STR RAISES ValueRange ;
+  (* FeatureLine answers one feature as GDAL writes it on its line, with
+     props the members of its "properties": each from a Prop procedure
+     below, in column order.  An empty member is left out, as GDAL
+     leaves out an infinite real. *)
+
+PROCEDURE PropStr (RO name, value: STR) : STR ;
+PROCEDURE PropNull (RO name: STR) : STR ;
+PROCEDURE PropInt (RO name: STR ; v: I64) : STR ;
+PROCEDURE PropBool (RO name: STR ; b: BOOL) : STR ;
+  (* PropStr, PropNull, PropInt and PropBool answer one property's
+     member: a string, null, an integer, true or false. *)
+
+PROCEDURE PropReal (RO name: STR ; x: F64) : STR RAISES ValueRange ;
+  (* PropReal answers a real property's member: by Real, null for a
+     NaN, and '' (left out) for an infinity, which GDAL skips with a
+     warning. *)
+
+PROCEDURE Geometry (RO s: Geom.Shape ; precision: I64) : STR RAISES ValueRange ;
+  (* Geometry answers '{ "type": ..., "coordinates": ... }', or 'null'
+     for Geom.None.  A NaN or an infinite coordinate raises ValueRange;
+     no GDAL output was seen to hold one. *)
+
+PROCEDURE Coord (x: F64 ; precision: I64) : STR RAISES ValueRange ;
+  (* Coord answers a coordinate by GDAL's rule; precision -1 means
+     GDAL's 15.  It raises ValueRange for a NaN or an infinity. *)
+
+PROCEDURE Real (x: F64) : STR RAISES ValueRange ;
+  (* Real answers a real by GDAL's property rule, and 'null' for a NaN,
+     as geopandas writes pandas' NA.  An infinity raises ValueRange. *)
+
+PROCEDURE Str (RO s: STR) : STR ;
+  (* Str answers s quoted and escaped as json-c writes it. *)
+
+END GeoJson.
+
+
+IMPLEMENTATION MODULE GeoJson ;
+
+IMPORT Fmt, Geom, Io, Json, Math, Text ;
+
+(* ---- reading ---- *)
+
+PROCEDURE Read (VAR pool: POOL ; RO path: STR ; RO names: SLICE OF STR)
+  : SLICE OF Feature RAISES Bad, Io.IOError, ValueRange =
+VAR
+  text : STR ;
+BEGIN
+  text := Io.ReadFile (path) ;
+  RETURN ReadText (pool, text, names)
+EXCEPT
+| Bad (msg) : RAISE Bad (path + ': ' + msg)
+END Read ;
+
+PROCEDURE ReadText (VAR pool: POOL ; RO text: STR ; RO names: SLICE OF STR)
+  : SLICE OF Feature RAISES Bad, ValueRange =
+VAR
+  doc, feats, f, g : PTR Json.Node ;
+  c : OPT PTR Json.Node ;
+  out : SLICE OF Feature ;
+  n, i, k : I64 ;
+BEGIN
+  doc := Json.Parse (text) ;
+  IF Json.Field (doc, 'features') IS SOME fs THEN feats := fs
+  ELSE RAISE Bad ('not a FeatureCollection')
+  END ;
+  n := Json.Count (feats) ;
+  out := NEW (pool, Feature, n) ;
+  c := Json.First (feats) ;
+  i := 0 ;
+  WHILE c IS SOME item DO
+    f := item ;
+    out[i].props := NEW (pool, STR, LEN (names)) ;
+    out[i].nulls := NEW (pool, BOOL, LEN (names)) ;
+    FOR k := 0 TO LEN (names) - 1 DO
+      out[i].props[k] := '' ;
+      out[i].nulls[k] := TRUE
+    END ;
+    IF Json.Field (f, 'properties') IS SOME pr THEN
+      FOR k := 0 TO LEN (names) - 1 DO
+        IF Json.Field (pr, names[k]) IS SOME v THEN
+          IF NOT Json.IsNull (v) THEN
+            out[i].props[k] := Text.Keep (pool, TextOf (v, names[k])) ;
+            out[i].nulls[k] := FALSE
+          END
+        END
+      END
+    END ;
+    out[i].shape := Geom.Empty () ;
+    IF Json.Field (f, 'geometry') IS SOME gg THEN
+      g := gg ;
+      IF NOT Json.IsNull (g) THEN out[i].shape := Shape (pool, g) END
+    END ;
+    i := i + 1 ;
+    c := Json.After (item)
+  END ;
+  RETURN out
+EXCEPT
+| Json.ParseError (msg, line, col) :
+    RAISE Bad (msg + ' at line ' + Fmt.I64Str (line) + ', column ' + Fmt.I64Str (col))
+| Json.TypeMismatch (msg) : RAISE Bad (msg)
+| IndexError : RAISE Bad ('more features than counted')
+END ReadText ;
+
+(* TextOf tries the kinds in turn: a string, a number, a boolean. *)
+PROCEDURE TextOf (v: PTR Json.Node ; RO name: STR) : STR RAISES Bad, ValueRange =
+BEGIN
+  RETURN Json.Text (v)
+EXCEPT
+| Json.TypeMismatch : RETURN NumOrBool (v, name)
+END TextOf ;
+
+PROCEDURE NumOrBool (v: PTR Json.Node ; RO name: STR) : STR RAISES Bad, ValueRange =
+BEGIN
+  RETURN Json.NumText (v)
+EXCEPT
+| Json.TypeMismatch : RETURN BoolText (v, name)
+END NumOrBool ;
+
+PROCEDURE BoolText (v: PTR Json.Node ; RO name: STR) : STR RAISES Bad =
+BEGIN
+  IF Json.AsBool (v) THEN RETURN 'true' END ;
+  RETURN 'false'
+EXCEPT
+| Json.TypeMismatch : RAISE Bad ('property ' + name + ' is an object or an array')
+END BoolText ;
+
+PROCEDURE Shape (VAR pool: POOL ; g: PTR Json.Node) : Geom.Shape
+  RAISES Bad, Json.TypeMismatch, IndexError =
+VAR
+  s : Geom.Shape ;
+  coords : PTR Json.Node ;
+  typ : STR ;
+  c : OPT PTR Json.Node ;
+  nr, np, k : I64 ;
+BEGIN
+  s := Geom.Empty () ;
+  IF Json.Field (g, 'type') IS SOME t THEN typ := Json.AsStr (t)
+  ELSE RAISE Bad ('a geometry without a type')
+  END ;
+  IF Json.Field (g, 'coordinates') IS SOME cc THEN coords := cc
+  ELSE RAISE Bad ('a geometry without coordinates')
+  END ;
+  s.kind := Geom.KindOf (typ) ;
+  CASE s.kind OF
+  | Geom.Point :
+      s.x := Json.AsF64 (Json.Item (coords, 0)) ;
+      s.y := Json.AsF64 (Json.Item (coords, 1))
+  | Geom.LineString :
+      s.paths := NEW (pool, Geom.Path, 1) ;
+      s.paths[0] := PathOf (pool, coords)
+  | Geom.MultiLineString :
+      s.paths := PathsOf (pool, coords)
+  | Geom.Polygon :
+      s.paths := PathsOf (pool, coords) ;
+      s.rings := NEW (pool, I64, 1) ;
+      s.rings[0] := LEN (s.paths)
+  | Geom.MultiPolygon :
+      np := Json.Count (coords) ;
+      s.rings := NEW (pool, I64, np) ;
+      nr := 0 ;
+      c := Json.First (coords) ;
+      k := 0 ;
+      WHILE c IS SOME poly DO
+        s.rings[k] := Json.Count (poly) ;
+        nr := nr + s.rings[k] ;
+        k := k + 1 ;
+        c := Json.After (poly)
+      END ;
+      s.paths := NEW (pool, Geom.Path, nr) ;
+      c := Json.First (coords) ;
+      k := 0 ;
+      WHILE c IS SOME poly DO
+        Append (pool, s.paths, k, poly) ;
+        c := Json.After (poly)
+      END
+  ELSE
+    RAISE Bad ('a geometry of type ' + typ)
+  END ;
+  RETURN s
+END Shape ;
+
+(* Append puts the rings of one polygon into paths from k on. *)
+PROCEDURE Append (VAR pool: POOL ; VAR paths: Geom.Paths ; VAR k: I64 ; poly: PTR Json.Node)
+  RAISES Json.TypeMismatch, IndexError =
+VAR
+  c : OPT PTR Json.Node ;
+BEGIN
+  c := Json.First (poly) ;
+  WHILE c IS SOME ring DO
+    paths[k] := PathOf (pool, ring) ;
+    k := k + 1 ;
+    c := Json.After (ring)
+  END
+END Append ;
+
+PROCEDURE PathsOf (VAR pool: POOL ; arr: PTR Json.Node) : Geom.Paths
+  RAISES Json.TypeMismatch, IndexError =
+VAR
+  ps : Geom.Paths ;
+  c : OPT PTR Json.Node ;
+  k : I64 ;
+BEGIN
+  ps := NEW (pool, Geom.Path, Json.Count (arr)) ;
+  c := Json.First (arr) ;
+  k := 0 ;
+  WHILE c IS SOME line DO
+    ps[k] := PathOf (pool, line) ;
+    k := k + 1 ;
+    c := Json.After (line)
+  END ;
+  RETURN ps
+END PathsOf ;
+
+PROCEDURE PathOf (VAR pool: POOL ; arr: PTR Json.Node) : Geom.Path
+  RAISES Json.TypeMismatch, IndexError =
+VAR
+  p : Geom.Path ;
+  c : OPT PTR Json.Node ;
+  k : I64 ;
+BEGIN
+  p := NEW (pool, F64, 2 * Json.Count (arr)) ;
+  c := Json.First (arr) ;
+  k := 0 ;
+  WHILE c IS SOME pt DO
+    p[k] := Json.AsF64 (Json.Item (pt, 0)) ;
+    p[k + 1] := Json.AsF64 (Json.Item (pt, 1)) ;
+    k := k + 2 ;
+    c := Json.After (pt)
+  END ;
+  RETURN p
+END PathOf ;
+
+(* ---- writing ---- *)
+
+(* RoundUp adds one in the last digit of a decimal, carrying through
+   nines and past the point: intelliround's roundup. *)
+PROCEDURE RoundUp (RO s: STR) : STR RAISES ValueRange =
+VAR
+  cs : SLICE OF CHAR ;
+  neg : BOOL ;
+  i : I64 ;
+  t : STR ;
+BEGIN
+  neg := Text.BIs (s, 0, '-') ;
+  t := s ;
+  IF neg THEN t := SLICE (s, 1, Text.BLen (s) - 1) END ;
+  cs := Text.Chars (t) ;
+  i := LEN (cs) - 1 ;
+  LOOP
+    IF i < 0 THEN
+      t := '1' + UTF (cs) ;
+      EXIT
+    END ;
+    IF cs[i] # '.' THEN
+      IF cs[i] = '9' THEN
+        cs[i] := '0'
+      ELSE
+        cs[i] := CHR (ORD (cs[i]) + 1) ;
+        t := UTF (cs) ;
+        EXIT
+      END
+    END ;
+    i := i - 1
+  END ;
+  IF neg THEN t := '-' + t END ;
+  RETURN t
+EXCEPT
+| IndexError : RAISE ValueRange
+END RoundUp ;
+
+(* At answers the character at byte i of s, and a blank outside it. *)
+PROCEDURE At (RO s: STR ; i: I64) : CHAR =
+BEGIN
+  IF i < 0 OR i >= Text.BLen (s) THEN RETURN ' ' END ;
+  RETURN Text.BChar (s, i)
+END At ;
+
+(* Intelliround is ogrutils.cpp's intelliround over printf's digits:
+   a run of five zeros or nines before the last digit is cut, and the
+   nines carried up. *)
+PROCEDURE Intelliround (RO s: STR) : STR RAISES ValueRange =
+VAR
+  len, dot, before, i : I64 ;
+BEGIN
+  len := Text.BLen (s) ;
+  IF len <= 10 THEN RETURN s END ;
+  dot := Text.FindChar (s, '.') ;
+  IF dot < 0 THEN RETURN s END ;
+  FOR i := dot TO len - 1 DO
+    IF At (s, i) = 'e' OR At (s, i) = 'E' THEN RETURN s END
+  END ;
+  before := dot - 1 ;
+  IF At (s, 0) = '-' THEN before := before - 1 END ;
+  IF At (s, len - 2) = '0' AND At (s, len - 3) = '0' AND At (s, len - 4) = '0' AND
+     At (s, len - 5) = '0' AND At (s, len - 6) = '0' THEN
+    RETURN SLICE (s, 0, len - 1)
+  ELSIF dot < len - 8 AND (before >= 4 OR At (s, len - 3) = '0') AND
+        (before >= 5 OR At (s, len - 4) = '0') AND (before >= 6 OR At (s, len - 5) = '0') AND
+        (before >= 7 OR At (s, len - 6) = '0') AND (before >= 8 OR At (s, len - 7) = '0') AND
+        At (s, len - 8) = '0' AND At (s, len - 9) = '0' THEN
+    RETURN SLICE (s, 0, len - 8)
+  ELSIF At (s, len - 2) = '9' AND At (s, len - 3) = '9' AND At (s, len - 4) = '9' AND
+        At (s, len - 5) = '9' AND At (s, len - 6) = '9' THEN
+    RETURN RoundUp (SLICE (s, 0, len - 6))
+  ELSIF dot < len - 9 AND (before >= 4 OR At (s, len - 3) = '9') AND
+        (before >= 5 OR At (s, len - 4) = '9') AND (before >= 6 OR At (s, len - 5) = '9') AND
+        (before >= 7 OR At (s, len - 6) = '9') AND (before >= 8 OR At (s, len - 7) = '9') AND
+        At (s, len - 8) = '9' AND At (s, len - 9) = '9' THEN
+    RETURN RoundUp (SLICE (s, 0, len - 9))
+  END ;
+  RETURN s
+END Intelliround ;
+
+(* TrailingZeros drops the zeros after a point but keeps one digit
+   after it: 2.500 is 2.5, 2.000 is 2.0. *)
+PROCEDURE TrailingZeros (RO s: STR) : STR =
+VAR
+  n : I64 ;
+BEGIN
+  IF Text.FindChar (s, '.') < 0 THEN RETURN s END ;
+  n := Text.BLen (s) ;
+  WHILE Text.BIs (s, n - 1, '0') DO n := n - 1 END ;
+  IF Text.BIs (s, n - 1, '.') THEN n := n + 1 END ;
+  RETURN SLICE (s, 0, n)
+END TrailingZeros ;
+
+PROCEDURE Coord (x: F64 ; precision: I64) : STR RAISES ValueRange =
+VAR
+  p : I64 ;
+BEGIN
+  IF NOT Math.IsFinite (x) THEN RAISE ValueRange END ;
+  IF Math.Fabs (x) > 1.0E50 THEN RETURN Fmt.General (x, 17) END ;
+  p := precision ;
+  IF p < 0 THEN p := 15 END ;
+  RETURN TrailingZeros (Intelliround (Fmt.Fixed (x, p)))
+END Coord ;
+
+(* Odd answers whether the digits after the point show ".999999" or
+   ".000000" somewhere: GDAL's sign that fewer digits read better. *)
+PROCEDURE Odd (RO s: STR) : BOOL =
+VAR
+  dot : I64 ;
+  rest : STR ;
+BEGIN
+  dot := Text.FindChar (s, '.') ;
+  IF dot < 0 THEN RETURN FALSE END ;
+  rest := SLICE (s, dot, Text.BLen (s) - dot) ;
+  RETURN Text.Contains (rest, '999999') OR Text.Contains (rest, '000000')
+END Odd ;
+
+PROCEDURE Real (x: F64) : STR RAISES ValueRange =
+VAR
+  s, t : STR ;
+  i : I64 ;
+  ok : BOOL ;
+BEGIN
+  IF Math.IsNaN (x) THEN RETURN 'null' END ;
+  IF NOT Math.IsFinite (x) THEN RAISE ValueRange END ;
+  s := Fmt.General (x, 17) ;
+  IF Odd (s) THEN
+    ok := FALSE ;
+    i := 16 ;
+    WHILE NOT ok AND i >= 14 DO
+      t := Fmt.General (x, i) ;
+      IF Text.FindChar (t, '.') >= 0 AND NOT Odd (t) THEN
+        s := t ;
+        ok := TRUE
+      END ;
+      i := i - 1
+    END
+  END ;
+  IF Text.FindChar (s, '.') < 0 AND Text.FindChar (s, 'e') < 0 THEN s := s + '.0' END ;
+  RETURN s
+END Real ;
+
+PROCEDURE Str (RO s: STR) : STR =
+VAR
+  out : STR ;
+  c : CHAR ;
+  at : I64 ;
+BEGIN
+  out := '"' ;
+  at := 0 ;
+  WHILE at < Text.BLen (s) DO
+    c := Text.NextCp (s, at) ;
+    CASE c OF
+    | '"' : out := out + "\" + '"'
+    | 5CC : out := out + "\\"
+    | 8C : out := out + '\b'
+    | 0CC : out := out + '\f'
+    | 0AC : out := out + '\n'
+    | 0DC : out := out + '\r'
+    | 9C : out := out + '\t'
+    | 0C .. 7C, 0BC, 0EC .. 1FC : out := out + '\u' + Fmt.Hex (ORD (c), 4)
+    ELSE out := out + c
+    END
+  END ;
+  RETURN out + '"'
+END Str ;
+
+PROCEDURE Pt (x, y: F64 ; precision: I64) : STR RAISES ValueRange =
+BEGIN
+  RETURN '[ ' + Coord (x, precision) + ', ' + Coord (y, precision) + ' ]'
+END Pt ;
+
+PROCEDURE PathText (RO p: Geom.Path ; precision: I64) : STR RAISES ValueRange, IndexError =
+VAR
+  out : STR ;
+  i : I64 ;
+BEGIN
+  out := '[ ' ;
+  FOR i := 0 TO LEN (p) DIV 2 - 1 DO
+    IF i > 0 THEN out := out + ', ' END ;
+    out := out + Pt (p[2 * i], p[2 * i + 1], precision)
+  END ;
+  RETURN out + ' ]'
+END PathText ;
+
+PROCEDURE Rings (RO s: Geom.Shape ; from, n, precision: I64) : STR RAISES ValueRange, IndexError =
+VAR
+  out : STR ;
+  r : I64 ;
+BEGIN
+  out := '[ ' ;
+  FOR r := 0 TO n - 1 DO
+    IF r > 0 THEN out := out + ', ' END ;
+    out := out + PathText (s.paths[from + r], precision)
+  END ;
+  RETURN out + ' ]'
+END Rings ;
+
+PROCEDURE Geometry (RO s: Geom.Shape ; precision: I64) : STR RAISES ValueRange =
+VAR
+  c : STR ;
+  k, at : I64 ;
+BEGIN
+  CASE s.kind OF
+  | Geom.None : RETURN 'null'
+  | Geom.Point : c := Pt (s.x, s.y, precision)
+  | Geom.LineString : c := PathText (s.paths[0], precision)
+  | Geom.MultiLineString : c := Rings (s, 0, LEN (s.paths), precision)
+  | Geom.Polygon : c := Rings (s, 0, s.rings[0], precision)
+  | Geom.MultiPolygon :
+      c := '[ ' ;
+      at := 0 ;
+      FOR k := 0 TO LEN (s.rings) - 1 DO
+        IF k > 0 THEN c := c + ', ' END ;
+        c := c + Rings (s, at, s.rings[k], precision) ;
+        at := at + s.rings[k]
+      END ;
+      c := c + ' ]'
+  ELSE
+    RAISE ValueRange
+  END ;
+  RETURN '{ "type": "' + Geom.TypeName (s.kind) + '", "coordinates": ' + c + ' }'
+EXCEPT
+| IndexError : RAISE ValueRange
+END Geometry ;
+
+PROCEDURE Head (RO name: STR ; precision: I64) : STR RAISES ValueRange =
+VAR
+  s : STR ;
+BEGIN
+  IF precision < -1 OR precision > Fmt.MaxDecimals THEN RAISE ValueRange END ;
+  s := '{' + 0AC + '"type": "FeatureCollection",' + 0AC + '"name": ' + Str (name) + ',' + 0AC +
+       '"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },' + 0AC ;
+  IF precision >= 0 THEN
+    (* GDAL writes the resolution as printf's %g *)
+    s := s + '"xy_coordinate_resolution": ' +
+         Fmt.General (Fmt.ParseF64 ('1e-' + Fmt.I64Str (precision)), 6) + ',' + 0AC
+  END ;
+  RETURN s + '"features": [' + 0AC
+END Head ;
+
+PROCEDURE Document (RO name: STR ; precision: I64 ; RO features: SLICE OF STR)
+  : STR RAISES ValueRange =
+VAR
+  s : STR ;
+  i : I64 ;
+BEGIN
+  s := Head (name, precision) ;
+  FOR i := 0 TO LEN (features) - 1 DO
+    IF i > 0 THEN s := s + ',' + 0AC END ;
+    s := s + features[i]
+  END ;
+  RETURN s + Tail
+EXCEPT
+| IndexError : RAISE ValueRange
+END Document ;
+
+PROCEDURE FeatureLine (RO props: SLICE OF STR ; RO s: Geom.Shape ; precision: I64)
+  : STR RAISES ValueRange =
+VAR
+  p : STR ;
+  i, n : I64 ;
+BEGIN
+  p := '' ;
+  n := 0 ;
+  FOR i := 0 TO LEN (props) - 1 DO
+    IF Text.BLen (props[i]) > 0 THEN
+      IF n > 0 THEN p := p + ', ' END ;
+      p := p + props[i] ;
+      n := n + 1
+    END
+  END ;
+  (* GDAL writes no properties as "{ }", one blank inside *)
+  IF n = 0 THEN p := '{ }' ELSE p := '{ ' + p + ' }' END ;
+  RETURN '{ "type": "Feature", "properties": ' + p + ', "geometry": ' +
+         Geometry (s, precision) + ' }'
+EXCEPT
+| IndexError : RAISE ValueRange
+END FeatureLine ;
+
+PROCEDURE PropStr (RO name, value: STR) : STR =
+BEGIN
+  RETURN Str (name) + ': ' + Str (value)
+END PropStr ;
+
+PROCEDURE PropNull (RO name: STR) : STR =
+BEGIN
+  RETURN Str (name) + ': null'
+END PropNull ;
+
+PROCEDURE PropInt (RO name: STR ; v: I64) : STR =
+BEGIN
+  RETURN Str (name) + ': ' + Fmt.I64Str (v)
+END PropInt ;
+
+PROCEDURE PropBool (RO name: STR ; b: BOOL) : STR =
+BEGIN
+  IF b THEN RETURN Str (name) + ': true' END ;
+  RETURN Str (name) + ': false'
+END PropBool ;
+
+PROCEDURE PropReal (RO name: STR ; x: F64) : STR RAISES ValueRange =
+BEGIN
+  IF NOT Math.IsNaN (x) AND NOT Math.IsFinite (x) THEN RETURN '' END ;
+  RETURN Str (name) + ': ' + Real (x)
+END PropReal ;
+
+END GeoJson.

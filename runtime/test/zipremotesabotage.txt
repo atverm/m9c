@@ -1,0 +1,64 @@
+# The breaks of corpus/Zip.m9's reading by HTTP ranges (OpenUrl) that
+# zipremote.sh (zipremote.py, Python's zipfile judging) must see.
+# Sabotage.m9's form: @name says what the edit breaks and, after the
+# dash, text of the FAIL line that must appear.  Run by hand
+# (2026-12-05: 7 of 7 red): build zipremote/ZipRemote.m9 against a copy
+# of corpus/ with the edit and run zipremote.py on it.
+
+@name a 200 taken as the range -- answers a small archive whole
+@file corpus/Zip.m9
+@old
+      RAISE Error (url + ': the server does not answer byte ranges')
+@new
+      RETURN body
+@end
+
+@name another range taken -- a server answering another range is refused by name
+@file corpus/Zip.m9
+@old
+      IF Io.ParseI64 (SLICE (cr, sp + 1, dash - sp - 1)) # off THEN
+@new
+      IF Io.ParseI64 (SLICE (cr, sp + 1, dash - sp - 1)) < 0 THEN
+@end
+
+@name one redirect at most -- three redirects are followed
+@file corpus/Zip.m9
+@old
+      IF hop >= MaxHops THEN RAISE Error (url + ': more than ten redirects') END ;
+@new
+      IF hop >= 1 THEN RAISE Error (url + ': more than ten redirects') END ;
+@end
+
+@name the ZIP64 extra field ignored -- z64.zip: the names, sizes
+@file corpus/Zip.m9
+@old
+      IF id = 1 THEN
+@new
+      IF id = 99 THEN
+@end
+
+@name a range one byte off -- a.zip: the names, sizes
+@file corpus/Zip.m9
+@old
+  RETURN Ranged (scratch, src, off, n, total)
+END ReadAt ;
+@new
+  RETURN Ranged (scratch, src, off + 1, n, total)
+END ReadAt ;
+@end
+
+@name the whole archive read for its directory -- costs a small part of the archive
+@file corpus/Zip.m9
+@old
+  want := MaxComment ;
+@new
+  want := MaxComment * 1000 ;
+@end
+
+@name redirects not followed -- a redirect is followed
+@file corpus/Zip.m9
+@old
+    IF status >= 300 AND status < 400 THEN
+@new
+    IF status >= 300 AND status < 300 THEN
+@end

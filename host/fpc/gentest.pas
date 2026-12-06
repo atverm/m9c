@@ -105,6 +105,7 @@ begin
   GenModule ('Xml', ['DynStr', 'Fmt', 'Text']);
   GenModule ('Hash', ['Bits', 'Faults', 'Text']);
   GenModule ('Smtp', ['Time', 'DynStr', 'Fmt', 'Text']);
+  GenModule ('Tcp', ['DynStr', 'Fmt']);
   GenModule ('Rsa', ['Hash', 'Text']);
   GenModule ('Zarr', ['DynStr', 'Json', 'Io', 'Math', 'Text']);
   GenModule ('Plot', ['DynStr', 'Mat', 'Math', 'Faults', 'Fmt', 'Text', 'Time']);
@@ -128,9 +129,13 @@ begin
   GenModule ('Arrays', ['Faults', 'Math']);
   GenModule ('Numeric', ['Faults', 'Math']);
   GenModule ('NumpyExact', ['Math']);
+  GenModule ('Geom', ['Text']);
+  GenModule ('GeoJson', ['Fmt', 'Geom', 'Io', 'Json', 'Math', 'Text']);
+  GenModule ('Proj', ['Fmt', 'Math']);
+  GenModule ('Tiff', ['Bits', 'Fmt', 'Io', 'Math', 'Text', 'Zip']);
   GenModule ('Csv', ['DynStr', 'Io', 'Time', 'Text', 'Tsk', 'Faults']);
   GenModule ('Delim', ['DynStr', 'Io', 'Text']);
-  GenModule ('Zip', ['DynStr', 'Io', 'Bits', 'Text']);
+  GenModule ('Zip', ['DynStr', 'Io', 'Bits', 'Text', 'Http']);
   GenModule ('Png', ['Faults', 'Zip', 'Math', 'DynStr', 'Text']);
   GenModule ('Frame', ['Csv', 'Io', 'Math', 'DynStr', 'Fmt', 'Time', 'NetCDF', 'Faults', 'Sort', 'Stats', 'Text']);
   GenModule ('Parquet', ['Frame', 'Io', 'DynStr', 'Csv', 'Math', 'Fmt', 'Time', 'NetCDF', 'Faults', 'Zip', 'Bits', 'Text']);

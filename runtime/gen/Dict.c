@@ -268,8 +268,12 @@ m9_sl_UTF8 Dict_KeyAt (Dict_Dict * d, int64_t i, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   m9_sl_UTF8 m9ret = {0};
   if (((i < INT64_C(0)) || (i >= d->n))) {
-    err->i[0] = i;
-    err->i[1] = d->n;
+    {
+      __auto_type m9t1 = i;
+      __auto_type m9t2 = d->n;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 276, m9pn);
     goto L_ret;
@@ -296,8 +300,12 @@ Dict_Value Dict_ValAt (Dict_Dict * d, int64_t i, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   Dict_Value m9ret = {0};
   if (((i < INT64_C(0)) || (i >= d->n))) {
-    err->i[0] = i;
-    err->i[1] = d->n;
+    {
+      __auto_type m9t1 = i;
+      __auto_type m9t2 = d->n;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 282, m9pn);
     goto L_ret;

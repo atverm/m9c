@@ -78,6 +78,8 @@ Json_Node * Json_ParseIn (m9_pool *pool, m9_sl_UTF8 src, m9_state *err);
 m9_sl_UTF8 Json_Text (Json_Node * n, m9_state *err);
 bool Json_StrIs (Json_Node * n, m9_sl_UTF8 s, m9_state *err);
 bool Json_IsNull (Json_Node * n, m9_state *err);
+Json_Node * Json_Path (Json_Node * n, m9_sl_UTF8 path, m9_state *err);
+m9_sl_UTF8 Json_PathStr (Json_Node * n, m9_sl_UTF8 path, m9_sl_UTF8 default_, m9_state *err);
 m9_sl_UTF8 Json_CompactSorted (Json_Node * n, m9_state *err);
 m9_sl_UTF8 Json_Pretty (Json_Node * n, m9_state *err);
 m9_sl_UTF8 Json_ReprText (double r, m9_state *err);

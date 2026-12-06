@@ -1,0 +1,343 @@
+MODULE GeoJsonTest ;
+
+(* GeoJsonTest holds GeoJson to GDAL 3.12.4 and to json.loads.
+   runtime/test/gold/geojson holds GDAL's own files and their inputs,
+   written by tools/geojsongold.py (geopandas 1.2.0, pyogrio 0.13.0).
+   For each document the test writes the same features with GeoJson's
+   writer and compares the bytes line by line.  It then reads GDAL's
+   file with GeoJson.ReadText and compares every coordinate, as Bits,
+   and every property's text with what json.loads read (read.json).
+   The inputs travel as Fmt.Bits, so no decimal parser stands between
+   the oracle and the test. *)
+
+IMPORT Check ;
+IMPORT Fmt ;
+IMPORT GeoJson ;
+IMPORT Geom ;
+IMPORT Io ;
+IMPORT Json ;
+IMPORT Seq ;
+IMPORT Text ;
+
+VAR
+  t : Check.T ;
+  pool : POOL ;
+  docs, rdocs : PTR Json.Node ;
+  i, nd : I64 ;
+  inText, readText : STR ;
+
+(* Member answers obj's member name; a missing one is a broken golden. *)
+PROCEDURE Member (obj: PTR Json.Node ; RO name: STR) : PTR Json.Node RAISES ValueRange =
+BEGIN
+  IF Json.Field (obj, name) IS SOME v THEN RETURN v END ;
+  RAISE ValueRange
+END Member ;
+
+(* PathIn answers the x, y pairs of a JSON array of points as Bits. *)
+PROCEDURE PathIn (arr: PTR Json.Node) : Geom.Path
+  RAISES Json.TypeMismatch, IndexError, ValueRange =
+VAR
+  p : Geom.Path ;
+  k : I64 ;
+BEGIN
+  p := NEW (pool, F64, 2 * Json.Count (arr)) ;
+  FOR k := 0 TO Json.Count (arr) - 1 DO
+    p[2 * k] := Fmt.ParseBits (Json.AsStr (Json.Item (Json.Item (arr, k), 0))) ;
+    p[2 * k + 1] := Fmt.ParseBits (Json.AsStr (Json.Item (Json.Item (arr, k), 1)))
+  END ;
+  RETURN p
+END PathIn ;
+
+(* AddPaths puts the paths of arr into paths from k on. *)
+PROCEDURE AddPaths (arr: PTR Json.Node ; VAR paths: Geom.Paths ; VAR k: I64)
+  RAISES Json.TypeMismatch, IndexError, ValueRange =
+VAR
+  j : I64 ;
+BEGIN
+  FOR j := 0 TO Json.Count (arr) - 1 DO
+    paths[k] := PathIn (Json.Item (arr, j)) ;
+    k := k + 1
+  END
+END AddPaths ;
+
+(* ShapeIn builds the shape in.json gives: null, or a type and its
+   coordinates nested as GeoJSON nests them. *)
+PROCEDURE ShapeIn (g: PTR Json.Node) : Geom.Shape
+  RAISES Json.TypeMismatch, IndexError, ValueRange =
+VAR
+  s : Geom.Shape ;
+  co : PTR Json.Node ;
+  n, k, j : I64 ;
+BEGIN
+  s := Geom.Empty () ;
+  IF Json.IsNull (g) THEN RETURN s END ;
+  s.kind := Geom.KindOf (Json.AsStr (Member (g, 'type'))) ;
+  co := Member (g, 'coordinates') ;
+  k := 0 ;
+  CASE s.kind OF
+  | Geom.Point :
+      s.x := Fmt.ParseBits (Json.AsStr (Json.Item (co, 0))) ;
+      s.y := Fmt.ParseBits (Json.AsStr (Json.Item (co, 1)))
+  | Geom.LineString :
+      s.paths := NEW (pool, Geom.Path, 1) ;
+      s.paths[0] := PathIn (co)
+  | Geom.MultiLineString :
+      s.paths := NEW (pool, Geom.Path, Json.Count (co)) ;
+      AddPaths (co, s.paths, k)
+  | Geom.Polygon :
+      s.paths := NEW (pool, Geom.Path, Json.Count (co)) ;
+      AddPaths (co, s.paths, k) ;
+      s.rings := NEW (pool, I64, 1) ;
+      s.rings[0] := k
+  | Geom.MultiPolygon :
+      s.rings := NEW (pool, I64, Json.Count (co)) ;
+      n := 0 ;
+      FOR j := 0 TO Json.Count (co) - 1 DO
+        s.rings[j] := Json.Count (Json.Item (co, j)) ;
+        n := n + s.rings[j]
+      END ;
+      s.paths := NEW (pool, Geom.Path, n) ;
+      FOR j := 0 TO Json.Count (co) - 1 DO AddPaths (Json.Item (co, j), s.paths, k) END
+  ELSE
+    RAISE ValueRange
+  END ;
+  RETURN s
+END ShapeIn ;
+
+(* PropIn answers one property's member from [column, type, value]. *)
+PROCEDURE PropIn (p: PTR Json.Node) : STR
+  RAISES Json.TypeMismatch, IndexError, ValueRange =
+VAR
+  name, kind : STR ;
+  v : PTR Json.Node ;
+BEGIN
+  name := Json.Text (Json.Item (p, 0)) ;
+  kind := Json.AsStr (Json.Item (p, 1)) ;
+  v := Json.Item (p, 2) ;
+  IF Text.Eq (kind, 'str') THEN RETURN GeoJson.PropStr (name, Json.Text (v)) END ;
+  IF Text.Eq (kind, 'null') THEN RETURN GeoJson.PropNull (name) END ;
+  IF Text.Eq (kind, 'real') THEN RETURN GeoJson.PropReal (name, Fmt.ParseBits (Json.AsStr (v))) END ;
+  IF Text.Eq (kind, 'int') THEN RETURN GeoJson.PropInt (name, Io.ParseI64 (Json.AsStr (v))) END ;
+  IF Text.Eq (kind, 'bool') THEN RETURN GeoJson.PropBool (name, Json.AsBool (v)) END ;
+  RAISE ValueRange
+END PropIn ;
+
+(* Writes writes one document from its inputs and compares it with
+   GDAL's file, line by line. *)
+PROCEDURE Writes (doc: PTR Json.Node) =
+VAR
+  name, got, want : STR ;
+  prec, j, k : I64 ;
+  feats, f, props : PTR Json.Node ;
+  lines, ps : SLICE OF STR ;
+BEGIN
+  name := Json.Text (Member (doc, 'name')) ;
+  prec := Json.AsI64 (Member (doc, 'precision')) ;
+  feats := Member (doc, 'features') ;
+  lines := NEW (pool, STR, Json.Count (feats)) ;
+  FOR j := 0 TO Json.Count (feats) - 1 DO
+    f := Json.Item (feats, j) ;
+    props := Member (f, 'props') ;
+    ps := NEW (pool, STR, Json.Count (props)) ;
+    FOR k := 0 TO Json.Count (props) - 1 DO ps[k] := Text.Keep (pool, PropIn (Json.Item (props, k))) END ;
+    lines[j] := Text.Keep (pool, GeoJson.FeatureLine (ps, ShapeIn (Member (f, 'geometry')), prec))
+  END ;
+  got := GeoJson.Document (name, prec, lines) ;
+  want := Io.ReadFile (Check.GoldPath ('geojson/' + Json.Text (Member (doc, 'file')))) ;
+  Check.EqStrs (t, 'GeoJson writes GDAL 3.12.4 bytes: ' + name, Text.Split (got, 0AC), Text.Split (want, 0AC)) ;
+  Check.EqI64 (t, 'and the same length: ' + name, Text.BLen (got), Text.BLen (want))
+EXCEPT
+| ValueRange, IndexError : Check.That (t, 'writing ' + name + ' raised', FALSE)
+| Json.TypeMismatch (msg) : Check.That (t, 'in.json is not as written: ' + msg, FALSE)
+| Io.IOError (msg) : Check.That (t, 'the golden file is missing: ' + msg, FALSE)
+END Writes ;
+
+(* Tokens lists a nested array of Bits strings with '[' and ']' around
+   each array: the shape of the nesting and every coordinate. *)
+PROCEDURE Tokens (n: PTR Json.Node ; VAR out: Seq.Strs) RAISES Json.TypeMismatch, IndexError =
+VAR
+  j : I64 ;
+BEGIN
+  (* AsStr raises TypeMismatch on an array: then the arm below lists it *)
+  Seq.AddStr (pool, out, Text.Keep (pool, Json.AsStr (n)))
+EXCEPT
+| Json.TypeMismatch :
+    Seq.AddStr (pool, out, '[') ;
+    FOR j := 0 TO Json.Count (n) - 1 DO Tokens (Json.Item (n, j), out) END ;
+    Seq.AddStr (pool, out, ']')
+END Tokens ;
+
+PROCEDURE AddPath (RO p: Geom.Path ; VAR out: Seq.Strs) RAISES IndexError =
+VAR
+  j : I64 ;
+BEGIN
+  Seq.AddStr (pool, out, '[') ;
+  FOR j := 0 TO LEN (p) DIV 2 - 1 DO
+    Seq.AddStr (pool, out, '[') ;
+    Seq.AddStr (pool, out, Text.Keep (pool, Fmt.Bits (p[2 * j]))) ;
+    Seq.AddStr (pool, out, Text.Keep (pool, Fmt.Bits (p[2 * j + 1]))) ;
+    Seq.AddStr (pool, out, ']')
+  END ;
+  Seq.AddStr (pool, out, ']')
+END AddPath ;
+
+(* ShapeTokens lists a read shape the way Tokens lists read.json's:
+   its type, then its coordinates nested. *)
+PROCEDURE ShapeTokens (RO s: Geom.Shape ; VAR out: Seq.Strs) RAISES IndexError =
+VAR
+  j, k, at : I64 ;
+BEGIN
+  IF s.kind = Geom.None THEN
+    Seq.AddStr (pool, out, 'null') ;
+    RETURN
+  END ;
+  Seq.AddStr (pool, out, Geom.TypeName (s.kind)) ;
+  CASE s.kind OF
+  | Geom.Point :
+      Seq.AddStr (pool, out, '[') ;
+      Seq.AddStr (pool, out, Text.Keep (pool, Fmt.Bits (s.x))) ;
+      Seq.AddStr (pool, out, Text.Keep (pool, Fmt.Bits (s.y))) ;
+      Seq.AddStr (pool, out, ']')
+  | Geom.LineString : AddPath (s.paths[0], out)
+  | Geom.MultiLineString, Geom.Polygon :
+      Seq.AddStr (pool, out, '[') ;
+      FOR j := 0 TO LEN (s.paths) - 1 DO AddPath (s.paths[j], out) END ;
+      Seq.AddStr (pool, out, ']')
+  | Geom.MultiPolygon :
+      Seq.AddStr (pool, out, '[') ;
+      at := 0 ;
+      FOR k := 0 TO LEN (s.rings) - 1 DO
+        Seq.AddStr (pool, out, '[') ;
+        FOR j := at TO at + s.rings[k] - 1 DO AddPath (s.paths[j], out) END ;
+        at := at + s.rings[k] ;
+        Seq.AddStr (pool, out, ']')
+      END ;
+      Seq.AddStr (pool, out, ']')
+  ELSE
+    Seq.AddStr (pool, out, '?')
+  END
+END ShapeTokens ;
+
+(* Reads reads GDAL's file with ReadText and compares what it read with
+   what json.loads read. *)
+PROCEDURE Reads (doc: PTR Json.Node) =
+VAR
+  name : STR ;
+  cols, feats, f, g, pr : PTR Json.Node ;
+  names : SLICE OF STR ;
+  got : SLICE OF GeoJson.Feature ;
+  gp, wp, gs, ws, gn, wn : Seq.Strs ;
+  j, k : I64 ;
+BEGIN
+  name := Json.Text (Member (doc, 'name')) ;
+  cols := Member (doc, 'columns') ;
+  names := NEW (pool, STR, Json.Count (cols)) ;
+  FOR k := 0 TO Json.Count (cols) - 1 DO names[k] := Text.Keep (pool, Json.Text (Json.Item (cols, k))) END ;
+  got := GeoJson.ReadText (pool, Io.ReadFile (Check.GoldPath ('geojson/' + Json.Text (Member (doc, 'file')))), names) ;
+  feats := Member (doc, 'features') ;
+  Check.EqI64 (t, 'ReadText reads every feature: ' + name, LEN (got), Json.Count (feats)) ;
+  gp.n := 0 ;
+  wp.n := 0 ;
+  gs.n := 0 ;
+  ws.n := 0 ;
+  gn.n := 0 ;
+  wn.n := 0 ;
+  FOR j := 0 TO Json.Count (feats) - 1 DO
+    f := Json.Item (feats, j) ;
+    pr := Member (f, 'props') ;
+    FOR k := 0 TO Json.Count (pr) - 1 DO
+      Seq.AddStr (pool, wp, Text.Keep (pool, Json.Text (Json.Item (pr, k))))
+    END ;
+    FOR k := 0 TO Json.Count (Member (f, 'nulls')) - 1 DO
+      IF Json.AsBool (Json.Item (Member (f, 'nulls'), k)) THEN Seq.AddStr (pool, wn, 'null')
+      ELSE Seq.AddStr (pool, wn, 'value')
+      END
+    END ;
+    IF j < LEN (got) THEN
+      FOR k := 0 TO LEN (got[j].props) - 1 DO
+        Seq.AddStr (pool, gp, got[j].props[k]) ;
+        IF got[j].nulls[k] THEN Seq.AddStr (pool, gn, 'null') ELSE Seq.AddStr (pool, gn, 'value') END
+      END ;
+      ShapeTokens (got[j].shape, gs)
+    END ;
+    g := Member (f, 'geometry') ;
+    IF Json.IsNull (g) THEN
+      Seq.AddStr (pool, ws, 'null')
+    ELSE
+      Seq.AddStr (pool, ws, Text.Keep (pool, Json.AsStr (Member (g, 'type')))) ;
+      Tokens (Member (g, 'coordinates'), ws)
+    END
+  END ;
+  Check.EqStrs (t, 'ReadText reads the properties json.loads reads: ' + name,
+                SLICE (gp.at, 0, gp.n), SLICE (wp.at, 0, wp.n)) ;
+  Check.EqStrs (t, 'ReadText tells null from a value as json.loads does: ' + name,
+                SLICE (gn.at, 0, gn.n), SLICE (wn.at, 0, wn.n)) ;
+  Check.EqStrs (t, 'ReadText reads the coordinates json.loads reads, to the bit: ' + name,
+                SLICE (gs.at, 0, gs.n), SLICE (ws.at, 0, ws.n))
+EXCEPT
+| ValueRange, IndexError : Check.That (t, 'reading ' + name + ' raised', FALSE)
+| GeoJson.Bad (msg) : Check.That (t, 'ReadText refused ' + name + ': ' + msg, FALSE)
+| Json.TypeMismatch (msg) : Check.That (t, 'read.json is not as written: ' + msg, FALSE)
+| Io.IOError (msg) : Check.That (t, 'the golden file is missing: ' + msg, FALSE)
+END Reads ;
+
+(* Refused answers whether ReadText raises Bad on text. *)
+PROCEDURE Refused (RO text: STR) : BOOL =
+VAR
+  names : SLICE OF STR ;
+  fs : SLICE OF GeoJson.Feature ;
+BEGIN
+  names := NEW (pool, STR, 1) ;
+  names[0] := 'a' ;
+  fs := GeoJson.ReadText (pool, text, names) ;
+  RETURN FALSE
+EXCEPT
+| GeoJson.Bad : RETURN TRUE
+| ValueRange : RETURN FALSE
+END Refused ;
+
+BEGIN
+  inText := Io.ReadFile (Check.GoldPath ('geojson/in.json')) ;
+  readText := Io.ReadFile (Check.GoldPath ('geojson/read.json')) ;
+  docs := Member (Json.Parse (inText), 'docs') ;
+  rdocs := Member (Json.Parse (readText), 'docs') ;
+  nd := Json.Count (docs) ;
+  Check.That (t, 'the golden has its eight documents', nd = 8 AND Json.Count (rdocs) = 8) ;
+  FOR i := 0 TO nd - 1 DO
+    Writes (Json.Item (docs, i)) ;
+    Reads (Json.Item (rdocs, i))
+  END ;
+  (* These checks are by hand, so that a reader sees the rules without
+     the golden. *)
+  Check.EqStr (t, 'Coord: intelliround cuts a run of zeros', GeoJson.Coord (-45.000000000000014, -1), '-45.0') ;
+  Check.EqStr (t, 'Coord: and carries a run of nines', GeoJson.Coord (7.999999999999999, -1), '8.0') ;
+  Check.EqStr (t, 'Coord: but not before seven digits',
+               GeoJson.Coord (1234567.0000000049, -1), '1234567.000000004889444') ;
+  Check.EqStr (t, 'Coord keeps one zero', GeoJson.Coord (2.0, -1), '2.0') ;
+  Check.EqStr (t, 'Coord at precision 0 has no point', GeoJson.Coord (2.4, 0), '2') ;
+  Check.EqStr (t, 'Real retries at 16 digits', GeoJson.Real (0.30000000000000004), '0.3') ;
+  Check.EqStr (t, 'FeatureLine with no properties',
+               GeoJson.FeatureLine (NEW (pool, STR, 0), Geom.PointAt (1.0, 2.0), -1),
+               '{ "type": "Feature", "properties": { }, "geometry": { "type": "Point", "coordinates": [ 1.0, 2.0 ] } }') ;
+  Check.EqStr (t, 'Real of NaN is null', GeoJson.Real (0.0 / 0.0), 'null') ;
+  Check.EqStr (t, 'PropReal leaves out an infinity', GeoJson.PropReal ('r', 1.0 / 0.0), '') ;
+  Check.EqStr (t, 'Str escapes a control character, not a slash',
+               GeoJson.Str ('a/b' + 1C), '"a/b\u0001"') ;
+  Check.That (t, 'ReadText refuses what is no FeatureCollection', Refused ('{"type": "Feature"}')) ;
+  Check.That (t, 'and a geometry of another type',
+              Refused ('{"features": [{"geometry": {"type": "Circle", "coordinates": []}}]}')) ;
+  Check.That (t, 'and a property that is an object',
+              Refused ('{"features": [{"properties": {"a": {}}, "geometry": null}]}')) ;
+  Check.That (t, 'and text that is no JSON', Refused ('{"features": [')) ;
+  Io.Halt (Check.Done (t, 'GeoJson'))
+EXCEPT
+| Io.IOError (msg) :
+    Check.That (t, 'the golden files read: ' + msg, FALSE) ;
+    Io.Halt (Check.Done (t, 'GeoJson'))
+| Json.ParseError (msg, line, col) :
+    Check.That (t, 'the golden JSON parses: ' + msg + ' at line ' + Fmt.I64Str (line), FALSE) ;
+    Io.Halt (Check.Done (t, 'GeoJson'))
+| ValueRange, IndexError, Json.TypeMismatch :
+    Check.That (t, 'the golden JSON holds its docs', FALSE) ;
+    Io.Halt (Check.Done (t, 'GeoJson'))
+END GeoJsonTest.

@@ -1,0 +1,159 @@
+MODULE ProjTest ;
+
+(* ProjTest holds Proj to pyproj 3.8.0 (PROJ 9.8.1): runtime/test/gold/
+   Proj.gold, written by tools/projgold.py.  Each case is a point
+   forward from EPSG:4326 or a pyproj answer back, on one of 17
+   systems.  Proj must refuse where pyproj answers inf, and must
+   agree within the case's tolerance elsewhere (the golden says how
+   each tolerance was set).  The count of answers equal to the bit is
+   held too: a port that drifts from PROJ's arithmetic keeps within the
+   tolerances long before it loses that.  The inputs come as Fmt.Bits,
+   so no decimal parser stands between the oracle and the test. *)
+
+IMPORT Check ;
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Math ;
+IMPORT Proj ;
+IMPORT Text ;
+
+CONST
+  (* MinExact is the bit-identical count held, below the counts
+     measured on 2026-12-04: 17,284 on Apple M-series, 14,914 on
+     x86-64 Linux.  The golden was recorded on the Mac.  The two libms
+     differ in the last bit of sin, cos and atan2, and pyproj's wheel
+     may contract multiply-adds, so the count is the machine's.  The
+     tolerances are not. *)
+  MinExact = 14500 ;
+
+  (* PoleEdge: an inverse case whose pyproj latitude is this close to
+     90 degrees sits where PROJ takes asin (ab) with ab one rounding
+     from 1.  PROJ 9.8.1's laea.cpp calls asin, not a clamped one, so
+     an ab past 1 is a NaN there and a refusal here.  Whether the
+     rounding lands past 1 is the machine's: x86-64 Linux refuses one
+     case the Mac's pyproj answered.  A refusal there is counted as
+     an edge, not a disagreement. *)
+  PoleEdge = 1.0E-9 ;
+
+VAR
+  t : Check.T ;
+  pool : POOL ;
+  gold : STR ;
+  skind, csys, cinv : SLICE OF I64 ;
+  slat, slon, cx, cy, wx, wy, tol : SLICE OF F64 ;
+  crs : SLICE OF Proj.Crs ;
+  i, s, bad, exact, refused, conditioned, edges, shown : I64 ;
+  gx, gy, d : F64 ;
+  ok, wfin : BOOL ;
+
+(* Off answers how far (gx, gy) is from (wx, wy); a longitude that
+   comes back on the other side of the antimeridian counts by 360. *)
+PROCEDURE Off (inv: BOOL ; gx, gy, wx, wy: F64) : F64 RAISES ValueRange =
+VAR
+  dx : F64 ;
+BEGIN
+  dx := Math.Fabs (gx - wx) ;
+  IF inv AND dx >= 180.0 THEN dx := Math.Fabs (dx - 360.0) END ;
+  RETURN Math.Max (dx, Math.Fabs (gy - wy))
+END Off ;
+
+PROCEDURE CrsOf (kind: I64 ; lat0, lon0: F64) : Proj.Crs RAISES ValueRange =
+BEGIN
+  CASE kind OF
+  | 1 : RETURN Proj.Laea (lat0, lon0)
+  | 2 : RETURN Proj.Robinson ()
+  | 3 : RETURN Proj.Epsg3035 ()
+  ELSE RETURN Proj.LonLat ()           (* kind 4 runs the unit pair *)
+  END
+END CrsOf ;
+
+(* Refused answers whether Laea refuses a centre past the pole. *)
+PROCEDURE Refused () : BOOL =
+VAR
+  c : Proj.Crs ;
+BEGIN
+  c := Proj.Laea (91.0, 0.0) ;
+  RETURN FALSE
+EXCEPT
+| ValueRange : RETURN TRUE
+END Refused ;
+
+BEGIN
+  gold := Check.GoldPath ('Proj.gold') ;
+  skind := Check.GoldI64s (t, gold, 'sys.kind') ;
+  slat := Check.GoldF64s (t, gold, 'sys.lat0') ;
+  slon := Check.GoldF64s (t, gold, 'sys.lon0') ;
+  csys := Check.GoldI64s (t, gold, 'case.sys') ;
+  cinv := Check.GoldI64s (t, gold, 'case.inv') ;
+  cx := Check.GoldF64s (t, gold, 'case.x') ;
+  cy := Check.GoldF64s (t, gold, 'case.y') ;
+  wx := Check.GoldF64s (t, gold, 'want.x') ;
+  wy := Check.GoldF64s (t, gold, 'want.y') ;
+  tol := Check.GoldF64s (t, gold, 'tol') ;
+  Check.EqI64 (t, 'the golden has its 17 systems', LEN (skind), 17) ;
+  Check.That (t, 'and over 25,000 cases', LEN (csys) > 25000) ;
+  crs := NEW (pool, Proj.Crs, LEN (skind)) ;
+  FOR s := 0 TO LEN (skind) - 1 DO crs[s] := CrsOf (skind[s], slat[s], slon[s]) END ;
+  bad := 0 ;
+  exact := 0 ;
+  refused := 0 ;
+  conditioned := 0 ;
+  edges := 0 ;
+  shown := 0 ;
+  FOR i := 0 TO LEN (csys) - 1 DO
+    s := csys[i] ;
+    IF skind[s] = 4 THEN
+      IF cinv[i] = 1 THEN Proj.RobinsonUnitInverse (cx[i], cy[i], gx, gy)
+      ELSE Proj.RobinsonUnit (cx[i], cy[i], gx, gy)
+      END ;
+      ok := Math.IsFinite (gx) AND Math.IsFinite (gy)
+    ELSIF cinv[i] = 1 THEN
+      ok := Proj.Inv (crs[s], cx[i], cy[i], gx, gy)
+    ELSE
+      ok := Proj.Fwd (crs[s], cx[i], cy[i], gx, gy)
+    END ;
+    wfin := Math.IsFinite (wx[i]) AND Math.IsFinite (wy[i]) ;
+    IF NOT wfin THEN refused := refused + 1 END ;
+    IF ok # wfin AND cinv[i] = 1 AND wfin AND Math.Fabs (wy[i]) >= 90.0 - PoleEdge THEN
+      edges := edges + 1
+    ELSIF ok # wfin THEN
+      bad := bad + 1 ;
+      IF shown < 5 THEN
+        Io.WriteLine ('  case ' + Fmt.I64Str (i) + ': pyproj ' + Fmt.Short (wx[i]) + ', ' + Fmt.Short (wy[i]) +
+                      '; Proj ' + Fmt.Short (gx) + ', ' + Fmt.Short (gy)) ;
+        shown := shown + 1
+      END
+    ELSIF ok THEN
+      IF Text.Eq (Fmt.Bits (gx), Fmt.Bits (wx[i])) AND Text.Eq (Fmt.Bits (gy), Fmt.Bits (wy[i])) THEN
+        exact := exact + 1
+      END ;
+      d := Off (cinv[i] = 1, gx, gy, wx[i], wy[i]) ;
+      IF d > tol[i] THEN
+        bad := bad + 1 ;
+        IF shown < 5 THEN
+          Io.WriteLine ('  case ' + Fmt.I64Str (i) + ': off by ' + Fmt.Short (d) + ', tolerance ' + Fmt.Short (tol[i])) ;
+          shown := shown + 1
+        END
+      ELSIF (d > 1.0E-6 AND cinv[i] = 0) OR (d > 1.0E-11 AND cinv[i] = 1) THEN
+        conditioned := conditioned + 1
+      END
+    END
+  END ;
+  Io.WriteLine ('Proj: ' + Fmt.I64Str (LEN (csys)) + ' cases, ' + Fmt.I64Str (refused) + ' refused by pyproj, ' +
+                Fmt.I64Str (exact) + ' bit-identical, ' + Fmt.I64Str (conditioned) +
+                ' within their conditioning only, ' + Fmt.I64Str (edges) + ' refused at the pole edge') ;
+  Check.EqI64 (t, 'Proj agrees with pyproj on every case, refusals included', bad, 0) ;
+  Check.That (t, 'and to the bit on at least ' + Fmt.I64Str (MinExact) + ' cases', exact >= MinExact) ;
+  (* These checks are by hand, so that a reader sees the conventions
+     without the golden. *)
+  Check.That (t, 'Fwd refuses a latitude past the pole', NOT Proj.Fwd (Proj.Robinson (), 0.0, 91.0, gx, gy)) ;
+  Check.That (t, 'and answers infinities then', NOT Math.IsFinite (gx) AND NOT Math.IsFinite (gy)) ;
+  Check.That (t, 'Laea refuses a centre past the pole', Refused ()) ;
+  Check.That (t, 'Transform keeps a NaN and answers FALSE',
+              NOT Proj.Transform (Proj.LonLat (), Proj.Robinson (), 0.0 / 0.0, 1.0, gx, gy) AND Math.IsNaN (gx)) ;
+  Io.Halt (Check.Done (t, 'Proj'))
+EXCEPT
+| ValueRange, IndexError :
+    Check.That (t, 'the Proj golden reads and every system is made', FALSE) ;
+    Io.Halt (Check.Done (t, 'Proj'))
+END ProjTest.

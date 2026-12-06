@@ -91,6 +91,8 @@ int main (void)
       VALUE1 (Asin, asin, x);
       VALUE1 (Acos, acos, x);
     }
+    if (x > -1.0 && x < 1.0) VALUE1 (Atanh, atanh, x);
+    if (x > -1.0) VALUE1 (Log1p, log1p, x);
     if (x > -700.0 && x < 700.0) VALUE1 (Exp, exp, x);
   }
 
@@ -118,6 +120,19 @@ int main (void)
   RAISES1 (Asin, 2.0, ValueRange);
   RAISES1 (Acos, -2.0, ValueRange);
   RAISES2 (Pow, -2.0, 0.5, ValueRange);
+  /* atanh (+-1) and log1p (-1) are infinities, not NaNs: refused as
+     Log (0) is.  Small arguments are why the two exist: log1p (1e-17)
+     keeps the 1e-17 that log (1 + 1e-17) loses. */
+  RAISES1 (Atanh, 1.0, ValueRange);
+  RAISES1 (Atanh, -1.0, ValueRange);
+  RAISES1 (Atanh, 1.5, ValueRange);
+  RAISES1 (Log1p, -1.0, ValueRange);
+  RAISES1 (Log1p, -2.0, ValueRange);
+  RAISES1 (Log1p, NAN, ValueRange);
+  VALUE1 (Log1p, log1p, 1e-17);
+  VALUE1 (Atanh, atanh, 1e-17);
+  VALUE1 (Atanh, atanh, 0.9999999999);
+  VALUE1 (Atanh, atanh, -0.0);
 
   /* the C answers those would have given, for the record: */
   ok ("C's log (0) is -inf, which compares finite-ish and travels",

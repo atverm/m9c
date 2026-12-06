@@ -1,0 +1,96 @@
+MODULE JsonPathCts ;
+
+(* JsonPathCts runs Json.Path on every case of the JSONPath compliance
+   test suite (cts.json, RFC 9535) and prints what Path did.  It
+   judges nothing.  jsonpath.py reads these lines and holds them to
+   the suite.
+
+       JsonPathCts cts.json
+
+   One line a case, tab separated: the case's index, then
+       hit      and the node Path answered, compact
+       none     Path answered NONE
+       outside  and the message: Path refused the path as outside
+                its subset
+       invalid  and the message: Path refused the path
+       error    and what was raised: this must not happen
+   The driver reads the suite with Field, Text and First.  It does
+   not use Path for that. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Json ;
+IMPORT System ;
+IMPORT Text ;
+
+CONST Tab = 09C ;
+
+PROCEDURE Run (i: I64 ; doc: PTR Json.Node ; RO sel: STR) =
+BEGIN
+  IF Json.Path (doc, sel) IS SOME hit THEN
+    Io.WriteLine (Fmt.I64Str (i) + Tab + 'hit' + Tab + Json.Compact (hit))
+  ELSE
+    Io.WriteLine (Fmt.I64Str (i) + Tab + 'none' + Tab)
+  END
+EXCEPT
+| Json.ParseError (m, l, c) :
+    IF Text.StartsWith (m, 'JSONPath: outside the subset') THEN
+      Io.WriteLine (Fmt.I64Str (i) + Tab + 'outside' + Tab + m)
+    ELSE
+      Io.WriteLine (Fmt.I64Str (i) + Tab + 'invalid' + Tab + m)
+    END
+| Json.TypeMismatch (m2) : Io.WriteLine (Fmt.I64Str (i) + Tab + 'error' + Tab + 'TypeMismatch ' + m2)
+| ValueRange : Io.WriteLine (Fmt.I64Str (i) + Tab + 'error' + Tab + 'ValueRange')
+END Run ;
+
+PROCEDURE One (i: I64 ; t: PTR Json.Node) =
+  (* One runs a case.  A case without a document has an invalid
+     selector, and null stands in. *)
+BEGIN
+  IF Json.Field (t, 'selector') IS SOME s THEN
+    IF Json.Field (t, 'document') IS SOME d THEN
+      Run (i, d, Json.Text (s))
+    ELSE
+      Run (i, Json.NewNull (), Json.Text (s))
+    END
+  ELSE
+    Io.WriteLine (Fmt.I64Str (i) + Tab + 'error' + Tab + 'a case without a selector')
+  END
+EXCEPT
+| Json.TypeMismatch (m) : Io.WriteLine (Fmt.I64Str (i) + Tab + 'error' + Tab + 'the selector: ' + m)
+| ValueRange : Io.WriteLine (Fmt.I64Str (i) + Tab + 'error' + Tab + 'the selector: ValueRange')
+END One ;
+
+PROCEDURE Main () : I64 =
+VAR
+  pool : POOL ;
+  args : SLICE OF STR ;
+  suite : PTR Json.Node ;
+  c : OPT PTR Json.Node ;
+  i : I64 ;
+BEGIN
+  args := System.Args (pool) ;
+  suite := Json.Parse (Io.ReadFile (args[0])) ;
+  IF Json.Field (suite, 'tests') IS SOME tests THEN
+    i := 0 ;
+    c := Json.First (tests) ;
+    WHILE c IS SOME t DO
+      One (i, t) ;
+      i := i + 1 ;
+      c := Json.After (t)
+    END ;
+    RETURN 0
+  END ;
+  Io.WriteLine ('JsonPathCts: no tests in the suite') ;
+  RETURN 2
+EXCEPT
+| Json.ParseError (m, l, k) : Io.WriteLine ('JsonPathCts: the suite is no JSON: ' + m) ; RETURN 2
+| Json.TypeMismatch (m2) : Io.WriteLine ('JsonPathCts: ' + m2) ; RETURN 2
+| Io.IOError (p) : Io.WriteLine ('JsonPathCts: cannot read ' + p) ; RETURN 2
+| ValueRange : Io.WriteLine ('JsonPathCts: ValueRange') ; RETURN 2
+| IndexError : Io.WriteLine ('usage: JsonPathCts cts.json') ; RETURN 2
+END Main ;
+
+BEGIN
+  Io.Halt (Main ())
+END JsonPathCts.

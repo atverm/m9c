@@ -59,6 +59,20 @@ PROCEDURE Open (VAR pool: POOL ; RO path: STR)
   RAISES Error, Io.IOError, ValueRange ;
   (* Open reads the central directory, nothing else. *)
 
+PROCEDURE OpenUrl (VAR pool: POOL ; RO url: STR)
+  : PTR Archive IN pool
+  RAISES Error, Io.IOError, ValueRange ;
+  (* OpenUrl is Open of an archive on an HTTP server, read by ranges:
+     the size from a `bytes=0-0' answer's Content-Range, the end of the
+     central directory from the last 64 KB, the directory in one range,
+     and a member, through OpenMember and Read as usual, a block a
+     request.  So one member of a large archive costs its own bytes and
+     a few requests, not the archive.  A 3xx is followed, ten at most,
+     as a download link to a store's object needs.  A server that
+     answers a range with the whole file, or with another range, is
+     refused by name: Error, as is a failed request.  (2026-12-05, the
+     maps port's Koppen-Geiger map, one member of a figshare zip.) *)
+
 PROCEDURE Count (a: PTR Archive) : I64 ;
 
 PROCEDURE NameAt (a: PTR Archive ; i: I64) : STR
@@ -243,6 +257,7 @@ END Zip.
 UNSAFE IMPLEMENTATION MODULE Zip ;
 
 IMPORT Text ;
+IMPORT Http ;
 
 (* Zip is UNSAFE for ADR: the octets of a CRC run go to the runtime by
    address (CrcRun). *)
@@ -270,7 +285,8 @@ TYPE
   END ;
 
   Archive = RECORD
-    RO path : STR ;
+    RO path : STR ;              (* a file's path, or a URL *)
+    remote : BOOL ;              (* path is a URL, read by ranges *)
     n : I64 ;
     e : SLICE OF Entry ;
   END ;
@@ -298,6 +314,7 @@ TYPE
 
   Member = RECORD
     RO path : STR ;
+    remote : BOOL ;
     RO name : STR ;              (* the member, for a refusal *)
     stored : BOOL ;
     dataOff : I64 ;              (* file offset of the first data byte *)
@@ -337,7 +354,122 @@ BEGIN
   RETURN v
 END U ;
 
+(* ---- the bytes: a file's, or an HTTP server's by ranges ---- *)
+
+CONST
+  MaxHops = 10 ;
+
+(* Ranged answers the bytes of url from off, n of them at most, by an
+   HTTP Range request, following a 3xx.  A 206 must say the range it
+   answers, starting at off; a 200 answers the whole file, which is
+   refused unless the file is what was asked. *)
+PROCEDURE Ranged (VAR scratch: POOL ; RO url: STR ; off, n: I64 ; VAR total: I64)
+  : SLICE OF BYTE RAISES Error, ValueRange =
+VAR
+  at, rh, cr, hdr : STR ;
+  status, hop, dash, slash, sp : I64 ;
+  body : SLICE OF BYTE ;
+BEGIN
+  at := url ;
+  hop := 0 ;
+  hdr := 'Range: bytes=' + Fmt (off) + '-' + Fmt (off + n - 1) + 0DC + 0AC ;
+  LOOP
+    body := Http.Request (scratch, 'GET', at, hdr, NEW (scratch, BYTE, 0), n + 1024, status, rh) ;
+    IF status >= 300 AND status < 400 THEN
+      IF hop >= MaxHops THEN RAISE Error (url + ': more than ten redirects') END ;
+      at := Text.Keep (scratch, Http.Header (rh, 'Location')) ;
+      IF NOT Text.StartsWith (at, 'http://') AND NOT Text.StartsWith (at, 'https://') THEN
+        RAISE Error (url + ': a redirect to ' + at)
+      END ;
+      hop := hop + 1
+    ELSIF status = 206 THEN
+      (* Content-Range: bytes A-B/TOTAL *)
+      cr := Http.Header (rh, 'Content-Range') ;
+      sp := Text.FindChar (cr, ' ') ;
+      dash := Text.FindChar (cr, '-') ;
+      slash := Text.FindChar (cr, '/') ;
+      IF sp < 0 OR dash < sp OR slash < dash THEN RAISE Error (url + ': a 206 without its Content-Range') END ;
+      IF Io.ParseI64 (SLICE (cr, sp + 1, dash - sp - 1)) # off THEN
+        RAISE Error (url + ': the server answered another range: ' + cr)
+      END ;
+      total := Io.ParseI64 (SLICE (cr, slash + 1, Text.BLen (cr) - slash - 1)) ;
+      IF LEN (body) > n THEN RAISE Error (url + ': a range answered longer than asked') END ;
+      RETURN body
+    ELSIF status = 200 THEN
+      RAISE Error (url + ': the server does not answer byte ranges')
+    ELSE
+      RAISE Error (url + ': HTTP ' + Fmt (status))
+    END
+  END
+EXCEPT
+| Http.TransportError (why) :
+    (* the cap is the range asked for: a server past it ignores ranges *)
+    IF Text.Contains (why, 'larger than the cap') THEN
+      RAISE Error (url + ': the server does not answer byte ranges (it sent more than the range)')
+    END ;
+    RAISE Error (url + ': ' + why)
+END Ranged ;
+
+(* Fmt answers v's decimal digits (Zip imports no Fmt). *)
+PROCEDURE Fmt (v: I64) : STR =
+VAR
+  s : STR ;
+  neg : BOOL ;
+BEGIN
+  IF v = 0 THEN RETURN '0' END ;
+  neg := v < 0 ;
+  IF neg THEN v := -v END ;
+  s := '' ;
+  WHILE v > 0 DO
+    s := CHR (48 + v MOD 10) + s ;
+    v := v DIV 10
+  END ;
+  IF neg THEN s := '-' + s END ;
+  RETURN s
+EXCEPT
+| ValueRange : RETURN '?'
+END Fmt ;
+
+(* RemoteSize answers the size of the file at url, from the total a
+   one-byte range states. *)
+PROCEDURE RemoteSize (VAR scratch: POOL ; RO url: STR) : I64 RAISES Error, ValueRange =
+VAR
+  total : I64 ;
+  b : SLICE OF BYTE ;
+BEGIN
+  total := -1 ;
+  b := Ranged (scratch, url, 0, 1, total) ;
+  IF total < 0 THEN RAISE Error (url + ': no size') END ;
+  RETURN total
+END RemoteSize ;
+
+(* ReadAt answers n bytes at off, fewer at the end: Io.ReadFileAt's,
+   or the server's by a range. *)
+PROCEDURE ReadAt (VAR scratch: POOL ; RO src: STR ; remote: BOOL ; off, n: I64)
+  : SLICE OF BYTE RAISES Error, Io.IOError, ValueRange =
+VAR
+  total : I64 ;
+BEGIN
+  IF NOT remote THEN RETURN Io.ReadFileAt (scratch, src, off, n) END ;
+  IF n <= 0 THEN RETURN NEW (scratch, BYTE, 0) END ;
+  RETURN Ranged (scratch, src, off, n, total)
+END ReadAt ;
+
 PROCEDURE Open (VAR pool: POOL ; RO path: STR)
+  : PTR Archive IN pool
+  RAISES Error, Io.IOError, ValueRange =
+BEGIN
+  RETURN OpenFrom (pool, path, FALSE)
+END Open ;
+
+PROCEDURE OpenUrl (VAR pool: POOL ; RO url: STR)
+  : PTR Archive IN pool
+  RAISES Error, Io.IOError, ValueRange =
+BEGIN
+  RETURN OpenFrom (pool, url, TRUE)
+END OpenUrl ;
+
+PROCEDURE OpenFrom (VAR pool: POOL ; RO path: STR ; remote: BOOL)
   : PTR Archive IN pool
   RAISES Error, Io.IOError, ValueRange =
 VAR
@@ -347,11 +479,11 @@ VAR
   size, want, at, eocd, cdOff, cdSize, nent : I64 ;
   i, p, nameLen, exLen, cmLen, flags, id, exSz, q, need : I64 ;
 BEGIN
-  size := Io.FileSize (path) ;
+  IF remote THEN size := RemoteSize (scratch, path) ELSE size := Io.FileSize (path) END ;
   IF size < 22 THEN RAISE Error ('not a zip (too short): ' + path) END ;
   want := MaxComment ;
   IF want > size THEN want := size END ;
-  tail := Io.ReadFileAt (scratch, path, size - want, want) ;
+  tail := ReadAt (scratch, path, remote, size - want, want) ;
 
   (* Find the End Of Central Directory by scanning BACK: the record is
      last but a comment of any length may follow the fields. *)
@@ -377,7 +509,7 @@ BEGIN
   IF eocd >= 20 THEN
     IF U (tail, eocd - 20, 4) = SigLoc64 THEN
       at := U (tail, eocd - 20 + 8, 8) ;
-      ex := Io.ReadFileAt (scratch, path, at, 56) ;
+      ex := ReadAt (scratch, path, remote, at, 56) ;
       IF LEN (ex) >= 56 AND U (ex, 0, 4) = SigEocd64 THEN
         nent := U (ex, 32, 8) ;
         cdSize := U (ex, 40, 8) ;
@@ -386,13 +518,14 @@ BEGIN
     END
   END ;
 
-  cd := Io.ReadFileAt (scratch, path, cdOff, cdSize) ;
+  cd := ReadAt (scratch, path, remote, cdOff, cdSize) ;
   IF LEN (cd) # cdSize THEN
     RAISE Error ('the central directory is truncated in ' + path)
   END ;
 
   a := NEW (pool, Archive) ;
   a.path := path ;
+  a.remote := remote ;
   a.e := NEW (pool, Entry, nent) ;
   a.n := 0 ;
   p := 0 ;
@@ -450,7 +583,7 @@ BEGIN
   RETURN a
 EXCEPT
 | IndexError : RAISE Error ('the zip structure runs past the file: ' + path)
-END Open ;
+END OpenFrom ;
 
 PROCEDURE Count (a: PTR Archive) : I64 =
 BEGIN
@@ -1118,12 +1251,13 @@ BEGIN
   (* the DATA offset comes from the LOCAL header, whose name and extra
      lengths differ from the central directory's.  The wrong one is a
      classic way to read a member off by a few bytes. *)
-  lh := Io.ReadFileAt (scratch, a.path, a.e[i].hdrOff, 30) ;
+  lh := ReadAt (scratch, a.path, a.remote, a.e[i].hdrOff, 30) ;
   IF LEN (lh) < 30 OR U (lh, 0, 4) # SigLoc THEN
     RAISE Error ('the local header is missing for ' + a.e[i].name)
   END ;
   m := NEW (pool, Member) ;
   m.path := a.path ;
+  m.remote := a.remote ;
   m.name := a.e[i].name ;
   m.stored := a.e[i].method = Stored ;
   m.dataOff := a.e[i].hdrOff + 30 + U (lh, 26, 2) + U (lh, 28, 2) ;
@@ -1144,7 +1278,7 @@ END OpenMember ;
    is running low: the unread bytes move to the front and the file
    fills the rest. *)
 PROCEDURE Fill (VAR m: PTR Member)
-  RAISES Io.IOError, ValueRange =
+  RAISES Error, Io.IOError, ValueRange =
 VAR
   scratch : POOL ;
   got : SLICE OF BYTE ;
@@ -1158,7 +1292,7 @@ BEGIN
   FOR k := 0 TO keep - 1 DO m.z.inb[k] := m.z.inb[m.z.inPos + k] END ;
   want := LEN (m.z.inb) - keep ;
   IF want > m.cLeft THEN want := m.cLeft END ;
-  got := Io.ReadFileAt (scratch, m.path, m.dataOff, want) ;
+  got := ReadAt (scratch, m.path, m.remote, m.dataOff, want) ;
   FOR k := 0 TO LEN (got) - 1 DO m.z.inb[keep + k] := got[k] END ;
   m.z.inPos := 0 ;
   m.z.inLen := keep + LEN (got) ;
@@ -1198,7 +1332,7 @@ BEGIN
     want := LEN (dst) ;
     IF want > m.cLeft THEN want := m.cLeft END ;
     IF want = 0 THEN Finished (m) ; RETURN 0 END ;
-    got := Io.ReadFileAt (scratch, m.path, m.dataOff, want) ;
+    got := ReadAt (scratch, m.path, m.remote, m.dataOff, want) ;
     FOR k := 0 TO LEN (got) - 1 DO dst[k] := got[k] END ;
     m.dataOff := m.dataOff + LEN (got) ;
     m.cLeft := m.cLeft - LEN (got) ;

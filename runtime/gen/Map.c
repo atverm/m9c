@@ -31,6 +31,8 @@ extern double round (double);
 extern double fabs (double);
 extern double erf (double);
 extern double erfc (double);
+extern double atanh (double);
+extern double log1p (double);
 extern double hypot (double, double);
 extern float fmodf (float, float);
 extern float sqrtf (float);
@@ -10864,15 +10866,23 @@ m9_sl_UTF8 Map_Render (Map_Spec *spec, m9_sl_F64 lons, m9_sl_F64 lats, m9_gd2_do
   }
   if (((lons).len > INT64_C(0))) {
     if (((values).n[INT64_C(0)] != (lats).len)) {
-      err->i[0] = (values).n[INT64_C(0)];
-      err->i[1] = (lats).len;
+      {
+        __auto_type m9t2 = (values).n[INT64_C(0)];
+        __auto_type m9t3 = (lats).len;
+      err->i[0] = m9t2;
+      err->i[1] = m9t3;
+      }
       m9_raise (err, &Faults_SizeError);
       m9_site (err, 2603, m9pn);
       goto L_ret;
     }
     if (((values).n[INT64_C(1)] != (lons).len)) {
-      err->i[0] = (values).n[INT64_C(1)];
-      err->i[1] = (lons).len;
+      {
+        __auto_type m9t4 = (values).n[INT64_C(1)];
+        __auto_type m9t5 = (lons).len;
+      err->i[0] = m9t4;
+      err->i[1] = m9t5;
+      }
       m9_raise (err, &Faults_SizeError);
       m9_site (err, 2606, m9pn);
       goto L_ret;
@@ -10898,55 +10908,55 @@ m9_sl_UTF8 Map_Render (Map_Spec *spec, m9_sl_F64 lons, m9_sl_F64 lats, m9_gd2_do
     if (err->exc) { m9ln = 2610; goto L_ret; };
     g.y1_ = m9v;
   }
-  { __typeof__(k) m9t2to;
+  { __typeof__(k) m9t6to;
   k = INT64_C(1);
-  m9t2to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t6to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 2611; goto L_ret; };
-  if (k <= m9t2to) for (;;) {
-    bool m9t3 = ((*(double *) m9_at (xs.p, k, xs.len, sizeof (double), err)) < g.x0);
+  if (k <= m9t6to) for (;;) {
+    bool m9t7 = ((*(double *) m9_at (xs.p, k, xs.len, sizeof (double), err)) < g.x0);
     if (err->exc) { m9ln = 2612; goto L_ret; };
-    if (m9t3) {
+    if (m9t7) {
       { __typeof__(g.x0) m9v = (*(double *) m9_at (xs.p, k, xs.len, sizeof (double), err));
         if (err->exc) { m9ln = 2612; goto L_ret; };
         g.x0 = m9v;
       }
     }
-    bool m9t4 = ((*(double *) m9_at (xs.p, k, xs.len, sizeof (double), err)) > g.x1);
+    bool m9t8 = ((*(double *) m9_at (xs.p, k, xs.len, sizeof (double), err)) > g.x1);
     if (err->exc) { m9ln = 2613; goto L_ret; };
-    if (m9t4) {
+    if (m9t8) {
       { __typeof__(g.x1) m9v = (*(double *) m9_at (xs.p, k, xs.len, sizeof (double), err));
         if (err->exc) { m9ln = 2613; goto L_ret; };
         g.x1 = m9v;
       }
     }
-    bool m9t5 = ((*(double *) m9_at (ys.p, k, ys.len, sizeof (double), err)) < g.y0_);
+    bool m9t9 = ((*(double *) m9_at (ys.p, k, ys.len, sizeof (double), err)) < g.y0_);
     if (err->exc) { m9ln = 2614; goto L_ret; };
-    if (m9t5) {
+    if (m9t9) {
       { __typeof__(g.y0_) m9v = (*(double *) m9_at (ys.p, k, ys.len, sizeof (double), err));
         if (err->exc) { m9ln = 2614; goto L_ret; };
         g.y0_ = m9v;
       }
     }
-    bool m9t6 = ((*(double *) m9_at (ys.p, k, ys.len, sizeof (double), err)) > g.y1_);
+    bool m9t10 = ((*(double *) m9_at (ys.p, k, ys.len, sizeof (double), err)) > g.y1_);
     if (err->exc) { m9ln = 2615; goto L_ret; };
-    if (m9t6) {
+    if (m9t10) {
       { __typeof__(g.y1_) m9v = (*(double *) m9_at (ys.p, k, ys.len, sizeof (double), err));
         if (err->exc) { m9ln = 2615; goto L_ret; };
         g.y1_ = m9v;
       }
     }
-    if ((uint64_t) m9t2to - (uint64_t) k < (uint64_t) 1) break;
+    if ((uint64_t) m9t6to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
   if (((g.x1 <= g.x0) || (g.y1_ <= g.y0_))) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s2, 35 })) m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 35 }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s2, 35 })) m9t11 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 35 }); err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
     m9_raise (err, &Faults_BadArg);
     m9_site (err, 2618, m9pn);
     goto L_ret;
   }
-  bool m9t8 = (Text_BLen ((*spec).title, err) > INT64_C(0));
+  bool m9t12 = (Text_BLen ((*spec).title, err) > INT64_C(0));
   if (err->exc) { m9ln = 2620; goto L_ret; };
-  if (m9t8) {
+  if (m9t12) {
     g.top = 24.0;
   } else {
     g.top = 0.0;
@@ -10962,9 +10972,9 @@ m9_sl_UTF8 Map_Render (Map_Spec *spec, m9_sl_F64 lons, m9_sl_F64 lats, m9_gd2_do
       heat = m9v;
     }
   }
-  bool m9t9 = (heat || (Text_BLen ((*spec).credit, err) > INT64_C(0)));
+  bool m9t13 = (heat || (Text_BLen ((*spec).credit, err) > INT64_C(0)));
   if (err->exc) { m9ln = 2627; goto L_ret; };
-  if (m9t9) {
+  if (m9t13) {
     g.bottom = 26.0;
   } else {
     g.bottom = 0.0;
@@ -10973,11 +10983,11 @@ m9_sl_UTF8 Map_Render (Map_Spec *spec, m9_sl_F64 lons, m9_sl_F64 lats, m9_gd2_do
     if (err->exc) { m9ln = 2628; goto L_ret; };
     fills = m9v;
   }
-  { __typeof__(k) m9t10to;
+  { __typeof__(k) m9t14to;
   k = INT64_C(0);
-  m9t10to = m9_sub_i64 (Map_Levels, INT64_C(1), err);
+  m9t14to = m9_sub_i64 (Map_Levels, INT64_C(1), err);
   if (err->exc) { m9ln = 2629; goto L_ret; };
-  if (k <= m9t10to) for (;;) {
+  if (k <= m9t14to) for (;;) {
     M9_YCHK ();
     { __typeof__(((double)(k) / (double)(m9_sub_i64 (Map_Levels, INT64_C(1), err)))) m9a3 = ((double)(k) / (double)(m9_sub_i64 (Map_Levels, INT64_C(1), err)));
       if (err->exc) { m9ln = 2630; goto L_ret; };
@@ -10987,7 +10997,7 @@ m9_sl_UTF8 Map_Render (Map_Spec *spec, m9_sl_F64 lons, m9_sl_F64 lats, m9_gd2_do
       if (err->exc) { m9ln = 2630; goto L_ret; };
     }
     }
-    if ((uint64_t) m9t10to - (uint64_t) k < (uint64_t) 1) break;
+    if ((uint64_t) m9t14to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
   { __typeof__(d) m9v = DynStr_New (&(pool), err);
@@ -11012,9 +11022,9 @@ m9_sl_UTF8 Map_Render (Map_Spec *spec, m9_sl_F64 lons, m9_sl_F64 lats, m9_gd2_do
   if (err->exc) { m9ln = 2641; goto L_ret; };
   DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s6, 9 }), err);
   if (err->exc) { m9ln = 2642; goto L_ret; };
-  bool m9t11 = (Text_BLen ((*spec).title, err) > INT64_C(0));
+  bool m9t15 = (Text_BLen ((*spec).title, err) > INT64_C(0));
   if (err->exc) { m9ln = 2643; goto L_ret; };
-  if (m9t11) {
+  if (m9t15) {
     Map_Esc (&(d), &(pool), (*spec).title, err);
     if (err->exc) { m9ln = 2643; goto L_ret; };
   } else {
@@ -11055,9 +11065,9 @@ m9_sl_UTF8 Map_Render (Map_Spec *spec, m9_sl_F64 lons, m9_sl_F64 lats, m9_gd2_do
     Map_Legend (&(d), &(pool), &(g), lo, hi, fills, err);
     if (err->exc) { m9ln = 2657; goto L_ret; };
   }
-  bool m9t12 = (Text_BLen ((*spec).title, err) > INT64_C(0));
+  bool m9t16 = (Text_BLen ((*spec).title, err) > INT64_C(0));
   if (err->exc) { m9ln = 2658; goto L_ret; };
-  if (m9t12) {
+  if (m9t16) {
     DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s14, 9 }), err);
     if (err->exc) { m9ln = 2659; goto L_ret; };
     Map_Num (&(d), &(pool), (g.w / 2.0), err);
@@ -11069,9 +11079,9 @@ m9_sl_UTF8 Map_Render (Map_Spec *spec, m9_sl_F64 lons, m9_sl_F64 lats, m9_gd2_do
     DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s16, 7 }), err);
     if (err->exc) { m9ln = 2662; goto L_ret; };
   }
-  bool m9t13 = (Text_BLen ((*spec).credit, err) > INT64_C(0));
+  bool m9t17 = (Text_BLen ((*spec).credit, err) > INT64_C(0));
   if (err->exc) { m9ln = 2664; goto L_ret; };
-  if (m9t13) {
+  if (m9t17) {
     DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s17, 9 }), err);
     if (err->exc) { m9ln = 2665; goto L_ret; };
     Map_Num (&(d), &(pool), (g.w - 6.0), err);
@@ -11133,8 +11143,12 @@ m9_sl_BYTE Map_Warp (m9_pool *pool, m9_sl_BYTE rgb, int64_t w, int64_t h, Map_Un
   bool m9t1 = ((rgb).len != m9_mul_i64 (m9_mul_i64 (w, h, err), INT64_C(3), err));
   if (err->exc) { m9ln = 2686; goto L_ret; };
   if (m9t1) {
-    err->i[0] = (rgb).len;
-    err->i[1] = m9_mul_i64 (m9_mul_i64 (w, h, err), INT64_C(3), err);
+    {
+      __auto_type m9t2 = (rgb).len;
+      __auto_type m9t3 = m9_mul_i64 (m9_mul_i64 (w, h, err), INT64_C(3), err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 2686, m9pn);
     goto L_ret;
@@ -11143,25 +11157,25 @@ m9_sl_BYTE Map_Warp (m9_pool *pool, m9_sl_BYTE rgb, int64_t w, int64_t h, Map_Un
     if (err->exc) { m9ln = 2687; goto L_ret; };
     out = m9v;
   }
-  { __typeof__(r) m9t2to;
+  { __typeof__(r) m9t4to;
   r = INT64_C(0);
-  m9t2to = m9_sub_i64 (outH, INT64_C(1), err);
+  m9t4to = m9_sub_i64 (outH, INT64_C(1), err);
   if (err->exc) { m9ln = 2688; goto L_ret; };
-  if (r <= m9t2to) for (;;) {
+  if (r <= m9t4to) for (;;) {
     M9_YCHK ();
-    { __typeof__(c) m9t3to;
+    { __typeof__(c) m9t5to;
     c = INT64_C(0);
-    m9t3to = m9_sub_i64 (outW, INT64_C(1), err);
+    m9t5to = m9_sub_i64 (outW, INT64_C(1), err);
     if (err->exc) { m9ln = 2689; goto L_ret; };
-    if (c <= m9t3to) for (;;) {
+    if (c <= m9t5to) for (;;) {
       M9_YCHK ();
       x = (x0 + (((((double)(c) + 0.5)) / (double)(outW)) * ((x1 - x0))));
       y = (y1_ - (((((double)(r) + 0.5)) / (double)(outH)) * ((y1_ - y0_))));
       unproj (x, y, &(lon), &(lat), err);
       if (err->exc) { m9ln = 2692; goto L_ret; };
-      bool m9t4 = ((((((!Math_IsNaN (lat, err)) && (!Math_IsNaN (lon, err))) && (lat >= (- 90.0))) && (lat <= 90.0)) && (lon >= (- 180.0))) && (lon <= 180.0));
+      bool m9t6 = ((((((!Math_IsNaN (lat, err)) && (!Math_IsNaN (lon, err))) && (lat >= (- 90.0))) && (lat <= 90.0)) && (lon >= (- 180.0))) && (lon <= 180.0));
       if (err->exc) { m9ln = 2693; goto L_ret; };
-      if (m9t4) {
+      if (m9t6) {
         lon = (lon + lon0);
         for (;;) {
           if (!((lon > 180.0))) break;
@@ -11209,10 +11223,10 @@ m9_sl_BYTE Map_Warp (m9_pool *pool, m9_sl_BYTE rgb, int64_t w, int64_t h, Map_Un
             r1 = m9v;
           }
         }
-        { __typeof__(ch) m9t5to;
+        { __typeof__(ch) m9t7to;
         ch = INT64_C(0);
-        m9t5to = INT64_C(2);
-        if (ch <= m9t5to) for (;;) {
+        m9t7to = INT64_C(2);
+        if (ch <= m9t7to) for (;;) {
           { __typeof__(v) m9v = ((((1.0 - fy)) * (((((1.0 - fx)) * (double)((*(uint8_t *) m9_at (rgb.p, m9_add_i64 (m9_mul_i64 ((m9_add_i64 (m9_mul_i64 (r0, w, err), c0, err)), INT64_C(3), err), ch, err), rgb.len, sizeof (uint8_t), err)))) + (fx * (double)((*(uint8_t *) m9_at (rgb.p, m9_add_i64 (m9_mul_i64 ((m9_add_i64 (m9_mul_i64 (r0, w, err), c1, err)), INT64_C(3), err), ch, err), rgb.len, sizeof (uint8_t), err))))))) + (fy * (((((1.0 - fx)) * (double)((*(uint8_t *) m9_at (rgb.p, m9_add_i64 (m9_mul_i64 ((m9_add_i64 (m9_mul_i64 (r1, w, err), c0, err)), INT64_C(3), err), ch, err), rgb.len, sizeof (uint8_t), err)))) + (fx * (double)((*(uint8_t *) m9_at (rgb.p, m9_add_i64 (m9_mul_i64 ((m9_add_i64 (m9_mul_i64 (r1, w, err), c1, err)), INT64_C(3), err), ch, err), rgb.len, sizeof (uint8_t), err))))))));
             if (err->exc) { m9ln = 2711; goto L_ret; };
             v = m9v;
@@ -11232,14 +11246,14 @@ m9_sl_BYTE Map_Warp (m9_pool *pool, m9_sl_BYTE rgb, int64_t w, int64_t h, Map_Un
             (*(uint8_t *) m9_at (out.p, m9_add_i64 (m9_mul_i64 ((m9_add_i64 (m9_mul_i64 (r, outW, err), c, err)), INT64_C(3), err), ch, err), out.len, sizeof (uint8_t), err)) = m9v;
             if (err->exc) { m9ln = 2718; goto L_ret; };
           }
-          if ((uint64_t) m9t5to - (uint64_t) ch < (uint64_t) 1) break;
+          if ((uint64_t) m9t7to - (uint64_t) ch < (uint64_t) 1) break;
           ch += 1;
         } }
       }
-      if ((uint64_t) m9t3to - (uint64_t) c < (uint64_t) 1) break;
+      if ((uint64_t) m9t5to - (uint64_t) c < (uint64_t) 1) break;
       c += 1;
     } }
-    if ((uint64_t) m9t2to - (uint64_t) r < (uint64_t) 1) break;
+    if ((uint64_t) m9t4to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   err->res = m9res;

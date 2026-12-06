@@ -60,7 +60,11 @@ heading with `m9c --json MODULE`):
 | a lookup inside a loop (the quadratic scan) | `Dict` keyed by the string (a pair key: `a + 0C + b`), or `Sort.ArgStr` once then `Sort.FindStr` |
 | a JSON document | `Json.NewObj/NewArr/NewStr/NewI64/NewF64/NewRaw`, `Json.Set/Add`, `Json.Compact/CompactSorted/Pretty` |
 | a `FOR` over `Json.Item (arr, i)` of a long array (it is quadratic) | `c := Json.First (arr) ; WHILE c IS SOME item DO ... c := Json.After (item) END` (0.29) |
+| a walk by `Json.Field`, `Json.Item` and a loop to read one value | `Json.Path (doc, '$.previews[?@.name == $.main]')` IS SOME hit; `Json.PathStr (doc, '$.run.mode', 'fast')` (0.30; a JSONPath subset, the rest refused by name) |
 | "every character is a digit / a-z / ..." | `Text.AllDigits/AllLower/AllUpper/AllAlnum`, `Text.AllIn (s, 'a-z-')` |
+| remove a folder and what is in it, test for a folder or a link | `Io.RemoveTree` (never follows a link, refuses a root), `Io.RemoveDir`, `Io.IsDir`, `Io.IsLink`, `Io.ReadLink`, `Io.Symlink` (0.30) |
+| one member of a ZIP on a web server, without fetching the archive | `Zip.OpenUrl` (by byte ranges, 0.30) |
+| a socket for a protocol that is not HTTP | `Tcp` (Listen, Accept, Connect, Read with a limit; a task parks on each wait, 0.30) |
 | an instant with nanoseconds, ISO 8601 with an offset | `Time.Nanos`, `Time.ParseNanos`, `Time.IsoNanos` |
 | a check that a time is `YYYY-MM-DDThh:mm:ss[.f]` with `Z` or `+hh:mm` (RFC 3339, nothing looser) | `Time.ParseRfc3339`; it raises ValueRange for anything else |
 | a queue of work, a mailbox and a supervisor that gives a dead worker's job out again | `Jobs.Board`: `Jobs.Add`, `Take`, `Done`, `GiveBack` (to the back of the line), and `Failed (b, id)` to end a job that fails every time (the worker loop is in the module's header) |
@@ -341,9 +345,16 @@ disagree is not evidence.
    handed by value and stored are retentions of `v` and the record
    -- so `Frame.Add*` take `RO KEPT v`; and `Keep (f, Data.F64s (v,
    0.0))` with `Keep` keeping its argument asks for `KEPT v` as
-   `Keep (f, v)` would.  Par 4.1; probes
+   `Keep (f, v)` would.  Since 0.30 a function's RECORD ANSWER
+   carries them too: `e.name := name ; RETURN e` keeps `name`, and
+   a record filled with frame `NEW`s and stored past the frame is
+   refused.  The common catch is `HttpServer.Reply (200, ctype,
+   body)` with `body` built in a local `POOL` and the response
+   returned: Reply does not copy, so build the body in the frame or
+   a pool the response outlives.  Par 4.1, 4.3; probes
    `write-through-value-ptr`, `lend-value-ptr-as-var`,
-   `kept-via-record`, `kept-via-constructor`.
+   `kept-via-record`, `kept-via-constructor`, `kept-via-answer-record`,
+   `frame-answer-record-via-var`.
 
 10. **NEW's first argument says who frees the storage.**  `NEW (pool,
     T, n)` a pool (pool FIRST; a reversed NEW is refused by name);

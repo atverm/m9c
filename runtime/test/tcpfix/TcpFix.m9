@@ -1,0 +1,361 @@
+MODULE TcpFix ;
+
+(* TcpFix is the M9 side of runtime/test/tcp.sh.  tcpfix.py starts it
+   once per case, with --mode naming the case, and is the peer: Python's
+   socket module, which M9 did not write.  Each mode prints one result
+   line that tcpfix.py reads, so the verdict is Python's.
+
+     echo      listens; each connection gets a TASK (or a THREAD
+               without --tasks) that writes back what it reads until
+               the peer closes.  After --max connections have ended it
+               prints the counts and stops.
+     full      accepts one, reads exactly --n octets with ReadFull,
+               and writes them back, or says the peer closed first.
+     readlimit accepts one, sets the read limit --ms, and reads.
+     acceptnone listens and accepts with a wait of --ms, with no
+               client coming.
+     peer      accepts one and prints its peer's address.
+     writegone accepts one, waits for the peer to close, then writes
+               until a write fails.
+     connect   connects to --host and --port within --ms.
+     client    connects to Python's echo server, writes --n octets of
+               the pattern k MOD 251, reads them back with ReadFull,
+               and prints their SHA-256.  With --tasks it does so in
+               a TASK.
+     listen    listens at --bind and --port, and closes.
+
+   Every mode prints "listening PORT" before it accepts, so tcpfix.py
+   connects only to a listener that is there.  --bind names the address
+   a mode listens at; 127.0.0.1 by default.  The listen mode reads
+   System.Value('--bind') for itself. *)
+
+IMPORT Fmt ;
+IMPORT Hash ;
+IMPORT Io ;
+IMPORT System ;
+IMPORT Tcp ;
+IMPORT Text ;
+
+CONST
+  BufLen = 65536 ;
+
+TYPE
+  (* Tally counts the connections served and those that failed. *)
+  Tally = MONITOR RECORD
+    served : I64 ;
+    failed : I64 ;
+  END ;
+
+  (* Srv holds what every connection's task shares. *)
+  Srv = RECORD
+    tally : Tally ;
+  END [SHARABLE] ;
+
+  Job = RECORD
+    c : Tcp.Conn ;
+    srv : PTR Srv ;
+    port, n : I64 ;            (* the client mode's, in a TASK *)
+  END [SHARABLE] ;
+
+VAR
+  pool : POOL ;
+
+PROCEDURE Served (VAR t: Tally ; ok: BOOL) =
+BEGIN
+  IF ok THEN t.served := t.served + 1 ELSE t.failed := t.failed + 1 END ;
+  SIGNAL (t)
+END Served ;
+
+PROCEDURE AwaitEnded (VAR t: Tally ; n: I64) =
+BEGIN
+  WHILE t.served + t.failed < n DO WAIT (t) END
+END AwaitEnded ;
+
+PROCEDURE Counts (VAR t: Tally ; VAR served, failed: I64) =
+BEGIN
+  served := t.served ;
+  failed := t.failed
+END Counts ;
+
+PROCEDURE Int (RO name: STR ; dflt: I64) : I64 =
+VAR
+  v : STR ;
+BEGIN
+  v := System.Value (name, '') ;
+  IF Text.BLen (v) = 0 THEN RETURN dflt END ;
+  RETURN Io.ParseI64 (v)
+EXCEPT
+| ValueRange, IndexError : RETURN dflt
+END Int ;
+
+(* Echo serves one connection: it writes back what it reads until the
+   peer closes. *)
+PROCEDURE Echo (VAR j: PTR Job) =
+VAR
+  buf : SLICE OF BYTE ;
+  n : I64 ;
+  ok : BOOL ;
+BEGIN
+  ok := TRUE ;
+  BEGIN
+    buf := NEW (BYTE, BufLen) ;
+    n := Tcp.Read (j.c, buf, 0, BufLen) ;
+    WHILE n > 0 DO
+      Tcp.Write (j.c, SLICE (buf, 0, n)) ;
+      n := Tcp.Read (j.c, buf, 0, BufLen)
+    END
+  EXCEPT
+  | Tcp.Error (msg) : ok := FALSE
+  | Tcp.Timeout, ValueRange, IndexError : ok := FALSE
+  END ;
+  Tcp.Close (j.c) ;
+  Served (j.srv.tally, ok)
+END Echo ;
+
+PROCEDURE Say (RO s: STR) =
+BEGIN
+  Io.WriteLine (s) ;
+  Io.Flush ()
+END Say ;
+
+PROCEDURE Listening (VAR l: Tcp.Listener ; port: I64) RAISES Tcp.Error, ValueRange =
+BEGIN
+  l := Tcp.Listen (System.Value ('--bind', '127.0.0.1'), port, 0) ;
+  Say ('listening ' + Fmt.I64Str (port))
+END Listening ;
+
+PROCEDURE AcceptOne (VAR l: Tcp.Listener ; VAR c: Tcp.Conn) RAISES Tcp.Error, ValueRange =
+BEGIN
+  WHILE NOT Tcp.Accept (l, 250, c) DO END
+END AcceptOne ;
+
+PROCEDURE RunEcho (port, max: I64 ; tasks: BOOL) RAISES Tcp.Error, ValueRange =
+VAR
+  l : Tcp.Listener ;
+  c : Tcp.Conn ;
+  j : PTR Job IN pool ;
+  srv : PTR Srv IN pool ;
+  accepted, served, failed : I64 ;
+BEGIN
+  srv := NEW (pool, Srv) ;
+  Listening (l, port) ;
+  accepted := 0 ;
+  WHILE accepted < max DO
+    IF Tcp.Accept (l, 250, c) THEN
+      accepted := accepted + 1 ;
+      j := NEW (pool, Job) ;
+      j.c := c ;
+      j.srv := srv ;
+      IF tasks THEN TASK (Echo, j) ELSE THREAD (Echo, j) END
+    END
+  END ;
+  AwaitEnded (srv.tally, max) ;
+  Counts (srv.tally, served, failed) ;
+  Tcp.CloseListener (l) ;
+  Say ('echo served ' + Fmt.I64Str (served) + ' failed ' + Fmt.I64Str (failed))
+END RunEcho ;
+
+PROCEDURE RunFull (port, n: I64) RAISES Tcp.Error, Tcp.Timeout, ValueRange =
+VAR
+  l : Tcp.Listener ;
+  c : Tcp.Conn ;
+  buf : SLICE OF BYTE ;
+BEGIN
+  Listening (l, port) ;
+  AcceptOne (l, c) ;
+  buf := NEW (BYTE, n + 1) ;
+  IF Tcp.ReadFull (c, buf, 1, n) THEN
+    Tcp.Write (c, SLICE (buf, 1, n)) ;
+    Say ('full ok ' + Fmt.I64Str (n))
+  ELSE
+    Say ('full short')
+  END ;
+  Tcp.Close (c) ;
+  Tcp.CloseListener (l)
+EXCEPT
+| IndexError : Say ('full: an index out of range')
+END RunFull ;
+
+PROCEDURE RunReadLimit (port, ms: I64) RAISES Tcp.Error, ValueRange =
+VAR
+  l : Tcp.Listener ;
+  c : Tcp.Conn ;
+  buf : SLICE OF BYTE ;
+  n : I64 ;
+BEGIN
+  Listening (l, port) ;
+  AcceptOne (l, c) ;
+  Tcp.SetReadLimit (c, ms) ;
+  buf := NEW (BYTE, 16) ;
+  BEGIN
+    n := Tcp.Read (c, buf, 0, 16) ;
+    Say ('readlimit data ' + Fmt.I64Str (n))
+  EXCEPT
+  | Tcp.Timeout : Say ('readlimit timeout')
+  END ;
+  Tcp.Close (c) ;
+  Tcp.CloseListener (l)
+END RunReadLimit ;
+
+PROCEDURE RunAcceptNone (port, ms: I64) RAISES Tcp.Error, ValueRange =
+VAR
+  l : Tcp.Listener ;
+  c : Tcp.Conn ;
+BEGIN
+  Listening (l, port) ;
+  IF Tcp.Accept (l, ms, c) THEN Say ('acceptnone got one') ; Tcp.Close (c)
+  ELSE Say ('acceptnone none')
+  END ;
+  Tcp.CloseListener (l)
+END RunAcceptNone ;
+
+PROCEDURE RunPeer (port: I64) RAISES Tcp.Error, ValueRange =
+VAR
+  l : Tcp.Listener ;
+  c : Tcp.Conn ;
+  scratch : POOL ;
+BEGIN
+  Listening (l, port) ;
+  AcceptOne (l, c) ;
+  Say ('peer ' + Tcp.Peer (scratch, c)) ;
+  Tcp.Close (c) ;
+  Tcp.CloseListener (l)
+END RunPeer ;
+
+PROCEDURE RunWriteGone (port: I64) RAISES Tcp.Error, Tcp.Timeout, ValueRange =
+VAR
+  l : Tcp.Listener ;
+  c : Tcp.Conn ;
+  buf, chunk : SLICE OF BYTE ;
+  k : I64 ;
+  failed : BOOL ;
+BEGIN
+  Listening (l, port) ;
+  AcceptOne (l, c) ;
+  buf := NEW (BYTE, 16) ;
+  (* the peer has closed when a read answers 0 *)
+  WHILE Tcp.Read (c, buf, 0, 16) > 0 DO END ;
+  chunk := NEW (BYTE, 1048576) ;
+  failed := FALSE ;
+  k := 0 ;
+  WHILE k < 100 AND NOT failed DO
+    BEGIN
+      Tcp.Write (c, chunk)
+    EXCEPT
+    | Tcp.Error (msg) : failed := TRUE
+    END ;
+    k := k + 1
+  END ;
+  IF failed THEN Say ('writegone error') ELSE Say ('writegone no error') END ;
+  Tcp.Close (c) ;
+  Tcp.CloseListener (l)
+END RunWriteGone ;
+
+PROCEDURE RunConnect (RO host: STR ; port, ms: I64) RAISES ValueRange =
+VAR
+  c : Tcp.Conn ;
+BEGIN
+  c := Tcp.Connect (host, port, ms) ;
+  Say ('connect ok') ;
+  Tcp.Close (c)
+EXCEPT
+| Tcp.Error (msg) : Say ('connect error: ' + msg)
+END RunConnect ;
+
+PROCEDURE RunClient (port, n: I64) RAISES Tcp.Error, Tcp.Timeout, ValueRange =
+VAR
+  c : Tcp.Conn ;
+  out, back : SLICE OF BYTE ;
+  k : I64 ;
+BEGIN
+  c := Tcp.Connect ('127.0.0.1', port, 2000) ;
+  Tcp.NoDelay (c) ;
+  out := NEW (BYTE, n) ;
+  FOR k := 0 TO n - 1 DO out[k] := BYTE (k MOD 251) END ;
+  Tcp.Write (c, out) ;
+  back := NEW (BYTE, n) ;
+  IF Tcp.ReadFull (c, back, 0, n) THEN
+    Say ('client sha256 ' + Hash.Hex (Hash.Sha256Of (back)))
+  ELSE
+    Say ('client short')
+  END ;
+  Tcp.Close (c)
+EXCEPT
+| IndexError : Say ('client: an index out of range')
+END RunClient ;
+
+(* ClientTask runs the client mode inside a TASK, where a write goes
+   out in pieces. *)
+PROCEDURE ClientTask (VAR j: PTR Job) =
+VAR
+  ok : BOOL ;
+BEGIN
+  ok := TRUE ;
+  BEGIN
+    RunClient (j.port, j.n)
+  EXCEPT
+  | Tcp.Error (msg) : Say ('error: ' + msg) ; ok := FALSE
+  | Tcp.Timeout : Say ('error: a read timed out') ; ok := FALSE
+  | ValueRange : Say ('error: ValueRange') ; ok := FALSE
+  END ;
+  Served (j.srv.tally, ok)
+END ClientTask ;
+
+PROCEDURE RunClientTask (port, n: I64) =
+VAR
+  j : PTR Job IN pool ;
+  srv : PTR Srv IN pool ;
+BEGIN
+  srv := NEW (pool, Srv) ;
+  j := NEW (pool, Job) ;
+  j.srv := srv ;
+  j.port := port ;
+  j.n := n ;
+  TASK (ClientTask, j) ;
+  AwaitEnded (srv.tally, 1)
+END RunClientTask ;
+
+PROCEDURE RunListen (RO bind: STR ; port: I64) RAISES ValueRange =
+VAR
+  l : Tcp.Listener ;
+BEGIN
+  l := Tcp.Listen (bind, port, 0) ;
+  Say ('listen ok') ;
+  Tcp.CloseListener (l)
+EXCEPT
+| Tcp.Error (msg) : Say ('listen error: ' + msg)
+END RunListen ;
+
+VAR
+  mode : STR ;
+  port : I64 ;
+
+BEGIN
+  BEGIN
+    mode := System.Value ('--mode', '') ;
+    port := Int ('--port', 18700) ;
+    IF Text.Eq (mode, 'echo') THEN
+      RunEcho (port, Int ('--max', 1), System.Flag ('--tasks'))
+    ELSIF Text.Eq (mode, 'full') THEN RunFull (port, Int ('--n', 1))
+    ELSIF Text.Eq (mode, 'readlimit') THEN RunReadLimit (port, Int ('--ms', 300))
+    ELSIF Text.Eq (mode, 'acceptnone') THEN RunAcceptNone (port, Int ('--ms', 300))
+    ELSIF Text.Eq (mode, 'peer') THEN RunPeer (port)
+    ELSIF Text.Eq (mode, 'writegone') THEN RunWriteGone (port)
+    ELSIF Text.Eq (mode, 'connect') THEN
+      RunConnect (System.Value ('--host', '127.0.0.1'), port, Int ('--ms', 0))
+    ELSIF Text.Eq (mode, 'client') THEN
+      IF System.Flag ('--tasks') THEN RunClientTask (port, Int ('--n', 1))
+      ELSE RunClient (port, Int ('--n', 1))
+      END
+    ELSIF Text.Eq (mode, 'listen') THEN RunListen (System.Value ('--bind', '127.0.0.1'), port)
+    ELSE
+      Say ('unknown mode: ' + mode) ;
+      Io.Halt (2)
+    END
+  EXCEPT
+  | Tcp.Error (msg) : Say ('error: ' + msg) ; Io.Halt (1)
+  | Tcp.Timeout : Say ('error: a read timed out') ; Io.Halt (1)
+  | ValueRange : Say ('error: ValueRange') ; Io.Halt (1)
+  | IndexError : Say ('error: IndexError') ; Io.Halt (1)
+  END
+END TcpFix.

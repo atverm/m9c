@@ -1,0 +1,545 @@
+(* SPDX-License-Identifier: GPL-3.0-or-later WITH Classpath-exception-2.0 *)
+DEFINITION MODULE Proj ;
+
+(* Proj holds map projections as PROJ 9.8.1 computes them, the PROJ in
+   pyproj 3.8.0.  It came from the maps port (2026-12), whose Python
+   asks pyproj for them:
+
+     Laea (lat0, lon0)  '+proj=laea +lat_0=.. +lon_0=.. +datum=WGS84'
+     Epsg3035 ()        EPSG:3035, LAEA on GRS80 about 52 N 10 E
+     Robinson ()        '+proj=robin +lon_0=0 +datum=WGS84'
+
+   Each is reached from EPSG:4326 (degrees, longitude first) as PROJ's
+   pipeline reaches it.  The degrees are multiplied by DEG_TO_RAD.  The
+   longitude less lon_0 is brought into -pi .. pi (adjlon).  The
+   projection runs on the unit ellipsoid, and the answer is multiplied
+   by a and moved by the false origin.  EPSG:4326 to EPSG:3035 has no
+   datum step: PROJ takes ETRS89 as WGS84 there.
+
+   The ellipsoidal LAEA converts to the authalic latitude with Karney's
+   series in the third flattening, as PROJ 9.8 does (latitudes.cpp,
+   the coefficients copied).  Robinson interpolates Robinson's table,
+   whose entries PROJ stores as C floats, so each is rounded through
+   F32 here.  The C sources read were PROJ 9.8.1's laea.cpp, robin.cpp,
+   latitudes.cpp, ell_set.cpp, fwd.cpp, inv.cpp and adjlon.cpp.
+
+   A point PROJ refuses (past a pole, the far side of an azimuthal
+   projection) answers FALSE and infinities, as pyproj answers inf.
+
+   ProjTest holds it to pyproj on 17 coordinate systems, forward and
+   back, off the map too (runtime/test/gold/Proj.gold,
+   tools/projgold.py).  The two agree on which points fail, but for an
+   inverse one rounding from the pole: PROJ takes a plain asin there,
+   and whether its argument rounds past 1 is the machine's
+   (ProjTest's PoleEdge).  Every other answer agrees within 1e-6 m
+   forward and 1e-11 degree back, or within ten times what pyproj's own
+   answer moves for an input moved by 1e-13 of itself, where the answer
+   is ill-conditioned (a longitude at a pole).  Most answers agree to
+   the bit; a C compiler may contract multiply-adds where M9 does not. *)
+
+CONST
+  Wgs84 = 0 ;          (* longitude, latitude in degrees: EPSG:4326 *)
+  LaeaKind = 1 ;
+  RobinKind = 2 ;
+
+TYPE
+  Crs = RECORD
+    kind : I64 ;
+    srs : STR ;                     (* the PROJ string *)
+    a, ra, es, e, oneEs, n : F64 ;
+    lam0, phi0, x0, y0 : F64 ;
+    mode : I64 ;                    (* LAEA: 0 N pole, 1 S pole, 2 equator, 3 oblique *)
+    qp, rq, dd, xmf, ymf, sinb1, cosb1 : F64 ;
+    apa : ARRAY 12 OF F64 ;         (* xi -> phi, then phi -> xi *)
+  END ;
+
+PROCEDURE LonLat () : Crs ;
+  (* LonLat answers EPSG:4326 itself. *)
+
+PROCEDURE Laea (lat0, lon0: F64) : Crs RAISES ValueRange ;
+  (* Laea answers '+proj=laea +lat_0=LAT +lon_0=LON +datum=WGS84
+     +units=m' about lat0, lon0 in degrees.  A latitude beyond 90 or a
+     value that is not finite raises ValueRange. *)
+
+PROCEDURE Epsg3035 () : Crs RAISES ValueRange ;
+  (* Epsg3035 answers EPSG:3035, the LAEA of Europe: GRS80, 52 N 10 E,
+     false origin 4321000, 3210000. *)
+
+PROCEDURE Robinson () : Crs RAISES ValueRange ;
+  (* Robinson answers '+proj=robin +lon_0=0 +datum=WGS84'. *)
+
+PROCEDURE Same (RO a, b: Crs) : BOOL ;
+  (* Same answers whether a and b are one coordinate system. *)
+
+PROCEDURE Fwd (RO c: Crs ; lon, lat: F64 ; VAR x, y: F64) : BOOL ;
+  (* Fwd projects (lon, lat) in degrees into c.  It answers FALSE, with
+     x and y infinite, where PROJ answers an error. *)
+
+PROCEDURE Inv (RO c: Crs ; x, y: F64 ; VAR lon, lat: F64) : BOOL ;
+  (* Inv takes c's (x, y) back to degrees, FALSE and infinities where
+     PROJ refuses. *)
+
+PROCEDURE Transform (RO from, to: Crs ; x, y: F64 ; VAR tx, ty: F64) : BOOL ;
+  (* Transform takes a point from one system to another through
+     EPSG:4326, as geopandas' to_crs does.  A NaN stays NaN and answers
+     FALSE. *)
+
+PROCEDURE RobinsonUnit (lon: F64 ; lat: F64 ; VAR x: F64 ; VAR y: F64) ;
+PROCEDURE RobinsonUnitInverse (x: F64 ; y: F64 ; VAR lon: F64 ; VAR lat: F64) ;
+  (* RobinsonUnit and RobinsonUnitInverse are Robinson on the unit
+     sphere, '+proj=robin +R=1', as a Map.Projection and a
+     Map.Unprojection: Map.Draw and Map.Warp take them as they take
+     NaturalEarth.  Map gives the longitude relative to the centre
+     meridian, which is Robinson's lon_0.  A point off the map answers
+     infinities, a latitude beyond 90 as Map wants. *)
+
+PROCEDURE Inf () : F64 ;
+  (* Inf answers positive infinity, the coordinate of a refused point. *)
+
+END Proj.
+
+
+IMPLEMENTATION MODULE Proj ;
+
+IMPORT Fmt, Math ;
+
+CONST
+  DegToRad = 0.017453292519943296 ;
+  Pi = 3.141592653589793 ;
+  HalfPi = 1.5707963267948966 ;
+  TwoPi = 6.28318530717958647693 ;
+  Eps10 = 1.0E-10 ;
+  NPole = 0 ; SPole = 1 ; Equit = 2 ; Obliq = 3 ;
+
+  (* PROJ latitudes.cpp, pj_auxlat_coeffs: C[phi,xi] and C[xi,phi], 21
+     values each, six polynomials in n of falling order.  PROJ writes
+     them as fractions, which C rounds once each; they are written here
+     as those doubles (Python's repr of the same quotient). *)
+  PhiXi = [1.3333333333333333, 0.08888888888888889, -0.45714285714285713, -0.18215167548500882,
+           0.12855753300197745, 0.1320862887847015, 1.0222222222222221, 0.16084656084656085,
+           -0.8441622574955908, -0.40434824434824435, 0.39358662579826603, 1.073721340388007,
+           0.26821869488536154, -1.412465394687617, -0.8037365469464235, 1.2823280423280423,
+           0.4390144834589279, -2.306355705043536, 1.6423964512853402, 0.7140587979529779,
+           2.198172828804222] ;
+  XiPhi = [-1.3333333333333333, -0.08888888888888889, 0.27936507936507937, 0.11386243386243386,
+           0.04451712896157341, -0.015762720524625285, 0.7555555555555555, 0.0761904761904762,
+           -0.17509700176366844, -0.07950831061942173, -0.058578759277171974, -0.5403880070546737,
+           -0.06335097001763669, 0.11750948639837529, 0.05237213945503187, 0.4237742504409171,
+           0.05236705681150126, -0.08293821170011646, -0.3495099139543584, -0.043402626767706134,
+           0.29771481219805734] ;
+
+  (* PROJ robin.cpp: the table at 5 degree nodes, stored as C floats;
+     X[i] then Y[i], each c0, c1, c2, c3. *)
+  RobX = [1.0, 2.2199E-17, -7.15515E-05, 3.1103E-06,
+          0.9986, -0.000482243, -2.4897E-05, -1.3309E-06,
+          0.9954, -0.00083103, -4.48605E-05, -9.86701E-07,
+          0.99, -0.00135364, -5.9661E-05, 3.6777E-06,
+          0.9822, -0.00167442, -4.49547E-06, -5.72411E-06,
+          0.973, -0.00214868, -9.03571E-05, 1.8736E-08,
+          0.96, -0.00305085, -9.00761E-05, 1.64917E-06,
+          0.9427, -0.00382792, -6.53386E-05, -2.6154E-06,
+          0.9216, -0.00467746, -0.00010457, 4.81243E-06,
+          0.8962, -0.00536223, -3.23831E-05, -5.43432E-06,
+          0.8679, -0.00609363, -0.000113898, 3.32484E-06,
+          0.835, -0.00698325, -6.40253E-05, 9.34959E-07,
+          0.7986, -0.00755338, -5.00009E-05, 9.35324E-07,
+          0.7597, -0.00798324, -3.5971E-05, -2.27626E-06,
+          0.7186, -0.00851367, -7.01149E-05, -8.6303E-06,
+          0.6732, -0.00986209, -0.000199569, 1.91974E-05,
+          0.6213, -0.010418, 8.83923E-05, 6.24051E-06,
+          0.5722, -0.00906601, 0.000182, 6.24051E-06,
+          0.5322, -0.00677797, 0.000275608, 6.24051E-06] ;
+  RobY = [-5.20417E-18, 0.0124, 1.21431E-18, -8.45284E-11,
+          0.062, 0.0124, -1.26793E-09, 4.22642E-10,
+          0.124, 0.0124, 5.07171E-09, -1.60604E-09,
+          0.186, 0.0123999, -1.90189E-08, 6.00152E-09,
+          0.248, 0.0124002, 7.10039E-08, -2.24E-08,
+          0.31, 0.0123992, -2.64997E-07, 8.35986E-08,
+          0.372, 0.0124029, 9.88983E-07, -3.11994E-07,
+          0.434, 0.0123893, -3.69093E-06, -4.35621E-07,
+          0.4958, 0.0123198, -1.02252E-05, -3.45523E-07,
+          0.5571, 0.0121916, -1.54081E-05, -5.82288E-07,
+          0.6176, 0.0119938, -2.41424E-05, -5.25327E-07,
+          0.6769, 0.011713, -3.20223E-05, -5.16405E-07,
+          0.7346, 0.0113541, -3.97684E-05, -6.09052E-07,
+          0.7903, 0.0109107, -4.89042E-05, -1.04739E-06,
+          0.8435, 0.0103431, -6.4615E-05, -1.40374E-09,
+          0.8936, 0.00969686, -6.4636E-05, -8.547E-06,
+          0.9394, 0.00840947, -0.000192841, -4.2106E-06,
+          0.9761, 0.00616527, -0.000256, -4.2106E-06,
+          1.0, 0.00328947, -0.000319159, -4.2106E-06] ;
+  FXC = 0.8487 ;
+  FYC = 1.3523 ;
+  C1 = 11.45915590261646417544 ;
+  RC1 = 0.08726646259971647884 ;
+  Nodes = 18 ;
+  OneEps = 1.000001 ;
+  RobEps = 1.0E-10 ;
+
+PROCEDURE Inf () : F64 =
+BEGIN
+  RETURN Fmt.ParseBits ('000000000000F07F')
+EXCEPT
+| ValueRange : RETURN 1.0E308
+END Inf ;
+
+(* F answers a table entry as the C float it is stored as. *)
+PROCEDURE F (v: F64) : F64 =
+BEGIN
+  RETURN F64 (F32 (v))
+EXCEPT
+| ValueRange : RETURN v
+END F ;
+
+PROCEDURE Adjlon (l: F64) : F64 RAISES ValueRange =
+VAR x : F64 ;
+BEGIN
+  IF Math.Fabs (l) < Pi + 1.0E-12 THEN RETURN l END ;
+  x := l + Pi ;
+  x := x - TwoPi * Math.Floor (x / TwoPi) ;
+  RETURN x - Pi
+END Adjlon ;
+
+
+PROCEDURE Ellipsoid (VAR c: Crs ; rf: F64) RAISES ValueRange =
+VAR f, alpha : F64 ;
+BEGIN
+  c.a := 6378137.0 ;
+  f := 1.0 / rf ;
+  c.es := 2.0 * f - f * f ;
+  c.e := Math.Sqrt (c.es) ;
+  alpha := Math.Asin (c.e) ;
+  c.n := Math.Pow (Math.Tan (alpha / 2.0), 2.0) ;
+  c.ra := 1.0 / c.a ;
+  c.oneEs := 1.0 - c.es
+EXCEPT
+| Overflow : RAISE ValueRange
+END Ellipsoid ;
+
+PROCEDURE Blank () : Crs =
+VAR c : Crs ; i : I64 ;
+BEGIN
+  c.kind := Wgs84 ; c.srs := '+proj=longlat +datum=WGS84 +no_defs' ;
+  c.a := 6378137.0 ; c.ra := 1.0 / 6378137.0 ; c.es := 0.0 ; c.e := 0.0 ; c.oneEs := 1.0 ; c.n := 0.0 ;
+  c.lam0 := 0.0 ; c.phi0 := 0.0 ; c.x0 := 0.0 ; c.y0 := 0.0 ;
+  c.mode := 0 ; c.qp := 0.0 ; c.rq := 0.0 ; c.dd := 0.0 ; c.xmf := 0.0 ; c.ymf := 0.0 ;
+  c.sinb1 := 0.0 ; c.cosb1 := 0.0 ;
+  FOR i := 0 TO 11 DO c.apa[i] := 0.0 END ;
+  RETURN c
+EXCEPT
+| IndexError : RETURN c
+END Blank ;
+
+PROCEDURE LonLat () : Crs =
+BEGIN
+  RETURN Blank ()
+END LonLat ;
+
+PROCEDURE Polyval (x: F64 ; RO p: SLICE OF F64 ; o, n: I64) : F64 RAISES IndexError =
+VAR y : F64 ; k : I64 ;
+BEGIN
+  IF n < 0 THEN RETURN 0.0 END ;
+  y := p[o + n] ; k := n ;
+  WHILE k > 0 DO k := k - 1 ; y := y * x + p[o + k] END ;
+  RETURN y
+END Polyval ;
+
+(* Coeffs fills apa[at .. at + 5] from a C matrix: pj_auxlat_coeffs. *)
+PROCEDURE Coeffs (n: F64 ; RO table: SLICE OF F64 ; VAR apa: ARRAY 12 OF F64 ; at: I64) RAISES IndexError =
+VAR d : F64 ; l, m, o : I64 ;
+BEGIN
+  d := n ; o := 0 ;
+  FOR l := 0 TO 5 DO
+    m := 5 - l ;
+    apa[at + l] := d * Polyval (n, table, o, m) ;
+    o := o + m + 1 ;
+    d := d * n
+  END
+END Coeffs ;
+
+PROCEDURE Clenshaw (s, c: F64 ; RO apa: ARRAY 12 OF F64 ; at: I64) : F64 RAISES IndexError =
+VAR u0, u1, x, t : F64 ; k : I64 ;
+BEGIN
+  u0 := 0.0 ; u1 := 0.0 ;
+  x := 2.0 * (c - s) * (c + s) ;
+  k := 6 ;
+  WHILE k > 0 DO
+    k := k - 1 ;
+    t := x * u0 - u1 + apa[at + k] ;
+    u1 := u0 ; u0 := t
+  END ;
+  RETURN 2.0 * s * c * u0
+END Clenshaw ;
+
+PROCEDURE Qfn (RO c: Crs ; sinphi: F64) : F64 RAISES ValueRange =
+VAR es, d : F64 ;
+BEGIN
+  es := c.e * sinphi ;
+  d := 1.0 - es * es ;
+  RETURN c.oneEs * (sinphi / d + Math.Atanh (es) / c.e)
+END Qfn ;
+
+PROCEDURE Authalic (RO c: Crs ; phi, sinphi, cosphi: F64) : F64 RAISES IndexError =
+BEGIN
+  RETURN phi + Clenshaw (sinphi, cosphi, c.apa, 6)
+END Authalic ;
+
+PROCEDURE LaeaOn (rf, lat0, lon0, x0, y0: F64 ; RO srs: STR) : Crs RAISES ValueRange =
+VAR c : Crs ; t, sinphi, cosphi, b1 : F64 ;
+BEGIN
+  c := Blank () ;
+  c.kind := LaeaKind ; c.srs := srs ;
+  Ellipsoid (c, rf) ;
+  c.phi0 := lat0 * DegToRad ; c.lam0 := lon0 * DegToRad ;
+  c.x0 := x0 ; c.y0 := y0 ;
+  t := Math.Fabs (c.phi0) ;
+  IF Math.Fabs (t - HalfPi) < Eps10 THEN
+    IF c.phi0 < 0.0 THEN c.mode := SPole ELSE c.mode := NPole END
+  ELSIF Math.Fabs (t) < Eps10 THEN c.mode := Equit
+  ELSE c.mode := Obliq
+  END ;
+  c.qp := Qfn (c, 1.0) ;
+  Coeffs (c.n, PhiXi, c.apa, 0) ;
+  Coeffs (c.n, XiPhi, c.apa, 6) ;
+  IF c.mode = NPole OR c.mode = SPole THEN c.dd := 1.0
+  ELSIF c.mode = Equit THEN
+    c.rq := Math.Sqrt (0.5 * c.qp) ;
+    c.dd := 1.0 / c.rq ; c.xmf := 1.0 ; c.ymf := 0.5 * c.qp
+  ELSE
+    c.rq := Math.Sqrt (0.5 * c.qp) ;
+    sinphi := Math.Sin (c.phi0) ; cosphi := Math.Cos (c.phi0) ;
+    b1 := Authalic (c, c.phi0, sinphi, cosphi) ;
+    c.sinb1 := Math.Sin (b1) ; c.cosb1 := Math.Cos (b1) ;
+    c.dd := Math.Cos (c.phi0) / (Math.Sqrt (1.0 - c.es * sinphi * sinphi) * c.rq * c.cosb1) ;
+    c.xmf := c.rq ; c.ymf := c.xmf / c.dd ; c.xmf := c.xmf * c.dd
+  END ;
+  RETURN c
+EXCEPT
+| IndexError : RAISE ValueRange
+END LaeaOn ;
+
+PROCEDURE Laea (lat0, lon0: F64) : Crs RAISES ValueRange =
+BEGIN
+  IF NOT Math.IsFinite (lat0) OR NOT Math.IsFinite (lon0) OR Math.Fabs (lat0) > 90.0 THEN
+    RAISE ValueRange
+  END ;
+  RETURN LaeaOn (298.257223563, lat0, lon0, 0.0, 0.0,
+                 '+proj=laea +lat_0=' + Fmt.Short (lat0) + ' +lon_0=' + Fmt.Short (lon0) +
+                 ' +datum=WGS84 +units=m +no_defs')
+END Laea ;
+
+PROCEDURE Epsg3035 () : Crs RAISES ValueRange =
+BEGIN
+  RETURN LaeaOn (298.257222101, 52.0, 10.0, 4321000.0, 3210000.0,
+                 '+proj=laea +lat_0=52 +lon_0=10 +x_0=4321000 +y_0=3210000 +ellps=GRS80 +units=m +no_defs')
+END Epsg3035 ;
+
+PROCEDURE Robinson () : Crs RAISES ValueRange =
+VAR c : Crs ;
+BEGIN
+  c := Blank () ;
+  c.kind := RobinKind ;
+  c.srs := '+proj=robin +lon_0=0 +datum=WGS84 +units=m +no_defs' ;
+  Ellipsoid (c, 298.257223563) ;
+  RETURN c
+END Robinson ;
+
+(* UnitRobinson is Robinson on the unit sphere, '+proj=robin +R=1':
+   Robinson's formulas take no eccentricity, so only a changes. *)
+PROCEDURE UnitRobinson () : Crs =
+VAR c : Crs ;
+BEGIN
+  c := Blank () ;
+  c.kind := RobinKind ;
+  c.srs := '+proj=robin +lon_0=0 +R=1 +units=m +no_defs' ;
+  c.a := 1.0 ;
+  c.ra := 1.0 ;
+  RETURN c
+END UnitRobinson ;
+
+PROCEDURE RobinsonUnit (lon: F64 ; lat: F64 ; VAR x: F64 ; VAR y: F64) =
+VAR ok : BOOL ;
+BEGIN
+  ok := Fwd (UnitRobinson (), lon, lat, x, y)
+END RobinsonUnit ;
+
+PROCEDURE RobinsonUnitInverse (x: F64 ; y: F64 ; VAR lon: F64 ; VAR lat: F64) =
+VAR ok : BOOL ;
+BEGIN
+  ok := Inv (UnitRobinson (), x, y, lon, lat)
+END RobinsonUnitInverse ;
+
+PROCEDURE Same (RO a, b: Crs) : BOOL =
+BEGIN
+  RETURN a.kind = b.kind AND a.lam0 = b.lam0 AND a.phi0 = b.phi0 AND a.x0 = b.x0
+         AND a.y0 = b.y0 AND a.es = b.es
+END Same ;
+
+PROCEDURE Fail (VAR x, y: F64) : BOOL =
+BEGIN
+  x := Inf () ; y := Inf () ;
+  RETURN FALSE
+END Fail ;
+
+PROCEDURE Fwd (RO c: Crs ; lon, lat: F64 ; VAR x, y: F64) : BOOL =
+VAR lam, phi, coslam, sinlam, sinphi, cosphi, xi, q, sinb, cosb, b, dphi, t : F64 ;
+    i : I64 ;
+BEGIN
+  IF c.kind = Wgs84 THEN x := lon ; y := lat ; RETURN TRUE END ;
+  IF NOT Math.IsFinite (lon) OR NOT Math.IsFinite (lat) THEN RETURN Fail (x, y) END ;
+  lam := lon * DegToRad ; phi := lat * DegToRad ;
+  IF Math.Fabs (phi) - HalfPi > 1.0E-12 THEN RETURN Fail (x, y) END ;
+  IF lam > 10.0 OR lam < -10.0 THEN RETURN Fail (x, y) END ;
+  IF phi > HalfPi THEN phi := HalfPi END ;
+  IF phi < -HalfPi THEN phi := -HalfPi END ;
+  lam := Adjlon (lam) ;
+  lam := Adjlon (lam - c.lam0) ;
+  IF c.kind = RobinKind THEN
+    dphi := Math.Fabs (phi) ;
+    i := Math.Trunc (Math.Floor (dphi * C1 + 1.0E-15)) ;
+    IF i >= Nodes THEN i := Nodes END ;
+    dphi := 57.295779513082321 * (dphi - RC1 * F64 (i)) ;
+    x := V (RobX, i, dphi) * FXC * lam ;
+    y := V (RobY, i, dphi) * FYC ;
+    IF phi < 0.0 THEN y := -y END
+  ELSE
+    coslam := Math.Cos (lam) ; sinlam := Math.Sin (lam) ;
+    sinphi := Math.Sin (phi) ; cosphi := Math.Cos (phi) ;
+    xi := Authalic (c, phi, sinphi, cosphi) ;
+    q := Math.Sin (xi) * c.qp ;
+    sinb := 0.0 ; cosb := 0.0 ;
+    IF c.mode = Obliq OR c.mode = Equit THEN sinb := Math.Sin (xi) ; cosb := Math.Cos (xi) END ;
+    IF c.mode = Obliq THEN b := 1.0 + c.sinb1 * sinb + c.cosb1 * cosb * coslam
+    ELSIF c.mode = Equit THEN b := 1.0 + cosb * coslam
+    ELSIF c.mode = NPole THEN b := HalfPi + phi ; q := c.qp - q
+    ELSE b := phi - HalfPi ; q := c.qp + q
+    END ;
+    IF Math.Fabs (b) < Eps10 THEN RETURN Fail (x, y) END ;
+    IF c.mode = Obliq THEN
+      b := Math.Sqrt (2.0 / b) ;
+      y := c.ymf * b * (c.cosb1 * sinb - c.sinb1 * cosb * coslam) ;
+      x := c.xmf * b * cosb * sinlam
+    ELSIF c.mode = Equit THEN
+      b := Math.Sqrt (2.0 / (1.0 + cosb * coslam)) ;
+      y := b * sinb * c.ymf ;
+      x := c.xmf * b * cosb * sinlam
+    ELSE
+      IF q >= 1.0E-15 THEN
+        b := Math.Sqrt (q) ;
+        x := b * sinlam ;
+        IF c.mode = SPole THEN y := coslam * b ELSE y := coslam * (-b) END
+      ELSE x := 0.0 ; y := 0.0
+      END
+    END
+  END ;
+  t := c.a * x ; x := 1.0 * (t + c.x0) ;
+  t := c.a * y ; y := 1.0 * (t + c.y0) ;
+  RETURN TRUE
+EXCEPT
+| ValueRange : RETURN Fail (x, y)
+| IndexError : RETURN Fail (x, y)
+END Fwd ;
+
+(* V evaluates robin.cpp's V(C, z) for table entry i. *)
+PROCEDURE V (RO tab: SLICE OF F64 ; i: I64 ; z: F64) : F64 RAISES IndexError =
+BEGIN
+  RETURN F (tab[4 * i]) + z * (F (tab[4 * i + 1]) + z * (F (tab[4 * i + 2]) + z * F (tab[4 * i + 3])))
+END V ;
+
+PROCEDURE DV (RO tab: SLICE OF F64 ; i: I64 ; z: F64) : F64 RAISES IndexError =
+BEGIN
+  RETURN F (tab[4 * i + 1]) + 2.0 * z * F (tab[4 * i + 2]) + z * z * 3.0 * F (tab[4 * i + 3])
+END DV ;
+
+PROCEDURE Inv (RO c: Crs ; x, y: F64 ; VAR lon, lat: F64) : BOOL =
+VAR px, py, lam, phi, rho, arg, sCe, cCe, q, ab, t, t1 : F64 ; i, iters : I64 ;
+BEGIN
+  IF c.kind = Wgs84 THEN lon := x ; lat := y ; RETURN TRUE END ;
+  IF NOT Math.IsFinite (x) OR NOT Math.IsFinite (y) THEN RETURN Fail (lon, lat) END ;
+  px := 1.0 * x - c.x0 ; py := 1.0 * y - c.y0 ;
+  px := px * c.ra ; py := py * c.ra ;
+  IF c.kind = RobinKind THEN
+    lam := px / FXC ;
+    phi := Math.Fabs (py / FYC) ;
+    IF phi >= 1.0 THEN
+      IF phi > OneEps THEN RETURN Fail (lon, lat) END ;
+      IF py < 0.0 THEN phi := -HalfPi ELSE phi := HalfPi END ;
+      lam := lam / F (RobX[4 * Nodes])
+    ELSE
+      i := Math.Trunc (Math.Floor (phi * F64 (Nodes))) ;
+      IF i < 0 OR i >= Nodes THEN RETURN Fail (lon, lat) END ;
+      LOOP
+        IF F (RobY[4 * i]) > phi THEN i := i - 1
+        ELSIF F (RobY[4 * (i + 1)]) <= phi THEN i := i + 1
+        ELSE EXIT
+        END
+      END ;
+      t := 5.0 * (phi - F (RobY[4 * i])) / (F (RobY[4 * (i + 1)]) - F (RobY[4 * i])) ;
+      iters := 100 ;
+      WHILE iters > 0 DO
+        t1 := (V (RobY, i, t) - phi) / DV (RobY, i, t) ;
+        t := t - t1 ;
+        IF Math.Fabs (t1) < RobEps THEN iters := -1 ELSE iters := iters - 1 END
+      END ;
+      phi := (5.0 * F64 (i) + t) * DegToRad ;
+      IF py < 0.0 THEN phi := -phi END ;
+      lam := lam / V (RobX, i, t) ;
+      IF Math.Fabs (lam) > Pi THEN RETURN Fail (lon, lat) END
+    END
+  ELSE
+    IF c.mode = Equit OR c.mode = Obliq THEN
+      px := px / c.dd ; py := py * c.dd ;
+      rho := Math.Hypot (px, py) ;
+      IF rho < Eps10 THEN
+        lam := 0.0 ; phi := c.phi0
+      ELSE
+        arg := 0.5 * rho / c.rq ;
+        IF arg > 1.0 THEN RETURN Fail (lon, lat) END ;
+        sCe := 2.0 * Math.Asin (arg) ;
+        cCe := Math.Cos (sCe) ; sCe := Math.Sin (sCe) ;
+        px := px * sCe ;
+        IF c.mode = Obliq THEN
+          ab := cCe * c.sinb1 + py * sCe * c.cosb1 / rho ;
+          py := rho * c.cosb1 * cCe - py * c.sinb1 * sCe
+        ELSE
+          ab := py * sCe / rho ;
+          py := rho * cCe
+        END ;
+        lam := Math.Atan2 (px, py) ;
+        phi := Math.Asin (ab) ;
+        phi := phi + Clenshaw (Math.Sin (phi), Math.Cos (phi), c.apa, 0)
+      END
+    ELSE
+      IF c.mode = NPole THEN py := -py END ;
+      q := px * px + py * py ;
+      IF q = 0.0 THEN
+        lam := 0.0 ; phi := c.phi0
+      ELSE
+        ab := 1.0 - q / c.qp ;
+        IF c.mode = SPole THEN ab := -ab END ;
+        lam := Math.Atan2 (px, py) ;
+        phi := Math.Asin (ab) ;
+        phi := phi + Clenshaw (Math.Sin (phi), Math.Cos (phi), c.apa, 0)
+      END
+    END
+  END ;
+  lam := lam + 0.0 + c.lam0 ;
+  lam := Adjlon (lam) ;
+  lon := lam / DegToRad ; lat := phi / DegToRad ;
+  RETURN TRUE
+EXCEPT
+| ValueRange : RETURN Fail (lon, lat)
+| IndexError : RETURN Fail (lon, lat)
+| Overflow : RETURN Fail (lon, lat)
+END Inv ;
+
+PROCEDURE Transform (RO from, to: Crs ; x, y: F64 ; VAR tx, ty: F64) : BOOL =
+VAR lon, lat : F64 ;
+BEGIN
+  IF Math.IsNaN (x) OR Math.IsNaN (y) THEN tx := x ; ty := y ; RETURN FALSE END ;
+  IF Same (from, to) THEN tx := x ; ty := y ; RETURN TRUE END ;
+  IF NOT Inv (from, x, y, lon, lat) THEN tx := lon ; ty := lat ; RETURN FALSE END ;
+  RETURN Fwd (to, lon, lat, tx, ty)
+END Transform ;
+
+END Proj.

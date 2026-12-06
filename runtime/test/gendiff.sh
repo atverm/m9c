@@ -68,6 +68,10 @@ run Faults
 run Mat Math Faults
 run Stats Math Bits Faults Sort
 run NumpyExact Math
+run Geom Text
+run GeoJson Fmt Geom Io Json Math Text
+run Proj Fmt Math
+run Tiff Bits Fmt Io Math Text Zip
 run System Io DynStr Text
 run Json DynStr Text
 run JsonUtf DynStr Text
@@ -85,6 +89,7 @@ run Map DynStr Faults Fmt Math Plot Stats Text
 run Xml DynStr Fmt Text
 run Hash Bits Faults Text
 run Smtp Time DynStr Fmt Text
+run Tcp DynStr Fmt
 run Rsa Hash Text
 run HttpServer DynStr Http Io Json Logger Zip Text
 run OpenApi HttpServer DynStr Text
@@ -114,7 +119,7 @@ run Arrays Faults Math
 run Numeric Faults Math
 run Csv DynStr Io Time Text Tsk Faults
 run Delim DynStr Io Text
-run Zip DynStr Io Bits Text
+run Zip DynStr Io Bits Text Http
 run Png Faults Zip Math DynStr Text
 run Frame Csv Io Math DynStr Fmt Time NetCDF Faults Sort Stats Text
 run Parquet Frame Io DynStr Csv Math Fmt Time NetCDF Faults Zip Bits Text

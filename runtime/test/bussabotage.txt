@@ -1,0 +1,551 @@
+# The breaks runtime/test/bus.sh must see, in examples/bus.  The form
+# is runtime/test/Sabotage.m9's, with @part naming the part of the gate
+# that judges the entry (log, mqtt or segments).  @name says what the
+# edit breaks and, after the dash, the check that must go red.
+#
+# They come from the m9bus repository's tests/sabotage.txt: every entry
+# on the files this example keeps that the example's three parts judge.
+# Entries on the adapters and the page are judged there, by gates the
+# example does not carry.
+#
+# Not listed, being no fault: a read whose from is below first, not
+# moved up to first.  Retention never removes the open segment, so a
+# topic whose first is above 0 holds records from first on, and such a
+# read reads the same records and answers the same next.
+
+@name says what the edit breaks and, after the dash,
+# the check that must go red.
+#
+# Not listed, being no fault: a read whose from is below first, not
+# moved up to first.  Retention never removes the open segment, so a
+# topic whose first is above 0 holds records from first on, and such a
+# read reads the same records and answers the same next (the first
+# sabotage run, 2026-12-02).
+
+@name time rule: an equal time is stored -- produce again: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+      keep := NOT tops[k].hasNewest OR t > tops[k].newest
+@new
+      keep := NOT tops[k].hasNewest OR t >= tops[k].newest
+@end
+
+@name seq rule: an equal sequence number is stored -- produce again: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+      IF NOT keep THEN keep := s > tops[k].pseq.at[pi] END
+@new
+      IF NOT keep THEN keep := s >= tops[k].pseq.at[pi] END
+@end
+
+@name a segment holds one record too many -- topic state: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+      IF j < tops[k].s0 OR tops[k].segCount.at[j] >= tops[k].segRecords THEN
+@new
+      IF j < tops[k].s0 OR tops[k].segCount.at[j] > tops[k].segRecords THEN
+@end
+
+@name retention never runs -- topic state: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+      IF closed THEN Retain (k, doomed, scratch) END
+@new
+      IF FALSE THEN Retain (k, doomed, scratch) END
+@end
+
+@name retention by age keeps a segment exactly at the limit too -- topic state: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+    byAge := tops[k].retainMs > 0 AND tops[k].segNewest.at[j] < tops[k].newest - tops[k].retainMs ;
+@new
+    byAge := tops[k].retainMs > 0 AND tops[k].segNewest.at[j] <= tops[k].newest - tops[k].retainMs ;
+@end
+
+@name retention by count keeps one segment too many -- topic state: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+               AND (tops[k].next - tops[k].first) - tops[k].segCount.at[j] >= tops[k].retainRecords ;
+@new
+               AND (tops[k].next - tops[k].first) - tops[k].segCount.at[j] > tops[k].retainRecords ;
+@end
+
+@name state.json is never written -- topic state after a restart: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+  WriteWhole (td + '/state.json', KeptJson (tops[k])) ;
+@new
+  td := td ;
+@end
+
+@name a restart does not read back records past state.json -- crash: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+        IF o >= tops[k].next THEN
+@new
+        IF o >= tops[k].next + 1000000 THEN
+@end
+
+@name a restart keeps a cut last line -- crash: the bus starts again on the files a crash left
+@file examples/bus/src/Log.m9
+@part log
+@old
+    text := Text.Join (SLICE (lines, 0, LEN (lines) - 1), '' + Lf) ;
+@new
+    text := Text.Join (lines, '' + Lf) ;
+@end
+
+@name a restart keeps a segment retention was removing -- topic state after a restart: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+  gone := segFirst + n <= tops[k].first ;
+@new
+  gone := FALSE ;
+@end
+
+@name a header is written once per segment, not when the fields change -- read: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+      IF NOT Text.Eq (tops[k].header, fj) THEN
+@new
+      IF Text.BLen (tops[k].header) = 0 THEN
+@end
+
+@name since takes the first time after, not at or after -- read since: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+          IF tm >= since THEN RETURN LeadInt (lines[i], 1, ok) END
+@new
+          IF tm > since THEN RETURN LeadInt (lines[i], 1, ok) END
+@end
+
+@name a read answers one record more than max -- read: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+      WHILE i < LEN (lines) AND a.got < max DO
+@new
+      WHILE i < LEN (lines) AND a.got <= max DO
+@end
+
+@name a read past next is answered, not refused -- read: the status agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+    IF from > tops[k].next THEN
+@new
+    IF from > tops[k].next + 1 THEN
+@end
+
+@name a group place past next is kept -- group put: the status agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+    IF o < 0 OR o > tops[k].next THEN RAISE Refused ('offset is 0 to the topic next') END ;
+@new
+    IF o < 0 OR o > tops[k].next + 1 THEN RAISE Refused ('offset is 0 to the topic next') END ;
+@end
+
+@name a topic may end in records -- bad topic: the status agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+  RETURN NOT Text.Eq (segs[LEN (segs) - 1], 'records')
+@new
+  RETURN TRUE
+@end
+
+@name a topic may begin with an underscore -- bad topic: the status agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+  IF Text.StartsWith (segs[0], '_') THEN RETURN FALSE END ;
+@new
+  IF Text.StartsWith (segs[0], '__') THEN RETURN FALSE END ;
+@end
+
+@name a field name twice is taken -- produce refused: the status agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+  IF LEN (Sort.UniqueStrs (names)) # nf THEN RAISE Refused ('a field name twice') END ;
+@new
+  nf := nf ;
+@end
+
+@name the year 2100 is taken -- produce refused: the status agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+    IF NOT ok OR IsBool (v) OR t < MinTime OR t >= MaxTime THEN
+@new
+    IF NOT ok OR IsBool (v) OR t < MinTime OR t > MaxTime THEN
+@end
+
+@name equal times in one batch are taken under time -- produce refused: the status agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+      IF i > 0 AND t <= prev THEN RAISE Refused ($'row ${i}: the times do not increase') END ;
+@new
+      IF i > 0 AND t < prev THEN RAISE Refused ($'row ${i}: the times do not increase') END ;
+@end
+
+@name a read does not wait -- long poll: a record ends the wait at once
+@file examples/bus/src/Log.m9
+@part log
+@old
+  WHILE got = 0 AND wait > 0 AND Time.Now ().t < until DO
+@new
+  WHILE FALSE AND got = 0 AND wait > 0 AND Time.Now ().t < until DO
+@end
+
+@name a since read answers the time, not the offset -- read since: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+          IF tm >= since THEN RETURN LeadInt (lines[i], 1, ok) END
+@new
+          IF tm >= since THEN RETURN LeadInt (lines[i], 2, ok) END
+@end
+
+@name a since read compares the offset, not the time -- read since: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+            tm := LeadInt (lines[i], 2, ok)
+@new
+            tm := LeadInt (lines[i], 1, ok)
+@end
+
+@name a number is read as its last digit -- read: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+      v := v * 10 + (c - 48) ;
+@new
+      v := c - 48 ;
+@end
+
+@name a header before the read's start is forgotten -- read: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+            hdrLine := lines[i]
+          ELSE
+@new
+            hdrLine := hdrLine
+          ELSE
+@end
+
+@name a header is not parsed again when it changes -- read: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+              IF NOT Text.Eq (hdrFor, hdrLine) THEN
+@new
+              IF Text.BLen (hdrFor) > 99999 THEN
+@end
+
+@name a client matched twice gets two copies -- session 'overlap N'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+      IF NOT seen THEN
+@new
+      IF TRUE THEN
+@end
+
+@name a # does not match its parent level -- session 'wildcards' or 'overlap 6'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+      IF nodes[k].kids.n = 0 THEN Send (k, tslot, tqos, p) END
+@new
+      IF nodes[k].kids.n = 0 AND i < LEN (lv) THEN Send (k, tslot, tqos, p) END
+@end
+
+@name a message goes out at the subscription's QoS, not the lower -- session 'retained'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+    IF qos < q THEN q := qos END ;
+@new
+    q := q ;
+@end
+
+@name QoS 2 is granted -- session 'QoS 2 asked, 1 granted'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+            IF qos > 1 THEN qos := 1 END ;
+@new
+            qos := qos ;
+@end
+
+@name a retained message is sent on subscribe without the retain flag -- session 'retained'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+    Deliver (slot, topics.at[i], pays[i], q, TRUE)
+@new
+    Deliver (slot, topics.at[i], pays[i], q, FALSE)
+@end
+
+@name a live message keeps the retain flag -- session 'retained'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+    Deliver (tslot.at[i], t, pay, q, FALSE)
+@new
+    Deliver (tslot.at[i], t, pay, q, retain)
+@end
+
+@name an empty retained message removes nothing -- session 'retained'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+    rets[n].has := FALSE ;
+@new
+    rets[n].has := rets[n].has ;
+@end
+
+@name retained messages go out kids first -- session 'retained order'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+      IF rets[k].has AND Matches (f, rets[k].topic) THEN Seq.AddI64 (p, at, k) END ;
+      Found (k, f, at, p)
+@new
+      Found (k, f, at, p) ;
+      IF rets[k].has AND Matches (f, rets[k].topic) THEN Seq.AddI64 (p, at, k) END
+@end
+
+@name a # matches a $ topic -- session '$ topics'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+    Search (Root, lv, 0, Text.StartsWith (t, '$'), tslot, tqos, scratch)
+@new
+    Search (Root, lv, 0, FALSE, tslot, tqos, scratch)
+@end
+
+@name packet ids skip one -- session 'QoS 1 both ways'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+      pid := clients[slot].pid MOD 65535 + 1 ;
+@new
+      pid := clients[slot].pid MOD 65535 + 2 ;
+@end
+
+@name a QoS 1 publisher gets no PUBACK -- session 'QoS 1 both ways'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+          IF qos = 1 THEN Reply (c, slot, Packet (64, Two (pid), None (), None ())) END
+@new
+          pid := pid
+@end
+
+@name the keep-alive is ten times too long -- session 'keep-alive'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+    IF ka > 0 THEN Tcp.SetReadLimit (c, ka * 1500) ELSE Tcp.SetReadLimit (c, 0) END ;
+@new
+    IF ka > 0 THEN Tcp.SetReadLimit (c, ka * 15000) ELSE Tcp.SetReadLimit (c, 0) END ;
+@end
+
+@name protocol level 3 is refused with the wrong code -- session 'connect level 3 refused'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+      Tcp.Write (c, Packet (32, Two (1), None (), None ())) ;
+@new
+      Tcp.Write (c, Packet (32, Two (2), None (), None ())) ;
+@end
+
+@name unsubscribe removes nothing -- session 'unsubscribe'
+@file examples/bus/src/Mqtt.m9
+@part mqtt
+@old
+    IF nodes[n].subSlot.at[i] = slot THEN nodes[n].subSlot.at[i] := -1 END
+  END
+EXCEPT
+| IndexError :
+END Unsubscribe ;
+@new
+    IF nodes[n].subSlot.at[i] = slot THEN nodes[n].subSlot.at[i] := slot END
+  END
+EXCEPT
+| IndexError :
+END Unsubscribe ;
+@end
+
+@name a read starts after the row group that holds its offset -- pq/big: from
+@file examples/bus/src/SegPq.m9
+@part segments
+@old
+    ELSIF NOT t.hasStat[g * nc + c] OR t.statMax[g * nc + c] >= start THEN
+@new
+    ELSIF NOT t.hasStat[g * nc + c] OR t.statMin[g * nc + c] >= start THEN
+@end
+
+@name a read by time starts after the row group that holds the time -- pq/big: since
+@file examples/bus/src/SegPq.m9
+@part segments
+@old
+      IF ct < 0 OR NOT t.hasStat[g * nc + ct] OR t.statMax[g * nc + ct] >= since THEN g0 := g END
+@new
+      IF ct < 0 OR NOT t.hasStat[g * nc + ct] OR t.statMin[g * nc + ct] >= since THEN g0 := g END
+@end
+
+@name a double accepts any number (caught by the rendering check) -- every closed segment is Parquet
+@file examples/bus/src/SegPq.m9
+@part segments
+@old
+  RETURN Text.Eq (Fmt.Short (Fmt.ParseF64 (t)), t)
+@new
+  RETURN Fmt.ParseF64 (t) = Fmt.ParseF64 (t)
+@end
+
+@name the summary's newest is the first offset -- read since: the answer agrees with the model
+@file examples/bus/src/SegPq.m9
+@part segments
+@old
+  newest := Io.ParseI64 (Kv (t, 'm9bus.newest'))
+@new
+  newest := Io.ParseI64 (Kv (t, 'm9bus.first'))
+@end
+
+@name a header's first offset is its last record's -- every closed segment is Parquet
+@file examples/bus/src/SegPq.m9
+@part segments
+@old
+    IF hdrOff.at[rowHdr[r]] < 0 THEN hdrOff.at[rowHdr[r]] := o END ;
+@new
+    hdrOff.at[rowHdr[r]] := o ;
+@end
+
+@name a converted segment keeps its line file and is not read as Parquet -- every closed segment is Parquet
+@file examples/bus/src/Log.m9
+@part segments
+@old
+          tops[k].segPq.at[j] := SegParquet ;
+          gone := Io.Remove (seg)
+@new
+          tops[k].segPq.at[j] := SegFailed ;
+          gone := FALSE
+@end
+
+@name a Parquet segment past state.json does not move next -- crash: the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part segments
+@old
+  IF first + count > tops[k].next THEN
+@new
+  IF FALSE THEN
+@end
+
+@name a line file beside its Parquet is kept at a restart -- the line file beside its Parquet is gone
+@file examples/bus/src/Log.m9
+@part segments
+@old
+        ok := Io.Remove (td + '/' + files[i + 1]) ;
+@new
+        ok := FALSE ;
+@end
+
+@name a cut conversion's .parquet.tmp is kept at a restart -- the .parquet.tmp is gone
+@file examples/bus/src/Log.m9
+@part segments
+@old
+      gone := Io.Remove (td + '/' + names[i])
+@new
+      gone := FALSE
+@end
+
+@name retention removes a Parquet segment's line-file name, not its file -- retention: the files
+@file examples/bus/src/Log.m9
+@part segments
+@old
+    Seq.AddStr (p, doomed, PathOf (k, j)) ;
+@new
+    Seq.AddStr (p, doomed, SegPath (tops[k].name, tops[k].segFirst.at[j])) ;
+@end
+
+@name a read's rows before its offset count toward what it wants -- pq/big: from
+@file examples/bus/src/SegPq.m9
+@part segments
+@old
+    WHILE r0 < rows AND offs[r0] < start DO r0 := r0 + 1 END
+@new
+    r0 := 0
+@end
+
+@name a read by time renders from its row group's first row -- pq/big: since
+@file examples/bus/src/SegPq.m9
+@part segments
+@old
+      WHILE r0 < rows AND (cols[j].m[r0] OR times[r0] < since) DO r0 := r0 + 1 END
+@new
+      r0 := 0
+@end
+
+@name the value scanner ignores escapes in a string -- every closed segment is Parquet
+@file examples/bus/src/SegPq.m9
+@part segments
+@old
+        IF I64 (b[i]) = 92 THEN i := i + 2 ELSE i := i + 1 END
+@new
+        i := i + 1
+@end
+
+@name a start takes a record's offset for its time -- the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+          IF ok THEN t := LeadInt (lines[i], 2, ok) END ;
+@new
+          IF ok THEN t := LeadInt (lines[i], 1, ok) END ;
+@end
+
+@name the search by offset answers the segment after the one asked -- the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+    IF t.segFirst.at[mid] + t.segCount.at[mid] > offset THEN hi := mid ELSE lo := mid + 1 END
+  END ;
+  RETURN lo
+@new
+    IF t.segFirst.at[mid] + t.segCount.at[mid] > offset THEN hi := mid ELSE lo := mid + 1 END
+  END ;
+  IF lo < t.segFirst.n THEN RETURN lo + 1 END ;
+  RETURN lo
+@end
+
+@name the search by time answers the segment after the one asked -- the answer agrees with the model
+@file examples/bus/src/Log.m9
+@part log
+@old
+    IF t.segNewest.at[mid] >= since THEN hi := mid ELSE lo := mid + 1 END
+  END ;
+  RETURN lo
+@new
+    IF t.segNewest.at[mid] >= since THEN hi := mid ELSE lo := mid + 1 END
+  END ;
+  IF lo < t.segFirst.n THEN RETURN lo + 1 END ;
+  RETURN lo
+@end

@@ -1,0 +1,1165 @@
+STATEFUL DEFINITION MODULE SegPq ;
+
+IMPORT Seq ;
+
+(* SegPq stores a closed log segment as Parquet and reads it back as
+   the lines its line file held (docs/parquet-plan.md, P2).
+
+   The file has a column #offset (INT64), under the rule seq also
+   #producer (string) and #seq (INT64), then one column per field, in
+   the order the segment's headers first name them.  Each field column
+   takes the first kind its every value renders back from exactly:
+   INT64 (the value's text is the integer's plain digits), DOUBLE (the
+   text is the double's shortest round-trip form), BOOLEAN, string (the
+   text is the string quoted as Json.Quote quotes it), and else the
+   value's JSON text in a string column.  A NULL is a value null, or a
+   field the row's header does not name.  The key-value metadata holds
+   the headers with the offset each begins at (m9bus.headers), each
+   column's kind (m9bus.kinds), and the segment's first offset, count
+   and newest time (m9bus.first, m9bus.count, m9bus.newest) and under
+   seq each producer's highest seq (m9bus.producers), so a start of
+   the bus reads no page.  Row groups hold RowGroup records,
+   with min and max statistics for #offset, and for time when it is
+   INT64. *)
+
+EXCEPTION
+  Bad (RO why: STR) ;
+
+CONST
+  RowGroup = 10000 ;
+  MaxValues = 990 ;          (* a record line's values at most: Log.StatMaxFields + 4 *)
+
+PROCEDURE Convert (RO seg, pq: STR ; seq: BOOL) RAISES Bad ;
+  (* Convert writes pq + '.tmp' from line file seg, renders it back,
+     and renames it to pq only when the rendering equals seg's lines,
+     line for line.  It removes nothing. *)
+
+PROCEDURE Lines (VAR p: POOL ; RO pq: STR ; seq: BOOL ; start: I64 ;
+                 useSince: BOOL ; since, want: I64) : SLICE OF STR RAISES Bad ;
+  (* Lines answers lines of the segment as its line file held them:
+     header lines and record lines.  They begin at the first record
+     whose offset is start or more, or (useSince) whose time is since
+     or more, with its header first, and hold at most want records.
+     Only the row groups that can hold them are read.  None when no
+     record qualifies. *)
+
+PROCEDURE Column (VAR p: POOL ; RO pq: STR ; RO fields: SLICE OF STR ; since, upto: I64 ;
+                  num: BOOL ; VAR ts: Seq.I64s ; VAR vs: Seq.Strs ; VAR xs: Seq.F64s) RAISES Bad ;
+  (* Column adds to ts, in offset order, the time of each record whose
+     time is from since to upto, and to vs the values of fields in that
+     record, LEN (fields) a record: a value's JSON text when it is a
+     number, else null (also when the record has no such field, and for
+     the field time itself).  It reads the column time and the fields'
+     columns only, and only the row groups whose times can be in range
+     (docs/scaling-plan.md, S2b, S3).  num: the values go to xs as the
+     doubles their texts are, NaN for null, and nothing to vs: the
+     statistics read so, with no text made and parsed again. *)
+
+PROCEDURE Merge (RO parts: SLICE OF STR ; RO out: STR) RAISES Bad ;
+  (* Merge writes out + '.tmp' from the Parquet segments parts (rule
+     time), consecutive in offset order, a row group of a part at a
+     time (Parquet's stream), checks that it renders each part's lines
+     back, row group by row group, and renames it to out.  A field
+     whose kinds differ between the parts is JSON text.  It removes
+     nothing (docs/scaling-plan.md, S5). *)
+
+PROCEDURE FieldNames (VAR p: POOL ; RO pq: STR) : SLICE OF STR RAISES Bad ;
+  (* FieldNames answers the fields the segment's records have, as its
+     m9bus.kinds names them.  It parses the footer itself. *)
+
+PROCEDURE Summary (RO pq: STR ; VAR first, count, newest: I64) RAISES Bad ;
+  (* Summary answers the segment's first offset, its records and its
+     newest time, from the metadata. *)
+
+PROCEDURE Producers (VAR p: POOL ; RO pq: STR) : STR RAISES Bad ;
+  (* Producers answers m9bus.producers, a JSON object of each
+     producer's highest seq; '{}' under the rule time. *)
+
+END SegPq.
+
+
+IMPLEMENTATION MODULE SegPq ;
+
+IMPORT Faults ;
+IMPORT Fmt ;
+IMPORT Frame ;
+IMPORT Io ;
+IMPORT Json ;
+IMPORT Parquet ;
+IMPORT Seq ;
+IMPORT Text ;
+
+CONST
+  Lf = 0AC ;
+  (* the kinds of a field column *)
+  KInt = 'i' ;
+  KReal = 'f' ;
+  KBool = 'b' ;
+  KStr = 's' ;
+  KJson = 'j' ;
+  Big = 9223372036854775807 ;
+
+TYPE
+  Idx = RECORD
+    at : SLICE OF I64 ;      (* a header's fields, as union column numbers *)
+  END ;
+  Can = RECORD               (* the kinds a column's values still allow *)
+    i, f, b, s : BOOL ;
+  END ;
+  Cut = RECORD               (* a record line's values, as byte spans *)
+    n : I64 ;
+    st, ln : SLICE OF I64 ;
+  END ;
+  ColV = RECORD              (* a field column as Lines renders it *)
+    kind : I64 ;             (* 0 INT64, 1 DOUBLE, 2 BOOLEAN, 3 string, 4 JSON text *)
+    i : SLICE OF I64 ;
+    f : SLICE OF F64 ;
+    b : SLICE OF BOOL ;
+    s : SLICE OF STR ;
+    m : SLICE OF BOOL ;      (* TRUE: NULL *)
+  END ;
+
+(* ---- the footings of big files (docs/scaling-plan.md, S5) ---- *)
+
+(* A month file's footer, some 250 row groups, takes 3.8 ms to parse,
+   and a read parsed it on every call.  The footings of files of more
+   than one row group are kept, by path and size: such a file is never
+   written again once it is in place (a segment's Parquet file, a
+   month's).  A read takes a copy in its own pool, so no thread uses
+   another's; copying costs a fraction of parsing.  At most CacheMax
+   are kept: past that a file is parsed every time.  A .tmp file (a
+   merge's check) is not kept. *)
+
+TYPE
+  CacheBoard = MONITOR RECORD
+    busy : BOOL ;
+  END ;
+
+CONST
+  CacheMax = 256 ;
+
+VAR
+  cpool : POOL ;
+  cboard : CacheBoard ;
+  cpaths : Seq.Strs ;
+  csizes : Seq.I64s ;
+  cfeet : SLICE OF Parquet.Footing ;
+  cn : I64 ;
+
+PROCEDURE Claim (VAR b: CacheBoard) =
+BEGIN
+  WHILE b.busy DO WAIT (b) END ;
+  b.busy := TRUE
+END Claim ;
+
+PROCEDURE Free (VAR b: CacheBoard) =
+BEGIN
+  b.busy := FALSE ;
+  SIGNAL (b)
+END Free ;
+
+(* Keep copies m into slot k of the kept footings, in the module's
+   pool.  Under cboard. *)
+PROCEDURE Keep (RO m: Parquet.Footing ; k: I64) RAISES IndexError =
+VAR
+  i : I64 ;
+BEGIN
+  cfeet[k].rows := m.rows ;
+  cfeet[k].ncols := m.ncols ;
+  cfeet[k].ngroups := m.ngroups ;
+  cfeet[k].nkv := m.nkv ;
+  cfeet[k].cols := NEW (cpool, Parquet.ColInfo, LEN (m.cols)) ;
+  FOR i := 0 TO LEN (m.cols) - 1 DO
+    cfeet[k].cols[i].name := Text.Keep (cpool, m.cols[i].name) ;
+    cfeet[k].cols[i].phys := m.cols[i].phys ;
+    cfeet[k].cols[i].conv := m.cols[i].conv ;
+    cfeet[k].cols[i].optional := m.cols[i].optional
+  END ;
+  cfeet[k].chunks := NEW (cpool, Parquet.Chunk, LEN (m.chunks)) ;
+  FOR i := 0 TO LEN (m.chunks) - 1 DO cfeet[k].chunks[i] := m.chunks[i] END ;
+  cfeet[k].kvKeys := NEW (cpool, STR, LEN (m.kvKeys)) ;
+  cfeet[k].kvVals := NEW (cpool, STR, LEN (m.kvVals)) ;
+  FOR i := 0 TO LEN (m.kvKeys) - 1 DO cfeet[k].kvKeys[i] := Text.Keep (cpool, m.kvKeys[i]) END ;
+  FOR i := 0 TO LEN (m.kvVals) - 1 DO cfeet[k].kvVals[i] := Text.Keep (cpool, m.kvVals[i]) END
+END Keep ;
+
+(* Foot answers pq's footing, in p: a copy of the kept one, or parsed
+   (and kept, when it is big enough and there is room). *)
+PROCEDURE Foot (VAR p: POOL ; RO pq: STR) : Parquet.Footing
+  RAISES Io.IOError, Faults.BadArg, ValueRange, Overflow, IndexError =
+VAR
+  m : Parquet.Footing ;
+  size, i, at : I64 ;
+BEGIN
+  size := Io.FileSize (pq) ;
+  at := -1 ;
+  Claim (cboard) ;
+  BEGIN
+    FOR i := 0 TO cn - 1 DO
+      IF csizes.at[i] = size AND Text.Eq (cpaths.at[i], pq) THEN at := i END
+    END ;
+    IF at >= 0 THEN m := Parquet.CopyFooting (p, cfeet[at]) END
+  FINALLY
+    Free (cboard)
+  END ;
+  IF at >= 0 THEN RETURN m END ;
+  m := Parquet.ReadFooting (p, pq) ;
+  IF m.ngroups > 1 AND NOT Text.EndsWith (pq, '.tmp') THEN
+    Claim (cboard) ;
+    BEGIN
+      at := -1 ;
+      FOR i := 0 TO cn - 1 DO
+        IF csizes.at[i] = size AND Text.Eq (cpaths.at[i], pq) THEN at := i END
+      END ;
+      IF at < 0 AND cn < CacheMax THEN
+        IF LEN (cfeet) = 0 THEN cfeet := NEW (cpool, Parquet.Footing, CacheMax) END ;
+        Keep (m, cn) ;
+        Seq.AddStr (cpool, cpaths, pq) ;
+        Seq.AddI64 (cpool, csizes, size) ;
+        cn := cn + 1
+      END
+    FINALLY
+      Free (cboard)
+    END
+  END ;
+  RETURN m
+END Foot ;
+
+PROCEDURE FieldNames (VAR p: POOL ; RO pq: STR) : SLICE OF STR RAISES Bad =
+VAR
+  scratch : POOL ;
+  kinds : PTR Json.Node ;
+  out : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  (* not through the footing cache: Log.Open calls this, and a store
+     over the log may call Log.Open inside its own monitor, where the
+     cache's claim must not be waited on *)
+  kinds := Json.Parse (Kv (Parquet.Footer (scratch, pq), 'm9bus.kinds')) ;
+  out := NEW (p, STR, Json.MemberCount (kinds)) ;
+  FOR i := 0 TO LEN (out) - 1 DO out[i] := Text.Keep (p, Json.NameAt (kinds, i)) END ;
+  RETURN out
+EXCEPT
+| Io.IOError (m) : RAISE Bad (m)
+| Faults.BadArg (m) : RAISE Bad ('Parquet: ' + m)
+| Json.ParseError, Json.TypeMismatch : RAISE Bad ('damaged metadata in ' + pq)
+| ValueRange, Overflow, IndexError : RAISE Bad ('a damaged segment file: ' + pq)
+END FieldNames ;
+
+(* ---- the kinds ---- *)
+
+PROCEDURE IsInt (RO t: STR) : BOOL =
+BEGIN
+  IF NOT Text.AllIn (t, '0-9-') OR Text.BLen (t) = 0 THEN RETURN FALSE END ;
+  RETURN Text.Eq (Fmt.I64Str (Io.ParseI64 (t)), t)
+EXCEPT
+| ValueRange : RETURN FALSE
+END IsInt ;
+
+PROCEDURE IsReal (RO t: STR) : BOOL =
+BEGIN
+  IF Text.BLen (t) = 0 OR Text.BIs (t, 0, '"') OR Text.Eq (t, 'true') OR Text.Eq (t, 'false')
+     OR Text.Eq (t, 'null') THEN
+    RETURN FALSE
+  END ;
+  RETURN Text.Eq (Fmt.Short (Fmt.ParseF64 (t)), t)
+EXCEPT
+| ValueRange : RETURN FALSE
+END IsReal ;
+
+PROCEDURE IsStr (RO t: STR) : BOOL =
+BEGIN
+  IF NOT Text.BIs (t, 0, '"') THEN RETURN FALSE END ;
+  RETURN Text.Eq (Json.Quote (Json.Text (Json.Parse (t))), t)
+EXCEPT
+| Json.ParseError, Json.TypeMismatch, ValueRange, IndexError : RETURN FALSE
+END IsStr ;
+
+(* ---- converting ---- *)
+
+(* Spans cuts a record line [v0,v1,...] into its values' byte spans,
+   with no parse: the log writes these lines compactly, each value a
+   JSON scalar (a string's commas and brackets are inside its quotes). *)
+PROCEDURE Spans (RO b: SLICE OF BYTE ; VAR c: Cut) RAISES Bad =
+VAR
+  i, n, st : I64 ;
+BEGIN
+  n := LEN (b) ;
+  c.n := 0 ;
+  IF n < 2 OR I64 (b[0]) # 91 THEN RAISE Bad ('a record line that is not an array') END ;
+  i := 1 ;
+  LOOP
+    IF c.n >= LEN (c.st) THEN RAISE Bad ('a record with too many values') END ;
+    st := i ;
+    IF i < n AND I64 (b[i]) = 34 THEN
+      i := i + 1 ;
+      WHILE i < n AND I64 (b[i]) # 34 DO
+        IF I64 (b[i]) = 92 THEN i := i + 2 ELSE i := i + 1 END
+      END ;
+      i := i + 1
+    ELSE
+      WHILE i < n AND I64 (b[i]) # 44 AND I64 (b[i]) # 93 DO i := i + 1 END
+    END ;
+    IF i >= n THEN RAISE Bad ('a record line cut short') END ;
+    c.st[c.n] := st ;
+    c.ln[c.n] := i - st ;
+    c.n := c.n + 1 ;
+    IF I64 (b[i]) = 93 THEN EXIT END ;
+    IF I64 (b[i]) # 44 THEN RAISE Bad ('a record line with text between its values') END ;
+    i := i + 1
+  END
+EXCEPT
+| IndexError, ValueRange : RAISE Bad ('a record line cut short')
+END Spans ;
+
+(* Classify cuts one record line and clears, for each of its values, the
+   kinds that value rules out.  Its texts die with its frame. *)
+PROCEDURE Classify (RO line: STR ; RO hcols: SLICE OF I64 ; base: I64 ; VAR c: Cut ;
+                    VAR can: SLICE OF Can ; VAR o, t: I64) RAISES Bad =
+VAR
+  b : SLICE OF BYTE ;
+  j, col : I64 ;
+  v : STR ;
+BEGIN
+  b := OCTETS (line) ;
+  Spans (b, c) ;
+  IF c.n # base + LEN (hcols) THEN RAISE Bad ('a record with another number of values than its header') END ;
+  o := Io.ParseI64 (Text.FromUtf8 (SLICE (b, c.st[0], c.ln[0]))) ;
+  t := Io.ParseI64 (Text.FromUtf8 (SLICE (b, c.st[base], c.ln[base]))) ;
+  FOR j := 0 TO LEN (hcols) - 1 DO
+    col := hcols[j] ;
+    v := Text.FromUtf8 (SLICE (b, c.st[base + j], c.ln[base + j])) ;
+    IF NOT Text.Eq (v, 'null') THEN
+      IF can[col].i AND NOT IsInt (v) THEN can[col].i := FALSE END ;
+      IF can[col].f AND NOT IsReal (v) THEN can[col].f := FALSE END ;
+      IF can[col].b AND NOT (Text.Eq (v, 'true') OR Text.Eq (v, 'false')) THEN can[col].b := FALSE END ;
+      IF can[col].s AND NOT IsStr (v) THEN can[col].s := FALSE END
+    END
+  END
+EXCEPT
+| ValueRange, IndexError : RAISE Bad ('a record whose offset or time is not a whole number')
+END Classify ;
+
+(* Fill puts row r's values into the typed columns.  A string column's
+   text is kept in p; the rest of its work dies with its frame. *)
+PROCEDURE Fill (VAR p: POOL ; RO line: STR ; RO hcols: SLICE OF I64 ; base, r: I64 ;
+                VAR c: Cut ; VAR cols: SLICE OF ColV ; seq: BOOL ;
+                VAR offs, seqs: SLICE OF I64 ; VAR prods: SLICE OF STR) RAISES Bad =
+VAR
+  b : SLICE OF BYTE ;
+  j, col : I64 ;
+  v : STR ;
+BEGIN
+  b := OCTETS (line) ;
+  Spans (b, c) ;
+  offs[r] := Io.ParseI64 (Text.FromUtf8 (SLICE (b, c.st[0], c.ln[0]))) ;
+  IF seq THEN
+    prods[r] := Text.Keep (p, Json.Text (Json.Parse (Text.FromUtf8 (SLICE (b, c.st[1], c.ln[1]))))) ;
+    seqs[r] := Io.ParseI64 (Text.FromUtf8 (SLICE (b, c.st[2], c.ln[2])))
+  END ;
+  FOR j := 0 TO LEN (hcols) - 1 DO
+    col := hcols[j] ;
+    v := Text.FromUtf8 (SLICE (b, c.st[base + j], c.ln[base + j])) ;
+    IF NOT Text.Eq (v, 'null') THEN
+      cols[col].m[r] := FALSE ;
+      IF cols[col].kind = 0 THEN cols[col].i[r] := Io.ParseI64 (v)
+      ELSIF cols[col].kind = 1 THEN cols[col].f[r] := Fmt.ParseF64 (v)
+      ELSIF cols[col].kind = 2 THEN cols[col].b[r] := Text.Eq (v, 'true')
+      ELSIF cols[col].kind = 3 THEN cols[col].s[r] := Text.Keep (p, Json.Text (Json.Parse (v)))
+      ELSE cols[col].s[r] := Text.Keep (p, v)
+      END
+    END
+  END
+EXCEPT
+| ValueRange, IndexError : RAISE Bad ("a value that is not its column's kind")
+| Json.ParseError, Json.TypeMismatch : RAISE Bad ('a string value that is not JSON')
+END Fill ;
+
+(* CheckChunk renders rows a .. b - 1 from the Parquet file and holds
+   them, with the header lines before them, to the line file's lines.
+   Its rendering dies with its frame. *)
+PROCEDURE CheckChunk (RO tmp: STR ; seq: BOOL ; RO lines: SLICE OF STR ;
+                      RO rowLine, rowHdr, hdrLine, offs: SLICE OF I64 ; a, b: I64) RAISES Bad =
+VAR
+  scratch : POOL ;
+  got : SLICE OF STR ;
+  r, k, cur : I64 ;
+BEGIN
+  got := Lines (scratch, tmp, seq, offs[a], FALSE, 0, b - a) ;
+  k := 0 ;
+  cur := -1 ;
+  FOR r := a TO b - 1 DO
+    IF rowHdr[r] # cur THEN
+      cur := rowHdr[r] ;
+      IF k >= LEN (got) OR NOT Text.Eq (got[k], lines[hdrLine[cur]]) THEN
+        RAISE Bad ($'the Parquet file renders the header before row ${r} otherwise')
+      END ;
+      k := k + 1
+    END ;
+    IF k >= LEN (got) OR NOT Text.Eq (got[k], lines[rowLine[r]]) THEN
+      RAISE Bad ($'the Parquet file renders row ${r} otherwise')
+    END ;
+    k := k + 1
+  END ;
+  IF k # LEN (got) THEN RAISE Bad ('the Parquet file renders more lines than it should') END
+EXCEPT
+| IndexError, ValueRange : RAISE Bad ('the rendering check went out of range')
+END CheckChunk ;
+
+PROCEDURE Convert (RO seg, pq: STR ; seq: BOOL) RAISES Bad =
+VAR
+  scratch : POOL ;
+  lines : SLICE OF STR ;
+  hdrTexts, names : Seq.Strs ;
+  hdrOff : Seq.I64s ;
+  hdrIdx : SLICE OF Idx ;
+  can : SLICE OF Can ;
+  cols : SLICE OF ColV ;
+  fl : PTR Json.Node ;
+  i, j, r, n, h, nh, nc, first, newest, t, o, base, k2, a : I64 ;
+  offs, seqs, rowHdr, rowLine, hdrLine : SLICE OF I64 ;
+  prods : SLICE OF STR ;
+  fj, kinds, hj, sk : STR ;
+  f : PTR Frame.Fr IN scratch ;
+  o2 : Parquet.Options ;
+  stat : Seq.Strs ;
+  c : Cut ;
+BEGIN
+  lines := Text.Split (Io.ReadFile (seg), Lf) ;
+  n := 0 ;
+  nh := 0 ;
+  FOR i := 0 TO LEN (lines) - 1 DO
+    IF Text.BLen (lines[i]) > 0 THEN
+      IF Text.BIs (lines[i], 0, '[') THEN n := n + 1 ELSE nh := nh + 1 END
+    END
+  END ;
+  IF n = 0 THEN RAISE Bad ('a segment with no record: ' + seg) END ;
+  rowHdr := NEW (scratch, I64, n) ;
+  rowLine := NEW (scratch, I64, n) ;
+  hdrLine := NEW (scratch, I64, nh) ;
+  hdrIdx := NEW (scratch, Idx, nh) ;
+  (* a record's values: an internal _ topic's (Log.StatMaxFields 981,
+     a statistics row: 1 + 7 a field) and offset, producer and seq;
+     220, a client's 200 fields, refused the statistics of a monitor
+     with GPS fields *)
+  c.st := NEW (scratch, I64, MaxValues) ;
+  c.ln := NEW (scratch, I64, MaxValues) ;
+  base := 1 ;
+  IF seq THEN base := 3 END ;
+  (* the headers, the union of their fields, each row's header and line *)
+  h := -1 ;
+  r := 0 ;
+  FOR i := 0 TO LEN (lines) - 1 DO
+    IF Text.BLen (lines[i]) > 0 THEN
+      IF NOT Text.BIs (lines[i], 0, '[') THEN
+        h := h + 1 ;
+        hdrLine[h] := i ;
+        IF Json.Field (Json.Parse (lines[i]), 'fields') IS SOME ff THEN fl := ff
+        ELSE RAISE Bad ('a header line with no fields: ' + seg)
+        END ;
+        fj := Json.Compact (fl) ;
+        Seq.AddStr (scratch, hdrTexts, Text.Keep (scratch, fj)) ;
+        Seq.AddI64 (scratch, hdrOff, -1) ;
+        hdrIdx[h].at := NEW (scratch, I64, Json.Count (fl)) ;
+        FOR k2 := 0 TO Json.Count (fl) - 1 DO
+          hdrIdx[h].at[k2] := Where (scratch, names, Json.Text (Json.Item (fl, k2)))
+        END
+      ELSE
+        IF h < 0 THEN RAISE Bad ('a record before any header: ' + seg) END ;
+        rowHdr[r] := h ;
+        rowLine[r] := i ;
+        r := r + 1
+      END
+    END
+  END ;
+  nc := names.n ;
+  (* pass 1: the kinds each column's values allow *)
+  can := NEW (scratch, Can, nc) ;
+  FOR j := 0 TO nc - 1 DO
+    can[j].i := TRUE ; can[j].f := TRUE ; can[j].b := TRUE ; can[j].s := TRUE
+  END ;
+  newest := 0 ;
+  FOR r := 0 TO n - 1 DO
+    Classify (lines[rowLine[r]], hdrIdx[rowHdr[r]].at, base, c, can, o, t) ;
+    IF r = 0 THEN first := o END ;
+    IF hdrOff.at[rowHdr[r]] < 0 THEN hdrOff.at[rowHdr[r]] := o END ;
+    IF r = 0 OR t > newest THEN newest := t END
+  END ;
+  (* the typed columns, each NULL until a value fills it *)
+  cols := NEW (scratch, ColV, nc) ;
+  FOR j := 0 TO nc - 1 DO
+    cols[j].m := NEW (scratch, BOOL, n) ;
+    FOR r := 0 TO n - 1 DO cols[j].m[r] := TRUE END ;
+    IF can[j].i THEN cols[j].kind := 0 ; cols[j].i := NEW (scratch, I64, n)
+    ELSIF can[j].f THEN cols[j].kind := 1 ; cols[j].f := NEW (scratch, F64, n)
+    ELSIF can[j].b THEN cols[j].kind := 2 ; cols[j].b := NEW (scratch, BOOL, n)
+    ELSIF can[j].s THEN cols[j].kind := 3 ; cols[j].s := NEW (scratch, STR, n)
+    ELSE cols[j].kind := 4 ; cols[j].s := NEW (scratch, STR, n)
+    END ;
+    IF cols[j].kind >= 3 THEN
+      FOR r := 0 TO n - 1 DO cols[j].s[r] := '' END
+    END
+  END ;
+  offs := NEW (scratch, I64, n) ;
+  seqs := NEW (scratch, I64, n) ;
+  prods := NEW (scratch, STR, n) ;
+  FOR r := 0 TO n - 1 DO prods[r] := '' END ;
+  (* pass 2: the values into their columns *)
+  FOR r := 0 TO n - 1 DO
+    Fill (scratch, lines[rowLine[r]], hdrIdx[rowHdr[r]].at, base, r, c, cols, seq, offs, seqs, prods)
+  END ;
+  (* the frame *)
+  f := Frame.New (scratch, n) ;
+  Frame.AddI64 (scratch, f, '#offset', offs, -Big - 1) ;
+  IF seq THEN
+    Frame.AddStrs (scratch, f, '#producer', prods) ;
+    Frame.AddI64 (scratch, f, '#seq', seqs, -Big - 1)
+  END ;
+  o2.nullOf := NEW (scratch, STR, nc) ;
+  o2.nullBy := NEW (scratch, STR, nc) ;
+  Seq.AddStr (scratch, stat, '#offset') ;
+  kinds := '{' ;
+  FOR j := 0 TO nc - 1 DO
+    IF cols[j].kind = 0 THEN
+      sk := KInt ;
+      Frame.AddI64 (scratch, f, names.at[j], cols[j].i, -Big - 1) ;
+      IF Text.Eq (names.at[j], 'time') THEN Seq.AddStr (scratch, stat, 'time') END
+    ELSIF cols[j].kind = 1 THEN
+      sk := KReal ;
+      Frame.AddF64 (scratch, f, names.at[j], cols[j].f, -9999.0)
+    ELSIF cols[j].kind = 2 THEN
+      sk := KBool ;
+      Frame.AddBools (scratch, f, names.at[j], cols[j].b)
+    ELSE
+      IF cols[j].kind = 3 THEN sk := KStr ELSE sk := KJson END ;
+      Frame.AddStrs (scratch, f, names.at[j], cols[j].s)
+    END ;
+    Frame.AddBools (scratch, f, names.at[j] + '?', cols[j].m) ;
+    o2.nullOf[j] := names.at[j] ;
+    o2.nullBy[j] := Text.Keep (scratch, names.at[j] + '?') ;
+    IF j > 0 THEN kinds := kinds + ',' END ;
+    kinds := kinds + Json.Quote (names.at[j]) + ':' + Json.Quote (sk)
+  END ;
+  kinds := kinds + '}' ;
+  hj := '[' ;
+  FOR h := 0 TO hdrTexts.n - 1 DO
+    IF h > 0 THEN hj := hj + ',' END ;
+    hj := hj + '[' + Fmt.I64Str (hdrOff.at[h]) + ',' + Json.Quote (hdrTexts.at[h]) + ']'
+  END ;
+  hj := hj + ']' ;
+  o2.rowGroup := RowGroup ;
+  o2.statCols := Seq.StrsOf (scratch, stat) ;
+  o2.codec := Parquet.CodecZstd ;
+  o2.kvK := NEW (scratch, STR, 7) ;
+  o2.kvV := NEW (scratch, STR, 7) ;
+  o2.kvK[0] := 'm9bus.headers' ; o2.kvV[0] := hj ;
+  o2.kvK[1] := 'm9bus.kinds' ; o2.kvV[1] := kinds ;
+  o2.kvK[2] := 'm9bus.first' ; o2.kvV[2] := Fmt.I64Str (first) ;
+  o2.kvK[3] := 'm9bus.count' ; o2.kvV[3] := Fmt.I64Str (n) ;
+  o2.kvK[4] := 'm9bus.newest' ; o2.kvV[4] := Fmt.I64Str (newest) ;
+  o2.kvK[5] := 'm9bus.rule' ;
+  IF seq THEN o2.kvV[5] := 'seq' ELSE o2.kvV[5] := 'time' END ;
+  o2.kvK[6] := 'm9bus.producers' ;
+  o2.kvV[6] := ProducersJson (scratch, prods, seqs, n, seq) ;
+  Parquet.WriteOpt (scratch, f, pq + '.tmp', o2) ;
+  (* the file must render the line file back, line for line, a row
+     group at a time *)
+  a := 0 ;
+  WHILE a < n DO
+    j := a + RowGroup ;
+    IF j > n THEN j := n END ;
+    CheckChunk (pq + '.tmp', seq, lines, rowLine, rowHdr, hdrLine, offs, a, j) ;
+    a := j
+  END ;
+  Io.Rename (pq + '.tmp', pq)
+EXCEPT
+| Io.IOError (m) : RAISE Bad (m)
+| Json.ParseError, Json.TypeMismatch : RAISE Bad ('a header line that is not JSON: ' + seg)
+| Faults.BadArg (m) : RAISE Bad ('Parquet: ' + m)
+| Faults.SizeError : RAISE Bad ('a column of another length')
+| Frame.Duplicate : RAISE Bad ('a column twice: ' + seg)
+| ValueRange, Overflow, IndexError : RAISE Bad ('a value out of range in ' + seg)
+END Convert ;
+
+(* ProducersJson answers each producer's highest seq as a JSON object,
+   in the order they first come. *)
+PROCEDURE ProducersJson (VAR p: POOL ; RO prods: SLICE OF STR ; RO seqs: SLICE OF I64 ;
+                         n: I64 ; seq: BOOL) : STR
+  RAISES ValueRange, IndexError =
+VAR
+  names : Seq.Strs ;
+  most : Seq.I64s ;
+  r, i : I64 ;
+  out : STR ;
+BEGIN
+  IF NOT seq THEN RETURN '{}' END ;
+  FOR r := 0 TO n - 1 DO
+    i := Where (p, names, prods[r]) ;
+    IF i >= most.n THEN Seq.AddI64 (p, most, seqs[r])
+    ELSIF seqs[r] > most.at[i] THEN most.at[i] := seqs[r]
+    END
+  END ;
+  out := '{' ;
+  FOR i := 0 TO names.n - 1 DO
+    IF i > 0 THEN out := out + ',' END ;
+    out := out + Json.Quote (names.at[i]) + ':' + Fmt.I64Str (most.at[i])
+  END ;
+  RETURN out + '}'
+END ProducersJson ;
+
+(* Where answers name's number in names, adding it at the end when it
+   is not there. *)
+PROCEDURE Where (VAR p: POOL ; VAR names: Seq.Strs ; RO name: STR) : I64
+  RAISES ValueRange =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO names.n - 1 DO
+    IF Text.Eq (names.at[i], name) THEN RETURN i END
+  END ;
+  Seq.AddStr (p, names, Text.Keep (p, name)) ;
+  RETURN names.n - 1
+EXCEPT
+| IndexError : RAISE ValueRange
+END Where ;
+
+(* ---- reading ---- *)
+
+PROCEDURE Kv (RO t: Parquet.Info ; RO key: STR) : STR RAISES Bad =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO LEN (t.kvK) - 1 DO
+    IF Text.Eq (t.kvK[i], key) THEN RETURN t.kvV[i] END
+  END ;
+  RAISE Bad ('a segment file without ' + key)
+EXCEPT
+| ValueRange, IndexError : RAISE Bad ('a segment file without ' + key)
+END Kv ;
+
+PROCEDURE ColAt (RO t: Parquet.Info ; RO name: STR) : I64 =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO LEN (t.names) - 1 DO
+    IF Text.Eq (t.names[i], name) THEN RETURN i END
+  END ;
+  RETURN -1
+EXCEPT
+| ValueRange, IndexError : RETURN -1
+END ColAt ;
+
+PROCEDURE Summary (RO pq: STR ; VAR first, count, newest: I64) RAISES Bad =
+VAR
+  scratch : POOL ;
+  t : Parquet.Info ;
+BEGIN
+  t := Parquet.Footer (scratch, pq) ;
+  first := Io.ParseI64 (Kv (t, 'm9bus.first')) ;
+  count := Io.ParseI64 (Kv (t, 'm9bus.count')) ;
+  newest := Io.ParseI64 (Kv (t, 'm9bus.newest'))
+EXCEPT
+| Io.IOError (m) : RAISE Bad (m)
+| Faults.BadArg (m) : RAISE Bad ('Parquet: ' + m)
+| ValueRange, Overflow, IndexError : RAISE Bad ('a damaged segment file: ' + pq)
+END Summary ;
+
+PROCEDURE Producers (VAR p: POOL ; RO pq: STR) : STR RAISES Bad =
+VAR
+  scratch : POOL ;
+BEGIN
+  RETURN Text.Keep (p, Kv (Parquet.Footer (scratch, pq), 'm9bus.producers'))
+EXCEPT
+| Io.IOError (m) : RAISE Bad (m)
+| Faults.BadArg (m) : RAISE Bad ('Parquet: ' + m)
+| ValueRange, Overflow, IndexError : RAISE Bad ('a damaged segment file: ' + pq)
+END Producers ;
+
+PROCEDURE Lines (VAR p: POOL ; RO pq: STR ; seq: BOOL ; start: I64 ;
+                 useSince: BOOL ; since, want: I64) : SLICE OF STR RAISES Bad =
+VAR
+  scratch : POOL ;
+  m : Parquet.Footing ;
+  t : Parquet.Info ;
+  f : PTR Frame.Fr IN scratch ;
+  hdrs, kinds, fl : PTR Json.Node ;
+  none : SLICE OF STR ;
+  out : Seq.Strs ;
+  g, g0, gn, c, ct, nc, rows, r, r0, j, hi, cur, have, o, done : I64 ;
+  offs, sq, hoff, times : SLICE OF I64 ;
+  prods, htext, nameList : SLICE OF STR ;
+  hcols : SLICE OF Idx ;
+  cols : SLICE OF ColV ;
+  names : Seq.Strs ;
+  line, k : STR ;
+BEGIN
+  m := Foot (scratch, pq) ;
+  t := Parquet.InfoOf (scratch, m) ;
+  nc := LEN (t.names) ;
+  c := ColAt (t, '#offset') ;
+  ct := ColAt (t, 'time') ;
+  IF c < 0 THEN RAISE Bad ('a segment file without #offset: ' + pq) END ;
+  (* the first row group that can hold the answer *)
+  g0 := -1 ;
+  g := 0 ;
+  WHILE g < t.groups AND g0 < 0 DO
+    IF useSince THEN
+      IF ct < 0 OR NOT t.hasStat[g * nc + ct] OR t.statMax[g * nc + ct] >= since THEN g0 := g END
+    ELSIF NOT t.hasStat[g * nc + c] OR t.statMax[g * nc + c] >= start THEN
+      g0 := g
+    END ;
+    g := g + 1
+  END ;
+  IF g0 < 0 THEN RETURN NEW (p, STR, 0) END ;
+  (* enough groups for want records from the first one asked: from an
+     offset, the first group's #offset statistics say how many of its
+     records are at start or after (offsets in a file are consecutive);
+     since a time, the whole first group is counted out, as times say
+     nothing of how many records follow.  Counting the first group out
+     from an offset too read a second group for nearly every page of a
+     month file (S5 measured). *)
+  gn := 1 ;
+  IF NOT useSince AND t.hasStat[g0 * nc + c] AND t.statMin[g0 * nc + c] <= start THEN
+    have := t.statMax[g0 * nc + c] - start + 1
+  ELSIF useSince AND ct >= 0 AND t.hasStat[g0 * nc + ct] THEN
+    (* the first group was taken for its newest time being since or
+       later: it holds one such record at least, all a search for the
+       first one (Log.SinceStart, want 1) needs *)
+    have := 1
+  ELSE
+    have := 0
+  END ;
+  WHILE g0 + gn < t.groups AND have < want DO
+    have := have + t.groupRows[g0 + gn] ;
+    gn := gn + 1
+  END ;
+  none := NEW (scratch, STR, 0) ;
+  f := Parquet.ReadGroupsFrom (scratch, pq, m, g0, gn, none, '?') ;
+  hdrs := Json.Parse (Kv (t, 'm9bus.headers')) ;
+  kinds := Json.Parse (Kv (t, 'm9bus.kinds')) ;
+  (* each field column once: its kind, its values, its NULL mask *)
+  cols := NEW (scratch, ColV, Json.MemberCount (kinds)) ;
+  FOR j := 0 TO Json.MemberCount (kinds) - 1 DO
+    Seq.AddStr (scratch, names, Text.Keep (scratch, Json.NameAt (kinds, j))) ;
+    k := Json.Text (Json.MemberAt (kinds, j)) ;
+    cols[j].m := Frame.ColBools (f, names.at[j] + '?') ;
+    IF Text.Eq (k, KInt) THEN cols[j].kind := 0 ; cols[j].i := Frame.ColI64 (f, names.at[j])
+    ELSIF Text.Eq (k, KReal) THEN cols[j].kind := 1 ; cols[j].f := Frame.ColF64 (f, names.at[j])
+    ELSIF Text.Eq (k, KBool) THEN cols[j].kind := 2 ; cols[j].b := Frame.ColBools (f, names.at[j])
+    ELSIF Text.Eq (k, KStr) THEN cols[j].kind := 3 ; cols[j].s := Frame.ColStrs (f, names.at[j])
+    ELSE cols[j].kind := 4 ; cols[j].s := Frame.ColStrs (f, names.at[j])
+    END
+  END ;
+  nameList := Seq.StrsOf (scratch, names) ;
+  (* each header once: its text, where it begins, its columns *)
+  hoff := NEW (scratch, I64, Json.Count (hdrs)) ;
+  htext := NEW (scratch, STR, Json.Count (hdrs)) ;
+  hcols := NEW (scratch, Idx, Json.Count (hdrs)) ;
+  FOR j := 0 TO Json.Count (hdrs) - 1 DO
+    hoff[j] := Json.AsI64 (Json.Item (Json.Item (hdrs, j), 0)) ;
+    htext[j] := Json.Text (Json.Item (Json.Item (hdrs, j), 1)) ;
+    fl := Json.Parse (htext[j]) ;
+    hcols[j].at := NEW (scratch, I64, Json.Count (fl)) ;
+    FOR r := 0 TO Json.Count (fl) - 1 DO
+      hcols[j].at[r] := Text.IndexOf (nameList, Json.Text (Json.Item (fl, r)))
+    END
+  END ;
+  offs := Frame.ColI64 (f, '#offset') ;
+  IF seq THEN
+    prods := Frame.ColStrs (f, '#producer') ;
+    sq := Frame.ColI64 (f, '#seq')
+  END ;
+  rows := Frame.Rows (f) ;
+  (* the first row the read asks for: offset start, or time since *)
+  r0 := 0 ;
+  IF useSince THEN
+    j := Text.IndexOf (nameList, 'time') ;
+    IF j >= 0 AND cols[j].kind = 0 THEN
+      times := cols[j].i ;
+      WHILE r0 < rows AND (cols[j].m[r0] OR times[r0] < since) DO r0 := r0 + 1 END
+    END
+  ELSE
+    WHILE r0 < rows AND offs[r0] < start DO r0 := r0 + 1 END
+  END ;
+  cur := -1 ;
+  hi := 0 ;
+  done := 0 ;
+  r := r0 ;
+  WHILE r < rows AND done < want DO
+    o := offs[r] ;
+    (* the row's header: the last one beginning at or before it *)
+    WHILE hi + 1 < LEN (hoff) AND hoff[hi + 1] <= o DO hi := hi + 1 END ;
+    IF hi # cur THEN
+      Seq.AddStr (p, out, Text.Keep (p, '{"fields":' + htext[hi] + '}')) ;
+      cur := hi
+    END ;
+    line := '[' + Fmt.I64Str (o) ;
+    IF seq THEN line := line + ',' + Json.Quote (prods[r]) + ',' + Fmt.I64Str (sq[r]) END ;
+    FOR j := 0 TO LEN (hcols[hi].at) - 1 DO
+      line := line + ',' + Cell (cols[hcols[hi].at[j]], r)
+    END ;
+    Seq.AddStr (p, out, Text.Keep (p, line + ']')) ;
+    done := done + 1 ;
+    r := r + 1
+  END ;
+  RETURN Seq.StrsOf (p, out)
+EXCEPT
+| Io.IOError (m) : RAISE Bad (m)
+| Faults.BadArg (m) : RAISE Bad ('Parquet: ' + m)
+| Json.ParseError, Json.TypeMismatch : RAISE Bad ('damaged metadata in ' + pq)
+| Frame.Unknown, Frame.WrongType : RAISE Bad ('a column missing or of another kind in ' + pq)
+| ValueRange, Overflow, IndexError : RAISE Bad ('a damaged segment file: ' + pq)
+END Lines ;
+
+(* NumCell answers a value's JSON text when it is a number, else null:
+   what the series answers (Page.Points). *)
+PROCEDURE NumCell (RO text: STR) : STR RAISES ValueRange =
+VAR
+  v : PTR Json.Node ;
+  t : STR ;
+BEGIN
+  v := Json.Parse (text) ;
+  t := Json.NumText (v) ;
+  RETURN Json.Compact (v)
+EXCEPT
+| Json.ParseError, Json.TypeMismatch : RETURN 'null'
+END NumCell ;
+
+(* NumOf answers row r of column c as the double its text is, NaN when
+   it is null or not a number: the number the text path's text parses
+   to (Cell, NumCell, Fmt.ParseF64), with the texts not made. *)
+PROCEDURE NumOf (RO c: ColV ; r: I64) : F64 RAISES ValueRange, IndexError =
+VAR
+  v : PTR Json.Node ;
+  t : STR ;
+  zero : F64 ;
+BEGIN
+  zero := 0.0 ;
+  IF c.m[r] OR c.kind = 2 OR c.kind = 3 THEN RETURN zero / zero END ;
+  IF c.kind = 0 THEN RETURN Fmt.ParseF64 (Fmt.I64Str (c.i[r])) END ;
+  IF c.kind = 1 THEN RETURN c.f[r] END ;
+  v := Json.Parse (c.s[r]) ;
+  t := Json.NumText (v) ;
+  RETURN Fmt.ParseF64 (Json.Compact (v))
+EXCEPT
+| Json.ParseError, Json.TypeMismatch : RETURN zero / zero
+END NumOf ;
+
+PROCEDURE Column (VAR p: POOL ; RO pq: STR ; RO fields: SLICE OF STR ; since, upto: I64 ;
+                  num: BOOL ; VAR ts: Seq.I64s ; VAR vs: Seq.Strs ; VAR xs: Seq.F64s) RAISES Bad =
+VAR
+  scratch : POOL ;
+  m : Parquet.Footing ;
+  t : Parquet.Info ;
+  f : PTR Frame.Fr IN scratch ;
+  kinds : PTR Json.Node ;
+  names : Seq.Strs ;
+  cs : SLICE OF ColV ;
+  has : SLICE OF BOOL ;
+  times : SLICE OF I64 ;
+  tnull : SLICE OF BOOL ;
+  nc, ct, g, g0, g1, r, rows, i : I64 ;
+  k : STR ;
+  nan, zero : F64 ;
+BEGIN
+  zero := 0.0 ;
+  nan := zero / zero ;
+  m := Foot (scratch, pq) ;
+  t := Parquet.InfoOf (scratch, m) ;
+  nc := LEN (t.names) ;
+  ct := ColAt (t, 'time') ;
+  IF ct < 0 THEN RAISE Bad ('a segment file without time: ' + pq) END ;
+  (* the row groups whose times can be in range, as one run *)
+  g0 := -1 ;
+  g1 := -1 ;
+  FOR g := 0 TO t.groups - 1 DO
+    IF NOT t.hasStat[g * nc + ct]
+       OR (t.statMax[g * nc + ct] >= since AND t.statMin[g * nc + ct] <= upto) THEN
+      IF g0 < 0 THEN g0 := g END ;
+      g1 := g
+    END
+  END ;
+  IF g0 < 0 THEN RETURN END ;
+  has := NEW (scratch, BOOL, LEN (fields)) ;
+  cs := NEW (scratch, ColV, LEN (fields)) ;
+  Seq.AddStr (scratch, names, 'time') ;
+  FOR i := 0 TO LEN (fields) - 1 DO
+    has[i] := NOT Text.Eq (fields[i], 'time') AND ColAt (t, fields[i]) >= 0 ;
+    (* a field asked twice is read once *)
+    IF has[i] AND Text.IndexOf (Seq.StrsOf (scratch, names), fields[i]) < 0 THEN
+      Seq.AddStr (scratch, names, fields[i])
+    END
+  END ;
+  f := Parquet.ReadGroupsFrom (scratch, pq, m, g0, g1 - g0 + 1, Seq.StrsOf (scratch, names), '?') ;
+  times := Frame.ColI64 (f, 'time') ;
+  tnull := Frame.ColBools (f, 'time?') ;
+  kinds := Json.Parse (Kv (t, 'm9bus.kinds')) ;
+  FOR i := 0 TO LEN (fields) - 1 DO
+    IF has[i] THEN
+      k := '' ;
+      IF Json.Field (kinds, fields[i]) IS SOME x THEN k := Json.Text (x) END ;
+      cs[i].m := Frame.ColBools (f, fields[i] + '?') ;
+      IF Text.Eq (k, KInt) THEN cs[i].kind := 0 ; cs[i].i := Frame.ColI64 (f, fields[i])
+      ELSIF Text.Eq (k, KReal) THEN cs[i].kind := 1 ; cs[i].f := Frame.ColF64 (f, fields[i])
+      ELSIF Text.Eq (k, KBool) THEN cs[i].kind := 2 ; cs[i].b := Frame.ColBools (f, fields[i])
+      ELSIF Text.Eq (k, KStr) THEN cs[i].kind := 3 ; cs[i].s := Frame.ColStrs (f, fields[i])
+      ELSE cs[i].kind := 4 ; cs[i].s := Frame.ColStrs (f, fields[i])
+      END
+    END
+  END ;
+  rows := Frame.Rows (f) ;
+  FOR r := 0 TO rows - 1 DO
+    IF NOT tnull[r] AND times[r] >= since AND times[r] <= upto THEN
+      Seq.AddI64 (p, ts, times[r]) ;
+      FOR i := 0 TO LEN (fields) - 1 DO
+        IF num THEN
+          IF has[i] THEN Seq.AddF64 (p, xs, NumOf (cs[i], r)) ELSE Seq.AddF64 (p, xs, nan) END
+        ELSIF NOT has[i] OR cs[i].m[r] OR cs[i].kind = 2 OR cs[i].kind = 3 THEN
+          Seq.AddStr (p, vs, 'null')
+        ELSE
+          Seq.AddStr (p, vs, NumCell (Cell (cs[i], r)))
+        END
+      END
+    END
+  END
+EXCEPT
+| Io.IOError (m) : RAISE Bad (m)
+| Faults.BadArg (m) : RAISE Bad ('Parquet: ' + m)
+| Json.ParseError, Json.TypeMismatch : RAISE Bad ('damaged metadata in ' + pq)
+| Frame.Unknown, Frame.WrongType : RAISE Bad ('a column missing or of another kind in ' + pq)
+| ValueRange, Overflow, IndexError : RAISE Bad ('a damaged segment file: ' + pq)
+END Column ;
+
+(* Cell answers row r of a column as its value's JSON text. *)
+PROCEDURE Cell (RO c: ColV ; r: I64) : STR RAISES ValueRange, IndexError =
+BEGIN
+  IF c.m[r] THEN RETURN 'null' END ;
+  IF c.kind = 0 THEN RETURN Fmt.I64Str (c.i[r]) END ;
+  IF c.kind = 1 THEN RETURN Fmt.Short (c.f[r]) END ;
+  IF c.kind = 2 THEN
+    IF c.b[r] THEN RETURN 'true' END ;
+    RETURN 'false'
+  END ;
+  IF c.kind = 3 THEN RETURN Json.Quote (c.s[r]) END ;
+  RETURN c.s[r]
+END Cell ;
+
+(* ---- merging (docs/scaling-plan.md, S5) ---- *)
+
+(* ColOf answers column name of a frame ReadGroups read, as kind k
+   (a letter of m9bus.kinds) holds it, with its NULL mask. *)
+PROCEDURE ColOf (f: PTR Frame.Fr ; RO name, k: STR) : ColV
+  RAISES Frame.Unknown, Frame.WrongType, ValueRange =
+VAR
+  c : ColV ;
+BEGIN
+  c.m := Frame.ColBools (f, name + '?') ;
+  IF Text.Eq (k, KInt) THEN c.kind := 0 ; c.i := Frame.ColI64 (f, name)
+  ELSIF Text.Eq (k, KReal) THEN c.kind := 1 ; c.f := Frame.ColF64 (f, name)
+  ELSIF Text.Eq (k, KBool) THEN c.kind := 2 ; c.b := Frame.ColBools (f, name)
+  ELSIF Text.Eq (k, KStr) THEN c.kind := 3 ; c.s := Frame.ColStrs (f, name)
+  ELSE c.kind := 4 ; c.s := Frame.ColStrs (f, name)
+  END ;
+  RETURN c
+END ColOf ;
+
+(* MergeGroup adds row group g of part pq, whose kinds are pk, to the
+   stream as a frame of the merged columns names, of the merged kinds
+   uk: a field the part lacks is NULL throughout, and a field whose
+   kinds differ between the parts is its values' JSON text (the text
+   Cell renders, which is the text the line file held).  Its pool
+   holds one row group, and is freed when it returns. *)
+PROCEDURE MergeGroup (VAR p: POOL ; VAR s: Parquet.Stream ; RO pq: STR ; g: I64 ;
+                      RO pkText: STR ; RO names, uk: Seq.Strs)
+  RAISES Bad, Io.IOError, Faults.BadArg, Frame.Unknown, Frame.WrongType, Frame.Duplicate,
+         Faults.SizeError, Json.ParseError, Json.TypeMismatch, ValueRange, Overflow, IndexError =
+VAR
+  scratch : POOL ;
+  none : SLICE OF STR ;
+  f : PTR Frame.Fr IN scratch ;
+  g2 : PTR Frame.Fr IN scratch ;
+  c : ColV ;
+  n, j, r : I64 ;
+  k : STR ;
+  has : BOOL ;
+  mask : SLICE OF BOOL ;
+  iv : SLICE OF I64 ;
+  fv : SLICE OF F64 ;
+  bv : SLICE OF BOOL ;
+  sv : SLICE OF STR ;
+  pk : PTR Json.Node ;
+BEGIN
+  pk := Json.Parse (pkText) ;
+  none := NEW (scratch, STR, 0) ;
+  f := Parquet.ReadGroups (scratch, pq, g, 1, none, '?') ;
+  n := Frame.Rows (f) ;
+  g2 := Frame.New (scratch, n) ;
+  Frame.AddI64 (scratch, g2, '#offset', Frame.ColI64 (f, '#offset'), -Big - 1) ;
+  FOR j := 0 TO names.n - 1 DO
+    k := '' ;
+    has := FALSE ;
+    IF Json.Field (pk, names.at[j]) IS SOME x THEN
+      k := Json.Text (x) ;
+      has := TRUE
+    END ;
+    IF has THEN c := ColOf (f, names.at[j], k) END ;
+    mask := NEW (scratch, BOOL, n) ;
+    FOR r := 0 TO n - 1 DO mask[r] := NOT has OR c.m[r] END ;
+    IF Text.Eq (uk.at[j], KInt) THEN
+      iv := NEW (scratch, I64, n) ;
+      IF has THEN iv := c.i END ;
+      Frame.AddI64 (scratch, g2, names.at[j], iv, -Big - 1)
+    ELSIF Text.Eq (uk.at[j], KReal) THEN
+      fv := NEW (scratch, F64, n) ;
+      IF has THEN fv := c.f END ;
+      Frame.AddF64 (scratch, g2, names.at[j], fv, -9999.0)
+    ELSIF Text.Eq (uk.at[j], KBool) THEN
+      bv := NEW (scratch, BOOL, n) ;
+      IF has THEN bv := c.b END ;
+      Frame.AddBools (scratch, g2, names.at[j], bv)
+    ELSIF Text.Eq (uk.at[j], KStr) AND has AND c.kind = 3 THEN
+      Frame.AddStrs (scratch, g2, names.at[j], c.s)
+    ELSIF has AND c.kind = 4 THEN
+      Frame.AddStrs (scratch, g2, names.at[j], c.s)
+    ELSE
+      (* JSON text: the values as Cell renders them; or a field the
+         part lacks *)
+      sv := NEW (scratch, STR, n) ;
+      FOR r := 0 TO n - 1 DO
+        sv[r] := '' ;
+        IF NOT mask[r] THEN sv[r] := Cell (c, r) END
+      END ;
+      Frame.AddStrs (scratch, g2, names.at[j], sv)
+    END ;
+    Frame.AddBools (scratch, g2, names.at[j] + '?', mask)
+  END ;
+  Parquet.StreamAdd (p, s, g2)
+END MergeGroup ;
+
+PROCEDURE Merge (RO parts: SLICE OF STR ; RO out: STR) RAISES Bad =
+VAR
+  scratch : POOL ;
+  infos : SLICE OF Parquet.Info ;
+  kinds, hdrs : PTR Json.Node ;
+  names, uk, hparts, stat, pks : Seq.Strs ;
+  o : Parquet.Options ;
+  s : Parquet.Stream ;
+  i, j, g, at, first, count, newest, nw, start, want : I64 ;
+  kj, hj, name, k, ht, lastH : STR ;
+BEGIN
+  IF LEN (parts) < 2 THEN RAISE Bad ('a merge of fewer than two segments') END ;
+  infos := NEW (scratch, Parquet.Info, LEN (parts)) ;
+  first := 0 ;
+  count := 0 ;
+  newest := 0 ;
+  FOR i := 0 TO LEN (parts) - 1 DO
+    infos[i] := Parquet.Footer (scratch, parts[i]) ;
+    IF NOT Text.Eq (Kv (infos[i], 'm9bus.rule'), 'time') THEN
+      RAISE Bad ('a merge of a segment not under the rule time: ' + parts[i])
+    END ;
+    at := Io.ParseI64 (Kv (infos[i], 'm9bus.first')) ;
+    IF i = 0 THEN first := at
+    ELSIF at # first + count THEN RAISE Bad ('segments to merge that do not follow each other: ' + parts[i])
+    END ;
+    count := count + Io.ParseI64 (Kv (infos[i], 'm9bus.count')) ;
+    nw := Io.ParseI64 (Kv (infos[i], 'm9bus.newest')) ;
+    IF i = 0 OR nw > newest THEN newest := nw END ;
+    kinds := Json.Parse (Kv (infos[i], 'm9bus.kinds')) ;
+    Seq.AddStr (scratch, pks, Kv (infos[i], 'm9bus.kinds')) ;
+    FOR j := 0 TO Json.MemberCount (kinds) - 1 DO
+      name := Json.NameAt (kinds, j) ;
+      k := Json.Text (Json.MemberAt (kinds, j)) ;
+      at := Text.IndexOf (Seq.StrsOf (scratch, names), name) ;
+      IF at < 0 THEN
+        Seq.AddStr (scratch, names, name) ;
+        Seq.AddStr (scratch, uk, k)
+      ELSIF NOT Text.Eq (uk.at[at], k) THEN
+        uk.at[at] := Text.Keep (scratch, KJson)
+      END
+    END ;
+    (* a header the one before already says is left out: a month of
+       260 segments said one header 260 times, and Lines parses the
+       list on every read (S5 measured); a reader keeps one group for
+       one header text, and the check below compares every group *)
+    hdrs := Json.Parse (Kv (infos[i], 'm9bus.headers')) ;
+    FOR j := 0 TO Json.Count (hdrs) - 1 DO
+      ht := Json.Text (Json.Item (Json.Item (hdrs, j), 1)) ;
+      IF hparts.n = 0 OR NOT Text.Eq (ht, lastH) THEN
+        Seq.AddStr (scratch, hparts, Json.Compact (Json.Item (hdrs, j))) ;
+        lastH := Text.Keep (scratch, ht)
+      END
+    END
+  END ;
+  kj := '{' ;
+  o.nullOf := NEW (scratch, STR, names.n) ;
+  o.nullBy := NEW (scratch, STR, names.n) ;
+  Seq.AddStr (scratch, stat, '#offset') ;
+  FOR j := 0 TO names.n - 1 DO
+    IF j > 0 THEN kj := kj + ',' END ;
+    kj := kj + Json.Quote (names.at[j]) + ':' + Json.Quote (uk.at[j]) ;
+    o.nullOf[j] := names.at[j] ;
+    o.nullBy[j] := Text.Keep (scratch, names.at[j] + '?') ;
+    IF Text.Eq (names.at[j], 'time') AND Text.Eq (uk.at[j], KInt) THEN Seq.AddStr (scratch, stat, 'time') END
+  END ;
+  kj := kj + '}' ;
+  hj := '[' + Text.Join (Seq.StrsOf (scratch, hparts), ',') + ']' ;
+  o.rowGroup := RowGroup ;
+  o.statCols := Seq.StrsOf (scratch, stat) ;
+  o.codec := Parquet.CodecZstd ;
+  o.kvK := NEW (scratch, STR, 7) ;
+  o.kvV := NEW (scratch, STR, 7) ;
+  o.kvK[0] := 'm9bus.headers' ; o.kvV[0] := hj ;
+  o.kvK[1] := 'm9bus.kinds' ; o.kvV[1] := kj ;
+  o.kvK[2] := 'm9bus.first' ; o.kvV[2] := Fmt.I64Str (first) ;
+  o.kvK[3] := 'm9bus.count' ; o.kvV[3] := Fmt.I64Str (count) ;
+  o.kvK[4] := 'm9bus.newest' ; o.kvV[4] := Fmt.I64Str (newest) ;
+  o.kvK[5] := 'm9bus.rule' ; o.kvV[5] := 'time' ;
+  o.kvK[6] := 'm9bus.producers' ; o.kvV[6] := '{}' ;
+  Parquet.StreamBegin (scratch, out + '.tmp', o, s) ;
+  FOR i := 0 TO LEN (parts) - 1 DO
+    FOR g := 0 TO infos[i].groups - 1 DO
+      MergeGroup (scratch, s, parts[i], g, pks.at[i], names, uk)
+    END
+  END ;
+  Parquet.StreamEnd (scratch, s) ;
+  (* the merged file must render each part's lines back, a row group
+     at a time, before it takes their place *)
+  FOR i := 0 TO LEN (parts) - 1 DO
+    start := Io.ParseI64 (Kv (infos[i], 'm9bus.first')) ;
+    FOR g := 0 TO infos[i].groups - 1 DO
+      want := infos[i].groupRows[g] ;
+      CheckMerged (parts[i], out + '.tmp', start, want) ;
+      start := start + want
+    END
+  END ;
+  Io.Rename (out + '.tmp', out)
+EXCEPT
+| Io.IOError (m) : RAISE Bad (m)
+| Faults.BadArg (m) : RAISE Bad ('Parquet: ' + m)
+| Json.ParseError, Json.TypeMismatch : RAISE Bad ('damaged metadata in a segment to merge')
+| Frame.Unknown, Frame.WrongType : RAISE Bad ('a column missing or of another kind in a segment to merge')
+| Frame.Duplicate, Faults.SizeError : RAISE Bad ('a merged frame refused')
+| ValueRange, Overflow, IndexError : RAISE Bad ('a damaged segment file to merge')
+END Merge ;
+
+(* CheckMerged compares want records from offset start as the part
+   renders them with the merged file's rendering. *)
+PROCEDURE CheckMerged (RO part, merged: STR ; start, want: I64) RAISES Bad =
+VAR
+  scratch : POOL ;
+  a, b : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  a := Lines (scratch, part, FALSE, start, FALSE, 0, want) ;
+  b := Lines (scratch, merged, FALSE, start, FALSE, 0, want) ;
+  IF LEN (a) # LEN (b) THEN
+    RAISE Bad ('the merged file renders ' + Fmt.I64Str (LEN (b)) + ' lines from offset '
+               + Fmt.I64Str (start) + ', the segment ' + Fmt.I64Str (LEN (a)))
+  END ;
+  FOR i := 0 TO LEN (a) - 1 DO
+    IF NOT Text.Eq (a[i], b[i]) THEN
+      RAISE Bad ('the merged file renders another line from offset ' + Fmt.I64Str (start))
+    END
+  END
+EXCEPT
+| IndexError : RAISE Bad ('a merged check out of range')
+END CheckMerged ;
+
+END SegPq.

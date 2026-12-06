@@ -1,0 +1,104 @@
+MODULE RaiseOrder ;
+
+(* A RAISE's arguments are all evaluated before its payload is
+   written.  m9c up to 0.29.3 wrote each slot right after its argument:
+   in RAISE Refused (502, F (x)) the 502 went to err->i[0], then F
+   raised and caught an exception with fields of its own, which wrote
+   err->i[0] again, and the handler read that field, not 502.  agweb
+   found it in its register handler (an HTTP status of 1, 2026-12-04;
+   the reproduction is the airgradient repository's
+   gate/M9cRaisePayload.m9).
+
+   Each case raises with an argument whose call raises and catches an
+   exception that fills the same kind of slot: integer (i), real (d),
+   string (s).  It prints `KIND wrong K of N` and exits 1 if any K is
+   not 0. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Text ;
+
+EXCEPTION
+  InnerI (l, c: I64) ;
+  InnerD (x, y: F64) ;
+  InnerS (a, b: STR) ;
+  OuterI (status: I64 ; why: STR) ;
+  OuterD (v: F64 ; n: I64) ;
+  OuterS (why: STR ; tail: STR) ;
+
+PROCEDURE FI (fail: BOOL) : STR =
+BEGIN
+  IF fail THEN RAISE InnerI (3, 4) END ;
+  RETURN 'plain'
+EXCEPT
+| InnerI (l, c) : RETURN 'caught'
+END FI ;
+
+PROCEDURE FD (fail: BOOL) : I64 =
+BEGIN
+  IF fail THEN RAISE InnerD (-1.0, -2.0) END ;
+  RETURN 7
+EXCEPT
+| InnerD (x, y) : RETURN 8
+END FD ;
+
+PROCEDURE FS (fail: BOOL) : STR =
+BEGIN
+  IF fail THEN RAISE InnerS ('inner a', 'inner b') END ;
+  RETURN 'plain'
+EXCEPT
+| InnerS (a, b) : RETURN 'caught'
+END FS ;
+
+PROCEDURE RaiseI (fail: BOOL) RAISES OuterI =
+BEGIN
+  RAISE OuterI (502, FI (fail))
+END RaiseI ;
+
+PROCEDURE RaiseD (fail: BOOL) RAISES OuterD =
+BEGIN
+  RAISE OuterD (2.5, FD (fail))
+END RaiseD ;
+
+PROCEDURE RaiseS (fail: BOOL) RAISES OuterS =
+BEGIN
+  RAISE OuterS ('outer', FS (fail))
+END RaiseS ;
+
+VAR
+  wi, wd, ws, i : I64 ;
+  fail : BOOL ;
+
+BEGIN
+  wi := 0 ;
+  wd := 0 ;
+  ws := 0 ;
+  FOR i := 0 TO 99 DO
+    fail := i MOD 2 = 0 ;
+    BEGIN
+      RaiseI (fail)
+    EXCEPT
+    | OuterI (status, why) :
+        IF status # 502 THEN wi := wi + 1 END ;
+        IF fail AND NOT Text.Eq (why, 'caught') THEN wi := wi + 1 END
+    END ;
+    BEGIN
+      RaiseD (fail)
+    EXCEPT
+    | OuterD (v, n) :
+        IF v # 2.5 THEN wd := wd + 1 END ;
+        IF fail AND n # 8 THEN wd := wd + 1 END
+    END ;
+    BEGIN
+      RaiseS (fail)
+    EXCEPT
+    | OuterS (why, tail) :
+        IF NOT Text.Eq (why, 'outer') THEN ws := ws + 1 END ;
+        IF fail AND NOT Text.Eq (tail, 'caught') THEN ws := ws + 1 END
+    END
+  END ;
+  Io.WriteLine ('integer wrong ' + Fmt.I64Str (wi) + ' of 100') ;
+  Io.WriteLine ('real wrong ' + Fmt.I64Str (wd) + ' of 100') ;
+  Io.WriteLine ('string wrong ' + Fmt.I64Str (ws) + ' of 100') ;
+  IF wi + wd + ws > 0 THEN Io.Halt (1) END
+END RaiseOrder.

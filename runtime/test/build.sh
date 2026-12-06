@@ -303,9 +303,9 @@ fi
 # since 2026-10-02: Zip inflates in M9.)
 b_delim () {
 gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label -Wno-unused-parameter \
-    -iquote .. -iquote ../gen ../m9rt.c ../gen/Text.c ../gen/DynStr.c \
-    ../gen/Io.c ../gen/Delim.c ../gen/Zip.c ../gen/Bits.c delim_driver.c \
-    -lm -o delim_test
+    -iquote .. -iquote ../gen ../m9rt.c ../tcpshim.c ../tlsshim.c ../gen/Text.c ../gen/DynStr.c \
+    ../gen/Io.c ../gen/Delim.c ../gen/Zip.c ../gen/Bits.c ../gen/Http.c delim_driver.c \
+    -lssl -lcrypto -lm -o delim_test
 ./delim_test
 }
 
@@ -333,8 +333,8 @@ gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label -Wno-unused-parameter \
 # own, in M9, and the link names no zlib.
 b_zip () {
 gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label -Wno-unused-parameter \
-    -iquote .. -iquote ../gen ../m9rt.c ../gen/Text.c ../gen/DynStr.c \
-    ../gen/Io.c ../gen/Zip.c ../gen/Bits.c zip_driver.c -lm -o zip_test
+    -iquote .. -iquote ../gen ../m9rt.c ../tcpshim.c ../tlsshim.c ../gen/Text.c ../gen/DynStr.c \
+    ../gen/Io.c ../gen/Zip.c ../gen/Bits.c ../gen/Http.c zip_driver.c -lssl -lcrypto -lm -o zip_test
 ./zip_test
 }
 
@@ -702,6 +702,12 @@ b_columnar () {
 # (ParquetTest and NetCDFTest, in m9test, are the M9 half; they took
 # over parquet_driver.c and netcdf_driver.c).
 sh ./columnar.sh || { echo "FAIL: columnar"; exit 1; }
+# pyarrow judges Footer and ReadGroups: row groups, INT64 statistics,
+# NULL masks, on M9's files and on pyarrow's own (m9bus, 2026-12-02).
+sh ./groupread.sh || { echo "FAIL: groupread"; exit 1; }
+# pyarrow and WriteOpt judge the stream writer: StreamBegin, StreamAdd,
+# StreamEnd (m9bus's monthly segments, 2026-12-03).
+sh ./streamwrite.sh || { echo "FAIL: streamwrite"; exit 1; }
 }
 
 b_httpget () {

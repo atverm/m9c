@@ -1,0 +1,150 @@
+MODULE TiffTest ;
+
+(* TiffTest holds Tiff to rasterio 1.5.2 (GDAL 3.12.2) on the files under
+   runtime/test/gold/tiff, which tools/tiffgold.py had rasterio write.
+   For each file it checks the shape and the grid Tiff reads.  It checks
+   every pixel by the SHA-256 of all of them as little-endian doubles,
+   a NaN as 000000000000F87F.  And it checks 150 positions against
+   rasterio's dataset.sample, inside the grid, outside it and on pixel
+   edges.  Two NaNs agree whatever their payload: rasterio answers in
+   the file's type, and a float32 NaN's payload is not this test's
+   business. *)
+
+IMPORT Check ;
+IMPORT Fmt ;
+IMPORT Hash ;
+IMPORT Io ;
+IMPORT Math ;
+IMPORT Text ;
+IMPORT Tiff ;
+
+VAR
+  t : Check.T ;
+  pool : POOL ;
+  gold : STR ;
+  names : SLICE OF STR ;
+  i : I64 ;
+
+(* Same answers whether two values agree: to the bit, or both NaN. *)
+PROCEDURE Same (a, b: F64) : BOOL =
+BEGIN
+  IF Math.IsNaN (a) AND Math.IsNaN (b) THEN RETURN TRUE END ;
+  RETURN Text.Eq (Fmt.Bits (a), Fmt.Bits (b))
+END Same ;
+
+(* PixelsSha answers the SHA-256 of every pixel, band by band, row by
+   row, as little-endian doubles, a NaN made 000000000000F87F. *)
+PROCEDURE PixelsSha (VAR r: Tiff.Raster) : STR
+  RAISES Tiff.Unsupported, ValueRange, IndexError =
+VAR
+  h : Hash.Sha256 ;
+  b : SLICE OF BYTE ;
+  nan : SLICE OF BYTE ;
+  band, row, col : I64 ;
+  v : F64 ;
+BEGIN
+  Hash.Init (h) ;
+  b := NEW (pool, BYTE, 8) ;
+  nan := NEW (pool, BYTE, 8) ;
+  F64.ToBytesLE (Fmt.ParseBits ('000000000000F87F'), nan) ;
+  FOR band := 0 TO r.bands - 1 DO
+    FOR row := 0 TO r.height - 1 DO
+      FOR col := 0 TO r.width - 1 DO
+        v := Tiff.Pixel (r, pool, band, col, row) ;
+        IF Math.IsNaN (v) THEN Hash.Update (h, nan)
+        ELSE
+          F64.ToBytesLE (v, b) ;
+          Hash.Update (h, b)
+        END
+      END
+    END
+  END ;
+  RETURN Hash.Hex (Hash.Final (h))
+END PixelsSha ;
+
+PROCEDURE One (RO name: STR) =
+VAR
+  r : Tiff.Raster ;
+  meta : SLICE OF I64 ;
+  nod, grid, xs, ys, want : SLICE OF F64 ;
+  shas : SLICE OF STR ;
+  k, b, bad, first : I64 ;
+  v : F64 ;
+BEGIN
+  meta := Check.GoldI64s (t, gold, name + '.meta') ;
+  nod := Check.GoldF64s (t, gold, name + '.nodata') ;
+  grid := Check.GoldF64s (t, gold, name + '.grid') ;
+  xs := Check.GoldF64s (t, gold, name + '.x') ;
+  ys := Check.GoldF64s (t, gold, name + '.y') ;
+  want := Check.GoldF64s (t, gold, name + '.want') ;
+  shas := Check.GoldStrs (t, gold, name + '.sha') ;
+  r := Tiff.Open (pool, Check.GoldPath ('tiff/' + name + '.tif')) ;
+  Check.That (t, name + ': its shape, sample type and nodata',
+              r.width = meta[0] AND r.height = meta[1] AND r.bands = meta[2] AND
+              r.bits = meta[3] AND r.format = meta[4] AND (r.hasNodata = (meta[5] = 1)) AND
+              (NOT r.hasNodata OR Same (r.nodata, nod[0]))) ;
+  Check.That (t, name + ': its grid', Same (r.x0, grid[0]) AND Same (r.y0, grid[1]) AND
+              Same (r.dx, grid[2]) AND Same (r.dy, -grid[2])) ;
+  Check.EqStr (t, name + ': every pixel, by SHA-256', PixelsSha (r), shas[0]) ;
+  bad := 0 ;
+  first := -1 ;
+  FOR k := 0 TO LEN (xs) - 1 DO
+    FOR b := 0 TO r.bands - 1 DO
+      v := Tiff.Sample (r, pool, b, xs[k], ys[k]) ;
+      IF NOT Same (v, want[k * r.bands + b]) THEN
+        bad := bad + 1 ;
+        IF first < 0 THEN first := k END
+      END
+    END
+  END ;
+  IF bad > 0 THEN
+    Io.WriteLine ('  ' + name + ': position ' + Fmt.I64Str (first) + ' (' + Fmt.Short (xs[first]) + ', ' +
+                  Fmt.Short (ys[first]) + ') differs first')
+  END ;
+  Check.EqI64 (t, name + ': rasterio.sample at 150 positions', bad, 0)
+EXCEPT
+| Tiff.Unsupported (what) : Check.That (t, name + ': refused: ' + what, FALSE)
+| Io.IOError (msg) : Check.That (t, name + ': the file reads: ' + msg, FALSE)
+| ValueRange, IndexError : Check.That (t, name + ': read without a ValueRange or an IndexError', FALSE)
+END One ;
+
+(* Refused answers whether Tiff refuses the bytes with a reason that
+   holds word. *)
+PROCEDURE Refused (RO KEPT data: SLICE OF BYTE ; RO word: STR) : BOOL =
+VAR
+  r : Tiff.Raster ;
+BEGIN
+  r := Tiff.OpenBytes (pool, data) ;
+  RETURN FALSE
+EXCEPT
+| Tiff.Unsupported (what) : RETURN Text.Contains (what, word)
+| ValueRange : RETURN FALSE
+END Refused ;
+
+PROCEDURE Bytes (RO s: STR) : SLICE OF BYTE =
+VAR
+  b : SLICE OF BYTE ;
+  k : I64 ;
+BEGIN
+  b := NEW (pool, BYTE, Text.BLen (s)) ;
+  FOR k := 0 TO Text.BLen (s) - 1 DO b[k] := BYTE (ORD (Text.BChar (s, k))) END ;
+  RETURN b
+EXCEPT
+| ValueRange, IndexError : RETURN b
+END Bytes ;
+
+BEGIN
+  gold := Check.GoldPath ('tiff/tiff.gold') ;
+  names := Check.GoldStrs (t, gold, 'fixtures') ;
+  Check.EqI64 (t, 'the golden has its 46 files', LEN (names), 46) ;
+  FOR i := 0 TO LEN (names) - 1 DO One (names[i]) END ;
+  (* These checks are by hand, so that a reader sees the refusals. *)
+  Check.That (t, 'Tiff refuses what is no TIFF', Refused (Bytes ('GIF89a..'), 'not a TIFF')) ;
+  Check.That (t, 'and a BigTIFF by name', Refused (Bytes ('II+' + 0C + '........'), 'BigTIFF')) ;
+  Check.That (t, 'and a file cut short', Refused (Bytes ('II*' + 0C + 'xxxx'), 'cut short')) ;
+  Io.Halt (Check.Done (t, 'Tiff'))
+EXCEPT
+| ValueRange, IndexError :
+    Check.That (t, 'the Tiff golden reads', FALSE) ;
+    Io.Halt (Check.Done (t, 'Tiff'))
+END TiffTest.

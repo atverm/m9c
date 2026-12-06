@@ -30,6 +30,11 @@ extern int64_t m9_read_file (const void *, void *, int64_t);
 extern int64_t m9_utf_adopt_p (const void *, int64_t, void *);
 extern int m9_mkdir (const void *);
 extern int m9_rename (const void *, const void *);
+extern int m9_symlink (const void *, const void *);
+extern int64_t m9_readlink (const void *, void *, int64_t);
+extern int m9_islink (const void *);
+extern int m9_isdir (const void *);
+extern int m9_rmdir (const void *);
 extern int m9_write_file (const void *, const void *, size_t);
 extern int m9_append_file (const void *, const void *, size_t);
 extern int tcp_connect_ms (const void *, int, int64_t);
@@ -463,8 +468,12 @@ m9_sl_UTF8 Sparql_Var (Sparql_Results * r, int64_t i, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   m9_sl_UTF8 m9ret = {0};
   if (((i < INT64_C(0)) || (i >= r->nvars))) {
-    err->i[0] = i;
-    err->i[1] = r->nvars;
+    {
+      __auto_type m9t1 = i;
+      __auto_type m9t2 = r->nvars;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 303, m9pn);
     goto L_ret;
@@ -549,15 +558,23 @@ Sparql_Term Sparql_Get (Sparql_Results * r, int64_t row, int64_t col, m9_state *
   int32_t m9ln = 0; (void) m9ln;
   Sparql_Term m9ret = {0};
   if (((row < INT64_C(0)) || (row >= r->nrows))) {
-    err->i[0] = row;
-    err->i[1] = r->nrows;
+    {
+      __auto_type m9t1 = row;
+      __auto_type m9t2 = r->nrows;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 323, m9pn);
     goto L_ret;
   }
   if (((col < INT64_C(0)) || (col >= r->nvars))) {
-    err->i[0] = col;
-    err->i[1] = r->nvars;
+    {
+      __auto_type m9t3 = col;
+      __auto_type m9t4 = r->nvars;
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 324, m9pn);
     goto L_ret;
@@ -781,8 +798,12 @@ static m9_sl_UTF8 Sparql_Fetch (m9_pool *pool, m9_sl_UTF8 endpoint, m9_sl_UTF8 q
         body = m9v;
       }
     }
-    { __typeof__(body) m9t5 = body; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
-    err->i[0] = status;
+    {
+      __auto_type m9t5 = body;
+      __auto_type m9t6 = status;
+    { __typeof__(m9t5) m9t7 = m9t5; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
+    err->i[0] = m9t6;
+    }
     m9_raise (err, &Sparql_QueryError);
     m9_site (err, 262, m9pn);
     goto L_ret;

@@ -1,0 +1,49 @@
+# The breaks of corpus/ZarrStore.m9's |b1 reading and one-byte fills that
+# ZarrStoreTest's BoolStore (runtime/test/zarrbool/bools.zarr, zarr-python
+# judging through gold/ZarrBool.gold) must see.  Sabotage.m9's form:
+# @name says what the edit breaks and, after the dash, text of the FAIL
+# line that must appear.  Run by hand (2026-12-05: 4 of 4 red): build
+# ZarrStoreTest against a copy of corpus/ with the edit, link blosc as
+# m9test.sh does, run it from the root.
+
+@name |b1 refused again -- no FormatError escapes
+@file ZarrStore.m9
+@test ZarrStoreTest
+@old
+    ELSIF Json.StrIs (dt, '|b1') THEN
+@new
+    ELSIF Json.StrIs (dt, '|b9') THEN
+@end
+
+@name a true fill read as false -- ontrue
+@file ZarrStore.m9
+@test ZarrStoreTest
+@old
+  IF Json.AsBool (fv) THEN b := 1 ELSE b := 0 END ;
+@new
+  IF Json.AsBool (fv) THEN b := 0 ELSE b := 0 END ;
+@end
+
+@name a bool fill not written into the chunk bytes -- ontrue: every value
+@file ZarrStore.m9
+@test ZarrStoreTest
+@old
+      a.meta.fillF := F64 (sfb) ;
+      a.meta.fillB[0] := BYTE (sfb)
+    ELSE
+@new
+      a.meta.fillF := F64 (sfb)
+    ELSE
+@end
+
+@name the |S1 fill byte not written -- flags: every value
+@file ZarrStore.m9
+@test ZarrStoreTest
+@old
+      a.meta.fillF := F64 (sfb) ;
+      a.meta.fillB[0] := BYTE (sfb)
+    ELSIF BoolFill
+@new
+      a.meta.fillF := F64 (sfb)
+    ELSIF BoolFill
+@end

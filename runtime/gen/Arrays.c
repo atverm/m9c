@@ -23,6 +23,8 @@ extern double round (double);
 extern double fabs (double);
 extern double erf (double);
 extern double erfc (double);
+extern double atanh (double);
+extern double log1p (double);
 extern double hypot (double, double);
 extern float fmodf (float, float);
 extern float sqrtf (float);
@@ -648,8 +650,12 @@ m9_sl_BOOL Arrays_And (m9_sl_BOOL m, m9_sl_BOOL n, m9_state *err)
   m9_sl_BOOL out = {0}; (void) out;
   int64_t i = 0; (void) i;
   if (((n).len != (m).len)) {
-    err->i[0] = (n).len;
-    err->i[1] = (m).len;
+    {
+      __auto_type m9t1 = (n).len;
+      __auto_type m9t2 = (m).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 465, m9pn);
     goto L_ret;
@@ -658,17 +664,17 @@ m9_sl_BOOL Arrays_And (m9_sl_BOOL m, m9_sl_BOOL n, m9_state *err)
     if (err->exc) { m9ln = 466; goto L_ret; };
     out = m9v;
   }
-  { __typeof__(i) m9t1to;
+  { __typeof__(i) m9t3to;
   i = INT64_C(0);
-  m9t1to = m9_sub_i64 ((m).len, INT64_C(1), err);
+  m9t3to = m9_sub_i64 ((m).len, INT64_C(1), err);
   if (err->exc) { m9ln = 467; goto L_ret; };
-  if (i <= m9t1to) for (;;) {
+  if (i <= m9t3to) for (;;) {
     { __typeof__((*(bool *) m9_at (out.p, i, out.len, sizeof (bool), err))) m9v = ((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) && (*(bool *) m9_at (n.p, i, n.len, sizeof (bool), err)));
       if (err->exc) { m9ln = 467; goto L_ret; };
       (*(bool *) m9_at (out.p, i, out.len, sizeof (bool), err)) = m9v;
       if (err->exc) { m9ln = 467; goto L_ret; };
     }
-    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   err->res = m9res;
@@ -694,8 +700,12 @@ m9_sl_BOOL Arrays_Or (m9_sl_BOOL m, m9_sl_BOOL n, m9_state *err)
   m9_sl_BOOL out = {0}; (void) out;
   int64_t i = 0; (void) i;
   if (((n).len != (m).len)) {
-    err->i[0] = (n).len;
-    err->i[1] = (m).len;
+    {
+      __auto_type m9t1 = (n).len;
+      __auto_type m9t2 = (m).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 477, m9pn);
     goto L_ret;
@@ -704,17 +714,17 @@ m9_sl_BOOL Arrays_Or (m9_sl_BOOL m, m9_sl_BOOL n, m9_state *err)
     if (err->exc) { m9ln = 478; goto L_ret; };
     out = m9v;
   }
-  { __typeof__(i) m9t1to;
+  { __typeof__(i) m9t3to;
   i = INT64_C(0);
-  m9t1to = m9_sub_i64 ((m).len, INT64_C(1), err);
+  m9t3to = m9_sub_i64 ((m).len, INT64_C(1), err);
   if (err->exc) { m9ln = 479; goto L_ret; };
-  if (i <= m9t1to) for (;;) {
+  if (i <= m9t3to) for (;;) {
     { __typeof__((*(bool *) m9_at (out.p, i, out.len, sizeof (bool), err))) m9v = ((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) || (*(bool *) m9_at (n.p, i, n.len, sizeof (bool), err)));
       if (err->exc) { m9ln = 479; goto L_ret; };
       (*(bool *) m9_at (out.p, i, out.len, sizeof (bool), err)) = m9v;
       if (err->exc) { m9ln = 479; goto L_ret; };
     }
-    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   err->res = m9res;
@@ -778,15 +788,23 @@ m9_sl_F64 Arrays_Where (m9_sl_BOOL m, m9_sl_F64 a, m9_sl_F64 b, m9_state *err)
   m9_sl_F64 out = {0}; (void) out;
   int64_t i = 0; (void) i;
   if (((a).len != (m).len)) {
-    err->i[0] = (a).len;
-    err->i[1] = (m).len;
+    {
+      __auto_type m9t1 = (a).len;
+      __auto_type m9t2 = (m).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 499, m9pn);
     goto L_ret;
   }
   if (((b).len != (m).len)) {
-    err->i[0] = (b).len;
-    err->i[1] = (m).len;
+    {
+      __auto_type m9t3 = (b).len;
+      __auto_type m9t4 = (m).len;
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 500, m9pn);
     goto L_ret;
@@ -795,14 +813,14 @@ m9_sl_F64 Arrays_Where (m9_sl_BOOL m, m9_sl_F64 a, m9_sl_F64 b, m9_state *err)
     if (err->exc) { m9ln = 501; goto L_ret; };
     out = m9v;
   }
-  { __typeof__(i) m9t1to;
+  { __typeof__(i) m9t5to;
   i = INT64_C(0);
-  m9t1to = m9_sub_i64 ((m).len, INT64_C(1), err);
+  m9t5to = m9_sub_i64 ((m).len, INT64_C(1), err);
   if (err->exc) { m9ln = 502; goto L_ret; };
-  if (i <= m9t1to) for (;;) {
-    bool m9t2 = (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err));
+  if (i <= m9t5to) for (;;) {
+    bool m9t6 = (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err));
     if (err->exc) { m9ln = 503; goto L_ret; };
-    if (m9t2) {
+    if (m9t6) {
       { __typeof__((*(double *) m9_at (out.p, i, out.len, sizeof (double), err))) m9v = (*(double *) m9_at (a.p, i, a.len, sizeof (double), err));
         if (err->exc) { m9ln = 503; goto L_ret; };
         (*(double *) m9_at (out.p, i, out.len, sizeof (double), err)) = m9v;
@@ -815,7 +833,7 @@ m9_sl_F64 Arrays_Where (m9_sl_BOOL m, m9_sl_F64 a, m9_sl_F64 b, m9_state *err)
         if (err->exc) { m9ln = 503; goto L_ret; };
       }
     }
-    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   err->res = m9res;
@@ -841,8 +859,12 @@ m9_sl_F64 Arrays_WhereScalar (m9_sl_BOOL m, m9_sl_F64 a, double k, m9_state *err
   m9_sl_F64 out = {0}; (void) out;
   int64_t i = 0; (void) i;
   if (((a).len != (m).len)) {
-    err->i[0] = (a).len;
-    err->i[1] = (m).len;
+    {
+      __auto_type m9t1 = (a).len;
+      __auto_type m9t2 = (m).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 514, m9pn);
     goto L_ret;
@@ -851,14 +873,14 @@ m9_sl_F64 Arrays_WhereScalar (m9_sl_BOOL m, m9_sl_F64 a, double k, m9_state *err
     if (err->exc) { m9ln = 515; goto L_ret; };
     out = m9v;
   }
-  { __typeof__(i) m9t1to;
+  { __typeof__(i) m9t3to;
   i = INT64_C(0);
-  m9t1to = m9_sub_i64 ((m).len, INT64_C(1), err);
+  m9t3to = m9_sub_i64 ((m).len, INT64_C(1), err);
   if (err->exc) { m9ln = 516; goto L_ret; };
-  if (i <= m9t1to) for (;;) {
-    bool m9t2 = (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err));
+  if (i <= m9t3to) for (;;) {
+    bool m9t4 = (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err));
     if (err->exc) { m9ln = 517; goto L_ret; };
-    if (m9t2) {
+    if (m9t4) {
       { __typeof__((*(double *) m9_at (out.p, i, out.len, sizeof (double), err))) m9v = (*(double *) m9_at (a.p, i, a.len, sizeof (double), err));
         if (err->exc) { m9ln = 517; goto L_ret; };
         (*(double *) m9_at (out.p, i, out.len, sizeof (double), err)) = m9v;
@@ -868,7 +890,7 @@ m9_sl_F64 Arrays_WhereScalar (m9_sl_BOOL m, m9_sl_F64 a, double k, m9_state *err
       (*(double *) m9_at (out.p, i, out.len, sizeof (double), err)) = k;
       if (err->exc) { m9ln = 517; goto L_ret; };
     }
-    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   err->res = m9res;
@@ -895,8 +917,12 @@ m9_sl_F64 Arrays_Select (m9_sl_F64 a, m9_sl_BOOL m, m9_state *err)
   int64_t i = 0; (void) i;
   int64_t n = 0; (void) n;
   if (((m).len != (a).len)) {
-    err->i[0] = (m).len;
-    err->i[1] = (a).len;
+    {
+      __auto_type m9t1 = (m).len;
+      __auto_type m9t2 = (a).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 528, m9pn);
     goto L_ret;
@@ -906,14 +932,14 @@ m9_sl_F64 Arrays_Select (m9_sl_F64 a, m9_sl_BOOL m, m9_state *err)
     out = m9v;
   }
   n = INT64_C(0);
-  { __typeof__(i) m9t1to;
+  { __typeof__(i) m9t3to;
   i = INT64_C(0);
-  m9t1to = m9_sub_i64 ((a).len, INT64_C(1), err);
+  m9t3to = m9_sub_i64 ((a).len, INT64_C(1), err);
   if (err->exc) { m9ln = 531; goto L_ret; };
-  if (i <= m9t1to) for (;;) {
-    bool m9t2 = (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err));
+  if (i <= m9t3to) for (;;) {
+    bool m9t4 = (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err));
     if (err->exc) { m9ln = 532; goto L_ret; };
-    if (m9t2) {
+    if (m9t4) {
       { __typeof__((*(double *) m9_at (out.p, n, out.len, sizeof (double), err))) m9v = (*(double *) m9_at (a.p, i, a.len, sizeof (double), err));
         if (err->exc) { m9ln = 533; goto L_ret; };
         (*(double *) m9_at (out.p, n, out.len, sizeof (double), err)) = m9v;
@@ -924,7 +950,7 @@ m9_sl_F64 Arrays_Select (m9_sl_F64 a, m9_sl_BOOL m, m9_state *err)
         n = m9v;
       }
     }
-    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   err->res = m9res;
@@ -1536,8 +1562,12 @@ static m9_sl_F64 Arrays_Binary (m9_sl_F64 a, m9_sl_F64 b, int64_t op, m9_state *
   m9_sl_F64 out = {0}; (void) out;
   int64_t i = 0; (void) i;
   if (((b).len != (a).len)) {
-    err->i[0] = (b).len;
-    err->i[1] = (a).len;
+    {
+      __auto_type m9t1 = (b).len;
+      __auto_type m9t2 = (a).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 331, m9pn);
     goto L_ret;
@@ -1546,13 +1576,13 @@ static m9_sl_F64 Arrays_Binary (m9_sl_F64 a, m9_sl_F64 b, int64_t op, m9_state *
     if (err->exc) { m9ln = 332; goto L_ret; };
     out = m9v;
   }
-  { __typeof__(i) m9t1to;
+  { __typeof__(i) m9t3to;
   i = INT64_C(0);
-  m9t1to = m9_sub_i64 ((a).len, INT64_C(1), err);
+  m9t3to = m9_sub_i64 ((a).len, INT64_C(1), err);
   if (err->exc) { m9ln = 333; goto L_ret; };
-  if (i <= m9t1to) for (;;) {
-    { __typeof__(op) m9t2 = op;
-    switch (m9t2) {
+  if (i <= m9t3to) for (;;) {
+    { __typeof__(op) m9t4 = op;
+    switch (m9t4) {
     case INT64_C(0):
     {
       { __typeof__((*(double *) m9_at (out.p, i, out.len, sizeof (double), err))) m9v = ((*(double *) m9_at (a.p, i, a.len, sizeof (double), err)) + (*(double *) m9_at (b.p, i, b.len, sizeof (double), err)));
@@ -1585,7 +1615,7 @@ static m9_sl_F64 Arrays_Binary (m9_sl_F64 a, m9_sl_F64 b, int64_t op, m9_state *
       }
     } break;
     } }
-    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   err->res = m9res;

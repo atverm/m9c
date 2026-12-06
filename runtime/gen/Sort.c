@@ -25,6 +25,8 @@ extern double round (double);
 extern double fabs (double);
 extern double erf (double);
 extern double erfc (double);
+extern double atanh (double);
+extern double log1p (double);
 extern double hypot (double, double);
 extern float fmodf (float, float);
 extern float sqrtf (float);
@@ -233,22 +235,26 @@ void Sort_ArgF64 (m9_sl_F64 v, m9_sl_I64 *idx, m9_state *err)
   m9_sl_I64 tmp = {0}; (void) tmp;
   int64_t i = 0; (void) i;
   if ((((*idx)).len != (v).len)) {
-    err->i[0] = ((*idx)).len;
-    err->i[1] = (v).len;
+    {
+      __auto_type m9t1 = ((*idx)).len;
+      __auto_type m9t2 = (v).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 351, m9pn);
     goto L_ret;
   }
-  { __typeof__(i) m9t1to;
+  { __typeof__(i) m9t3to;
   i = INT64_C(0);
-  m9t1to = m9_sub_i64 ((v).len, INT64_C(1), err);
+  m9t3to = m9_sub_i64 ((v).len, INT64_C(1), err);
   if (err->exc) { m9ln = 352; goto L_ret; };
-  if (i <= m9t1to) for (;;) {
+  if (i <= m9t3to) for (;;) {
     { __typeof__((*(double *) m9_at (v.p, i, v.len, sizeof (double), err))) m9a2 = (*(double *) m9_at (v.p, i, v.len, sizeof (double), err));
       if (err->exc) { m9ln = 353; goto L_ret; };
-    bool m9t2 = Math_IsNaN (m9a2, err);
+    bool m9t4 = Math_IsNaN (m9a2, err);
     if (err->exc) { m9ln = 353; goto L_ret; };
-    if (m9t2) {
+    if (m9t4) {
       err->i[0] = i;
       m9_raise (err, &Sort_NotANumber);
       m9_site (err, 353, m9pn);
@@ -256,7 +262,7 @@ void Sort_ArgF64 (m9_sl_F64 v, m9_sl_I64 *idx, m9_state *err)
     } }
     (*(int64_t *) m9_at ((*idx).p, i, (*idx).len, sizeof (int64_t), err)) = i;
     if (err->exc) { m9ln = 354; goto L_ret; };
-    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   if ((((v).len > INT64_C(0)) && ((int64_t)(m9_argsort_f64 (((void *)(v).p), ((void *)((*idx)).p), ((int64_t)((v).len)))) == INT64_C(1)))) {
@@ -289,8 +295,12 @@ void Sort_ArgI64 (m9_sl_I64 v, m9_sl_I64 *idx, m9_state *err)
   m9_sl_I64 tmp = {0}; (void) tmp;
   int64_t i = 0; (void) i;
   if ((((*idx)).len != (v).len)) {
-    err->i[0] = ((*idx)).len;
-    err->i[1] = (v).len;
+    {
+      __auto_type m9t1 = ((*idx)).len;
+      __auto_type m9t2 = (v).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 397, m9pn);
     goto L_ret;
@@ -298,14 +308,14 @@ void Sort_ArgI64 (m9_sl_I64 v, m9_sl_I64 *idx, m9_state *err)
   if ((((v).len > INT64_C(0)) && ((int64_t)(m9_argsort_i64 (((void *)(v).p), ((void *)((*idx)).p), ((int64_t)((v).len)))) == INT64_C(1)))) {
     goto L_ret;
   }
-  { __typeof__(i) m9t4to;
+  { __typeof__(i) m9t6to;
   i = INT64_C(0);
-  m9t4to = m9_sub_i64 ((v).len, INT64_C(1), err);
+  m9t6to = m9_sub_i64 ((v).len, INT64_C(1), err);
   if (err->exc) { m9ln = 399; goto L_ret; };
-  if (i <= m9t4to) for (;;) {
+  if (i <= m9t6to) for (;;) {
     (*(int64_t *) m9_at ((*idx).p, i, (*idx).len, sizeof (int64_t), err)) = i;
     if (err->exc) { m9ln = 399; goto L_ret; };
-    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(tmp) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), (v).len, err);
@@ -332,8 +342,12 @@ void Sort_ArgStr (m9_sl_m9_sl_UTF8 v, m9_sl_I64 *idx, m9_state *err)
   static const char m9pn[] = "Sort.ArgStr"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((((*idx)).len != (v).len)) {
-    err->i[0] = ((*idx)).len;
-    err->i[1] = (v).len;
+    {
+      __auto_type m9t1 = ((*idx)).len;
+      __auto_type m9t2 = (v).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 407, m9pn);
     goto L_ret;

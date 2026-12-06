@@ -1,0 +1,46 @@
+# The breaks of corpus/Gen.m9's raise analysis in claimed bodies
+# (Claimed, IxRaises, SelsRaise, DesigRaisesAt) that run.sh's
+# inrange/Claim case must see.  Sabotage.m9's form: @name says what the
+# edit breaks and, after the dash, text of the FAIL line that must
+# appear.  Run by hand: rebuild m9c from a copy of the tree with the
+# edit (lib/gen.sh, then lib/freshm9c.sh), run run.sh there, one copy
+# at a time: run.sh's folder /tmp/m9c-run is shared (2026-12-05: 4 of 4
+# red, each on the inrange/Claim case).
+#
+# Each break makes the analysis call a subscript plain that the
+# generator still checks, so its error goes untested and is lost: the
+# soundness the four procedures must keep.
+
+@name Claimed answers TRUE outside a claimed body -- inrange/Claim said
+@old
+  IF unchk > 0 THEN
+    IF ScopeNode (d.au) IS SOME t THEN RETURN TRUE END
+  END ;
+  RETURN FALSE
+END Claimed ;
+@new
+  IF ScopeNode (d.au) IS SOME t THEN RETURN TRUE END ;
+  RETURN FALSE
+END Claimed ;
+@end
+
+@name a claimed grid of five axes is taken as unchecked -- inrange/Claim said
+@old
+      IF sel.kind = Ast.NSelIndex AND sel.nkids >= 1 AND sel.nkids <= 4 AND
+@new
+      IF sel.kind = Ast.NSelIndex AND sel.nkids >= 1 AND sel.nkids <= 5 AND
+@end
+
+@name a sum in a claimed subscript is plain without its operands looked at -- inrange/Claim said
+@old
+        RETURN IxRaises (e.kids[0]) OR IxRaises (e.kids[1])
+@new
+        RETURN FALSE
+@end
+
+@name a claimed designator's subscripts are not looked at -- inrange/Claim said
+@old
+          IF IxRaises (sel.kids[j]) THEN RETURN TRUE END
+@new
+          IF IxRaises (sel.kids[j]) AND FALSE THEN RETURN TRUE END
+@end

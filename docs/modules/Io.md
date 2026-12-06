@@ -235,6 +235,48 @@ Since 0.26 a call of Rename is RenameUtf, whose heading this is.
 
 _(undocumented)_
 
+### Symlink (RO target: STR ; RO path: STR) RAISES ValueRange, IOError
+
+Symlink makes path a symbolic link to target, as symlink(2): the
+target is stored as written, relative or absolute, and need not
+exist.  Renaming a new link over an old one (Rename) is the atomic
+switch a release makes.  On Windows it is CreateSymbolicLinkW, which
+needs Developer Mode or the privilege.  IOError names path.
+(2026-12-05, from the maps port's release publishing.)
+
+### ReadLink (VAR pool: POOL ; RO path: STR) : STR RAISES ValueRange, IOError
+
+ReadLink answers the target a link holds, as written, as
+readlink(2), decoded from UTF-8 as ReadFile decodes: a target
+that is not UTF-8 raises ValueRange.  IOError for what is no
+link.  Windows has no plain readlink, so there it raises
+IOError.
+
+### IsLink (RO path: STR) : BOOL RAISES ValueRange
+
+_(documented with the group below)_
+
+### IsDir (RO path: STR) : BOOL RAISES ValueRange
+
+IsLink answers whether path is a symbolic link, dangling or not;
+IsDir whether it is a directory and no link to one.  Neither
+follows a link (lstat).
+
+### RemoveDir (RO path: STR) RAISES ValueRange, IOError
+
+RemoveDir removes an empty directory, as rmdir(2).  IOError names
+path when it is not empty, not a directory, or not there.
+
+### RemoveTree (RO path: STR) RAISES ValueRange, IOError
+
+RemoveTree removes path and everything under it, as
+shutil.rmtree.  It never follows a link: a link, to a file or to a
+directory, is removed as the link, and what it points to stays.  It
+refuses an empty path and a filesystem root ('/', '\', 'C:/') with
+IOError, and raises IOError naming the first path it cannot
+remove, as rmtree raises; what was removed before stays removed.
+A path that is not there raises IOError too.
+
 ### WriteFileBytes (RO path: UTF ; RO content: SLICE OF BYTE) RAISES ValueRange, IOError
 
 Since 0.26 a call of WriteFileBytes is WriteFileBytesUtf, whose heading this is.
@@ -443,6 +485,27 @@ _(undocumented)_
 ### CRename (from: C.ConstPtr ; to: C.ConstPtr) : C.Int [REENTRANT]
 
 _(undocumented)_
+
+### CSymlink (target: C.ConstPtr ; path: C.ConstPtr) : C.Int [REENTRANT]
+
+_(documented with the group below)_
+
+### CReadLink (path: C.ConstPtr ; buf: C.MutPtr ; cap: C.SSizeT) : C.SSizeT [REENTRANT]
+
+_(documented with the group below)_
+
+### CIsLink (path: C.ConstPtr) : C.Int [REENTRANT]
+
+_(documented with the group below)_
+
+### CIsDir (path: C.ConstPtr) : C.Int [REENTRANT]
+
+_(documented with the group below)_
+
+### CRmDir (path: C.ConstPtr) : C.Int [REENTRANT]
+
+m9rt.c's link and directory calls: each touches only its paths,
+so REENTRANT as CRename is.
 
 ### WriteWhole (path: C.ConstPtr ; buf: C.ConstPtr ; n: C.SizeT) : C.Int [REENTRANT]
 

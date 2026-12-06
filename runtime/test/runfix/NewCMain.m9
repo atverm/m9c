@@ -1,0 +1,12 @@
+MODULE NewCMain ;
+
+(* NewCMain prints what NewCType.Count answers: 6, the lengths of
+   slices NEW made of C types, named through an alias and directly. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT NewCType ;
+
+BEGIN
+  Io.WriteLine (Fmt.I64Str (NewCType.Count ()))
+END NewCMain.

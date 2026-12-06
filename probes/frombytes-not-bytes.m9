@@ -1,0 +1,26 @@
+(* EXPECT: F64.FromBytesLE needs a SLICE OF BYTE or an ARRAY OF BYTE, not I64 *)
+(* This probe hands the wire boundary something that is not bytes.
+   Until 2026-12-04 the checker read FromBytesLE's argument for its
+   count alone, and anything reached C: an ARRAY OF BYTE failed there
+   ("passing 'm9_arr_8_uint8_t' to parameter of incompatible type
+   'm9_sl_BYTE'", found by the GeoTIFF reader), and so would an
+   integer.  The legal forms come first: a slice, and an array, read
+   and written, which the generator lends as a slice. *)
+MODULE m ;
+VAR
+  s : SLICE OF BYTE ;
+  a : ARRAY 8 OF BYTE ;
+  d : F64 ;
+  f : F32 ;
+  n : I64 ;
+BEGIN
+  s := NEW (BYTE, 8) ;
+  d := F64.FromBytesLE (s) ;
+  F64.ToBytesLE (d, a) ;
+  d := F64.FromBytesLE (a) ;
+  f := F32.FromBytesLE (a) ;
+  n := 3 ;
+  d := F64.FromBytesLE (n)
+EXCEPT
+| IndexError : d := 0.0
+END m.

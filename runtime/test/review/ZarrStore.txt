@@ -1,10 +1,10 @@
-REVIEW ZarrStore -- 32 procedures with a body, 28 of them functions; 13 headings in a DEFINITION
+REVIEW ZarrStore -- 33 procedures with a body, 29 of them functions; 13 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              28
-  assignments                                   139
-  arguments                                     295
-  RETURN values                                  54
+  functions answering on every path              29
+  assignments                                   147
+  arguments                                     302
+  RETURN values                                  56
   operands of a comparison or an operator       162
   CASE labels                                     0
   THREAD arguments                                0
@@ -40,7 +40,7 @@ TRUSTED -- outside what the checker can see
 COUNTED -- how much there was to check
   CASE statements                                 8
   RAISE statements                               44
-  handlers                                       16
+  handlers                                       17
   NEW in the frame                                0
   NEW in a named pool                             6
   calls of a STR form with a UTF twin             0

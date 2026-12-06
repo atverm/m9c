@@ -1077,9 +1077,14 @@ L_hdl_m9t1: ;
     m = msg;
     l = line;
     c = col;
-    { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s5, 5 }), m, err)) m9t3 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s5, 5 }), m, err); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
-    err->i[0] = l;
-    err->i[1] = c;
+    {
+      __auto_type m9t3 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s5, 5 }), m, err);
+      __auto_type m9t4 = l;
+      __auto_type m9t5 = c;
+    { __typeof__(m9t3) m9t6 = m9t3; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 2163, m9pn);
     goto L_ret;
@@ -1093,9 +1098,14 @@ L_hdl_m9t1: ;
     m = msg;
     l = line;
     c = col;
-    { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s6, 5 }), m, err)) m9t4 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s6, 5 }), m, err); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
-    err->i[0] = l;
-    err->i[1] = c;
+    {
+      __auto_type m9t7 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s6, 5 }), m, err);
+      __auto_type m9t8 = l;
+      __auto_type m9t9 = c;
+    { __typeof__(m9t7) m9t10 = m9t7; err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
+    err->i[0] = m9t8;
+    err->i[1] = m9t9;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 2166, m9pn);
     goto L_ret;
@@ -1116,42 +1126,42 @@ L_dn_m9t2: ;
   st.nids = INT64_C(0);
   b = base;
   lang = ((m9_sl_UTF8){ NULL, 0 });
-  bool m9t5 = (Rdf_IsRdf (root, err) && Text_EqUtf (root->local, ((m9_sl_UTF8){ (uint8_t *) m9s7, 3 }), err));
+  bool m9t11 = (Rdf_IsRdf (root, err) && Text_EqUtf (root->local, ((m9_sl_UTF8){ (uint8_t *) m9s7, 3 }), err));
   if (err->exc) { m9ln = 2174; goto L_ret; };
-  if (m9t5) {
+  if (m9t11) {
     Rdf_Scoped (root, &(st), err->res, &(b), &(lang), err);
     if (err->exc) { m9ln = 2175; goto L_ret; };
-    { __typeof__(i) m9t6to;
+    { __typeof__(i) m9t12to;
     i = INT64_C(0);
-    m9t6to = m9_sub_i64 ((root->attrs).len, INT64_C(1), err);
+    m9t12to = m9_sub_i64 ((root->attrs).len, INT64_C(1), err);
     if (err->exc) { m9ln = 2176; goto L_ret; };
-    if (i <= m9t6to) for (;;) {
+    if (i <= m9t12to) for (;;) {
       M9_YCHK ();
       { __typeof__((*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).ns) m9a1 = (*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).ns;
         if (err->exc) { m9ln = 2177; goto L_ret; };
-      bool m9t8 = (!(({ bool m9t7 = Text_EqUtf (m9a1, ((m9_sl_UTF8){ (uint8_t *) m9s8, 29 }), err); if (!m9t7) { { __typeof__((*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).ns) m9a2 = (*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 2177; goto L_ret; }; m9t7 = (Text_EqUtf (m9a2, ((m9_sl_UTF8){ (uint8_t *) m9s9, 36 }), err)); } } m9t7; })));
+      bool m9t14 = (!(({ bool m9t13 = Text_EqUtf (m9a1, ((m9_sl_UTF8){ (uint8_t *) m9s8, 29 }), err); if (!m9t13) { { __typeof__((*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).ns) m9a2 = (*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 2177; goto L_ret; }; m9t13 = (Text_EqUtf (m9a2, ((m9_sl_UTF8){ (uint8_t *) m9s9, 36 }), err)); } } m9t13; })));
       if (err->exc) { m9ln = 2177; goto L_ret; };
-      if (m9t8) {
+      if (m9t14) {
         { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s10, 25 }), (*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).name, err)) m9a3 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s10, 25 }), (*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).name, err);
           if (err->exc) { m9ln = 2178; goto L_ret; };
         Rdf_XFail (m9a3, err);
         if (err->exc) { m9ln = 2178; goto L_ret; };
         }
       } }
-      if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t12to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    bool m9t9 = (!Rdf_ContentIsElements (root, err));
+    bool m9t15 = (!Rdf_ContentIsElements (root, err));
     if (err->exc) { m9ln = 2181; goto L_ret; };
-    if (m9t9) {
+    if (m9t15) {
       Rdf_XFail (((m9_sl_UTF8){ (uint8_t *) m9s11, 25 }), err);
       if (err->exc) { m9ln = 2181; goto L_ret; };
     }
-    { __typeof__(i) m9t10to;
+    { __typeof__(i) m9t16to;
     i = INT64_C(0);
-    m9t10to = m9_sub_i64 ((root->kids).len, INT64_C(1), err);
+    m9t16to = m9_sub_i64 ((root->kids).len, INT64_C(1), err);
     if (err->exc) { m9ln = 2182; goto L_ret; };
-    if (i <= m9t10to) for (;;) {
+    if (i <= m9t16to) for (;;) {
       M9_YCHK ();
       { __typeof__(({ __auto_type m9n = ((*(Xml_Element * *) m9_at (root->kids.p, i, root->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a4 = ({ __auto_type m9n = ((*(Xml_Element * *) m9_at (root->kids.p, i, root->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
         if (err->exc) { m9ln = 2183; goto L_ret; };
@@ -1160,7 +1170,7 @@ L_dn_m9t2: ;
         t = m9v;
       }
       }
-      if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t16to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
   } else {
@@ -1221,9 +1231,14 @@ L_hdl_m9t3: ;
     m = msg;
     l = line;
     cc = col;
-    { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s12, 6 }), m, err)) m9t5 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s12, 6 }), m, err); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
-    err->i[0] = l;
-    err->i[1] = cc;
+    {
+      __auto_type m9t5 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s12, 6 }), m, err);
+      __auto_type m9t6 = l;
+      __auto_type m9t7 = cc;
+    { __typeof__(m9t5) m9t8 = m9t5; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
+    err->i[0] = m9t6;
+    err->i[1] = m9t7;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3463, m9pn);
     goto L_hdl_m9t1;
@@ -1267,17 +1282,17 @@ L_dn_m9t4: ;
     Rdf_MapElement (&(scratch), &(st), err->res, &(nm), err->res, true, x, ((m9_sl_UTF8){ NULL, 0 }), ((m9_sl_UTF8){ NULL, 0 }), false, NULL, err);
     if (err->exc) { m9ln = 3474; goto L_hdl_m9t1; };
   } }
-  { __typeof__(i) m9t6to;
+  { __typeof__(i) m9t9to;
   i = INT64_C(0);
-  m9t6to = m9_sub_i64 (nm.n, INT64_C(1), err);
+  m9t9to = m9_sub_i64 (nm.n, INT64_C(1), err);
   if (err->exc) { m9ln = 3478; goto L_hdl_m9t1; };
-  if (i <= m9t6to) for (;;) {
+  if (i <= m9t9to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err))) m9a5 = (*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 3479; goto L_hdl_m9t1; };
-    bool m9t7 = Rdf_IsBlankId (m9a5, err);
+    bool m9t10 = Rdf_IsBlankId (m9a5, err);
     if (err->exc) { m9ln = 3479; goto L_hdl_m9t1; };
-    if (m9t7) {
+    if (m9t10) {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err))) m9a6 = (*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err));
         if (err->exc) { m9ln = 3479; goto L_hdl_m9t1; };
       { __typeof__(m9_utf_slice ((*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err)), INT64_C(2), m9_sub_i64 (Text_BLen (m9a6, err), INT64_C(2), err), err)) m9a7 = m9_utf_slice ((*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err)), INT64_C(2), m9_sub_i64 (Text_BLen (m9a6, err), INT64_C(2), err), err);
@@ -1299,9 +1314,9 @@ L_dn_m9t4: ;
     } }
     { __typeof__((*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err))) m9a9 = (*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 3482; goto L_hdl_m9t1; };
-    bool m9t10 = ({ bool m9t9 = Rdf_IsAbsolute (m9a9, err); if (!m9t9) { { __typeof__((*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err))) m9a10 = (*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 3482; goto L_hdl_m9t1; }; m9t9 = (Rdf_IsBlankId (m9a10, err)); } } m9t9; });
+    bool m9t13 = ({ bool m9t12 = Rdf_IsAbsolute (m9a9, err); if (!m9t12) { { __typeof__((*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err))) m9a10 = (*(m9_sl_UTF8 *) m9_at (nm.ids.p, i, nm.ids.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 3482; goto L_hdl_m9t1; }; m9t12 = (Rdf_IsBlankId (m9a10, err)); } } m9t12; });
     if (err->exc) { m9ln = 3482; goto L_hdl_m9t1; };
-    if (m9t10) {
+    if (m9t13) {
       { __typeof__(({ __auto_type m9n = ((*(Json_Node * *) m9_at (nm.nodes.p, i, nm.nodes.len, sizeof (Json_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a11 = ({ __auto_type m9n = ((*(Json_Node * *) m9_at (nm.nodes.p, i, nm.nodes.len, sizeof (Json_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
         if (err->exc) { m9ln = 3483; goto L_hdl_m9t1; };
       { __typeof__(names) m9v = Rdf_SortedNames (m9a11, err);
@@ -1309,17 +1324,17 @@ L_dn_m9t4: ;
         names = m9v;
       }
       }
-      { __typeof__(j) m9t11to;
+      { __typeof__(j) m9t14to;
       j = INT64_C(0);
-      m9t11to = m9_sub_i64 ((names).len, INT64_C(1), err);
+      m9t14to = m9_sub_i64 ((names).len, INT64_C(1), err);
       if (err->exc) { m9ln = 3484; goto L_hdl_m9t1; };
-      if (j <= m9t11to) for (;;) {
+      if (j <= m9t14to) for (;;) {
         M9_YCHK ();
         { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err))) m9a12 = (*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err));
           if (err->exc) { m9ln = 3485; goto L_hdl_m9t1; };
-        bool m9t12 = Text_EqUtf (m9a12, ((m9_sl_UTF8){ (uint8_t *) m9s13, 5 }), err);
+        bool m9t15 = Text_EqUtf (m9a12, ((m9_sl_UTF8){ (uint8_t *) m9s13, 5 }), err);
         if (err->exc) { m9ln = 3485; goto L_hdl_m9t1; };
-        if (m9t12) {
+        if (m9t15) {
           { __typeof__(({ __auto_type m9n = ((*(Json_Node * *) m9_at (nm.nodes.p, i, nm.nodes.len, sizeof (Json_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a13 = ({ __auto_type m9n = ((*(Json_Node * *) m9_at (nm.nodes.p, i, nm.nodes.len, sizeof (Json_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
             if (err->exc) { m9ln = 3486; goto L_hdl_m9t1; };
           { __typeof__(arr) m9v = Rdf_JGet (m9a13, ((m9_sl_UTF8){ (uint8_t *) m9s14, 5 }), err);
@@ -1327,11 +1342,11 @@ L_dn_m9t4: ;
             arr = m9v;
           }
           }
-          { __typeof__(k) m9t13to;
+          { __typeof__(k) m9t16to;
           k = INT64_C(0);
-          m9t13to = m9_sub_i64 (Rdf_Items (arr, err), INT64_C(1), err);
+          m9t16to = m9_sub_i64 (Rdf_Items (arr, err), INT64_C(1), err);
           if (err->exc) { m9ln = 3487; goto L_hdl_m9t1; };
-          if (k <= m9t13to) for (;;) {
+          if (k <= m9t16to) for (;;) {
             M9_YCHK ();
             { __typeof__(Json_Item (arr, k, err)) m9a14 = Json_Item (arr, k, err);
               if (err->exc) { m9ln = 3488; goto L_hdl_m9t1; };
@@ -1340,9 +1355,9 @@ L_dn_m9t4: ;
               m = m9v;
             }
             }
-            bool m9t14 = Rdf_IsBlankId (m, err);
+            bool m9t17 = Rdf_IsBlankId (m, err);
             if (err->exc) { m9ln = 3489; goto L_hdl_m9t1; };
-            if (m9t14) {
+            if (m9t17) {
               { __typeof__(m) m9v = Rdf_BlankFor (&(scratch), &(st), err->res, m, err);
                 if (err->exc) { m9ln = 3489; goto L_hdl_m9t1; };
                 m = m9v;
@@ -1365,15 +1380,15 @@ L_dn_m9t4: ;
               }
               }
             }
-            if ((uint64_t) m9t13to - (uint64_t) k < (uint64_t) 1) break;
+            if ((uint64_t) m9t16to - (uint64_t) k < (uint64_t) 1) break;
             k += 1;
           } }
         } else {
           { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err))) m9a18 = (*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err));
             if (err->exc) { m9ln = 3491; goto L_hdl_m9t1; };
-          bool m9t17 = ({ bool m9t16 = ({ bool m9t15 = Rdf_IsKeyword (m9a18, err); if (!m9t15) { { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err))) m9a19 = (*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 3491; goto L_hdl_m9t1; }; m9t15 = (Rdf_IsBlankId (m9a19, err)); } } m9t15; }); if (!m9t16) { { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err))) m9a20 = (*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 3491; goto L_hdl_m9t1; }; m9t16 = ((!Rdf_IsAbsolute (m9a20, err))); } } m9t16; });
+          bool m9t20 = ({ bool m9t19 = ({ bool m9t18 = Rdf_IsKeyword (m9a18, err); if (!m9t18) { { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err))) m9a19 = (*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 3491; goto L_hdl_m9t1; }; m9t18 = (Rdf_IsBlankId (m9a19, err)); } } m9t18; }); if (!m9t19) { { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err))) m9a20 = (*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 3491; goto L_hdl_m9t1; }; m9t19 = ((!Rdf_IsAbsolute (m9a20, err))); } } m9t19; });
           if (err->exc) { m9ln = 3491; goto L_hdl_m9t1; };
-          if (m9t17) {
+          if (m9t20) {
         } else {
           { __typeof__(({ __auto_type m9n = ((*(Json_Node * *) m9_at (nm.nodes.p, i, nm.nodes.len, sizeof (Json_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a21 = ({ __auto_type m9n = ((*(Json_Node * *) m9_at (nm.nodes.p, i, nm.nodes.len, sizeof (Json_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
             if (err->exc) { m9ln = 3496; goto L_hdl_m9t1; };
@@ -1385,17 +1400,17 @@ L_dn_m9t4: ;
           }
           }
           }
-          { __typeof__(k) m9t18to;
+          { __typeof__(k) m9t21to;
           k = INT64_C(0);
-          m9t18to = m9_sub_i64 (Rdf_Items (arr, err), INT64_C(1), err);
+          m9t21to = m9_sub_i64 (Rdf_Items (arr, err), INT64_C(1), err);
           if (err->exc) { m9ln = 3497; goto L_hdl_m9t1; };
-          if (k <= m9t18to) for (;;) {
+          if (k <= m9t21to) for (;;) {
             M9_YCHK ();
             { __typeof__(Json_Item (arr, k, err)) m9a23 = Json_Item (arr, k, err);
               if (err->exc) { m9ln = 3498; goto L_hdl_m9t1; };
-            bool m9t19 = Rdf_IsListObj (m9a23, err);
+            bool m9t22 = Rdf_IsListObj (m9a23, err);
             if (err->exc) { m9ln = 3498; goto L_hdl_m9t1; };
-            if (m9t19) {
+            if (m9t22) {
               { __typeof__(Json_Item (arr, k, err)) m9a24 = Json_Item (arr, k, err);
                 if (err->exc) { m9ln = 3500; goto L_hdl_m9t1; };
               { __typeof__(Rdf_JGet (m9a24, ((m9_sl_UTF8){ (uint8_t *) m9s17, 5 }), err)) m9a25 = Rdf_JGet (m9a24, ((m9_sl_UTF8){ (uint8_t *) m9s17, 5 }), err);
@@ -1433,15 +1448,15 @@ L_dn_m9t4: ;
                 }
               }
             } }
-            if ((uint64_t) m9t18to - (uint64_t) k < (uint64_t) 1) break;
+            if ((uint64_t) m9t21to - (uint64_t) k < (uint64_t) 1) break;
             k += 1;
           } }
         } } } }
-        if ((uint64_t) m9t11to - (uint64_t) j < (uint64_t) 1) break;
+        if ((uint64_t) m9t14to - (uint64_t) j < (uint64_t) 1) break;
         j += 1;
       } }
     } }
-    if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t9to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   err->res = m9res;
@@ -1452,9 +1467,14 @@ L_hdl_m9t1: ;
   if (err->exc == &Json_TypeMismatch) {
     m9_sl_UTF8 m = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) m;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s18, 16 })) m9t20 = ((m9_sl_UTF8){ (uint8_t *) m9s18, 16 }); err->s[0].p = m9t20.p; err->s[0].len = m9t20.len; m9_pay_keep (err, 0, sizeof (*m9t20.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t23 = ((m9_sl_UTF8){ (uint8_t *) m9s18, 16 });
+      __auto_type m9t24 = INT64_C(0);
+      __auto_type m9t25 = INT64_C(0);
+    { __typeof__(m9t23) m9t26 = m9t23; err->s[0].p = m9t26.p; err->s[0].len = m9t26.len; m9_pay_keep (err, 0, sizeof (*m9t26.p)); }
+    err->i[0] = m9t24;
+    err->i[1] = m9t25;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3513, m9pn);
     goto L_ret;
@@ -1462,9 +1482,14 @@ L_hdl_m9t1: ;
   }
   if (err->exc == &m9_exc_IndexError) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s19, 16 })) m9t21 = ((m9_sl_UTF8){ (uint8_t *) m9s19, 16 }); err->s[0].p = m9t21.p; err->s[0].len = m9t21.len; m9_pay_keep (err, 0, sizeof (*m9t21.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t27 = ((m9_sl_UTF8){ (uint8_t *) m9s19, 16 });
+      __auto_type m9t28 = INT64_C(0);
+      __auto_type m9t29 = INT64_C(0);
+    { __typeof__(m9t27) m9t30 = m9t27; err->s[0].p = m9t30.p; err->s[0].len = m9t30.len; m9_pay_keep (err, 0, sizeof (*m9t30.p)); }
+    err->i[0] = m9t28;
+    err->i[1] = m9t29;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3514, m9pn);
     goto L_ret;
@@ -2216,8 +2241,12 @@ Rdf_Triple Rdf_Get (Rdf_Graph * g, int64_t i, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   Rdf_Triple m9ret = {0};
   if (((i < INT64_C(0)) || (i >= g->n))) {
-    err->i[0] = i;
-    err->i[1] = g->n;
+    {
+      __auto_type m9t1 = i;
+      __auto_type m9t2 = g->n;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 228, m9pn);
     goto L_ret;
@@ -2731,9 +2760,14 @@ static void Rdf_Fail (Rdf_Reader *r, m9_pool *r_pool, m9_sl_UTF8 msg, m9_state *
   err->res = &m9frame;
   static const char m9pn[] = "Rdf.Fail"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__(msg) m9t1 = msg; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-  err->i[0] = (*r).line;
-  err->i[1] = m9_add_i64 (m9_sub_i64 ((*r).pos, (*r).lineStart, err), INT64_C(1), err);
+  {
+    __auto_type m9t1 = msg;
+    __auto_type m9t2 = (*r).line;
+    __auto_type m9t3 = m9_add_i64 (m9_sub_i64 ((*r).pos, (*r).lineStart, err), INT64_C(1), err);
+  { __typeof__(m9t1) m9t4 = m9t1; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+  err->i[0] = m9t2;
+  err->i[1] = m9t3;
+  }
   m9_raise (err, &Rdf_SyntaxError);
   m9_site (err, 259, m9pn);
   goto L_ret;
@@ -6518,9 +6552,14 @@ static void Rdf_XFail (m9_sl_UTF8 msg, m9_state *err)
   err->res = &m9frame;
   static const char m9pn[] = "Rdf.XFail"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__(msg) m9t1 = msg; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-  err->i[0] = INT64_C(0);
-  err->i[1] = INT64_C(0);
+  {
+    __auto_type m9t1 = msg;
+    __auto_type m9t2 = INT64_C(0);
+    __auto_type m9t3 = INT64_C(0);
+  { __typeof__(m9t1) m9t4 = m9t1; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+  err->i[0] = m9t2;
+  err->i[1] = m9t3;
+  }
   m9_raise (err, &Rdf_SyntaxError);
   m9_site (err, 1612, m9pn);
   goto L_ret;
@@ -8461,16 +8500,26 @@ static void Rdf_JFail (m9_sl_UTF8 code, m9_sl_UTF8 what, m9_state *err)
   bool m9t1 = (Text_BLen (what, err) == INT64_C(0));
   if (err->exc) { m9ln = 2245; goto L_ret; };
   if (m9t1) {
-    { __typeof__(code) m9t2 = code; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t2 = code;
+      __auto_type m9t3 = INT64_C(0);
+      __auto_type m9t4 = INT64_C(0);
+    { __typeof__(m9t2) m9t5 = m9t2; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 2245, m9pn);
     goto L_ret;
   }
-  { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, code, ((m9_sl_UTF8){ (uint8_t *) m9s343, 2 }), err), what, err)) m9t3 = m9_utf_cat (err->res, m9_utf_cat (err->res, code, ((m9_sl_UTF8){ (uint8_t *) m9s343, 2 }), err), what, err); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
-  err->i[0] = INT64_C(0);
-  err->i[1] = INT64_C(0);
+  {
+    __auto_type m9t6 = m9_utf_cat (err->res, m9_utf_cat (err->res, code, ((m9_sl_UTF8){ (uint8_t *) m9s343, 2 }), err), what, err);
+    __auto_type m9t7 = INT64_C(0);
+    __auto_type m9t8 = INT64_C(0);
+  { __typeof__(m9t6) m9t9 = m9t6; err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
+  err->i[0] = m9t7;
+  err->i[1] = m9t8;
+  }
   m9_raise (err, &Rdf_SyntaxError);
   m9_site (err, 2246, m9pn);
   goto L_ret;
@@ -9802,9 +9851,14 @@ L_hdl_m9t1: ;
   if (err->exc == &Json_TypeMismatch) {
     m9_sl_UTF8 m = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) m;
     err->exc = NULL;
-    { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s410, 25 }), term, err)) m9t36 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s410, 25 }), term, err); err->s[0].p = m9t36.p; err->s[0].len = m9t36.len; m9_pay_keep (err, 0, sizeof (*m9t36.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t36 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s410, 25 }), term, err);
+      __auto_type m9t37 = INT64_C(0);
+      __auto_type m9t38 = INT64_C(0);
+    { __typeof__(m9t36) m9t39 = m9t36; err->s[0].p = m9t39.p; err->s[0].len = m9t39.len; m9_pay_keep (err, 0, sizeof (*m9t39.p)); }
+    err->i[0] = m9t37;
+    err->i[1] = m9t38;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 2635, m9pn);
     goto L_ret;
@@ -10046,9 +10100,14 @@ L_hdl_m9t1: ;
   if (err->exc == &Json_TypeMismatch) {
     m9_sl_UTF8 m = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) m;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s426, 21 })) m9t26 = ((m9_sl_UTF8){ (uint8_t *) m9s426, 21 }); err->s[0].p = m9t26.p; err->s[0].len = m9t26.len; m9_pay_keep (err, 0, sizeof (*m9t26.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t26 = ((m9_sl_UTF8){ (uint8_t *) m9s426, 21 });
+      __auto_type m9t27 = INT64_C(0);
+      __auto_type m9t28 = INT64_C(0);
+    { __typeof__(m9t26) m9t29 = m9t26; err->s[0].p = m9t29.p; err->s[0].len = m9t29.len; m9_pay_keep (err, 0, sizeof (*m9t29.p)); }
+    err->i[0] = m9t27;
+    err->i[1] = m9t28;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 2703, m9pn);
     goto L_ret;
@@ -10056,9 +10115,14 @@ L_hdl_m9t1: ;
   }
   if (err->exc == &m9_exc_IndexError) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s427, 21 })) m9t27 = ((m9_sl_UTF8){ (uint8_t *) m9s427, 21 }); err->s[0].p = m9t27.p; err->s[0].len = m9t27.len; m9_pay_keep (err, 0, sizeof (*m9t27.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t30 = ((m9_sl_UTF8){ (uint8_t *) m9s427, 21 });
+      __auto_type m9t31 = INT64_C(0);
+      __auto_type m9t32 = INT64_C(0);
+    { __typeof__(m9t30) m9t33 = m9t30; err->s[0].p = m9t33.p; err->s[0].len = m9t33.len; m9_pay_keep (err, 0, sizeof (*m9t33.p)); }
+    err->i[0] = m9t31;
+    err->i[1] = m9t32;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 2704, m9pn);
     goto L_ret;
@@ -10432,9 +10496,14 @@ L_hdl_m9t1: ;
   if (err->exc == &Json_TypeMismatch) {
     m9_sl_UTF8 m = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) m;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s440, 20 })) m9t13 = ((m9_sl_UTF8){ (uint8_t *) m9s440, 20 }); err->s[0].p = m9t13.p; err->s[0].len = m9t13.len; m9_pay_keep (err, 0, sizeof (*m9t13.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t13 = ((m9_sl_UTF8){ (uint8_t *) m9s440, 20 });
+      __auto_type m9t14 = INT64_C(0);
+      __auto_type m9t15 = INT64_C(0);
+    { __typeof__(m9t13) m9t16 = m9t13; err->s[0].p = m9t16.p; err->s[0].len = m9t16.len; m9_pay_keep (err, 0, sizeof (*m9t16.p)); }
+    err->i[0] = m9t14;
+    err->i[1] = m9t15;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 2822, m9pn);
     goto L_ret;
@@ -11349,9 +11418,14 @@ L_hdl_m9t1: ;
   if (err->exc == &Json_TypeMismatch) {
     m9_sl_UTF8 m = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) m;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s535, 16 })) m9t81 = ((m9_sl_UTF8){ (uint8_t *) m9s535, 16 }); err->s[0].p = m9t81.p; err->s[0].len = m9t81.len; m9_pay_keep (err, 0, sizeof (*m9t81.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t81 = ((m9_sl_UTF8){ (uint8_t *) m9s535, 16 });
+      __auto_type m9t82 = INT64_C(0);
+      __auto_type m9t83 = INT64_C(0);
+    { __typeof__(m9t81) m9t84 = m9t81; err->s[0].p = m9t84.p; err->s[0].len = m9t84.len; m9_pay_keep (err, 0, sizeof (*m9t84.p)); }
+    err->i[0] = m9t82;
+    err->i[1] = m9t83;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3074, m9pn);
     goto L_ret;
@@ -11359,9 +11433,14 @@ L_hdl_m9t1: ;
   }
   if (err->exc == &m9_exc_IndexError) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s536, 16 })) m9t82 = ((m9_sl_UTF8){ (uint8_t *) m9s536, 16 }); err->s[0].p = m9t82.p; err->s[0].len = m9t82.len; m9_pay_keep (err, 0, sizeof (*m9t82.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t85 = ((m9_sl_UTF8){ (uint8_t *) m9s536, 16 });
+      __auto_type m9t86 = INT64_C(0);
+      __auto_type m9t87 = INT64_C(0);
+    { __typeof__(m9t85) m9t88 = m9t85; err->s[0].p = m9t88.p; err->s[0].len = m9t88.len; m9_pay_keep (err, 0, sizeof (*m9t88.p)); }
+    err->i[0] = m9t86;
+    err->i[1] = m9t87;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3075, m9pn);
     goto L_ret;
@@ -12039,9 +12118,14 @@ L_hdl_m9t1: ;
   if (err->exc == &Json_TypeMismatch) {
     m9_sl_UTF8 m = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) m;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s563, 16 })) m9t23 = ((m9_sl_UTF8){ (uint8_t *) m9s563, 16 }); err->s[0].p = m9t23.p; err->s[0].len = m9t23.len; m9_pay_keep (err, 0, sizeof (*m9t23.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t23 = ((m9_sl_UTF8){ (uint8_t *) m9s563, 16 });
+      __auto_type m9t24 = INT64_C(0);
+      __auto_type m9t25 = INT64_C(0);
+    { __typeof__(m9t23) m9t26 = m9t23; err->s[0].p = m9t26.p; err->s[0].len = m9t26.len; m9_pay_keep (err, 0, sizeof (*m9t26.p)); }
+    err->i[0] = m9t24;
+    err->i[1] = m9t25;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3307, m9pn);
     goto L_ret;
@@ -12049,9 +12133,14 @@ L_hdl_m9t1: ;
   }
   if (err->exc == &m9_exc_IndexError) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s564, 16 })) m9t24 = ((m9_sl_UTF8){ (uint8_t *) m9s564, 16 }); err->s[0].p = m9t24.p; err->s[0].len = m9t24.len; m9_pay_keep (err, 0, sizeof (*m9t24.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t27 = ((m9_sl_UTF8){ (uint8_t *) m9s564, 16 });
+      __auto_type m9t28 = INT64_C(0);
+      __auto_type m9t29 = INT64_C(0);
+    { __typeof__(m9t27) m9t30 = m9t27; err->s[0].p = m9t30.p; err->s[0].len = m9t30.len; m9_pay_keep (err, 0, sizeof (*m9t30.p)); }
+    err->i[0] = m9t28;
+    err->i[1] = m9t29;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3308, m9pn);
     goto L_ret;
@@ -12465,9 +12554,14 @@ L_hdl_m9t1: ;
   if (err->exc == &Json_TypeMismatch) {
     m9_sl_UTF8 m = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) m;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s591, 16 })) m9t19 = ((m9_sl_UTF8){ (uint8_t *) m9s591, 16 }); err->s[0].p = m9t19.p; err->s[0].len = m9t19.len; m9_pay_keep (err, 0, sizeof (*m9t19.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t19 = ((m9_sl_UTF8){ (uint8_t *) m9s591, 16 });
+      __auto_type m9t20 = INT64_C(0);
+      __auto_type m9t21 = INT64_C(0);
+    { __typeof__(m9t19) m9t22 = m9t19; err->s[0].p = m9t22.p; err->s[0].len = m9t22.len; m9_pay_keep (err, 0, sizeof (*m9t22.p)); }
+    err->i[0] = m9t20;
+    err->i[1] = m9t21;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3408, m9pn);
     goto L_ret;
@@ -12595,9 +12689,14 @@ L_hdl_m9t1: ;
   if (err->exc == &Json_TypeMismatch) {
     m9_sl_UTF8 m = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) m;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s602, 16 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s602, 16 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s602, 16 });
+      __auto_type m9t5 = INT64_C(0);
+      __auto_type m9t6 = INT64_C(0);
+    { __typeof__(m9t4) m9t7 = m9t4; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
+    err->i[0] = m9t5;
+    err->i[1] = m9t6;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3436, m9pn);
     goto L_ret;
@@ -12605,9 +12704,14 @@ L_hdl_m9t1: ;
   }
   if (err->exc == &m9_exc_IndexError) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s603, 16 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s603, 16 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s603, 16 });
+      __auto_type m9t9 = INT64_C(0);
+      __auto_type m9t10 = INT64_C(0);
+    { __typeof__(m9t8) m9t11 = m9t8; err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
+    err->i[0] = m9t9;
+    err->i[1] = m9t10;
+    }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3437, m9pn);
     goto L_ret;

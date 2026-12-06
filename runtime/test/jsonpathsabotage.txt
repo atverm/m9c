@@ -1,0 +1,176 @@
+# The breaks of Json.Path (corpus/Json.m9) that jsonpath.sh (jsonpath.py,
+# the RFC 9535 suite judging) or JsonTest must see.  Sabotage.m9's form:
+# @name says what the edit breaks and, after the dash, text of the FAIL
+# line that must appear; @file names the file from the root.  Run by
+# hand (2026-12-05: 19 of 19 red): build jsonpath/JsonPathCts.m9 and
+# corpus/JsonTest.m9 against a copy of corpus/ with the edit, run
+# jsonpath.py and JsonTest on it, and look for the text in their output.
+
+@name a negative index does not count from the end -- the first node differs
+@file corpus/Json.m9
+@old
+        IF at < 0 THEN at := count + at END ;
+@new
+@end
+
+@name != is read as == -- the first node differs
+@file corpus/Json.m9
+@old
+  ELSIF ch = '!' AND ch2 = '=' THEN eq := FALSE
+@new
+  ELSIF ch = '!' AND ch2 = '=' THEN eq := TRUE
+@end
+
+@name two paths that select nothing are not equal -- the first node differs
+@file corpus/Json.m9
+@old
+    same := b IS NONE
+@new
+    same := FALSE
+@end
+
+@name strings compare as written, not decoded -- strings are equal decoded
+@file corpus/Json.m9
+@old
+      | Str (s2) : RETURN Text.Eq (Plain (s), Plain (s2))
+@new
+      | Str (s2) : RETURN Text.Eq (s, s2)
+@end
+
+@name 1 and 1.0 are not equal -- the first node differs
+@file corpus/Json.m9
+@old
+          RETURN AsF64 (a) = AsF64 (b)
+@new
+          RETURN FALSE
+@end
+
+@name arrays of one length are equal -- arrays are equal by their elements
+@file corpus/Json.m9
+@old
+              IF NOT Same (ea, eb) THEN RETURN FALSE END ;
+@new
+@end
+
+@name an object equals one with more members -- objects are equal by their members
+@file corpus/Json.m9
+@old
+          RETURN n = m
+@new
+          RETURN TRUE
+@end
+
+@name a filter does not look at an object's member values -- a filter over member values
+@file corpus/Json.m9
+@old
+    | Object (first2) : kid := first2
+@new
+    | Object (first2) : kid := NONE
+@end
+
+@name a member is found by its name as written, not decoded -- the first node differs
+@file corpus/Json.m9
+@old
+      IF Text.Eq (Plain (m.name), name) THEN RETURN SOME (m) END ;
+@new
+      IF Text.Eq (m.name, name) THEN RETURN SOME (m) END ;
+@end
+
+@name the wildcard is answered as the first element -- and not refused as such
+@file corpus/Json.m9
+@old
+      ELSIF ch = '*' THEN
+        RAISE ParseError ('JSONPath: outside the subset: the wildcard', 1, pos + 1)
+      ELSIF ch = ':' THEN
+@new
+      ELSIF ch = '*' THEN
+        pos := pos + 1 ;
+        cur := PIndex (cur, 0)
+      ELSIF ch = ':' THEN
+@end
+
+@name an index may open with 0 -- an invalid selector is not refused
+@file corpus/Json.m9
+@old
+  IF PAt (p, pos) = '0' AND (neg OR PDigit (PAt (p, pos + 1))) THEN
+@new
+  IF FALSE THEN
+@end
+
+@name text after the path is ignored -- an invalid selector is not refused
+@file corpus/Json.m9
+@old
+  IF pos # Text.BLen (path) THEN
+@new
+  IF FALSE THEN
+@end
+
+@name a control character is taken in a string -- an invalid selector is not refused
+@file corpus/Json.m9
+@old
+    ELSIF ORD (ch) < 32 THEN
+@new
+    ELSIF FALSE THEN
+@end
+
+@name the other quote may be escaped in a string -- an invalid selector is not refused
+@file corpus/Json.m9
+@old
+      IF ch = q OR ch = '/' OR ORD (ch) = 92 THEN DynStr.AppendChar (d, ch)
+@new
+      IF PQuote (ch) OR ch = '/' OR ORD (ch) = 92 THEN DynStr.AppendChar (d, ch)
+@end
+
+@name a number may open with 0, in a document and in a comparison -- an invalid selector is not refused
+@file corpus/Json.m9
+@old
+  IF Cur (c) = '0' AND c.pos + 1 < Text.BLen (c.src) THEN
+@new
+  IF FALSE THEN
+@end
+
+@name $ in a comparison is the element, not the root -- the element named by another member
+@file corpus/Json.m9
+@old
+    RETURN PWalk (p, pos, root, SOME (root), TRUE)
+@new
+    RETURN PWalk (p, pos, root, cur, TRUE)
+@end
+
+@name an index beyond 2^53 - 1 is taken -- an invalid selector is not refused
+@file corpus/Json.m9
+@old
+  IF v > 9007199254740991 THEN
+@new
+  IF FALSE THEN
+@end
+
+@name a filter stops at the first element that holds -- the walk goes on to the next element that holds
+@file corpus/Json.m9
+@old
+      IF r IS SOME hit THEN
+        pos := endPos ;
+        RETURN SOME (hit)
+      END
+@new
+      pos := endPos ;
+      RETURN r
+@end
+
+@name a filter's bad comparison passes where the walk found nothing -- a bad path is refused where the walk found nothing
+@file corpus/Json.m9
+@old
+  holds := PCompare (p, pos, root, NONE) ;
+  PClose (p, pos) ;
+  r := PWalk (p, pos, root, NONE, FALSE) ;
+  endPos := pos ;
+@new
+  IF cur IS NONE THEN
+    WHILE pos < Text.BLen (p) DO pos := pos + 1 END ;
+    RETURN NONE
+  END ;
+  holds := PCompare (p, pos, root, NONE) ;
+  PClose (p, pos) ;
+  r := PWalk (p, pos, root, NONE, FALSE) ;
+  endPos := pos ;
+@end

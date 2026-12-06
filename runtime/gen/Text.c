@@ -10587,8 +10587,12 @@ uint32_t Text_BChar (m9_sl_UTF8 u, int64_t i, m9_state *err)
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    err->i[0] = i;
-    err->i[1] = INT64_C(256);
+    {
+      __auto_type m9t3 = i;
+      __auto_type m9t4 = INT64_C(256);
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 1967, m9pn);
     goto L_ret;
@@ -10715,8 +10719,12 @@ uint32_t Text_CpAt (m9_sl_UTF8 u, int64_t x, m9_state *err)
   int64_t i = 0; (void) i;
   uint32_t c = 0; (void) c;
   if ((x < INT64_C(0))) {
-    err->i[0] = x;
-    err->i[1] = Text_CpCount (u, err);
+    {
+      __auto_type m9t1 = x;
+      __auto_type m9t2 = Text_CpCount (u, err);
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 2043, m9pn);
     goto L_ret;
@@ -10724,9 +10732,9 @@ uint32_t Text_CpAt (m9_sl_UTF8 u, int64_t x, m9_state *err)
   at = INT64_C(0);
   i = INT64_C(0);
   for (;;) {
-    bool m9t1 = (at < Text_BLen (u, err));
+    bool m9t3 = (at < Text_BLen (u, err));
     if (err->exc) { m9ln = 2046; goto L_ret; };
-    if (!(m9t1)) break;
+    if (!(m9t3)) break;
     M9_YCHK ();
     { __typeof__(c) m9v = Text_NextCp (u, &(at), err);
       if (err->exc) { m9ln = 2047; goto L_ret; };
@@ -10742,8 +10750,12 @@ uint32_t Text_CpAt (m9_sl_UTF8 u, int64_t x, m9_state *err)
       i = m9v;
     }
   }
-  err->i[0] = x;
-  err->i[1] = i;
+  {
+    __auto_type m9t4 = x;
+    __auto_type m9t5 = i;
+  err->i[0] = m9t4;
+  err->i[1] = m9t5;
+  }
   m9_raise (err, &m9_exc_IndexError);
   m9_site (err, 2051, m9pn);
   goto L_ret;
@@ -10770,19 +10782,27 @@ uint32_t Text_NextCp (m9_sl_UTF8 u, int64_t *at, m9_state *err)
   int64_t j = 0; (void) j;
   o = m9_utf_octets (u);
   if ((((*at) < INT64_C(0)) || ((*at) >= (o).len))) {
-    err->i[0] = (*at);
-    err->i[1] = (o).len;
+    {
+      __auto_type m9t1 = (*at);
+      __auto_type m9t2 = (o).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 2020, m9pn);
     goto L_ret;
   }
   { __typeof__((*(uint8_t *) m9_at (o.p, (*at), o.len, sizeof (uint8_t), err))) m9a1 = (*(uint8_t *) m9_at (o.p, (*at), o.len, sizeof (uint8_t), err));
     if (err->exc) { m9ln = 2021; goto L_ret; };
-  bool m9t1 = Text_IsCont (m9a1, err);
+  bool m9t3 = Text_IsCont (m9a1, err);
   if (err->exc) { m9ln = 2021; goto L_ret; };
-  if (m9t1) {
-    err->i[0] = (*at);
-    err->i[1] = (o).len;
+  if (m9t3) {
+    {
+      __auto_type m9t4 = (*at);
+      __auto_type m9t5 = (o).len;
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 2021, m9pn);
     goto L_ret;
@@ -10821,15 +10841,15 @@ uint32_t Text_NextCp (m9_sl_UTF8 u, int64_t *at, m9_state *err)
     }
     k = INT64_C(3);
   } } }
-  { __typeof__(j) m9t2to;
+  { __typeof__(j) m9t6to;
   j = INT64_C(1);
-  m9t2to = k;
-  if (j <= m9t2to) for (;;) {
+  m9t6to = k;
+  if (j <= m9t6to) for (;;) {
     { __typeof__(v) m9v = m9_add_i64 (m9_mul_i64 (v, INT64_C(64), err), (m9_sub_i64 ((int64_t)((*(uint8_t *) m9_at (o.p, m9_add_i64 ((*at), j, err), o.len, sizeof (uint8_t), err))), INT64_C(128), err)), err);
       if (err->exc) { m9ln = 2033; goto L_ret; };
       v = m9v;
     }
-    if ((uint64_t) m9t2to - (uint64_t) j < (uint64_t) 1) break;
+    if ((uint64_t) m9t6to - (uint64_t) j < (uint64_t) 1) break;
     j += 1;
   } }
   { __typeof__((*at)) m9v = m9_add_i64 (m9_add_i64 ((*at), k, err), INT64_C(1), err);
@@ -11188,8 +11208,12 @@ m9_sl_UTF8 Text_GrAt (m9_sl_UTF8 u, int64_t x, m9_state *err)
   int64_t i = 0; (void) i;
   m9_sl_UTF8 g = {0}; (void) g;
   if ((x < INT64_C(0))) {
-    err->i[0] = x;
-    err->i[1] = Text_GrCount (u, err);
+    {
+      __auto_type m9t1 = x;
+      __auto_type m9t2 = Text_GrCount (u, err);
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 2208, m9pn);
     goto L_ret;
@@ -11197,9 +11221,9 @@ m9_sl_UTF8 Text_GrAt (m9_sl_UTF8 u, int64_t x, m9_state *err)
   at = INT64_C(0);
   i = INT64_C(0);
   for (;;) {
-    bool m9t1 = (at < Text_BLen (u, err));
+    bool m9t3 = (at < Text_BLen (u, err));
     if (err->exc) { m9ln = 2211; goto L_ret; };
-    if (!(m9t1)) break;
+    if (!(m9t3)) break;
     M9_YCHK ();
     { __typeof__(g) m9v = Text_NextGr (u, &(at), err);
       if (err->exc) { m9ln = 2212; goto L_ret; };
@@ -11215,8 +11239,12 @@ m9_sl_UTF8 Text_GrAt (m9_sl_UTF8 u, int64_t x, m9_state *err)
       i = m9v;
     }
   }
-  err->i[0] = x;
-  err->i[1] = i;
+  {
+    __auto_type m9t4 = x;
+    __auto_type m9t5 = i;
+  err->i[0] = m9t4;
+  err->i[1] = m9t5;
+  }
   m9_raise (err, &m9_exc_IndexError);
   m9_site (err, 2216, m9pn);
   goto L_ret;

@@ -6,6 +6,7 @@
 #include "Io.h"
 #include "Bits.h"
 #include "Text.h"
+#include "Http.h"
 
 void Zip_m9init (m9_state *err);
 
@@ -31,6 +32,7 @@ extern const m9_exc Zip_Error;
 #define Zip_SigLoc64 INT64_C(117853008)
 #define Zip_SigCen INT64_C(33639248)
 #define Zip_SigLoc INT64_C(67324752)
+#define Zip_MaxHops INT64_C(10)
 #define Zip_WinSize INT64_C(32768)
 #define Zip_WinMask INT64_C(32767)
 #define Zip_FastBits INT64_C(10)
@@ -77,6 +79,7 @@ typedef struct { int64_t v[19]; } m9_arr_19_int64_t;
 #endif
 
 Zip_Archive * Zip_Open (m9_pool *pool, m9_sl_UTF8 path, m9_state *err);
+Zip_Archive * Zip_OpenUrl (m9_pool *pool, m9_sl_UTF8 url, m9_state *err);
 int64_t Zip_Count (Zip_Archive * a, m9_state *err);
 m9_sl_UTF8 Zip_NameAt (Zip_Archive * a, int64_t i, m9_state *err);
 int64_t Zip_SizeAt (Zip_Archive * a, int64_t i, m9_state *err);

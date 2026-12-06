@@ -1,0 +1,178 @@
+# The breaks of corpus/GeoJson.m9 and corpus/Json.m9 that GeoJsonTest
+# and JsonTest must see (runtime/test/gold/geojson: GDAL 3.12.4 and
+# json.loads judging).  Sabotage.m9's form: @name says what the edit
+# breaks and, after the dash, text of the FAIL line that must appear.
+# @file names the module when it is not GeoJson.m9, @test the test
+# when it is not GeoJsonTest.  Run by hand until Sabotage.m9 has a kind
+# for a corpus test: build the test against a copy of corpus/ with the
+# edit, run it from the root.
+
+@name intelliround's run of zeros not cut -- writes GDAL 3.12.4 bytes
+@old
+     At (s, len - 5) = '0' AND At (s, len - 6) = '0' THEN
+    RETURN SLICE (s, 0, len - 1)
+@new
+     At (s, len - 5) = '0' AND At (s, len - 6) = '7' THEN
+    RETURN SLICE (s, 0, len - 1)
+@end
+
+@name intelliround's eight-digit run of zeros not cut -- cuts a run of zeros
+@old
+        At (s, len - 8) = '0' AND At (s, len - 9) = '0' THEN
+    RETURN SLICE (s, 0, len - 8)
+@new
+        At (s, len - 8) = '0' AND At (s, len - 9) = '7' THEN
+    RETURN SLICE (s, 0, len - 8)
+@end
+
+@name intelliround's nines not carried -- carries a run of nines
+@old
+        cs[i] := CHR (ORD (cs[i]) + 1) ;
+@new
+        cs[i] := CHR (ORD (cs[i]) + 0) ;
+@end
+
+@name a whole coordinate written without its .0 -- writes GDAL 3.12.4 bytes: mixed
+@old
+  IF Text.BIs (s, n - 1, '.') THEN n := n + 1 END ;
+@new
+  IF Text.BIs (s, n - 1, '.') THEN n := n - 1 END ;
+@end
+
+@name a coordinate past 1e50 written as %.15f -- writes GDAL 3.12.4 bytes: hand
+@old
+  IF Math.Fabs (x) > 1.0E50 THEN RETURN Fmt.General (x, 17) END ;
+@new
+  IF Math.Fabs (x) > 1.0E300 THEN RETURN Fmt.General (x, 17) END ;
+@end
+
+@name a real retried down to 15 digits, not 14 -- writes GDAL 3.12.4 bytes: hand
+@old
+    WHILE NOT ok AND i >= 14 DO
+@new
+    WHILE NOT ok AND i >= 15 DO
+@end
+
+@name a whole real written without its .0 -- writes GDAL 3.12.4 bytes
+@old
+  IF Text.FindChar (s, '.') < 0 AND Text.FindChar (s, 'e') < 0 THEN s := s + '.0' END ;
+@new
+  IF FALSE THEN s := s + '.0' END ;
+@end
+
+@name a slash escaped -- escapes a control character, not a slash
+@old
+    | 5CC : out := out + "\\"
+@new
+    | 5CC : out := out + "\\"
+    | '/' : out := out + "\/"
+@end
+
+@name DEL escaped -- writes GDAL 3.12.4 bytes
+@old
+    | 0C .. 7C, 0BC, 0EC .. 1FC : out := out + '\u' + Fmt.Hex (ORD (c), 4)
+@new
+    | 0C .. 7C, 0BC, 0EC .. 1FC, 7FC : out := out + '\u' + Fmt.Hex (ORD (c), 4)
+@end
+
+@name an infinite real written, not left out -- leaves out an infinity
+@old
+  IF NOT Math.IsNaN (x) AND NOT Math.IsFinite (x) THEN RETURN '' END ;
+@new
+  IF NOT Math.IsNaN (x) AND NOT Math.IsFinite (x) THEN RETURN Str (name) + ': null' END ;
+@end
+
+@name no properties written with two blanks -- FeatureLine with no properties
+@old
+  IF n = 0 THEN p := '{ }' ELSE p := '{ ' + p + ' }' END ;
+@new
+  p := '{ ' + p + ' }' ;
+@end
+
+@name no empty line in an empty document -- writes GDAL 3.12.4 bytes: empty
+@old
+CONST Tail = 0AC + ']' + 0AC + '}' + 0AC ;
+@new
+CONST Tail = ']' + 0AC + '}' + 0AC ;
+@end
+
+@name the resolution written as a real -- writes GDAL 3.12.4 bytes: mixed0
+@old
+         Fmt.General (Fmt.ParseF64 ('1e-' + Fmt.I64Str (precision)), 6) + ',' + 0AC
+@new
+         Real (Fmt.ParseF64 ('1e-' + Fmt.I64Str (precision))) + ',' + 0AC
+@end
+
+@name a boolean property read as Python spells it -- reads the properties json.loads reads
+@old
+  IF Json.AsBool (v) THEN RETURN 'true' END ;
+@new
+  IF Json.AsBool (v) THEN RETURN 'True' END ;
+@end
+
+@name a null property read as a value -- tells null from a value
+@old
+          IF NOT Json.IsNull (v) THEN
+            out[i].props[k] := Text.Keep (pool, TextOf (v, names[k])) ;
+            out[i].nulls[k] := FALSE
+          END
+@new
+          IF NOT Json.IsNull (v) THEN
+            out[i].props[k] := Text.Keep (pool, TextOf (v, names[k])) ;
+            out[i].nulls[k] := FALSE
+          ELSE
+            out[i].nulls[k] := FALSE
+          END
+@end
+
+@name an empty string read as null -- tells null from a value
+@old
+            out[i].nulls[k] := FALSE
+          END
+@new
+            out[i].nulls[k] := Text.BLen (out[i].props[k]) = 0
+          END
+@end
+
+@name a polygon's rings counted one short -- reads the coordinates json.loads reads
+@old
+        s.rings[k] := Json.Count (poly) ;
+        nr := nr + s.rings[k] ;
+@new
+        s.rings[k] := Json.Count (poly) - 1 ;
+        nr := nr + s.rings[k] + 1 ;
+@end
+
+@name a point read as y, x -- reads the coordinates json.loads reads
+@old
+      s.x := Json.AsF64 (Json.Item (coords, 0)) ;
+      s.y := Json.AsF64 (Json.Item (coords, 1))
+@new
+      s.x := Json.AsF64 (Json.Item (coords, 1)) ;
+      s.y := Json.AsF64 (Json.Item (coords, 0))
+@end
+
+@name a property that is an object read as '' -- a property that is an object
+@old
+| Json.TypeMismatch : RAISE Bad ('property ' + name + ' is an object or an array')
+@new
+| Json.TypeMismatch : RETURN ''
+@end
+
+@name the smallest I64 read as a float again -- prints as one
+@file Json.m9
+@test JsonTest
+@old
+    IF isInt AND (ip > -922337203685477580 OR (ip = -922337203685477580 AND d <= 8)) THEN
+@new
+    IF isInt AND (ip > -922337203685477580 OR (ip = -922337203685477580 AND d <= 7)) THEN
+@end
+
+@name 2^63 read as the integer -2^63 -- one past it reads as a float
+@file Json.m9
+@test JsonTest
+@old
+    isInt := FALSE                   (* 2^63 is no I64 *)
+@new
+    ip := ip                         (* 2^63 is no I64 *)
+@end

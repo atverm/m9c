@@ -1,0 +1,83 @@
+# The breaks of corpus/Parquet.m9's writer that columnar.sh's parquet
+# half (columnarout.m9 + columnarcheck.py, pyarrow 21.0.0) must see.
+# The form is Sabotage.m9's: @name says what the edit breaks and, after
+# the dash, text of the FAIL line that must appear.  Until Sabotage.m9
+# has a columnar kind, m9bus P1's runner applied them (2026-12-02):
+# 9 entries, 9 red on their check.
+
+@name rowGroup ignored -- row groups of
+@old
+  IF rg = 0 OR rg > rows THEN rg := rows END ;
+@new
+  rg := rows ;
+@end
+
+@name min_value and max_value swapped -- min
+@old
+    PI64Bin (pool, u, ls, 5, hi) ;
+    PI64Bin (pool, u, ls, 6, lo)
+@new
+    PI64Bin (pool, u, ls, 5, lo) ;
+    PI64Bin (pool, u, ls, 6, hi)
+@end
+
+@name statistics over the whole column, not the group -- min
+@old
+  FOR r := r0 TO r0 + n - 1 DO
+    IF Kept (skip, r) THEN
+      IF NOT any OR v[r] < lo THEN lo := v[r] END ;
+@new
+  FOR r := 0 TO LEN (v) - 1 DO
+    IF Kept (skip, r) THEN
+      IF NOT any OR v[r] < lo THEN lo := v[r] END ;
+@end
+
+@name null_count always 0 -- null_count
+@old
+  PI64F (pool, u, ls, 3, nulls) ;
+@new
+  PI64F (pool, u, ls, 3, 0) ;
+@end
+
+@name a negative statistic loses its sign -- min
+@old
+    PLE (pool, u, x DIV 4294967296 + 2147483648, 4)
+  END
+END PI64Bin ;
+@new
+    PLE (pool, u, x DIV 4294967296, 4)
+  END
+END PI64Bin ;
+@end
+
+@name a null BOOL still written as a value -- b =
+@old
+      IF Kept (skip, r) THEN
+        IF vbo[r] THEN x := x + b END ;
+@new
+      IF TRUE THEN
+        IF vbo[r] THEN x := x + b END ;
+@end
+
+@name a null string still written as a value -- s =
+@old
+      IF Kept (skip, r) THEN PStrVal (pool, u, vs[r]) END
+@new
+      PStrVal (pool, u, vs[r])
+@end
+
+@name a masked column left REQUIRED -- pyarrow reads it
+@old
+        opt[j] := TRUE ;
+@new
+        opt[j] := FALSE ;
+@end
+
+@name a page's levels taken from the frame's first rows -- pyarrow reads it
+@old
+    FOR r := r0 TO r0 + n - 1 DO
+      IF Kept (skip, r) THEN x := x + b END ;
+@new
+    FOR r := 0 TO n - 1 DO
+      IF Kept (skip, r) THEN x := x + b END ;
+@end

@@ -1,0 +1,28 @@
+(* EXPECT: undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1) *)
+(* This probe launders a borrow through a call's ANSWER of a RECORD
+   type.  Blank keeps nothing: it puts its parameter in a record and
+   answers the record.  Add stores that answer into a pool-held slice
+   the caller owns, so the borrow outlives Add's frame.  The answer
+   carries `name' as a string answer would (kept-via-answer), and the
+   store is the retention.  Until 2026-12-04 only an answer of a SLICE
+   or GRID type was asked whether it carried a parameter, and the maps
+   port's GeoPackage schema read back freed bytes. *)
+MODULE m ;
+TYPE
+  Entry = RECORD name : STR END ;
+  H = RECORD entries : SLICE OF Entry ; n : I64 END ;
+PROCEDURE Blank (RO name: STR) : Entry =
+VAR e : Entry ;
+BEGIN
+  e.name := name ;
+  RETURN e
+END Blank ;
+PROCEDURE Add (VAR h: H ; RO name: STR) =
+BEGIN
+  h.entries[h.n] := Blank (name) ;
+  h.n := h.n + 1
+EXCEPT
+| IndexError : RETURN
+END Add ;
+BEGIN
+END m.

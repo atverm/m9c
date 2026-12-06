@@ -202,14 +202,20 @@ into the cache and run it with the
 this process becomes the program, so its standard streams, terminal,
 signals and exit status are the program's own, and it is told
 .I FILE.m9
-as its name (argv[0]). The last option: every word after
+as its name (argv[0]). Every word after
 .I FILE.m9
 is the program's, whatever it looks like. Only
 .BR \-I ,
 .B \-v
 and
 .B \-\-no\-unsafe
-may come before it.
+may come before
+.IR FILE.m9 ,
+before or after
+.BR \-\-run :
+.B m9c \-\-run \-I src FILE.m9
+is
+.BR "m9c \-I src \-\-run FILE.m9" .
 .IP
 Each module of the closure is compiled once, with the optimisation
 and inliner budget of the supplied flags but without link-time

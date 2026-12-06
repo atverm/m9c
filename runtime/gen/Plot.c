@@ -28,6 +28,8 @@ extern double round (double);
 extern double fabs (double);
 extern double erf (double);
 extern double erfc (double);
+extern double atanh (double);
+extern double log1p (double);
 extern double hypot (double, double);
 extern float fmodf (float, float);
 extern float sqrtf (float);
@@ -2376,29 +2378,45 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
   nc = (ratio).n[INT64_C(0)];
   nv = (ratio).n[INT64_C(1)];
   if (((corr).n[INT64_C(0)] != nc)) {
-    err->i[0] = (corr).n[INT64_C(0)];
-    err->i[1] = nc;
+    {
+      __auto_type m9t1 = (corr).n[INT64_C(0)];
+      __auto_type m9t2 = nc;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1646, m9pn);
     goto L_ret;
   }
   if (((corr).n[INT64_C(1)] != nv)) {
-    err->i[0] = (corr).n[INT64_C(1)];
-    err->i[1] = nv;
+    {
+      __auto_type m9t3 = (corr).n[INT64_C(1)];
+      __auto_type m9t4 = nv;
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1647, m9pn);
     goto L_ret;
   }
   if (((cases).len != nc)) {
-    err->i[0] = (cases).len;
-    err->i[1] = nc;
+    {
+      __auto_type m9t5 = (cases).len;
+      __auto_type m9t6 = nc;
+    err->i[0] = m9t5;
+    err->i[1] = m9t6;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1648, m9pn);
     goto L_ret;
   }
   if (((names).len != nv)) {
-    err->i[0] = (names).len;
-    err->i[1] = nv;
+    {
+      __auto_type m9t7 = (names).len;
+      __auto_type m9t8 = nv;
+    err->i[0] = m9t7;
+    err->i[1] = m9t8;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1649, m9pn);
     goto L_ret;
@@ -2414,11 +2432,11 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
   if (err->exc) { m9ln = 1654; goto L_ret; };
   DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s105, 45 }), err);
   if (err->exc) { m9ln = 1655; goto L_ret; };
-  { __typeof__(i) m9t1to;
+  { __typeof__(i) m9t9to;
   i = INT64_C(0);
-  m9t1to = m9_sub_i64 (INT64_C(2), INT64_C(1), err);
+  m9t9to = m9_sub_i64 (INT64_C(2), INT64_C(1), err);
   if (err->exc) { m9ln = 1658; goto L_ret; };
-  if (i <= m9t1to) for (;;) {
+  if (i <= m9t9to) for (;;) {
     M9_YCHK ();
     { __typeof__(c) m9v = (*(double *) m9_at ((*RayAt).v, i, INT64_C(2), sizeof (double), err));
       if (err->exc) { m9ln = 1659; goto L_ret; };
@@ -2430,7 +2448,7 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
     }
     Plot_TLine (&(d), &(pool), Plot_TOx, Plot_TOy, (Plot_TOx + (big * c)), (Plot_TOy - (big * uy)), ((m9_sl_UTF8){ (uint8_t *) m9s106, 55 }), err);
     if (err->exc) { m9ln = 1661; goto L_ret; };
-    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t9to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   Plot_TArc (&(d), &(pool), (Plot_TOx + (0.5 * Plot_TScale)), Plot_TOy, (0.5 * Plot_TScale), Plot_TOx, (Plot_TOy - (0.5 * Plot_TScale)), ((m9_sl_UTF8){ (uint8_t *) m9s107, 56 }), err);
@@ -2439,11 +2457,11 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
   if (err->exc) { m9ln = 1669; goto L_ret; };
   Plot_TArc (&(d), &(pool), (Plot_TOx + (1.5 * Plot_TScale)), Plot_TOy, (1.5 * Plot_TScale), Plot_TOx, (Plot_TOy - (1.5 * Plot_TScale)), ((m9_sl_UTF8){ (uint8_t *) m9s109, 56 }), err);
   if (err->exc) { m9ln = 1671; goto L_ret; };
-  { __typeof__(i) m9t2to;
+  { __typeof__(i) m9t10to;
   i = INT64_C(0);
-  m9t2to = m9_sub_i64 (INT64_C(3), INT64_C(1), err);
+  m9t10to = m9_sub_i64 (INT64_C(3), INT64_C(1), err);
   if (err->exc) { m9ln = 1676; goto L_ret; };
-  if (i <= m9t2to) for (;;) {
+  if (i <= m9t10to) for (;;) {
     M9_YCHK ();
     { __typeof__(q) m9v = (*(double *) m9_at ((*RmsAt).v, i, INT64_C(3), sizeof (double), err));
       if (err->exc) { m9ln = 1677; goto L_ret; };
@@ -2461,7 +2479,7 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
     }
     Plot_TArc (&(d), &(pool), (Plot_TOx + (xi * Plot_TScale)), (Plot_TOy - (yi * Plot_TScale)), (q * Plot_TScale), (Plot_TOx + (((1.0 - q)) * Plot_TScale)), Plot_TOy, ((m9_sl_UTF8){ (uint8_t *) m9s110, 32 }), err);
     if (err->exc) { m9ln = 1685; goto L_ret; };
-    if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   Plot_TArc (&(d), &(pool), (Plot_TOx + big), Plot_TOy, big, Plot_TOx, (Plot_TOy - big), ((m9_sl_UTF8){ (uint8_t *) m9s111, 32 }), err);
@@ -2470,11 +2488,11 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
   if (err->exc) { m9ln = 1691; goto L_ret; };
   Plot_TLine (&(d), &(pool), Plot_TOx, Plot_TOy, Plot_TOx, (Plot_TOy - big), ((m9_sl_UTF8){ (uint8_t *) m9s113, 32 }), err);
   if (err->exc) { m9ln = 1692; goto L_ret; };
-  { __typeof__(i) m9t3to;
+  { __typeof__(i) m9t11to;
   i = INT64_C(0);
-  m9t3to = m9_sub_i64 (INT64_C(6), INT64_C(1), err);
+  m9t11to = m9_sub_i64 (INT64_C(6), INT64_C(1), err);
   if (err->exc) { m9ln = 1695; goto L_ret; };
-  if (i <= m9t3to) for (;;) {
+  if (i <= m9t11to) for (;;) {
     M9_YCHK ();
     { __typeof__(v) m9v = ((*(double *) m9_at ((*StdTick).v, i, INT64_C(6), sizeof (double), err)) * Plot_TScale);
       if (err->exc) { m9ln = 1696; goto L_ret; };
@@ -2494,16 +2512,16 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
     Plot_TText (&(d), &(pool), (Plot_TOx - 9.0), ((Plot_TOy - v) + 4.5), 0.0, ((m9_sl_UTF8){ (uint8_t *) m9s117, 44 }), m9a30, err);
     if (err->exc) { m9ln = 1701; goto L_ret; };
     }
-    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t11to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   Plot_TText (&(d), &(pool), (Plot_TOx - 9.0), (Plot_TOy + 4.5), 0.0, ((m9_sl_UTF8){ (uint8_t *) m9s118, 44 }), ((m9_sl_UTF8){ (uint8_t *) m9s119, 4 }), err);
   if (err->exc) { m9ln = 1704; goto L_ret; };
-  { __typeof__(i) m9t4to;
+  { __typeof__(i) m9t12to;
   i = INT64_C(0);
-  m9t4to = m9_sub_i64 (INT64_C(13), INT64_C(1), err);
+  m9t12to = m9_sub_i64 (INT64_C(13), INT64_C(1), err);
   if (err->exc) { m9ln = 1709; goto L_ret; };
-  if (i <= m9t4to) for (;;) {
+  if (i <= m9t12to) for (;;) {
     M9_YCHK ();
     { __typeof__(ux) m9v = (*(double *) m9_at ((*CorrMajor).v, i, INT64_C(13), sizeof (double), err));
       if (err->exc) { m9ln = 1710; goto L_ret; };
@@ -2527,14 +2545,14 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
     }
     DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s122, 7 }), err);
     if (err->exc) { m9ln = 1717; goto L_ret; };
-    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t12to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  { __typeof__(i) m9t5to;
+  { __typeof__(i) m9t13to;
   i = INT64_C(0);
-  m9t5to = m9_sub_i64 (INT64_C(16), INT64_C(1), err);
+  m9t13to = m9_sub_i64 (INT64_C(16), INT64_C(1), err);
   if (err->exc) { m9ln = 1719; goto L_ret; };
-  if (i <= m9t5to) for (;;) {
+  if (i <= m9t13to) for (;;) {
     M9_YCHK ();
     { __typeof__(ux) m9v = (*(double *) m9_at ((*CorrMinor).v, i, INT64_C(16), sizeof (double), err));
       if (err->exc) { m9ln = 1720; goto L_ret; };
@@ -2546,7 +2564,7 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
     }
     Plot_TLine (&(d), &(pool), (Plot_TOx + (big * ux)), (Plot_TOy - (big * uy)), (Plot_TOx + (((big - 5.0)) * ux)), (Plot_TOy - (((big - 5.0)) * uy)), ((m9_sl_UTF8){ (uint8_t *) m9s123, 32 }), err);
     if (err->exc) { m9ln = 1722; goto L_ret; };
-    if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t13to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(half) m9v = Math_Sqrt (0.5, err);
@@ -2559,11 +2577,11 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
   if (err->exc) { m9ln = 1728; goto L_ret; };
   Plot_TText (&(d), &(pool), 360.0, 30.0, 0.0, ((m9_sl_UTF8){ (uint8_t *) m9s128, 47 }), title, err);
   if (err->exc) { m9ln = 1731; goto L_ret; };
-  { __typeof__(j) m9t6to;
+  { __typeof__(j) m9t14to;
   j = INT64_C(0);
-  m9t6to = m9_sub_i64 (nv, INT64_C(1), err);
+  m9t14to = m9_sub_i64 (nv, INT64_C(1), err);
   if (err->exc) { m9ln = 1735; goto L_ret; };
-  if (j <= m9t6to) for (;;) {
+  if (j <= m9t14to) for (;;) {
     M9_YCHK ();
     Plot_TOpen (&(d), &(pool), (Plot_TOx + 28.0), (142.0 + (17.0 * (double)(j))), 0.0, ((m9_sl_UTF8){ (uint8_t *) m9s129, 26 }), err);
     if (err->exc) { m9ln = 1736; goto L_ret; };
@@ -2581,27 +2599,27 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
     }
     DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s131, 7 }), err);
     if (err->exc) { m9ln = 1741; goto L_ret; };
-    if ((uint64_t) m9t6to - (uint64_t) j < (uint64_t) 1) break;
+    if ((uint64_t) m9t14to - (uint64_t) j < (uint64_t) 1) break;
     j += 1;
   } }
   off = INT64_C(0);
   x = 0.0;
   y = 0.0;
-  { __typeof__(i) m9t7to;
+  { __typeof__(i) m9t15to;
   i = INT64_C(0);
-  m9t7to = m9_sub_i64 (nc, INT64_C(1), err);
+  m9t15to = m9_sub_i64 (nc, INT64_C(1), err);
   if (err->exc) { m9ln = 1749; goto L_ret; };
-  if (i <= m9t7to) for (;;) {
+  if (i <= m9t15to) for (;;) {
     M9_YCHK ();
     { __typeof__(color) m9v = (*(m9_sl_UTF8 *) m9_at ((*CaseColor).v, m9_mod_i64 (i, INT64_C(6), err), INT64_C(6), sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 1750; goto L_ret; };
       color = m9v;
     }
-    { __typeof__(j) m9t8to;
+    { __typeof__(j) m9t16to;
     j = INT64_C(0);
-    m9t8to = m9_sub_i64 (nv, INT64_C(1), err);
+    m9t16to = m9_sub_i64 (nv, INT64_C(1), err);
     if (err->exc) { m9ln = 1751; goto L_ret; };
-    if (j <= m9t8to) for (;;) {
+    if (j <= m9t16to) for (;;) {
       M9_YCHK ();
       { __typeof__((*(double *) m9_gat2 (ratio.p, sizeof (double), ratio.n[0], ratio.n[1], ratio.s[0], ratio.s[1], i, j, err))) m9a35 = (*(double *) m9_gat2 (ratio.p, sizeof (double), ratio.n[0], ratio.n[1], ratio.s[0], ratio.s[1], i, j, err));
         if (err->exc) { m9ln = 1752; goto L_ret; };
@@ -2655,17 +2673,17 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
           off = m9v;
         }
       }
-      if ((uint64_t) m9t8to - (uint64_t) j < (uint64_t) 1) break;
+      if ((uint64_t) m9t16to - (uint64_t) j < (uint64_t) 1) break;
       j += 1;
     } }
-    if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t15to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  { __typeof__(i) m9t9to;
+  { __typeof__(i) m9t17to;
   i = INT64_C(0);
-  m9t9to = m9_sub_i64 (nc, INT64_C(1), err);
+  m9t17to = m9_sub_i64 (nc, INT64_C(1), err);
   if (err->exc) { m9ln = 1773; goto L_ret; };
-  if (i <= m9t9to) for (;;) {
+  if (i <= m9t17to) for (;;) {
     M9_YCHK ();
     { __typeof__(color) m9v = (*(m9_sl_UTF8 *) m9_at ((*CaseColor).v, m9_mod_i64 (i, INT64_C(6), err), INT64_C(6), sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 1774; goto L_ret; };
@@ -2698,7 +2716,7 @@ m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_doub
     }
     DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s147, 7 }), err);
     if (err->exc) { m9ln = 1786; goto L_ret; };
-    if ((uint64_t) m9t9to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t17to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   if ((off > INT64_C(0))) {
@@ -3193,16 +3211,20 @@ m9_sl_UTF8 Plot_Panels (int64_t cols, int64_t rows, m9_sl_m9_sl_UTF8 figures, m9
   bool m9t2 = ((figures).len > m9_mul_i64 (cols, rows, err));
   if (err->exc) { m9ln = 2750; goto L_ret; };
   if (m9t2) {
-    err->i[0] = (figures).len;
-    err->i[1] = m9_mul_i64 (cols, rows, err);
+    {
+      __auto_type m9t3 = (figures).len;
+      __auto_type m9t4 = m9_mul_i64 (cols, rows, err);
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 2751, m9pn);
     goto L_ret;
   }
   top = INT64_C(0);
-  bool m9t3 = (Text_BLen (title, err) > INT64_C(0));
+  bool m9t5 = (Text_BLen (title, err) > INT64_C(0));
   if (err->exc) { m9ln = 2754; goto L_ret; };
-  if (m9t3) {
+  if (m9t5) {
     top = INT64_C(36);
   }
   cw = ((double)(width) / (double)(cols));
@@ -3211,7 +3233,7 @@ m9_sl_UTF8 Plot_Panels (int64_t cols, int64_t rows, m9_sl_m9_sl_UTF8 figures, m9
     ch = m9v;
   }
   if ((!((ch > 0.0)))) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s207, 36 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s207, 36 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s207, 36 })) m9t6 = ((m9_sl_UTF8){ (uint8_t *) m9s207, 36 }); err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Faults_BadArg);
     m9_site (err, 2757, m9pn);
     goto L_ret;
@@ -3240,9 +3262,9 @@ m9_sl_UTF8 Plot_Panels (int64_t cols, int64_t rows, m9_sl_m9_sl_UTF8 figures, m9
   if (err->exc) { m9ln = 2767; goto L_ret; };
   DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s212, 16 }), err);
   if (err->exc) { m9ln = 2768; goto L_ret; };
-  bool m9t5 = (Text_BLen (title, err) > INT64_C(0));
+  bool m9t7 = (Text_BLen (title, err) > INT64_C(0));
   if (err->exc) { m9ln = 2769; goto L_ret; };
-  if (m9t5) {
+  if (m9t7) {
     DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s213, 9 }), err);
     if (err->exc) { m9ln = 2770; goto L_ret; };
     Plot_NumP (&(d), &(pool), ((double)(width) / 2.0), INT64_C(1), err);
@@ -3254,11 +3276,11 @@ m9_sl_UTF8 Plot_Panels (int64_t cols, int64_t rows, m9_sl_m9_sl_UTF8 figures, m9
     DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s215, 7 }), err);
     if (err->exc) { m9ln = 2774; goto L_ret; };
   }
-  { __typeof__(i) m9t6to;
+  { __typeof__(i) m9t8to;
   i = INT64_C(0);
-  m9t6to = m9_sub_i64 ((figures).len, INT64_C(1), err);
+  m9t8to = m9_sub_i64 ((figures).len, INT64_C(1), err);
   if (err->exc) { m9ln = 2776; goto L_ret; };
-  if (i <= m9t6to) for (;;) {
+  if (i <= m9t8to) for (;;) {
     M9_YCHK ();
     bodyAt = INT64_C(0);
     bodyEnd = INT64_C(0);
@@ -3295,7 +3317,7 @@ m9_sl_UTF8 Plot_Panels (int64_t cols, int64_t rows, m9_sl_m9_sl_UTF8 figures, m9
     if (err->exc) { m9ln = 2790; goto L_ret; };
     DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s218, 3 }), err);
     if (err->exc) { m9ln = 2791; goto L_ret; };
-    { __typeof__(prefix) m9v = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s219, 1 }); m9_utf_cat (err->res, m9t7, Fmt_I64Str (i, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s220, 1 }), err);
+    { __typeof__(prefix) m9v = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s219, 1 }); m9_utf_cat (err->res, m9t9, Fmt_I64Str (i, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s220, 1 }), err);
       if (err->exc) { m9ln = 2794; goto L_ret; };
       prefix = m9v;
     }
@@ -3321,7 +3343,7 @@ m9_sl_UTF8 Plot_Panels (int64_t cols, int64_t rows, m9_sl_m9_sl_UTF8 figures, m9
     if (err->exc) { m9ln = 2798; goto L_ret; };
     DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s225, 4 }), err);
     if (err->exc) { m9ln = 2799; goto L_ret; };
-    if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s226, 6 }), err);

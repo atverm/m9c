@@ -1,0 +1,64 @@
+# The breaks of Io's links and directory removal (corpus/Io.m9 and
+# runtime/m9rt.c) that iolinks.sh (iolinks.py, Python's os judging)
+# must see.  Sabotage.m9's form: @name says what the edit breaks and,
+# after the dash, text of the FAIL line that must appear; @file names
+# the file from the root.  Run by hand (2026-12-05: 7 of 7 red): build
+# iolinks/IoLinks.m9 against a copy of corpus/ and runtime/ with the
+# edit and run iolinks.py on it.  No entry may make RemoveTree reach a
+# real root: the gate never asks it to.
+
+@name IsLink follows the link -- IsLink P1
+@file runtime/m9rt.c
+@old
+  return lstat ((const char *) path, &st) == 0 && S_ISLNK (st.st_mode) ? 1 : 0;
+@new
+  return stat ((const char *) path, &st) == 0 && S_ISLNK (st.st_mode) ? 1 : 0;
+@end
+
+@name IsDir follows the link -- IsDir P2
+@file runtime/m9rt.c
+@old
+  return lstat ((const char *) path, &st) == 0 && S_ISDIR (st.st_mode) ? 1 : 0;
+@new
+  return stat ((const char *) path, &st) == 0 && S_ISDIR (st.st_mode) ? 1 : 0;
+@end
+
+@name RemoveTree follows a link into a directory -- follows none of its links
+@file corpus/Io.m9
+@old
+  IF IsLink (path) OR NOT IsDir (path) THEN
+@new
+  IF NOT IsDir (path) AND NOT (IsLink (path) AND Exists (path + '/.')) THEN
+@end
+
+@name Symlink with its arguments swapped -- Symlink relative
+@file corpus/Io.m9
+@old
+  IF I64 (CSymlink (ADR (tb), ADR (pb))) # 0 THEN RAISE IOError (path) END
+@new
+  IF I64 (CSymlink (ADR (pb), ADR (tb))) # 0 THEN RAISE IOError (path) END
+@end
+
+@name ReadLink without its larger buffer -- ReadLink of P4
+@file corpus/Io.m9
+@old
+    IF n < cap THEN EXIT END ;
+@new
+    IF n <= cap THEN EXIT END ;
+@end
+
+@name RemoveDir as unlink -- RemoveDir of an empty directory
+@file runtime/m9rt.c
+@old
+  return rmdir ((const char *) path) == 0 ? 0 : -1;
+@new
+  return unlink ((const char *) path) == 0 ? 0 : -1;
+@end
+
+@name a root not refused -- RemoveTree refuses
+@file corpus/Io.m9
+@old
+  IF IsRoot (path) THEN RAISE IOError ('RemoveTree refuses a root: ' + path) END ;
+@new
+  IF FALSE THEN RAISE IOError ('RemoveTree refuses a root: ' + path) END ;
+@end

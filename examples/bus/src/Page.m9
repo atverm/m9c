@@ -1,0 +1,441 @@
+STATEFUL DEFINITION MODULE Page ;
+
+(* Page is the bus's own page, the rules of docs/page.md: /bus/ lists
+   the topics, /bus/topic plots one field, and the series endpoint
+   answers the points the plot draws.  tests/pagecheck.py holds every
+   number to the records it posted. *)
+
+IMPORT HttpServer ;
+
+PROCEDURE Topics (RO req: HttpServer.Request) : HttpServer.Response ;
+  (* Topics answers GET /bus/. *)
+
+PROCEDURE Topic (RO req: HttpServer.Request) : HttpServer.Response ;
+  (* Topic answers GET /bus/topic?t=T&field=F. *)
+
+PROCEDURE Series (RO topic, field: STR) : STR
+  RAISES Missing, ValueRange ;
+  (* Series answers the series endpoint's JSON for a topic. *)
+
+PROCEDURE Range (RO topic, field: STR ; from, upto: I64 ; RO level: STR) : STR
+  RAISES Missing, Bad, ValueRange ;
+  (* Range answers the series endpoint asked with from and to
+     (docs/page.md, docs/scaling-plan.md S3): the records' points
+     (level raw), or a summary level's buckets with their mean, min,
+     max and count.  level '' chooses: raw when the segments hold at
+     most 10,000 records in the span, else the finest level with at
+     most 10,000 buckets in it. *)
+
+EXCEPTION
+  Missing ;                  (* no such topic: 404 *)
+  Bad (RO why: STR) ;        (* a span or a level refused: 400 *)
+
+END Page.
+
+
+IMPLEMENTATION MODULE Page ;
+
+IMPORT Fmt ;
+IMPORT HttpServer ;
+IMPORT Json ;
+IMPORT Log ;
+IMPORT Plot ;
+IMPORT Seq ;
+IMPORT Text ;
+IMPORT Time ;
+
+CONST
+  Hour = 3600000 ;
+  Day = 86400000 ;
+  MaxPoints = 10000 ;
+  Html8 = 'text/html; charset=utf-8' ;
+
+TYPE
+  (* Drawing guards Plot, whose figure is module state. *)
+  Drawing = MONITOR RECORD
+    busy : BOOL ;
+  END ;
+
+VAR
+  drawing : Drawing ;
+
+PROCEDURE Claim (VAR d: Drawing) =
+BEGIN
+  WHILE d.busy DO WAIT (d) END ;
+  d.busy := TRUE
+END Claim ;
+
+PROCEDURE Free (VAR d: Drawing) =
+BEGIN
+  d.busy := FALSE ;
+  SIGNAL (d)
+END Free ;
+
+(* Esc writes text for HTML. *)
+PROCEDURE Esc (RO s: STR) : STR =
+BEGIN
+  RETURN Text.Replace (Text.Replace (Text.Replace (Text.Replace (s, '&', '&amp;'), '<', '&lt;'),
+                                     '>', '&gt;'), '"', '&quot;')
+END Esc ;
+
+PROCEDURE NumOf (doc: PTR Json.Node ; RO name: STR ; VAR ok: BOOL) : I64 =
+BEGIN
+  ok := FALSE ;
+  IF Json.Field (doc, name) IS SOME n THEN
+    IF Json.IsNull (n) THEN RETURN 0 END ;
+    ok := TRUE ;
+    RETURN Json.AsI64 (n)
+  END ;
+  RETURN 0
+EXCEPT
+| Json.TypeMismatch, ValueRange : ok := FALSE ; RETURN 0
+END NumOf ;
+
+(* IsNum answers whether a value is a number, not a bool. *)
+PROCEDURE IsNum (n: PTR Json.Node) : BOOL =
+VAR
+  t : STR ;
+BEGIN
+  t := Json.NumText (n) ;
+  RETURN TRUE
+EXCEPT
+| Json.TypeMismatch, ValueRange : RETURN FALSE
+END IsNum ;
+
+(* State reads a topic's first, next and newest; hasNewest FALSE when
+   it holds none. *)
+PROCEDURE State (RO topic: STR ; VAR first, next, newest: I64 ; VAR hasNewest: BOOL ; VAR rule: STR)
+  RAISES Missing, ValueRange =
+VAR
+  doc : PTR Json.Node ;
+  ok : BOOL ;
+BEGIN
+  doc := Json.Parse (Log.TopicState (topic)) ;
+  first := NumOf (doc, 'first', ok) ;
+  next := NumOf (doc, 'next', ok) ;
+  newest := NumOf (doc, 'newest', hasNewest) ;
+  rule := '' ;
+  IF Json.Field (doc, 'rule') IS SOME r THEN rule := Json.Text (r) END
+EXCEPT
+| Log.Missing, Log.Refused : RAISE Missing
+| Json.ParseError, Json.TypeMismatch : RAISE Missing
+END State ;
+
+(* Count answers the records whose time is after `after` and at most
+   `upto`.  Each record's own time is tested: under the rule seq a
+   later record may be older (pagecheck's seq topic, 2026-12-02).
+   Log.Points reads the times only. *)
+PROCEDURE Count (RO topic: STR ; after, upto: I64) : I64 RAISES ValueRange =
+VAR
+  scratch : POOL ;
+  ts : Seq.I64s ;
+  vs : Seq.Strs ;
+BEGIN
+  Log.Points (scratch, topic, NEW (scratch, STR, 0), after + 1, upto, ts, vs) ;
+  RETURN ts.n
+EXCEPT
+| Log.Missing, Log.Broken : RETURN 0
+END Count ;
+
+(* Rate writes count / 60 with two decimals, half away from zero. *)
+PROCEDURE Rate (count: I64) : STR RAISES ValueRange =
+VAR
+  cents : I64 ;
+  frac : STR ;
+BEGIN
+  cents := (count * 100 + 30) DIV 60 ;
+  frac := Fmt.I64Str (cents MOD 100) ;
+  IF cents MOD 100 < 10 THEN frac := '0' + frac END ;
+  RETURN Fmt.I64Str (cents DIV 100) + '.' + frac
+END Rate ;
+
+PROCEDURE Iso (ms: I64) : STR RAISES ValueRange =
+VAR
+  at : Time.Instant ;
+BEGIN
+  at.t := F64 (ms) / 1000.0 ;
+  RETURN Time.Iso (at, 0)
+END Iso ;
+
+PROCEDURE Topics (RO req: HttpServer.Request) : HttpServer.Response =
+VAR
+  list : PTR Json.Node ;
+  name, rule, body, newestTxt, when, rate : STR ;
+  i, first, next, newest, now : I64 ;
+  has : BOOL ;
+BEGIN
+  list := Json.Parse (Log.Topics ()) ;
+  now := I64 (Time.Now ().t * 1000.0) ;
+  body := '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+          + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+          + '<title>m9bus</title><style>body{font:15px/1.45 system-ui,sans-serif;margin:24px}'
+          + 'table{border-collapse:collapse}th,td{padding:6px 10px;border-bottom:1px solid #ccc;text-align:left}'
+          + '.num{text-align:right;font-variant-numeric:tabular-nums}</style></head><body>'
+          + '<h1>m9bus</h1><p>Topics, their records, the newest and the rate over the hour before it.</p>'
+          + '<table><thead><tr><th>Topic</th><th>Rule</th><th class="num">Records</th>'
+          + '<th>Newest (UTC)</th><th class="num">Age</th><th class="num">Per minute</th></tr></thead><tbody>' ;
+  IF Json.Field (list, 'topics') IS SOME ts THEN
+    FOR i := 0 TO Json.Count (ts) - 1 DO
+      name := Json.Text (Json.Item (ts, i)) ;
+      State (name, first, next, newest, has, rule) ;
+      newestTxt := '' ;
+      when := '' ;
+      rate := '0.00' ;
+      IF has THEN
+        newestTxt := Fmt.I64Str (newest) ;
+        when := Iso (newest) + '</td><td class="num">' + Fmt.I64Str ((now - newest) DIV 1000) + ' s' ;
+        rate := Rate (Count (name, newest - Hour, newest))
+      ELSE
+        when := '</td><td class="num">'
+      END ;
+      body := body + '<tr data-topic="' + Esc (name) + '" data-rule="' + Esc (rule)
+              + '" data-records="' + Fmt.I64Str (next - first) + '" data-newest="' + newestTxt
+              + '" data-rate="' + rate + '"><td><a href="/bus/topic?t=' + Esc (name) + '">' + Esc (name)
+              + '</a></td><td>' + Esc (rule) + '</td><td class="num">' + Fmt.I64Str (next - first)
+              + '</td><td>' + when + '</td><td class="num">' + rate + '</td></tr>'
+    END
+  END ;
+  body := body + '</tbody></table></body></html>' ;
+  RETURN HttpServer.Reply (200, Html8, body)
+EXCEPT
+| Json.ParseError, Json.TypeMismatch, ValueRange, IndexError, Missing :
+    RETURN HttpServer.Reply (500, 'text/plain; charset=utf-8', 'the page could not be made')
+END Topics ;
+
+(* Points reads the day before the newest time: t and the field's
+   values, as JSON texts; the default field when field is ''. *)
+PROCEDURE Points (RO topic: STR ; VAR field: STR ; VAR ts, vs: STR ; VAR n, nums: I64 ;
+                  VAR tx, vy: SLICE OF F64 ; VAR pool: POOL)
+  RAISES Missing, ValueRange =
+VAR
+  first, next, newest, from, i, j, k, got, t : I64 ;
+  has, ok, firstRead : BOOL ;
+  rule : STR ;
+  doc, groups, g, fields, rows, r, v : PTR Json.Node ;
+  allT : Seq.I64s ;
+  allV : Seq.Strs ;
+  fl : SLICE OF STR ;
+  m, start : I64 ;
+  cell : STR ;
+  zero : F64 ;
+BEGIN
+  State (topic, first, next, newest, has, rule) ;
+  ts := '' ;
+  vs := '' ;
+  n := 0 ;
+  nums := 0 ;
+  tx := NEW (pool, F64, 0) ;
+  vy := NEW (pool, F64, 0) ;
+  IF NOT has THEN RETURN END ;
+  IF Text.BLen (field) = 0 THEN field := DefaultField (topic, next) END ;
+  IF Text.BLen (field) = 0 THEN RETURN END ;
+  zero := 0.0 ;
+  (* the time and the field only, not the whole records (S2b) *)
+  fl := NEW (pool, STR, 1) ;
+  fl[0] := field ;
+  Log.Points (pool, topic, fl, newest - Day, newest, allT, allV) ;
+  m := allT.n ;
+  start := 0 ;
+  IF m > MaxPoints THEN start := m - MaxPoints END ;
+  n := m - start ;
+  tx := NEW (pool, F64, n) ;
+  vy := NEW (pool, F64, n) ;
+  FOR i := start TO m - 1 DO
+    IF i > start THEN ts := ts + ',' ; vs := vs + ',' END ;
+    ts := ts + Fmt.I64Str (allT.at[i]) ;
+    vs := vs + allV.at[i] ;
+    tx[i - start] := F64 (allT.at[i]) / 86400000.0 ;
+    (* a NaN lifts Plot's pen; zero / zero is how the library makes one *)
+    IF Text.Eq (allV.at[i], 'null') THEN vy[i - start] := zero / zero
+    ELSE
+      vy[i - start] := Json.AsF64 (Json.Parse (allV.at[i])) ;
+      nums := nums + 1
+    END
+  END
+EXCEPT
+| Log.Missing, Log.Refused, Log.Broken : RAISE Missing
+| Json.ParseError, Json.TypeMismatch, IndexError : RAISE Missing
+END Points ;
+
+(* DefaultField answers the first field after time whose value in the
+   last record is a number, '' when none. *)
+PROCEDURE DefaultField (RO topic: STR ; next: I64) : STR RAISES ValueRange =
+VAR
+  doc, g, fields, r : PTR Json.Node ;
+  j : I64 ;
+BEGIN
+  doc := Json.Parse (Log.Read (topic, next - 1, 0, FALSE, 1, 0)) ;
+  IF Json.Field (doc, 'records') IS SOME gs THEN
+    IF Json.Count (gs) = 0 THEN RETURN '' END ;
+    g := Json.Item (gs, 0) ;
+    IF Json.Field (g, 'fields') IS SOME fs THEN
+      fields := fs ;
+      IF Json.Field (g, 'rows') IS SOME rs THEN
+        r := Json.Item (rs, 0) ;
+        FOR j := 1 TO Json.Count (fields) - 1 DO
+          IF IsNum (Json.Item (r, j + 1)) THEN RETURN Json.Text (Json.Item (fields, j)) END
+        END
+      END
+    END
+  END ;
+  RETURN ''
+EXCEPT
+| Log.Missing, Log.Refused, Log.Broken : RETURN ''
+| Json.ParseError, Json.TypeMismatch, IndexError : RETURN ''
+END DefaultField ;
+
+(* Ints writes a list of whole numbers as JSON. *)
+PROCEDURE Ints (RO xs: Seq.I64s ; start: I64) : STR RAISES ValueRange =
+VAR
+  scratch : POOL ;
+  parts : Seq.Strs ;
+  i : I64 ;
+BEGIN
+  FOR i := start TO xs.n - 1 DO
+    IF i > start THEN Seq.AddStr (scratch, parts, ',') END ;
+    Seq.AddStr (scratch, parts, Fmt.I64Str (xs.at[i]))
+  END ;
+  RETURN '[' + Text.Join (Seq.StrsOf (scratch, parts), '') + ']'
+EXCEPT
+| IndexError : RAISE ValueRange
+END Ints ;
+
+(* Sixth writes number j of each bucket's six (Log.Buckets) as a JSON
+   list, null for a NaN (sd under two numbers). *)
+PROCEDURE Sixth (RO st: Seq.F64s ; j: I64) : STR RAISES ValueRange =
+VAR
+  scratch : POOL ;
+  parts : Seq.Strs ;
+  i : I64 ;
+  x : F64 ;
+BEGIN
+  FOR i := 0 TO st.n DIV 6 - 1 DO
+    IF i > 0 THEN Seq.AddStr (scratch, parts, ',') END ;
+    x := st.at[i * 6 + j] ;
+    IF x # x THEN Seq.AddStr (scratch, parts, 'null') ELSE Seq.AddStr (scratch, parts, Fmt.Short (x)) END
+  END ;
+  RETURN '[' + Text.Join (Seq.StrsOf (scratch, parts), '') + ']'
+EXCEPT
+| IndexError : RAISE ValueRange
+END Sixth ;
+
+PROCEDURE Range (RO topic, field: STR ; from, upto: I64 ; RO level: STR) : STR
+  RAISES Missing, Bad, ValueRange =
+VAR
+  scratch : POOL ;
+  f, rule, lv : STR ;
+  first, next, newest, l, i, start : I64 ;
+  has : BOOL ;
+  fl : SLICE OF STR ;
+  ts, bt, bn : Seq.I64s ;
+  vs, parts : Seq.Strs ;
+  st : Seq.F64s ;
+BEGIN
+  IF from > upto THEN RAISE Bad ('from is after to') END ;
+  State (topic, first, next, newest, has, rule) ;
+  f := field ;
+  IF Text.BLen (f) = 0 AND has THEN f := DefaultField (topic, next) END ;
+  lv := level ;
+  IF Text.BLen (lv) = 0 THEN
+    lv := 'raw' ;
+    IF Text.Eq (rule, 'time') AND Log.Estimate (topic, from, upto) > MaxPoints THEN
+      l := 0 ;
+      WHILE l < Log.SumLevels - 1 AND (upto - from) DIV Log.LevelMs (l) + 1 > MaxPoints DO l := l + 1 END ;
+      lv := Log.LevelName (l)
+    END
+  END ;
+  IF Text.Eq (lv, 'raw') THEN
+    fl := NEW (scratch, STR, 1) ;
+    fl[0] := f ;
+    Log.Points (scratch, topic, fl, from, upto, ts, vs) ;
+    (* at most MaxPoints, the last ones, as the day's series *)
+    start := 0 ;
+    IF ts.n > MaxPoints THEN start := ts.n - MaxPoints END ;
+    FOR i := start TO vs.n - 1 DO
+      IF i > start THEN Seq.AddStr (scratch, parts, ',') END ;
+      Seq.AddStr (scratch, parts, vs.at[i])
+    END ;
+    RETURN '{"field":' + Json.Quote (f) + ',"level":"raw","t":' + Ints (ts, start)
+           + ',"v":[' + Text.Join (Seq.StrsOf (scratch, parts), '') + ']}'
+  END ;
+  l := -1 ;
+  FOR i := 0 TO Log.SumLevels - 1 DO
+    IF Text.Eq (lv, Log.LevelName (i)) THEN l := i END
+  END ;
+  IF l < 0 THEN RAISE Bad ('level is raw, 1m, 1h or 1d') END ;
+  Log.Buckets (scratch, topic, f, l, from, upto, bt, bn, st) ;
+  RETURN '{"field":' + Json.Quote (f) + ',"level":' + Json.Quote (lv) + ',"t":' + Ints (bt, 0)
+         + ',"n":' + Ints (bn, 0) + ',"v":' + Sixth (st, 0) + ',"sd":' + Sixth (st, 1)
+         + ',"min":' + Sixth (st, 2) + ',"max":' + Sixth (st, 3) + ',"p5":' + Sixth (st, 4)
+         + ',"p95":' + Sixth (st, 5) + '}'
+EXCEPT
+| Log.Missing, Log.Broken : RAISE Missing
+| Log.Refused (why) : RAISE Bad (why)
+| IndexError : RAISE ValueRange
+END Range ;
+
+PROCEDURE Series (RO topic, field: STR) : STR RAISES Missing, ValueRange =
+VAR
+  scratch : POOL ;
+  f, ts, vs : STR ;
+  n, nums : I64 ;
+  tx, vy : SLICE OF F64 ;
+BEGIN
+  f := field ;
+  Points (topic, f, ts, vs, n, nums, tx, vy, scratch) ;
+  RETURN '{"field":' + Json.Quote (f) + ',"t":[' + ts + '],"v":[' + vs + ']}'
+END Series ;
+
+PROCEDURE Topic (RO req: HttpServer.Request) : HttpServer.Response =
+VAR
+  scratch : POOL ;
+  topic, field, ts, vs, svg, body : STR ;
+  n, nums : I64 ;
+  tx, vy : SLICE OF F64 ;
+  spec : Plot.ChartSpec ;
+  lines : SLICE OF Plot.Trace ;
+BEGIN
+  topic := '' ;
+  field := '' ;
+  IF NOT HttpServer.Query (req, 't', topic) THEN
+    RETURN HttpServer.Reply (404, 'text/plain; charset=utf-8', 'no topic named')
+  END ;
+  IF HttpServer.Query (req, 'field', field) THEN END ;
+  Points (topic, field, ts, vs, n, nums, tx, vy, scratch) ;
+  svg := '' ;
+  IF n > 0 THEN
+    lines := NEW (scratch, Plot.Trace, 1) ;
+    lines[0].label := field ;
+    lines[0].short := '' ;
+    lines[0].key := 'a' ;
+    lines[0].x := tx ;
+    lines[0].y := vy ;
+    lines[0].width := 1.5 ;
+    lines[0].dash := '' ;
+    lines[0].marks := FALSE ;
+    spec.width := 900 ;
+    spec.height := 360 ;
+    spec.title := topic ;
+    spec.ylabel := field ;
+    spec.x0 := tx[0] ;
+    spec.x1 := tx[LEN (tx) - 1] ;
+    spec.lines := lines ;
+    Claim (drawing) ;
+    BEGIN
+      svg := Plot.Chart (spec)
+    FINALLY
+      Free (drawing)
+    END
+  END ;
+  body := '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + Esc (topic)
+          + ' - m9bus</title></head><body style="font:15px/1.45 system-ui,sans-serif;margin:24px">'
+          + '<p><a href="/bus/">m9bus</a></p><h1>' + Esc (topic) + '</h1>'
+          + '<div class="plot" data-field="' + Esc (field) + '" data-points="' + Fmt.I64Str (nums) + '">'
+          + svg + '</div></body></html>' ;
+  RETURN HttpServer.Reply (200, Html8, body)
+EXCEPT
+| Missing : RETURN HttpServer.Reply (404, 'text/plain; charset=utf-8', 'no such topic')
+| ValueRange, IndexError : RETURN HttpServer.Reply (500, 'text/plain; charset=utf-8', 'the plot could not be made')
+END Topic ;
+
+END Page.

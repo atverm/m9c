@@ -118,6 +118,7 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `i is the control variable of the FOR at line 19: it cannot be handed to a VAR or OWN parameter inside the loop -- pass a copy (par 2.1)` | the control variable of an enclosing FOR handed to a VAR or OWN parameter inside the loop: the callee may write it, which is the assignment the rule refuses | pass a copy: k := j ; P (k) | `for-variable-var-arg` |
 | `the answer of View dies with this frame; it cannot be stored in module variable kept` | a function whose RETURN is a UTF builtin -- UTF (x), UTF (b), STR (u) -- or a `+` of UTFs builds its answer in its caller's frame, as a STR function answering `s + t` does (par 2.3, 4.3); DynUtf.View answers `UTF (...)`, so a builder's view is such an answer | copy the answer into a durable pool before storing it: UTF (pool, u), Text.KeepUtf (pool, u), or DynUtf.ViewIn (pool, d) where the builder lives in pool | `frame-answer-conversion` |
 | `a KEPT parameter cannot take the answer of Label` | a string a function built with `+` is re-homed into its caller's frame and dies with it; a KEPT parameter would retain it past that frame (par 2.3, 4.1) | Text.Keep (pool, s) into a pool the keeper can see, or build the string in that pool | `frame-answer-kept-arg` |
+| `the answer of Make dies with this frame; it cannot be stored through out, which outlives it (par 2.3)` | a function that takes no pool answers a RECORD whose fields it filled with frame NEWs (s.paths := NEW (Path, 1) ; RETURN s), so the record's slices live in ITS CALLER's frame (par 4.3, rule 1); the caller stores it through a VAR parameter whose storage outlives that frame.  Until 2026-12-04 only a pointer, slice or grid answer was taken as frame storage, and the maps port read its shapes back from a reused arena | give the callee the caller's pool to build the record's slices in (NEW (pool, Path, 1)), or deep-copy the record into a durable pool before storing it | `frame-answer-record-via-var` |
 | `the answer of Make dies with this frame; it cannot be stored in module variable saved` | a function that takes no pool and answers a pointer built in its body (a NEW with no pool, a `+`, a local POOL for a string) answers storage that lives in ITS CALLER's frame (par 4.3, rule 1); a module variable outlives that frame | give the callee a pool to build in -- NEW (pool, T) with the caller's pool, or NEW (HEAP, T) -- or copy the answer into a durable pool before storing it | `frame-answer-to-modvar` |
 | `the frame owns p; it is freed at exit, not by DISPOSE` | the frame owns its allocations and frees them as a unit at exit; there is nothing for DISPOSE to free | drop the DISPOSE, or allocate with NEW (OWN, T) if one binding must own and free it (par 4.2) | `frame-ptr-dispose` |
 | `a frame allocation dies with this frame; it cannot be held by n, which is declared IN a pool (par 4.3)` | a local declared IN a pool claims that pool's lifetime, and rule 2 of the pool elision plan hands that pool to every callee that grows the object -- a frame value held there would have its growth outlive its head (par 4.3) | drop the IN clause when the object dies with the frame, or allocate it in the pool it is declared in: NEW (pool, T) | `frame-ptr-in-pooled-local` |
@@ -133,6 +134,7 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `a view of a concatenation dies with this frame; it cannot be stored in module variable keep (par 2.3)` | a VIEW of frame storage -- a SLICE over a concatenation, or the answer of a function that answers a view of its argument (Text.Trim's shape) -- is kept in a module variable, which outlives the frame (par 2.3) | copy it into storage that lives as long as the module variable: Text.Keep (mpool, s) with a module pool | `frame-view-stored` |
 | `[FRESH] states what an UNSAFE body cannot show; in a safe module the body is the evidence` | [FRESH] on a procedure of a safe module: the statement is for an UNSAFE body whose C the checker cannot read, and beside a body it reads it could only disagree | drop the attribute: the checker reads the body | `fresh-in-safe-module` |
 | `is an M9 module -- use IMPORT lib` | FROM ... IMPORT names an M9 module; FROM is for foreign FOR-C units only (there is no Module.m9 the generator can honour that way) | use IMPORT Module and write Module.Name; a Modula-2 unqualified FROM of an M9 module is caught here, at the import, instead of as a generator error later | `from-m9-module` |
+| `F64.FromBytesLE needs a SLICE OF BYTE or an ARRAY OF BYTE, not I64` | the wire boundary, F64/F32 . FromBytesLE and ToBytesLE, reads and writes bytes: a SLICE OF BYTE, or an ARRAY OF BYTE lent as one.  Until 2026-12-04 the argument was counted, not typed, and an array reached C as its struct and the call failed there (par 2.1) | hand it a SLICE OF BYTE or an ARRAY OF BYTE of at least 8 bytes (4 for F32); a number is converted with F64 (x), not read from bytes | `frombytes-not-bytes` |
 | `a function must RETURN or RAISE on every path` | the function has a path that reaches its END without a RETURN or a RAISE -- an IF with no ELSE, a WHILE or FOR as its last statement, a LOOP left by EXIT, a CASE arm or a handler that does not answer; the emitted C would hand back the zero the result started as | answer on every path: add the ELSE, or a RETURN after the loop; a call does not count as an ending whatever the callee does, so write RAISE X (...) rather than a helper that always raises (par 3 rule 4) | `function-falls-off-end` |
 | `axis 2 of a GRID 2 OF F64 does not exist` | LEN (g, k) names an axis the grid's rank does not have (axes are 0-based) | a GRID 2 has axes 0 and 1 | `grid-len-axis-exists` |
 | `LEN of a GRID needs an axis` | a GRID has one extent per axis, so LEN needs to be told which | LEN (g, 0); LEN (s) without an axis is for slices | `grid-len-needs-an-axis` |
@@ -181,6 +183,8 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `undeclared retention: borrowed p reaches module state -- declare KEPT p (par 4.1)` | a RECORD handed by value whose fields hold references (a STR, a slice, a pointer) is stored in module state, through a VAR parameter or into the answer; since 2026-10-08 a record value counts as the references it holds | declare the parameter KEPT; a record of scalars needs nothing | `kept-record-value` |
 | `undeclared retention: borrowed msg reaches module state -- declare KEPT msg (par 4.1)` | a borrowed parameter is stored somewhere that outlives the call -- module state, the caller's storage, or the answer -- and the signature does not say so | declare the parameter KEPT so every caller can see the retention, or copy the bytes instead of keeping the borrow (par 4.1, docs/retention.md) | `kept-undeclared` |
 | `undeclared retention: borrowed msg (carried by p) reaches module state -- declare KEPT msg (par 4.1)` | a callee answers a VIEW of its argument (the splitter shape, parts[n] := SLICE (s, a, b) ; RETURN parts) and the caller stores that answer where it outlives the frame; since 2026-10-18 the answer CARRIES the borrow, so the retention is the caller to declare and the callee says no KEPT (par 4.1) | declare the parameter KEPT in the procedure that keeps the answer, or keep a copy (Text.Keep) instead of the view | `kept-via-answer` |
+| `undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1)` | a callee answers a record CONSTRUCTED around its argument (RETURN Entry (name, 0)), and the caller stores that answer where it outlives the frame; each constructor argument whose field can hold a view carries it, as in a store (par 4.1, 2026-12-04) | declare the parameter KEPT in the procedure that stores the answer, or construct the record from a copy (Text.Keep) | `kept-via-answer-ctor` |
+| `undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1)` | a callee puts its argument in a RECORD and answers the record (e.name := name ; RETURN e), and the caller stores that answer where it outlives the frame; the record answer CARRIES the borrow as a slice answer does.  Until 2026-12-04 only SLICE and GRID answers were followed, and the maps port read freed bytes back (par 4.1) | declare the parameter KEPT in the procedure that stores the answer, or copy the string into a pool that lives long enough (Text.Keep) before the record is made | `kept-via-answer-record` |
 | `undeclared retention: borrowed v reaches the caller through f -- declare KEPT v (par 4.1)` | a borrowed slice or pointer is an argument of a variant or record CONSTRUCTOR on the right of a store that outlives the call (f.cell := Data.F64s (v, 0.0)); since 2026-10-08 each reference-typed argument of a constructor is stored as the argument itself would be | declare the parameter KEPT, or construct the value from a copy | `kept-via-constructor` |
 | `undeclared retention: borrowed msg (carried by t) reaches module state -- declare KEPT msg (par 4.1)` | a borrowed parameter was copied into a local (or bound by IS SOME or a CASE pattern) and the copy was stored somewhere that outlives the call -- the local carried the borrow | the retention is real even though indirect: declare the parameter KEPT, or copy the bytes instead of the reference (par 4.1, docs/retention.md) | `kept-via-local` |
 | `undeclared retention: borrowed v (carried by c) reaches the caller through f -- declare KEPT v (par 4.1)` | a borrowed slice or pointer was put into a FIELD of a local record (c.data := v) and the record stored where it outlives the call -- through a VAR parameter, in module state, or answered; since 2026-10-08 a record value that holds a reference is stored as the reference would be, and a local record carries what its fields were given (Frame.AddF64 kept its callers' buffers without KEPT until then) | declare the parameter KEPT, which tells the caller its storage must outlive the call; or copy the slice into the record (NEW and a loop) | `kept-via-record` |
@@ -2844,6 +2848,78 @@ BEGIN
 END m.
 ```
 
+### frame-answer-record-via-var
+
+`the answer of Make dies with this frame; it cannot be stored through out, which outlives it (par 2.3)`
+
+```
+(* This probe answers a RECORD whose slices are FRAME allocations.
+   Make takes no pool, so its NEWs build in its caller's arena (rule 1
+   of docs/pool-elision-plan.md), and the record it answers holds them.
+   Fill stores that answer into an element of a VAR slice, whose
+   storage is the caller's: the record outlives Fill's frame, and its
+   slices die with it.  Until 2026-12-04 only a PTR, SLICE or GRID
+   answer was taken as frame storage, and the maps port's shapes were
+   read back from a reused arena.  The legal forms come first: a frame
+   answer used in the frame, a record answer holding no reference, one
+   built in the caller's pool, and one whose only frame NEW is an empty
+   slice, `NEW (F64, 0)', which holds no storage to die. *)
+MODULE m ;
+TYPE
+  Path = SLICE OF F64 ;
+  Shape = RECORD paths : SLICE OF Path ; n : I64 END ;
+  Count = RECORD n : I64 END ;
+PROCEDURE Make (n: I64) : Shape =
+VAR s : Shape ;
+BEGIN
+  s.paths := NEW (Path, 1) ;
+  s.paths[0] := NEW (F64, n) ;
+  s.n := n ;
+  RETURN s
+EXCEPT
+| IndexError : RETURN s
+END Make ;
+PROCEDURE MakeIn (VAR pool: POOL ; n: I64) : Shape =
+VAR s : Shape ;
+BEGIN
+  s.paths := NEW (pool, Path, 1) ;
+  s.paths[0] := NEW (pool, F64, n) ;
+  s.n := n ;
+  RETURN s
+EXCEPT
+| IndexError : RETURN s
+END MakeIn ;
+PROCEDURE Empty () : Shape =
+VAR s : Shape ;
+BEGIN
+  s.paths := NEW (Path, 0) ;
+  s.n := 0 ;
+  RETURN s
+END Empty ;
+PROCEDURE Counted (n: I64) : Count =
+VAR c : Count ;
+BEGIN
+  c.n := n ;
+  RETURN c
+END Counted ;
+PROCEDURE Legal (VAR pool: POOL ; VAR out: SLICE OF Shape ; VAR cs: SLICE OF Count) : I64
+  RAISES IndexError =
+VAR s : Shape ;
+BEGIN
+  s := Make (3) ;
+  cs[0] := Counted (3) ;
+  out[0] := MakeIn (pool, 3) ;
+  out[1] := Empty () ;
+  RETURN s.n
+END Legal ;
+PROCEDURE Fill (VAR out: SLICE OF Shape) RAISES IndexError =
+BEGIN
+  out[0] := Make (3)
+END Fill ;
+BEGIN
+END m.
+```
+
 ### frame-answer-to-modvar
 
 `the answer of Make dies with this frame; it cannot be stored in module variable saved`
@@ -3160,6 +3236,38 @@ END lib.
 MODULE m ;
 FROM lib IMPORT Boom ;
 BEGIN
+END m.
+```
+
+### frombytes-not-bytes
+
+`F64.FromBytesLE needs a SLICE OF BYTE or an ARRAY OF BYTE, not I64`
+
+```
+(* This probe hands the wire boundary something that is not bytes.
+   Until 2026-12-04 the checker read FromBytesLE's argument for its
+   count alone, and anything reached C: an ARRAY OF BYTE failed there
+   ("passing 'm9_arr_8_uint8_t' to parameter of incompatible type
+   'm9_sl_BYTE'", found by the GeoTIFF reader), and so would an
+   integer.  The legal forms come first: a slice, and an array, read
+   and written, which the generator lends as a slice. *)
+MODULE m ;
+VAR
+  s : SLICE OF BYTE ;
+  a : ARRAY 8 OF BYTE ;
+  d : F64 ;
+  f : F32 ;
+  n : I64 ;
+BEGIN
+  s := NEW (BYTE, 8) ;
+  d := F64.FromBytesLE (s) ;
+  F64.ToBytesLE (d, a) ;
+  d := F64.FromBytesLE (a) ;
+  f := F32.FromBytesLE (a) ;
+  n := 3 ;
+  d := F64.FromBytesLE (n)
+EXCEPT
+| IndexError : d := 0.0
 END m.
 ```
 
@@ -4414,6 +4522,81 @@ BEGIN
   p := Parts (pool, msg) ;
   last := p
 END Note ;
+BEGIN
+END m.
+```
+
+### kept-via-answer-ctor
+
+`undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1)`
+
+```
+(* This probe is kept-via-answer-record with the record CONSTRUCTED in
+   the RETURN: `RETURN Entry (name, 0)'.  The constructor's argument
+   lands in a string field, so the answer carries `name', and Add's
+   store of it into the caller's slice is the retention.  The legal
+   form comes first: a constructor whose string field holds a literal
+   carries nothing. *)
+MODULE m ;
+TYPE
+  Entry = RECORD name : STR ; n : I64 END ;
+  H = RECORD entries : SLICE OF Entry ; n : I64 END ;
+PROCEDURE Sized (RO name: STR) : Entry =
+BEGIN
+  RETURN Entry ('fixed', LEN (OCTETS (name)))
+END Sized ;
+PROCEDURE Blank (RO name: STR) : Entry =
+BEGIN
+  RETURN Entry (name, 0)
+END Blank ;
+PROCEDURE Keep (VAR h: H ; RO name: STR) =
+BEGIN
+  h.entries[h.n] := Sized (name) ;
+  h.n := h.n + 1
+EXCEPT
+| IndexError : RETURN
+END Keep ;
+PROCEDURE Add (VAR h: H ; RO name: STR) =
+BEGIN
+  h.entries[h.n] := Blank (name) ;
+  h.n := h.n + 1
+EXCEPT
+| IndexError : RETURN
+END Add ;
+BEGIN
+END m.
+```
+
+### kept-via-answer-record
+
+`undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1)`
+
+```
+(* This probe launders a borrow through a call's ANSWER of a RECORD
+   type.  Blank keeps nothing: it puts its parameter in a record and
+   answers the record.  Add stores that answer into a pool-held slice
+   the caller owns, so the borrow outlives Add's frame.  The answer
+   carries `name' as a string answer would (kept-via-answer), and the
+   store is the retention.  Until 2026-12-04 only an answer of a SLICE
+   or GRID type was asked whether it carried a parameter, and the maps
+   port's GeoPackage schema read back freed bytes. *)
+MODULE m ;
+TYPE
+  Entry = RECORD name : STR END ;
+  H = RECORD entries : SLICE OF Entry ; n : I64 END ;
+PROCEDURE Blank (RO name: STR) : Entry =
+VAR e : Entry ;
+BEGIN
+  e.name := name ;
+  RETURN e
+END Blank ;
+PROCEDURE Add (VAR h: H ; RO name: STR) =
+BEGIN
+  h.entries[h.n] := Blank (name) ;
+  h.n := h.n + 1
+EXCEPT
+| IndexError : RETURN
+END Add ;
 BEGIN
 END m.
 ```

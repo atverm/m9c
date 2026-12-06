@@ -57,6 +57,11 @@ extern int64_t m9_read_file (const void *, void *, int64_t);
 extern int64_t m9_utf_adopt_p (const void *, int64_t, void *);
 extern int m9_mkdir (const void *);
 extern int m9_rename (const void *, const void *);
+extern int m9_symlink (const void *, const void *);
+extern int64_t m9_readlink (const void *, void *, int64_t);
+extern int m9_islink (const void *);
+extern int m9_isdir (const void *);
+extern int m9_rmdir (const void *);
 extern int m9_write_file (const void *, const void *, size_t);
 extern int m9_append_file (const void *, const void *, size_t);
 extern int64_t m9_utf_cpcount_p (const void *, int64_t);
@@ -132,54 +137,55 @@ static const uint8_t m9s23[3] = { 60, 117, 50 };
 static const uint8_t m9s24[3] = { 124, 117, 49 };
 static const uint8_t m9s25[7] = { 60, 77, 56, 91, 110, 115, 93 };
 static const uint8_t m9s26[3] = { 124, 83, 49 };
-static const uint8_t m9s27[2] = { 124, 79 };
-static const uint8_t m9s28[59] = { 100, 116, 121, 112, 101, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100, 32, 40, 110, 117, 109, 101, 114, 105, 99, 32, 76, 69, 32, 111, 110, 108, 121, 44, 32, 111, 114, 32, 124, 79, 32, 119, 105, 116, 104, 32, 118, 108, 101, 110, 45, 117, 116, 102, 56, 41 };
-static const uint8_t m9s29[13] = { 100, 116, 121, 112, 101, 32, 109, 105, 115, 115, 105, 110, 103 };
-static const uint8_t m9s30[5] = { 111, 114, 100, 101, 114 };
-static const uint8_t m9s31[1] = { 67 };
-static const uint8_t m9s32[28] = { 70, 45, 111, 114, 100, 101, 114, 32, 97, 114, 114, 97, 121, 115, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100 };
-static const uint8_t m9s33[7] = { 102, 105, 108, 116, 101, 114, 115 };
-static const uint8_t m9s34[2] = { 105, 100 };
-static const uint8_t m9s35[9] = { 118, 108, 101, 110, 45, 117, 116, 102, 56 };
-static const uint8_t m9s36[63] = { 97, 110, 32, 111, 98, 106, 101, 99, 116, 32, 40, 124, 79, 41, 32, 97, 114, 114, 97, 121, 32, 105, 115, 32, 114, 101, 97, 100, 32, 111, 110, 108, 121, 32, 119, 105, 116, 104, 32, 116, 104, 101, 32, 111, 110, 101, 32, 102, 105, 108, 116, 101, 114, 32, 118, 108, 101, 110, 45, 117, 116, 102, 56 };
-static const uint8_t m9s37[7] = { 102, 105, 108, 116, 101, 114, 115 };
-static const uint8_t m9s38[30] = { 102, 105, 108, 116, 101, 114, 32, 112, 105, 112, 101, 108, 105, 110, 101, 115, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100 };
-static const uint8_t m9s39[10] = { 102, 105, 108, 108, 95, 118, 97, 108, 117, 101 };
+static const uint8_t m9s27[3] = { 124, 98, 49 };
+static const uint8_t m9s28[2] = { 124, 79 };
+static const uint8_t m9s29[64] = { 100, 116, 121, 112, 101, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100, 32, 40, 110, 117, 109, 101, 114, 105, 99, 32, 76, 69, 44, 32, 124, 98, 49, 44, 32, 124, 83, 49, 44, 32, 111, 114, 32, 124, 79, 32, 119, 105, 116, 104, 32, 118, 108, 101, 110, 45, 117, 116, 102, 56, 41 };
+static const uint8_t m9s30[13] = { 100, 116, 121, 112, 101, 32, 109, 105, 115, 115, 105, 110, 103 };
+static const uint8_t m9s31[5] = { 111, 114, 100, 101, 114 };
+static const uint8_t m9s32[1] = { 67 };
+static const uint8_t m9s33[28] = { 70, 45, 111, 114, 100, 101, 114, 32, 97, 114, 114, 97, 121, 115, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100 };
+static const uint8_t m9s34[7] = { 102, 105, 108, 116, 101, 114, 115 };
+static const uint8_t m9s35[2] = { 105, 100 };
+static const uint8_t m9s36[9] = { 118, 108, 101, 110, 45, 117, 116, 102, 56 };
+static const uint8_t m9s37[63] = { 97, 110, 32, 111, 98, 106, 101, 99, 116, 32, 40, 124, 79, 41, 32, 97, 114, 114, 97, 121, 32, 105, 115, 32, 114, 101, 97, 100, 32, 111, 110, 108, 121, 32, 119, 105, 116, 104, 32, 116, 104, 101, 32, 111, 110, 101, 32, 102, 105, 108, 116, 101, 114, 32, 118, 108, 101, 110, 45, 117, 116, 102, 56 };
+static const uint8_t m9s38[7] = { 102, 105, 108, 116, 101, 114, 115 };
+static const uint8_t m9s39[30] = { 102, 105, 108, 116, 101, 114, 32, 112, 105, 112, 101, 108, 105, 110, 101, 115, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100 };
 static const uint8_t m9s40[10] = { 102, 105, 108, 108, 95, 118, 97, 108, 117, 101 };
-static const uint8_t m9s41[3] = { 78, 97, 78 };
-static const uint8_t m9s42[8] = { 73, 110, 102, 105, 110, 105, 116, 121 };
-static const uint8_t m9s43[9] = { 45, 73, 110, 102, 105, 110, 105, 116, 121 };
-static const uint8_t m9s44[33] = { 102, 105, 108, 108, 95, 118, 97, 108, 117, 101, 32, 100, 111, 101, 115, 32, 110, 111, 116, 32, 102, 105, 116, 32, 116, 104, 101, 32, 100, 116, 121, 112, 101 };
-static const uint8_t m9s45[10] = { 99, 111, 109, 112, 114, 101, 115, 115, 111, 114 };
-static const uint8_t m9s46[2] = { 105, 100 };
-static const uint8_t m9s47[5] = { 98, 108, 111, 115, 99 };
-static const uint8_t m9s48[38] = { 99, 111, 109, 112, 114, 101, 115, 115, 111, 114, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100, 32, 40, 98, 108, 111, 115, 99, 44, 32, 110, 111, 110, 101, 41 };
-static const uint8_t m9s49[27] = { 99, 111, 109, 112, 114, 101, 115, 115, 111, 114, 32, 111, 98, 106, 101, 99, 116, 32, 104, 97, 115, 32, 110, 111, 32, 105, 100 };
-static const uint8_t m9s50[19] = { 100, 105, 109, 101, 110, 115, 105, 111, 110, 95, 115, 101, 112, 97, 114, 97, 116, 111, 114 };
-static const uint8_t m9s51[1] = { 47 };
-static const uint8_t m9s52[28] = { 97, 114, 114, 97, 121, 32, 110, 111, 116, 32, 102, 111, 117, 110, 100, 32, 40, 110, 111, 32, 46, 122, 97, 114, 114, 97, 121, 41 };
-static const uint8_t m9s53[21] = { 109, 101, 116, 97, 100, 97, 116, 97, 32, 102, 101, 116, 99, 104, 32, 102, 97, 105, 108, 101, 100 };
-static const uint8_t m9s54[16] = { 98, 97, 100, 32, 46, 122, 97, 114, 114, 97, 121, 32, 106, 115, 111, 110 };
-static const uint8_t m9s55[17] = { 98, 97, 100, 32, 46, 122, 97, 114, 114, 97, 121, 32, 102, 105, 101, 108, 100 };
-static const uint8_t m9s56[17] = { 98, 97, 100, 32, 46, 122, 97, 114, 114, 97, 121, 32, 118, 97, 108, 117, 101 };
-static const uint8_t m9s57[52] = { 110, 111, 116, 32, 97, 32, 115, 116, 114, 105, 110, 103, 32, 97, 114, 114, 97, 121, 58, 32, 82, 101, 97, 100, 83, 116, 114, 115, 32, 114, 101, 97, 100, 115, 32, 124, 79, 32, 119, 105, 116, 104, 32, 118, 108, 101, 110, 45, 117, 116, 102, 56 };
-static const uint8_t m9s58[35] = { 99, 104, 117, 110, 107, 32, 99, 111, 111, 114, 100, 105, 110, 97, 116, 101, 115, 32, 111, 102, 32, 116, 104, 101, 32, 119, 114, 111, 110, 103, 32, 114, 97, 110, 107 };
-static const uint8_t m9s59[18] = { 99, 104, 117, 110, 107, 32, 102, 101, 116, 99, 104, 32, 102, 97, 105, 108, 101, 100 };
-static const uint8_t m9s60[32] = { 98, 108, 111, 115, 99, 32, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 32, 102, 97, 105, 108, 101, 100, 32, 111, 114, 32, 115, 104, 111, 114, 116 };
-static const uint8_t m9s61[50] = { 118, 108, 101, 110, 45, 117, 116, 102, 56, 32, 99, 104, 117, 110, 107, 32, 104, 111, 108, 100, 115, 32, 97, 110, 111, 116, 104, 101, 114, 32, 99, 111, 117, 110, 116, 32, 116, 104, 97, 110, 32, 105, 116, 115, 32, 99, 104, 117, 110, 107 };
-static const uint8_t m9s62[34] = { 118, 108, 101, 110, 45, 117, 116, 102, 56, 32, 105, 116, 101, 109, 32, 114, 117, 110, 115, 32, 112, 97, 115, 116, 32, 105, 116, 115, 32, 99, 104, 117, 110, 107 };
-static const uint8_t m9s63[27] = { 118, 108, 101, 110, 45, 117, 116, 102, 56, 32, 105, 116, 101, 109, 32, 105, 115, 32, 110, 111, 116, 32, 85, 84, 70, 45, 56 };
-static const uint8_t m9s64[41] = { 97, 32, 99, 104, 117, 110, 107, 32, 102, 105, 108, 101, 32, 108, 97, 114, 103, 101, 114, 32, 116, 104, 97, 110, 32, 105, 116, 115, 32, 97, 114, 114, 97, 121, 32, 97, 108, 108, 111, 119, 115 };
-static const uint8_t m9s65[32] = { 97, 32, 99, 104, 117, 110, 107, 32, 102, 105, 108, 101, 32, 116, 104, 97, 116, 32, 99, 97, 110, 110, 111, 116, 32, 98, 101, 32, 114, 101, 97, 100 };
-static const uint8_t m9s66[23] = { 115, 116, 111, 114, 101, 32, 112, 97, 116, 104, 32, 105, 115, 32, 110, 111, 116, 32, 97, 115, 99, 105, 105 };
-static const uint8_t m9s67[17] = { 114, 97, 110, 107, 32, 111, 117, 116, 32, 111, 102, 32, 114, 97, 110, 103, 101 };
-static const uint8_t m9s68[32] = { 98, 108, 111, 115, 99, 32, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 32, 102, 97, 105, 108, 101, 100, 32, 111, 114, 32, 115, 104, 111, 114, 116 };
-static const uint8_t m9s69[23] = { 114, 97, 119, 32, 99, 104, 117, 110, 107, 32, 115, 105, 122, 101, 32, 109, 105, 115, 109, 97, 116, 99, 104 };
-static const uint8_t m9s70[41] = { 97, 32, 99, 104, 117, 110, 107, 32, 108, 97, 114, 103, 101, 114, 32, 116, 104, 97, 110, 32, 98, 108, 111, 115, 99, 32, 116, 97, 107, 101, 115, 32, 40, 97, 32, 67, 32, 105, 110, 116, 41 };
-static const uint8_t m9s71[53] = { 97, 32, 115, 116, 114, 105, 110, 103, 32, 97, 114, 114, 97, 121, 32, 40, 124, 79, 44, 32, 118, 108, 101, 110, 45, 117, 116, 102, 56, 41, 58, 32, 114, 101, 97, 100, 32, 105, 116, 32, 119, 105, 116, 104, 32, 82, 101, 97, 100, 83, 116, 114, 115 };
-static const uint8_t m9s72[18] = { 99, 104, 117, 110, 107, 32, 102, 101, 116, 99, 104, 32, 102, 97, 105, 108, 101, 100 };
-static const uint8_t m9s73[25] = { 118, 108, 101, 110, 45, 117, 116, 102, 56, 32, 99, 104, 117, 110, 107, 32, 99, 117, 116, 32, 115, 104, 111, 114, 116 };
+static const uint8_t m9s41[10] = { 102, 105, 108, 108, 95, 118, 97, 108, 117, 101 };
+static const uint8_t m9s42[3] = { 78, 97, 78 };
+static const uint8_t m9s43[8] = { 73, 110, 102, 105, 110, 105, 116, 121 };
+static const uint8_t m9s44[9] = { 45, 73, 110, 102, 105, 110, 105, 116, 121 };
+static const uint8_t m9s45[33] = { 102, 105, 108, 108, 95, 118, 97, 108, 117, 101, 32, 100, 111, 101, 115, 32, 110, 111, 116, 32, 102, 105, 116, 32, 116, 104, 101, 32, 100, 116, 121, 112, 101 };
+static const uint8_t m9s46[10] = { 99, 111, 109, 112, 114, 101, 115, 115, 111, 114 };
+static const uint8_t m9s47[2] = { 105, 100 };
+static const uint8_t m9s48[5] = { 98, 108, 111, 115, 99 };
+static const uint8_t m9s49[38] = { 99, 111, 109, 112, 114, 101, 115, 115, 111, 114, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100, 32, 40, 98, 108, 111, 115, 99, 44, 32, 110, 111, 110, 101, 41 };
+static const uint8_t m9s50[27] = { 99, 111, 109, 112, 114, 101, 115, 115, 111, 114, 32, 111, 98, 106, 101, 99, 116, 32, 104, 97, 115, 32, 110, 111, 32, 105, 100 };
+static const uint8_t m9s51[19] = { 100, 105, 109, 101, 110, 115, 105, 111, 110, 95, 115, 101, 112, 97, 114, 97, 116, 111, 114 };
+static const uint8_t m9s52[1] = { 47 };
+static const uint8_t m9s53[28] = { 97, 114, 114, 97, 121, 32, 110, 111, 116, 32, 102, 111, 117, 110, 100, 32, 40, 110, 111, 32, 46, 122, 97, 114, 114, 97, 121, 41 };
+static const uint8_t m9s54[21] = { 109, 101, 116, 97, 100, 97, 116, 97, 32, 102, 101, 116, 99, 104, 32, 102, 97, 105, 108, 101, 100 };
+static const uint8_t m9s55[16] = { 98, 97, 100, 32, 46, 122, 97, 114, 114, 97, 121, 32, 106, 115, 111, 110 };
+static const uint8_t m9s56[17] = { 98, 97, 100, 32, 46, 122, 97, 114, 114, 97, 121, 32, 102, 105, 101, 108, 100 };
+static const uint8_t m9s57[17] = { 98, 97, 100, 32, 46, 122, 97, 114, 114, 97, 121, 32, 118, 97, 108, 117, 101 };
+static const uint8_t m9s58[52] = { 110, 111, 116, 32, 97, 32, 115, 116, 114, 105, 110, 103, 32, 97, 114, 114, 97, 121, 58, 32, 82, 101, 97, 100, 83, 116, 114, 115, 32, 114, 101, 97, 100, 115, 32, 124, 79, 32, 119, 105, 116, 104, 32, 118, 108, 101, 110, 45, 117, 116, 102, 56 };
+static const uint8_t m9s59[35] = { 99, 104, 117, 110, 107, 32, 99, 111, 111, 114, 100, 105, 110, 97, 116, 101, 115, 32, 111, 102, 32, 116, 104, 101, 32, 119, 114, 111, 110, 103, 32, 114, 97, 110, 107 };
+static const uint8_t m9s60[18] = { 99, 104, 117, 110, 107, 32, 102, 101, 116, 99, 104, 32, 102, 97, 105, 108, 101, 100 };
+static const uint8_t m9s61[32] = { 98, 108, 111, 115, 99, 32, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 32, 102, 97, 105, 108, 101, 100, 32, 111, 114, 32, 115, 104, 111, 114, 116 };
+static const uint8_t m9s62[50] = { 118, 108, 101, 110, 45, 117, 116, 102, 56, 32, 99, 104, 117, 110, 107, 32, 104, 111, 108, 100, 115, 32, 97, 110, 111, 116, 104, 101, 114, 32, 99, 111, 117, 110, 116, 32, 116, 104, 97, 110, 32, 105, 116, 115, 32, 99, 104, 117, 110, 107 };
+static const uint8_t m9s63[34] = { 118, 108, 101, 110, 45, 117, 116, 102, 56, 32, 105, 116, 101, 109, 32, 114, 117, 110, 115, 32, 112, 97, 115, 116, 32, 105, 116, 115, 32, 99, 104, 117, 110, 107 };
+static const uint8_t m9s64[27] = { 118, 108, 101, 110, 45, 117, 116, 102, 56, 32, 105, 116, 101, 109, 32, 105, 115, 32, 110, 111, 116, 32, 85, 84, 70, 45, 56 };
+static const uint8_t m9s65[41] = { 97, 32, 99, 104, 117, 110, 107, 32, 102, 105, 108, 101, 32, 108, 97, 114, 103, 101, 114, 32, 116, 104, 97, 110, 32, 105, 116, 115, 32, 97, 114, 114, 97, 121, 32, 97, 108, 108, 111, 119, 115 };
+static const uint8_t m9s66[32] = { 97, 32, 99, 104, 117, 110, 107, 32, 102, 105, 108, 101, 32, 116, 104, 97, 116, 32, 99, 97, 110, 110, 111, 116, 32, 98, 101, 32, 114, 101, 97, 100 };
+static const uint8_t m9s67[23] = { 115, 116, 111, 114, 101, 32, 112, 97, 116, 104, 32, 105, 115, 32, 110, 111, 116, 32, 97, 115, 99, 105, 105 };
+static const uint8_t m9s68[17] = { 114, 97, 110, 107, 32, 111, 117, 116, 32, 111, 102, 32, 114, 97, 110, 103, 101 };
+static const uint8_t m9s69[32] = { 98, 108, 111, 115, 99, 32, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 32, 102, 97, 105, 108, 101, 100, 32, 111, 114, 32, 115, 104, 111, 114, 116 };
+static const uint8_t m9s70[23] = { 114, 97, 119, 32, 99, 104, 117, 110, 107, 32, 115, 105, 122, 101, 32, 109, 105, 115, 109, 97, 116, 99, 104 };
+static const uint8_t m9s71[41] = { 97, 32, 99, 104, 117, 110, 107, 32, 108, 97, 114, 103, 101, 114, 32, 116, 104, 97, 110, 32, 98, 108, 111, 115, 99, 32, 116, 97, 107, 101, 115, 32, 40, 97, 32, 67, 32, 105, 110, 116, 41 };
+static const uint8_t m9s72[53] = { 97, 32, 115, 116, 114, 105, 110, 103, 32, 97, 114, 114, 97, 121, 32, 40, 124, 79, 44, 32, 118, 108, 101, 110, 45, 117, 116, 102, 56, 41, 58, 32, 114, 101, 97, 100, 32, 105, 116, 32, 119, 105, 116, 104, 32, 82, 101, 97, 100, 83, 116, 114, 115 };
+static const uint8_t m9s73[18] = { 99, 104, 117, 110, 107, 32, 102, 101, 116, 99, 104, 32, 102, 97, 105, 108, 101, 100 };
 static const uint8_t m9s74[25] = { 118, 108, 101, 110, 45, 117, 116, 102, 56, 32, 99, 104, 117, 110, 107, 32, 99, 117, 116, 32, 115, 104, 111, 114, 116 };
+static const uint8_t m9s75[25] = { 118, 108, 101, 110, 45, 117, 116, 102, 56, 32, 99, 104, 117, 110, 107, 32, 99, 117, 116, 32, 115, 104, 111, 114, 116 };
 
 static m9_sl_UTF8 ZarrStore_CopyChars (m9_pool *pool, m9_sl_UTF8 s, m9_state *err);
 static bool ZarrStore_StartsWith (m9_sl_UTF8 s, m9_sl_UTF8 p, m9_state *err);
@@ -189,6 +195,7 @@ static int64_t ZarrStore_ChunkBytes (ZarrStore_Array * *a, m9_pool *a_pool, m9_s
 static int64_t ZarrStore_ReadDims (Json_Node * sh, m9_arr_8_int64_t *out, m9_state *err);
 static bool ZarrStore_IntFillBytes (int64_t v, int64_t w, bool signed_, m9_sl_BYTE dest, m9_state *err);
 static int64_t ZarrStore_Sextet (uint32_t ch, m9_state *err);
+static bool ZarrStore_BoolFill (Json_Node * fv, int64_t *b, m9_state *err);
 static bool ZarrStore_S1Fill (Json_Node * fv, int64_t *b, m9_state *err);
 static bool ZarrStore_SameCoords (ZarrStore_Array * *a, m9_pool *a_pool, ZarrStore_ChunkBuf * p, m9_sl_I64 coords, m9_state *err);
 static void ZarrStore_Decompress (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_BYTE raw, m9_sl_BYTE dest, m9_state *err);
@@ -360,193 +367,198 @@ ZarrStore_Array * ZarrStore_OpenArray (ZarrStore_Store * s, m9_sl_UTF8 path, m9_
   int64_t sfb = 0; (void) sfb;
   bool vf = false; (void) vf;
   { __typeof__(a) m9v = (ZarrStore_Array *) m9_new (sizeof (ZarrStore_Array), err);
-    if (err->exc) { m9ln = 411; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 420; goto L_hdl_m9t1; };
     a = m9v;
   }
   a->st = ((__typeof__(s)) m9_share_copy (s));
   { __typeof__(a->path) m9v = ZarrStore_CopyChars (&(a->cache), path, err);
-    if (err->exc) { m9ln = 413; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 422; goto L_hdl_m9t1; };
     a->path = m9v;
   }
   a->last = NULL;
   a->meta.vlen = false;
   a->meta.fillS = ((m9_sl_UTF8){ NULL, 0 });
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 418; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 427; goto L_hdl_m9t1; };
     d = m9v;
   }
   DynStr_Append (&(d), &(scratch), path, err);
-  if (err->exc) { m9ln = 419; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 428; goto L_hdl_m9t1; };
   DynStr_Append (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s6, 8 }), err);
-  if (err->exc) { m9ln = 420; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 429; goto L_hdl_m9t1; };
   { __typeof__(DynStr_View (d, err)) m9a5 = DynStr_View (d, err);
-    if (err->exc) { m9ln = 421; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 430; goto L_hdl_m9t1; };
   { __typeof__(raw) m9v = ZarrStore_Fetch (s, &(scratch), m9a5, ZarrStore_MetaMax, err);
-    if (err->exc) { m9ln = 421; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 430; goto L_hdl_m9t1; };
     raw = m9v;
   }
   }
   { __typeof__(DynStr_Chars (&(scratch), raw, err)) m9a6 = DynStr_Chars (&(scratch), raw, err);
-    if (err->exc) { m9ln = 422; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 431; goto L_hdl_m9t1; };
   { __typeof__(root) m9v = Json_Parse (m9a6, err);
-    if (err->exc) { m9ln = 422; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 431; goto L_hdl_m9t1; };
     root = m9v;
   }
   }
   { Json_Node * zf = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s7, 11 }), err);
-  if (err->exc) { m9ln = 424; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 433; goto L_hdl_m9t1; };
   if (zf != NULL) {
     bool m9t3 = (Json_AsI64 (zf, err) != INT64_C(2));
-    if (err->exc) { m9ln = 425; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 434; goto L_hdl_m9t1; };
     if (m9t3) {
       { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s8, 40 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s8, 40 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
       m9_raise (err, &ZarrStore_FormatError);
-      m9_site (err, 426, m9pn);
+      m9_site (err, 435, m9pn);
       goto L_hdl_m9t1;
     }
   } }
   { Json_Node * sh = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s9, 5 }), err);
-  if (err->exc) { m9ln = 430; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 439; goto L_hdl_m9t1; };
   if (sh != NULL) {
     { __typeof__(a->meta.rank) m9v = ZarrStore_ReadDims (sh, &(a->meta.shape), err);
-      if (err->exc) { m9ln = 431; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 440; goto L_hdl_m9t1; };
       a->meta.rank = m9v;
     }
   } else {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s10, 13 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s10, 13 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 433, m9pn);
+    m9_site (err, 442, m9pn);
     goto L_hdl_m9t1;
   } }
   { Json_Node * ch = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s11, 6 }), err);
-  if (err->exc) { m9ln = 435; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 444; goto L_hdl_m9t1; };
   if (ch != NULL) {
     { __typeof__(crank) m9v = ZarrStore_ReadDims (ch, &(a->meta.chunks), err);
-      if (err->exc) { m9ln = 436; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 445; goto L_hdl_m9t1; };
       crank = m9v;
     }
     if ((crank != a->meta.rank)) {
       { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s12, 26 })) m9t6 = ((m9_sl_UTF8){ (uint8_t *) m9s12, 26 }); err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
       m9_raise (err, &ZarrStore_FormatError);
-      m9_site (err, 438, m9pn);
+      m9_site (err, 447, m9pn);
       goto L_hdl_m9t1;
     }
   } else {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s13, 14 })) m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s13, 14 }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 441, m9pn);
+    m9_site (err, 450, m9pn);
     goto L_hdl_m9t1;
   } }
   { Json_Node * dt = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s14, 5 }), err);
-  if (err->exc) { m9ln = 444; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 453; goto L_hdl_m9t1; };
   if (dt != NULL) {
     bool m9t8 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s15, 3 }), err);
-    if (err->exc) { m9ln = 445; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 454; goto L_hdl_m9t1; };
     if (m9t8) {
       a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Float, .u.Float = { INT64_C(8) } });
     } else {
       bool m9t9 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s16, 3 }), err);
-      if (err->exc) { m9ln = 445; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 454; goto L_hdl_m9t1; };
       if (m9t9) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Float, .u.Float = { INT64_C(4) } });
     } else {
       bool m9t10 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s17, 3 }), err);
-      if (err->exc) { m9ln = 446; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 455; goto L_hdl_m9t1; };
       if (m9t10) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(8), true } });
     } else {
       bool m9t11 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s18, 3 }), err);
-      if (err->exc) { m9ln = 447; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 456; goto L_hdl_m9t1; };
       if (m9t11) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(4), true } });
     } else {
       bool m9t12 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s19, 3 }), err);
-      if (err->exc) { m9ln = 448; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 457; goto L_hdl_m9t1; };
       if (m9t12) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(2), true } });
     } else {
       bool m9t13 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s20, 3 }), err);
-      if (err->exc) { m9ln = 449; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 458; goto L_hdl_m9t1; };
       if (m9t13) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(1), true } });
     } else {
       bool m9t14 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s21, 3 }), err);
-      if (err->exc) { m9ln = 450; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 459; goto L_hdl_m9t1; };
       if (m9t14) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(8), false } });
     } else {
       bool m9t15 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s22, 3 }), err);
-      if (err->exc) { m9ln = 451; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 460; goto L_hdl_m9t1; };
       if (m9t15) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(4), false } });
     } else {
       bool m9t16 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s23, 3 }), err);
-      if (err->exc) { m9ln = 452; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 461; goto L_hdl_m9t1; };
       if (m9t16) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(2), false } });
     } else {
       bool m9t17 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s24, 3 }), err);
-      if (err->exc) { m9ln = 453; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 462; goto L_hdl_m9t1; };
       if (m9t17) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(1), false } });
     } else {
       bool m9t18 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s25, 7 }), err);
-      if (err->exc) { m9ln = 454; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 463; goto L_hdl_m9t1; };
       if (m9t18) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(8), true } });
     } else {
       bool m9t19 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s26, 3 }), err);
-      if (err->exc) { m9ln = 463; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 472; goto L_hdl_m9t1; };
       if (m9t19) {
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(1), false } });
     } else {
-      bool m9t20 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s27, 2 }), err);
-      if (err->exc) { m9ln = 471; goto L_hdl_m9t1; };
+      bool m9t20 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s27, 3 }), err);
+      if (err->exc) { m9ln = 480; goto L_hdl_m9t1; };
       if (m9t20) {
+        a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(1), false } });
+    } else {
+      bool m9t21 = Json_StrIs (dt, ((m9_sl_UTF8){ (uint8_t *) m9s28, 2 }), err);
+      if (err->exc) { m9ln = 485; goto L_hdl_m9t1; };
+      if (m9t21) {
         a->meta.vlen = true;
         a->meta.dt = ((ZarrStore_Dtype){ .tag = ZarrStore_Dtype_Int, .u.Int = { INT64_C(1), false } });
     } else {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s28, 59 })) m9t21 = ((m9_sl_UTF8){ (uint8_t *) m9s28, 59 }); err->s[0].p = m9t21.p; err->s[0].len = m9t21.len; m9_pay_keep (err, 0, sizeof (*m9t21.p)); }
+      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s29, 64 })) m9t22 = ((m9_sl_UTF8){ (uint8_t *) m9s29, 64 }); err->s[0].p = m9t22.p; err->s[0].len = m9t22.len; m9_pay_keep (err, 0, sizeof (*m9t22.p)); }
       m9_raise (err, &ZarrStore_FormatError);
-      m9_site (err, 478, m9pn);
+      m9_site (err, 492, m9pn);
       goto L_hdl_m9t1;
-    } } } } } } } } } } } } }
+    } } } } } } } } } } } } } }
   } else {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s29, 13 })) m9t22 = ((m9_sl_UTF8){ (uint8_t *) m9s29, 13 }); err->s[0].p = m9t22.p; err->s[0].len = m9t22.len; m9_pay_keep (err, 0, sizeof (*m9t22.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s30, 13 })) m9t23 = ((m9_sl_UTF8){ (uint8_t *) m9s30, 13 }); err->s[0].p = m9t23.p; err->s[0].len = m9t23.len; m9_pay_keep (err, 0, sizeof (*m9t23.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 481, m9pn);
+    m9_site (err, 495, m9pn);
     goto L_hdl_m9t1;
   } }
-  { Json_Node * o = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s30, 5 }), err);
-  if (err->exc) { m9ln = 484; goto L_hdl_m9t1; };
+  { Json_Node * o = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s31, 5 }), err);
+  if (err->exc) { m9ln = 498; goto L_hdl_m9t1; };
   if (o != NULL) {
-    bool m9t23 = (!Json_StrIs (o, ((m9_sl_UTF8){ (uint8_t *) m9s31, 1 }), err));
-    if (err->exc) { m9ln = 485; goto L_hdl_m9t1; };
-    if (m9t23) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s32, 28 })) m9t24 = ((m9_sl_UTF8){ (uint8_t *) m9s32, 28 }); err->s[0].p = m9t24.p; err->s[0].len = m9t24.len; m9_pay_keep (err, 0, sizeof (*m9t24.p)); }
+    bool m9t24 = (!Json_StrIs (o, ((m9_sl_UTF8){ (uint8_t *) m9s32, 1 }), err));
+    if (err->exc) { m9ln = 499; goto L_hdl_m9t1; };
+    if (m9t24) {
+      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s33, 28 })) m9t25 = ((m9_sl_UTF8){ (uint8_t *) m9s33, 28 }); err->s[0].p = m9t25.p; err->s[0].len = m9t25.len; m9_pay_keep (err, 0, sizeof (*m9t25.p)); }
       m9_raise (err, &ZarrStore_FormatError);
-      m9_site (err, 486, m9pn);
+      m9_site (err, 500, m9pn);
       goto L_hdl_m9t1;
     }
   } }
   if (a->meta.vlen) {
     vf = false;
-    { Json_Node * vfs = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s33, 7 }), err);
-    if (err->exc) { m9ln = 491; goto L_hdl_m9t1; };
+    { Json_Node * vfs = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s34, 7 }), err);
+    if (err->exc) { m9ln = 505; goto L_hdl_m9t1; };
     if (vfs != NULL) {
-      bool m9t25 = (!Json_IsNull (vfs, err));
-      if (err->exc) { m9ln = 492; goto L_hdl_m9t1; };
-      if (m9t25) {
-        bool m9t26 = (Json_Count (vfs, err) == INT64_C(1));
-        if (err->exc) { m9ln = 493; goto L_hdl_m9t1; };
-        if (m9t26) {
+      bool m9t26 = (!Json_IsNull (vfs, err));
+      if (err->exc) { m9ln = 506; goto L_hdl_m9t1; };
+      if (m9t26) {
+        bool m9t27 = (Json_Count (vfs, err) == INT64_C(1));
+        if (err->exc) { m9ln = 507; goto L_hdl_m9t1; };
+        if (m9t27) {
           { __typeof__(Json_Item (vfs, INT64_C(0), err)) m9a7 = Json_Item (vfs, INT64_C(0), err);
-            if (err->exc) { m9ln = 494; goto L_hdl_m9t1; };
-          { Json_Node * vid = Json_Field (m9a7, ((m9_sl_UTF8){ (uint8_t *) m9s34, 2 }), err);
-          if (err->exc) { m9ln = 494; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 508; goto L_hdl_m9t1; };
+          { Json_Node * vid = Json_Field (m9a7, ((m9_sl_UTF8){ (uint8_t *) m9s35, 2 }), err);
+          if (err->exc) { m9ln = 508; goto L_hdl_m9t1; };
           if (vid != NULL) {
-            { __typeof__(vf) m9v = Json_StrIs (vid, ((m9_sl_UTF8){ (uint8_t *) m9s35, 9 }), err);
-              if (err->exc) { m9ln = 495; goto L_hdl_m9t1; };
+            { __typeof__(vf) m9v = Json_StrIs (vid, ((m9_sl_UTF8){ (uint8_t *) m9s36, 9 }), err);
+              if (err->exc) { m9ln = 509; goto L_hdl_m9t1; };
               vf = m9v;
             }
           } }
@@ -555,21 +567,21 @@ ZarrStore_Array * ZarrStore_OpenArray (ZarrStore_Store * s, m9_sl_UTF8 path, m9_
       }
     } }
     if ((!vf)) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s36, 63 })) m9t27 = ((m9_sl_UTF8){ (uint8_t *) m9s36, 63 }); err->s[0].p = m9t27.p; err->s[0].len = m9t27.len; m9_pay_keep (err, 0, sizeof (*m9t27.p)); }
+      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s37, 63 })) m9t28 = ((m9_sl_UTF8){ (uint8_t *) m9s37, 63 }); err->s[0].p = m9t28.p; err->s[0].len = m9t28.len; m9_pay_keep (err, 0, sizeof (*m9t28.p)); }
       m9_raise (err, &ZarrStore_FormatError);
-      m9_site (err, 500, m9pn);
+      m9_site (err, 514, m9pn);
       goto L_hdl_m9t1;
     }
   } else {
-    { Json_Node * f = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s37, 7 }), err);
-    if (err->exc) { m9ln = 489; goto L_hdl_m9t1; };
+    { Json_Node * f = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s38, 7 }), err);
+    if (err->exc) { m9ln = 503; goto L_hdl_m9t1; };
     if (f != NULL) {
-      bool m9t28 = (!Json_IsNull (f, err));
-      if (err->exc) { m9ln = 502; goto L_hdl_m9t1; };
-      if (m9t28) {
-        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s38, 30 })) m9t29 = ((m9_sl_UTF8){ (uint8_t *) m9s38, 30 }); err->s[0].p = m9t29.p; err->s[0].len = m9t29.len; m9_pay_keep (err, 0, sizeof (*m9t29.p)); }
+      bool m9t29 = (!Json_IsNull (f, err));
+      if (err->exc) { m9ln = 516; goto L_hdl_m9t1; };
+      if (m9t29) {
+        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s39, 30 })) m9t30 = ((m9_sl_UTF8){ (uint8_t *) m9s39, 30 }); err->s[0].p = m9t30.p; err->s[0].len = m9t30.len; m9_pay_keep (err, 0, sizeof (*m9t30.p)); }
         m9_raise (err, &ZarrStore_FormatError);
-        m9_site (err, 503, m9pn);
+        m9_site (err, 517, m9pn);
         goto L_hdl_m9t1;
       }
     } }
@@ -578,125 +590,142 @@ ZarrStore_Array * ZarrStore_OpenArray (ZarrStore_Store * s, m9_sl_UTF8 path, m9_
   a->meta.fillI = INT64_C(0);
   a->meta.hasFill = false;
   if (a->meta.vlen) {
-    { Json_Node * sfv = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s39, 10 }), err);
-    if (err->exc) { m9ln = 512; goto L_hdl_m9t1; };
+    { Json_Node * sfv = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s40, 10 }), err);
+    if (err->exc) { m9ln = 526; goto L_hdl_m9t1; };
     if (sfv != NULL) {
-      bool m9t30 = (!Json_IsNull (sfv, err));
-      if (err->exc) { m9ln = 513; goto L_hdl_m9t1; };
-      if (m9t30) {
+      bool m9t31 = (!Json_IsNull (sfv, err));
+      if (err->exc) { m9ln = 527; goto L_hdl_m9t1; };
+      if (m9t31) {
         a->meta.hasFill = true;
         { __typeof__(Json_Text (sfv, err)) m9a8 = Json_Text (sfv, err);
-          if (err->exc) { m9ln = 515; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 529; goto L_hdl_m9t1; };
         { __typeof__(a->meta.fillS) m9v = ZarrStore_CopyChars (&(a->cache), m9a8, err);
-          if (err->exc) { m9ln = 515; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 529; goto L_hdl_m9t1; };
           a->meta.fillS = m9v;
         }
         }
       }
     } }
   } else {
-    { Json_Node * fv = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s40, 10 }), err);
-    if (err->exc) { m9ln = 510; goto L_hdl_m9t1; };
+    { Json_Node * fv = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s41, 10 }), err);
+    if (err->exc) { m9ln = 524; goto L_hdl_m9t1; };
     if (fv != NULL) {
-      bool m9t31 = Json_IsNull (fv, err);
-      if (err->exc) { m9ln = 519; goto L_hdl_m9t1; };
-      if (m9t31) {
+      bool m9t32 = Json_IsNull (fv, err);
+      if (err->exc) { m9ln = 533; goto L_hdl_m9t1; };
+      if (m9t32) {
       } else {
-        bool m9t32 = Json_StrIs (fv, ((m9_sl_UTF8){ (uint8_t *) m9s41, 3 }), err);
-        if (err->exc) { m9ln = 519; goto L_hdl_m9t1; };
-        if (m9t32) {
+        bool m9t33 = Json_StrIs (fv, ((m9_sl_UTF8){ (uint8_t *) m9s42, 3 }), err);
+        if (err->exc) { m9ln = 533; goto L_hdl_m9t1; };
+        if (m9t33) {
           a->meta.hasFill = true;
           a->meta.fillF = NAN;
       } else {
-        bool m9t33 = Json_StrIs (fv, ((m9_sl_UTF8){ (uint8_t *) m9s42, 8 }), err);
-        if (err->exc) { m9ln = 526; goto L_hdl_m9t1; };
-        if (m9t33) {
+        bool m9t34 = Json_StrIs (fv, ((m9_sl_UTF8){ (uint8_t *) m9s43, 8 }), err);
+        if (err->exc) { m9ln = 540; goto L_hdl_m9t1; };
+        if (m9t34) {
           a->meta.hasFill = true;
           a->meta.fillF = (1.0 / 0.0);
       } else {
-        bool m9t34 = Json_StrIs (fv, ((m9_sl_UTF8){ (uint8_t *) m9s43, 9 }), err);
-        if (err->exc) { m9ln = 529; goto L_hdl_m9t1; };
-        if (m9t34) {
+        bool m9t35 = Json_StrIs (fv, ((m9_sl_UTF8){ (uint8_t *) m9s44, 9 }), err);
+        if (err->exc) { m9ln = 543; goto L_hdl_m9t1; };
+        if (m9t35) {
           a->meta.hasFill = true;
           a->meta.fillF = (- (1.0 / 0.0));
       } else {
-        bool m9t35 = ZarrStore_S1Fill (fv, &(sfb), err);
-        if (err->exc) { m9ln = 532; goto L_hdl_m9t1; };
-        if (m9t35) {
+        bool m9t36 = ZarrStore_S1Fill (fv, &(sfb), err);
+        if (err->exc) { m9ln = 546; goto L_hdl_m9t1; };
+        if (m9t36) {
           a->meta.hasFill = true;
           a->meta.fillI = sfb;
           a->meta.fillF = (double)(sfb);
+          { __typeof__((*(uint8_t *) m9_at (a->meta.fillB.v, INT64_C(0), INT64_C(8), sizeof (uint8_t), err))) m9v = m9_byte (sfb, err);
+            if (err->exc) { m9ln = 557; goto L_hdl_m9t1; };
+            (*(uint8_t *) m9_at (a->meta.fillB.v, INT64_C(0), INT64_C(8), sizeof (uint8_t), err)) = m9v;
+            if (err->exc) { m9ln = 557; goto L_hdl_m9t1; };
+          }
+      } else {
+        bool m9t37 = ZarrStore_BoolFill (fv, &(sfb), err);
+        if (err->exc) { m9ln = 557; goto L_hdl_m9t1; };
+        if (m9t37) {
+          a->meta.hasFill = true;
+          a->meta.fillI = sfb;
+          a->meta.fillF = (double)(sfb);
+          { __typeof__((*(uint8_t *) m9_at (a->meta.fillB.v, INT64_C(0), INT64_C(8), sizeof (uint8_t), err))) m9v = m9_byte (sfb, err);
+            if (err->exc) { m9ln = 563; goto L_hdl_m9t1; };
+            (*(uint8_t *) m9_at (a->meta.fillB.v, INT64_C(0), INT64_C(8), sizeof (uint8_t), err)) = m9v;
+            if (err->exc) { m9ln = 563; goto L_hdl_m9t1; };
+          }
       } else {
         a->meta.hasFill = true;
         { __typeof__(a->meta.fillF) m9v = Json_AsF64 (fv, err);
-          if (err->exc) { m9ln = 542; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 566; goto L_hdl_m9t1; };
           a->meta.fillF = m9v;
         }
-        { __typeof__(a->meta.dt) m9t36 = a->meta.dt;
-        switch (m9t36.tag) {
+        { __typeof__(a->meta.dt) m9t38 = a->meta.dt;
+        switch (m9t38.tag) {
         case ZarrStore_Dtype_Int: {
-          int64_t w = m9t36.u.Int.width; (void) w;
-          bool signed_ = m9t36.u.Int.signed_; (void) signed_;
+          int64_t w = m9t38.u.Int.width; (void) w;
+          bool signed_ = m9t38.u.Int.signed_; (void) signed_;
           { __typeof__(a->meta.fillI) m9v = Json_AsI64 (fv, err);
-            if (err->exc) { m9ln = 545; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 569; goto L_hdl_m9t1; };
             a->meta.fillI = m9v;
           }
           if ((a->meta.fillI != INT64_C(0))) {
-            { __typeof__(({ int64_t m9t37a = INT64_C(0), m9t37n = INT64_C(8); int64_t m9t37o = m9_chk_slice (m9t37a, m9t37n, INT64_C(8), err); (m9_sl_BYTE){ (a->meta.fillB).v + m9t37o, err->exc ? 0 : m9t37n }; })) m9a9 = ({ int64_t m9t37a = INT64_C(0), m9t37n = INT64_C(8); int64_t m9t37o = m9_chk_slice (m9t37a, m9t37n, INT64_C(8), err); (m9_sl_BYTE){ (a->meta.fillB).v + m9t37o, err->exc ? 0 : m9t37n }; });
-              if (err->exc) { m9ln = 558; goto L_hdl_m9t1; };
-            bool m9t38 = (!ZarrStore_IntFillBytes (a->meta.fillI, w, signed_, m9a9, err));
-            if (err->exc) { m9ln = 558; goto L_hdl_m9t1; };
-            if (m9t38) {
-              { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s44, 33 })) m9t39 = ((m9_sl_UTF8){ (uint8_t *) m9s44, 33 }); err->s[0].p = m9t39.p; err->s[0].len = m9t39.len; m9_pay_keep (err, 0, sizeof (*m9t39.p)); }
+            { __typeof__(({ int64_t m9t39a = INT64_C(0), m9t39n = INT64_C(8); int64_t m9t39o = m9_chk_slice (m9t39a, m9t39n, INT64_C(8), err); (m9_sl_BYTE){ (a->meta.fillB).v + m9t39o, err->exc ? 0 : m9t39n }; })) m9a9 = ({ int64_t m9t39a = INT64_C(0), m9t39n = INT64_C(8); int64_t m9t39o = m9_chk_slice (m9t39a, m9t39n, INT64_C(8), err); (m9_sl_BYTE){ (a->meta.fillB).v + m9t39o, err->exc ? 0 : m9t39n }; });
+              if (err->exc) { m9ln = 582; goto L_hdl_m9t1; };
+            bool m9t40 = (!ZarrStore_IntFillBytes (a->meta.fillI, w, signed_, m9a9, err));
+            if (err->exc) { m9ln = 582; goto L_hdl_m9t1; };
+            if (m9t40) {
+              { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s45, 33 })) m9t41 = ((m9_sl_UTF8){ (uint8_t *) m9s45, 33 }); err->s[0].p = m9t41.p; err->s[0].len = m9t41.len; m9_pay_keep (err, 0, sizeof (*m9t41.p)); }
               m9_raise (err, &ZarrStore_FormatError);
-              m9_site (err, 560, m9pn);
+              m9_site (err, 584, m9pn);
               goto L_hdl_m9t1;
             } }
           }
         } break;
         case ZarrStore_Dtype_Float: {
-          int64_t w = m9t36.u.Float.width; (void) w;
+          int64_t w = m9t38.u.Float.width; (void) w;
         } break;
         default: m9_trap_tag ();
         } }
-      } } } } }
+      } } } } } }
     } }
   }
   a->meta.comp = ((ZarrStore_Comp){ .tag = ZarrStore_Comp_Raw });
-  { Json_Node * c = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s45, 10 }), err);
-  if (err->exc) { m9ln = 569; goto L_hdl_m9t1; };
+  { Json_Node * c = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s46, 10 }), err);
+  if (err->exc) { m9ln = 593; goto L_hdl_m9t1; };
   if (c != NULL) {
-    bool m9t40 = (!Json_IsNull (c, err));
-    if (err->exc) { m9ln = 570; goto L_hdl_m9t1; };
-    if (m9t40) {
-      { Json_Node * cid = Json_Field (c, ((m9_sl_UTF8){ (uint8_t *) m9s46, 2 }), err);
-      if (err->exc) { m9ln = 571; goto L_hdl_m9t1; };
+    bool m9t42 = (!Json_IsNull (c, err));
+    if (err->exc) { m9ln = 594; goto L_hdl_m9t1; };
+    if (m9t42) {
+      { Json_Node * cid = Json_Field (c, ((m9_sl_UTF8){ (uint8_t *) m9s47, 2 }), err);
+      if (err->exc) { m9ln = 595; goto L_hdl_m9t1; };
       if (cid != NULL) {
-        bool m9t41 = Json_StrIs (cid, ((m9_sl_UTF8){ (uint8_t *) m9s47, 5 }), err);
-        if (err->exc) { m9ln = 572; goto L_hdl_m9t1; };
-        if (m9t41) {
+        bool m9t43 = Json_StrIs (cid, ((m9_sl_UTF8){ (uint8_t *) m9s48, 5 }), err);
+        if (err->exc) { m9ln = 596; goto L_hdl_m9t1; };
+        if (m9t43) {
           a->meta.comp = ((ZarrStore_Comp){ .tag = ZarrStore_Comp_Blosc });
         } else {
-          { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s48, 38 })) m9t42 = ((m9_sl_UTF8){ (uint8_t *) m9s48, 38 }); err->s[0].p = m9t42.p; err->s[0].len = m9t42.len; m9_pay_keep (err, 0, sizeof (*m9t42.p)); }
+          { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s49, 38 })) m9t44 = ((m9_sl_UTF8){ (uint8_t *) m9s49, 38 }); err->s[0].p = m9t44.p; err->s[0].len = m9t44.len; m9_pay_keep (err, 0, sizeof (*m9t44.p)); }
           m9_raise (err, &ZarrStore_FormatError);
-          m9_site (err, 573, m9pn);
+          m9_site (err, 597, m9pn);
           goto L_hdl_m9t1;
         }
       } else {
-        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s49, 27 })) m9t43 = ((m9_sl_UTF8){ (uint8_t *) m9s49, 27 }); err->s[0].p = m9t43.p; err->s[0].len = m9t43.len; m9_pay_keep (err, 0, sizeof (*m9t43.p)); }
+        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s50, 27 })) m9t45 = ((m9_sl_UTF8){ (uint8_t *) m9s50, 27 }); err->s[0].p = m9t45.p; err->s[0].len = m9t45.len; m9_pay_keep (err, 0, sizeof (*m9t45.p)); }
         m9_raise (err, &ZarrStore_FormatError);
-        m9_site (err, 576, m9pn);
+        m9_site (err, 600, m9pn);
         goto L_hdl_m9t1;
       } }
     }
   } }
   a->meta.sep = 46u;
-  { Json_Node * ds = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s50, 19 }), err);
-  if (err->exc) { m9ln = 582; goto L_hdl_m9t1; };
+  { Json_Node * ds = Json_Field (root, ((m9_sl_UTF8){ (uint8_t *) m9s51, 19 }), err);
+  if (err->exc) { m9ln = 606; goto L_hdl_m9t1; };
   if (ds != NULL) {
-    bool m9t44 = Json_StrIs (ds, ((m9_sl_UTF8){ (uint8_t *) m9s51, 1 }), err);
-    if (err->exc) { m9ln = 583; goto L_hdl_m9t1; };
-    if (m9t44) {
+    bool m9t46 = Json_StrIs (ds, ((m9_sl_UTF8){ (uint8_t *) m9s52, 1 }), err);
+    if (err->exc) { m9ln = 607; goto L_hdl_m9t1; };
+    if (m9t46) {
       a->meta.sep = 47u;
     }
   } }
@@ -707,18 +736,18 @@ ZarrStore_Array * ZarrStore_OpenArray (ZarrStore_Store * s, m9_sl_UTF8 path, m9_
 L_hdl_m9t1: ;
   if (err->exc == &ZarrStore_HttpStatus && err->i[0] == INT64_C(404)) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s52, 28 })) m9t45 = ((m9_sl_UTF8){ (uint8_t *) m9s52, 28 }); err->s[0].p = m9t45.p; err->s[0].len = m9t45.len; m9_pay_keep (err, 0, sizeof (*m9t45.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s53, 28 })) m9t47 = ((m9_sl_UTF8){ (uint8_t *) m9s53, 28 }); err->s[0].p = m9t47.p; err->s[0].len = m9t47.len; m9_pay_keep (err, 0, sizeof (*m9t47.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 589, m9pn);
+    m9_site (err, 613, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &ZarrStore_HttpStatus) {
     int64_t code = err->i[0]; (void) code;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s53, 21 })) m9t46 = ((m9_sl_UTF8){ (uint8_t *) m9s53, 21 }); err->s[0].p = m9t46.p; err->s[0].len = m9t46.len; m9_pay_keep (err, 0, sizeof (*m9t46.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s54, 21 })) m9t48 = ((m9_sl_UTF8){ (uint8_t *) m9s54, 21 }); err->s[0].p = m9t48.p; err->s[0].len = m9t48.len; m9_pay_keep (err, 0, sizeof (*m9t48.p)); }
     m9_raise (err, &ZarrStore_StoreError);
-    m9_site (err, 591, m9pn);
+    m9_site (err, 615, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -727,26 +756,26 @@ L_hdl_m9t1: ;
     int64_t line = err->i[0]; (void) line;
     int64_t col = err->i[1]; (void) col;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s54, 16 })) m9t47 = ((m9_sl_UTF8){ (uint8_t *) m9s54, 16 }); err->s[0].p = m9t47.p; err->s[0].len = m9t47.len; m9_pay_keep (err, 0, sizeof (*m9t47.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s55, 16 })) m9t49 = ((m9_sl_UTF8){ (uint8_t *) m9s55, 16 }); err->s[0].p = m9t49.p; err->s[0].len = m9t49.len; m9_pay_keep (err, 0, sizeof (*m9t49.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 593, m9pn);
+    m9_site (err, 617, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &Json_TypeMismatch) {
     m9_sl_UTF8 msg = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) msg;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s55, 17 })) m9t48 = ((m9_sl_UTF8){ (uint8_t *) m9s55, 17 }); err->s[0].p = m9t48.p; err->s[0].len = m9t48.len; m9_pay_keep (err, 0, sizeof (*m9t48.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s56, 17 })) m9t50 = ((m9_sl_UTF8){ (uint8_t *) m9s56, 17 }); err->s[0].p = m9t50.p; err->s[0].len = m9t50.len; m9_pay_keep (err, 0, sizeof (*m9t50.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 595, m9pn);
+    m9_site (err, 619, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s56, 17 })) m9t49 = ((m9_sl_UTF8){ (uint8_t *) m9s56, 17 }); err->s[0].p = m9t49.p; err->s[0].len = m9t49.len; m9_pay_keep (err, 0, sizeof (*m9t49.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s57, 17 })) m9t51 = ((m9_sl_UTF8){ (uint8_t *) m9s57, 17 }); err->s[0].p = m9t51.p; err->s[0].len = m9t51.len; m9_pay_keep (err, 0, sizeof (*m9t51.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 597, m9pn);
+    m9_site (err, 621, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -773,12 +802,12 @@ double ZarrStore_GetF64 (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 idx, m
   int64_t ofs = 0; (void) ofs;
   ZarrStore_ChunkBuf * p = NULL; (void) p;
   { __typeof__(p) m9v = ZarrStore_Locate (a, a_pool, idx, &(ofs), err);
-    if (err->exc) { m9ln = 836; goto L_ret; };
+    if (err->exc) { m9ln = 860; goto L_ret; };
     p = m9v;
   }
   err->res = m9res;
   m9ret = ZarrStore_ElemF64 (p->buf, ofs, ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.dt, err);
-  if (err->exc) { m9ln = 837; goto L_ret; };
+  if (err->exc) { m9ln = 861; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -800,7 +829,7 @@ int64_t ZarrStore_GetI64 (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 idx, 
   int64_t ofs = 0; (void) ofs;
   ZarrStore_ChunkBuf * p = NULL; (void) p;
   { __typeof__(p) m9v = ZarrStore_Locate (a, a_pool, idx, &(ofs), err);
-    if (err->exc) { m9ln = 846; goto L_ret; };
+    if (err->exc) { m9ln = 870; goto L_ret; };
     p = m9v;
   }
   { __typeof__(({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.dt) m9t1 = ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.dt;
@@ -810,14 +839,14 @@ int64_t ZarrStore_GetI64 (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 idx, 
     bool signed_ = m9t1.u.Int.signed_; (void) signed_;
     err->res = m9res;
     m9ret = ZarrStore_ReadInt (p->buf, ofs, w, signed_, err);
-    if (err->exc) { m9ln = 849; goto L_ret; };
+    if (err->exc) { m9ln = 873; goto L_ret; };
     goto L_ret;
   } break;
   case ZarrStore_Dtype_Float: {
     int64_t w = m9t1.u.Float.width; (void) w;
     err->res = m9res;
     m9ret = m9_i64_f64 ((double)(ZarrStore_ElemF64 (p->buf, ofs, ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.dt, err)), err);
-    if (err->exc) { m9ln = 851; goto L_ret; };
+    if (err->exc) { m9ln = 875; goto L_ret; };
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -841,12 +870,12 @@ m9_sl_BYTE ZarrStore_ReadChunk (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64
   m9_sl_BYTE m9ret = {0};
   ZarrStore_ChunkBuf * p = NULL; (void) p;
   { __typeof__(p) m9v = ZarrStore_GetChunk (a, a_pool, coords, err);
-    if (err->exc) { m9ln = 731; goto L_ret; };
+    if (err->exc) { m9ln = 755; goto L_ret; };
     p = m9v;
   }
   err->res = m9res;
   m9ret = ({ __auto_type m9t1 = p->buf; int64_t m9t1a = INT64_C(0), m9t1n = (p->buf).len; int64_t m9t1o = m9_chk_slice (m9t1a, m9t1n, m9t1.len, err); (__typeof__(m9t1)){ m9t1.p + m9t1o, err->exc ? 0 : m9t1n }; });
-  if (err->exc) { m9ln = 732; goto L_ret; };
+  if (err->exc) { m9ln = 756; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -887,12 +916,12 @@ int64_t ZarrStore_Extent (ZarrStore_Array * a, int64_t axis, m9_state *err)
   int64_t m9ret = 0;
   if (((axis < INT64_C(0)) || (axis >= a->meta.rank))) {
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 864, m9pn);
+    m9_site (err, 888, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = (*(int64_t *) m9_at (a->meta.shape.v, axis, INT64_C(8), sizeof (int64_t), err));
-  if (err->exc) { m9ln = 865; goto L_ret; };
+  if (err->exc) { m9ln = 889; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -992,62 +1021,62 @@ m9_sl_m9_sl_UTF8 ZarrStore_ReadStrs (m9_pool *pool, ZarrStore_Array * *a, m9_poo
   int64_t ofs = 0; (void) ofs;
   int64_t len = 0; (void) len;
   if ((!({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->meta.vlen)) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s57, 52 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s57, 52 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s58, 52 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s58, 52 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &ZarrStore_StoreError);
-    m9_site (err, 908, m9pn);
+    m9_site (err, 932, m9pn);
     goto L_hdl_m9t1;
   }
   if (((coords).len != ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->meta.rank)) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s58, 35 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s58, 35 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s59, 35 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s59, 35 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &ZarrStore_StoreError);
-    m9_site (err, 909, m9pn);
+    m9_site (err, 933, m9pn);
     goto L_hdl_m9t1;
   }
   n = INT64_C(1);
   { __typeof__(i) m9t5to;
   i = INT64_C(0);
   m9t5to = m9_sub_i64 (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->meta.rank, INT64_C(1), err);
-  if (err->exc) { m9ln = 911; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 935; goto L_hdl_m9t1; };
   if (i <= m9t5to) for (;;) {
     { __typeof__(n) m9v = m9_mul_i64 (n, (*(int64_t *) m9_at (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->meta.chunks.v, i, INT64_C(8), sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 911; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 935; goto L_hdl_m9t1; };
       n = m9v;
     }
     if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 912; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 936; goto L_hdl_m9t1; };
     d = m9v;
   }
   DynStr_Append (&(d), &(scratch), ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->path, err);
-  if (err->exc) { m9ln = 913; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 937; goto L_hdl_m9t1; };
   DynStr_AppendChar (&(d), &(scratch), 47u, err);
-  if (err->exc) { m9ln = 914; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 938; goto L_hdl_m9t1; };
   { __typeof__(i) m9t6to;
   i = INT64_C(0);
   m9t6to = m9_sub_i64 (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->meta.rank, INT64_C(1), err);
-  if (err->exc) { m9ln = 915; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 939; goto L_hdl_m9t1; };
   if (i <= m9t6to) for (;;) {
     M9_YCHK ();
     if ((i > INT64_C(0))) {
       DynStr_AppendChar (&(d), &(scratch), ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->meta.sep, err);
-      if (err->exc) { m9ln = 916; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 940; goto L_hdl_m9t1; };
     }
     { __typeof__((*(int64_t *) m9_at (coords.p, i, coords.len, sizeof (int64_t), err))) m9a10 = (*(int64_t *) m9_at (coords.p, i, coords.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 917; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 941; goto L_hdl_m9t1; };
     DynStr_AppendI64 (&(d), &(scratch), m9a10, err);
-    if (err->exc) { m9ln = 917; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 941; goto L_hdl_m9t1; };
     }
     if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(({ __auto_type m9n = (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t7; } m9g; })->st); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a11 = ({ __auto_type m9n = (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t7; } m9g; })->st); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-    if (err->exc) { m9ln = 920; goto L_hdl_m9t7; };
+    if (err->exc) { m9ln = 944; goto L_hdl_m9t7; };
   { __typeof__(DynStr_View (d, err)) m9a12 = DynStr_View (d, err);
-    if (err->exc) { m9ln = 920; goto L_hdl_m9t7; };
+    if (err->exc) { m9ln = 944; goto L_hdl_m9t7; };
   { __typeof__(raw) m9v = ZarrStore_Fetch (m9a11, &(scratch), m9a12, ZarrStore_StrChunkMax, err);
-    if (err->exc) { m9ln = 920; goto L_hdl_m9t7; };
+    if (err->exc) { m9ln = 944; goto L_hdl_m9t7; };
     raw = m9v;
   }
   }
@@ -1057,19 +1086,19 @@ L_hdl_m9t7: ;
   if (err->exc == &ZarrStore_HttpStatus && err->i[0] == INT64_C(404)) {
     err->exc = NULL;
     { __typeof__(out) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), n, err);
-      if (err->exc) { m9ln = 924; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 948; goto L_hdl_m9t1; };
       out = m9v;
     }
     { __typeof__(i) m9t9to;
     i = INT64_C(0);
     m9t9to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 925; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 949; goto L_hdl_m9t1; };
     if (i <= m9t9to) for (;;) {
       M9_YCHK ();
       { __typeof__((*(m9_sl_UTF8 *) m9_at (out.p, i, out.len, sizeof (m9_sl_UTF8), err))) m9v = Text_KeepUtf (pool, ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->meta.fillS, err);
-        if (err->exc) { m9ln = 925; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 949; goto L_hdl_m9t1; };
         (*(m9_sl_UTF8 *) m9_at (out.p, i, out.len, sizeof (m9_sl_UTF8), err)) = m9v;
-        if (err->exc) { m9ln = 925; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 949; goto L_hdl_m9t1; };
       }
       if ((uint64_t) m9t9to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -1082,9 +1111,9 @@ L_hdl_m9t7: ;
   if (err->exc == &ZarrStore_HttpStatus) {
     int64_t code = err->i[0]; (void) code;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s59, 18 })) m9t10 = ((m9_sl_UTF8){ (uint8_t *) m9s59, 18 }); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s60, 18 })) m9t10 = ((m9_sl_UTF8){ (uint8_t *) m9s60, 18 }); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
     m9_raise (err, &ZarrStore_StoreError);
-    m9_site (err, 928, m9pn);
+    m9_site (err, 952, m9pn);
     goto L_hdl_m9t1;
     goto L_dn_m9t8;
   }
@@ -1095,20 +1124,20 @@ L_dn_m9t8: ;
   case ZarrStore_Comp_Blosc:
   {
     { __typeof__(len) m9v = ZarrStore_U32At (raw, INT64_C(4), err);
-      if (err->exc) { m9ln = 933; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 957; goto L_hdl_m9t1; };
       len = m9v;
     }
     { __typeof__(plain) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), len, err);
-      if (err->exc) { m9ln = 934; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 958; goto L_hdl_m9t1; };
       plain = m9v;
     }
     if ((len > INT64_C(0))) {
-      bool m9t16 = (({ __auto_type m9_fam9t12 = (((void *)(raw).p)); __auto_type m9_fam9t13 = (((void *)(plain).p)); __auto_type m9_fam9t14 = (((size_t) m9_u64 (len, err))); if (err->exc) { m9ln = 936; goto L_hdl_m9t1; }; __auto_type m9_fam9t15 = (((int)(INT64_C(1)))); blosc_decompress_ctx (m9_fam9t12, m9_fam9t13, m9_fam9t14, m9_fam9t15); }) != ((int) m9_i32 (len, err)));
-      if (err->exc) { m9ln = 936; goto L_hdl_m9t1; };
+      bool m9t16 = (({ __auto_type m9_fam9t12 = (((void *)(raw).p)); __auto_type m9_fam9t13 = (((void *)(plain).p)); __auto_type m9_fam9t14 = (((size_t) m9_u64 (len, err))); if (err->exc) { m9ln = 960; goto L_hdl_m9t1; }; __auto_type m9_fam9t15 = (((int)(INT64_C(1)))); blosc_decompress_ctx (m9_fam9t12, m9_fam9t13, m9_fam9t14, m9_fam9t15); }) != ((int) m9_i32 (len, err)));
+      if (err->exc) { m9ln = 960; goto L_hdl_m9t1; };
       if (m9t16) {
-        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s60, 32 })) m9t17 = ((m9_sl_UTF8){ (uint8_t *) m9s60, 32 }); err->s[0].p = m9t17.p; err->s[0].len = m9t17.len; m9_pay_keep (err, 0, sizeof (*m9t17.p)); }
+        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s61, 32 })) m9t17 = ((m9_sl_UTF8){ (uint8_t *) m9s61, 32 }); err->s[0].p = m9t17.p; err->s[0].len = m9t17.len; m9_pay_keep (err, 0, sizeof (*m9t17.p)); }
         m9_raise (err, &ZarrStore_StoreError);
-        m9_site (err, 937, m9pn);
+        m9_site (err, 961, m9pn);
         goto L_hdl_m9t1;
       }
     }
@@ -1120,48 +1149,48 @@ L_dn_m9t8: ;
   default: m9_trap_tag ();
   } }
   { __typeof__(k) m9v = ZarrStore_U32At (plain, INT64_C(0), err);
-    if (err->exc) { m9ln = 943; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 967; goto L_hdl_m9t1; };
     k = m9v;
   }
   if ((k != n)) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s61, 50 })) m9t18 = ((m9_sl_UTF8){ (uint8_t *) m9s61, 50 }); err->s[0].p = m9t18.p; err->s[0].len = m9t18.len; m9_pay_keep (err, 0, sizeof (*m9t18.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s62, 50 })) m9t18 = ((m9_sl_UTF8){ (uint8_t *) m9s62, 50 }); err->s[0].p = m9t18.p; err->s[0].len = m9t18.len; m9_pay_keep (err, 0, sizeof (*m9t18.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 944, m9pn);
+    m9_site (err, 968, m9pn);
     goto L_hdl_m9t1;
   }
   { __typeof__(out) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), n, err);
-    if (err->exc) { m9ln = 945; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 969; goto L_hdl_m9t1; };
     out = m9v;
   }
   ofs = INT64_C(4);
   { __typeof__(i) m9t19to;
   i = INT64_C(0);
   m9t19to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 947; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 971; goto L_hdl_m9t1; };
   if (i <= m9t19to) for (;;) {
     { __typeof__(len) m9v = ZarrStore_U32At (plain, ofs, err);
-      if (err->exc) { m9ln = 948; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 972; goto L_hdl_m9t1; };
       len = m9v;
     }
     { __typeof__(ofs) m9v = m9_add_i64 (ofs, INT64_C(4), err);
-      if (err->exc) { m9ln = 949; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 973; goto L_hdl_m9t1; };
       ofs = m9v;
     }
     bool m9t20 = ((len < INT64_C(0)) || (m9_add_i64 (ofs, len, err) > (plain).len));
-    if (err->exc) { m9ln = 950; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 974; goto L_hdl_m9t1; };
     if (m9t20) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s62, 34 })) m9t21 = ((m9_sl_UTF8){ (uint8_t *) m9s62, 34 }); err->s[0].p = m9t21.p; err->s[0].len = m9t21.len; m9_pay_keep (err, 0, sizeof (*m9t21.p)); }
+      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s63, 34 })) m9t21 = ((m9_sl_UTF8){ (uint8_t *) m9s63, 34 }); err->s[0].p = m9t21.p; err->s[0].len = m9t21.len; m9_pay_keep (err, 0, sizeof (*m9t21.p)); }
       m9_raise (err, &ZarrStore_FormatError);
-      m9_site (err, 950, m9pn);
+      m9_site (err, 974, m9pn);
       goto L_hdl_m9t1;
     }
     { __typeof__((*(m9_sl_UTF8 *) m9_at (out.p, i, out.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t22 = plain; int64_t m9t22a = ofs, m9t22n = len; int64_t m9t22o = m9_chk_slice (m9t22a, m9t22n, m9t22.len, err); (__typeof__(m9t22)){ m9t22.p + m9t22o, err->exc ? 0 : m9t22n }; }), err);
-      if (err->exc) { m9ln = 951; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 975; goto L_hdl_m9t1; };
       (*(m9_sl_UTF8 *) m9_at (out.p, i, out.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 951; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 975; goto L_hdl_m9t1; };
     }
     { __typeof__(ofs) m9v = m9_add_i64 (ofs, len, err);
-      if (err->exc) { m9ln = 952; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 976; goto L_hdl_m9t1; };
       ofs = m9v;
     }
     if ((uint64_t) m9t19to - (uint64_t) i < (uint64_t) 1) break;
@@ -1174,9 +1203,9 @@ L_dn_m9t8: ;
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s63, 27 })) m9t23 = ((m9_sl_UTF8){ (uint8_t *) m9s63, 27 }); err->s[0].p = m9t23.p; err->s[0].len = m9t23.len; m9_pay_keep (err, 0, sizeof (*m9t23.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s64, 27 })) m9t23 = ((m9_sl_UTF8){ (uint8_t *) m9s64, 27 }); err->s[0].p = m9t23.p; err->s[0].len = m9t23.len; m9_pay_keep (err, 0, sizeof (*m9t23.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 956, m9pn);
+    m9_site (err, 980, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -1337,7 +1366,7 @@ static m9_sl_BYTE ZarrStore_Fetch (ZarrStore_Store * st, m9_pool *pool, m9_sl_UT
     }
     }
     if (((buf).len > maxLen)) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s64, 41 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s64, 41 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s65, 41 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s65, 41 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
       m9_raise (err, &ZarrStore_StoreError);
       m9_site (err, 226, m9pn);
       goto L_hdl_m9t1;
@@ -1392,7 +1421,7 @@ L_hdl_m9t1: ;
   if (err->exc == &Io_IOError) {
     m9_sl_UTF8 path = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) path;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s65, 32 })) m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s65, 32 }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s66, 32 })) m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s66, 32 }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &ZarrStore_StoreError);
     m9_site (err, 241, m9pn);
     goto L_ret;
@@ -1400,7 +1429,7 @@ L_hdl_m9t1: ;
   }
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s66, 23 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s66, 23 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s67, 23 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s67, 23 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &ZarrStore_StoreError);
     m9_site (err, 242, m9pn);
     goto L_ret;
@@ -1503,7 +1532,7 @@ static int64_t ZarrStore_ReadDims (Json_Node * sh, m9_arr_8_int64_t *out, m9_sta
     n = m9v;
   }
   if (((n < INT64_C(1)) || (n > ZarrStore_MaxRank))) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s67, 17 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s67, 17 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s68, 17 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s68, 17 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &ZarrStore_FormatError);
     m9_site (err, 317, m9pn);
     goto L_ret;
@@ -1664,6 +1693,43 @@ L_ret: ;
   return m9ret;
 }
 
+static bool ZarrStore_BoolFill (Json_Node * fv, int64_t *b, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "ZarrStore.BoolFill"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  bool m9ret = false;
+  bool m9t3 = Json_AsBool (fv, err);
+  if (err->exc) { m9ln = 384; goto L_hdl_m9t1; };
+  if (m9t3) {
+    (*b) = INT64_C(1);
+  } else {
+    (*b) = INT64_C(0);
+  }
+  err->res = m9res;
+  m9ret = true;
+  goto L_ret;
+  goto L_dn_m9t2;
+L_hdl_m9t1: ;
+  if (err->exc == &Json_TypeMismatch) {
+    err->exc = NULL;
+    err->res = m9res;
+    m9ret = false;
+    goto L_ret;
+    goto L_dn_m9t2;
+  }
+  goto L_ret;
+L_dn_m9t2: ;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
 static bool ZarrStore_S1Fill (Json_Node * fv, int64_t *b, m9_state *err)
 {
   m9_pool m9frame = {0};
@@ -1677,34 +1743,34 @@ static bool ZarrStore_S1Fill (Json_Node * fv, int64_t *b, m9_state *err)
   int64_t hi = 0; (void) hi;
   int64_t lo = 0; (void) lo;
   { __typeof__(t) m9v = Json_AsStr (fv, err);
-    if (err->exc) { m9ln = 386; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 395; goto L_hdl_m9t1; };
     t = m9v;
   }
   bool m9t3 = (Text_BLen (t, err) != INT64_C(4));
-  if (err->exc) { m9ln = 387; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 396; goto L_hdl_m9t1; };
   if (m9t3) {
     err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   bool m9t4 = ((!Text_BIs (t, INT64_C(2), 61u, err)) || (!Text_BIs (t, INT64_C(3), 61u, err)));
-  if (err->exc) { m9ln = 388; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 397; goto L_hdl_m9t1; };
   if (m9t4) {
     err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   { __typeof__(Text_BChar (t, INT64_C(0), err)) m9a18 = Text_BChar (t, INT64_C(0), err);
-    if (err->exc) { m9ln = 389; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 398; goto L_hdl_m9t1; };
   { __typeof__(hi) m9v = ZarrStore_Sextet (m9a18, err);
-    if (err->exc) { m9ln = 389; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 398; goto L_hdl_m9t1; };
     hi = m9v;
   }
   }
   { __typeof__(Text_BChar (t, INT64_C(1), err)) m9a19 = Text_BChar (t, INT64_C(1), err);
-    if (err->exc) { m9ln = 390; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 399; goto L_hdl_m9t1; };
   { __typeof__(lo) m9v = ZarrStore_Sextet (m9a19, err);
-    if (err->exc) { m9ln = 390; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 399; goto L_hdl_m9t1; };
     lo = m9v;
   }
   }
@@ -1714,7 +1780,7 @@ static bool ZarrStore_S1Fill (Json_Node * fv, int64_t *b, m9_state *err)
     goto L_ret;
   }
   { __typeof__((*b)) m9v = m9_add_i64 (m9_mul_i64 (hi, INT64_C(4), err), m9_div_i64 (lo, INT64_C(16), err), err);
-    if (err->exc) { m9ln = 392; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 401; goto L_hdl_m9t1; };
     (*b) = m9v;
   }
   err->res = m9res;
@@ -1752,10 +1818,10 @@ static bool ZarrStore_SameCoords (ZarrStore_Array * *a, m9_pool *a_pool, ZarrSto
   { __typeof__(d) m9t1to;
   d = INT64_C(0);
   m9t1to = m9_sub_i64 (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.rank, INT64_C(1), err);
-  if (err->exc) { m9ln = 606; goto L_ret; };
+  if (err->exc) { m9ln = 630; goto L_ret; };
   if (d <= m9t1to) for (;;) {
     bool m9t2 = ((*(int64_t *) m9_at (p->coords.v, d, INT64_C(8), sizeof (int64_t), err)) != (*(int64_t *) m9_at (coords.p, d, coords.len, sizeof (int64_t), err)));
-    if (err->exc) { m9ln = 607; goto L_ret; };
+    if (err->exc) { m9ln = 631; goto L_ret; };
     if (m9t2) {
       err->res = m9res;
       m9ret = false;
@@ -1788,32 +1854,32 @@ static void ZarrStore_Decompress (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_B
   switch (m9t3.tag) {
   case ZarrStore_Comp_Blosc:
   {
-    bool m9t8 = (({ __auto_type m9_fam9t4 = (((void *)(raw).p)); __auto_type m9_fam9t5 = (((void *)(dest).p)); __auto_type m9_fam9t6 = (((size_t) m9_u64 ((dest).len, err))); if (err->exc) { m9ln = 619; goto L_hdl_m9t1; }; __auto_type m9_fam9t7 = (((int)(INT64_C(1)))); blosc_decompress_ctx (m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7); }) != ((int) m9_i32 ((dest).len, err)));
-    if (err->exc) { m9ln = 619; goto L_hdl_m9t1; };
+    bool m9t8 = (({ __auto_type m9_fam9t4 = (((void *)(raw).p)); __auto_type m9_fam9t5 = (((void *)(dest).p)); __auto_type m9_fam9t6 = (((size_t) m9_u64 ((dest).len, err))); if (err->exc) { m9ln = 643; goto L_hdl_m9t1; }; __auto_type m9_fam9t7 = (((int)(INT64_C(1)))); blosc_decompress_ctx (m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7); }) != ((int) m9_i32 ((dest).len, err)));
+    if (err->exc) { m9ln = 643; goto L_hdl_m9t1; };
     if (m9t8) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s68, 32 })) m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s68, 32 }); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
+      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s69, 32 })) m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s69, 32 }); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
       m9_raise (err, &ZarrStore_StoreError);
-      m9_site (err, 622, m9pn);
+      m9_site (err, 646, m9pn);
       goto L_hdl_m9t1;
     }
   } break;
   case ZarrStore_Comp_Raw:
   {
     if (((raw).len != (dest).len)) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s69, 23 })) m9t10 = ((m9_sl_UTF8){ (uint8_t *) m9s69, 23 }); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
+      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s70, 23 })) m9t10 = ((m9_sl_UTF8){ (uint8_t *) m9s70, 23 }); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
       m9_raise (err, &ZarrStore_StoreError);
-      m9_site (err, 626, m9pn);
+      m9_site (err, 650, m9pn);
       goto L_hdl_m9t1;
     }
     { __typeof__(i) m9t11to;
     i = INT64_C(0);
     m9t11to = m9_sub_i64 ((raw).len, INT64_C(1), err);
-    if (err->exc) { m9ln = 628; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 652; goto L_hdl_m9t1; };
     if (i <= m9t11to) for (;;) {
       { __typeof__((*(uint8_t *) m9_at (dest.p, i, dest.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (raw.p, i, raw.len, sizeof (uint8_t), err));
-        if (err->exc) { m9ln = 628; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 652; goto L_hdl_m9t1; };
         (*(uint8_t *) m9_at (dest.p, i, dest.len, sizeof (uint8_t), err)) = m9v;
-        if (err->exc) { m9ln = 628; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 652; goto L_hdl_m9t1; };
       }
       if ((uint64_t) m9t11to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -1825,9 +1891,9 @@ static void ZarrStore_Decompress (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_B
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s70, 41 })) m9t12 = ((m9_sl_UTF8){ (uint8_t *) m9s70, 41 }); err->s[0].p = m9t12.p; err->s[0].len = m9t12.len; m9_pay_keep (err, 0, sizeof (*m9t12.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s71, 41 })) m9t12 = ((m9_sl_UTF8){ (uint8_t *) m9s71, 41 }); err->s[0].p = m9t12.p; err->s[0].len = m9t12.len; m9_pay_keep (err, 0, sizeof (*m9t12.p)); }
     m9_raise (err, &ZarrStore_StoreError);
-    m9_site (err, 631, m9pn);
+    m9_site (err, 655, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -1858,17 +1924,17 @@ static ZarrStore_ChunkBuf * ZarrStore_Slot (ZarrStore_Array * *a, m9_pool *a_poo
     goto L_ret;
   } }
   { __typeof__(p) m9v = (ZarrStore_ChunkBuf *) m9_pool_alloc (&(({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cache), sizeof (ZarrStore_ChunkBuf), 1, err);
-    if (err->exc) { m9ln = 650; goto L_ret; };
+    if (err->exc) { m9ln = 674; goto L_ret; };
     p = m9v;
   }
   { __typeof__(p->buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cache), ZarrStore_ChunkBytes (a, a_pool, err), err);
-    if (err->exc) { m9ln = 651; goto L_ret; };
+    if (err->exc) { m9ln = 675; goto L_ret; };
     p->buf = m9v;
   }
   { __typeof__((*(int64_t *) m9_at (p->coords.v, INT64_C(0), INT64_C(8), sizeof (int64_t), err))) m9v = m9_neg_i64 (INT64_C(1), err);
-    if (err->exc) { m9ln = 652; goto L_ret; };
+    if (err->exc) { m9ln = 676; goto L_ret; };
     (*(int64_t *) m9_at (p->coords.v, INT64_C(0), INT64_C(8), sizeof (int64_t), err)) = m9v;
-    if (err->exc) { m9ln = 652; goto L_ret; };
+    if (err->exc) { m9ln = 676; goto L_ret; };
   }
   ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->last = p;
   err->res = m9res;
@@ -1901,21 +1967,21 @@ static void ZarrStore_FillChunk (ZarrStore_Array * *a, m9_pool *a_pool, ZarrStor
     int64_t w2 = m9t1.u.Float.width; (void) w2;
     w = w2;
     { __typeof__(n) m9v = m9_div_i64 ((({ __auto_type m9g = ((*p)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf).len, w, err);
-      if (err->exc) { m9ln = 666; goto L_ret; };
+      if (err->exc) { m9ln = 690; goto L_ret; };
       n = m9v;
     }
     { __typeof__(i) m9t2to;
     i = INT64_C(0);
     m9t2to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 667; goto L_ret; };
+    if (err->exc) { m9ln = 691; goto L_ret; };
     if (i <= m9t2to) for (;;) {
       M9_YCHK ();
       if ((w == INT64_C(8))) {
         m9_f64_to_le (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.fillF, ({ __auto_type m9t3 = ({ __auto_type m9g = ((*p)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf; int64_t m9t3a = m9_mul_i64 (i, INT64_C(8), err), m9t3n = INT64_C(8); int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; }), err);
-        if (err->exc) { m9ln = 669; goto L_ret; };
+        if (err->exc) { m9ln = 693; goto L_ret; };
       } else {
         m9_f32_to_le (m9_f32_f64 (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.fillF, err), ({ __auto_type m9t4 = ({ __auto_type m9g = ((*p)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf; int64_t m9t4a = m9_mul_i64 (i, INT64_C(4), err), m9t4n = INT64_C(4); int64_t m9t4o = m9_chk_slice (m9t4a, m9t4n, m9t4.len, err); (__typeof__(m9t4)){ m9t4.p + m9t4o, err->exc ? 0 : m9t4n }; }), err);
-        if (err->exc) { m9ln = 671; goto L_ret; };
+        if (err->exc) { m9ln = 695; goto L_ret; };
       }
       if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -1926,24 +1992,24 @@ static void ZarrStore_FillChunk (ZarrStore_Array * *a, m9_pool *a_pool, ZarrStor
     bool signed_ = m9t1.u.Int.signed_; (void) signed_;
     w = w2;
     { __typeof__(n) m9v = m9_div_i64 ((({ __auto_type m9g = ((*p)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf).len, w, err);
-      if (err->exc) { m9ln = 676; goto L_ret; };
+      if (err->exc) { m9ln = 700; goto L_ret; };
       n = m9v;
     }
     { __typeof__(i) m9t5to;
     i = INT64_C(0);
     m9t5to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 677; goto L_ret; };
+    if (err->exc) { m9ln = 701; goto L_ret; };
     if (i <= m9t5to) for (;;) {
       M9_YCHK ();
       { __typeof__(k) m9t6to;
       k = INT64_C(0);
       m9t6to = m9_sub_i64 (w, INT64_C(1), err);
-      if (err->exc) { m9ln = 678; goto L_ret; };
+      if (err->exc) { m9ln = 702; goto L_ret; };
       if (k <= m9t6to) for (;;) {
         { __typeof__((*(uint8_t *) m9_at (({ __auto_type m9g = ((*p)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf.p, m9_add_i64 (m9_mul_i64 (i, w, err), k, err), ({ __auto_type m9g = ((*p)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.fillB.v, k, INT64_C(8), sizeof (uint8_t), err));
-          if (err->exc) { m9ln = 679; goto L_ret; };
+          if (err->exc) { m9ln = 703; goto L_ret; };
           (*(uint8_t *) m9_at (({ __auto_type m9g = ((*p)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf.p, m9_add_i64 (m9_mul_i64 (i, w, err), k, err), ({ __auto_type m9g = ((*p)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf.len, sizeof (uint8_t), err)) = m9v;
-          if (err->exc) { m9ln = 679; goto L_ret; };
+          if (err->exc) { m9ln = 703; goto L_ret; };
         }
         if ((uint64_t) m9t6to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
@@ -1978,15 +2044,15 @@ static ZarrStore_ChunkBuf * ZarrStore_GetChunk (ZarrStore_Array * *a, m9_pool *a
   ZarrStore_ChunkBuf * p = NULL; (void) p;
   int64_t i = 0; (void) i;
   if (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.vlen) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s71, 53 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s71, 53 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s72, 53 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s72, 53 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &ZarrStore_StoreError);
-    m9_site (err, 696, m9pn);
+    m9_site (err, 720, m9pn);
     goto L_ret;
   }
   { ZarrStore_ChunkBuf * q = ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->last;
   if (q != NULL) {
     bool m9t2 = ZarrStore_SameCoords (a, a_pool, q, coords, err);
-    if (err->exc) { m9ln = 699; goto L_ret; };
+    if (err->exc) { m9ln = 723; goto L_ret; };
     if (m9t2) {
       err->res = m9res;
       m9ret = q;
@@ -1994,69 +2060,69 @@ static ZarrStore_ChunkBuf * ZarrStore_GetChunk (ZarrStore_Array * *a, m9_pool *a
     }
   } }
   { __typeof__(p) m9v = ZarrStore_Slot (a, a_pool, err);
-    if (err->exc) { m9ln = 702; goto L_ret; };
+    if (err->exc) { m9ln = 726; goto L_ret; };
     p = m9v;
   }
   { __typeof__((*(int64_t *) m9_at (p->coords.v, INT64_C(0), INT64_C(8), sizeof (int64_t), err))) m9v = m9_neg_i64 (INT64_C(1), err);
-    if (err->exc) { m9ln = 703; goto L_ret; };
+    if (err->exc) { m9ln = 727; goto L_ret; };
     (*(int64_t *) m9_at (p->coords.v, INT64_C(0), INT64_C(8), sizeof (int64_t), err)) = m9v;
-    if (err->exc) { m9ln = 703; goto L_ret; };
+    if (err->exc) { m9ln = 727; goto L_ret; };
   }
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 705; goto L_hdl_m9t3; };
+    if (err->exc) { m9ln = 729; goto L_hdl_m9t3; };
     d = m9v;
   }
   DynStr_Append (&(d), &(scratch), ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t3; } m9g; })->path, err);
-  if (err->exc) { m9ln = 706; goto L_hdl_m9t3; };
+  if (err->exc) { m9ln = 730; goto L_hdl_m9t3; };
   DynStr_AppendChar (&(d), &(scratch), 47u, err);
-  if (err->exc) { m9ln = 707; goto L_hdl_m9t3; };
+  if (err->exc) { m9ln = 731; goto L_hdl_m9t3; };
   { __typeof__(i) m9t5to;
   i = INT64_C(0);
   m9t5to = m9_sub_i64 (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t3; } m9g; })->meta.rank, INT64_C(1), err);
-  if (err->exc) { m9ln = 708; goto L_hdl_m9t3; };
+  if (err->exc) { m9ln = 732; goto L_hdl_m9t3; };
   if (i <= m9t5to) for (;;) {
     M9_YCHK ();
     if ((i > INT64_C(0))) {
       DynStr_AppendChar (&(d), &(scratch), ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t3; } m9g; })->meta.sep, err);
-      if (err->exc) { m9ln = 709; goto L_hdl_m9t3; };
+      if (err->exc) { m9ln = 733; goto L_hdl_m9t3; };
     }
     { __typeof__((*(int64_t *) m9_at (coords.p, i, coords.len, sizeof (int64_t), err))) m9a20 = (*(int64_t *) m9_at (coords.p, i, coords.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 710; goto L_hdl_m9t3; };
+      if (err->exc) { m9ln = 734; goto L_hdl_m9t3; };
     DynStr_AppendI64 (&(d), &(scratch), m9a20, err);
-    if (err->exc) { m9ln = 710; goto L_hdl_m9t3; };
+    if (err->exc) { m9ln = 734; goto L_hdl_m9t3; };
     }
     if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(({ __auto_type m9n = (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t3; } m9g; })->st); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a21 = ({ __auto_type m9n = (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t3; } m9g; })->st); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-    if (err->exc) { m9ln = 712; goto L_hdl_m9t3; };
+    if (err->exc) { m9ln = 736; goto L_hdl_m9t3; };
   { __typeof__(DynStr_View (d, err)) m9a22 = DynStr_View (d, err);
-    if (err->exc) { m9ln = 712; goto L_hdl_m9t3; };
+    if (err->exc) { m9ln = 736; goto L_hdl_m9t3; };
   { __typeof__(m9_add_i64 (ZarrStore_ChunkBytes (a, a_pool, err), INT64_C(1024), err)) m9a23 = m9_add_i64 (ZarrStore_ChunkBytes (a, a_pool, err), INT64_C(1024), err);
-    if (err->exc) { m9ln = 712; goto L_hdl_m9t3; };
+    if (err->exc) { m9ln = 736; goto L_hdl_m9t3; };
   { __typeof__(raw) m9v = ZarrStore_Fetch (m9a21, &(scratch), m9a22, m9a23, err);
-    if (err->exc) { m9ln = 712; goto L_hdl_m9t3; };
+    if (err->exc) { m9ln = 736; goto L_hdl_m9t3; };
     raw = m9v;
   }
   }
   }
   }
   ZarrStore_Decompress (a, a_pool, raw, p->buf, err);
-  if (err->exc) { m9ln = 713; goto L_hdl_m9t3; };
+  if (err->exc) { m9ln = 737; goto L_hdl_m9t3; };
   goto L_dn_m9t4;
 L_hdl_m9t3: ;
   if (err->exc == &ZarrStore_HttpStatus && err->i[0] == INT64_C(404)) {
     err->exc = NULL;
     ZarrStore_FillChunk (a, a_pool, &(p), &(({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cache), err);
-    if (err->exc) { m9ln = 716; goto L_ret; };
+    if (err->exc) { m9ln = 740; goto L_ret; };
     goto L_dn_m9t4;
   }
   if (err->exc == &ZarrStore_HttpStatus) {
     int64_t code = err->i[0]; (void) code;
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s72, 18 })) m9t6 = ((m9_sl_UTF8){ (uint8_t *) m9s72, 18 }); err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s73, 18 })) m9t6 = ((m9_sl_UTF8){ (uint8_t *) m9s73, 18 }); err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &ZarrStore_StoreError);
-    m9_site (err, 720, m9pn);
+    m9_site (err, 744, m9pn);
     goto L_ret;
     goto L_dn_m9t4;
   }
@@ -2065,12 +2131,12 @@ L_dn_m9t4: ;
   { __typeof__(i) m9t7to;
   i = INT64_C(0);
   m9t7to = m9_sub_i64 (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.rank, INT64_C(1), err);
-  if (err->exc) { m9ln = 722; goto L_ret; };
+  if (err->exc) { m9ln = 746; goto L_ret; };
   if (i <= m9t7to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (p->coords.v, i, INT64_C(8), sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (coords.p, i, coords.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 722; goto L_ret; };
+      if (err->exc) { m9ln = 746; goto L_ret; };
       (*(int64_t *) m9_at (p->coords.v, i, INT64_C(8), sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 722; goto L_ret; };
+      if (err->exc) { m9ln = 746; goto L_ret; };
     }
     if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
@@ -2103,63 +2169,71 @@ static ZarrStore_ChunkBuf * ZarrStore_Locate (ZarrStore_Array * *a, m9_pool *a_p
   int64_t stride = 0; (void) stride;
   ZarrStore_ChunkBuf * p = NULL; (void) p;
   if (((idx).len != ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.rank)) {
-    err->i[0] = (idx).len;
-    err->i[1] = ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.rank;
+    {
+      __auto_type m9t1 = (idx).len;
+      __auto_type m9t2 = ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.rank;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 747, m9pn);
+    m9_site (err, 771, m9pn);
     goto L_ret;
   }
-  { __typeof__(d) m9t1to;
+  { __typeof__(d) m9t3to;
   d = INT64_C(0);
-  m9t1to = m9_sub_i64 (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.rank, INT64_C(1), err);
-  if (err->exc) { m9ln = 749; goto L_ret; };
-  if (d <= m9t1to) for (;;) {
-    bool m9t2 = (((*(int64_t *) m9_at (idx.p, d, idx.len, sizeof (int64_t), err)) < INT64_C(0)) || ((*(int64_t *) m9_at (idx.p, d, idx.len, sizeof (int64_t), err)) >= (*(int64_t *) m9_at (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.shape.v, d, INT64_C(8), sizeof (int64_t), err))));
-    if (err->exc) { m9ln = 750; goto L_ret; };
-    if (m9t2) {
-      err->i[0] = (*(int64_t *) m9_at (idx.p, d, idx.len, sizeof (int64_t), err));
-      err->i[1] = (*(int64_t *) m9_at (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.shape.v, d, INT64_C(8), sizeof (int64_t), err));
+  m9t3to = m9_sub_i64 (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.rank, INT64_C(1), err);
+  if (err->exc) { m9ln = 773; goto L_ret; };
+  if (d <= m9t3to) for (;;) {
+    bool m9t4 = (((*(int64_t *) m9_at (idx.p, d, idx.len, sizeof (int64_t), err)) < INT64_C(0)) || ((*(int64_t *) m9_at (idx.p, d, idx.len, sizeof (int64_t), err)) >= (*(int64_t *) m9_at (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.shape.v, d, INT64_C(8), sizeof (int64_t), err))));
+    if (err->exc) { m9ln = 774; goto L_ret; };
+    if (m9t4) {
+      {
+        __auto_type m9t5 = (*(int64_t *) m9_at (idx.p, d, idx.len, sizeof (int64_t), err));
+        __auto_type m9t6 = (*(int64_t *) m9_at (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.shape.v, d, INT64_C(8), sizeof (int64_t), err));
+      err->i[0] = m9t5;
+      err->i[1] = m9t6;
+      }
       m9_raise (err, &m9_exc_IndexError);
-      m9_site (err, 751, m9pn);
+      m9_site (err, 775, m9pn);
       goto L_ret;
     }
     { __typeof__((*(int64_t *) m9_at (cc.v, d, INT64_C(8), sizeof (int64_t), err))) m9v = m9_div_i64 ((*(int64_t *) m9_at (idx.p, d, idx.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.chunks.v, d, INT64_C(8), sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 753; goto L_ret; };
+      if (err->exc) { m9ln = 777; goto L_ret; };
       (*(int64_t *) m9_at (cc.v, d, INT64_C(8), sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 753; goto L_ret; };
+      if (err->exc) { m9ln = 777; goto L_ret; };
     }
     { __typeof__((*(int64_t *) m9_at (inc.v, d, INT64_C(8), sizeof (int64_t), err))) m9v = m9_mod_i64 ((*(int64_t *) m9_at (idx.p, d, idx.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.chunks.v, d, INT64_C(8), sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 754; goto L_ret; };
+      if (err->exc) { m9ln = 778; goto L_ret; };
       (*(int64_t *) m9_at (inc.v, d, INT64_C(8), sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 754; goto L_ret; };
+      if (err->exc) { m9ln = 778; goto L_ret; };
     }
-    if ((uint64_t) m9t1to - (uint64_t) d < (uint64_t) 1) break;
+    if ((uint64_t) m9t3to - (uint64_t) d < (uint64_t) 1) break;
     d += 1;
   } }
   { __typeof__(p) m9v = ZarrStore_GetChunk (a, a_pool, ((m9_sl_I64){ (cc).v, INT64_C(8) }), err);
-    if (err->exc) { m9ln = 756; goto L_ret; };
+    if (err->exc) { m9ln = 780; goto L_ret; };
     p = m9v;
   }
   (*ofs) = INT64_C(0);
   stride = INT64_C(1);
-  { __typeof__(d) m9t3to;
+  { __typeof__(d) m9t7to;
   d = m9_sub_i64 (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.rank, INT64_C(1), err);
-  m9t3to = INT64_C(0);
-  if (err->exc) { m9ln = 760; goto L_ret; };
-  if (d >= m9t3to) for (;;) {
+  m9t7to = INT64_C(0);
+  if (err->exc) { m9ln = 784; goto L_ret; };
+  if (d >= m9t7to) for (;;) {
     { __typeof__((*ofs)) m9v = m9_add_i64 ((*ofs), m9_mul_i64 ((*(int64_t *) m9_at (inc.v, d, INT64_C(8), sizeof (int64_t), err)), stride, err), err);
-      if (err->exc) { m9ln = 761; goto L_ret; };
+      if (err->exc) { m9ln = 785; goto L_ret; };
       (*ofs) = m9v;
     }
     { __typeof__(stride) m9v = m9_mul_i64 (stride, (*(int64_t *) m9_at (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.chunks.v, d, INT64_C(8), sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 762; goto L_ret; };
+      if (err->exc) { m9ln = 786; goto L_ret; };
       stride = m9v;
     }
-    if ((uint64_t) d - (uint64_t) m9t3to < (uint64_t) 1) break;
+    if ((uint64_t) d - (uint64_t) m9t7to < (uint64_t) 1) break;
     d += -1;
   } }
   { __typeof__((*ofs)) m9v = m9_mul_i64 ((*ofs), ZarrStore_ItemBytes (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->meta.dt, err), err);
-    if (err->exc) { m9ln = 764; goto L_ret; };
+    if (err->exc) { m9ln = 788; goto L_ret; };
     (*ofs) = m9v;
   }
   err->res = m9res;
@@ -2227,12 +2301,12 @@ static double ZarrStore_ElemF64 (m9_sl_BYTE buf, int64_t ofs, ZarrStore_Dtype dt
     if ((w == INT64_C(8))) {
       err->res = m9res;
       m9ret = m9_f64_from_le (({ __auto_type m9t2 = buf; int64_t m9t2a = ofs, m9t2n = INT64_C(8); int64_t m9t2o = m9_chk_slice (m9t2a, m9t2n, m9t2.len, err); (__typeof__(m9t2)){ m9t2.p + m9t2o, err->exc ? 0 : m9t2n }; }), err);
-      if (err->exc) { m9ln = 786; goto L_ret; };
+      if (err->exc) { m9ln = 810; goto L_ret; };
       goto L_ret;
     } else {
       err->res = m9res;
       m9ret = (double)(m9_f32_from_le (({ __auto_type m9t3 = buf; int64_t m9t3a = ofs, m9t3n = INT64_C(4); int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; }), err));
-      if (err->exc) { m9ln = 792; goto L_ret; };
+      if (err->exc) { m9ln = 816; goto L_ret; };
       goto L_ret;
     }
   } break;
@@ -2243,20 +2317,20 @@ static double ZarrStore_ElemF64 (m9_sl_BYTE buf, int64_t ofs, ZarrStore_Dtype dt
     { __typeof__(k) m9t4to;
     k = m9_sub_i64 (w, INT64_C(1), err);
     m9t4to = INT64_C(0);
-    if (err->exc) { m9ln = 797; goto L_ret; };
+    if (err->exc) { m9ln = 821; goto L_ret; };
     if (k >= m9t4to) for (;;) {
       { __typeof__(v) m9v = ((v * 256.0) + (double)((int64_t)((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ofs, k, err), buf.len, sizeof (uint8_t), err)))));
-        if (err->exc) { m9ln = 798; goto L_ret; };
+        if (err->exc) { m9ln = 822; goto L_ret; };
         v = m9v;
       }
       if ((uint64_t) k - (uint64_t) m9t4to < (uint64_t) 1) break;
       k += -1;
     } }
     bool m9t5 = (signed_ && ((v >= (ZarrStore_PowByte (w, err) / 2.0))));
-    if (err->exc) { m9ln = 800; goto L_ret; };
+    if (err->exc) { m9ln = 824; goto L_ret; };
     if (m9t5) {
       { __typeof__(v) m9v = (v - ZarrStore_PowByte (w, err));
-        if (err->exc) { m9ln = 801; goto L_ret; };
+        if (err->exc) { m9ln = 825; goto L_ret; };
         v = m9v;
       }
     }
@@ -2285,29 +2359,29 @@ static int64_t ZarrStore_ReadInt (m9_sl_BYTE buf, int64_t ofs, int64_t w, bool s
   int64_t v = 0; (void) v;
   int64_t k = 0; (void) k;
   bool m9t1 = ((((!signed_)) && ((w == INT64_C(8)))) && (((int64_t)((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ofs, INT64_C(7), err), buf.len, sizeof (uint8_t), err))) >= INT64_C(128))));
-  if (err->exc) { m9ln = 817; goto L_ret; };
+  if (err->exc) { m9ln = 841; goto L_ret; };
   if (m9t1) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 818, m9pn);
+    m9_site (err, 842, m9pn);
     goto L_ret;
   }
   { __typeof__(v) m9v = (int64_t)((*(uint8_t *) m9_at (buf.p, m9_sub_i64 (m9_add_i64 (ofs, w, err), INT64_C(1), err), buf.len, sizeof (uint8_t), err)));
-    if (err->exc) { m9ln = 822; goto L_ret; };
+    if (err->exc) { m9ln = 846; goto L_ret; };
     v = m9v;
   }
   if ((signed_ && ((v >= INT64_C(128))))) {
     { __typeof__(v) m9v = m9_sub_i64 (v, INT64_C(256), err);
-      if (err->exc) { m9ln = 823; goto L_ret; };
+      if (err->exc) { m9ln = 847; goto L_ret; };
       v = m9v;
     }
   }
   { __typeof__(k) m9t2to;
   k = m9_sub_i64 (w, INT64_C(2), err);
   m9t2to = INT64_C(0);
-  if (err->exc) { m9ln = 824; goto L_ret; };
+  if (err->exc) { m9ln = 848; goto L_ret; };
   if (k >= m9t2to) for (;;) {
     { __typeof__(v) m9v = m9_add_i64 (m9_mul_i64 (v, INT64_C(256), err), (int64_t)((*(uint8_t *) m9_at (buf.p, m9_add_i64 (ofs, k, err), buf.len, sizeof (uint8_t), err))), err);
-      if (err->exc) { m9ln = 825; goto L_ret; };
+      if (err->exc) { m9ln = 849; goto L_ret; };
       v = m9v;
     }
     if ((uint64_t) k - (uint64_t) m9t2to < (uint64_t) 1) break;
@@ -2333,24 +2407,24 @@ static int64_t ZarrStore_U32At (m9_sl_BYTE b, int64_t ofs, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   bool m9t3 = ((ofs < INT64_C(0)) || (m9_add_i64 (ofs, INT64_C(4), err) > (b).len));
-  if (err->exc) { m9ln = 892; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 916; goto L_hdl_m9t1; };
   if (m9t3) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s73, 25 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s73, 25 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s74, 25 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s74, 25 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 892, m9pn);
+    m9_site (err, 916, m9pn);
     goto L_hdl_m9t1;
   }
   err->res = m9res;
   m9ret = m9_add_i64 ((int64_t)((*(uint8_t *) m9_at (b.p, ofs, b.len, sizeof (uint8_t), err))), m9_mul_i64 (INT64_C(256), (m9_add_i64 ((int64_t)((*(uint8_t *) m9_at (b.p, m9_add_i64 (ofs, INT64_C(1), err), b.len, sizeof (uint8_t), err))), m9_mul_i64 (INT64_C(256), (m9_add_i64 ((int64_t)((*(uint8_t *) m9_at (b.p, m9_add_i64 (ofs, INT64_C(2), err), b.len, sizeof (uint8_t), err))), m9_mul_i64 (INT64_C(256), (int64_t)((*(uint8_t *) m9_at (b.p, m9_add_i64 (ofs, INT64_C(3), err), b.len, sizeof (uint8_t), err))), err), err)), err), err)), err), err);
-  if (err->exc) { m9ln = 893; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 917; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s74, 25 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s74, 25 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s75, 25 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s75, 25 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &ZarrStore_FormatError);
-    m9_site (err, 895, m9pn);
+    m9_site (err, 919, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }

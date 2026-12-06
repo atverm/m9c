@@ -189,8 +189,12 @@ void ApiSpec_AddParam (ApiSpec_Spec * *s, m9_pool *s_pool, m9_sl_UTF8 name, bool
     } }
     o->lastP = q;
   } else {
-    err->i[0] = INT64_C(0);
-    err->i[1] = INT64_C(0);
+    {
+      __auto_type m9t1 = INT64_C(0);
+      __auto_type m9t2 = INT64_C(0);
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 167, m9pn);
     goto L_ret;

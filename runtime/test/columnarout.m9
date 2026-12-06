@@ -4,7 +4,11 @@ MODULE columnarout ;
      -> writes DIR/opt.parquet (Parquet.WriteOpt with every option:
         nulls, MICROS and NANOS timestamps, INT_8, key-value metadata
         beyond ASCII), DIR/opt-snappy.parquet, DIR/opt-gzip.parquet and
-        DIR/opt-zstd.parquet (the same, every page compressed so), DIR/plain.parquet
+        DIR/opt-zstd.parquet (the same, every page compressed so),
+        DIR/groups.parquet (25 rows in row groups of 10: statistics on
+        three INT64 columns, NULLs by mask in F64, I64, STR and BOOL
+        columns), DIR/groups-one.parquet (the same rows, rowGroup 0:
+        one group), DIR/plain.parquet
         (WriteOpt with nothing asked: WriteX's REQUIRED columns), DIR/grid.nc (a classic file: the
         old netcdf_driver.c's 4 x 5 grid, an attribute of each kind)
         and DIR/text.nc (netCDF-4: text attributes written by
@@ -121,6 +125,76 @@ BEGIN
   RETURN o
 END Opts ;
 
+CONST
+  GRows = 25 ;
+
+(* Grouped answers the frame of groups.parquet: off and t increase,
+   neg falls through zero, and a mask column ('v?', 's?', 'b?', 'neg?')
+   marks each nullable column's NULLs.  s holds an empty string that
+   is a value, not a NULL. *)
+PROCEDURE Grouped () : PTR Frame.Fr IN pool
+  RAISES Faults.SizeError, Frame.Duplicate, ValueRange =
+VAR
+  f : PTR Frame.Fr IN pool ;
+  off, t, neg : SLICE OF I64 ;
+  v : SLICE OF F64 ;
+  st : SLICE OF STR ;
+  b, vn, sn, bn, nn : SLICE OF BOOL ;
+  r : I64 ;
+BEGIN
+  f := Frame.New (pool, GRows) ;
+  off := NEW (pool, I64, GRows) ;
+  t := NEW (pool, I64, GRows) ;
+  neg := NEW (pool, I64, GRows) ;
+  v := NEW (pool, F64, GRows) ;
+  st := NEW (pool, STR, GRows) ;
+  b := NEW (pool, BOOL, GRows) ;
+  vn := NEW (pool, BOOL, GRows) ;
+  sn := NEW (pool, BOOL, GRows) ;
+  bn := NEW (pool, BOOL, GRows) ;
+  nn := NEW (pool, BOOL, GRows) ;
+  FOR r := 0 TO GRows - 1 DO
+    off[r] := 1000 + r ;
+    t[r] := 1796000000000 + r * 2000 ;
+    neg[r] := 50 - r * 7 ;
+    v[r] := F64 (r) * 0.5 ;
+    b[r] := r MOD 2 = 0 ;
+    vn[r] := r MOD 4 = 1 ;
+    sn[r] := r MOD 5 = 2 ;
+    bn[r] := r MOD 3 = 0 ;
+    nn[r] := r MOD 6 = 5 OR (r >= 20 AND r <= 24)
+  END ;
+  FOR r := 0 TO GRows - 1 DO st[r] := 'r' END ;
+  st[0] := '' ; st[3] := 'é' ; st[7] := '' ; st[11] := 'CO₂' ;
+  Frame.AddI64 (pool, f, 'off', off, -9223372036854775807 - 1) ;
+  Frame.AddI64 (pool, f, 't', t, -9223372036854775807 - 1) ;
+  Frame.AddI64 (pool, f, 'neg', neg, -9223372036854775807 - 1) ;
+  Frame.AddF64 (pool, f, 'v', v, -9999.0) ;
+  Frame.AddStrs (pool, f, 's', st) ;
+  Frame.AddBools (pool, f, 'b', b) ;
+  Frame.AddBools (pool, f, 'v?', vn) ;
+  Frame.AddBools (pool, f, 's?', sn) ;
+  Frame.AddBools (pool, f, 'b?', bn) ;
+  Frame.AddBools (pool, f, 'neg?', nn) ;
+  RETURN f
+END Grouped ;
+
+PROCEDURE GroupOpts (rg: I64) : Parquet.Options =
+VAR o : Parquet.Options ;
+BEGIN
+  o.rowGroup := rg ;
+  o.statCols := NEW (pool, STR, 3) ;
+  o.statCols[0] := 'off' ; o.statCols[1] := 't' ; o.statCols[2] := 'neg' ;
+  o.nullOf := NEW (pool, STR, 4) ;
+  o.nullBy := NEW (pool, STR, 4) ;
+  o.nullOf[0] := 'v' ; o.nullBy[0] := 'v?' ;
+  o.nullOf[1] := 's' ; o.nullBy[1] := 's?' ;
+  o.nullOf[2] := 'b' ; o.nullBy[2] := 'b?' ;
+  o.nullOf[3] := 'neg' ; o.nullBy[3] := 'neg?' ;
+  o.codec := Parquet.CodecZstd ;
+  RETURN o
+END GroupOpts ;
+
 PROCEDURE Grid () RAISES NetCDF.Error, ValueRange, Faults.SizeError =
 VAR
   f : PTR NetCDF.File IN pool ;
@@ -201,6 +275,8 @@ BEGIN
   packed.codec := Parquet.CodecZstd ;
   Parquet.WriteOpt (pool, Sample (), dir + '/opt-zstd.parquet', packed) ;
   Parquet.WriteOpt (pool, Sample (), dir + '/plain.parquet', none) ;
+  Parquet.WriteOpt (pool, Grouped (), dir + '/groups.parquet', GroupOpts (10)) ;
+  Parquet.WriteOpt (pool, Grouped (), dir + '/groups-one.parquet', GroupOpts (0)) ;
   Grid () ;
   TextFile ()
 EXCEPT

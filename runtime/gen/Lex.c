@@ -964,8 +964,12 @@ Lex_Comment Lex_ComAt (int64_t i, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   Lex_Comment m9ret = {0};
   if (((i < INT64_C(0)) || (i >= Lex__ncom))) {
-    err->i[0] = i;
-    err->i[1] = Lex__ncom;
+    {
+      __auto_type m9t1 = i;
+      __auto_type m9t2 = Lex__ncom;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 198, m9pn);
     goto L_ret;

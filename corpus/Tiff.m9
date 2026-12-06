@@ -1,0 +1,582 @@
+(* SPDX-License-Identifier: GPL-3.0-or-later WITH Classpath-exception-2.0 *)
+DEFINITION MODULE Tiff ;
+
+(* Tiff reads pixels out of a GeoTIFF, as rasterio reads them.  It came
+   from the maps port (2026-12), which samples the Köppen-Geiger map of
+   Beck et al. (2023), one 8-bit band in LZW tiles, and grew to the
+   GeoTIFFs GDAL writes:
+
+     classic TIFF in either byte order, one image (the first IFD);
+     tiles or strips; one band or several, interleaved by pixel or held
+       in separate planes;
+     unsigned and signed integers of 8, 16 and 32 bits, and IEEE floats
+       of 32 and 64 bits (SampleFormat 1, 2 and 3);
+     no compression, LZW (5), Deflate (8 and 32946) and PackBits (32773);
+     predictor 1 (none), 2 (horizontal differences) and 3 (floating
+       point), as libtiff undoes them;
+     a north-up grid given by ModelPixelScale and ModelTiepoint at pixel
+       (0, 0), and GDAL's nodata tag (42113).
+
+   Anything else is refused by name with Unsupported: BigTIFF, JPEG,
+   a rotated grid, bits a sample other than 8, 16, 32 and 64.
+
+   Sample answers what rasterio's dataset.sample answers: the pixel is
+   floor ((x - x0) * (1 / dx)) across and floor ((y - y0) * (1 / dy))
+   down.  rasterio inverts the affine matrix with numpy's linalg.solve,
+   and LAPACK multiplies by the reciprocal of each pivot rather than
+   dividing by it.  The two differ on a pixel edge: the maps port's gate
+   found 12 points in 70,005 where a division gave the next pixel.  A
+   point outside the grid, or a position that is not a number, answers
+   the nodata value, or 0 when the file has none, as rasterio does.
+
+   Every value answers as an F64, which holds every integer of 32 bits
+   and every float of both widths exactly, NaN and the infinities
+   included.  The block (tile or strip) last decoded is kept in the
+   Raster, so neighbouring samples decode it once.
+
+   TiffTest holds it to rasterio 1.5.2 (GDAL 3.12.2) on 46 files that
+   walk those axes: every pixel by SHA-256, and 150 positions a file by
+   dataset.sample (runtime/test/gold/tiff, tools/tiffgold.py). *)
+
+IMPORT Io ;
+
+CONST
+  UInt = 1 ;           (* SampleFormat *)
+  Int = 2 ;
+  Float = 3 ;
+
+TYPE
+  Raster = RECORD
+    data : SLICE OF BYTE ;      (* the whole file *)
+    big : BOOL ;                (* byte order MM *)
+    width, height, bands : I64 ;
+    bits, format : I64 ;        (* bits a sample; UInt, Int or Float *)
+    planar : BOOL ;             (* a plane a band (PlanarConfiguration 2) *)
+    bw, bh : I64 ;              (* a block's width and height: a tile, or a strip of rows *)
+    across, down : I64 ;        (* blocks a row of blocks, rows of blocks *)
+    comp, pred : I64 ;
+    offsets, counts : SLICE OF I64 ;
+    x0, dx, y0, dy : F64 ;      (* the affine grid; dy is negative *)
+    hasNodata : BOOL ;
+    nodata : F64 ;
+    cached : I64 ;              (* the block in `block`, or -1 *)
+    block : SLICE OF BYTE ;     (* decoded, every sample little-endian *)
+  END ;
+
+EXCEPTION Unsupported (RO what: STR) ;
+
+PROCEDURE Open (VAR pool: POOL ; RO path: STR) : Raster
+  RAISES Unsupported, Io.IOError, ValueRange ;
+  (* Open reads the file into pool, and its first image's directory. *)
+
+PROCEDURE OpenBytes (VAR pool: POOL ; RO KEPT data: SLICE OF BYTE) : Raster
+  RAISES Unsupported, ValueRange ;
+  (* OpenBytes is Open of a file already in memory; the Raster keeps
+     data. *)
+
+PROCEDURE Pixel (VAR r: Raster ; VAR pool: POOL ; band, col, row: I64) : F64
+  RAISES Unsupported, ValueRange, IndexError ;
+  (* Pixel answers band band's value (0 the first) at column col and row
+     row, counted from the top left.  A position off the grid raises
+     IndexError.  A block is decoded into pool the first time one of
+     its pixels is asked for. *)
+
+PROCEDURE Sample (VAR r: Raster ; VAR pool: POOL ; band: I64 ; x, y: F64) : F64
+  RAISES Unsupported, ValueRange, IndexError ;
+  (* Sample answers band band's value at (x, y) in the grid's
+     coordinates, by rasterio's rule above. *)
+
+END Tiff.
+
+
+IMPLEMENTATION MODULE Tiff ;
+
+IMPORT Bits, Fmt, Io, Math, Text, Zip ;
+
+(* ---- the directory ---- *)
+
+PROCEDURE Get16 (RO r: Raster ; at: I64) : I64 RAISES IndexError =
+BEGIN
+  IF r.big THEN RETURN 256 * I64 (r.data[at]) + I64 (r.data[at + 1]) END ;
+  RETURN I64 (r.data[at]) + 256 * I64 (r.data[at + 1])
+END Get16 ;
+
+PROCEDURE Get32 (RO r: Raster ; at: I64) : I64 RAISES IndexError =
+BEGIN
+  IF r.big THEN RETURN 65536 * Get16 (r, at) + Get16 (r, at + 2) END ;
+  RETURN Get16 (r, at) + 65536 * Get16 (r, at + 2)
+END Get32 ;
+
+(* GetF64 answers the double at at, in the file's byte order. *)
+PROCEDURE GetF64 (RO r: Raster ; at: I64) : F64 RAISES IndexError =
+VAR
+  b : ARRAY 8 OF BYTE ;
+  i : I64 ;
+BEGIN
+  FOR i := 0 TO 7 DO
+    IF r.big THEN b[i] := r.data[at + 7 - i] ELSE b[i] := r.data[at + i] END
+  END ;
+  RETURN F64.FromBytesLE (b)
+END GetF64 ;
+
+(* Ints answers the values of one directory entry as integers: BYTE
+   (1), SHORT (3) or LONG (4), in the entry or at its offset. *)
+PROCEDURE Ints (VAR pool: POOL ; RO r: Raster ; entry: I64) : SLICE OF I64
+  RAISES Unsupported, IndexError =
+VAR
+  typ, n, size, at, i : I64 ;
+  v : SLICE OF I64 ;
+BEGIN
+  typ := Get16 (r, entry + 2) ;
+  n := Get32 (r, entry + 4) ;
+  CASE typ OF
+  | 1 : size := 1
+  | 3 : size := 2
+  | 4 : size := 4
+  ELSE RAISE Unsupported ('a TIFF integer tag of type ' + Fmt.I64Str (typ))
+  END ;
+  at := entry + 8 ;
+  IF n * size > 4 THEN at := Get32 (r, entry + 8) END ;
+  v := NEW (pool, I64, n) ;
+  FOR i := 0 TO n - 1 DO
+    CASE size OF
+    | 1 : v[i] := I64 (r.data[at + i])
+    | 2 : v[i] := Get16 (r, at + 2 * i)
+    ELSE v[i] := Get32 (r, at + 4 * i)
+    END
+  END ;
+  RETURN v
+END Ints ;
+
+(* Doubles answers the values of a DOUBLE (12) entry. *)
+PROCEDURE Doubles (VAR pool: POOL ; RO r: Raster ; entry: I64) : SLICE OF F64
+  RAISES Unsupported, IndexError =
+VAR
+  n, at, i : I64 ;
+  v : SLICE OF F64 ;
+BEGIN
+  IF Get16 (r, entry + 2) # 12 THEN RAISE Unsupported ('a georeferencing tag that is not DOUBLE') END ;
+  n := Get32 (r, entry + 4) ;
+  at := Get32 (r, entry + 8) ;
+  v := NEW (pool, F64, n) ;
+  FOR i := 0 TO n - 1 DO v[i] := GetF64 (r, at + 8 * i) END ;
+  RETURN v
+END Doubles ;
+
+(* Ascii answers an ASCII (2) entry's text, its NUL left out. *)
+PROCEDURE Ascii (RO r: Raster ; entry: I64) : STR RAISES Unsupported, IndexError, ValueRange =
+VAR
+  n, at, i : I64 ;
+  s : STR ;
+BEGIN
+  IF Get16 (r, entry + 2) # 2 THEN RAISE Unsupported ('a nodata tag that is not ASCII') END ;
+  n := Get32 (r, entry + 4) ;
+  at := entry + 8 ;
+  IF n > 4 THEN at := Get32 (r, entry + 8) END ;
+  s := '' ;
+  FOR i := 0 TO n - 1 DO
+    IF r.data[at + i] # 0 THEN s := s + CHR (I64 (r.data[at + i])) END
+  END ;
+  RETURN s
+END Ascii ;
+
+(* NodataOf reads GDAL's nodata text: a decimal, or nan, inf, -inf in
+   any case. *)
+PROCEDURE NodataOf (RO s: STR) : F64 RAISES Unsupported =
+VAR
+  t : STR ;
+BEGIN
+  t := Text.Lower (Text.Trim (s)) ;
+  IF Text.Eq (t, 'nan') OR Text.Eq (t, '-nan') THEN RETURN Fmt.ParseBits ('000000000000F87F') END ;
+  IF Text.Eq (t, 'inf') OR Text.Eq (t, '+inf') THEN RETURN Fmt.ParseBits ('000000000000F07F') END ;
+  IF Text.Eq (t, '-inf') THEN RETURN Fmt.ParseBits ('000000000000F0FF') END ;
+  RETURN Fmt.ParseF64 (t)
+EXCEPT
+| ValueRange : RAISE Unsupported ('a nodata value that is not a number: ' + s)
+END NodataOf ;
+
+PROCEDURE Open (VAR pool: POOL ; RO path: STR) : Raster
+  RAISES Unsupported, Io.IOError, ValueRange =
+BEGIN
+  RETURN OpenBytes (pool, Io.ReadFileBytes (pool, path))
+END Open ;
+
+PROCEDURE OpenBytes (VAR pool: POOL ; RO KEPT data: SLICE OF BYTE) : Raster
+  RAISES Unsupported, ValueRange =
+VAR
+  r : Raster ;
+  ifd, n, i, e, tag, samples, rows, tw, th, nblocks, bytes : I64 ;
+  v, bitsv, fmtv : SLICE OF I64 ;
+  scale, tie : SLICE OF F64 ;
+  haveScale, haveTie, tiled : BOOL ;
+BEGIN
+  r.data := data ;
+  IF LEN (data) < 8 THEN RAISE Unsupported ('a file too short for a TIFF') END ;
+  IF data[0] = 73 AND data[1] = 73 THEN r.big := FALSE              (* II *)
+  ELSIF data[0] = 77 AND data[1] = 77 THEN r.big := TRUE            (* MM *)
+  ELSE RAISE Unsupported ('not a TIFF')
+  END ;
+  IF Get16 (r, 2) = 43 THEN RAISE Unsupported ('a BigTIFF') END ;
+  IF Get16 (r, 2) # 42 THEN RAISE Unsupported ('not a classic TIFF') END ;
+  ifd := Get32 (r, 4) ;
+  n := Get16 (r, ifd) ;
+  r.width := 0 ; r.height := 0 ; samples := 1 ; r.comp := 1 ; r.pred := 1 ;
+  r.planar := FALSE ; tw := 0 ; th := 0 ; rows := 0 ; tiled := FALSE ;
+  haveScale := FALSE ; haveTie := FALSE ; r.hasNodata := FALSE ; r.nodata := 0.0 ;
+  bitsv := NEW (pool, I64, 0) ; fmtv := NEW (pool, I64, 0) ;
+  FOR i := 0 TO n - 1 DO
+    e := ifd + 2 + 12 * i ;
+    tag := Get16 (r, e) ;
+    CASE tag OF
+    | 256 : v := Ints (pool, r, e) ; r.width := v[0]
+    | 257 : v := Ints (pool, r, e) ; r.height := v[0]
+    | 258 : bitsv := Ints (pool, r, e)
+    | 259 : v := Ints (pool, r, e) ; r.comp := v[0]
+    | 273 : r.offsets := Ints (pool, r, e)
+    | 277 : v := Ints (pool, r, e) ; samples := v[0]
+    | 278 : v := Ints (pool, r, e) ; rows := v[0]
+    | 279 : r.counts := Ints (pool, r, e)
+    | 284 : v := Ints (pool, r, e) ; r.planar := v[0] = 2
+    | 317 : v := Ints (pool, r, e) ; r.pred := v[0]
+    | 322 : v := Ints (pool, r, e) ; tw := v[0] ; tiled := TRUE
+    | 323 : v := Ints (pool, r, e) ; th := v[0]
+    | 324 : r.offsets := Ints (pool, r, e)
+    | 325 : r.counts := Ints (pool, r, e)
+    | 339 : fmtv := Ints (pool, r, e)
+    | 33550 : scale := Doubles (pool, r, e) ; haveScale := TRUE
+    | 33922 : tie := Doubles (pool, r, e) ; haveTie := TRUE
+    | 34264 : RAISE Unsupported ('a grid given by ModelTransformation (rotated or sheared)')
+    | 42113 : r.nodata := NodataOf (Ascii (r, e)) ; r.hasNodata := TRUE
+    ELSE
+    END
+  END ;
+  IF r.width <= 0 OR r.height <= 0 THEN RAISE Unsupported ('a TIFF without its size') END ;
+  r.bands := samples ;
+  r.bits := 8 ;
+  IF LEN (bitsv) > 0 THEN r.bits := bitsv[0] END ;
+  FOR i := 0 TO LEN (bitsv) - 1 DO
+    IF bitsv[i] # r.bits THEN RAISE Unsupported ('bands of different sample sizes') END
+  END ;
+  r.format := UInt ;
+  IF LEN (fmtv) > 0 THEN r.format := fmtv[0] END ;
+  FOR i := 0 TO LEN (fmtv) - 1 DO
+    IF fmtv[i] # r.format THEN RAISE Unsupported ('bands of different sample formats') END
+  END ;
+  IF r.format < UInt OR r.format > Float THEN
+    RAISE Unsupported ('a sample format other than integer or IEEE float')
+  END ;
+  IF r.format = Float AND r.bits # 32 AND r.bits # 64 THEN
+    RAISE Unsupported ('a float of ' + Fmt.I64Str (r.bits) + ' bits')
+  END ;
+  IF r.format # Float AND r.bits # 8 AND r.bits # 16 AND r.bits # 32 THEN
+    RAISE Unsupported ('an integer of ' + Fmt.I64Str (r.bits) + ' bits')
+  END ;
+  IF r.comp # 1 AND r.comp # 5 AND r.comp # 8 AND r.comp # 32946 AND r.comp # 32773 THEN
+    RAISE Unsupported ('a TIFF compression other than none, LZW, Deflate or PackBits: ' + Fmt.I64Str (r.comp))
+  END ;
+  IF r.pred < 1 OR r.pred > 3 OR (r.pred = 3 AND r.format # Float) THEN
+    RAISE Unsupported ('a TIFF predictor ' + Fmt.I64Str (r.pred) + ' for this sample format')
+  END ;
+  IF tiled THEN
+    r.bw := tw ; r.bh := th
+  ELSE
+    r.bw := r.width ; r.bh := rows ;
+    IF rows <= 0 OR rows > r.height THEN r.bh := r.height END
+  END ;
+  IF r.bw <= 0 OR r.bh <= 0 THEN RAISE Unsupported ('a TIFF without its block size') END ;
+  r.across := (r.width + r.bw - 1) DIV r.bw ;
+  r.down := (r.height + r.bh - 1) DIV r.bh ;
+  nblocks := r.across * r.down ;
+  IF r.planar THEN nblocks := nblocks * r.bands END ;
+  IF LEN (r.offsets) # nblocks OR LEN (r.counts) # nblocks THEN
+    RAISE Unsupported ('a TIFF whose block table does not match its size')
+  END ;
+  IF NOT haveScale OR NOT haveTie THEN RAISE Unsupported ('a TIFF without ModelPixelScale and ModelTiepoint') END ;
+  IF LEN (tie) < 6 OR LEN (scale) < 2 THEN RAISE Unsupported ('a short georeferencing tag') END ;
+  IF tie[0] # 0.0 OR tie[1] # 0.0 THEN RAISE Unsupported ('a tie point other than pixel (0, 0)') END ;
+  r.x0 := tie[3] ; r.dx := scale[0] ;
+  r.y0 := tie[4] ; r.dy := -scale[1] ;
+  bytes := r.bw * r.bh * (r.bits DIV 8) ;
+  IF NOT r.planar THEN bytes := bytes * r.bands END ;
+  r.block := NEW (pool, BYTE, bytes) ;
+  r.cached := -1 ;
+  RETURN r
+EXCEPT
+| IndexError : RAISE Unsupported ('a TIFF cut short')
+END OpenBytes ;
+
+(* ---- the pixels ---- *)
+
+PROCEDURE Pixel (VAR r: Raster ; VAR pool: POOL ; band, col, row: I64) : F64
+  RAISES Unsupported, ValueRange, IndexError =
+VAR
+  t, at, size, k, rowsHere : I64 ;
+BEGIN
+  IF band < 0 OR band >= r.bands THEN RAISE IndexError (band, r.bands) END ;
+  IF col < 0 OR col >= r.width THEN RAISE IndexError (col, r.width) END ;
+  IF row < 0 OR row >= r.height THEN RAISE IndexError (row, r.height) END ;
+  t := (row DIV r.bh) * r.across + col DIV r.bw ;
+  IF r.planar THEN t := t + band * r.across * r.down END ;
+  IF t # r.cached THEN
+    rowsHere := r.bh ;
+    (* a strip, unlike a tile, may be short at the bottom *)
+    IF r.bw = r.width AND (row DIV r.bh + 1) * r.bh > r.height THEN
+      rowsHere := r.height - (row DIV r.bh) * r.bh
+    END ;
+    Decode (r, pool, t, rowsHere) ;
+    r.cached := t
+  END ;
+  size := r.bits DIV 8 ;
+  k := (row MOD r.bh) * r.bw + col MOD r.bw ;
+  IF r.planar THEN at := k * size ELSE at := (k * r.bands + band) * size END ;
+  RETURN ValueAt (r, at)
+END Pixel ;
+
+(* ValueAt answers the sample at byte at of the decoded block. *)
+PROCEDURE ValueAt (RO r: Raster ; at: I64) : F64 RAISES IndexError, ValueRange =
+VAR
+  v : I64 ;
+BEGIN
+  IF r.format = Float THEN
+    IF r.bits = 32 THEN RETURN F64 (F32.FromBytesLE (SLICE (r.block, at, 4))) END ;
+    RETURN F64.FromBytesLE (SLICE (r.block, at, 8))
+  END ;
+  CASE r.bits OF
+  | 8 : v := I64 (r.block[at]) ;
+        IF r.format = Int AND v >= 128 THEN v := v - 256 END
+  | 16 : v := I64 (r.block[at]) + 256 * I64 (r.block[at + 1]) ;
+         IF r.format = Int AND v >= 32768 THEN v := v - 65536 END
+  ELSE
+    v := I64 (r.block[at]) + 256 * I64 (r.block[at + 1]) +
+         65536 * I64 (r.block[at + 2]) + 16777216 * I64 (r.block[at + 3]) ;
+    IF r.format = Int AND v >= 2147483648 THEN v := v - 4294967296 END
+  END ;
+  RETURN F64 (v)
+END ValueAt ;
+
+PROCEDURE Sample (VAR r: Raster ; VAR pool: POOL ; band: I64 ; x, y: F64) : F64
+  RAISES Unsupported, ValueRange, IndexError =
+VAR
+  fc, fr : F64 ;
+BEGIN
+  IF band < 0 OR band >= r.bands THEN RAISE IndexError (band, r.bands) END ;
+  IF NOT Math.IsFinite (x) OR NOT Math.IsFinite (y) THEN RETURN Outside (r) END ;
+  fc := Math.Floor ((x - r.x0) * (1.0 / r.dx)) ;
+  fr := Math.Floor ((y - r.y0) * (1.0 / r.dy)) ;
+  IF fc < 0.0 OR fr < 0.0 OR fc >= F64 (r.width) OR fr >= F64 (r.height) THEN RETURN Outside (r) END ;
+  RETURN Pixel (r, pool, band, Math.Trunc (fc), Math.Trunc (fr))
+END Sample ;
+
+PROCEDURE Outside (RO r: Raster) : F64 =
+BEGIN
+  IF r.hasNodata THEN RETURN r.nodata END ;
+  RETURN 0.0
+END Outside ;
+
+(* ---- one block: decompressed, put in little-endian order, the
+   predictor undone ---- *)
+
+PROCEDURE Decode (VAR r: Raster ; VAR pool: POOL ; t, rowsHere: I64)
+  RAISES Unsupported, ValueRange, IndexError =
+VAR
+  off, n, i, want, size, per : I64 ;
+  out : SLICE OF BYTE ;
+BEGIN
+  off := r.offsets[t] ;
+  n := r.counts[t] ;
+  size := r.bits DIV 8 ;
+  per := 1 ;
+  IF NOT r.planar THEN per := r.bands END ;
+  want := rowsHere * r.bw * size * per ;
+  out := SLICE (r.block, 0, want) ;
+  CASE r.comp OF
+  | 1 :
+      IF n < want THEN RAISE Unsupported ('an uncompressed block shorter than its pixels') END ;
+      FOR i := 0 TO want - 1 DO out[i] := r.data[off + i] END
+  | 5 : Lzw (r.data, off, n, out)
+  | 8, 32946 : Inflate (pool, r.data, off, n, out)
+  | 32773 : PackBits (r.data, off, n, out)
+  ELSE RAISE Unsupported ('a TIFF compression this reader does not know')
+  END ;
+  IF r.pred = 3 THEN
+    FloatPredictor (out, rowsHere, r.bw * per, size, per)
+  ELSE
+    IF r.big AND size > 1 THEN Swap (out, size) END ;
+    IF r.pred = 2 THEN HorPredictor (out, rowsHere, r.bw * per, size, per) END
+  END
+END Decode ;
+
+(* Swap reverses the bytes of every sample of size bytes. *)
+PROCEDURE Swap (VAR b: SLICE OF BYTE ; size: I64) RAISES IndexError =
+VAR
+  i, j : I64 ;
+  t : BYTE ;
+BEGIN
+  i := 0 ;
+  WHILE i + size <= LEN (b) DO
+    FOR j := 0 TO size DIV 2 - 1 DO
+      t := b[i + j] ;
+      b[i + j] := b[i + size - 1 - j] ;
+      b[i + size - 1 - j] := t
+    END ;
+    i := i + size
+  END
+END Swap ;
+
+(* HorPredictor undoes predictor 2 as libtiff's horAcc8/16/32/64 do: in
+   each row, each sample adds the one `stride' samples before it,
+   modulo its width.  The samples are little-endian already. *)
+PROCEDURE HorPredictor (VAR b: SLICE OF BYTE ; rows, wc, size, stride: I64)
+  RAISES IndexError =
+VAR
+  row, i, at, prev, k, carry, s : I64 ;
+BEGIN
+  FOR row := 0 TO rows - 1 DO
+    FOR i := stride TO wc - 1 DO
+      at := (row * wc + i) * size ;
+      prev := (row * wc + i - stride) * size ;
+      carry := 0 ;
+      FOR k := 0 TO size - 1 DO
+        s := I64 (b[at + k]) + I64 (b[prev + k]) + carry ;
+        b[at + k] := BYTE (s MOD 256) ;
+        carry := s DIV 256
+      END
+    END
+  END
+EXCEPT
+| ValueRange : RAISE IndexError (0, 0)
+END HorPredictor ;
+
+(* FloatPredictor undoes predictor 3 as libtiff's fpAcc does, a row at
+   a time: the row's bytes are summed, each with the one `stride'
+   before it, modulo 256; then they are de-interleaved.  The row holds
+   its samples' most significant bytes first, then the next, and so on,
+   whatever the file's byte order, and each sample is put back
+   little-endian. *)
+PROCEDURE FloatPredictor (VAR b: SLICE OF BYTE ; rows, wc, size, stride: I64)
+  RAISES IndexError =
+VAR
+  row, i, base, count, k : I64 ;
+  tmp : SLICE OF BYTE ;
+BEGIN
+  tmp := NEW (BYTE, wc * size) ;
+  FOR row := 0 TO rows - 1 DO
+    base := row * wc * size ;
+    FOR i := stride TO wc * size - 1 DO
+      b[base + i] := BYTE ((I64 (b[base + i]) + I64 (b[base + i - stride])) MOD 256)
+    END ;
+    FOR i := 0 TO wc * size - 1 DO tmp[i] := b[base + i] END ;
+    FOR count := 0 TO wc - 1 DO
+      FOR k := 0 TO size - 1 DO
+        b[base + size * count + k] := tmp[(size - k - 1) * wc + count]
+      END
+    END
+  END
+EXCEPT
+| ValueRange : RAISE IndexError (0, 0)
+END FloatPredictor ;
+
+(* Inflate decodes a zlib stream (Deflate) into out, which it must fill
+   exactly. *)
+PROCEDURE Inflate (VAR pool: POOL ; RO src: SLICE OF BYTE ; off, n: I64 ; VAR out: SLICE OF BYTE)
+  RAISES Unsupported, IndexError =
+VAR
+  d : SLICE OF BYTE ;
+  i : I64 ;
+BEGIN
+  d := Zip.Decompress (pool, SLICE (src, off, n)) ;
+  IF LEN (d) # LEN (out) THEN RAISE Unsupported ('a Deflate block of the wrong size') END ;
+  FOR i := 0 TO LEN (d) - 1 DO out[i] := d[i] END
+EXCEPT
+| Zip.Error (why) : RAISE Unsupported ('a damaged Deflate block: ' + why)
+| ValueRange : RAISE Unsupported ('a damaged Deflate block')
+END Inflate ;
+
+(* PackBits decodes Apple's run-length code: a header byte h below 128
+   copies the next h + 1 bytes, above 128 repeats the next byte 257 - h
+   times, and 128 does nothing. *)
+PROCEDURE PackBits (RO src: SLICE OF BYTE ; off, n: I64 ; VAR out: SLICE OF BYTE)
+  RAISES Unsupported, IndexError =
+VAR
+  at, end, pos, h, k : I64 ;
+BEGIN
+  at := off ;
+  end := off + n ;
+  pos := 0 ;
+  WHILE at < end AND pos < LEN (out) DO
+    h := I64 (src[at]) ;
+    at := at + 1 ;
+    IF h < 128 THEN
+      IF pos + h + 1 > LEN (out) THEN RAISE Unsupported ('a PackBits block longer than its pixels') END ;
+      FOR k := 0 TO h DO out[pos + k] := src[at + k] END ;
+      at := at + h + 1 ;
+      pos := pos + h + 1
+    ELSIF h > 128 THEN
+      IF pos + 257 - h > LEN (out) THEN RAISE Unsupported ('a PackBits block longer than its pixels') END ;
+      FOR k := 0 TO 256 - h DO out[pos + k] := src[at] END ;
+      at := at + 1 ;
+      pos := pos + 257 - h
+    END
+  END ;
+  IF pos # LEN (out) THEN RAISE Unsupported ('a PackBits block shorter than its pixels') END
+END PackBits ;
+
+(* Lzw decodes TIFF LZW (codes most significant bit first, 9 to 12
+   bits, the width growing one code early, 256 clear, 257 end) from
+   src[off .. off + n - 1] into out, which it must fill exactly. *)
+PROCEDURE Lzw (RO src: SLICE OF BYTE ; off, n: I64 ; VAR out: SLICE OF BYTE)
+  RAISES Unsupported, IndexError, ValueRange =
+VAR
+  prefix, length : ARRAY 4096 OF I64 ;
+  suffix, first : ARRAY 4096 OF I64 ;
+  next, width, code, old, pos, bitPos, end, i, k, c : I64 ;
+BEGIN
+  FOR i := 0 TO 255 DO prefix[i] := -1 ; suffix[i] := i ; first[i] := i ; length[i] := 1 END ;
+  next := 258 ; width := 9 ; old := -1 ; pos := 0 ;
+  bitPos := off * 8 ; end := (off + n) * 8 ;
+  LOOP
+    IF bitPos + width > end THEN EXIT END ;
+    code := 0 ;
+    FOR i := 0 TO width - 1 DO
+      k := bitPos + i ;
+      c := Bits.Shr (I64 (src[k DIV 8]), 7 - k MOD 8) ;
+      code := code * 2 + Bits.And (c, 1)
+    END ;
+    bitPos := bitPos + width ;
+    IF code = 257 THEN EXIT END ;
+    IF code = 256 THEN
+      next := 258 ; width := 9 ; old := -1
+    ELSE
+      IF code < next THEN
+        IF old >= 0 THEN Add (prefix, suffix, first, length, next, old, first[code]) END
+      ELSIF code = next AND old >= 0 THEN
+        Add (prefix, suffix, first, length, next, old, first[old])
+      ELSE
+        RAISE Unsupported ('an LZW code past the table')
+      END ;
+      (* write the string of code backwards *)
+      k := length[code] ;
+      IF pos + k > LEN (out) THEN RAISE Unsupported ('an LZW block longer than its pixels') END ;
+      c := code ;
+      FOR i := pos + k - 1 TO pos BY -1 DO
+        out[i] := BYTE (suffix[c]) ; c := prefix[c]
+      END ;
+      pos := pos + k ;
+      old := code ;
+      IF next + 1 >= Bits.Shl (1, width) AND width < 12 THEN width := width + 1 END
+    END
+  END ;
+  IF pos # LEN (out) THEN RAISE Unsupported ('an LZW block shorter than its pixels') END
+END Lzw ;
+
+PROCEDURE Add (VAR prefix, suffix, first, length: ARRAY 4096 OF I64 ;
+               VAR next: I64 ; old, ch: I64) RAISES IndexError =
+BEGIN
+  IF next < 4096 THEN
+    prefix[next] := old ; suffix[next] := ch ;
+    first[next] := first[old] ; length[next] := length[old] + 1 ;
+    next := next + 1
+  END
+END Add ;
+
+END Tiff.

@@ -1,0 +1,2611 @@
+STATEFUL DEFINITION MODULE Log ;
+
+IMPORT Seq ;
+
+(* Log is m9bus's log: topics of records in append-only segment files,
+   with the rules of docs/log.md.  tests/logcheck.py holds it to
+   tests/logmodel.py, the same rules written in Python.
+
+       DIR/topics/<topic>/topic.json     the topic's settings
+       DIR/topics/<topic>/state.json     next, newest, first, producers
+       DIR/topics/<topic>/<first>.seg    a segment, named by its first
+                                         offset, 20 digits
+       DIR/groups/<group>.json           the group's places
+
+   A segment's line is a header, {"fields":[...]}, or a record.  Under
+   the rule time a record is [offset,time,v1,...].  Under seq it is
+   [offset,"producer",seq,time,v1,...].  A header comes before a
+   segment's first record and wherever the fields change.
+
+   A batch's lines go to each segment in one append.  state.json is
+   then written whole, through a rename.  Last, retention removes the
+   segments the batch closed out.  At start, a segment's cut last line
+   is dropped, and records past state.json's next are read back into
+   the state.
+
+   Every call takes the whole log for its time, but for a read's
+   closed segments: they no longer change, and reads of them run side
+   by side, outside the claim (ReadOnce).  A read that waits gives the
+   log back while it sleeps. *)
+
+EXCEPTION
+  Refused (RO why: STR) ;    (* the request breaks a rule: 400 *)
+  Missing (RO what: STR) ;   (* no such topic, or no place: 404 *)
+  Conflict (RO why: STR) ;   (* a topic's rule changed: 409 *)
+  Broken (RO why: STR) ;     (* a file could not be read or written: 500 *)
+
+CONST
+  MinTime = 946684800000 ;   (* 2000-01-01, in ms *)
+  MaxTime = 4102444800000 ;  (* 2100-01-01, in ms; not included *)
+  MaxFields = 200 ;
+  MaxRows = 100000 ;
+  MaxRead = 10000 ;
+  MaxWait = 30000 ;
+  MaxTopics = 10000 ;
+  SegDefault = 10000 ;
+  (* SetConvert's modes: how closed segments become Parquet *)
+  ConvertOff = 0 ;      (* they stay line files *)
+  ConvertAsync = 1 ;    (* a thread converts them, one at a time *)
+  ConvertSync = 2 ;     (* Produce converts them before it answers: for the gates *)
+  SumLevels = 3 ;       (* the summaries' levels: 0 a minute, 1 an hour, 2 a day *)
+
+PROCEDURE SetCompact (on: BOOL) ;
+  (* SetCompact says whether a topic's complete months are merged into
+     one Parquet file each (SegPq.Merge, docs/scaling-plan.md S5), on
+     when it is not called.  It is called before Open. *)
+
+PROCEDURE SetConvert (mode: I64) ;
+  (* SetConvert says how closed segments become Parquet (SegPq.m9,
+     docs/parquet-plan.md), ConvertAsync when it is not called.  It is
+     called before Open. *)
+
+PROCEDURE Open (RO dir: STR) RAISES Broken, ValueRange ;
+  (* Open reads every topic and group under dir, and makes dir when it
+     is not there.  It is called once, before any other call. *)
+
+PROCEDURE IsOpen () : BOOL ;
+  (* IsOpen answers whether Open has run.  A module that stores
+     through the log opens it itself only when the bus has not. *)
+
+PROCEDURE ValidName (RO s: STR) : BOOL ;
+PROCEDURE ValidTopic (RO s: STR) : BOOL ;
+
+PROCEDURE PutTopic (RO topic, body: STR ; VAR created: BOOL) : STR
+  RAISES Refused, Conflict, Broken, ValueRange ;
+  (* PutTopic creates the topic or changes its settings, and answers
+     its state as JSON. *)
+
+PROCEDURE TopicState (RO topic: STR) : STR RAISES Refused, Missing, ValueRange ;
+
+PROCEDURE Topics () : STR RAISES ValueRange ;
+
+PROCEDURE FieldsOf (RO topic: STR) : STR RAISES Missing, ValueRange ;
+  (* FieldsOf answers the fields topic's records have had, time left
+     out, as a JSON list in the order first met (an overview of the topics). *)
+  (* Topics answers {"topics":[...]}, sorted. *)
+
+PROCEDURE Produce (RO topic, body: STR) : STR
+  RAISES Refused, Broken, ValueRange ;
+  (* Produce stores a batch's new rows and answers the result. *)
+
+PROCEDURE Read (RO topic: STR ; from, since: I64 ; useSince: BOOL ; max, wait: I64) : STR
+  RAISES Refused, Missing, Broken, ValueRange ;
+  (* Read answers the records from an offset, or since a time. *)
+
+PROCEDURE Points (VAR p: POOL ; RO topic: STR ; RO fields: SLICE OF STR ; since, upto: I64 ;
+                  VAR ts: Seq.I64s ; VAR vs: Seq.Strs) RAISES Missing, Broken, ValueRange ;
+  (* Points adds to ts, in offset order, the time of each record whose
+     time is from since to upto, and to vs the values of fields in it,
+     LEN (fields) a record: a value's JSON text when it is a number,
+     else null.  Only the time and the fields are read from a Parquet
+     segment (docs/scaling-plan.md, S2b): the series, the topics page
+     and the summaries (S3) use it. *)
+
+PROCEDURE LevelName (l: I64) : STR ;
+PROCEDURE LevelMs (l: I64) : I64 ;
+  (* a summary level's name (1m, 1h, 1d) and its buckets' width in ms *)
+
+PROCEDURE Buckets (VAR p: POOL ; RO topic, field: STR ; l, since, upto: I64 ;
+                   VAR bt, bn: Seq.I64s ; VAR st: Seq.F64s)
+  RAISES Refused, Missing, Broken, ValueRange ;
+  (* Buckets adds, in time order, the buckets of level l from the one
+     holding since to the one holding upto that hold a number of field:
+     each bucket's start (UTC, a whole width from 1970) to bt, its
+     numbers' count to bn, and six numbers to st: mean, sd (sample,
+     NaN under two numbers), min, max, p5 and p95 (numpy's linear
+     rule).  The stored rows answer for the complete buckets made, the
+     records for the rest (docs/scaling-plan.md, S3).  Refused under
+     the rule seq. *)
+
+PROCEDURE Estimate (RO topic: STR ; since, upto: I64) : I64 RAISES Missing ;
+  (* Estimate answers, from the segment table alone, how many records
+     the segments that can hold times from since to upto hold. *)
+
+PROCEDURE PutPlace (RO group, topic, body: STR) : STR
+  RAISES Refused, Missing, Broken, ValueRange ;
+
+PROCEDURE Place (RO group, topic: STR) : STR RAISES Refused, Missing, ValueRange ;
+
+END Log.
+
+
+IMPLEMENTATION MODULE Log ;
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Json ;
+IMPORT Math ;
+IMPORT SegPq ;
+IMPORT Seq ;
+IMPORT Sort ;
+IMPORT Text ;
+IMPORT Time ;
+
+CONST
+  NameSet = 'A-Za-z0-9._-' ;
+  MaxI = 9223372036854775807 ;
+  (* a segment's file: segPq *)
+  SegLine = 0 ;              (* a line file *)
+  SegParquet = 1 ;           (* <first>.parquet *)
+  SegFailed = 2 ;            (* a line file whose conversion failed *)
+  SegMonth = 3 ;             (* <first>.m.parquet: a month's segments merged *)
+  StatMaxFields = 981 ;      (* an internal _ topic's fields: 1 + 7 x 140 *)
+  Lf = 0AC ;
+
+TYPE
+  (* Top is one topic.  Its segments are segFirst, segCount and
+     segNewest from index s0 on; those before s0 retention removed. *)
+  Top = RECORD
+    name, rule : STR ;
+    segRecords, retainMs, retainRecords : I64 ;
+    next, newest, first : I64 ;
+    hasNewest : BOOL ;
+    segFirst, segCount, segNewest : Seq.I64s ;
+    segPq : Seq.I64s ;       (* each segment: 0 a line file, 1 Parquet, 2 its conversion failed *)
+    s0 : I64 ;
+    header : STR ;           (* the open segment's last fields, '' none *)
+    prods : Seq.Strs ;
+    pseq : Seq.I64s ;
+    seen : Seq.Strs ;        (* every field a record has had, time left out *)
+    statIdle : Seq.I64s ;    (* a level: the newest time when it had nothing to make, -1 *)
+  END ;
+
+  (* Tick is the converter thread's pause between passes, in ms. *)
+  Tick = RECORD
+    ms : I64 ;
+  END [SHARABLE] ;
+
+  (* Board is the claim on the whole log. *)
+  Board = MONITOR RECORD
+    busy : BOOL ;
+  END ;
+
+  (* Acc is a read's answer while it is built: the text in parts, the
+     fields of the open group (none, or one), the records taken, the
+     offset after the last, and the first's offset. *)
+  Acc = RECORD
+    parts, group : Seq.Strs ;
+    got, nxt, low : I64 ;
+  END ;
+
+VAR
+  pool : POOL ;
+  board : Board ;
+  root : STR ;               (* the data folder *)
+  tops : SLICE OF Top ;
+  ntops : I64 ;
+  gkeys : Seq.Strs ;         (* group + 0C + topic *)
+  gvals : Seq.I64s ;
+  convertMode : I64 ;
+  convertSet : BOOL ;
+  compact, compactSet : BOOL ;
+  failed : Seq.Strs ;        (* months whose merge failed: topic + 0C + first *)
+
+(* ---- the claim ---- *)
+
+PROCEDURE Claim (VAR b: Board) =
+BEGIN
+  WHILE b.busy DO WAIT (b) END ;
+  b.busy := TRUE
+END Claim ;
+
+PROCEDURE Free (VAR b: Board) =
+BEGIN
+  b.busy := FALSE ;
+  SIGNAL (b)
+END Free ;
+
+PROCEDURE IsOpen () : BOOL =
+BEGIN
+  RETURN Text.BLen (root) > 0
+END IsOpen ;
+
+(* ---- names and paths ---- *)
+
+PROCEDURE ValidName (RO s: STR) : BOOL =
+BEGIN
+  RETURN Text.BLen (s) >= 1 AND Text.BLen (s) <= 64 AND Text.AllIn (s, NameSet)
+END ValidName ;
+
+PROCEDURE ValidTopic (RO s: STR) : BOOL =
+VAR
+  segs : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  IF Text.BLen (s) < 1 OR Text.BLen (s) > 200 THEN RETURN FALSE END ;
+  segs := Text.Split (s, '/') ;
+  FOR i := 0 TO LEN (segs) - 1 DO
+    IF NOT ValidName (segs[i]) OR Text.Eq (segs[i], '.') OR Text.Eq (segs[i], '..') THEN
+      RETURN FALSE
+    END
+  END ;
+  IF Text.StartsWith (segs[0], '_') THEN RETURN FALSE END ;
+  RETURN NOT Text.Eq (segs[LEN (segs) - 1], 'records')
+EXCEPT
+| IndexError : RETURN FALSE
+END ValidTopic ;
+
+PROCEDURE TopicDir (RO topic: STR) : STR =
+BEGIN
+  RETURN root + '/topics/' + topic
+END TopicDir ;
+
+PROCEDURE Pad20 (v: I64) : STR RAISES ValueRange =
+VAR
+  s : STR ;
+BEGIN
+  s := Fmt.I64Str (v) ;
+  WHILE Text.BLen (s) < 20 DO s := '0' + s END ;
+  RETURN s
+END Pad20 ;
+
+PROCEDURE SegPath (RO topic: STR ; first: I64) : STR RAISES ValueRange =
+BEGIN
+  RETURN TopicDir (topic) + '/' + Pad20 (first) + '.seg'
+END SegPath ;
+
+PROCEDURE PqPath (RO topic: STR ; first: I64) : STR RAISES ValueRange =
+BEGIN
+  RETURN TopicDir (topic) + '/' + Pad20 (first) + '.parquet'
+END PqPath ;
+
+PROCEDURE MonthPath (RO topic: STR ; first: I64) : STR RAISES ValueRange =
+BEGIN
+  RETURN TopicDir (topic) + '/' + Pad20 (first) + '.m.parquet'
+END MonthPath ;
+
+(* IsPq answers whether a segment of kind kind is a Parquet file. *)
+PROCEDURE IsPq (kind: I64) : BOOL =
+BEGIN
+  RETURN kind = SegParquet OR kind = SegMonth
+END IsPq ;
+
+(* FilePath answers segment j of t's file: its line file, its Parquet
+   file, or its month's.  t is a topic, or a read's view of one. *)
+PROCEDURE FilePath (RO t: Top ; j: I64) : STR RAISES ValueRange, IndexError =
+BEGIN
+  IF t.segPq.at[j] = SegParquet THEN RETURN PqPath (t.name, t.segFirst.at[j]) END ;
+  IF t.segPq.at[j] = SegMonth THEN RETURN MonthPath (t.name, t.segFirst.at[j]) END ;
+  RETURN SegPath (t.name, t.segFirst.at[j])
+END FilePath ;
+
+(* PathOf answers segment j's file of topic k. *)
+PROCEDURE PathOf (k, j: I64) : STR RAISES ValueRange, IndexError =
+BEGIN
+  RETURN FilePath (tops[k], j)
+END PathOf ;
+
+(* FirstEnding answers the first segment of t (from s0) that holds an
+   offset after offset, the count of segments when none: a binary
+   search, the segments' ends rising (docs/scaling-plan.md, S4). *)
+PROCEDURE FirstEnding (RO t: Top ; offset: I64) : I64 =
+VAR
+  lo, hi, mid : I64 ;
+BEGIN
+  lo := t.s0 ;
+  hi := t.segFirst.n ;
+  WHILE lo < hi DO
+    mid := (lo + hi) DIV 2 ;
+    IF t.segFirst.at[mid] + t.segCount.at[mid] > offset THEN hi := mid ELSE lo := mid + 1 END
+  END ;
+  RETURN lo
+EXCEPT
+| IndexError : RETURN t.s0
+END FirstEnding ;
+
+(* FirstNewer answers, under the rule time, the first segment of t
+   whose newest time is since or later (the newest times rise), the
+   count of segments when none; under seq s0, for there they do not. *)
+PROCEDURE FirstNewer (RO t: Top ; since: I64) : I64 =
+VAR
+  lo, hi, mid : I64 ;
+BEGIN
+  IF NOT Text.Eq (t.rule, 'time') THEN RETURN t.s0 END ;
+  lo := t.s0 ;
+  hi := t.segFirst.n ;
+  WHILE lo < hi DO
+    mid := (lo + hi) DIV 2 ;
+    IF t.segNewest.at[mid] >= since THEN hi := mid ELSE lo := mid + 1 END
+  END ;
+  RETURN lo
+EXCEPT
+| IndexError : RETURN t.s0
+END FirstNewer ;
+
+(* SegLines answers segment j of t's lines from start (or since), as
+   its line file holds them: the file itself, or SegPq's rendering of
+   the Parquet file from the row group that can hold them.  t is a
+   topic, or a read's view of one (View). *)
+PROCEDURE SegLines (VAR p: POOL ; RO t: Top ; j, start: I64 ; useSince: BOOL ; since, want: I64)
+  : SLICE OF STR RAISES Broken, ValueRange =
+BEGIN
+  IF IsPq (t.segPq.at[j]) THEN
+    RETURN SegPq.Lines (p, FilePath (t, j),
+                        Text.Eq (t.rule, 'seq'), start, useSince, since, want)
+  END ;
+  RETURN Text.Split (Io.ReadFile (SegPath (t.name, t.segFirst.at[j])), Lf)
+EXCEPT
+| SegPq.Bad (w) : RAISE Broken (w)
+| Io.IOError (m) : RAISE Broken (m)
+| IndexError : RAISE Broken ('a segment index out of range')
+END SegLines ;
+
+(* WriteWhole writes a file through a rename, so that a reader or a
+   restart sees the old text or the new, never half. *)
+PROCEDURE WriteWhole (RO path, text: STR) RAISES Io.IOError, ValueRange =
+BEGIN
+  Io.WriteFile (path + '.tmp', text) ;
+  Io.Rename (path + '.tmp', path)
+END WriteWhole ;
+
+PROCEDURE Find (RO topic: STR) : I64 =
+VAR
+  i : I64 ;
+BEGIN
+  FOR i := 0 TO ntops - 1 DO
+    IF Text.Eq (tops[i].name, topic) THEN RETURN i END
+  END ;
+  RETURN -1
+EXCEPT
+| IndexError : RETURN -1
+END Find ;
+
+(* ---- JSON helpers ---- *)
+
+PROCEDURE IsArray (n: PTR Json.Node) : BOOL =
+VAR
+  k : I64 ;
+BEGIN
+  k := Json.Count (n) ;
+  RETURN TRUE
+EXCEPT
+| Json.TypeMismatch : RETURN FALSE
+END IsArray ;
+
+PROCEDURE IsObject (n: PTR Json.Node) : BOOL =
+VAR
+  k : I64 ;
+BEGIN
+  k := Json.MemberCount (n) ;
+  RETURN TRUE
+EXCEPT
+| Json.TypeMismatch : RETURN FALSE
+END IsObject ;
+
+(* Whole answers n as a whole number, with ok FALSE when it is not an
+   integer in JSON: Python's json reads 1.0 and 1e3 as floats. *)
+PROCEDURE Whole (n: PTR Json.Node ; VAR ok: BOOL) : I64 =
+VAR
+  t : STR ;
+BEGIN
+  ok := FALSE ;
+  t := Json.NumText (n) ;
+  IF NOT Text.AllIn (t, '0-9-') THEN RETURN 0 END ;
+  ok := TRUE ;
+  RETURN Io.ParseI64 (t)
+EXCEPT
+| Json.TypeMismatch, ValueRange : ok := FALSE ; RETURN 0
+END Whole ;
+
+(* IsBool answers whether n is true or false: neither Python's json
+   nor the rules count a bool as a number. *)
+PROCEDURE IsBool (n: PTR Json.Node) : BOOL =
+VAR
+  b : BOOL ;
+BEGIN
+  b := Json.AsBool (n) ;
+  RETURN TRUE
+EXCEPT
+| Json.TypeMismatch : RETURN FALSE
+END IsBool ;
+
+PROCEDURE NewestText (RO t: Top) : STR RAISES ValueRange =
+BEGIN
+  IF t.hasNewest THEN RETURN Fmt.I64Str (t.newest) END ;
+  RETURN 'null'
+END NewestText ;
+
+PROCEDURE StateJson (RO t: Top) : STR RAISES ValueRange =
+BEGIN
+  RETURN '{"topic":' + Json.Quote (t.name) + ',"rule":' + Json.Quote (t.rule)
+         + ',"first":' + Fmt.I64Str (t.first) + ',"next":' + Fmt.I64Str (t.next)
+         + ',"newest":' + NewestText (t) + ',"records":' + Fmt.I64Str (t.next - t.first)
+         + ',"segments":' + Fmt.I64Str (t.segFirst.n - t.s0)
+         + ',"segmentRecords":' + Fmt.I64Str (t.segRecords)
+         + ',"retainMs":' + Fmt.I64Str (t.retainMs)
+         + ',"retainRecords":' + Fmt.I64Str (t.retainRecords) + '}'
+END StateJson ;
+
+PROCEDURE SettingsJson (RO t: Top) : STR RAISES ValueRange =
+BEGIN
+  RETURN '{"rule":' + Json.Quote (t.rule) + ',"segmentRecords":' + Fmt.I64Str (t.segRecords)
+         + ',"retainMs":' + Fmt.I64Str (t.retainMs)
+         + ',"retainRecords":' + Fmt.I64Str (t.retainRecords) + '}'
+END SettingsJson ;
+
+PROCEDURE KeptJson (RO t: Top) : STR RAISES ValueRange =
+VAR
+  d : STR ;
+  i : I64 ;
+BEGIN
+  d := '{"next":' + Fmt.I64Str (t.next) + ',"newest":' + NewestText (t)
+       + ',"first":' + Fmt.I64Str (t.first) + ',"producers":{' ;
+  FOR i := 0 TO t.prods.n - 1 DO
+    IF i > 0 THEN d := d + ',' END ;
+    d := d + Json.Quote (t.prods.at[i]) + ':' + Fmt.I64Str (t.pseq.at[i])
+  END ;
+  RETURN d + '}}'
+EXCEPT
+| IndexError : RAISE ValueRange
+END KeptJson ;
+
+(* ---- the topics ---- *)
+
+PROCEDURE NewTop (RO name, rule: STR) : I64 RAISES Refused =
+VAR
+  i, j : I64 ;
+  e : Seq.I64s ;
+  es : Seq.Strs ;
+BEGIN
+  IF ntops >= MaxTopics THEN RAISE Refused ('too many topics') END ;
+  i := ntops ;
+  tops[i].name := Text.Keep (pool, name) ;
+  tops[i].rule := Text.Keep (pool, rule) ;
+  tops[i].segRecords := SegDefault ;
+  tops[i].retainMs := 0 ;
+  tops[i].retainRecords := 0 ;
+  tops[i].next := 0 ;
+  tops[i].newest := 0 ;
+  tops[i].first := 0 ;
+  tops[i].hasNewest := FALSE ;
+  tops[i].segFirst := e ;
+  tops[i].segCount := e ;
+  tops[i].segNewest := e ;
+  tops[i].segPq := e ;
+  tops[i].s0 := 0 ;
+  tops[i].header := '' ;
+  tops[i].prods := es ;
+  tops[i].pseq := e ;
+  tops[i].seen := es ;
+  tops[i].statIdle := e ;
+  FOR j := 0 TO SumLevels - 1 DO Seq.AddI64 (pool, tops[i].statIdle, -1) END ;
+  ntops := i + 1 ;
+  RETURN i
+EXCEPT
+| IndexError : RAISE Refused ('too many topics')
+END NewTop ;
+
+PROCEDURE ProdAt (RO t: Top ; RO p: STR) : I64 =
+VAR
+  i : I64 ;
+BEGIN
+  FOR i := 0 TO t.prods.n - 1 DO
+    IF Text.Eq (t.prods.at[i], p) THEN RETURN i END
+  END ;
+  RETURN -1
+EXCEPT
+| IndexError : RETURN -1
+END ProdAt ;
+
+(* ---- Open: the files read back ---- *)
+
+PROCEDURE SetCompact (on: BOOL) =
+BEGIN
+  compact := on ;
+  compactSet := TRUE
+END SetCompact ;
+
+PROCEDURE SetConvert (mode: I64) =
+BEGIN
+  convertMode := mode ;
+  convertSet := TRUE
+END SetConvert ;
+
+PROCEDURE Open (RO dir: STR) RAISES Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  tick : PTR Tick IN pool ;
+BEGIN
+  IF NOT convertSet THEN convertMode := ConvertAsync END ;
+  IF NOT compactSet THEN compact := TRUE END ;
+  root := Text.Keep (pool, dir) ;
+  tops := NEW (pool, Top, MaxTopics) ;
+  ntops := 0 ;
+  Io.MkDirs (root + '/topics') ;
+  Io.MkDirs (root + '/groups') ;
+  Walk ('') ;
+  LoadGroups () ;
+  (* under ConvertSync the next Produce converts what is pending: Open
+     claims nothing, for a store over the log may call it from inside
+     its own monitor *)
+  IF convertMode = ConvertAsync THEN
+    tick := NEW (pool, Tick) ;
+    tick.ms := 1000 ;
+    THREAD (Converter, tick)
+  END
+EXCEPT
+| Io.IOError (m) : RAISE Broken ('cannot open ' + dir + ': ' + m)
+END Open ;
+
+(* Walk finds every topic below dir/topics/rel: a folder that holds a
+   topic.json is one, and may hold others below it. *)
+PROCEDURE Walk (RO rel: STR) RAISES Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  names : SLICE OF STR ;
+  base, sub : STR ;
+  i : I64 ;
+BEGIN
+  base := root + '/topics' ;
+  IF Text.BLen (rel) > 0 THEN base := base + '/' + rel END ;
+  names := Io.ListDir (scratch, base) ;
+  FOR i := 0 TO LEN (names) - 1 DO
+    IF Text.Eq (names[i], 'topic.json') THEN
+      LoadTopic (rel)
+    ELSIF NOT Text.EndsWith (names[i], '.seg') AND NOT Text.EndsWith (names[i], '.json')
+          AND NOT Text.EndsWith (names[i], '.tmp') THEN
+      sub := names[i] ;
+      IF Text.BLen (rel) > 0 THEN sub := rel + '/' + names[i] END ;
+      IF IsDir (root + '/topics/' + sub) THEN Walk (sub) END
+    END
+  END
+EXCEPT
+| Io.IOError (m) : RAISE Broken ('cannot list ' + base + ': ' + m)
+| IndexError : RAISE Broken ('a listing changed while it was read')
+END Walk ;
+
+PROCEDURE IsDir (RO path: STR) : BOOL =
+VAR
+  scratch : POOL ;
+  names : SLICE OF STR ;
+BEGIN
+  names := Io.ListDir (scratch, path) ;
+  RETURN TRUE
+EXCEPT
+| Io.IOError, ValueRange : RETURN FALSE
+END IsDir ;
+
+PROCEDURE NumField (obj: PTR Json.Node ; RO name: STR ; dflt: I64) : I64 =
+VAR
+  ok : BOOL ;
+  v : I64 ;
+BEGIN
+  IF Json.Field (obj, name) IS SOME n THEN
+    v := Whole (n, ok) ;
+    IF ok THEN RETURN v END
+  END ;
+  RETURN dflt
+END NumField ;
+
+PROCEDURE LoadTopic (RO name: STR) RAISES Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  set, kept, pr : PTR Json.Node ;
+  td, rule : STR ;
+  i, k : I64 ;
+  files : SLICE OF STR ;
+  ok : BOOL ;
+BEGIN
+  td := TopicDir (name) ;
+  set := Json.Parse (Io.ReadFile (td + '/topic.json')) ;
+  rule := 'time' ;
+  IF Json.Field (set, 'rule') IS SOME r THEN rule := Json.Text (r) END ;
+  k := NewTop (name, rule) ;
+  tops[k].segRecords := NumField (set, 'segmentRecords', SegDefault) ;
+  tops[k].retainMs := NumField (set, 'retainMs', 0) ;
+  tops[k].retainRecords := NumField (set, 'retainRecords', 0) ;
+  IF Io.Exists (td + '/state.json') THEN
+    kept := Json.Parse (Io.ReadFile (td + '/state.json')) ;
+    tops[k].next := NumField (kept, 'next', 0) ;
+    tops[k].first := NumField (kept, 'first', 0) ;
+    IF Json.Field (kept, 'newest') IS SOME nw THEN
+      tops[k].newest := Whole (nw, ok) ;
+      tops[k].hasNewest := ok
+    END ;
+    IF Json.Field (kept, 'producers') IS SOME ps THEN
+      pr := ps ;
+      FOR i := 0 TO Json.MemberCount (pr) - 1 DO
+        Seq.AddStr (pool, tops[k].prods, Json.NameAt (pr, i)) ;
+        Seq.AddI64 (pool, tops[k].pseq, Whole (Json.MemberAt (pr, i), ok))
+      END
+    END
+  END ;
+  files := SegFiles (scratch, td) ;
+  FOR i := 0 TO LEN (files) - 1 DO
+    IF Text.EndsWith (files[i], '.parquet') THEN
+      (* a line file beside it was being removed when the bus stopped:
+         the Parquet file was checked before it was renamed into place *)
+      IF i + 1 < LEN (files) AND Text.Eq (Stem (files[i + 1]), Stem (files[i])) THEN
+        ok := Io.Remove (td + '/' + files[i + 1]) ;
+        files[i + 1] := ''
+      END ;
+      IF Text.EndsWith (files[i], '.m.parquet') THEN LoadPq (k, td + '/' + files[i], SegMonth)
+      ELSE LoadPq (k, td + '/' + files[i], SegParquet)
+      END
+    ELSIF Text.BLen (files[i]) > 0 THEN
+      LoadSegment (k, td + '/' + files[i])
+    END
+  END
+EXCEPT
+| Io.IOError (m) : RAISE Broken ('cannot read topic ' + name + ': ' + m)
+| Json.ParseError : RAISE Broken ('a settings file of ' + name + ' is not JSON')
+| Json.TypeMismatch : RAISE Broken ('a settings file of ' + name + ' has the wrong shape')
+| Refused (m) : RAISE Broken (m)
+| IndexError : RAISE Broken ('topic ' + name + ': an index out of range')
+END LoadTopic ;
+
+(* SegFiles answers the segment files of a topic folder, oldest
+   first: their names are zero-padded offsets. *)
+PROCEDURE SegFiles (VAR p: POOL ; RO td: STR) : SLICE OF STR
+  RAISES Io.IOError, ValueRange, IndexError =
+VAR
+  gone : BOOL ;
+  names : SLICE OF STR ;
+  got : Seq.Strs ;
+  all : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  names := Io.ListDir (p, td) ;
+  FOR i := 0 TO LEN (names) - 1 DO
+    IF Text.EndsWith (names[i], '.seg') OR Text.EndsWith (names[i], '.parquet') THEN
+      Seq.AddStr (p, got, names[i])
+    ELSIF Text.EndsWith (names[i], '.parquet.tmp') THEN
+      (* a conversion the stop cut short *)
+      gone := Io.Remove (td + '/' + names[i])
+    END
+  END ;
+  all := Seq.StrsOf (p, got) ;
+  Sort.Strs (all) ;
+  RETURN all
+END SegFiles ;
+
+(* Stem answers a segment file's name without its extension. *)
+PROCEDURE Stem (RO name: STR) : STR RAISES ValueRange =
+VAR k : I64 ;
+BEGIN
+  k := Text.FindChar (name, '.') ;
+  IF k < 0 THEN RETURN name END ;
+  RETURN Text.FromUtf8 (SLICE (OCTETS (name), 0, k))
+EXCEPT
+| IndexError : RETURN name
+END Stem ;
+
+(* LoadPq takes a Parquet segment back from its metadata: no page is
+   read.  A conversion starts only after the batch that closed the
+   segment wrote state.json, so its records never pass state.json's
+   next in a real run.  When they do (a state.json put back by hand),
+   they move next, newest and the producers on as a line segment's
+   would: times and seqs only grow, so the segment's highest are the
+   highest of its records past next. *)
+PROCEDURE LoadPq (k: I64 ; RO path: STR ; kind: I64) RAISES Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  first, count, newest, i, o, s, j : I64 ;
+  gone, ok : BOOL ;
+  pr : PTR Json.Node ;
+  p : STR ;
+  names : SLICE OF STR ;
+BEGIN
+  SegPq.Summary (path, first, count, newest) ;
+  (* a file inside the previous one's offsets is a merged month's
+     segment, left when the bus stopped before it removed it (S5) *)
+  j := tops[k].segFirst.n - 1 ;
+  IF j >= 0 AND first < tops[k].segFirst.at[j] + tops[k].segCount.at[j] THEN
+    gone := Io.Remove (path) ;
+    RETURN
+  END ;
+  IF first + count > tops[k].next THEN
+    tops[k].next := first + count ;
+    IF NOT tops[k].hasNewest OR newest > tops[k].newest THEN
+      tops[k].newest := newest ;
+      tops[k].hasNewest := TRUE
+    END ;
+    pr := Json.Parse (SegPq.Producers (scratch, path)) ;
+    FOR i := 0 TO Json.MemberCount (pr) - 1 DO
+      p := Json.NameAt (pr, i) ;
+      s := Whole (Json.MemberAt (pr, i), ok) ;
+      o := ProdAt (tops[k], p) ;
+      IF o < 0 THEN
+        Seq.AddStr (pool, tops[k].prods, Text.Keep (pool, p)) ;
+        Seq.AddI64 (pool, tops[k].pseq, s)
+      ELSIF s > tops[k].pseq.at[o] THEN
+        tops[k].pseq.at[o] := s
+      END
+    END
+  END ;
+  IF first + count <= tops[k].first THEN
+    gone := Io.Remove (path) ;
+    RETURN
+  END ;
+  Seq.AddI64 (pool, tops[k].segFirst, first) ;
+  Seq.AddI64 (pool, tops[k].segCount, count) ;
+  Seq.AddI64 (pool, tops[k].segNewest, newest) ;
+  Seq.AddI64 (pool, tops[k].segPq, kind) ;
+  names := SegPq.FieldNames (scratch, path) ;
+  FOR i := 0 TO LEN (names) - 1 DO
+    IF NOT Text.Eq (names[i], 'time') AND Text.IndexOf (Seq.StrsOf (scratch, tops[k].seen), names[i]) < 0 THEN
+      Seq.AddStr (pool, tops[k].seen, Text.Keep (pool, names[i]))
+    END
+  END ;
+  IF tops[k].segFirst.n - tops[k].s0 = 1 THEN tops[k].first := first END
+EXCEPT
+| SegPq.Bad (w) : RAISE Broken (w)
+| Json.ParseError, Json.TypeMismatch : RAISE Broken (path + ': damaged m9bus.producers')
+| IndexError : RAISE Broken (path + ': an index out of range')
+END LoadPq ;
+
+(* LoadSegment reads one segment back.  A segment wholly before the
+   topic's first offset is what retention was removing when the bus
+   stopped: it is removed now.  A cut last line is dropped.  Records
+   past state.json's next move next, newest and the producers on. *)
+PROCEDURE LoadSegment (k: I64 ; RO path: STR) RAISES Broken, ValueRange =
+VAR
+  text, last : STR ;
+  lines : SLICE OF STR ;
+  i, n, o, t, s, segFirst, segMax : I64 ;
+  row : PTR Json.Node ;
+  ok, gone, seq : BOOL ;
+  p : STR ;
+BEGIN
+  text := Io.ReadFile (path) ;
+  IF Text.BLen (text) > 0 AND NOT Text.BIs (text, Text.BLen (text) - 1, Lf) THEN
+    lines := Text.Split (text, Lf) ;
+    text := Text.Join (SLICE (lines, 0, LEN (lines) - 1), '' + Lf) ;
+    IF Text.BLen (text) > 0 THEN text := text + Lf END ;
+    Io.WriteFile (path, text)
+  END ;
+  lines := Text.Split (text, Lf) ;
+  seq := Text.Eq (tops[k].rule, 'seq') ;
+  n := 0 ;
+  segFirst := -1 ;
+  segMax := 0 ;
+  last := '' ;
+  FOR i := 0 TO LEN (lines) - 1 DO
+    IF Text.BLen (lines[i]) > 0 THEN
+      IF Text.BIs (lines[i], 0, '{') THEN
+        row := Json.Parse (lines[i]) ;
+        IF Json.Field (row, 'fields') IS SOME f THEN
+          last := Json.Compact (f) ;
+          NoteFields (k, last)
+        END
+      ELSE
+        p := '' ;
+        s := 0 ;
+        IF seq THEN
+          row := Json.Parse (lines[i]) ;
+          o := Whole (Json.Item (row, 0), ok) ;
+          t := Whole (Json.Item (row, 3), ok) ;
+          p := Json.Text (Json.Item (row, 1)) ;
+          s := Whole (Json.Item (row, 2), ok)
+        ELSE
+          (* under time a record line is [offset,time,...]: the two
+             numbers are read from its first digits, not parsed whole:
+             a start read every line of the open segments so *)
+          o := LeadInt (lines[i], 1, ok) ;
+          IF ok THEN t := LeadInt (lines[i], 2, ok) END ;
+          IF NOT ok THEN RAISE Broken (path + ': a line that is not a record') END
+        END ;
+        IF segFirst < 0 THEN segFirst := o END ;
+        IF n = 0 OR t > segMax THEN segMax := t END ;
+        n := n + 1 ;
+        IF o >= tops[k].next THEN
+          tops[k].next := o + 1 ;
+          IF NOT tops[k].hasNewest OR t > tops[k].newest THEN
+            tops[k].newest := t ;
+            tops[k].hasNewest := TRUE
+          END ;
+          IF seq THEN
+            o := ProdAt (tops[k], p) ;
+            IF o < 0 THEN
+              Seq.AddStr (pool, tops[k].prods, p) ;
+              Seq.AddI64 (pool, tops[k].pseq, s)
+            ELSIF s > tops[k].pseq.at[o] THEN
+              tops[k].pseq.at[o] := s
+            END
+          END
+        END
+      END
+    END
+  END ;
+  IF n = 0 THEN
+    gone := Io.Remove (path) ;
+    RETURN
+  END ;
+  gone := segFirst + n <= tops[k].first ;
+  IF gone THEN
+    gone := Io.Remove (path) ;
+    RETURN
+  END ;
+  Seq.AddI64 (pool, tops[k].segFirst, segFirst) ;
+  Seq.AddI64 (pool, tops[k].segCount, n) ;
+  Seq.AddI64 (pool, tops[k].segNewest, segMax) ;
+  Seq.AddI64 (pool, tops[k].segPq, SegLine) ;
+  tops[k].header := Text.Keep (pool, last) ;
+  IF tops[k].segFirst.n - tops[k].s0 = 1 THEN tops[k].first := segFirst END
+EXCEPT
+| Io.IOError (m) : RAISE Broken ('cannot read ' + path + ': ' + m)
+| Json.ParseError : RAISE Broken (path + ': a line that is not JSON')
+| Json.TypeMismatch : RAISE Broken (path + ': a line of the wrong shape')
+| IndexError : RAISE Broken (path + ': a short line')
+END LoadSegment ;
+
+PROCEDURE LoadGroups () RAISES Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  names : SLICE OF STR ;
+  g : PTR Json.Node ;
+  group : STR ;
+  i, j, v : I64 ;
+  ok : BOOL ;
+BEGIN
+  names := Io.ListDir (scratch, root + '/groups') ;
+  FOR i := 0 TO LEN (names) - 1 DO
+    IF Text.EndsWith (names[i], '.json') THEN
+      group := Text.Replace (names[i], '.json', '') ;
+      g := Json.Parse (Io.ReadFile (root + '/groups/' + names[i])) ;
+      FOR j := 0 TO Json.MemberCount (g) - 1 DO
+        v := Whole (Json.MemberAt (g, j), ok) ;
+        Seq.AddStr (pool, gkeys, group + 0C + Json.NameAt (g, j)) ;
+        Seq.AddI64 (pool, gvals, v)
+      END
+    END
+  END
+EXCEPT
+| Io.IOError (m) : RAISE Broken ('cannot read the groups: ' + m)
+| Json.ParseError, Json.TypeMismatch : RAISE Broken ('a group file is not a JSON object')
+| IndexError : RAISE Broken ('a group listing changed while it was read')
+END LoadGroups ;
+
+(* ---- topics: PUT and GET ---- *)
+
+PROCEDURE PutTopic (RO topic, body: STR ; VAR created: BOOL) : STR
+  RAISES Refused, Conflict, Broken, ValueRange =
+VAR
+  doc : PTR Json.Node ;
+  rule : STR ;
+  hasRule, ok : BOOL ;
+  seg, rms, rrec : I64 ;
+  hasSeg, hasRms, hasRrec : BOOL ;
+  k : I64 ;
+  answer : STR ;
+BEGIN
+  IF NOT ValidTopic (topic) THEN RAISE Refused ('a topic name breaks the rules') END ;
+  doc := Json.Parse (body) ;
+  IF NOT IsObject (doc) THEN RAISE Refused ('the body is not an object') END ;
+  hasRule := FALSE ;
+  rule := '' ;
+  IF Json.Field (doc, 'rule') IS SOME r THEN
+    rule := Json.Text (r) ;
+    IF NOT Text.Eq (rule, 'time') AND NOT Text.Eq (rule, 'seq') THEN
+      RAISE Refused ('rule is time or seq')
+    END ;
+    hasRule := TRUE
+  END ;
+  hasSeg := FALSE ;
+  IF Json.Field (doc, 'segmentRecords') IS SOME n THEN
+    seg := Whole (n, ok) ;
+    IF NOT ok OR IsBool (n) OR seg < 1 OR seg > 10000000 THEN
+      RAISE Refused ('segmentRecords is 1 to 10,000,000')
+    END ;
+    hasSeg := TRUE
+  END ;
+  hasRms := FALSE ;
+  IF Json.Field (doc, 'retainMs') IS SOME n THEN
+    rms := Whole (n, ok) ;
+    IF NOT ok OR IsBool (n) OR rms < 0 THEN RAISE Refused ('retainMs is 0 or more') END ;
+    hasRms := TRUE
+  END ;
+  hasRrec := FALSE ;
+  IF Json.Field (doc, 'retainRecords') IS SOME n THEN
+    rrec := Whole (n, ok) ;
+    IF NOT ok OR IsBool (n) OR rrec < 0 THEN RAISE Refused ('retainRecords is 0 or more') END ;
+    hasRrec := TRUE
+  END ;
+  Claim (board) ;
+  BEGIN
+    k := Find (topic) ;
+    created := k < 0 ;
+    IF created THEN
+      IF NOT hasRule THEN rule := 'time' END ;
+      k := NewTop (topic, rule)
+    ELSIF hasRule AND NOT Text.Eq (rule, tops[k].rule) THEN
+      RAISE Conflict ('a topic keeps its rule')
+    END ;
+    IF hasSeg THEN tops[k].segRecords := seg END ;
+    IF hasRms THEN tops[k].retainMs := rms END ;
+    IF hasRrec THEN tops[k].retainRecords := rrec END ;
+    Io.MkDirs (TopicDir (topic)) ;
+    WriteWhole (TopicDir (topic) + '/topic.json', SettingsJson (tops[k])) ;
+    answer := StateJson (tops[k])
+  FINALLY
+    Free (board)
+  END ;
+  RETURN answer
+EXCEPT
+| Json.ParseError : RAISE Refused ('the body is not JSON')
+| Json.TypeMismatch : RAISE Refused ('rule is not a string')
+| Io.IOError (m) : RAISE Broken (m)
+| IndexError : RAISE Broken ('a topic index out of range')
+END PutTopic ;
+
+PROCEDURE TopicState (RO topic: STR) : STR RAISES Refused, Missing, ValueRange =
+VAR
+  k : I64 ;
+  answer : STR ;
+BEGIN
+  IF NOT ValidTopic (topic) THEN RAISE Refused ('a topic name breaks the rules') END ;
+  Claim (board) ;
+  BEGIN
+    k := Find (topic) ;
+    IF k < 0 THEN RAISE Missing ('no topic ' + topic) END ;
+    answer := StateJson (tops[k])
+  FINALLY
+    Free (board)
+  END ;
+  RETURN answer
+EXCEPT
+| IndexError : RAISE Missing ('no topic ' + topic)
+END TopicState ;
+
+PROCEDURE FieldsOf (RO topic: STR) : STR RAISES Missing, ValueRange =
+VAR
+  scratch : POOL ;
+  k, i : I64 ;
+  parts : Seq.Strs ;
+BEGIN
+  Claim (board) ;
+  BEGIN
+    k := Find (topic) ;
+    IF k < 0 THEN RAISE Missing ('no topic ' + topic) END ;
+    FOR i := 0 TO tops[k].seen.n - 1 DO
+      IF i > 0 THEN Seq.AddStr (scratch, parts, ',') END ;
+      Seq.AddStr (scratch, parts, Json.Quote (tops[k].seen.at[i]))
+    END
+  FINALLY
+    Free (board)
+  END ;
+  RETURN '[' + Text.Join (Seq.StrsOf (scratch, parts), '') + ']'
+EXCEPT
+| IndexError : RAISE Missing ('no topic ' + topic)
+END FieldsOf ;
+
+PROCEDURE Topics () : STR RAISES ValueRange =
+VAR
+  scratch : POOL ;
+  kept : Seq.Strs ;
+  names : SLICE OF STR ;
+  i : I64 ;
+  d : STR ;
+BEGIN
+  Claim (board) ;
+  BEGIN
+    (* the _ topics are the log's own (the summaries): not listed *)
+    FOR i := 0 TO ntops - 1 DO
+      IF NOT Text.StartsWith (tops[i].name, '_') THEN Seq.AddStr (scratch, kept, tops[i].name) END
+    END
+  FINALLY
+    Free (board)
+  END ;
+  names := Seq.StrsOf (scratch, kept) ;
+  Sort.Strs (names) ;
+  d := '{"topics":[' ;
+  FOR i := 0 TO LEN (names) - 1 DO
+    IF i > 0 THEN d := d + ',' END ;
+    d := d + Json.Quote (names[i])
+  END ;
+  RETURN d + ']}'
+EXCEPT
+| IndexError : RAISE ValueRange
+END Topics ;
+
+(* ---- producing ---- *)
+
+(* Fields checks a batch's fields and answers them as compact JSON. *)
+PROCEDURE Fields (f: PTR Json.Node ; limit: I64) : STR RAISES Refused, ValueRange =
+VAR
+  scratch : POOL ;
+  names : SLICE OF STR ;
+  i, nf : I64 ;
+BEGIN
+  IF NOT IsArray (f) THEN RAISE Refused ('fields is not an array') END ;
+  nf := Json.Count (f) ;
+  IF nf < 1 OR nf > limit THEN RAISE Refused ('fields holds 1 to ' + Fmt.I64Str (limit) + ' names') END ;
+  names := NEW (scratch, STR, nf) ;
+  FOR i := 0 TO nf - 1 DO
+    names[i] := Json.Text (Json.Item (f, i)) ;
+    IF NOT ValidName (names[i]) THEN RAISE Refused ('a field name breaks the rules') END
+  END ;
+  IF NOT Text.Eq (names[0], 'time') THEN RAISE Refused ('the first field is not time') END ;
+  IF LEN (Sort.UniqueStrs (names)) # nf THEN RAISE Refused ('a field name twice') END ;
+  RETURN Json.Compact (f)
+EXCEPT
+| Json.TypeMismatch : RAISE Refused ('a field name is not a string')
+| IndexError : RAISE Refused ('fields')
+END Fields ;
+
+(* Rows checks every row and answers how many there are. *)
+PROCEDURE Rows (rows: PTR Json.Node ; nf: I64 ; seq: BOOL) : I64 RAISES Refused, ValueRange =
+VAR
+  r, v : PTR Json.Node ;
+  n, i, j, t, prev : I64 ;
+  ok : BOOL ;
+BEGIN
+  IF NOT IsArray (rows) THEN RAISE Refused ('rows is not an array') END ;
+  n := Json.Count (rows) ;
+  IF n > MaxRows THEN RAISE Refused ('more than 100,000 rows') END ;
+  prev := 0 ;
+  FOR i := 0 TO n - 1 DO
+    r := Json.Item (rows, i) ;
+    IF NOT IsArray (r) OR Json.Count (r) # nf THEN
+      RAISE Refused ($'row ${i} is not an array of ${nf} values')
+    END ;
+    FOR j := 0 TO nf - 1 DO
+      v := Json.Item (r, j) ;
+      IF IsArray (v) OR IsObject (v) THEN RAISE Refused ($'row ${i} holds an array or an object') END
+    END ;
+    v := Json.Item (r, 0) ;
+    t := Whole (v, ok) ;
+    IF NOT ok OR IsBool (v) OR t < MinTime OR t >= MaxTime THEN
+      RAISE Refused ($'row ${i}: the time is not a whole number of ms from 2000 to 2100')
+    END ;
+    IF NOT seq THEN
+      IF i > 0 AND t <= prev THEN RAISE Refused ($'row ${i}: the times do not increase') END ;
+      prev := t
+    END
+  END ;
+  RETURN n
+EXCEPT
+| Json.TypeMismatch : RAISE Refused ('rows')
+| IndexError : RAISE Refused ('rows')
+END Rows ;
+
+(* Line answers a stored row's line: [offset,values] under time, and
+   [offset,"producer",seq,values] under seq. *)
+PROCEDURE Line (o: I64 ; r: PTR Json.Node ; seq: BOOL ; RO p: STR ; s: I64) : STR
+  RAISES ValueRange =
+VAR
+  d : STR ;
+  j : I64 ;
+BEGIN
+  d := '[' + Fmt.I64Str (o) ;
+  IF seq THEN d := d + ',' + Json.Quote (p) + ',' + Fmt.I64Str (s) END ;
+  FOR j := 0 TO Json.Count (r) - 1 DO
+    d := d + ',' + Json.Compact (Json.Item (r, j))
+  END ;
+  RETURN d + ']' + Lf
+EXCEPT
+| Json.TypeMismatch, IndexError : RAISE ValueRange
+END Line ;
+
+PROCEDURE Produce (RO topic, body: STR) : STR RAISES Refused, Broken, ValueRange =
+VAR
+  answer : STR ;
+BEGIN
+  IF NOT ValidTopic (topic) THEN RAISE Refused ('a topic name breaks the rules') END ;
+  answer := Put (topic, body, 'time') ;
+  (* under ConvertSync the work a stored batch may start runs before
+     the answer: conversions, then summaries *)
+  IF convertMode = ConvertSync THEN
+    ConvertPending () ;
+    StatsPending () ;
+    CompactPending ()
+  END ;
+  RETURN answer
+END Produce ;
+
+(* Put stores a batch in topic, made under newRule when it is not
+   there.  The summaries store theirs through Put, into topics of the
+   _ names clients cannot use.  Put starts no other work: a call from
+   Put back into the summaries made a cycle that Apple clang 21's
+   inliner crashed on (2026-12-03). *)
+PROCEDURE Put (RO topic, body, newRule: STR) : STR RAISES Refused, Broken, ValueRange =
+VAR
+  doc, fields, rows, r : PTR Json.Node ;
+  fj, rule, producer, answer : STR ;
+  seq, ok, exists : BOOL ;
+  n, s0, k : I64 ;
+BEGIN
+  doc := Json.Parse (body) ;
+  IF NOT IsObject (doc) THEN RAISE Refused ('the body is not an object') END ;
+  IF Json.Field (doc, 'fields') IS SOME f THEN fields := f ELSE RAISE Refused ('no fields') END ;
+  IF Json.Field (doc, 'rows') IS SOME rs THEN rows := rs ELSE RAISE Refused ('no rows') END ;
+  Claim (board) ;
+  BEGIN
+    k := Find (topic) ;
+    exists := k >= 0 ;
+    rule := newRule ;
+    IF exists THEN rule := tops[k].rule END ;
+    seq := Text.Eq (rule, 'seq') ;
+    (* an internal _ topic (the statistics) may have more fields *)
+    IF Text.StartsWith (topic, '_') THEN fj := Fields (fields, StatMaxFields)
+    ELSE fj := Fields (fields, MaxFields)
+    END ;
+    n := Rows (rows, Json.Count (fields), seq) ;
+    producer := '' ;
+    s0 := 0 ;
+    IF seq THEN
+      IF Json.Field (doc, 'producer') IS SOME p THEN producer := Json.Text (p)
+      ELSE RAISE Refused ('a batch under seq names its producer')
+      END ;
+      IF NOT ValidName (producer) THEN RAISE Refused ('a producer name breaks the rules') END ;
+      IF Json.Field (doc, 'seq') IS SOME q THEN
+        s0 := Whole (q, ok) ;
+        IF NOT ok OR IsBool (q) OR s0 < 0 THEN RAISE Refused ('seq is a whole number from 0') END
+      ELSE
+        RAISE Refused ('a batch under seq gives its seq')
+      END
+    ELSE
+      IF (Json.Field (doc, 'producer') IS SOME) OR (Json.Field (doc, 'seq') IS SOME) THEN
+        RAISE Refused ('a batch under time names no producer and no seq')
+      END
+    END ;
+    IF NOT exists THEN
+      k := NewTop (topic, rule) ;
+      Io.MkDirs (TopicDir (topic)) ;
+      WriteWhole (TopicDir (topic) + '/topic.json', SettingsJson (tops[k]))
+    END ;
+    (* a statistics topic's segments: a day of minutes, a month of
+       hours, a year of days, so that they become Parquet soon; its
+       rows are wide, and a line file is parsed whole by a read *)
+    IF Text.StartsWith (topic, '_stats/') AND tops[k].segRecords # StatSegOf (topic) THEN
+      tops[k].segRecords := StatSegOf (topic) ;
+      WriteWhole (TopicDir (topic) + '/topic.json', SettingsJson (tops[k]))
+    END ;
+    answer := Store (k, fj, rows, n, seq, producer, s0)
+  FINALLY
+    Free (board)
+  END ;
+  RETURN answer
+EXCEPT
+| Json.ParseError : RAISE Refused ('the body is not JSON')
+| Json.TypeMismatch : RAISE Refused ('the body has the wrong shape')
+| Io.IOError (m) : RAISE Broken (m)
+| IndexError : RAISE Broken ('a topic index out of range')
+END Put ;
+
+(* Store stores the new rows of a checked batch in topic k, under the
+   claim.  The lines go to each segment in one append; then state.json;
+   then retention's removals. *)
+PROCEDURE Store (k: I64 ; RO fj: STR ; rows: PTR Json.Node ; n: I64 ; seq: BOOL ;
+                 RO producer: STR ; s0: I64) : STR
+  RAISES Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  d : STR ;
+  r : PTR Json.Node ;
+  i, t, s, pi, stored, skipped, first, last, removeTo, j : I64 ;
+  ok, keep, closed : BOOL ;
+  path, td : STR ;
+  doomed : Seq.Strs ;
+BEGIN
+  td := TopicDir (tops[k].name) ;
+  d := '' ;
+  path := '' ;
+  stored := 0 ;
+  skipped := 0 ;
+  first := -1 ;
+  pi := -1 ;
+  IF seq THEN pi := ProdAt (tops[k], producer) END ;
+  FOR i := 0 TO n - 1 DO
+    r := Json.Item (rows, i) ;
+    t := Whole (Json.Item (r, 0), ok) ;
+    s := s0 + i ;
+    IF seq THEN
+      keep := pi < 0 ;
+      IF NOT keep THEN keep := s > tops[k].pseq.at[pi] END
+    ELSE
+      keep := NOT tops[k].hasNewest OR t > tops[k].newest
+    END ;
+    IF keep THEN
+      IF seq THEN
+        IF pi < 0 THEN
+          Seq.AddStr (pool, tops[k].prods, producer) ;
+          Seq.AddI64 (pool, tops[k].pseq, s) ;
+          pi := tops[k].prods.n - 1
+        ELSE
+          tops[k].pseq.at[pi] := s
+        END
+      END ;
+      closed := FALSE ;
+      j := tops[k].segFirst.n - 1 ;
+      IF j < tops[k].s0 OR tops[k].segCount.at[j] >= tops[k].segRecords THEN
+        closed := j >= tops[k].s0 ;
+        (* the lines so far belong to the segment that closes *)
+        Flush (path, d) ;
+        Seq.AddI64 (pool, tops[k].segFirst, tops[k].next) ;
+        Seq.AddI64 (pool, tops[k].segCount, 0) ;
+        Seq.AddI64 (pool, tops[k].segNewest, t) ;
+        Seq.AddI64 (pool, tops[k].segPq, SegLine) ;
+        IF tops[k].segFirst.n - tops[k].s0 = 1 THEN tops[k].first := tops[k].next END ;
+        tops[k].header := '' ;
+        j := tops[k].segFirst.n - 1 ;
+        path := SegPath (tops[k].name, tops[k].next)
+      ELSIF Text.BLen (path) = 0 THEN
+        path := SegPath (tops[k].name, tops[k].segFirst.at[j])
+      END ;
+      IF NOT Text.Eq (tops[k].header, fj) THEN
+        d := d + '{"fields":' + fj + '}' + Lf ;
+        tops[k].header := Text.Keep (pool, fj) ;
+        NoteFields (k, fj)
+      END ;
+      d := d + Line (tops[k].next, r, seq, producer, s) ;
+      IF first < 0 THEN first := tops[k].next END ;
+      tops[k].segCount.at[j] := tops[k].segCount.at[j] + 1 ;
+      IF t > tops[k].segNewest.at[j] THEN tops[k].segNewest.at[j] := t END ;
+      tops[k].next := tops[k].next + 1 ;
+      IF NOT tops[k].hasNewest OR t > tops[k].newest THEN
+        tops[k].newest := t ;
+        tops[k].hasNewest := TRUE
+      END ;
+      stored := stored + 1 ;
+      IF closed THEN Retain (k, doomed, scratch) END
+    ELSE
+      skipped := skipped + 1
+    END
+  END ;
+  Flush (path, d) ;
+  WriteWhole (td + '/state.json', KeptJson (tops[k])) ;
+  FOR i := 0 TO doomed.n - 1 DO ok := Io.Remove (doomed.at[i]) END ;
+  RETURN '{"stored":' + Fmt.I64Str (stored) + ',"skipped":' + Fmt.I64Str (skipped)
+         + ',"first":' + FirstText (first) + ',"next":' + Fmt.I64Str (tops[k].next)
+         + ',"newest":' + NewestText (tops[k]) + '}'
+EXCEPT
+| Io.IOError (m) : RAISE Broken (m)
+| Json.TypeMismatch, IndexError : RAISE Broken ('a checked batch changed shape')
+END Store ;
+
+PROCEDURE FirstText (first: I64) : STR RAISES ValueRange =
+BEGIN
+  IF first < 0 THEN RETURN 'null' END ;
+  RETURN Fmt.I64Str (first)
+END FirstText ;
+
+(* Flush appends what d holds to path, and empties d. *)
+PROCEDURE Flush (RO path: STR ; VAR d: STR) RAISES Io.IOError, ValueRange =
+BEGIN
+  IF Text.BLen (path) > 0 AND Text.BLen (d) > 0 THEN
+    Io.AppendFile (path, d)
+  END ;
+  d := ''
+END Flush ;
+
+(* Retain removes closed segments from the front while a rule removes
+   them: the files go on doomed, to be removed after state.json. *)
+PROCEDURE Retain (k: I64 ; VAR doomed: Seq.Strs ; VAR p: POOL) RAISES ValueRange =
+VAR
+  j : I64 ;
+  byAge, byCount : BOOL ;
+BEGIN
+  LOOP
+    j := tops[k].s0 ;
+    IF tops[k].segFirst.n - j <= 1 THEN EXIT END ;
+    byAge := tops[k].retainMs > 0 AND tops[k].segNewest.at[j] < tops[k].newest - tops[k].retainMs ;
+    byCount := tops[k].retainRecords > 0
+               AND (tops[k].next - tops[k].first) - tops[k].segCount.at[j] >= tops[k].retainRecords ;
+    IF NOT (byAge OR byCount) THEN EXIT END ;
+    Seq.AddStr (p, doomed, PathOf (k, j)) ;
+    tops[k].s0 := j + 1 ;
+    tops[k].first := tops[k].segFirst.at[j + 1]
+  END
+EXCEPT
+| IndexError : RAISE ValueRange
+END Retain ;
+
+(* ---- closed segments to Parquet ---- *)
+
+(* Converter converts closed segments, a pass every tick. *)
+PROCEDURE Converter (VAR t: PTR Tick) =
+BEGIN
+  LOOP
+    ConvertPending () ;
+    StatsPending () ;
+    CompactPending () ;
+    Time.Sleep (t.ms)
+  END
+EXCEPT
+| ValueRange :
+END Converter ;
+
+(* ConvertPending converts every closed line segment, one at a time.
+   It finds one under the claim, converts it without the claim (a
+   closed line file no longer changes, and reads keep using it), then
+   under the claim marks it Parquet and removes the line file, unless
+   retention removed the segment meanwhile.  A conversion that fails
+   is said on stderr and not tried again until the bus starts again. *)
+PROCEDURE ConvertPending () =
+VAR
+  scratch : POOL ;
+  k, j, kk, jj, first : I64 ;
+  found, ok, seq, gone : BOOL ;
+  seg, pq : STR ;
+BEGIN
+  LOOP
+    found := FALSE ;
+    Claim (board) ;
+    BEGIN
+      kk := 0 ;
+      WHILE kk < ntops AND NOT found DO
+        jj := tops[kk].s0 ;
+        WHILE jj < tops[kk].segFirst.n - 1 AND NOT found DO
+          IF tops[kk].segPq.at[jj] = SegLine THEN
+            found := TRUE ;
+            k := kk ;
+            j := jj ;
+            first := tops[kk].segFirst.at[jj] ;
+            seq := Text.Eq (tops[kk].rule, 'seq') ;
+            seg := Text.Keep (scratch, SegPath (tops[kk].name, first)) ;
+            pq := Text.Keep (scratch, PqPath (tops[kk].name, first))
+          END ;
+          jj := jj + 1
+        END ;
+        kk := kk + 1
+      END
+    FINALLY
+      Free (board)
+    END ;
+    IF NOT found THEN EXIT END ;
+    ok := TRUE ;
+    BEGIN
+      SegPq.Convert (seg, pq, seq)
+    EXCEPT
+    | SegPq.Bad (w) : ok := FALSE ; Io.ErrLine ('log: a segment stays a line file: ' + w)
+    END ;
+    Claim (board) ;
+    BEGIN
+      IF j >= tops[k].s0 AND j < tops[k].segFirst.n AND tops[k].segFirst.at[j] = first THEN
+        IF ok THEN
+          tops[k].segPq.at[j] := SegParquet ;
+          gone := Io.Remove (seg)
+        ELSE
+          tops[k].segPq.at[j] := SegFailed
+        END
+      ELSIF ok THEN
+        gone := Io.Remove (pq)       (* retention took the segment meanwhile *)
+      END
+    FINALLY
+      Free (board)
+    END
+  END
+EXCEPT
+| ValueRange, IndexError : Io.ErrLine ('log: the converter stopped: an index out of range')
+END ConvertPending ;
+
+(* ---- reading ---- *)
+
+PROCEDURE Read (RO topic: STR ; from, since: I64 ; useSince: BOOL ; max, wait: I64) : STR
+  RAISES Refused, Missing, Broken, ValueRange =
+VAR
+  answer : STR ;
+  got : I64 ;
+  until : F64 ;
+BEGIN
+  IF NOT ValidTopic (topic) THEN RAISE Refused ('a topic name breaks the rules') END ;
+  answer := TopicState (topic) ;        (* 404 before the parameters' 400 *)
+  IF max < 1 OR max > MaxRead THEN RAISE Refused ('max is 1 to 10,000') END ;
+  IF wait < 0 OR wait > MaxWait THEN RAISE Refused ('wait is 0 to 30,000 ms') END ;
+  IF NOT useSince AND from < 0 THEN RAISE Refused ('from is 0 or more') END ;
+  until := Time.Now ().t + F64 (wait) / 1000.0 ;
+  answer := ReadOnce (topic, from, since, useSince, max, got) ;
+  WHILE got = 0 AND wait > 0 AND Time.Now ().t < until DO
+    Time.Sleep (20) ;
+    answer := ReadOnce (topic, from, since, useSince, max, got)
+  END ;
+  RETURN answer
+END Read ;
+
+(* ReadOnce reads in three steps, so that readers of closed segments
+   do not wait for each other (docs/scaling-plan.md, S2):
+
+   1. under the claim, View copies the closed segments the read needs;
+   2. without the claim, Gather reads them: a closed segment's file no
+      longer changes;
+   3. under the claim again, Finish checks that retention has not
+      removed a record step 2 took, and reads on into the open segment.
+
+   Step 2 fails when its file went meanwhile: the converter replaced a
+   line file by its Parquet file, or retention removed the segment.
+   Step 3 finds retention passed.  Either way the read begins again,
+   and the third time it reads under the claim throughout, as every
+   read did before S2. *)
+PROCEDURE ReadOnce (RO topic: STR ; from, since: I64 ; useSince: BOOL ; max: I64 ;
+                    VAR got: I64) : STR
+  RAISES Refused, Missing, Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  k, tries, start, first : I64 ;
+  v, blank : Top ;
+  a, none : Acc ;
+  again : BOOL ;
+BEGIN
+  tries := 0 ;
+  LOOP
+    a := none ;
+    v := blank ;
+    again := FALSE ;
+    IF tries < 2 THEN
+      Claim (board) ;
+      BEGIN
+        k := Find (topic) ;
+        IF k < 0 THEN RAISE Missing ('no topic ' + topic) END ;
+        View (scratch, k, from, since, useSince, max, v)
+      FINALLY
+        Free (board)
+      END ;
+      IF v.segFirst.n > 0 THEN
+        BEGIN
+          start := from ;
+          IF useSince THEN start := SinceStart (scratch, v, since, -1) END ;
+          IF start < v.next THEN Gather (scratch, a, v, start, max) END
+        EXCEPT
+        | Broken : again := TRUE
+        END
+      END ;
+      IF NOT again THEN
+        Claim (board) ;
+        BEGIN
+          k := Find (topic) ;
+          IF k < 0 THEN RAISE Missing ('no topic ' + topic) END ;
+          again := Finish (scratch, a, k, from, since, useSince, max, v.next, first)
+        FINALLY
+          Free (board)
+        END
+      END
+    ELSE
+      (* the third try: under the claim throughout *)
+      Claim (board) ;
+      BEGIN
+        k := Find (topic) ;
+        IF k < 0 THEN RAISE Missing ('no topic ' + topic) END ;
+        again := Finish (scratch, a, k, from, since, useSince, max, -1, first)
+      FINALLY
+        Free (board)
+      END
+    END ;
+    IF NOT again THEN EXIT END ;
+    Io.ErrLine ('log: a read of ' + topic + ' began again') ;
+    tries := tries + 1
+  END ;
+  got := a.got ;
+  IF a.group.n > 0 THEN Seq.AddStr (scratch, a.parts, ']}') END ;
+  RETURN '{"first":' + Fmt.I64Str (first) + ',"next":' + Fmt.I64Str (a.nxt)
+         + ',"records":[' + Text.Join (Seq.StrsOf (scratch, a.parts), '') + ']}'
+EXCEPT
+| IndexError : RAISE Missing ('no topic ' + topic)
+END ReadOnce ;
+
+(* View copies into v, under the claim, the closed segments of topic k
+   that a read from from (or since) of max records needs: from the
+   first that can hold its first record, until they hold max more.  The
+   open segment, the topic's last, is left out: it is read under the
+   claim (Finish).  v.next is where the closed segments end. *)
+PROCEDURE View (VAR p: POOL ; k, from, since: I64 ; useSince: BOOL ; max: I64 ; VAR v: Top)
+  RAISES ValueRange =
+VAR
+  j, last, room : I64 ;
+BEGIN
+  v.name := Text.Keep (p, tops[k].name) ;
+  v.rule := Text.Keep (p, tops[k].rule) ;
+  v.first := tops[k].first ;
+  v.s0 := 0 ;
+  last := tops[k].segFirst.n - 1 ;
+  v.next := tops[k].next ;
+  IF last >= 0 THEN v.next := tops[k].segFirst.at[last] END ;
+  IF useSince THEN
+    j := FirstNewer (tops[k], since) ;
+    IF j > last THEN j := last END ;
+    WHILE j < last AND tops[k].segNewest.at[j] < since DO j := j + 1 END
+  ELSE
+    j := FirstEnding (tops[k], from) ;
+    IF j > last THEN j := last END ;
+    WHILE j < last AND tops[k].segFirst.at[j] + tops[k].segCount.at[j] <= from DO j := j + 1 END
+  END ;
+  room := 0 ;
+  WHILE j < last AND room < max DO
+    Seq.AddI64 (p, v.segFirst, tops[k].segFirst.at[j]) ;
+    Seq.AddI64 (p, v.segCount, tops[k].segCount.at[j]) ;
+    Seq.AddI64 (p, v.segNewest, tops[k].segNewest.at[j]) ;
+    Seq.AddI64 (p, v.segPq, tops[k].segPq.at[j]) ;
+    (* the first segment may hold records before the read's first *)
+    IF v.segFirst.n > 1 THEN room := room + tops[k].segCount.at[j] END ;
+    j := j + 1
+  END
+EXCEPT
+| IndexError : RAISE ValueRange
+END View ;
+
+(* Finish is step 3, under the claim: it answers TRUE when the read
+   must begin again, and otherwise reads on from where step 2 stopped,
+   through the topic as it is now, and gives the topic's first.  floor
+   is where step 2's segments end: a time read that found nothing
+   there looks from floor on. *)
+PROCEDURE Finish (VAR p: POOL ; VAR a: Acc ; k, from, since: I64 ; useSince: BOOL ;
+                  max, floor: I64 ; VAR first: I64) : BOOL
+  RAISES Refused, Broken, ValueRange =
+VAR
+  start : I64 ;
+BEGIN
+  first := tops[k].first ;
+  (* retention removed a record step 2 took *)
+  IF a.got > 0 AND a.low < tops[k].first THEN RETURN TRUE END ;
+  IF a.got > 0 THEN
+    start := a.nxt
+  ELSIF useSince THEN
+    start := SinceStart (p, tops[k], since, floor)
+  ELSE
+    IF from > tops[k].next THEN
+      RAISE Refused ($'from is past the end (next ${tops[k].next})')
+    END ;
+    start := from ;
+    IF start < tops[k].first THEN start := tops[k].first END
+  END ;
+  IF a.got = 0 THEN a.nxt := start END ;
+  IF a.got < max THEN Gather (p, a, tops[k], start, max) END ;
+  RETURN FALSE
+EXCEPT
+| IndexError : RAISE Broken ('a segment index out of range')
+END Finish ;
+
+(* Gather adds to a the records of t from offset start on, until a
+   holds max.  A line before start is only counted past: a header line
+   is kept as text, and a record's offset is read from its first
+   digits.  Only what the read answers is parsed. *)
+PROCEDURE Gather (VAR p: POOL ; VAR a: Acc ; RO t: Top ; start, max: I64)
+  RAISES Broken, ValueRange =
+VAR
+  j, i, o : I64 ;
+  lines : SLICE OF STR ;
+  row : PTR Json.Node ;
+  hdr, hdrLine, hdrFor : STR ;
+  seq, ok : BOOL ;
+BEGIN
+  seq := Text.Eq (t.rule, 'seq') ;
+  j := FirstEnding (t, start) ;
+  WHILE j < t.segFirst.n AND a.got < max DO
+    IF t.segFirst.at[j] + t.segCount.at[j] > start THEN
+      lines := SegLines (p, t, j, start, FALSE, 0, max - a.got) ;
+      hdrLine := '' ;
+      hdrFor := '' ;
+      hdr := '' ;
+      i := 0 ;
+      WHILE i < LEN (lines) AND a.got < max DO
+        IF Text.BLen (lines[i]) > 0 THEN
+          IF NOT Text.BIs (lines[i], 0, '[') THEN
+            hdrLine := lines[i]
+          ELSE
+            o := LeadInt (lines[i], 1, ok) ;
+            IF NOT ok THEN RAISE Broken ('a segment line is not a record') END ;
+            IF o >= start THEN
+              IF NOT Text.Eq (hdrFor, hdrLine) THEN
+                hdr := '' ;
+                IF Json.Field (Json.Parse (hdrLine), 'fields') IS SOME f THEN hdr := Json.Compact (f) END ;
+                hdrFor := hdrLine
+              END ;
+              row := Json.Parse ('[]') ;
+              IF seq THEN row := Json.Parse (lines[i]) END ;
+              IF a.group.n = 0 OR NOT Text.Eq (a.group.at[0], hdr) THEN
+                IF a.group.n > 0 THEN Seq.AddStr (p, a.parts, ']},') END ;
+                Seq.AddStr (p, a.parts, '{"fields":' + hdr + ',"rows":[') ;
+                a.group.n := 0 ;
+                Seq.AddStr (p, a.group, hdr)
+              ELSE
+                Seq.AddStr (p, a.parts, ',')
+              END ;
+              Seq.AddStr (p, a.parts, RowOut (lines[i], row, seq)) ;
+              IF a.got = 0 THEN a.low := o END ;
+              a.got := a.got + 1 ;
+              a.nxt := o + 1
+            END
+          END
+        END ;
+        i := i + 1
+      END
+    END ;
+    j := j + 1
+  END
+EXCEPT
+| Io.IOError (m) : RAISE Broken (m)
+| Json.ParseError, Json.TypeMismatch : RAISE Broken ('a segment line is not a record')
+| IndexError : RAISE Broken ('a segment index out of range')
+END Gather ;
+
+(* LeadInt answers the n-th number (1 or 2) of a record line that
+   starts [offset,time,..., ok FALSE when it is not a whole number
+   there.  The log writes these numbers itself, as plain digits. *)
+PROCEDURE LeadInt (RO line: STR ; n: I64 ; VAR ok: BOOL) : I64 =
+VAR
+  i, v, c, k, len : I64 ;
+  neg, digits : BOOL ;
+BEGIN
+  ok := FALSE ;
+  len := Text.BLen (line) ;
+  i := 1 ;
+  k := 1 ;
+  WHILE k < n DO
+    WHILE i < len AND I64 (Text.BAt (line, i)) # 44 DO i := i + 1 END ;
+    i := i + 1 ;
+    k := k + 1
+  END ;
+  neg := FALSE ;
+  IF i < len AND I64 (Text.BAt (line, i)) = 45 THEN neg := TRUE ; i := i + 1 END ;
+  v := 0 ;
+  digits := FALSE ;
+  WHILE i < len DO
+    c := I64 (Text.BAt (line, i)) ;
+    IF c < 48 OR c > 57 THEN
+      IF c # 44 AND c # 93 THEN RETURN 0 END ;
+      i := len
+    ELSE
+      v := v * 10 + (c - 48) ;
+      digits := TRUE ;
+      i := i + 1
+    END
+  END ;
+  ok := digits ;
+  IF neg THEN RETURN -v END ;
+  RETURN v
+EXCEPT
+| IndexError, Overflow : ok := FALSE ; RETURN 0
+END LeadInt ;
+
+(* RowOut answers a record as a read gives it: the line itself under
+   time, and without the producer and seq under seq. *)
+PROCEDURE RowOut (RO line: STR ; row: PTR Json.Node ; seq: BOOL) : STR
+  RAISES ValueRange =
+VAR
+  d : STR ;
+  j : I64 ;
+BEGIN
+  IF NOT seq THEN RETURN line END ;
+  d := '[' + Json.Compact (Json.Item (row, 0)) ;
+  FOR j := 3 TO Json.Count (row) - 1 DO
+    d := d + ',' + Json.Compact (Json.Item (row, j))
+  END ;
+  RETURN d + ']'
+EXCEPT
+| Json.TypeMismatch, IndexError : RAISE ValueRange
+END RowOut ;
+
+(* SinceStart answers the offset of the first record of t whose time is
+   since or later, t.next when there is none.  Segments that end at or
+   before offset floor are not looked at. *)
+PROCEDURE SinceStart (VAR p: POOL ; RO t: Top ; since, floor: I64) : I64
+  RAISES Broken, ValueRange =
+VAR
+  j, j0, i, tm : I64 ;
+  lines : SLICE OF STR ;
+  row : PTR Json.Node ;
+  ok, seq : BOOL ;
+BEGIN
+  seq := Text.Eq (t.rule, 'seq') ;
+  j0 := FirstEnding (t, floor) ;
+  IF FirstNewer (t, since) > j0 THEN j0 := FirstNewer (t, since) END ;
+  FOR j := j0 TO t.segFirst.n - 1 DO
+    IF t.segNewest.at[j] >= since AND t.segFirst.at[j] + t.segCount.at[j] > floor THEN
+      lines := SegLines (p, t, j, 0, TRUE, since, 1) ;
+      FOR i := 0 TO LEN (lines) - 1 DO
+        IF Text.BLen (lines[i]) > 0 AND Text.BIs (lines[i], 0, '[') THEN
+          IF seq THEN
+            row := Json.Parse (lines[i]) ;
+            tm := Whole (Json.Item (row, 3), ok)
+          ELSE
+            (* under time a record is [offset,time,...]: read the two
+               numbers from the text, no parse *)
+            tm := LeadInt (lines[i], 2, ok)
+          END ;
+          IF NOT ok THEN RAISE Broken ('a segment line is not a record') END ;
+          IF tm >= since THEN RETURN LeadInt (lines[i], 1, ok) END
+        END
+      END
+    END
+  END ;
+  RETURN t.next
+EXCEPT
+| Io.IOError (m) : RAISE Broken (m)
+| Json.ParseError, Json.TypeMismatch : RAISE Broken ('a segment line is not a record')
+| IndexError : RAISE Broken ('a segment index out of range')
+END SinceStart ;
+
+(* ---- one field over a time span ---- *)
+
+(* Points reads in ReadOnce's three steps: under the claim View copies
+   the closed segments from the first that can hold since; without the
+   claim each gives its records in range; under the claim again the
+   segments after them, the open one too.  A segment file that went
+   meanwhile begins the read again; the third try reads under the
+   claim throughout.  A record retention removed while step 2 read it
+   is still answered: it was the topic's when the read began. *)
+PROCEDURE Points (VAR p: POOL ; RO topic: STR ; RO fields: SLICE OF STR ; since, upto: I64 ;
+                  VAR ts: Seq.I64s ; VAR vs: Seq.Strs) RAISES Missing, Broken, ValueRange =
+VAR
+  xs : Seq.F64s ;
+BEGIN
+  PointsAny (p, topic, fields, since, upto, FALSE, ts, vs, xs)
+END Points ;
+
+(* PointsNum is Points for one field, its values as the doubles their
+   texts are (NaN for null or not a number): the statistics. *)
+PROCEDURE PointsNum (VAR p: POOL ; RO topic, field: STR ; since, upto: I64 ;
+                     VAR ts: Seq.I64s ; VAR xs: Seq.F64s) RAISES Missing, Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  fl : SLICE OF STR ;
+  vs : Seq.Strs ;
+BEGIN
+  fl := NEW (scratch, STR, 1) ;
+  fl[0] := field ;
+  PointsAny (p, topic, fl, since, upto, TRUE, ts, vs, xs)
+END PointsNum ;
+
+PROCEDURE PointsAny (VAR p: POOL ; RO topic: STR ; RO fields: SLICE OF STR ; since, upto: I64 ;
+                     num: BOOL ; VAR ts: Seq.I64s ; VAR vs: Seq.Strs ; VAR xs: Seq.F64s)
+  RAISES Missing, Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  k, j, j0, tries, n0t, n0v, n0x, floor : I64 ;
+  v, blank : Top ;
+  again : BOOL ;
+BEGIN
+  n0t := ts.n ;
+  n0v := vs.n ;
+  n0x := xs.n ;
+  tries := 0 ;
+  LOOP
+    ts.n := n0t ;
+    vs.n := n0v ;
+    xs.n := n0x ;
+    v := blank ;
+    again := FALSE ;
+    floor := -1 ;
+    IF tries < 2 THEN
+      Claim (board) ;
+      BEGIN
+        k := Find (topic) ;
+        IF k < 0 THEN RAISE Missing ('no topic ' + topic) END ;
+        View (scratch, k, 0, since, TRUE, MaxI, v)
+      FINALLY
+        Free (board)
+      END ;
+      floor := v.next ;
+      BEGIN
+        FOR j := 0 TO v.segFirst.n - 1 DO SegColumn (p, v, j, fields, since, upto, num, ts, vs, xs) END
+      EXCEPT
+      | Broken : again := TRUE
+      END
+    END ;
+    IF NOT again THEN
+      Claim (board) ;
+      BEGIN
+        k := Find (topic) ;
+        IF k < 0 THEN RAISE Missing ('no topic ' + topic) END ;
+        j0 := FirstEnding (tops[k], floor) ;
+        IF FirstNewer (tops[k], since) > j0 THEN j0 := FirstNewer (tops[k], since) END ;
+        FOR j := j0 TO tops[k].segFirst.n - 1 DO
+          IF tops[k].segFirst.at[j] + tops[k].segCount.at[j] > floor
+             AND tops[k].segNewest.at[j] >= since THEN
+            SegColumn (p, tops[k], j, fields, since, upto, num, ts, vs, xs)
+          END
+        END
+      FINALLY
+        Free (board)
+      END
+    END ;
+    IF NOT again THEN EXIT END ;
+    Io.ErrLine ('log: a read of ' + topic + ' began again') ;
+    tries := tries + 1
+  END
+EXCEPT
+| IndexError : RAISE Broken ('a segment index out of range')
+END PointsAny ;
+
+(* SegColumn adds segment j of t's records in range: from the Parquet
+   file's two columns, or from the line file. *)
+PROCEDURE SegColumn (VAR p: POOL ; RO t: Top ; j: I64 ; RO fields: SLICE OF STR ; since, upto: I64 ;
+                     num: BOOL ; VAR ts: Seq.I64s ; VAR vs: Seq.Strs ; VAR xs: Seq.F64s)
+  RAISES Broken, ValueRange =
+BEGIN
+  IF IsPq (t.segPq.at[j]) THEN
+    SegPq.Column (p, FilePath (t, j), fields, since, upto, num, ts, vs, xs)
+  ELSE
+    LineColumn (p, Text.Split (Io.ReadFile (SegPath (t.name, t.segFirst.at[j])), Lf),
+                Text.Eq (t.rule, 'seq'), fields, since, upto, num, ts, vs, xs)
+  END
+EXCEPT
+| SegPq.Bad (w) : RAISE Broken (w)
+| Io.IOError (m) : RAISE Broken (m)
+| IndexError : RAISE Broken ('a segment index out of range')
+END SegColumn ;
+
+(* LineColumn is SegColumn for a line file's lines.  A record is parsed
+   only when its time is in range and its header names a field asked. *)
+PROCEDURE LineColumn (VAR p: POOL ; RO lines: SLICE OF STR ; seq: BOOL ; RO fields: SLICE OF STR ;
+                      since, upto: I64 ; num: BOOL ; VAR ts: Seq.I64s ; VAR vs: Seq.Strs ;
+                      VAR xs: Seq.F64s)
+  RAISES Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  i, c, f, tm, base : I64 ;
+  kf : SLICE OF I64 ;
+  row, v : PTR Json.Node ;
+  ok, any, parsed : BOOL ;
+  cell, t : STR ;
+  nan, zero : F64 ;
+BEGIN
+  zero := 0.0 ;
+  nan := zero / zero ;
+  kf := NEW (scratch, I64, LEN (fields)) ;
+  FOR f := 0 TO LEN (fields) - 1 DO kf[f] := -1 END ;
+  any := FALSE ;
+  (* a record line is [offset,time,v1,...], under seq
+     [offset,"producer",seq,time,v1,...]: field c of the header is
+     item base + c *)
+  base := 1 ;
+  IF seq THEN base := 3 END ;
+  FOR i := 0 TO LEN (lines) - 1 DO
+    IF Text.BLen (lines[i]) = 0 THEN
+    ELSIF NOT Text.BIs (lines[i], 0, '[') THEN
+      any := FALSE ;
+      FOR f := 0 TO LEN (fields) - 1 DO kf[f] := -1 END ;
+      IF Json.Field (Json.Parse (lines[i]), 'fields') IS SOME fs THEN
+        FOR c := 1 TO Json.Count (fs) - 1 DO
+          FOR f := 0 TO LEN (fields) - 1 DO
+            IF Json.StrIs (Json.Item (fs, c), fields[f]) THEN kf[f] := c ; any := TRUE END
+          END
+        END
+      END
+    ELSE
+      row := Json.Parse ('[]') ;
+      parsed := FALSE ;
+      IF seq THEN
+        row := Json.Parse (lines[i]) ;
+        parsed := TRUE ;
+        tm := Whole (Json.Item (row, 3), ok)
+      ELSE
+        tm := LeadInt (lines[i], 2, ok)
+      END ;
+      IF NOT ok THEN RAISE Broken ('a segment line is not a record') END ;
+      IF tm >= since AND tm <= upto THEN
+        Seq.AddI64 (p, ts, tm) ;
+        IF any AND NOT parsed THEN row := Json.Parse (lines[i]) END ;
+        FOR f := 0 TO LEN (fields) - 1 DO
+          cell := 'null' ;
+          IF kf[f] > 0 THEN
+            v := Json.Item (row, base + kf[f]) ;
+            BEGIN
+              t := Json.NumText (v) ;
+              cell := Json.Compact (v)
+            EXCEPT
+            | Json.TypeMismatch :
+            END
+          END ;
+          IF num THEN
+            IF Text.Eq (cell, 'null') THEN Seq.AddF64 (p, xs, nan) ELSE Seq.AddF64 (p, xs, Fmt.ParseF64 (cell)) END
+          ELSE
+            Seq.AddStr (p, vs, cell)
+          END
+        END
+      END
+    END
+  END
+EXCEPT
+| Json.ParseError, Json.TypeMismatch : RAISE Broken ('a segment line is not a record')
+| IndexError : RAISE Broken ('a segment line is shorter than its header')
+END LineColumn ;
+
+(* ---- statistics a bucket (docs/scaling-plan.md, S3 reworked) ---- *)
+
+(* Each topic under the rule time keeps, for three bucket widths
+   (1m, 1h, 1d), one row a complete bucket that holds a record, in
+   the internal topic _stats/<level>/<topic>, under the rule time: its
+   start, and for each numeric field F the bucket's F.n, F.mean, F.sd
+   (sample, n - 1; null under two numbers), F.min, F.max, F.p5 and
+   F.p95 (numpy's linear rule), all from the bucket's records.  A bucket is complete when the topic's newest time has
+   passed its end: under the rule time no later record can fall in it.
+   The rows are made from the records' columns (Points), a chunk of
+   buckets at a time, and stored through Put: a stop between two
+   chunks loses nothing, and a chunk stored twice stores nothing the
+   second time (the rule time skips a bucket not after the newest). *)
+
+PROCEDURE LevelName (l: I64) : STR =
+BEGIN
+  IF l = 0 THEN RETURN '1m' ELSIF l = 1 THEN RETURN '1h' END ;
+  RETURN '1d'
+END LevelName ;
+
+PROCEDURE LevelMs (l: I64) : I64 =
+BEGIN
+  IF l = 0 THEN RETURN 60000 ELSIF l = 1 THEN RETURN 3600000 END ;
+  RETURN 86400000
+END LevelMs ;
+
+(* ChunkMs answers the span of buckets one pass of level l makes: a
+   day at every level.  A pass reads every field's values of its span
+   at once, as doubles: a day at one record a second and 35 fields is
+   24 MB; a week for 1h took the bus to 820 MB (2026-12-03). *)
+PROCEDURE ChunkMs (l: I64) : I64 =
+BEGIN
+  RETURN 86400000
+END ChunkMs ;
+
+(* StatSegOf answers the segment size of statistics topic topic. *)
+PROCEDURE StatSegOf (RO topic: STR) : I64 =
+BEGIN
+  IF Text.StartsWith (topic, '_stats/1m/') THEN RETURN 1440 END ;
+  IF Text.StartsWith (topic, '_stats/1h/') THEN RETURN 720 END ;
+  RETURN 366
+END StatSegOf ;
+
+PROCEDURE StatTopic (RO topic: STR ; l: I64) : STR =
+BEGIN
+  RETURN '_stats/' + LevelName (l) + '/' + topic
+END StatTopic ;
+
+(* StatDone answers, under the claim, the start of the last bucket of
+   level l stored for topic, -1 none. *)
+PROCEDURE StatDone (RO topic: STR ; l: I64) : I64 =
+VAR
+  k : I64 ;
+BEGIN
+  k := Find (StatTopic (topic, l)) ;
+  IF k < 0 THEN RETURN -1 END ;
+  IF NOT tops[k].hasNewest THEN RETURN -1 END ;
+  RETURN tops[k].newest
+EXCEPT
+| IndexError : RETURN -1
+END StatDone ;
+
+(* NoteFields adds to topic k's seen fields those of a header's
+   fields (compact JSON), time left out. *)
+PROCEDURE NoteFields (k: I64 ; RO fj: STR) RAISES ValueRange =
+VAR
+  f : PTR Json.Node ;
+  i : I64 ;
+  name : STR ;
+BEGIN
+  f := Json.Parse (fj) ;
+  FOR i := 0 TO Json.Count (f) - 1 DO
+    name := Json.Text (Json.Item (f, i)) ;
+    IF NOT Text.Eq (name, 'time') AND Text.IndexOf (Seq.StrsOf (pool, tops[k].seen), name) < 0 THEN
+      Seq.AddStr (pool, tops[k].seen, Text.Keep (pool, name))
+    END
+  END
+EXCEPT
+| Json.ParseError, Json.TypeMismatch, IndexError :   (* a header is checked when stored *)
+END NoteFields ;
+
+(* Quant answers quantile q of the sorted numbers s, numpy's linear
+   rule: index (n - 1) q, and between the two numbers around it its
+   two-sided interpolation (numpy's _lerp). *)
+PROCEDURE Quant (RO s: SLICE OF F64 ; q: F64) : F64 RAISES ValueRange, IndexError =
+VAR
+  pos, t, a, b, d : F64 ;
+  f, c : I64 ;
+BEGIN
+  pos := q * F64 (LEN (s) - 1) ;
+  f := I64 (Math.Floor (pos)) ;
+  c := f + 1 ;
+  IF c > LEN (s) - 1 THEN c := LEN (s) - 1 END ;
+  t := pos - F64 (f) ;
+  a := s[f] ;
+  b := s[c] ;
+  d := b - a ;
+  IF t >= 0.5 THEN RETURN b - d * (1.0 - t) END ;
+  RETURN a + d * t
+END Quant ;
+
+(* Calc answers a bucket's numbers' statistics into st[0..5]: mean, sd
+   (NaN under two numbers), min, max, p5, p95.  The mean is the sum
+   in record order over n; sd sums the squared deviations in record
+   order. *)
+PROCEDURE Calc (RO xs: SLICE OF F64 ; VAR st: SLICE OF F64) RAISES ValueRange, IndexError =
+VAR
+  scratch : POOL ;
+  s : SLICE OF F64 ;
+  sum, mean, dev, zero : F64 ;
+  i, n : I64 ;
+BEGIN
+  n := LEN (xs) ;
+  zero := 0.0 ;
+  sum := 0.0 ;
+  FOR i := 0 TO n - 1 DO sum := sum + xs[i] END ;
+  mean := sum / F64 (n) ;
+  st[0] := mean ;
+  IF n < 2 THEN
+    st[1] := zero / zero
+  ELSE
+    dev := 0.0 ;
+    FOR i := 0 TO n - 1 DO dev := dev + (xs[i] - mean) * (xs[i] - mean) END ;
+    st[1] := Math.Sqrt (dev / F64 (n - 1))
+  END ;
+  s := NEW (scratch, F64, n) ;
+  FOR i := 0 TO n - 1 DO s[i] := xs[i] END ;
+  Sort.F64s (s) ;
+  st[2] := s[0] ;
+  st[3] := s[n - 1] ;
+  st[4] := Quant (s, 0.05) ;
+  st[5] := Quant (s, 0.95)
+EXCEPT
+| Sort.NotANumber : RAISE ValueRange     (* JSON holds no NaN *)
+END Calc ;
+
+(* Grow adds a bucket's statistics to the lists: its start, n, and its
+   six numbers. *)
+PROCEDURE Grow (VAR p: POOL ; VAR bt, bn: Seq.I64s ; VAR st: Seq.F64s ; b: I64 ;
+                RO xs: SLICE OF F64) RAISES ValueRange, IndexError =
+VAR
+  scratch : POOL ;
+  six : SLICE OF F64 ;
+  i : I64 ;
+BEGIN
+  IF LEN (xs) = 0 THEN RETURN END ;
+  six := NEW (scratch, F64, 6) ;
+  Calc (xs, six) ;
+  Seq.AddI64 (p, bt, b) ;
+  Seq.AddI64 (p, bn, LEN (xs)) ;
+  FOR i := 0 TO 5 DO Seq.AddF64 (p, st, six[i]) END
+END Grow ;
+
+(* FromRecords adds the statistics of the buckets of width w from lo
+   to hi (whole buckets) that hold a number of field, from topic's
+   records. *)
+PROCEDURE FromRecords (VAR p: POOL ; RO topic, field: STR ; w, lo, hi: I64 ;
+                       VAR bt, bn: Seq.I64s ; VAR st: Seq.F64s)
+  RAISES Missing, Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  ts : Seq.I64s ;
+  vals, xs : Seq.F64s ;
+  r, b, cur : I64 ;
+BEGIN
+  PointsNum (scratch, topic, field, lo, hi, ts, vals) ;
+  cur := -1 ;
+  FOR r := 0 TO ts.n - 1 DO
+    b := ts.at[r] - ts.at[r] MOD w ;
+    IF b # cur THEN
+      Grow (p, bt, bn, st, cur, Seq.F64sOf (scratch, xs)) ;
+      xs.n := 0 ;
+      cur := b
+    END ;
+    IF vals.at[r] = vals.at[r] THEN Seq.AddF64 (scratch, xs, vals.at[r]) END     (* not NaN *)
+  END ;
+  Grow (p, bt, bn, st, cur, Seq.F64sOf (scratch, xs))
+EXCEPT
+| IndexError : RAISE Broken ('a statistic out of range')
+END FromRecords ;
+
+(* BucketStats makes field f's statistics of records r0 .. r1 - 1 (xs
+   holds nf values a record): their numbers' count into n, and Calc's
+   six into st from at on. *)
+PROCEDURE BucketStats (RO xs: Seq.F64s ; nf, f, r0, r1: I64 ; VAR n: I64 ;
+                       VAR st: SLICE OF F64 ; at: I64) RAISES ValueRange, IndexError =
+VAR
+  scratch : POOL ;
+  vals : Seq.F64s ;
+  six : SLICE OF F64 ;
+  r, i : I64 ;
+  x : F64 ;
+BEGIN
+  FOR r := r0 TO r1 - 1 DO
+    x := xs.at[r * nf + f] ;
+    IF x = x THEN Seq.AddF64 (scratch, vals, x) END     (* not NaN *)
+  END ;
+  n := vals.n ;
+  IF n = 0 THEN RETURN END ;
+  six := NEW (scratch, F64, 6) ;
+  Calc (Seq.F64sOf (scratch, vals), six) ;
+  FOR i := 0 TO 5 DO st[at + i] := six[i] END
+END BucketStats ;
+
+PROCEDURE StatsPending () =
+BEGIN
+  LOOP
+    IF NOT StatsOne () THEN EXIT END
+  END
+END StatsPending ;
+
+(* StatsOne makes one chunk of one level's rows for one topic: the
+   complete buckets from the first record after the last bucket
+   stored, a chunk's span at most.  It answers FALSE when no topic has
+   a complete bucket to make, or when it could not make one now. *)
+PROCEDURE StatsOne () : BOOL =
+VAR
+  scratch : POOL ;
+  kk, l, w, done, newest, nb, t1, lo, hi, last, f, r, i, b, bi, got : I64 ;
+  found, ok : BOOL ;
+  name, ans, row : STR ;
+  seen, parts : Seq.Strs ;
+  times, buckets : Seq.I64s ;
+  doc : PTR Json.Node ;
+  ts, bt, bn : Seq.I64s ;
+  st : Seq.F64s ;
+  cols : Seq.Strs ;
+  n : SLICE OF I64 ;
+  six : SLICE OF F64 ;
+  keep : SLICE OF BOOL ;
+  fl : SLICE OF STR ;
+  xs : Seq.F64s ;
+  nf, r0, r1 : I64 ;
+BEGIN
+  found := FALSE ;
+  Claim (board) ;
+  BEGIN
+    kk := 0 ;
+    WHILE kk < ntops AND NOT found DO
+      IF Text.Eq (tops[kk].rule, 'time') AND NOT Text.StartsWith (tops[kk].name, '_')
+         AND tops[kk].hasNewest THEN
+        l := 0 ;
+        WHILE l < SumLevels AND NOT found DO
+          w := LevelMs (l) ;
+          done := StatDone (tops[kk].name, l) ;
+          newest := tops[kk].newest ;
+          (* the next bucket after the last stored must be complete;
+             a level that had nothing to make waits for a newer record *)
+          IF (done < 0 OR done + 2 * w - 1 <= newest) AND tops[kk].statIdle.at[l] # newest THEN
+            found := TRUE ;
+            name := Text.Keep (scratch, tops[kk].name) ;
+            FOR i := 0 TO tops[kk].seen.n - 1 DO
+              IF Text.BLen (tops[kk].seen.at[i]) <= 59 THEN Seq.AddStr (scratch, seen, tops[kk].seen.at[i]) END
+            END
+          ELSE
+            l := l + 1
+          END
+        END
+      END ;
+      kk := kk + 1
+    END
+  FINALLY
+    Free (board)
+  END ;
+  IF NOT found THEN RETURN FALSE END ;
+  (* the first record after the last bucket stored *)
+  nb := MinTime ;
+  IF done >= 0 THEN nb := done + w END ;
+  ans := ReadOnce (name, 0, nb, TRUE, 1, got) ;
+  IF got = 0 THEN RETURN Idle (name, l, newest) END ;
+  doc := Json.Parse (ans) ;
+  t1 := 0 ;
+  IF Json.Field (doc, 'records') IS SOME rs THEN
+    IF Json.Field (Json.Item (rs, 0), 'rows') IS SOME rw THEN t1 := Whole (Json.Item (Json.Item (rw, 0), 1), ok) END
+  END ;
+  lo := t1 - t1 MOD w ;
+  last := ((newest + 1) DIV w) * w - 1 ;        (* the end of the last complete bucket *)
+  IF lo + w - 1 > last THEN RETURN Idle (name, l, newest) END ;
+  hi := lo + ChunkMs (l) - 1 ;
+  IF hi > last THEN hi := last END ;
+  (* every record's time and every field's value, in one read of the
+     columns (numeric: a double, NaN for null or not a number); a
+     field at a time read each record's time once a field *)
+  fl := Seq.StrsOf (scratch, seen) ;
+  PointsAny (scratch, name, fl, lo, hi, TRUE, times, parts, xs) ;
+  nf := LEN (fl) ;
+  FOR r := 0 TO times.n - 1 DO
+    b := times.at[r] - times.at[r] MOD w ;
+    IF buckets.n = 0 OR buckets.at[buckets.n - 1] # b THEN Seq.AddI64 (scratch, buckets, b) END
+  END ;
+  IF buckets.n = 0 THEN RETURN Idle (name, l, newest) END ;
+  (* each field's statistics a bucket: n, and six numbers; a bucket's
+     records are consecutive, and each field's numbers are taken in
+     record order, as a field's own read took them *)
+  n := NEW (scratch, I64, buckets.n * nf) ;
+  six := NEW (scratch, F64, buckets.n * nf * 6) ;
+  keep := NEW (scratch, BOOL, nf) ;
+  r0 := 0 ;
+  FOR bi := 0 TO buckets.n - 1 DO
+    r1 := r0 ;
+    WHILE r1 < times.n AND times.at[r1] - times.at[r1] MOD w = buckets.at[bi] DO r1 := r1 + 1 END ;
+    FOR f := 0 TO nf - 1 DO
+      BucketStats (xs, nf, f, r0, r1, n[bi * nf + f], six, (bi * nf + f) * 6) ;
+      IF n[bi * nf + f] > 0 THEN keep[f] := TRUE END
+    END ;
+    r0 := r1
+  END ;
+  (* the batch: a row a bucket that holds a record *)
+  Seq.AddStr (scratch, cols, '"time"') ;
+  FOR f := 0 TO seen.n - 1 DO
+    IF keep[f] THEN
+      Seq.AddStr (scratch, cols, Json.Quote (seen.at[f] + '.n') + ',' + Json.Quote (seen.at[f] + '.mean') + ','
+                  + Json.Quote (seen.at[f] + '.sd') + ',' + Json.Quote (seen.at[f] + '.min') + ','
+                  + Json.Quote (seen.at[f] + '.max') + ',' + Json.Quote (seen.at[f] + '.p5') + ','
+                  + Json.Quote (seen.at[f] + '.p95'))
+    END
+  END ;
+  parts.n := 0 ;
+  Seq.AddStr (scratch, parts, '{"fields":[' + Text.Join (Seq.StrsOf (scratch, cols), ',') + '],"rows":[') ;
+  FOR bi := 0 TO buckets.n - 1 DO
+    row := '[' + Fmt.I64Str (buckets.at[bi]) ;
+    FOR f := 0 TO seen.n - 1 DO
+      IF keep[f] THEN
+        i := (bi * seen.n + f) * 6 ;
+        IF n[bi * seen.n + f] = 0 THEN
+          row := row + ',0,null,null,null,null,null,null'
+        ELSE
+          row := row + ',' + Fmt.I64Str (n[bi * seen.n + f]) + ',' + Fmt.Short (six[i]) ;
+          IF n[bi * seen.n + f] < 2 THEN row := row + ',null' ELSE row := row + ',' + Fmt.Short (six[i + 1]) END ;
+          row := row + ',' + Fmt.Short (six[i + 2]) + ',' + Fmt.Short (six[i + 3]) + ',' + Fmt.Short (six[i + 4])
+                 + ',' + Fmt.Short (six[i + 5])
+        END
+      END
+    END ;
+    IF bi > 0 THEN Seq.AddStr (scratch, parts, ',') END ;
+    Seq.AddStr (scratch, parts, row + ']')
+  END ;
+  Seq.AddStr (scratch, parts, ']}') ;
+  ans := Put (StatTopic (name, l), Text.Join (Seq.StrsOf (scratch, parts), ''), 'time') ;
+  RETURN TRUE
+EXCEPT
+| Broken (m) : Io.ErrLine ('log: statistics wait: ' + m) ; RETURN Idle (name, l, newest)
+| Refused (m) : Io.ErrLine ('log: statistics refused: ' + m) ; RETURN Idle (name, l, newest)
+| Missing (m) : RETURN Idle (name, l, newest)
+| Json.ParseError, Json.TypeMismatch :
+    Io.ErrLine ('log: statistics: a read answer not understood') ; RETURN Idle (name, l, newest)
+| ValueRange, IndexError : Io.ErrLine ('log: statistics: a value out of range') ; RETURN Idle (name, l, newest)
+END StatsOne ;
+
+(* Idle marks, under the claim, that topic's level l had nothing to
+   make (or could not make it) at its newest time newest: it is not
+   tried again until a newer record comes.  It answers TRUE, so that
+   the pass goes on to the other topics and levels. *)
+PROCEDURE Idle (RO topic: STR ; l, newest: I64) : BOOL =
+VAR
+  k : I64 ;
+BEGIN
+  Claim (board) ;
+  BEGIN
+    k := Find (topic) ;
+    IF k >= 0 THEN tops[k].statIdle.at[l] := newest END
+  FINALLY
+    Free (board)
+  END ;
+  RETURN TRUE
+EXCEPT
+| IndexError : RETURN TRUE
+END Idle ;
+
+PROCEDURE Buckets (VAR p: POOL ; RO topic, field: STR ; l, since, upto: I64 ;
+                   VAR bt, bn: Seq.I64s ; VAR st: Seq.F64s)
+  RAISES Refused, Missing, Broken, ValueRange =
+VAR
+  scratch : POOL ;
+  k, w, lo, hi, done, e, r, s, u, i : I64 ;
+  fl : SLICE OF STR ;
+  ts : Seq.I64s ;
+  vs : Seq.Strs ;
+  x : F64 ;
+  zero : F64 ;
+BEGIN
+  IF l < 0 OR l >= SumLevels THEN RAISE Refused ('no such level') END ;
+  w := LevelMs (l) ;
+  s := since ;
+  u := upto ;
+  IF s < MinTime THEN s := MinTime END ;
+  IF u >= MaxTime THEN u := MaxTime - 1 END ;
+  lo := s - s MOD w ;
+  hi := u - u MOD w + w - 1 ;
+  zero := 0.0 ;
+  Claim (board) ;
+  BEGIN
+    k := Find (topic) ;
+    IF k < 0 OR Text.StartsWith (topic, '_') THEN RAISE Missing ('no topic ' + topic) END ;
+    IF NOT Text.Eq (tops[k].rule, 'time') THEN
+      RAISE Refused ('summaries are kept for topics under the rule time')
+    END ;
+    done := StatDone (topic, l)
+  FINALLY
+    Free (board)
+  END ;
+  (* the stored buckets, to the last stored one *)
+  IF done >= lo THEN
+    e := done ;
+    IF hi < e THEN e := hi END ;
+    fl := NEW (scratch, STR, 7) ;
+    fl[0] := field + '.n' ;
+    fl[1] := field + '.mean' ;
+    fl[2] := field + '.sd' ;
+    fl[3] := field + '.min' ;
+    fl[4] := field + '.max' ;
+    fl[5] := field + '.p5' ;
+    fl[6] := field + '.p95' ;
+    Points (scratch, StatTopic (topic, l), fl, lo, e, ts, vs) ;
+    FOR r := 0 TO ts.n - 1 DO
+      IF NOT Text.Eq (vs.at[r * 7], 'null') AND Io.ParseI64 (vs.at[r * 7]) > 0 THEN
+        Seq.AddI64 (p, bt, ts.at[r]) ;
+        Seq.AddI64 (p, bn, Io.ParseI64 (vs.at[r * 7])) ;
+        FOR i := 1 TO 6 DO
+          IF Text.Eq (vs.at[r * 7 + i], 'null') THEN x := zero / zero ELSE x := Fmt.ParseF64 (vs.at[r * 7 + i]) END ;
+          Seq.AddF64 (p, st, x)
+        END
+      END
+    END
+  END ;
+  (* the buckets after: from the records *)
+  IF done >= 0 AND done + w > lo THEN lo := done + w END ;
+  IF lo <= hi THEN FromRecords (p, topic, field, w, lo, hi, bt, bn, st) END
+EXCEPT
+| IndexError : RAISE Broken ('a statistic out of range')
+END Buckets ;
+
+PROCEDURE Estimate (RO topic: STR ; since, upto: I64) : I64 RAISES Missing =
+VAR
+  k, j, n, prev : I64 ;
+BEGIN
+  Claim (board) ;
+  BEGIN
+    k := Find (topic) ;
+    IF k < 0 OR Text.StartsWith (topic, '_') THEN RAISE Missing ('no topic ' + topic) END ;
+    n := 0 ;
+    prev := MinTime - 1 ;
+    FOR j := tops[k].s0 TO tops[k].segFirst.n - 1 DO
+      (* under time a segment's records are after the last one's newest *)
+      IF tops[k].segNewest.at[j] >= since AND (prev < upto OR NOT Text.Eq (tops[k].rule, 'time')) THEN
+        n := n + tops[k].segCount.at[j]
+      END ;
+      prev := tops[k].segNewest.at[j]
+    END
+  FINALLY
+    Free (board)
+  END ;
+  RETURN n
+EXCEPT
+| IndexError : RAISE Missing ('no topic ' + topic)
+END Estimate ;
+
+(* ---- months (docs/scaling-plan.md, S5) ---- *)
+
+(* MonthOf answers a time's UTC month as year * 12 + month. *)
+PROCEDURE MonthOf (ms: I64) : I64 =
+VAR
+  y, m, d : I64 ;
+BEGIN
+  Time.CivilFromDays (ms DIV 86400000, y, m, d) ;
+  RETURN y * 12 + m
+END MonthOf ;
+
+(* Compactable answers whether topic k's complete months are merged:
+   under the rule time, with no retention (retention removes whole
+   files, and a month would then be its unit), not a _ topic. *)
+PROCEDURE Compactable (k: I64) : BOOL RAISES IndexError =
+BEGIN
+  RETURN Text.Eq (tops[k].rule, 'time') AND tops[k].retainMs = 0 AND tops[k].retainRecords = 0
+         AND NOT Text.StartsWith (tops[k].name, '_')
+END Compactable ;
+
+PROCEDURE CompactPending () =
+BEGIN
+  IF NOT compact THEN RETURN END ;
+  LOOP
+    IF NOT CompactOne () THEN EXIT END
+  END
+END CompactPending ;
+
+(* CompactOne merges one complete month of a topic into one Parquet
+   file.  Under the claim it finds the month: every closed segment
+   whose newest time is in it, two or more, each Parquet and
+   summarized at every level, and a later segment whose newest is in a
+   later month (so no record of the month is still to come).  Without
+   the claim SegPq.Merge writes and checks <first>.m.parquet, a name
+   no segment file has, so a reader never meets a file replaced under
+   its name.  Under the claim again the month's entries become one, of
+   kind SegMonth, and the merged segments' files are removed; a read
+   that was using one begins again, as after a conversion.  A month
+   whose merge fails is said on stderr and not tried again until the
+   bus starts again.  It answers FALSE when there is no month to
+   merge. *)
+PROCEDURE CompactOne () : BOOL =
+VAR
+  scratch : POOL ;
+  kk, a, b, j, m, lo, l, nm, cnt, newest, k : I64 ;
+  found, same, gone : BOOL ;
+  firsts : Seq.I64s ;
+  parts : Seq.Strs ;
+  name, out, key : STR ;
+BEGIN
+  found := FALSE ;
+  Claim (board) ;
+  BEGIN
+    kk := 0 ;
+    WHILE kk < ntops AND NOT found DO
+      IF Compactable (kk) THEN
+        (* lo: the time to which every level's statistics are made *)
+        lo := MaxI ;
+        FOR l := 0 TO SumLevels - 1 DO
+          IF StatDone (tops[kk].name, l) < 0 THEN lo := -1
+          ELSIF StatDone (tops[kk].name, l) + LevelMs (l) - 1 < lo THEN lo := StatDone (tops[kk].name, l) + LevelMs (l) - 1
+          END
+        END ;
+        a := tops[kk].s0 ;
+        WHILE a < tops[kk].segFirst.n - 1 AND NOT found DO
+          (* the month of segment a, and how far it runs *)
+          m := MonthOf (tops[kk].segNewest.at[a]) ;
+          b := a ;
+          WHILE b + 1 < tops[kk].segFirst.n AND MonthOf (tops[kk].segNewest.at[b + 1]) = m DO b := b + 1 END ;
+          (* complete: a segment after it, of a later month; b is then
+             closed, as the open segment is the last *)
+          IF b + 1 < tops[kk].segFirst.n AND b > a THEN
+            same := TRUE ;
+            FOR j := a TO b DO
+              IF tops[kk].segPq.at[j] # SegParquet OR tops[kk].segNewest.at[j] > lo THEN same := FALSE END
+            END ;
+            key := tops[kk].name + 0C + Fmt.I64Str (tops[kk].segFirst.at[a]) ;
+            IF same AND Text.IndexOf (Seq.StrsOf (scratch, failed), key) < 0 THEN
+              found := TRUE ;
+              name := Text.Keep (scratch, tops[kk].name) ;
+              FOR j := a TO b DO
+                Seq.AddI64 (scratch, firsts, tops[kk].segFirst.at[j]) ;
+                Seq.AddStr (scratch, parts, PqPath (tops[kk].name, tops[kk].segFirst.at[j]))
+              END ;
+              out := Text.Keep (scratch, MonthPath (tops[kk].name, tops[kk].segFirst.at[a]))
+            END
+          END ;
+          a := b + 1
+        END
+      END ;
+      kk := kk + 1
+    END
+  FINALLY
+    Free (board)
+  END ;
+  IF NOT found THEN RETURN FALSE END ;
+  BEGIN
+    SegPq.Merge (Seq.StrsOf (scratch, parts), out)
+  EXCEPT
+  | SegPq.Bad (w) :
+      Io.ErrLine ('log: a month stays in its segments: ' + w) ;
+      Seq.AddStr (pool, failed, Text.Keep (pool, name + 0C + Fmt.I64Str (firsts.at[0]))) ;
+      RETURN TRUE
+  END ;
+  Claim (board) ;
+  BEGIN
+    (* the month's segments must be in the table still, as they were *)
+    k := Find (name) ;
+    a := -1 ;
+    IF k >= 0 THEN
+      FOR j := tops[k].s0 TO tops[k].segFirst.n - 1 DO
+        IF tops[k].segFirst.at[j] = firsts.at[0] THEN a := j END
+      END
+    END ;
+    nm := firsts.n ;
+    same := a >= 0 AND a + nm < tops[k].segFirst.n ;
+    IF same THEN
+      FOR j := 0 TO nm - 1 DO
+        IF tops[k].segFirst.at[a + j] # firsts.at[j] OR tops[k].segPq.at[a + j] # SegParquet THEN same := FALSE END
+      END
+    END ;
+    IF same THEN
+      cnt := 0 ;
+      newest := 0 ;
+      FOR j := 0 TO nm - 1 DO
+        cnt := cnt + tops[k].segCount.at[a + j] ;
+        IF j = 0 OR tops[k].segNewest.at[a + j] > newest THEN newest := tops[k].segNewest.at[a + j] END
+      END ;
+      tops[k].segCount.at[a] := cnt ;
+      tops[k].segNewest.at[a] := newest ;
+      tops[k].segPq.at[a] := SegMonth ;
+      (* the merged entries out of the table: those after move up *)
+      FOR j := a + 1 TO tops[k].segFirst.n - nm DO
+        tops[k].segFirst.at[j] := tops[k].segFirst.at[j + nm - 1] ;
+        tops[k].segCount.at[j] := tops[k].segCount.at[j + nm - 1] ;
+        tops[k].segNewest.at[j] := tops[k].segNewest.at[j + nm - 1] ;
+        tops[k].segPq.at[j] := tops[k].segPq.at[j + nm - 1]
+      END ;
+      tops[k].segFirst.n := tops[k].segFirst.n - nm + 1 ;
+      tops[k].segCount.n := tops[k].segCount.n - nm + 1 ;
+      tops[k].segNewest.n := tops[k].segNewest.n - nm + 1 ;
+      tops[k].segPq.n := tops[k].segPq.n - nm + 1 ;
+      FOR j := 0 TO nm - 1 DO gone := Io.Remove (parts.at[j]) END
+    ELSE
+      gone := Io.Remove (out)        (* the month changed meanwhile *)
+    END
+  FINALLY
+    Free (board)
+  END ;
+  RETURN TRUE
+EXCEPT
+| ValueRange, IndexError : Io.ErrLine ('log: the months stopped: an index out of range') ; RETURN FALSE
+END CompactOne ;
+
+(* ---- groups ---- *)
+
+PROCEDURE GroupAt (RO key: STR) : I64 =
+VAR
+  i : I64 ;
+BEGIN
+  FOR i := 0 TO gkeys.n - 1 DO
+    IF Text.Eq (gkeys.at[i], key) THEN RETURN i END
+  END ;
+  RETURN -1
+EXCEPT
+| IndexError : RETURN -1
+END GroupAt ;
+
+PROCEDURE PutPlace (RO group, topic, body: STR) : STR RAISES Refused, Missing, Broken, ValueRange =
+VAR
+  doc : PTR Json.Node ;
+  o, k, i : I64 ;
+  ok : BOOL ;
+  key : STR ;
+  d : STR ;
+  first : BOOL ;
+BEGIN
+  IF NOT ValidName (group) OR NOT ValidTopic (topic) THEN RAISE Refused ('a name breaks the rules') END ;
+  d := TopicState (topic) ;             (* 404 before the body's 400 *)
+  doc := Json.Parse (body) ;
+  Claim (board) ;
+  BEGIN
+    k := Find (topic) ;
+    IF k < 0 THEN RAISE Missing ('no topic ' + topic) END ;
+    IF NOT IsObject (doc) THEN RAISE Refused ('the body is not an object') END ;
+    o := -1 ;
+    IF Json.Field (doc, 'offset') IS SOME n THEN
+      o := Whole (n, ok) ;
+      IF NOT ok OR IsBool (n) THEN o := -1 END
+    END ;
+    IF o < 0 OR o > tops[k].next THEN RAISE Refused ('offset is 0 to the topic next') END ;
+    key := group + 0C + topic ;
+    i := GroupAt (key) ;
+    IF i < 0 THEN
+      Seq.AddStr (pool, gkeys, key) ;
+      Seq.AddI64 (pool, gvals, o)
+    ELSE
+      gvals.at[i] := o
+    END ;
+    d := '{' ;
+    first := TRUE ;
+    FOR i := 0 TO gkeys.n - 1 DO
+      IF Text.StartsWith (gkeys.at[i], group + 0C) THEN
+        IF NOT first THEN d := d + ',' END ;
+        first := FALSE ;
+        d := d + Json.Quote (Text.Replace (gkeys.at[i], group + 0C, ''))
+             + ':' + Fmt.I64Str (gvals.at[i])
+      END
+    END ;
+    d := d + '}' ;
+    WriteWhole (root + '/groups/' + group + '.json', d)
+  FINALLY
+    Free (board)
+  END ;
+  RETURN '{"offset":' + Fmt.I64Str (o) + '}'
+EXCEPT
+| Json.ParseError : RAISE Refused ('the body is not JSON')
+| Io.IOError (m) : RAISE Broken (m)
+| IndexError : RAISE Broken ('a group index out of range')
+END PutPlace ;
+
+PROCEDURE Place (RO group, topic: STR) : STR RAISES Refused, Missing, ValueRange =
+VAR
+  i, v : I64 ;
+BEGIN
+  IF NOT ValidName (group) OR NOT ValidTopic (topic) THEN RAISE Refused ('a name breaks the rules') END ;
+  Claim (board) ;
+  BEGIN
+    i := GroupAt (group + 0C + topic) ;
+    v := -1 ;
+    IF i >= 0 THEN v := gvals.at[i] END
+  FINALLY
+    Free (board)
+  END ;
+  IF v < 0 THEN RAISE Missing ('no place') END ;
+  RETURN '{"offset":' + Fmt.I64Str (v) + '}'
+EXCEPT
+| IndexError : RAISE Missing ('no place')
+END Place ;
+
+END Log.

@@ -63,25 +63,26 @@ static const uint8_t m9s23[15] = { 115, 116, 114, 105, 110, 103, 32, 101, 120, 1
 static const uint8_t m9s24[19] = { 117, 110, 116, 101, 114, 109, 105, 110, 97, 116, 101, 100, 32, 115, 116, 114, 105, 110, 103 };
 static const uint8_t m9s25[34] = { 115, 116, 114, 105, 110, 103, 32, 110, 111, 116, 32, 97, 116, 32, 97, 32, 99, 104, 97, 114, 97, 99, 116, 101, 114, 32, 98, 111, 117, 110, 100, 97, 114, 121 };
 static const uint8_t m9s26[14] = { 100, 105, 103, 105, 116, 32, 101, 120, 112, 101, 99, 116, 101, 100 };
-static const uint8_t m9s27[34] = { 100, 105, 103, 105, 116, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 97, 102, 116, 101, 114, 32, 100, 101, 99, 105, 109, 97, 108, 32, 112, 111, 105, 110, 116 };
-static const uint8_t m9s28[26] = { 100, 105, 103, 105, 116, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 105, 110, 32, 101, 120, 112, 111, 110, 101, 110, 116 };
-static const uint8_t m9s29[22] = { 110, 117, 109, 98, 101, 114, 32, 117, 110, 114, 101, 112, 114, 101, 115, 101, 110, 116, 97, 98, 108, 101 };
-static const uint8_t m9s30[15] = { 111, 98, 106, 101, 99, 116, 32, 101, 120, 112, 101, 99, 116, 101, 100 };
-static const uint8_t m9s31[24] = { 116, 114, 117, 110, 99, 97, 116, 101, 100, 32, 117, 110, 105, 99, 111, 100, 101, 32, 101, 115, 99, 97, 112, 101 };
-static const uint8_t m9s32[25] = { 98, 97, 100, 32, 104, 101, 120, 32, 105, 110, 32, 117, 110, 105, 99, 111, 100, 101, 32, 101, 115, 99, 97, 112, 101 };
-static const uint8_t m9s33[23] = { 101, 115, 99, 97, 112, 101, 32, 97, 116, 32, 101, 110, 100, 32, 111, 102, 32, 115, 116, 114, 105, 110, 103 };
-static const uint8_t m9s34[32] = { 108, 111, 110, 101, 32, 115, 117, 114, 114, 111, 103, 97, 116, 101, 32, 105, 110, 32, 117, 110, 105, 99, 111, 100, 101, 32, 101, 115, 99, 97, 112, 101 };
+static const uint8_t m9s27[29] = { 97, 32, 110, 117, 109, 98, 101, 114, 32, 100, 111, 101, 115, 32, 110, 111, 116, 32, 111, 112, 101, 110, 32, 119, 105, 116, 104, 32, 48 };
+static const uint8_t m9s28[34] = { 100, 105, 103, 105, 116, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 97, 102, 116, 101, 114, 32, 100, 101, 99, 105, 109, 97, 108, 32, 112, 111, 105, 110, 116 };
+static const uint8_t m9s29[26] = { 100, 105, 103, 105, 116, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 105, 110, 32, 101, 120, 112, 111, 110, 101, 110, 116 };
+static const uint8_t m9s30[22] = { 110, 117, 109, 98, 101, 114, 32, 117, 110, 114, 101, 112, 114, 101, 115, 101, 110, 116, 97, 98, 108, 101 };
+static const uint8_t m9s31[15] = { 111, 98, 106, 101, 99, 116, 32, 101, 120, 112, 101, 99, 116, 101, 100 };
+static const uint8_t m9s32[24] = { 116, 114, 117, 110, 99, 97, 116, 101, 100, 32, 117, 110, 105, 99, 111, 100, 101, 32, 101, 115, 99, 97, 112, 101 };
+static const uint8_t m9s33[25] = { 98, 97, 100, 32, 104, 101, 120, 32, 105, 110, 32, 117, 110, 105, 99, 111, 100, 101, 32, 101, 115, 99, 97, 112, 101 };
+static const uint8_t m9s34[23] = { 101, 115, 99, 97, 112, 101, 32, 97, 116, 32, 101, 110, 100, 32, 111, 102, 32, 115, 116, 114, 105, 110, 103 };
 static const uint8_t m9s35[32] = { 108, 111, 110, 101, 32, 115, 117, 114, 114, 111, 103, 97, 116, 101, 32, 105, 110, 32, 117, 110, 105, 99, 111, 100, 101, 32, 101, 115, 99, 97, 112, 101 };
 static const uint8_t m9s36[32] = { 108, 111, 110, 101, 32, 115, 117, 114, 114, 111, 103, 97, 116, 101, 32, 105, 110, 32, 117, 110, 105, 99, 111, 100, 101, 32, 101, 115, 99, 97, 112, 101 };
-static const uint8_t m9s37[24] = { 117, 110, 107, 110, 111, 119, 110, 32, 101, 115, 99, 97, 112, 101, 32, 105, 110, 32, 115, 116, 114, 105, 110, 103 };
-static const uint8_t m9s38[4] = { 92, 117, 48, 48 };
-static const uint8_t m9s39[4] = { 116, 114, 117, 101 };
-static const uint8_t m9s40[5] = { 102, 97, 108, 115, 101 };
-static const uint8_t m9s41[4] = { 110, 117, 108, 108 };
-static const uint8_t m9s42[2] = { 123, 125 };
-static const uint8_t m9s43[2] = { 58, 32 };
-static const uint8_t m9s44[2] = { 91, 93 };
-static const uint8_t m9s45[30] = { 97, 32, 114, 97, 119, 32, 118, 97, 108, 117, 101, 32, 105, 115, 32, 111, 110, 101, 32, 74, 83, 79, 78, 32, 110, 117, 109, 98, 101, 114 };
+static const uint8_t m9s37[32] = { 108, 111, 110, 101, 32, 115, 117, 114, 114, 111, 103, 97, 116, 101, 32, 105, 110, 32, 117, 110, 105, 99, 111, 100, 101, 32, 101, 115, 99, 97, 112, 101 };
+static const uint8_t m9s38[24] = { 117, 110, 107, 110, 111, 119, 110, 32, 101, 115, 99, 97, 112, 101, 32, 105, 110, 32, 115, 116, 114, 105, 110, 103 };
+static const uint8_t m9s39[4] = { 92, 117, 48, 48 };
+static const uint8_t m9s40[4] = { 116, 114, 117, 101 };
+static const uint8_t m9s41[5] = { 102, 97, 108, 115, 101 };
+static const uint8_t m9s42[4] = { 110, 117, 108, 108 };
+static const uint8_t m9s43[2] = { 123, 125 };
+static const uint8_t m9s44[2] = { 58, 32 };
+static const uint8_t m9s45[2] = { 91, 93 };
+static const uint8_t m9s46[30] = { 97, 32, 114, 97, 119, 32, 118, 97, 108, 117, 101, 32, 105, 115, 32, 111, 110, 101, 32, 74, 83, 79, 78, 32, 110, 117, 109, 98, 101, 114 };
 
 static uint32_t JsonUtf_Cur (JsonUtf_Cursor * *c, m9_pool *c_pool, m9_state *err);
 static void JsonUtf_Bump (JsonUtf_Cursor * *c, m9_pool *c_pool, m9_state *err);
@@ -125,7 +126,7 @@ JsonUtf_Node * JsonUtf_Parse (m9_sl_UTF8 src, m9_state *err)
   JsonUtf_Cursor * c = NULL; (void) c;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(c) m9v = (JsonUtf_Cursor *) m9_pool_alloc (err->res, sizeof (JsonUtf_Cursor), 1, err);
-    if (err->exc) { m9ln = 449; goto L_ret; };
+    if (err->exc) { m9ln = 456; goto L_ret; };
     c = m9v;
   }
   c->src = src;
@@ -133,16 +134,16 @@ JsonUtf_Node * JsonUtf_Parse (m9_sl_UTF8 src, m9_state *err)
   c->line = INT64_C(1);
   c->col = INT64_C(1);
   { __typeof__(n) m9v = JsonUtf_ParseValue (&(c), err->res, err);
-    if (err->exc) { m9ln = 451; goto L_ret; };
+    if (err->exc) { m9ln = 458; goto L_ret; };
     n = m9v;
   }
   JsonUtf_Skip (&(c), err->res, err);
-  if (err->exc) { m9ln = 452; goto L_ret; };
+  if (err->exc) { m9ln = 459; goto L_ret; };
   bool m9t1 = (c->pos < Text_BLen (c->src, err));
-  if (err->exc) { m9ln = 453; goto L_ret; };
+  if (err->exc) { m9ln = 460; goto L_ret; };
   if (m9t1) {
     JsonUtf_Fail (&(c), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s0, 31 }), err);
-    if (err->exc) { m9ln = 453; goto L_ret; };
+    if (err->exc) { m9ln = 460; goto L_ret; };
   }
   err->res = m9res;
   m9ret = n;
@@ -167,7 +168,7 @@ JsonUtf_Node * JsonUtf_ParseIn (m9_pool *pool, m9_sl_UTF8 src, m9_state *err)
   JsonUtf_Cursor * c = NULL; (void) c;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(c) m9v = (JsonUtf_Cursor *) m9_pool_alloc (&((*pool)), sizeof (JsonUtf_Cursor), 1, err);
-    if (err->exc) { m9ln = 463; goto L_ret; };
+    if (err->exc) { m9ln = 470; goto L_ret; };
     c = m9v;
   }
   c->src = src;
@@ -175,16 +176,16 @@ JsonUtf_Node * JsonUtf_ParseIn (m9_pool *pool, m9_sl_UTF8 src, m9_state *err)
   c->line = INT64_C(1);
   c->col = INT64_C(1);
   { __typeof__(n) m9v = JsonUtf_ParseValue (&(c), &((*pool)), err);
-    if (err->exc) { m9ln = 465; goto L_ret; };
+    if (err->exc) { m9ln = 472; goto L_ret; };
     n = m9v;
   }
   JsonUtf_Skip (&(c), &((*pool)), err);
-  if (err->exc) { m9ln = 466; goto L_ret; };
+  if (err->exc) { m9ln = 473; goto L_ret; };
   bool m9t1 = (c->pos < Text_BLen (c->src, err));
-  if (err->exc) { m9ln = 467; goto L_ret; };
+  if (err->exc) { m9ln = 474; goto L_ret; };
   if (m9t1) {
     JsonUtf_Fail (&(c), &((*pool)), ((m9_sl_UTF8){ (uint8_t *) m9s1, 31 }), err);
-    if (err->exc) { m9ln = 467; goto L_ret; };
+    if (err->exc) { m9ln = 474; goto L_ret; };
   }
   err->res = m9res;
   m9ret = n;
@@ -224,7 +225,7 @@ JsonUtf_Node * JsonUtf_Field (JsonUtf_Node * obj, m9_sl_UTF8 name, m9_state *err
     if (!(p != NULL)) break;
     M9_YCHK ();
     bool m9t2 = Text_EqUtf (p->name, name, err);
-    if (err->exc) { m9ln = 480; goto L_ret; };
+    if (err->exc) { m9ln = 487; goto L_ret; };
     if (m9t2) {
       err->res = m9res;
       m9ret = p;
@@ -260,17 +261,21 @@ JsonUtf_Node * JsonUtf_Item (JsonUtf_Node * arr, int64_t i, m9_state *err)
     JsonUtf_Node * first = m9t1.u.Arr.first; (void) first;
     int64_t count = m9t1.u.Arr.count; (void) count;
     if (((i < INT64_C(0)) || (i >= count))) {
-      err->i[0] = i;
-      err->i[1] = count;
+      {
+        __auto_type m9t2 = i;
+        __auto_type m9t3 = count;
+      err->i[0] = m9t2;
+      err->i[1] = m9t3;
+      }
       m9_raise (err, &m9_exc_IndexError);
-      m9_site (err, 494, m9pn);
+      m9_site (err, 501, m9pn);
       goto L_ret;
     }
     { JsonUtf_ArrIx * x = arr->ix;
     if (x != NULL) {
       if ((x->n == count)) {
         { JsonUtf_Node * p = (*(JsonUtf_Node * *) m9_at (x->at.p, i, x->at.len, sizeof (JsonUtf_Node *), err));
-        if (err->exc) { m9ln = 498; goto L_ret; };
+        if (err->exc) { m9ln = 505; goto L_ret; };
         if (p != NULL) {
           err->res = m9res;
           m9ret = p;
@@ -289,21 +294,25 @@ JsonUtf_Node * JsonUtf_Item (JsonUtf_Node * arr, int64_t i, m9_state *err)
         goto L_ret;
       }
       { __typeof__(j) m9v = m9_sub_i64 (j, INT64_C(1), err);
-        if (err->exc) { m9ln = 505; goto L_ret; };
+        if (err->exc) { m9ln = 512; goto L_ret; };
         j = m9v;
       }
       c = p->next;
     }
-    err->i[0] = i;
-    err->i[1] = count;
+    {
+      __auto_type m9t4 = i;
+      __auto_type m9t5 = count;
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 508, m9pn);
+    m9_site (err, 515, m9pn);
     goto L_ret;
   } break;
   default: {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s2, 14 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 14 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s2, 14 })) m9t6 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 14 }); err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 510, m9pn);
+    m9_site (err, 517, m9pn);
     goto L_ret;
   } break;
   } }
@@ -336,7 +345,7 @@ int64_t JsonUtf_Count (JsonUtf_Node * arr, m9_state *err)
   default: {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s3, 14 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s3, 14 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 519, m9pn);
+    m9_site (err, 526, m9pn);
     goto L_ret;
   } break;
   } }
@@ -367,7 +376,7 @@ int64_t JsonUtf_MemberCount (JsonUtf_Node * obj, m9_state *err)
   default: {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s4, 15 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s4, 15 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 531, m9pn);
+    m9_site (err, 538, m9pn);
     goto L_ret;
   } break;
   } }
@@ -376,7 +385,7 @@ int64_t JsonUtf_MemberCount (JsonUtf_Node * obj, m9_state *err)
     JsonUtf_Node * p = c;
     if (!(p != NULL)) break;
     { __typeof__(n) m9v = m9_add_i64 (n, INT64_C(1), err);
-      if (err->exc) { m9ln = 535; goto L_ret; };
+      if (err->exc) { m9ln = 542; goto L_ret; };
       n = m9v;
     }
     c = p->next;
@@ -402,7 +411,7 @@ m9_sl_UTF8 JsonUtf_NameAt (JsonUtf_Node * obj, int64_t i, m9_state *err)
   m9_sl_UTF8 m9ret = {0};
   JsonUtf_Node * p = NULL; (void) p;
   { __typeof__(p) m9v = JsonUtf_MemberNode (obj, i, err);
-    if (err->exc) { m9ln = 564; goto L_ret; };
+    if (err->exc) { m9ln = 571; goto L_ret; };
     p = m9v;
   }
   err->res = m9res;
@@ -427,7 +436,7 @@ JsonUtf_Node * JsonUtf_MemberAt (JsonUtf_Node * obj, int64_t i, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   err->res = m9res;
   m9ret = JsonUtf_MemberNode (obj, i, err);
-  if (err->exc) { m9ln = 571; goto L_ret; };
+  if (err->exc) { m9ln = 578; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -459,13 +468,13 @@ int64_t JsonUtf_AsI64 (JsonUtf_Node * n, m9_state *err)
     }
     err->res = m9res;
     m9ret = m9_i64_f64 ((double)(r), err);
-    if (err->exc) { m9ln = 580; goto L_ret; };
+    if (err->exc) { m9ln = 587; goto L_ret; };
     goto L_ret;
   } break;
   default: {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s5, 15 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s5, 15 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 582, m9pn);
+    m9_site (err, 589, m9pn);
     goto L_ret;
   } break;
   } }
@@ -503,7 +512,7 @@ double JsonUtf_AsF64 (JsonUtf_Node * n, m9_state *err)
   default: {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s6, 15 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s6, 15 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 594, m9pn);
+    m9_site (err, 601, m9pn);
     goto L_ret;
   } break;
   } }
@@ -534,7 +543,7 @@ bool JsonUtf_AsBool (JsonUtf_Node * n, m9_state *err)
   default: {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s7, 22 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s7, 22 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 604, m9pn);
+    m9_site (err, 611, m9pn);
     goto L_ret;
   } break;
   } }
@@ -565,7 +574,7 @@ m9_sl_UTF8 JsonUtf_AsStr (JsonUtf_Node * n, m9_state *err)
   default: {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s8, 17 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s8, 17 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 613, m9pn);
+    m9_site (err, 620, m9pn);
     goto L_ret;
   } break;
   } }
@@ -592,13 +601,13 @@ m9_sl_UTF8 JsonUtf_Text (JsonUtf_Node * n, m9_state *err)
     m9_sl_UTF8 t = m9t1.u.Str.s; (void) t;
     err->res = m9res;
     m9ret = JsonUtf_DecodeStr (t, err);
-    if (err->exc) { m9ln = 740; goto L_ret; };
+    if (err->exc) { m9ln = 747; goto L_ret; };
     goto L_ret;
   } break;
   default: {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s9, 17 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s9, 17 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 741, m9pn);
+    m9_site (err, 748, m9pn);
     goto L_ret;
   } break;
   } }
@@ -625,7 +634,7 @@ bool JsonUtf_StrIs (JsonUtf_Node * n, m9_sl_UTF8 s, m9_state *err)
     m9_sl_UTF8 t = m9t1.u.Str.s; (void) t;
     err->res = m9res;
     m9ret = Text_EqUtf (t, s, err);
-    if (err->exc) { m9ln = 620; goto L_ret; };
+    if (err->exc) { m9ln = 627; goto L_ret; };
     goto L_ret;
   } break;
   default: {
@@ -683,14 +692,14 @@ m9_sl_UTF8 JsonUtf_Compact (JsonUtf_Node * n, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   DynStr_DString * d = NULL; (void) d;
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 885; goto L_ret; };
+    if (err->exc) { m9ln = 892; goto L_ret; };
     d = m9v;
   }
   JsonUtf_EmitVal (&(d), &(scratch), n, false, err);
-  if (err->exc) { m9ln = 886; goto L_ret; };
+  if (err->exc) { m9ln = 893; goto L_ret; };
   err->res = m9res;
   m9ret = DynStr_View (d, err);
-  if (err->exc) { m9ln = 887; goto L_ret; };
+  if (err->exc) { m9ln = 894; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -714,14 +723,14 @@ m9_sl_UTF8 JsonUtf_Spaced (JsonUtf_Node * n, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   DynStr_DString * d = NULL; (void) d;
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 896; goto L_ret; };
+    if (err->exc) { m9ln = 903; goto L_ret; };
     d = m9v;
   }
   JsonUtf_EmitVal (&(d), &(scratch), n, true, err);
-  if (err->exc) { m9ln = 897; goto L_ret; };
+  if (err->exc) { m9ln = 904; goto L_ret; };
   err->res = m9res;
   m9ret = DynStr_View (d, err);
-  if (err->exc) { m9ln = 898; goto L_ret; };
+  if (err->exc) { m9ln = 905; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -745,14 +754,14 @@ m9_sl_UTF8 JsonUtf_CompactSorted (JsonUtf_Node * n, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   DynStr_DString * d = NULL; (void) d;
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 972; goto L_ret; };
+    if (err->exc) { m9ln = 979; goto L_ret; };
     d = m9v;
   }
   JsonUtf_EmitSorted (&(d), &(scratch), n, err);
-  if (err->exc) { m9ln = 973; goto L_ret; };
+  if (err->exc) { m9ln = 980; goto L_ret; };
   err->res = m9res;
   m9ret = DynStr_View (d, err);
-  if (err->exc) { m9ln = 974; goto L_ret; };
+  if (err->exc) { m9ln = 981; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -776,14 +785,14 @@ m9_sl_UTF8 JsonUtf_Pretty (JsonUtf_Node * n, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   DynStr_DString * d = NULL; (void) d;
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 1037; goto L_ret; };
+    if (err->exc) { m9ln = 1044; goto L_ret; };
     d = m9v;
   }
   JsonUtf_EmitPretty (&(d), &(scratch), n, INT64_C(0), err);
-  if (err->exc) { m9ln = 1038; goto L_ret; };
+  if (err->exc) { m9ln = 1045; goto L_ret; };
   err->res = m9res;
   m9ret = DynStr_View (d, err);
-  if (err->exc) { m9ln = 1039; goto L_ret; };
+  if (err->exc) { m9ln = 1046; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -807,14 +816,14 @@ m9_sl_UTF8 JsonUtf_ReprText (double r, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   DynStr_DString * d = NULL; (void) d;
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 1048; goto L_ret; };
+    if (err->exc) { m9ln = 1055; goto L_ret; };
     d = m9v;
   }
   JsonUtf_AppendF64 (&(d), &(scratch), r, err);
-  if (err->exc) { m9ln = 1049; goto L_ret; };
+  if (err->exc) { m9ln = 1056; goto L_ret; };
   err->res = m9res;
   m9ret = DynStr_View (d, err);
-  if (err->exc) { m9ln = 1050; goto L_ret; };
+  if (err->exc) { m9ln = 1057; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -838,7 +847,7 @@ m9_sl_UTF8 JsonUtf_NumText (JsonUtf_Node * n, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   DynStr_DString * d = NULL; (void) d;
   bool m9t1 = (Text_BLen (n->raw, err) > INT64_C(0));
-  if (err->exc) { m9ln = 1059; goto L_ret; };
+  if (err->exc) { m9ln = 1066; goto L_ret; };
   if (m9t1) {
     err->res = m9res;
     m9ret = n->raw;
@@ -851,25 +860,25 @@ m9_sl_UTF8 JsonUtf_NumText (JsonUtf_Node * n, m9_state *err)
     int64_t i = m9t2.u.Num.i; (void) i;
     bool isInt = m9t2.u.Num.isInt; (void) isInt;
     { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-      if (err->exc) { m9ln = 1062; goto L_ret; };
+      if (err->exc) { m9ln = 1069; goto L_ret; };
       d = m9v;
     }
     if (isInt) {
       DynStr_AppendI64 (&(d), &(scratch), i, err);
-      if (err->exc) { m9ln = 1063; goto L_ret; };
+      if (err->exc) { m9ln = 1070; goto L_ret; };
     } else {
       JsonUtf_AppendF64 (&(d), &(scratch), r, err);
-      if (err->exc) { m9ln = 1063; goto L_ret; };
+      if (err->exc) { m9ln = 1070; goto L_ret; };
     }
     err->res = m9res;
     m9ret = DynStr_View (d, err);
-    if (err->exc) { m9ln = 1064; goto L_ret; };
+    if (err->exc) { m9ln = 1071; goto L_ret; };
     goto L_ret;
   } break;
   default: {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s10, 15 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s10, 15 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 1065, m9pn);
+    m9_site (err, 1072, m9pn);
     goto L_ret;
   } break;
   } }
@@ -896,30 +905,30 @@ void JsonUtf_AppendF64 (DynStr_DString * *d, m9_pool *d_pool, double r, m9_state
   int64_t i = 0; (void) i;
   if ((r != r)) {
     DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s11, 3 }), err);
-    if (err->exc) { m9ln = 815; goto L_ret; };
+    if (err->exc) { m9ln = 822; goto L_ret; };
     goto L_ret;
   }
   if ((r > 1.7976931348623157e308)) {
     DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s12, 8 }), err);
-    if (err->exc) { m9ln = 816; goto L_ret; };
+    if (err->exc) { m9ln = 823; goto L_ret; };
     goto L_ret;
   }
   if ((r < (0.0 - 1.7976931348623157e308))) {
     DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s13, 9 }), err);
-    if (err->exc) { m9ln = 817; goto L_ret; };
+    if (err->exc) { m9ln = 824; goto L_ret; };
     goto L_ret;
   }
   n = (int64_t)(m9_repr_double (((double)(r)), ((void *)(buf).v)));
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 819; goto L_ret; };
+  if (err->exc) { m9ln = 826; goto L_ret; };
   if (i <= m9t3to) for (;;) {
     M9_YCHK ();
     { __typeof__(m9_chr ((int64_t)((*(uint8_t *) m9_at (buf.v, i, INT64_C(32), sizeof (uint8_t), err))), err)) m9a1 = m9_chr ((int64_t)((*(uint8_t *) m9_at (buf.v, i, INT64_C(32), sizeof (uint8_t), err))), err);
-      if (err->exc) { m9ln = 820; goto L_ret; };
+      if (err->exc) { m9ln = 827; goto L_ret; };
     DynStr_AppendChar (d, d_pool, m9a1, err);
-    if (err->exc) { m9ln = 820; goto L_ret; };
+    if (err->exc) { m9ln = 827; goto L_ret; };
     }
     if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
@@ -941,7 +950,7 @@ void JsonUtf_AppendJString (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 t, 
   static const char m9pn[] = "JsonUtf.AppendJString"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   JsonUtf_EmitJStr (d, d_pool, t, err);
-  if (err->exc) { m9ln = 793; goto L_ret; };
+  if (err->exc) { m9ln = 800; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -961,7 +970,7 @@ JsonUtf_Node * JsonUtf_NewObj (m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (err->res, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1152; goto L_ret; };
+    if (err->exc) { m9ln = 1159; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Object, .u.Object = { NULL } });
@@ -987,7 +996,7 @@ JsonUtf_Node * JsonUtf_NewArr (m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (err->res, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1160; goto L_ret; };
+    if (err->exc) { m9ln = 1167; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Arr, .u.Arr = { NULL, INT64_C(0) } });
@@ -1013,11 +1022,11 @@ JsonUtf_Node * JsonUtf_NewStr (m9_sl_UTF8 s, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (err->res, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1169; goto L_ret; };
+    if (err->exc) { m9ln = 1176; goto L_ret; };
     n = m9v;
   }
   { __typeof__(n->v) m9v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Str, .u.Str = { JsonUtf_Name (s, err) } });
-    if (err->exc) { m9ln = 1170; goto L_ret; };
+    if (err->exc) { m9ln = 1177; goto L_ret; };
     n->v = m9v;
   }
   err->res = m9res;
@@ -1042,7 +1051,7 @@ JsonUtf_Node * JsonUtf_NewI64 (int64_t v, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (err->res, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1177; goto L_ret; };
+    if (err->exc) { m9ln = 1184; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Num, .u.Num = { (double)(v), v, true } });
@@ -1068,7 +1077,7 @@ JsonUtf_Node * JsonUtf_NewF64 (double r, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (err->res, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1185; goto L_ret; };
+    if (err->exc) { m9ln = 1192; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Num, .u.Num = { r, INT64_C(0), false } });
@@ -1094,7 +1103,7 @@ JsonUtf_Node * JsonUtf_NewBool (bool b, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (err->res, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1193; goto L_ret; };
+    if (err->exc) { m9ln = 1200; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Bool, .u.Bool = { b } });
@@ -1120,7 +1129,7 @@ JsonUtf_Node * JsonUtf_NewNull (m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (err->res, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1201; goto L_ret; };
+    if (err->exc) { m9ln = 1208; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Null });
@@ -1146,15 +1155,15 @@ JsonUtf_Node * JsonUtf_NewRaw (m9_sl_UTF8 text, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (err->res, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1262; goto L_ret; };
+    if (err->exc) { m9ln = 1269; goto L_ret; };
     n = m9v;
   }
   { __typeof__(n->v) m9v = JsonUtf_RawValue (text, err);
-    if (err->exc) { m9ln = 1263; goto L_ret; };
+    if (err->exc) { m9ln = 1270; goto L_ret; };
     n->v = m9v;
   }
   { __typeof__(n->raw) m9v = JsonUtf_CopyStrTo (&(n), err->res, text, err);
-    if (err->exc) { m9ln = 1264; goto L_ret; };
+    if (err->exc) { m9ln = 1271; goto L_ret; };
     n->raw = m9v;
   }
   err->res = m9res;
@@ -1179,7 +1188,7 @@ JsonUtf_Node * JsonUtf_NewObjIn (m9_pool *pool, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (&((*pool)), sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1209; goto L_ret; };
+    if (err->exc) { m9ln = 1216; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Object, .u.Object = { NULL } });
@@ -1205,7 +1214,7 @@ JsonUtf_Node * JsonUtf_NewArrIn (m9_pool *pool, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (&((*pool)), sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1217; goto L_ret; };
+    if (err->exc) { m9ln = 1224; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Arr, .u.Arr = { NULL, INT64_C(0) } });
@@ -1231,13 +1240,13 @@ JsonUtf_Node * JsonUtf_NewStrIn (m9_pool *pool, m9_sl_UTF8 s, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (&((*pool)), sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1226; goto L_ret; };
+    if (err->exc) { m9ln = 1233; goto L_ret; };
     n = m9v;
   }
   { __typeof__(JsonUtf_Name (s, err)) m9a2 = JsonUtf_Name (s, err);
-    if (err->exc) { m9ln = 1227; goto L_ret; };
+    if (err->exc) { m9ln = 1234; goto L_ret; };
   { __typeof__(n->v) m9v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Str, .u.Str = { JsonUtf_CopyStrTo (&(n), &((*pool)), m9a2, err) } });
-    if (err->exc) { m9ln = 1227; goto L_ret; };
+    if (err->exc) { m9ln = 1234; goto L_ret; };
     n->v = m9v;
   }
   }
@@ -1263,7 +1272,7 @@ JsonUtf_Node * JsonUtf_NewI64In (m9_pool *pool, int64_t v, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (&((*pool)), sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1234; goto L_ret; };
+    if (err->exc) { m9ln = 1241; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Num, .u.Num = { (double)(v), v, true } });
@@ -1289,7 +1298,7 @@ JsonUtf_Node * JsonUtf_NewF64In (m9_pool *pool, double r, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (&((*pool)), sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1242; goto L_ret; };
+    if (err->exc) { m9ln = 1249; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Num, .u.Num = { r, INT64_C(0), false } });
@@ -1315,15 +1324,15 @@ JsonUtf_Node * JsonUtf_NewRawIn (m9_pool *pool, m9_sl_UTF8 text, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (&((*pool)), sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1272; goto L_ret; };
+    if (err->exc) { m9ln = 1279; goto L_ret; };
     n = m9v;
   }
   { __typeof__(n->v) m9v = JsonUtf_RawValue (text, err);
-    if (err->exc) { m9ln = 1273; goto L_ret; };
+    if (err->exc) { m9ln = 1280; goto L_ret; };
     n->v = m9v;
   }
   { __typeof__(n->raw) m9v = JsonUtf_CopyStrTo (&(n), &((*pool)), text, err);
-    if (err->exc) { m9ln = 1274; goto L_ret; };
+    if (err->exc) { m9ln = 1281; goto L_ret; };
     n->raw = m9v;
   }
   err->res = m9res;
@@ -1348,7 +1357,7 @@ JsonUtf_Node * JsonUtf_NewBoolIn (m9_pool *pool, bool b, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (&((*pool)), sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1281; goto L_ret; };
+    if (err->exc) { m9ln = 1288; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Bool, .u.Bool = { b } });
@@ -1374,7 +1383,7 @@ JsonUtf_Node * JsonUtf_NewNullIn (m9_pool *pool, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * n = NULL; (void) n;
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (&((*pool)), sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1289; goto L_ret; };
+    if (err->exc) { m9ln = 1296; goto L_ret; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Null });
@@ -1401,17 +1410,17 @@ m9_sl_UTF8 JsonUtf_Name (m9_sl_UTF8 s, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   DynStr_DString * d = NULL; (void) d;
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 802; goto L_ret; };
+    if (err->exc) { m9ln = 809; goto L_ret; };
     d = m9v;
   }
   { __typeof__(s) m9a3 = s;
-    if (err->exc) { m9ln = 803; goto L_ret; };
+    if (err->exc) { m9ln = 810; goto L_ret; };
   JsonUtf_EscapeBody (&(d), &(scratch), m9a3, err);
-  if (err->exc) { m9ln = 803; goto L_ret; };
+  if (err->exc) { m9ln = 810; goto L_ret; };
   }
   err->res = m9res;
   m9ret = DynStr_View (d, err);
-  if (err->exc) { m9ln = 804; goto L_ret; };
+  if (err->exc) { m9ln = 811; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1442,7 +1451,7 @@ void JsonUtf_Set (JsonUtf_Node * *obj, m9_pool *obj_pool, m9_sl_UTF8 name, JsonU
   default: {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s14, 35 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s14, 35 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 1302, m9pn);
+    m9_site (err, 1309, m9pn);
     goto L_ret;
   } break;
   } }
@@ -1453,18 +1462,18 @@ void JsonUtf_Set (JsonUtf_Node * *obj, m9_pool *obj_pool, m9_sl_UTF8 name, JsonU
     if (!(p != NULL)) break;
     M9_YCHK ();
     bool m9t3 = Text_EqUtf (p->name, name, err);
-    if (err->exc) { m9ln = 1307; goto L_ret; };
+    if (err->exc) { m9ln = 1314; goto L_ret; };
     if (m9t3) {
       ({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->next = p->next;
       { JsonUtf_Node * q = prev;
       if (q != NULL) {
         { __typeof__(q->next) m9v = ({ __auto_type m9n = ((*v)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-          if (err->exc) { m9ln = 1309; goto L_ret; };
+          if (err->exc) { m9ln = 1316; goto L_ret; };
           q->next = m9v;
         }
       } else {
         { __typeof__(({ __auto_type m9g = ((*obj)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->v) m9v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Object, .u.Object = { ({ __auto_type m9n = ((*v)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); }) } });
-          if (err->exc) { m9ln = 1310; goto L_ret; };
+          if (err->exc) { m9ln = 1317; goto L_ret; };
           ({ __auto_type m9g = ((*obj)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->v = m9v;
         }
       } }
@@ -1477,12 +1486,12 @@ void JsonUtf_Set (JsonUtf_Node * *obj, m9_pool *obj_pool, m9_sl_UTF8 name, JsonU
   { JsonUtf_Node * q = prev;
   if (q != NULL) {
     { __typeof__(q->next) m9v = ({ __auto_type m9n = ((*v)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-      if (err->exc) { m9ln = 1317; goto L_ret; };
+      if (err->exc) { m9ln = 1324; goto L_ret; };
       q->next = m9v;
     }
   } else {
     { __typeof__(({ __auto_type m9g = ((*obj)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->v) m9v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Object, .u.Object = { ({ __auto_type m9n = ((*v)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); }) } });
-      if (err->exc) { m9ln = 1318; goto L_ret; };
+      if (err->exc) { m9ln = 1325; goto L_ret; };
       ({ __auto_type m9g = ((*obj)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->v = m9v;
     }
   } }
@@ -1522,31 +1531,31 @@ void JsonUtf_Add (JsonUtf_Node * *arr, m9_pool *arr_pool, JsonUtf_Node * *v, m9_
   default: {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s15, 34 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s15, 34 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 1335, m9pn);
+    m9_site (err, 1342, m9pn);
     goto L_hdl_m9t1;
   } break;
   } }
   ({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->next = NULL;
   if ((k == INT64_C(0))) {
     { __typeof__(({ __auto_type m9g = ((*arr)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->v) m9v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Arr, .u.Arr = { ({ __auto_type m9n = ((*v)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); }), INT64_C(1) } });
-      if (err->exc) { m9ln = 1339; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1346; goto L_hdl_m9t1; };
       ({ __auto_type m9g = ((*arr)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->v = m9v;
     }
     { __typeof__(nx) m9v = (JsonUtf_ArrIx *) m9_pool_alloc (arr_pool, sizeof (JsonUtf_ArrIx), 1, err);
-      if (err->exc) { m9ln = 1340; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1347; goto L_hdl_m9t1; };
       nx = m9v;
     }
     { __typeof__(nx->at) m9v = M9_POOL_SL (m9_sl_JsonUtf_Nodep, JsonUtf_Node *, arr_pool, INT64_C(8), err);
-      if (err->exc) { m9ln = 1341; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1348; goto L_hdl_m9t1; };
       nx->at = m9v;
     }
     { __typeof__((*(JsonUtf_Node * *) m9_at (nx->at.p, INT64_C(0), nx->at.len, sizeof (JsonUtf_Node *), err))) m9v = ({ __auto_type m9n = ((*v)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-      if (err->exc) { m9ln = 1342; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1349; goto L_hdl_m9t1; };
       (*(JsonUtf_Node * *) m9_at (nx->at.p, INT64_C(0), nx->at.len, sizeof (JsonUtf_Node *), err)) = m9v;
-      if (err->exc) { m9ln = 1342; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1349; goto L_hdl_m9t1; };
     }
     { __typeof__(nx->last) m9v = ({ __auto_type m9n = ((*v)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-      if (err->exc) { m9ln = 1343; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1350; goto L_hdl_m9t1; };
       nx->last = m9v;
     }
     nx->n = INT64_C(1);
@@ -1561,15 +1570,15 @@ void JsonUtf_Add (JsonUtf_Node * *arr, m9_pool *arr_pool, JsonUtf_Node * *v, m9_
   } }
   if ((!sound)) {
     { __typeof__(nx) m9v = (JsonUtf_ArrIx *) m9_pool_alloc (arr_pool, sizeof (JsonUtf_ArrIx), 1, err);
-      if (err->exc) { m9ln = 1354; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1361; goto L_hdl_m9t1; };
       nx = m9v;
     }
     { __typeof__(nx->at) m9v = M9_POOL_SL (m9_sl_JsonUtf_Nodep, JsonUtf_Node *, arr_pool, m9_add_i64 (m9_mul_i64 (INT64_C(2), k, err), INT64_C(8), err), err);
-      if (err->exc) { m9ln = 1355; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1362; goto L_hdl_m9t1; };
       nx->at = m9v;
     }
     JsonUtf_MakeIx (&(nx), err->res, head, err);
-    if (err->exc) { m9ln = 1356; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1363; goto L_hdl_m9t1; };
     ({ __auto_type m9g = ((*arr)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->ix = nx;
     ix = ({ __auto_type m9g = ((*arr)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->ix;
   }
@@ -1579,18 +1588,18 @@ void JsonUtf_Add (JsonUtf_Node * *arr, m9_pool *arr_pool, JsonUtf_Node * *v, m9_
     xo = x->last;
     if ((k >= (x->at).len)) {
       { __typeof__(bigger) m9v = M9_POOL_SL (m9_sl_JsonUtf_Nodep, JsonUtf_Node *, arr_pool, m9_add_i64 (m9_mul_i64 (INT64_C(2), k, err), INT64_C(8), err), err);
-        if (err->exc) { m9ln = 1364; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1371; goto L_hdl_m9t1; };
         bigger = m9v;
       }
       { __typeof__(i) m9t5to;
       i = INT64_C(0);
       m9t5to = m9_sub_i64 (k, INT64_C(1), err);
-      if (err->exc) { m9ln = 1365; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1372; goto L_hdl_m9t1; };
       if (i <= m9t5to) for (;;) {
         { __typeof__((*(JsonUtf_Node * *) m9_at (bigger.p, i, bigger.len, sizeof (JsonUtf_Node *), err))) m9v = (*(JsonUtf_Node * *) m9_at (x->at.p, i, x->at.len, sizeof (JsonUtf_Node *), err));
-          if (err->exc) { m9ln = 1365; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1372; goto L_hdl_m9t1; };
           (*(JsonUtf_Node * *) m9_at (bigger.p, i, bigger.len, sizeof (JsonUtf_Node *), err)) = m9v;
-          if (err->exc) { m9ln = 1365; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1372; goto L_hdl_m9t1; };
         }
         if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
@@ -1598,28 +1607,28 @@ void JsonUtf_Add (JsonUtf_Node * *arr, m9_pool *arr_pool, JsonUtf_Node * *v, m9_
       x->at = bigger;
     }
     { __typeof__((*(JsonUtf_Node * *) m9_at (x->at.p, k, x->at.len, sizeof (JsonUtf_Node *), err))) m9v = ({ __auto_type m9n = ((*v)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-      if (err->exc) { m9ln = 1368; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1375; goto L_hdl_m9t1; };
       (*(JsonUtf_Node * *) m9_at (x->at.p, k, x->at.len, sizeof (JsonUtf_Node *), err)) = m9v;
-      if (err->exc) { m9ln = 1368; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1375; goto L_hdl_m9t1; };
     }
     { __typeof__(x->last) m9v = ({ __auto_type m9n = ((*v)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-      if (err->exc) { m9ln = 1369; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1376; goto L_hdl_m9t1; };
       x->last = m9v;
     }
     { __typeof__(x->n) m9v = m9_add_i64 (k, INT64_C(1), err);
-      if (err->exc) { m9ln = 1370; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1377; goto L_hdl_m9t1; };
       x->n = m9v;
     }
   } }
   { JsonUtf_Node * q = xo;
   if (q != NULL) {
     { __typeof__(q->next) m9v = ({ __auto_type m9n = ((*v)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-      if (err->exc) { m9ln = 1372; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1379; goto L_hdl_m9t1; };
       q->next = m9v;
     }
   } }
   { __typeof__(({ __auto_type m9g = ((*arr)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->v) m9v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Arr, .u.Arr = { head, m9_add_i64 (k, INT64_C(1), err) } });
-    if (err->exc) { m9ln = 1373; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1380; goto L_hdl_m9t1; };
     ({ __auto_type m9g = ((*arr)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->v = m9v;
   }
   goto L_dn_m9t2;
@@ -1651,11 +1660,11 @@ JsonUtf_Node * JsonUtf_CloneIn (m9_pool *pool, JsonUtf_Node * n, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * c = NULL; (void) c;
   { __typeof__(c) m9v = (JsonUtf_Node *) m9_pool_alloc (&((*pool)), sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1144; goto L_ret; };
+    if (err->exc) { m9ln = 1151; goto L_ret; };
     c = m9v;
   }
   JsonUtf_CopyInto (&(c), &((*pool)), &(c), &((*pool)), n, err);
-  if (err->exc) { m9ln = 1145; goto L_ret; };
+  if (err->exc) { m9ln = 1152; goto L_ret; };
   err->res = m9res;
   m9ret = c;
   goto L_ret;
@@ -1678,11 +1687,11 @@ JsonUtf_Node * JsonUtf_Clone (JsonUtf_Node * n, m9_state *err)
   JsonUtf_Node * m9ret = NULL;
   JsonUtf_Node * c = NULL; (void) c;
   { __typeof__(c) m9v = (JsonUtf_Node *) m9_pool_alloc (err->res, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 1135; goto L_ret; };
+    if (err->exc) { m9ln = 1142; goto L_ret; };
     c = m9v;
   }
   JsonUtf_CopyInto (&(c), err->res, &(c), err->res, n, err);
-  if (err->exc) { m9ln = 1136; goto L_ret; };
+  if (err->exc) { m9ln = 1143; goto L_ret; };
   err->res = m9res;
   m9ret = c;
   goto L_ret;
@@ -1817,9 +1826,14 @@ static void JsonUtf_Fail (JsonUtf_Cursor * *c, m9_pool *c_pool, m9_sl_UTF8 msg, 
   err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.Fail"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__(msg) m9t1 = msg; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-  err->i[0] = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->line;
-  err->i[1] = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->col;
+  {
+    __auto_type m9t1 = msg;
+    __auto_type m9t2 = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->line;
+    __auto_type m9t3 = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->col;
+  { __typeof__(m9t1) m9t4 = m9t1; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+  err->i[0] = m9t2;
+  err->i[1] = m9t3;
+  }
   m9_raise (err, &JsonUtf_ParseError);
   m9_site (err, 208, m9pn);
   goto L_ret;
@@ -1919,9 +1933,14 @@ static JsonUtf_Node * JsonUtf_ParseValue (JsonUtf_Cursor * *c, m9_pool *c_pool, 
         if (err->exc) { m9ln = 230; goto L_ret; };
         goto L_ret;
     } else {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s19, 14 })) m9t6 = ((m9_sl_UTF8){ (uint8_t *) m9s19, 14 }); err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
-      err->i[0] = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->line;
-      err->i[1] = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->col;
+      {
+        __auto_type m9t6 = ((m9_sl_UTF8){ (uint8_t *) m9s19, 14 });
+        __auto_type m9t7 = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->line;
+        __auto_type m9t8 = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->col;
+      { __typeof__(m9t6) m9t9 = m9t6; err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
+      err->i[0] = m9t7;
+      err->i[1] = m9t8;
+      }
       m9_raise (err, &JsonUtf_ParseError);
       m9_site (err, 232, m9pn);
       goto L_ret;
@@ -2238,9 +2257,14 @@ static m9_sl_UTF8 JsonUtf_ParseString (JsonUtf_Cursor * *c, m9_pool *c_pool, m9_
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_IndexError) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s25, 34 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s25, 34 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
-    err->i[0] = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->line;
-    err->i[1] = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->col;
+    {
+      __auto_type m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s25, 34 });
+      __auto_type m9t9 = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->line;
+      __auto_type m9t10 = ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->col;
+    { __typeof__(m9t8) m9t11 = m9t8; err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
+    err->i[0] = m9t9;
+    err->i[1] = m9t10;
+    }
     m9_raise (err, &JsonUtf_ParseError);
     m9_site (err, 353, m9pn);
     goto L_ret;
@@ -2295,101 +2319,113 @@ static JsonUtf_Node * JsonUtf_ParseNumber (JsonUtf_Cursor * *c, m9_pool *c_pool,
     JsonUtf_Fail (c, c_pool, ((m9_sl_UTF8){ (uint8_t *) m9s26, 14 }), err);
     if (err->exc) { m9ln = 369; goto L_hdl_m9t1; };
   }
+  bool m9t5 = ((JsonUtf_Cur (c, c_pool, err) == 48u) && (m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, INT64_C(1), err) < Text_BLen (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->src, err)));
+  if (err->exc) { m9ln = 372; goto L_hdl_m9t1; };
+  if (m9t5) {
+    { __typeof__(m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, INT64_C(1), err)) m9a4 = m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, INT64_C(1), err);
+      if (err->exc) { m9ln = 373; goto L_hdl_m9t1; };
+    bool m9t7 = ({ bool m9t6 = (Text_BChar (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->src, m9a4, err) >= 48u); if (m9t6) { { __typeof__(m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, INT64_C(1), err)) m9a5 = m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, INT64_C(1), err);   if (err->exc) { m9ln = 373; goto L_hdl_m9t1; }; m9t6 = ((Text_BChar (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->src, m9a5, err) <= 57u)); } } m9t6; });
+    if (err->exc) { m9ln = 373; goto L_hdl_m9t1; };
+    if (m9t7) {
+      JsonUtf_Fail (c, c_pool, ((m9_sl_UTF8){ (uint8_t *) m9s27, 29 }), err);
+      if (err->exc) { m9ln = 374; goto L_hdl_m9t1; };
+    } }
+  }
   ip = INT64_C(0);
   r = 0.0;
   isInt = true;
   for (;;) {
-    bool m9t5 = ((JsonUtf_Cur (c, c_pool, err) >= 48u) && (JsonUtf_Cur (c, c_pool, err) <= 57u));
-    if (err->exc) { m9ln = 371; goto L_hdl_m9t1; };
-    if (!(m9t5)) break;
+    bool m9t8 = ((JsonUtf_Cur (c, c_pool, err) >= 48u) && (JsonUtf_Cur (c, c_pool, err) <= 57u));
+    if (err->exc) { m9ln = 378; goto L_hdl_m9t1; };
+    if (!(m9t8)) break;
     M9_YCHK ();
     { __typeof__(d) m9v = m9_sub_i64 ((int64_t)(JsonUtf_Cur (c, c_pool, err)), (int64_t)(48u), err);
-      if (err->exc) { m9ln = 372; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 379; goto L_hdl_m9t1; };
       d = m9v;
     }
     r = ((r * 10.0) + (double)(d));
-    bool m9t6 = (isInt && ((ip <= m9_div_i64 ((m9_sub_i64 (INT64_MAX, d, err)), INT64_C(10), err))));
-    if (err->exc) { m9ln = 374; goto L_hdl_m9t1; };
-    if (m9t6) {
+    bool m9t9 = (isInt && ((ip <= m9_div_i64 ((m9_sub_i64 (INT64_MAX, d, err)), INT64_C(10), err))));
+    if (err->exc) { m9ln = 381; goto L_hdl_m9t1; };
+    if (m9t9) {
       { __typeof__(ip) m9v = m9_add_i64 (m9_mul_i64 (ip, INT64_C(10), err), d, err);
-        if (err->exc) { m9ln = 374; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 381; goto L_hdl_m9t1; };
         ip = m9v;
       }
     } else {
       isInt = false;
     }
     JsonUtf_Bump (c, c_pool, err);
-    if (err->exc) { m9ln = 376; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 383; goto L_hdl_m9t1; };
   }
-  bool m9t7 = (JsonUtf_Cur (c, c_pool, err) == 46u);
-  if (err->exc) { m9ln = 378; goto L_hdl_m9t1; };
-  if (m9t7) {
+  bool m9t10 = (JsonUtf_Cur (c, c_pool, err) == 46u);
+  if (err->exc) { m9ln = 385; goto L_hdl_m9t1; };
+  if (m9t10) {
     isInt = false;
     JsonUtf_Bump (c, c_pool, err);
-    if (err->exc) { m9ln = 380; goto L_hdl_m9t1; };
-    bool m9t8 = ((JsonUtf_Cur (c, c_pool, err) < 48u) || (JsonUtf_Cur (c, c_pool, err) > 57u));
-    if (err->exc) { m9ln = 381; goto L_hdl_m9t1; };
-    if (m9t8) {
-      JsonUtf_Fail (c, c_pool, ((m9_sl_UTF8){ (uint8_t *) m9s27, 34 }), err);
-      if (err->exc) { m9ln = 382; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 387; goto L_hdl_m9t1; };
+    bool m9t11 = ((JsonUtf_Cur (c, c_pool, err) < 48u) || (JsonUtf_Cur (c, c_pool, err) > 57u));
+    if (err->exc) { m9ln = 388; goto L_hdl_m9t1; };
+    if (m9t11) {
+      JsonUtf_Fail (c, c_pool, ((m9_sl_UTF8){ (uint8_t *) m9s28, 34 }), err);
+      if (err->exc) { m9ln = 389; goto L_hdl_m9t1; };
     }
     frac = 0.0;
     sc = 0.1;
     for (;;) {
-      bool m9t9 = ((JsonUtf_Cur (c, c_pool, err) >= 48u) && (JsonUtf_Cur (c, c_pool, err) <= 57u));
-      if (err->exc) { m9ln = 384; goto L_hdl_m9t1; };
-      if (!(m9t9)) break;
+      bool m9t12 = ((JsonUtf_Cur (c, c_pool, err) >= 48u) && (JsonUtf_Cur (c, c_pool, err) <= 57u));
+      if (err->exc) { m9ln = 391; goto L_hdl_m9t1; };
+      if (!(m9t12)) break;
       M9_YCHK ();
       { __typeof__(frac) m9v = (frac + (sc * (double)(m9_sub_i64 ((int64_t)(JsonUtf_Cur (c, c_pool, err)), (int64_t)(48u), err))));
-        if (err->exc) { m9ln = 385; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 392; goto L_hdl_m9t1; };
         frac = m9v;
       }
       sc = (sc / 10.0);
       JsonUtf_Bump (c, c_pool, err);
-      if (err->exc) { m9ln = 387; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 394; goto L_hdl_m9t1; };
     }
     r = (r + frac);
   }
-  bool m9t10 = ((JsonUtf_Cur (c, c_pool, err) == 101u) || (JsonUtf_Cur (c, c_pool, err) == 69u));
-  if (err->exc) { m9ln = 391; goto L_hdl_m9t1; };
-  if (m9t10) {
+  bool m9t13 = ((JsonUtf_Cur (c, c_pool, err) == 101u) || (JsonUtf_Cur (c, c_pool, err) == 69u));
+  if (err->exc) { m9ln = 398; goto L_hdl_m9t1; };
+  if (m9t13) {
     isInt = false;
     JsonUtf_Bump (c, c_pool, err);
-    if (err->exc) { m9ln = 393; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 400; goto L_hdl_m9t1; };
     negE = false;
-    bool m9t11 = (JsonUtf_Cur (c, c_pool, err) == 45u);
-    if (err->exc) { m9ln = 395; goto L_hdl_m9t1; };
-    if (m9t11) {
+    bool m9t14 = (JsonUtf_Cur (c, c_pool, err) == 45u);
+    if (err->exc) { m9ln = 402; goto L_hdl_m9t1; };
+    if (m9t14) {
       negE = true;
       JsonUtf_Bump (c, c_pool, err);
-      if (err->exc) { m9ln = 395; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 402; goto L_hdl_m9t1; };
     } else {
-      bool m9t12 = (JsonUtf_Cur (c, c_pool, err) == 43u);
-      if (err->exc) { m9ln = 395; goto L_hdl_m9t1; };
-      if (m9t12) {
+      bool m9t15 = (JsonUtf_Cur (c, c_pool, err) == 43u);
+      if (err->exc) { m9ln = 402; goto L_hdl_m9t1; };
+      if (m9t15) {
         JsonUtf_Bump (c, c_pool, err);
-        if (err->exc) { m9ln = 396; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 403; goto L_hdl_m9t1; };
     } }
-    bool m9t13 = ((JsonUtf_Cur (c, c_pool, err) < 48u) || (JsonUtf_Cur (c, c_pool, err) > 57u));
-    if (err->exc) { m9ln = 397; goto L_hdl_m9t1; };
-    if (m9t13) {
-      JsonUtf_Fail (c, c_pool, ((m9_sl_UTF8){ (uint8_t *) m9s28, 26 }), err);
-      if (err->exc) { m9ln = 398; goto L_hdl_m9t1; };
+    bool m9t16 = ((JsonUtf_Cur (c, c_pool, err) < 48u) || (JsonUtf_Cur (c, c_pool, err) > 57u));
+    if (err->exc) { m9ln = 404; goto L_hdl_m9t1; };
+    if (m9t16) {
+      JsonUtf_Fail (c, c_pool, ((m9_sl_UTF8){ (uint8_t *) m9s29, 26 }), err);
+      if (err->exc) { m9ln = 405; goto L_hdl_m9t1; };
     }
     ex = INT64_C(0);
     for (;;) {
-      bool m9t14 = ((JsonUtf_Cur (c, c_pool, err) >= 48u) && (JsonUtf_Cur (c, c_pool, err) <= 57u));
-      if (err->exc) { m9ln = 400; goto L_hdl_m9t1; };
-      if (!(m9t14)) break;
+      bool m9t17 = ((JsonUtf_Cur (c, c_pool, err) >= 48u) && (JsonUtf_Cur (c, c_pool, err) <= 57u));
+      if (err->exc) { m9ln = 407; goto L_hdl_m9t1; };
+      if (!(m9t17)) break;
       M9_YCHK ();
       if ((ex < INT64_C(1000))) {
         { __typeof__(ex) m9v = m9_sub_i64 (m9_add_i64 (m9_mul_i64 (ex, INT64_C(10), err), (int64_t)(JsonUtf_Cur (c, c_pool, err)), err), (int64_t)(48u), err);
-          if (err->exc) { m9ln = 401; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 408; goto L_hdl_m9t1; };
           ex = m9v;
         }
       }
       JsonUtf_Bump (c, c_pool, err);
-      if (err->exc) { m9ln = 402; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 409; goto L_hdl_m9t1; };
     }
     for (;;) {
       if (!((ex > INT64_C(0)))) break;
@@ -2399,7 +2435,7 @@ static JsonUtf_Node * JsonUtf_ParseNumber (JsonUtf_Cursor * *c, m9_pool *c_pool,
         r = (r * 10.0);
       }
       { __typeof__(ex) m9v = m9_sub_i64 (ex, INT64_C(1), err);
-        if (err->exc) { m9ln = 406; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 413; goto L_hdl_m9t1; };
         ex = m9v;
       }
     }
@@ -2407,27 +2443,27 @@ static JsonUtf_Node * JsonUtf_ParseNumber (JsonUtf_Cursor * *c, m9_pool *c_pool,
   if (neg) {
     r = (- r);
     { __typeof__(ip) m9v = m9_neg_i64 (ip, err);
-      if (err->exc) { m9ln = 409; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 416; goto L_hdl_m9t1; };
       ip = m9v;
     }
   }
   if ((!isInt)) {
     { __typeof__(len) m9v = m9_sub_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, start, err);
-      if (err->exc) { m9ln = 413; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 420; goto L_hdl_m9t1; };
       len = m9v;
     }
     { __typeof__(tb) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), m9_add_i64 (len, INT64_C(1), err), err);
-      if (err->exc) { m9ln = 414; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 421; goto L_hdl_m9t1; };
       tb = m9v;
     }
-    ({ __typeof__ (({ __auto_type m9t15 = tb; int64_t m9t15a = INT64_C(0), m9t15n = len; int64_t m9t15o = m9_chk_slice (m9t15a, m9t15n, m9t15.len, err); (__typeof__(m9t15)){ m9t15.p + m9t15o, err->exc ? 0 : m9t15n }; })) m9cdq = (({ __auto_type m9t15 = tb; int64_t m9t15a = INT64_C(0), m9t15n = len; int64_t m9t15o = m9_chk_slice (m9t15a, m9t15n, m9t15.len, err); (__typeof__(m9t15)){ m9t15.p + m9t15o, err->exc ? 0 : m9t15n }; })); __typeof__ (m9cdq.p) m9cdp = m9cdq.p; int64_t m9cdn = m9cdq.len; __typeof__ (({ __auto_type m9t16 = m9_utf_octets (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->src); int64_t m9t16a = start, m9t16n = len; int64_t m9t16o = m9_chk_slice (m9t16a, m9t16n, m9t16.len, err); (__typeof__(m9t16)){ m9t16.p + m9t16o, err->exc ? 0 : m9t16n }; })) m9csq = (({ __auto_type m9t16 = m9_utf_octets (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->src); int64_t m9t16a = start, m9t16n = len; int64_t m9t16o = m9_chk_slice (m9t16a, m9t16n, m9t16.len, err); (__typeof__(m9t16)){ m9t16.p + m9t16o, err->exc ? 0 : m9t16n }; })); __typeof__ (m9csq.p) m9csp = m9csq.p; int64_t m9csn = m9csq.len; m9_copy ((void *) m9cdp, m9cdn, (const void *) m9csp, m9csn, sizeof (*m9cdp), err); });
-    if (err->exc) { m9ln = 415; goto L_hdl_m9t1; };
+    ({ __typeof__ (({ __auto_type m9t18 = tb; int64_t m9t18a = INT64_C(0), m9t18n = len; int64_t m9t18o = m9_chk_slice (m9t18a, m9t18n, m9t18.len, err); (__typeof__(m9t18)){ m9t18.p + m9t18o, err->exc ? 0 : m9t18n }; })) m9cdq = (({ __auto_type m9t18 = tb; int64_t m9t18a = INT64_C(0), m9t18n = len; int64_t m9t18o = m9_chk_slice (m9t18a, m9t18n, m9t18.len, err); (__typeof__(m9t18)){ m9t18.p + m9t18o, err->exc ? 0 : m9t18n }; })); __typeof__ (m9cdq.p) m9cdp = m9cdq.p; int64_t m9cdn = m9cdq.len; __typeof__ (({ __auto_type m9t19 = m9_utf_octets (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->src); int64_t m9t19a = start, m9t19n = len; int64_t m9t19o = m9_chk_slice (m9t19a, m9t19n, m9t19.len, err); (__typeof__(m9t19)){ m9t19.p + m9t19o, err->exc ? 0 : m9t19n }; })) m9csq = (({ __auto_type m9t19 = m9_utf_octets (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->src); int64_t m9t19a = start, m9t19n = len; int64_t m9t19o = m9_chk_slice (m9t19a, m9t19n, m9t19.len, err); (__typeof__(m9t19)){ m9t19.p + m9t19o, err->exc ? 0 : m9t19n }; })); __typeof__ (m9csq.p) m9csp = m9csq.p; int64_t m9csn = m9csq.len; m9_copy ((void *) m9cdp, m9cdn, (const void *) m9csp, m9csn, sizeof (*m9cdp), err); });
+    if (err->exc) { m9ln = 422; goto L_hdl_m9t1; };
     (*(uint8_t *) m9_at (tb.p, len, tb.len, sizeof (uint8_t), err)) = INT64_C(0);
-    if (err->exc) { m9ln = 416; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 423; goto L_hdl_m9t1; };
     r = (double)(m9_strtod (((void *)(tb).p)));
   }
   { __typeof__(n) m9v = (JsonUtf_Node *) m9_pool_alloc (c_pool, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 419; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 426; goto L_hdl_m9t1; };
     n = m9v;
   }
   n->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Num, .u.Num = { r, ip, isInt } });
@@ -2438,11 +2474,11 @@ static JsonUtf_Node * JsonUtf_ParseNumber (JsonUtf_Cursor * *c, m9_pool *c_pool,
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_IndexError) {
     err->exc = NULL;
-    JsonUtf_Fail (c, c_pool, ((m9_sl_UTF8){ (uint8_t *) m9s29, 22 }), err);
-    if (err->exc) { m9ln = 424; goto L_ret; };
+    JsonUtf_Fail (c, c_pool, ((m9_sl_UTF8){ (uint8_t *) m9s30, 22 }), err);
+    if (err->exc) { m9ln = 431; goto L_ret; };
     err->res = m9res;
     m9ret = (JsonUtf_Node *) m9_pool_alloc (c_pool, sizeof (JsonUtf_Node), 1, err);
-    if (err->exc) { m9ln = 425; goto L_ret; };
+    if (err->exc) { m9ln = 432; goto L_ret; };
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -2469,7 +2505,7 @@ static bool JsonUtf_Match (JsonUtf_Cursor * *c, m9_pool *c_pool, m9_sl_UTF8 lit,
   bool m9ret = false;
   int64_t i = 0; (void) i;
   bool m9t3 = (m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, Text_BLen (lit, err), err) > Text_BLen (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->src, err));
-  if (err->exc) { m9ln = 432; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 439; goto L_hdl_m9t1; };
   if (m9t3) {
     err->res = m9res;
     m9ret = false;
@@ -2478,12 +2514,12 @@ static bool JsonUtf_Match (JsonUtf_Cursor * *c, m9_pool *c_pool, m9_sl_UTF8 lit,
   { __typeof__(i) m9t4to;
   i = INT64_C(0);
   m9t4to = m9_sub_i64 (Text_BLen (lit, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 433; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 440; goto L_hdl_m9t1; };
   if (i <= m9t4to) for (;;) {
-    { __typeof__(m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, i, err)) m9a4 = m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, i, err);
-      if (err->exc) { m9ln = 434; goto L_hdl_m9t1; };
-    bool m9t5 = ((int64_t)(Text_BAt (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->src, m9a4, err)) != (int64_t)(Text_BAt (lit, i, err)));
-    if (err->exc) { m9ln = 434; goto L_hdl_m9t1; };
+    { __typeof__(m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, i, err)) m9a6 = m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, i, err);
+      if (err->exc) { m9ln = 441; goto L_hdl_m9t1; };
+    bool m9t5 = ((int64_t)(Text_BAt (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->src, m9a6, err)) != (int64_t)(Text_BAt (lit, i, err)));
+    if (err->exc) { m9ln = 441; goto L_hdl_m9t1; };
     if (m9t5) {
       err->res = m9res;
       m9ret = false;
@@ -2493,11 +2529,11 @@ static bool JsonUtf_Match (JsonUtf_Cursor * *c, m9_pool *c_pool, m9_sl_UTF8 lit,
     i += 1;
   } }
   { __typeof__(({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos) m9v = m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos, Text_BLen (lit, err), err);
-    if (err->exc) { m9ln = 436; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 443; goto L_hdl_m9t1; };
     ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->pos = m9v;
   }
   { __typeof__(({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->col) m9v = m9_add_i64 (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->col, Text_BLen (lit, err), err);
-    if (err->exc) { m9ln = 437; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 444; goto L_hdl_m9t1; };
     ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->col = m9v;
   }
   err->res = m9res;
@@ -2540,9 +2576,9 @@ static JsonUtf_Node * JsonUtf_MemberNode (JsonUtf_Node * obj, int64_t i, m9_stat
     c = first;
   } break;
   default: {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s30, 15 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s30, 15 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s31, 15 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s31, 15 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 549, m9pn);
+    m9_site (err, 556, m9pn);
     goto L_ret;
   } break;
   } }
@@ -2556,13 +2592,13 @@ static JsonUtf_Node * JsonUtf_MemberNode (JsonUtf_Node * obj, int64_t i, m9_stat
       goto L_ret;
     }
     { __typeof__(n) m9v = m9_add_i64 (n, INT64_C(1), err);
-      if (err->exc) { m9ln = 554; goto L_ret; };
+      if (err->exc) { m9ln = 561; goto L_ret; };
       n = m9v;
     }
     c = p->next;
   }
   m9_raise (err, &m9_exc_IndexError);
-  m9_site (err, 557, m9pn);
+  m9_site (err, 564, m9pn);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -2614,24 +2650,24 @@ static int64_t JsonUtf_HexVal (uint32_t ch, m9_state *err)
   if (((ch >= 48u) && (ch <= 57u))) {
     err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(ch), (int64_t)(48u), err);
-    if (err->exc) { m9ln = 649; goto L_ret; };
+    if (err->exc) { m9ln = 656; goto L_ret; };
     goto L_ret;
   }
   if (((ch >= 97u) && (ch <= 102u))) {
     err->res = m9res;
     m9ret = m9_add_i64 (m9_sub_i64 ((int64_t)(ch), (int64_t)(97u), err), INT64_C(10), err);
-    if (err->exc) { m9ln = 650; goto L_ret; };
+    if (err->exc) { m9ln = 657; goto L_ret; };
     goto L_ret;
   }
   if (((ch >= 65u) && (ch <= 70u))) {
     err->res = m9res;
     m9ret = m9_add_i64 (m9_sub_i64 ((int64_t)(ch), (int64_t)(65u), err), INT64_C(10), err);
-    if (err->exc) { m9ln = 651; goto L_ret; };
+    if (err->exc) { m9ln = 658; goto L_ret; };
     goto L_ret;
   }
   err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
-  if (err->exc) { m9ln = 652; goto L_ret; };
+  if (err->exc) { m9ln = 659; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -2653,11 +2689,11 @@ static int64_t JsonUtf_Hex4 (m9_sl_UTF8 t, int64_t at, m9_state *err)
   int64_t k = 0; (void) k;
   int64_t h = 0; (void) h;
   bool m9t1 = (m9_add_i64 (at, INT64_C(3), err) >= Text_BLen (t, err));
-  if (err->exc) { m9ln = 659; goto L_ret; };
+  if (err->exc) { m9ln = 666; goto L_ret; };
   if (m9t1) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s31, 24 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s31, 24 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s32, 24 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s32, 24 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 659, m9pn);
+    m9_site (err, 666, m9pn);
     goto L_ret;
   }
   v = INT64_C(0);
@@ -2665,24 +2701,24 @@ static int64_t JsonUtf_Hex4 (m9_sl_UTF8 t, int64_t at, m9_state *err)
   k = INT64_C(0);
   m9t3to = INT64_C(3);
   if (k <= m9t3to) for (;;) {
-    { __typeof__(m9_add_i64 (at, k, err)) m9a5 = m9_add_i64 (at, k, err);
-      if (err->exc) { m9ln = 662; goto L_ret; };
-    { __typeof__(Text_BChar (t, m9a5, err)) m9a6 = Text_BChar (t, m9a5, err);
-      if (err->exc) { m9ln = 662; goto L_ret; };
-    { __typeof__(h) m9v = JsonUtf_HexVal (m9a6, err);
-      if (err->exc) { m9ln = 662; goto L_ret; };
+    { __typeof__(m9_add_i64 (at, k, err)) m9a7 = m9_add_i64 (at, k, err);
+      if (err->exc) { m9ln = 669; goto L_ret; };
+    { __typeof__(Text_BChar (t, m9a7, err)) m9a8 = Text_BChar (t, m9a7, err);
+      if (err->exc) { m9ln = 669; goto L_ret; };
+    { __typeof__(h) m9v = JsonUtf_HexVal (m9a8, err);
+      if (err->exc) { m9ln = 669; goto L_ret; };
       h = m9v;
     }
     }
     }
     if ((h < INT64_C(0))) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s32, 25 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s32, 25 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s33, 25 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s33, 25 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
       m9_raise (err, &JsonUtf_TypeMismatch);
-      m9_site (err, 663, m9pn);
+      m9_site (err, 670, m9pn);
       goto L_ret;
     }
     { __typeof__(v) m9v = m9_add_i64 (m9_mul_i64 (v, INT64_C(16), err), h, err);
-      if (err->exc) { m9ln = 664; goto L_ret; };
+      if (err->exc) { m9ln = 671; goto L_ret; };
       v = m9v;
     }
     if ((uint64_t) m9t3to - (uint64_t) k < (uint64_t) 1) break;
@@ -2715,141 +2751,141 @@ static m9_sl_UTF8 JsonUtf_DecodeChars (m9_sl_UTF8 t, m9_state *err)
   int64_t from = 0; (void) from;
   uint32_t ch = 0; (void) ch;
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 682; goto L_ret; };
+    if (err->exc) { m9ln = 689; goto L_ret; };
     d = m9v;
   }
   i = INT64_C(0);
   from = INT64_C(0);
   for (;;) {
     bool m9t1 = (i < Text_BLen (t, err));
-    if (err->exc) { m9ln = 685; goto L_ret; };
+    if (err->exc) { m9ln = 692; goto L_ret; };
     if (!(m9t1)) break;
     M9_YCHK ();
     bool m9t2 = ((int64_t)(Text_BAt (t, i, err)) == INT64_C(92));
-    if (err->exc) { m9ln = 686; goto L_ret; };
+    if (err->exc) { m9ln = 693; goto L_ret; };
     if (m9t2) {
-      { __typeof__(m9_utf_slice (t, from, m9_sub_i64 (i, from, err), err)) m9a7 = m9_utf_slice (t, from, m9_sub_i64 (i, from, err), err);
-        if (err->exc) { m9ln = 687; goto L_ret; };
-      DynStr_Append (&(d), &(scratch), m9a7, err);
-      if (err->exc) { m9ln = 687; goto L_ret; };
+      { __typeof__(m9_utf_slice (t, from, m9_sub_i64 (i, from, err), err)) m9a9 = m9_utf_slice (t, from, m9_sub_i64 (i, from, err), err);
+        if (err->exc) { m9ln = 694; goto L_ret; };
+      DynStr_Append (&(d), &(scratch), m9a9, err);
+      if (err->exc) { m9ln = 694; goto L_ret; };
       }
       bool m9t4 = (m9_add_i64 (i, INT64_C(1), err) >= Text_BLen (t, err));
-      if (err->exc) { m9ln = 688; goto L_ret; };
+      if (err->exc) { m9ln = 695; goto L_ret; };
       if (m9t4) {
-        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s33, 23 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s33, 23 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
+        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s34, 23 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s34, 23 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
         m9_raise (err, &JsonUtf_TypeMismatch);
-        m9_site (err, 688, m9pn);
+        m9_site (err, 695, m9pn);
         goto L_ret;
       }
-      { __typeof__(m9_add_i64 (i, INT64_C(1), err)) m9a8 = m9_add_i64 (i, INT64_C(1), err);
-        if (err->exc) { m9ln = 689; goto L_ret; };
-      { __typeof__(ch) m9v = Text_BChar (t, m9a8, err);
-        if (err->exc) { m9ln = 689; goto L_ret; };
+      { __typeof__(m9_add_i64 (i, INT64_C(1), err)) m9a10 = m9_add_i64 (i, INT64_C(1), err);
+        if (err->exc) { m9ln = 696; goto L_ret; };
+      { __typeof__(ch) m9v = Text_BChar (t, m9a10, err);
+        if (err->exc) { m9ln = 696; goto L_ret; };
         ch = m9v;
       }
       }
       { __typeof__(i) m9v = m9_add_i64 (i, INT64_C(2), err);
-        if (err->exc) { m9ln = 690; goto L_ret; };
+        if (err->exc) { m9ln = 697; goto L_ret; };
         i = m9v;
       }
       if ((((ch == 34u) || (ch == 47u)) || ((int64_t)(ch) == INT64_C(92)))) {
         DynStr_AppendChar (&(d), &(scratch), ch, err);
-        if (err->exc) { m9ln = 691; goto L_ret; };
+        if (err->exc) { m9ln = 698; goto L_ret; };
       } else {
         if ((ch == 98u)) {
           DynStr_AppendChar (&(d), &(scratch), 8u, err);
-          if (err->exc) { m9ln = 692; goto L_ret; };
+          if (err->exc) { m9ln = 699; goto L_ret; };
       } else {
         if ((ch == 116u)) {
           DynStr_AppendChar (&(d), &(scratch), 9u, err);
-          if (err->exc) { m9ln = 693; goto L_ret; };
+          if (err->exc) { m9ln = 700; goto L_ret; };
       } else {
         if ((ch == 110u)) {
           DynStr_AppendChar (&(d), &(scratch), 10u, err);
-          if (err->exc) { m9ln = 694; goto L_ret; };
+          if (err->exc) { m9ln = 701; goto L_ret; };
       } else {
         if ((ch == 102u)) {
           DynStr_AppendChar (&(d), &(scratch), 12u, err);
-          if (err->exc) { m9ln = 695; goto L_ret; };
+          if (err->exc) { m9ln = 702; goto L_ret; };
       } else {
         if ((ch == 114u)) {
           DynStr_AppendChar (&(d), &(scratch), 13u, err);
-          if (err->exc) { m9ln = 696; goto L_ret; };
+          if (err->exc) { m9ln = 703; goto L_ret; };
       } else {
         if ((ch == 117u)) {
           { __typeof__(v) m9v = JsonUtf_Hex4 (t, i, err);
-            if (err->exc) { m9ln = 698; goto L_ret; };
+            if (err->exc) { m9ln = 705; goto L_ret; };
             v = m9v;
           }
           { __typeof__(i) m9v = m9_add_i64 (i, INT64_C(4), err);
-            if (err->exc) { m9ln = 699; goto L_ret; };
+            if (err->exc) { m9ln = 706; goto L_ret; };
             i = m9v;
           }
           if (((v >= INT64_C(55296)) && (v <= INT64_C(56319)))) {
-            bool m9t7 = ({ bool m9t6 = ((m9_add_i64 (i, INT64_C(5), err) < Text_BLen (t, err)) && ((int64_t)(Text_BAt (t, i, err)) == INT64_C(92))); if (m9t6) { { __typeof__(m9_add_i64 (i, INT64_C(1), err)) m9a9 = m9_add_i64 (i, INT64_C(1), err);   if (err->exc) { m9ln = 701; goto L_ret; }; m9t6 = (Text_BIs (t, m9a9, 117u, err)); } } m9t6; });
-            if (err->exc) { m9ln = 701; goto L_ret; };
+            bool m9t7 = ({ bool m9t6 = ((m9_add_i64 (i, INT64_C(5), err) < Text_BLen (t, err)) && ((int64_t)(Text_BAt (t, i, err)) == INT64_C(92))); if (m9t6) { { __typeof__(m9_add_i64 (i, INT64_C(1), err)) m9a11 = m9_add_i64 (i, INT64_C(1), err);   if (err->exc) { m9ln = 708; goto L_ret; }; m9t6 = (Text_BIs (t, m9a11, 117u, err)); } } m9t6; });
+            if (err->exc) { m9ln = 708; goto L_ret; };
             if (m9t7) {
-              { __typeof__(m9_add_i64 (i, INT64_C(2), err)) m9a10 = m9_add_i64 (i, INT64_C(2), err);
-                if (err->exc) { m9ln = 702; goto L_ret; };
-              { __typeof__(lo) m9v = JsonUtf_Hex4 (t, m9a10, err);
-                if (err->exc) { m9ln = 702; goto L_ret; };
+              { __typeof__(m9_add_i64 (i, INT64_C(2), err)) m9a12 = m9_add_i64 (i, INT64_C(2), err);
+                if (err->exc) { m9ln = 709; goto L_ret; };
+              { __typeof__(lo) m9v = JsonUtf_Hex4 (t, m9a12, err);
+                if (err->exc) { m9ln = 709; goto L_ret; };
                 lo = m9v;
               }
               }
               if (((lo < INT64_C(56320)) || (lo > INT64_C(57343)))) {
-                { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s34, 32 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s34, 32 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
+                { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s35, 32 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s35, 32 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
                 m9_raise (err, &JsonUtf_TypeMismatch);
-                m9_site (err, 704, m9pn);
+                m9_site (err, 711, m9pn);
                 goto L_ret;
               }
               { __typeof__(v) m9v = m9_add_i64 (m9_add_i64 (INT64_C(65536), m9_mul_i64 ((m9_sub_i64 (v, INT64_C(55296), err)), INT64_C(1024), err), err), (m9_sub_i64 (lo, INT64_C(56320), err)), err);
-                if (err->exc) { m9ln = 706; goto L_ret; };
+                if (err->exc) { m9ln = 713; goto L_ret; };
                 v = m9v;
               }
               { __typeof__(i) m9v = m9_add_i64 (i, INT64_C(6), err);
-                if (err->exc) { m9ln = 707; goto L_ret; };
+                if (err->exc) { m9ln = 714; goto L_ret; };
                 i = m9v;
               }
             } else {
-              { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s35, 32 })) m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s35, 32 }); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
+              { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s36, 32 })) m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s36, 32 }); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
               m9_raise (err, &JsonUtf_TypeMismatch);
-              m9_site (err, 709, m9pn);
+              m9_site (err, 716, m9pn);
               goto L_ret;
             }
           } else {
             if (((v >= INT64_C(56320)) && (v <= INT64_C(57343)))) {
-              { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s36, 32 })) m9t10 = ((m9_sl_UTF8){ (uint8_t *) m9s36, 32 }); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
+              { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s37, 32 })) m9t10 = ((m9_sl_UTF8){ (uint8_t *) m9s37, 32 }); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
               m9_raise (err, &JsonUtf_TypeMismatch);
-              m9_site (err, 712, m9pn);
+              m9_site (err, 719, m9pn);
               goto L_ret;
           } }
-          { __typeof__(m9_chr (v, err)) m9a11 = m9_chr (v, err);
-            if (err->exc) { m9ln = 714; goto L_ret; };
-          DynStr_AppendChar (&(d), &(scratch), m9a11, err);
-          if (err->exc) { m9ln = 714; goto L_ret; };
+          { __typeof__(m9_chr (v, err)) m9a13 = m9_chr (v, err);
+            if (err->exc) { m9ln = 721; goto L_ret; };
+          DynStr_AppendChar (&(d), &(scratch), m9a13, err);
+          if (err->exc) { m9ln = 721; goto L_ret; };
           }
       } else {
-        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s37, 24 })) m9t11 = ((m9_sl_UTF8){ (uint8_t *) m9s37, 24 }); err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
+        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s38, 24 })) m9t11 = ((m9_sl_UTF8){ (uint8_t *) m9s38, 24 }); err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
         m9_raise (err, &JsonUtf_TypeMismatch);
-        m9_site (err, 716, m9pn);
+        m9_site (err, 723, m9pn);
         goto L_ret;
       } } } } } } }
       from = i;
     } else {
       { __typeof__(i) m9v = m9_add_i64 (i, INT64_C(1), err);
-        if (err->exc) { m9ln = 720; goto L_ret; };
+        if (err->exc) { m9ln = 727; goto L_ret; };
         i = m9v;
       }
     }
   }
-  { __typeof__(m9_utf_slice (t, from, m9_sub_i64 (i, from, err), err)) m9a12 = m9_utf_slice (t, from, m9_sub_i64 (i, from, err), err);
-    if (err->exc) { m9ln = 723; goto L_ret; };
-  DynStr_Append (&(d), &(scratch), m9a12, err);
-  if (err->exc) { m9ln = 723; goto L_ret; };
+  { __typeof__(m9_utf_slice (t, from, m9_sub_i64 (i, from, err), err)) m9a14 = m9_utf_slice (t, from, m9_sub_i64 (i, from, err), err);
+    if (err->exc) { m9ln = 730; goto L_ret; };
+  DynStr_Append (&(d), &(scratch), m9a14, err);
+  if (err->exc) { m9ln = 730; goto L_ret; };
   }
   err->res = m9res;
   m9ret = DynStr_View (d, err);
-  if (err->exc) { m9ln = 724; goto L_ret; };
+  if (err->exc) { m9ln = 731; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -2871,17 +2907,17 @@ static m9_sl_UTF8 JsonUtf_DecodeStr (m9_sl_UTF8 t, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   m9_sl_UTF8 m9ret = {0};
   bool m9t1 = (!JsonUtf_HasBackslash (t, err));
-  if (err->exc) { m9ln = 732; goto L_ret; };
+  if (err->exc) { m9ln = 739; goto L_ret; };
   if (m9t1) {
     err->res = m9res;
     m9ret = t;
     goto L_ret;
   }
   err->res = m9res;
-  { __typeof__(t) m9a13 = t;
-    if (err->exc) { m9ln = 733; goto L_ret; };
-  m9ret = JsonUtf_DecodeChars (m9a13, err);
-  if (err->exc) { m9ln = 733; goto L_ret; };
+  { __typeof__(t) m9a15 = t;
+    if (err->exc) { m9ln = 740; goto L_ret; };
+  m9ret = JsonUtf_DecodeChars (m9a15, err);
+  if (err->exc) { m9ln = 740; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -2904,12 +2940,12 @@ static uint32_t JsonUtf_HexDigit (int64_t v, m9_state *err)
   if ((v < INT64_C(10))) {
     err->res = m9res;
     m9ret = m9_chr (m9_add_i64 ((int64_t)(48u), v, err), err);
-    if (err->exc) { m9ln = 748; goto L_ret; };
+    if (err->exc) { m9ln = 755; goto L_ret; };
     goto L_ret;
   }
   err->res = m9res;
   m9ret = m9_chr (m9_sub_i64 (m9_add_i64 ((int64_t)(97u), v, err), INT64_C(10), err), err);
-  if (err->exc) { m9ln = 749; goto L_ret; };
+  if (err->exc) { m9ln = 756; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -2934,68 +2970,68 @@ static void JsonUtf_EscapeBody (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8
     v = (int64_t)(ch);
     if ((ch == 34u)) {
       DynStr_AppendChar (d, d_pool, 92u, err);
-      if (err->exc) { m9ln = 764; goto L_ret; };
+      if (err->exc) { m9ln = 771; goto L_ret; };
       DynStr_AppendChar (d, d_pool, 34u, err);
-      if (err->exc) { m9ln = 764; goto L_ret; };
+      if (err->exc) { m9ln = 771; goto L_ret; };
     } else {
       if ((v == INT64_C(92))) {
         DynStr_AppendChar (d, d_pool, 92u, err);
-        if (err->exc) { m9ln = 765; goto L_ret; };
+        if (err->exc) { m9ln = 772; goto L_ret; };
         DynStr_AppendChar (d, d_pool, 92u, err);
-        if (err->exc) { m9ln = 765; goto L_ret; };
+        if (err->exc) { m9ln = 772; goto L_ret; };
     } else {
       if ((v == INT64_C(8))) {
         DynStr_AppendChar (d, d_pool, 92u, err);
-        if (err->exc) { m9ln = 766; goto L_ret; };
+        if (err->exc) { m9ln = 773; goto L_ret; };
         DynStr_AppendChar (d, d_pool, 98u, err);
-        if (err->exc) { m9ln = 766; goto L_ret; };
+        if (err->exc) { m9ln = 773; goto L_ret; };
     } else {
       if ((v == INT64_C(9))) {
         DynStr_AppendChar (d, d_pool, 92u, err);
-        if (err->exc) { m9ln = 767; goto L_ret; };
+        if (err->exc) { m9ln = 774; goto L_ret; };
         DynStr_AppendChar (d, d_pool, 116u, err);
-        if (err->exc) { m9ln = 767; goto L_ret; };
+        if (err->exc) { m9ln = 774; goto L_ret; };
     } else {
       if ((v == INT64_C(10))) {
         DynStr_AppendChar (d, d_pool, 92u, err);
-        if (err->exc) { m9ln = 768; goto L_ret; };
+        if (err->exc) { m9ln = 775; goto L_ret; };
         DynStr_AppendChar (d, d_pool, 110u, err);
-        if (err->exc) { m9ln = 768; goto L_ret; };
+        if (err->exc) { m9ln = 775; goto L_ret; };
     } else {
       if ((v == INT64_C(12))) {
         DynStr_AppendChar (d, d_pool, 92u, err);
-        if (err->exc) { m9ln = 769; goto L_ret; };
+        if (err->exc) { m9ln = 776; goto L_ret; };
         DynStr_AppendChar (d, d_pool, 102u, err);
-        if (err->exc) { m9ln = 769; goto L_ret; };
+        if (err->exc) { m9ln = 776; goto L_ret; };
     } else {
       if ((v == INT64_C(13))) {
         DynStr_AppendChar (d, d_pool, 92u, err);
-        if (err->exc) { m9ln = 770; goto L_ret; };
+        if (err->exc) { m9ln = 777; goto L_ret; };
         DynStr_AppendChar (d, d_pool, 114u, err);
-        if (err->exc) { m9ln = 770; goto L_ret; };
+        if (err->exc) { m9ln = 777; goto L_ret; };
     } else {
       if ((v < INT64_C(32))) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s38, 4 }), err);
-        if (err->exc) { m9ln = 772; goto L_ret; };
-        { __typeof__(m9_div_i64 (v, INT64_C(16), err)) m9a14 = m9_div_i64 (v, INT64_C(16), err);
-          if (err->exc) { m9ln = 773; goto L_ret; };
-        { __typeof__(JsonUtf_HexDigit (m9a14, err)) m9a15 = JsonUtf_HexDigit (m9a14, err);
-          if (err->exc) { m9ln = 773; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, m9a15, err);
-        if (err->exc) { m9ln = 773; goto L_ret; };
-        }
-        }
-        { __typeof__(m9_mod_i64 (v, INT64_C(16), err)) m9a16 = m9_mod_i64 (v, INT64_C(16), err);
-          if (err->exc) { m9ln = 774; goto L_ret; };
+        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s39, 4 }), err);
+        if (err->exc) { m9ln = 779; goto L_ret; };
+        { __typeof__(m9_div_i64 (v, INT64_C(16), err)) m9a16 = m9_div_i64 (v, INT64_C(16), err);
+          if (err->exc) { m9ln = 780; goto L_ret; };
         { __typeof__(JsonUtf_HexDigit (m9a16, err)) m9a17 = JsonUtf_HexDigit (m9a16, err);
-          if (err->exc) { m9ln = 774; goto L_ret; };
+          if (err->exc) { m9ln = 780; goto L_ret; };
         DynStr_AppendChar (d, d_pool, m9a17, err);
-        if (err->exc) { m9ln = 774; goto L_ret; };
+        if (err->exc) { m9ln = 780; goto L_ret; };
+        }
+        }
+        { __typeof__(m9_mod_i64 (v, INT64_C(16), err)) m9a18 = m9_mod_i64 (v, INT64_C(16), err);
+          if (err->exc) { m9ln = 781; goto L_ret; };
+        { __typeof__(JsonUtf_HexDigit (m9a18, err)) m9a19 = JsonUtf_HexDigit (m9a18, err);
+          if (err->exc) { m9ln = 781; goto L_ret; };
+        DynStr_AppendChar (d, d_pool, m9a19, err);
+        if (err->exc) { m9ln = 781; goto L_ret; };
         }
         }
     } else {
       DynStr_AppendChar (d, d_pool, ch, err);
-      if (err->exc) { m9ln = 776; goto L_ret; };
+      if (err->exc) { m9ln = 783; goto L_ret; };
     } } } } } } } }
   } }
 L_ret: ;
@@ -3015,14 +3051,14 @@ static void JsonUtf_EmitJStr (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 t
   static const char m9pn[] = "JsonUtf.EmitJStr"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   DynStr_AppendChar (d, d_pool, 34u, err);
-  if (err->exc) { m9ln = 785; goto L_ret; };
-  { __typeof__(t) m9a18 = t;
-    if (err->exc) { m9ln = 786; goto L_ret; };
-  JsonUtf_EscapeBody (d, d_pool, m9a18, err);
-  if (err->exc) { m9ln = 786; goto L_ret; };
+  if (err->exc) { m9ln = 792; goto L_ret; };
+  { __typeof__(t) m9a20 = t;
+    if (err->exc) { m9ln = 793; goto L_ret; };
+  JsonUtf_EscapeBody (d, d_pool, m9a20, err);
+  if (err->exc) { m9ln = 793; goto L_ret; };
   }
   DynStr_AppendChar (d, d_pool, 34u, err);
-  if (err->exc) { m9ln = 787; goto L_ret; };
+  if (err->exc) { m9ln = 794; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -3040,20 +3076,20 @@ static void JsonUtf_EmitNum (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_Node 
   static const char m9pn[] = "JsonUtf.EmitNum"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9t1 = (Text_BLen (n->raw, err) > INT64_C(0));
-  if (err->exc) { m9ln = 828; goto L_ret; };
+  if (err->exc) { m9ln = 835; goto L_ret; };
   if (m9t1) {
-    { __typeof__(n->raw) m9a19 = n->raw;
-      if (err->exc) { m9ln = 828; goto L_ret; };
-    DynStr_Append (d, d_pool, m9a19, err);
-    if (err->exc) { m9ln = 828; goto L_ret; };
+    { __typeof__(n->raw) m9a21 = n->raw;
+      if (err->exc) { m9ln = 835; goto L_ret; };
+    DynStr_Append (d, d_pool, m9a21, err);
+    if (err->exc) { m9ln = 835; goto L_ret; };
     }
   } else {
     if (isInt) {
       DynStr_AppendI64 (d, d_pool, i, err);
-      if (err->exc) { m9ln = 829; goto L_ret; };
+      if (err->exc) { m9ln = 836; goto L_ret; };
   } else {
     JsonUtf_AppendF64 (d, d_pool, r, err);
-    if (err->exc) { m9ln = 830; goto L_ret; };
+    if (err->exc) { m9ln = 837; goto L_ret; };
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -3078,7 +3114,7 @@ static void JsonUtf_EmitVal (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_Node 
   case JsonUtf_Value_Object: {
     JsonUtf_Node * first = m9t1.u.Object.first; (void) first;
     DynStr_AppendChar (d, d_pool, 123u, err);
-    if (err->exc) { m9ln = 841; goto L_ret; };
+    if (err->exc) { m9ln = 848; goto L_ret; };
     c = first;
     sep = false;
     for (;;) {
@@ -3087,36 +3123,36 @@ static void JsonUtf_EmitVal (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_Node 
       M9_YCHK ();
       if (sep) {
         DynStr_AppendChar (d, d_pool, 44u, err);
-        if (err->exc) { m9ln = 846; goto L_ret; };
+        if (err->exc) { m9ln = 853; goto L_ret; };
         if (spaced) {
           DynStr_AppendChar (d, d_pool, 32u, err);
-          if (err->exc) { m9ln = 847; goto L_ret; };
+          if (err->exc) { m9ln = 854; goto L_ret; };
         }
       }
       sep = true;
-      { __typeof__(JsonUtf_DecodeStr (p->name, err)) m9a20 = JsonUtf_DecodeStr (p->name, err);
-        if (err->exc) { m9ln = 850; goto L_ret; };
-      JsonUtf_EmitJStr (d, d_pool, m9a20, err);
-      if (err->exc) { m9ln = 850; goto L_ret; };
+      { __typeof__(JsonUtf_DecodeStr (p->name, err)) m9a22 = JsonUtf_DecodeStr (p->name, err);
+        if (err->exc) { m9ln = 857; goto L_ret; };
+      JsonUtf_EmitJStr (d, d_pool, m9a22, err);
+      if (err->exc) { m9ln = 857; goto L_ret; };
       }
       DynStr_AppendChar (d, d_pool, 58u, err);
-      if (err->exc) { m9ln = 851; goto L_ret; };
+      if (err->exc) { m9ln = 858; goto L_ret; };
       if (spaced) {
         DynStr_AppendChar (d, d_pool, 32u, err);
-        if (err->exc) { m9ln = 852; goto L_ret; };
+        if (err->exc) { m9ln = 859; goto L_ret; };
       }
       JsonUtf_EmitVal (d, d_pool, p, spaced, err);
-      if (err->exc) { m9ln = 853; goto L_ret; };
+      if (err->exc) { m9ln = 860; goto L_ret; };
       c = p->next;
     }
     DynStr_AppendChar (d, d_pool, 125u, err);
-    if (err->exc) { m9ln = 856; goto L_ret; };
+    if (err->exc) { m9ln = 863; goto L_ret; };
   } break;
   case JsonUtf_Value_Arr: {
     JsonUtf_Node * first = m9t1.u.Arr.first; (void) first;
     int64_t count = m9t1.u.Arr.count; (void) count;
     DynStr_AppendChar (d, d_pool, 91u, err);
-    if (err->exc) { m9ln = 858; goto L_ret; };
+    if (err->exc) { m9ln = 865; goto L_ret; };
     c = first;
     sep = false;
     for (;;) {
@@ -3125,26 +3161,26 @@ static void JsonUtf_EmitVal (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_Node 
       M9_YCHK ();
       if (sep) {
         DynStr_AppendChar (d, d_pool, 44u, err);
-        if (err->exc) { m9ln = 863; goto L_ret; };
+        if (err->exc) { m9ln = 870; goto L_ret; };
         if (spaced) {
           DynStr_AppendChar (d, d_pool, 32u, err);
-          if (err->exc) { m9ln = 864; goto L_ret; };
+          if (err->exc) { m9ln = 871; goto L_ret; };
         }
       }
       sep = true;
       JsonUtf_EmitVal (d, d_pool, p, spaced, err);
-      if (err->exc) { m9ln = 867; goto L_ret; };
+      if (err->exc) { m9ln = 874; goto L_ret; };
       c = p->next;
     }
     DynStr_AppendChar (d, d_pool, 93u, err);
-    if (err->exc) { m9ln = 870; goto L_ret; };
+    if (err->exc) { m9ln = 877; goto L_ret; };
   } break;
   case JsonUtf_Value_Str: {
     m9_sl_UTF8 t = m9t1.u.Str.s; (void) t;
-    { __typeof__(JsonUtf_DecodeStr (t, err)) m9a21 = JsonUtf_DecodeStr (t, err);
-      if (err->exc) { m9ln = 871; goto L_ret; };
-    JsonUtf_EmitJStr (d, d_pool, m9a21, err);
-    if (err->exc) { m9ln = 871; goto L_ret; };
+    { __typeof__(JsonUtf_DecodeStr (t, err)) m9a23 = JsonUtf_DecodeStr (t, err);
+      if (err->exc) { m9ln = 878; goto L_ret; };
+    JsonUtf_EmitJStr (d, d_pool, m9a23, err);
+    if (err->exc) { m9ln = 878; goto L_ret; };
     }
   } break;
   case JsonUtf_Value_Num: {
@@ -3152,22 +3188,22 @@ static void JsonUtf_EmitVal (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_Node 
     int64_t i = m9t1.u.Num.i; (void) i;
     bool isInt = m9t1.u.Num.isInt; (void) isInt;
     JsonUtf_EmitNum (d, d_pool, n, r, i, isInt, err);
-    if (err->exc) { m9ln = 872; goto L_ret; };
+    if (err->exc) { m9ln = 879; goto L_ret; };
   } break;
   case JsonUtf_Value_Bool: {
     bool b = m9t1.u.Bool.b; (void) b;
     if (b) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s39, 4 }), err);
-      if (err->exc) { m9ln = 874; goto L_ret; };
+      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s40, 4 }), err);
+      if (err->exc) { m9ln = 881; goto L_ret; };
     } else {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s40, 5 }), err);
-      if (err->exc) { m9ln = 874; goto L_ret; };
+      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s41, 5 }), err);
+      if (err->exc) { m9ln = 881; goto L_ret; };
     }
   } break;
   case JsonUtf_Value_Null:
   {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s41, 4 }), err);
-    if (err->exc) { m9ln = 875; goto L_ret; };
+    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s42, 4 }), err);
+    if (err->exc) { m9ln = 882; goto L_ret; };
   } break;
   default: m9_trap_tag ();
   } }
@@ -3206,17 +3242,17 @@ static void JsonUtf_EmitSorted (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_No
       JsonUtf_Node * p = c;
       if (!(p != NULL)) break;
       { __typeof__(cnt) m9v = m9_add_i64 (cnt, INT64_C(1), err);
-        if (err->exc) { m9ln = 921; goto L_ret; };
+        if (err->exc) { m9ln = 928; goto L_ret; };
         cnt = m9v;
       }
       c = p->next;
     }
     { __typeof__(ms) m9v = M9_POOL_SL (m9_sl_JsonUtf_Nodep, JsonUtf_Node *, d_pool, cnt, err);
-      if (err->exc) { m9ln = 922; goto L_ret; };
+      if (err->exc) { m9ln = 929; goto L_ret; };
       ms = m9v;
     }
     { __typeof__(nms) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, d_pool, cnt, err);
-      if (err->exc) { m9ln = 923; goto L_ret; };
+      if (err->exc) { m9ln = 930; goto L_ret; };
       nms = m9v;
     }
     cnt = INT64_C(0);
@@ -3226,14 +3262,14 @@ static void JsonUtf_EmitSorted (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_No
       if (!(p != NULL)) break;
       M9_YCHK ();
       (*(JsonUtf_Node * *) m9_at (ms.p, cnt, ms.len, sizeof (JsonUtf_Node *), err)) = p;
-      if (err->exc) { m9ln = 927; goto L_ret; };
+      if (err->exc) { m9ln = 934; goto L_ret; };
       { __typeof__((*(m9_sl_UTF8 *) m9_at (nms.p, cnt, nms.len, sizeof (m9_sl_UTF8), err))) m9v = JsonUtf_DecodeStr (p->name, err);
-        if (err->exc) { m9ln = 928; goto L_ret; };
+        if (err->exc) { m9ln = 935; goto L_ret; };
         (*(m9_sl_UTF8 *) m9_at (nms.p, cnt, nms.len, sizeof (m9_sl_UTF8), err)) = m9v;
-        if (err->exc) { m9ln = 928; goto L_ret; };
+        if (err->exc) { m9ln = 935; goto L_ret; };
       }
       { __typeof__(cnt) m9v = m9_add_i64 (cnt, INT64_C(1), err);
-        if (err->exc) { m9ln = 929; goto L_ret; };
+        if (err->exc) { m9ln = 936; goto L_ret; };
         cnt = m9v;
       }
       c = p->next;
@@ -3241,38 +3277,38 @@ static void JsonUtf_EmitSorted (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_No
     { __typeof__(i) m9t2to;
     i = INT64_C(1);
     m9t2to = m9_sub_i64 (cnt, INT64_C(1), err);
-    if (err->exc) { m9ln = 932; goto L_ret; };
+    if (err->exc) { m9ln = 939; goto L_ret; };
     if (i <= m9t2to) for (;;) {
       M9_YCHK ();
       j = i;
       for (;;) {
-        bool m9t4 = ({ bool m9t3 = (j > INT64_C(0)); if (m9t3) { { __typeof__((*(m9_sl_UTF8 *) m9_at (nms.p, j, nms.len, sizeof (m9_sl_UTF8), err))) m9a22 = (*(m9_sl_UTF8 *) m9_at (nms.p, j, nms.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 934; goto L_ret; }; { __typeof__((*(m9_sl_UTF8 *) m9_at (nms.p, m9_sub_i64 (j, INT64_C(1), err), nms.len, sizeof (m9_sl_UTF8), err))) m9a23 = (*(m9_sl_UTF8 *) m9_at (nms.p, m9_sub_i64 (j, INT64_C(1), err), nms.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 934; goto L_ret; }; m9t3 = ((Text_CompareUtf (m9a22, m9a23, err) < INT64_C(0))); } } } m9t3; });
-        if (err->exc) { m9ln = 934; goto L_ret; };
+        bool m9t4 = ({ bool m9t3 = (j > INT64_C(0)); if (m9t3) { { __typeof__((*(m9_sl_UTF8 *) m9_at (nms.p, j, nms.len, sizeof (m9_sl_UTF8), err))) m9a24 = (*(m9_sl_UTF8 *) m9_at (nms.p, j, nms.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 941; goto L_ret; }; { __typeof__((*(m9_sl_UTF8 *) m9_at (nms.p, m9_sub_i64 (j, INT64_C(1), err), nms.len, sizeof (m9_sl_UTF8), err))) m9a25 = (*(m9_sl_UTF8 *) m9_at (nms.p, m9_sub_i64 (j, INT64_C(1), err), nms.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 941; goto L_ret; }; m9t3 = ((Text_CompareUtf (m9a24, m9a25, err) < INT64_C(0))); } } } m9t3; });
+        if (err->exc) { m9ln = 941; goto L_ret; };
         if (!(m9t4)) break;
         { __typeof__(t) m9v = ({ __auto_type m9n = ((*(JsonUtf_Node * *) m9_at (ms.p, j, ms.len, sizeof (JsonUtf_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-          if (err->exc) { m9ln = 935; goto L_ret; };
+          if (err->exc) { m9ln = 942; goto L_ret; };
           t = m9v;
         }
         { __typeof__((*(JsonUtf_Node * *) m9_at (ms.p, j, ms.len, sizeof (JsonUtf_Node *), err))) m9v = ({ __auto_type m9n = ((*(JsonUtf_Node * *) m9_at (ms.p, m9_sub_i64 (j, INT64_C(1), err), ms.len, sizeof (JsonUtf_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-          if (err->exc) { m9ln = 935; goto L_ret; };
+          if (err->exc) { m9ln = 942; goto L_ret; };
           (*(JsonUtf_Node * *) m9_at (ms.p, j, ms.len, sizeof (JsonUtf_Node *), err)) = m9v;
-          if (err->exc) { m9ln = 935; goto L_ret; };
+          if (err->exc) { m9ln = 942; goto L_ret; };
         }
         (*(JsonUtf_Node * *) m9_at (ms.p, m9_sub_i64 (j, INT64_C(1), err), ms.len, sizeof (JsonUtf_Node *), err)) = t;
-        if (err->exc) { m9ln = 935; goto L_ret; };
+        if (err->exc) { m9ln = 942; goto L_ret; };
         { __typeof__(ns) m9v = (*(m9_sl_UTF8 *) m9_at (nms.p, j, nms.len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 936; goto L_ret; };
+          if (err->exc) { m9ln = 943; goto L_ret; };
           ns = m9v;
         }
         { __typeof__((*(m9_sl_UTF8 *) m9_at (nms.p, j, nms.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at (nms.p, m9_sub_i64 (j, INT64_C(1), err), nms.len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 936; goto L_ret; };
+          if (err->exc) { m9ln = 943; goto L_ret; };
           (*(m9_sl_UTF8 *) m9_at (nms.p, j, nms.len, sizeof (m9_sl_UTF8), err)) = m9v;
-          if (err->exc) { m9ln = 936; goto L_ret; };
+          if (err->exc) { m9ln = 943; goto L_ret; };
         }
         (*(m9_sl_UTF8 *) m9_at (nms.p, m9_sub_i64 (j, INT64_C(1), err), nms.len, sizeof (m9_sl_UTF8), err)) = ns;
-        if (err->exc) { m9ln = 936; goto L_ret; };
+        if (err->exc) { m9ln = 943; goto L_ret; };
         { __typeof__(j) m9v = m9_sub_i64 (j, INT64_C(1), err);
-          if (err->exc) { m9ln = 937; goto L_ret; };
+          if (err->exc) { m9ln = 944; goto L_ret; };
           j = m9v;
         }
       }
@@ -3280,42 +3316,42 @@ static void JsonUtf_EmitSorted (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_No
       i += 1;
     } }
     DynStr_AppendChar (d, d_pool, 123u, err);
-    if (err->exc) { m9ln = 940; goto L_ret; };
+    if (err->exc) { m9ln = 947; goto L_ret; };
     sep = false;
     { __typeof__(i) m9t5to;
     i = INT64_C(0);
     m9t5to = m9_sub_i64 (cnt, INT64_C(1), err);
-    if (err->exc) { m9ln = 942; goto L_ret; };
+    if (err->exc) { m9ln = 949; goto L_ret; };
     if (i <= m9t5to) for (;;) {
       M9_YCHK ();
       if (sep) {
         DynStr_AppendChar (d, d_pool, 44u, err);
-        if (err->exc) { m9ln = 943; goto L_ret; };
+        if (err->exc) { m9ln = 950; goto L_ret; };
       }
       sep = true;
-      { __typeof__((*(m9_sl_UTF8 *) m9_at (nms.p, i, nms.len, sizeof (m9_sl_UTF8), err))) m9a24 = (*(m9_sl_UTF8 *) m9_at (nms.p, i, nms.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 945; goto L_ret; };
-      JsonUtf_EmitJStr (d, d_pool, m9a24, err);
-      if (err->exc) { m9ln = 945; goto L_ret; };
+      { __typeof__((*(m9_sl_UTF8 *) m9_at (nms.p, i, nms.len, sizeof (m9_sl_UTF8), err))) m9a26 = (*(m9_sl_UTF8 *) m9_at (nms.p, i, nms.len, sizeof (m9_sl_UTF8), err));
+        if (err->exc) { m9ln = 952; goto L_ret; };
+      JsonUtf_EmitJStr (d, d_pool, m9a26, err);
+      if (err->exc) { m9ln = 952; goto L_ret; };
       }
       DynStr_AppendChar (d, d_pool, 58u, err);
-      if (err->exc) { m9ln = 946; goto L_ret; };
-      { __typeof__(({ __auto_type m9n = ((*(JsonUtf_Node * *) m9_at (ms.p, i, ms.len, sizeof (JsonUtf_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a25 = ({ __auto_type m9n = ((*(JsonUtf_Node * *) m9_at (ms.p, i, ms.len, sizeof (JsonUtf_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-        if (err->exc) { m9ln = 947; goto L_ret; };
-      JsonUtf_EmitSorted (d, d_pool, m9a25, err);
-      if (err->exc) { m9ln = 947; goto L_ret; };
+      if (err->exc) { m9ln = 953; goto L_ret; };
+      { __typeof__(({ __auto_type m9n = ((*(JsonUtf_Node * *) m9_at (ms.p, i, ms.len, sizeof (JsonUtf_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a27 = ({ __auto_type m9n = ((*(JsonUtf_Node * *) m9_at (ms.p, i, ms.len, sizeof (JsonUtf_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
+        if (err->exc) { m9ln = 954; goto L_ret; };
+      JsonUtf_EmitSorted (d, d_pool, m9a27, err);
+      if (err->exc) { m9ln = 954; goto L_ret; };
       }
       if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     DynStr_AppendChar (d, d_pool, 125u, err);
-    if (err->exc) { m9ln = 949; goto L_ret; };
+    if (err->exc) { m9ln = 956; goto L_ret; };
   } break;
   case JsonUtf_Value_Arr: {
     JsonUtf_Node * first = m9t1.u.Arr.first; (void) first;
     int64_t count = m9t1.u.Arr.count; (void) count;
     DynStr_AppendChar (d, d_pool, 91u, err);
-    if (err->exc) { m9ln = 951; goto L_ret; };
+    if (err->exc) { m9ln = 958; goto L_ret; };
     c = first;
     sep = false;
     for (;;) {
@@ -3324,19 +3360,19 @@ static void JsonUtf_EmitSorted (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_No
       M9_YCHK ();
       if (sep) {
         DynStr_AppendChar (d, d_pool, 44u, err);
-        if (err->exc) { m9ln = 955; goto L_ret; };
+        if (err->exc) { m9ln = 962; goto L_ret; };
       }
       sep = true;
       JsonUtf_EmitSorted (d, d_pool, p, err);
-      if (err->exc) { m9ln = 957; goto L_ret; };
+      if (err->exc) { m9ln = 964; goto L_ret; };
       c = p->next;
     }
     DynStr_AppendChar (d, d_pool, 93u, err);
-    if (err->exc) { m9ln = 960; goto L_ret; };
+    if (err->exc) { m9ln = 967; goto L_ret; };
   } break;
   default: {
     JsonUtf_EmitVal (d, d_pool, n, false, err);
-    if (err->exc) { m9ln = 962; goto L_ret; };
+    if (err->exc) { m9ln = 969; goto L_ret; };
   } break;
   } }
 L_ret: ;
@@ -3357,15 +3393,15 @@ static void JsonUtf_Indent (DynStr_DString * *d, m9_pool *d_pool, int64_t depth,
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
   DynStr_AppendChar (d, d_pool, 10u, err);
-  if (err->exc) { m9ln = 981; goto L_ret; };
+  if (err->exc) { m9ln = 988; goto L_ret; };
   { __typeof__(i) m9t1to;
   i = INT64_C(1);
   m9t1to = m9_mul_i64 (depth, INT64_C(2), err);
-  if (err->exc) { m9ln = 982; goto L_ret; };
+  if (err->exc) { m9ln = 989; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     DynStr_AppendChar (d, d_pool, 32u, err);
-    if (err->exc) { m9ln = 982; goto L_ret; };
+    if (err->exc) { m9ln = 989; goto L_ret; };
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
@@ -3398,19 +3434,19 @@ static void JsonUtf_EmitPretty (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_No
       JsonUtf_Node * p = c;
       if (!(p != NULL)) break;
       { __typeof__(cnt) m9v = m9_add_i64 (cnt, INT64_C(1), err);
-        if (err->exc) { m9ln = 996; goto L_ret; };
+        if (err->exc) { m9ln = 1003; goto L_ret; };
         cnt = m9v;
       }
       c = p->next;
     }
     if ((cnt == INT64_C(0))) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s42, 2 }), err);
-      if (err->exc) { m9ln = 997; goto L_ret; };
+      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s43, 2 }), err);
+      if (err->exc) { m9ln = 1004; goto L_ret; };
       goto L_ret;
     }
     c = first;
     DynStr_AppendChar (d, d_pool, 123u, err);
-    if (err->exc) { m9ln = 999; goto L_ret; };
+    if (err->exc) { m9ln = 1006; goto L_ret; };
     sep = false;
     for (;;) {
       JsonUtf_Node * p = c;
@@ -3418,44 +3454,44 @@ static void JsonUtf_EmitPretty (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_No
       M9_YCHK ();
       if (sep) {
         DynStr_AppendChar (d, d_pool, 44u, err);
-        if (err->exc) { m9ln = 1002; goto L_ret; };
+        if (err->exc) { m9ln = 1009; goto L_ret; };
       }
       sep = true;
-      { __typeof__(m9_add_i64 (depth, INT64_C(1), err)) m9a26 = m9_add_i64 (depth, INT64_C(1), err);
-        if (err->exc) { m9ln = 1004; goto L_ret; };
-      JsonUtf_Indent (d, d_pool, m9a26, err);
-      if (err->exc) { m9ln = 1004; goto L_ret; };
-      }
-      { __typeof__(JsonUtf_DecodeStr (p->name, err)) m9a27 = JsonUtf_DecodeStr (p->name, err);
-        if (err->exc) { m9ln = 1005; goto L_ret; };
-      JsonUtf_EmitJStr (d, d_pool, m9a27, err);
-      if (err->exc) { m9ln = 1005; goto L_ret; };
-      }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s43, 2 }), err);
-      if (err->exc) { m9ln = 1006; goto L_ret; };
       { __typeof__(m9_add_i64 (depth, INT64_C(1), err)) m9a28 = m9_add_i64 (depth, INT64_C(1), err);
-        if (err->exc) { m9ln = 1007; goto L_ret; };
-      JsonUtf_EmitPretty (d, d_pool, p, m9a28, err);
-      if (err->exc) { m9ln = 1007; goto L_ret; };
+        if (err->exc) { m9ln = 1011; goto L_ret; };
+      JsonUtf_Indent (d, d_pool, m9a28, err);
+      if (err->exc) { m9ln = 1011; goto L_ret; };
+      }
+      { __typeof__(JsonUtf_DecodeStr (p->name, err)) m9a29 = JsonUtf_DecodeStr (p->name, err);
+        if (err->exc) { m9ln = 1012; goto L_ret; };
+      JsonUtf_EmitJStr (d, d_pool, m9a29, err);
+      if (err->exc) { m9ln = 1012; goto L_ret; };
+      }
+      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s44, 2 }), err);
+      if (err->exc) { m9ln = 1013; goto L_ret; };
+      { __typeof__(m9_add_i64 (depth, INT64_C(1), err)) m9a30 = m9_add_i64 (depth, INT64_C(1), err);
+        if (err->exc) { m9ln = 1014; goto L_ret; };
+      JsonUtf_EmitPretty (d, d_pool, p, m9a30, err);
+      if (err->exc) { m9ln = 1014; goto L_ret; };
       }
       c = p->next;
     }
     JsonUtf_Indent (d, d_pool, depth, err);
-    if (err->exc) { m9ln = 1010; goto L_ret; };
+    if (err->exc) { m9ln = 1017; goto L_ret; };
     DynStr_AppendChar (d, d_pool, 125u, err);
-    if (err->exc) { m9ln = 1011; goto L_ret; };
+    if (err->exc) { m9ln = 1018; goto L_ret; };
   } break;
   case JsonUtf_Value_Arr: {
     JsonUtf_Node * first = m9t1.u.Arr.first; (void) first;
     int64_t count = m9t1.u.Arr.count; (void) count;
     if ((count == INT64_C(0))) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s44, 2 }), err);
-      if (err->exc) { m9ln = 1013; goto L_ret; };
+      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s45, 2 }), err);
+      if (err->exc) { m9ln = 1020; goto L_ret; };
       goto L_ret;
     }
     c = first;
     DynStr_AppendChar (d, d_pool, 91u, err);
-    if (err->exc) { m9ln = 1015; goto L_ret; };
+    if (err->exc) { m9ln = 1022; goto L_ret; };
     sep = false;
     for (;;) {
       JsonUtf_Node * p = c;
@@ -3463,29 +3499,29 @@ static void JsonUtf_EmitPretty (DynStr_DString * *d, m9_pool *d_pool, JsonUtf_No
       M9_YCHK ();
       if (sep) {
         DynStr_AppendChar (d, d_pool, 44u, err);
-        if (err->exc) { m9ln = 1018; goto L_ret; };
+        if (err->exc) { m9ln = 1025; goto L_ret; };
       }
       sep = true;
-      { __typeof__(m9_add_i64 (depth, INT64_C(1), err)) m9a29 = m9_add_i64 (depth, INT64_C(1), err);
-        if (err->exc) { m9ln = 1020; goto L_ret; };
-      JsonUtf_Indent (d, d_pool, m9a29, err);
-      if (err->exc) { m9ln = 1020; goto L_ret; };
+      { __typeof__(m9_add_i64 (depth, INT64_C(1), err)) m9a31 = m9_add_i64 (depth, INT64_C(1), err);
+        if (err->exc) { m9ln = 1027; goto L_ret; };
+      JsonUtf_Indent (d, d_pool, m9a31, err);
+      if (err->exc) { m9ln = 1027; goto L_ret; };
       }
-      { __typeof__(m9_add_i64 (depth, INT64_C(1), err)) m9a30 = m9_add_i64 (depth, INT64_C(1), err);
-        if (err->exc) { m9ln = 1021; goto L_ret; };
-      JsonUtf_EmitPretty (d, d_pool, p, m9a30, err);
-      if (err->exc) { m9ln = 1021; goto L_ret; };
+      { __typeof__(m9_add_i64 (depth, INT64_C(1), err)) m9a32 = m9_add_i64 (depth, INT64_C(1), err);
+        if (err->exc) { m9ln = 1028; goto L_ret; };
+      JsonUtf_EmitPretty (d, d_pool, p, m9a32, err);
+      if (err->exc) { m9ln = 1028; goto L_ret; };
       }
       c = p->next;
     }
     JsonUtf_Indent (d, d_pool, depth, err);
-    if (err->exc) { m9ln = 1024; goto L_ret; };
+    if (err->exc) { m9ln = 1031; goto L_ret; };
     DynStr_AppendChar (d, d_pool, 93u, err);
-    if (err->exc) { m9ln = 1025; goto L_ret; };
+    if (err->exc) { m9ln = 1032; goto L_ret; };
   } break;
   default: {
     JsonUtf_EmitVal (d, d_pool, n, false, err);
-    if (err->exc) { m9ln = 1027; goto L_ret; };
+    if (err->exc) { m9ln = 1034; goto L_ret; };
   } break;
   } }
 L_ret: ;
@@ -3507,7 +3543,7 @@ static m9_sl_UTF8 JsonUtf_CopyStrTo (JsonUtf_Node * *dst, m9_pool *dst_pool, m9_
   m9_sl_UTF8 m9ret = {0};
   err->res = m9res;
   m9ret = m9_utf_from_bytes (dst_pool, m9_utf_octets (s), err);
-  if (err->exc) { m9ln = 1075; goto L_ret; };
+  if (err->exc) { m9ln = 1082; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -3544,13 +3580,13 @@ static void JsonUtf_CopyInto (JsonUtf_Node * *root, m9_pool *root_pool, JsonUtf_
       if (!(p != NULL)) break;
       M9_YCHK ();
       { __typeof__(cc) m9v = (JsonUtf_Node *) m9_pool_alloc (root_pool, sizeof (JsonUtf_Node), 1, err);
-        if (err->exc) { m9ln = 1091; goto L_ret; };
+        if (err->exc) { m9ln = 1098; goto L_ret; };
         cc = m9v;
       }
       JsonUtf_CopyInto (root, root_pool, &(cc), err->res, p, err);
-      if (err->exc) { m9ln = 1092; goto L_ret; };
+      if (err->exc) { m9ln = 1099; goto L_ret; };
       { __typeof__(cc->name) m9v = JsonUtf_CopyStrTo (root, root_pool, p->name, err);
-        if (err->exc) { m9ln = 1093; goto L_ret; };
+        if (err->exc) { m9ln = 1100; goto L_ret; };
         cc->name = m9v;
       }
       cc->next = NULL;
@@ -3577,11 +3613,11 @@ static void JsonUtf_CopyInto (JsonUtf_Node * *root, m9_pool *root_pool, JsonUtf_
       if (!(p != NULL)) break;
       M9_YCHK ();
       { __typeof__(cc) m9v = (JsonUtf_Node *) m9_pool_alloc (root_pool, sizeof (JsonUtf_Node), 1, err);
-        if (err->exc) { m9ln = 1104; goto L_ret; };
+        if (err->exc) { m9ln = 1111; goto L_ret; };
         cc = m9v;
       }
       JsonUtf_CopyInto (root, root_pool, &(cc), err->res, p, err);
-      if (err->exc) { m9ln = 1105; goto L_ret; };
+      if (err->exc) { m9ln = 1112; goto L_ret; };
       cc->next = NULL;
       { JsonUtf_Node * lp = last;
       if (lp != NULL) {
@@ -3591,28 +3627,28 @@ static void JsonUtf_CopyInto (JsonUtf_Node * *root, m9_pool *root_pool, JsonUtf_
       } }
       last = cc;
       { __typeof__(k) m9v = m9_add_i64 (k, INT64_C(1), err);
-        if (err->exc) { m9ln = 1109; goto L_ret; };
+        if (err->exc) { m9ln = 1116; goto L_ret; };
         k = m9v;
       }
       cur = p->next;
     }
     ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Arr, .u.Arr = { head, k } });
     { __typeof__(x) m9v = (JsonUtf_ArrIx *) m9_pool_alloc (root_pool, sizeof (JsonUtf_ArrIx), 1, err);
-      if (err->exc) { m9ln = 1113; goto L_ret; };
+      if (err->exc) { m9ln = 1120; goto L_ret; };
       x = m9v;
     }
     { __typeof__(x->at) m9v = M9_POOL_SL (m9_sl_JsonUtf_Nodep, JsonUtf_Node *, root_pool, k, err);
-      if (err->exc) { m9ln = 1114; goto L_ret; };
+      if (err->exc) { m9ln = 1121; goto L_ret; };
       x->at = m9v;
     }
     JsonUtf_MakeIx (&(x), err->res, head, err);
-    if (err->exc) { m9ln = 1115; goto L_ret; };
+    if (err->exc) { m9ln = 1122; goto L_ret; };
     ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ix = x;
   } break;
   case JsonUtf_Value_Str: {
     m9_sl_UTF8 t = m9t1.u.Str.s; (void) t;
     { __typeof__(({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->v) m9v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Str, .u.Str = { JsonUtf_CopyStrTo (root, root_pool, t, err) } });
-      if (err->exc) { m9ln = 1120; goto L_ret; };
+      if (err->exc) { m9ln = 1127; goto L_ret; };
       ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->v = m9v;
     }
   } break;
@@ -3622,10 +3658,10 @@ static void JsonUtf_CopyInto (JsonUtf_Node * *root, m9_pool *root_pool, JsonUtf_
     bool isInt = m9t1.u.Num.isInt; (void) isInt;
     ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->v = ((JsonUtf_Value){ .tag = JsonUtf_Value_Num, .u.Num = { r, i, isInt } });
     bool m9t2 = (Text_BLen (n->raw, err) > INT64_C(0));
-    if (err->exc) { m9ln = 1123; goto L_ret; };
+    if (err->exc) { m9ln = 1130; goto L_ret; };
     if (m9t2) {
       { __typeof__(({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->raw) m9v = JsonUtf_CopyStrTo (root, root_pool, n->raw, err);
-        if (err->exc) { m9ln = 1123; goto L_ret; };
+        if (err->exc) { m9ln = 1130; goto L_ret; };
         ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->raw = m9v;
       }
     }
@@ -3660,7 +3696,7 @@ static JsonUtf_Value JsonUtf_RawValue (m9_sl_UTF8 text, m9_state *err)
   JsonUtf_Value m9ret = {0};
   JsonUtf_Node * t = NULL; (void) t;
   { __typeof__(t) m9v = JsonUtf_Parse (text, err);
-    if (err->exc) { m9ln = 1251; goto L_ret; };
+    if (err->exc) { m9ln = 1258; goto L_ret; };
     t = m9v;
   }
   { __typeof__(t->v) m9t1 = t->v;
@@ -3674,9 +3710,9 @@ static JsonUtf_Value JsonUtf_RawValue (m9_sl_UTF8 text, m9_state *err)
     goto L_ret;
   } break;
   default: {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s45, 30 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s45, 30 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s46, 30 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s46, 30 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &JsonUtf_TypeMismatch);
-    m9_site (err, 1254, m9pn);
+    m9_site (err, 1261, m9pn);
     goto L_ret;
   } break;
   } }

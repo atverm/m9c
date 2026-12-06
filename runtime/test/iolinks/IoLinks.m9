@@ -1,0 +1,52 @@
+MODULE IoLinks ;
+
+(* IoLinks does one of Io's link and directory calls on the paths it is
+   given, and prints what it answered, one line, for iolinks.py to
+   judge against Python's os:
+
+     IoLinks symlink TARGET PATH     ok, or IOError
+     IoLinks readlink PATH           the target, or IOError
+     IoLinks islink PATH             TRUE or FALSE
+     IoLinks isdir PATH              TRUE or FALSE
+     IoLinks rmdir PATH              ok, or IOError
+     IoLinks rmtree PATH             ok, or IOError: WHAT
+     IoLinks rename FROM TO          ok, or IOError
+
+   Every answer is one line, written as Io answered it. *)
+
+IMPORT Io ;
+IMPORT System ;
+IMPORT Text ;
+
+VAR
+  pool : POOL ;
+  a : SLICE OF STR ;
+  out : STR ;
+
+BEGIN
+  a := System.Args (pool) ;
+  out := 'usage' ;
+  IF LEN (a) = 3 AND Text.Eq (a[0], 'symlink') THEN
+    Io.Symlink (a[1], a[2]) ;
+    out := 'ok'
+  ELSIF LEN (a) = 2 AND Text.Eq (a[0], 'readlink') THEN
+    out := Io.ReadLink (pool, a[1])
+  ELSIF LEN (a) = 2 AND Text.Eq (a[0], 'islink') THEN
+    IF Io.IsLink (a[1]) THEN out := 'TRUE' ELSE out := 'FALSE' END
+  ELSIF LEN (a) = 2 AND Text.Eq (a[0], 'isdir') THEN
+    IF Io.IsDir (a[1]) THEN out := 'TRUE' ELSE out := 'FALSE' END
+  ELSIF LEN (a) = 2 AND Text.Eq (a[0], 'rmdir') THEN
+    Io.RemoveDir (a[1]) ;
+    out := 'ok'
+  ELSIF LEN (a) = 2 AND Text.Eq (a[0], 'rmtree') THEN
+    Io.RemoveTree (a[1]) ;
+    out := 'ok'
+  ELSIF LEN (a) = 3 AND Text.Eq (a[0], 'rename') THEN
+    Io.Rename (a[1], a[2]) ;
+    out := 'ok'
+  END ;
+  Io.WriteLine (out)
+EXCEPT
+| Io.IOError (what) : Io.WriteLine ('IOError: ' + what)
+| ValueRange, IndexError : Io.WriteLine ('raised')
+END IoLinks.

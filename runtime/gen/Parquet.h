@@ -18,11 +18,14 @@
 void Parquet_m9init (m9_state *err);
 
 typedef struct Parquet_Options Parquet_Options;
-typedef struct Parquet_Buf Parquet_Buf;
-typedef struct Parquet_Rd Parquet_Rd;
+typedef struct Parquet_Stream Parquet_Stream;
+typedef struct Parquet_Info Parquet_Info;
 typedef struct Parquet_ColInfo Parquet_ColInfo;
 typedef struct Parquet_Chunk Parquet_Chunk;
-typedef struct Parquet_Meta Parquet_Meta;
+typedef struct Parquet_Footing Parquet_Footing;
+typedef struct Parquet_Buf Parquet_Buf;
+typedef struct Parquet_Mask Parquet_Mask;
+typedef struct Parquet_Rd Parquet_Rd;
 typedef struct Parquet_Sink Parquet_Sink;
 
 #define Parquet_CodecNone INT64_C(0)
@@ -96,6 +99,10 @@ typedef struct { Parquet_ColInfo *p; int64_t len; } m9_sl_Parquet_ColInfo;
 #define M9SL_m9_sl_Parquet_Chunk
 typedef struct { Parquet_Chunk *p; int64_t len; } m9_sl_Parquet_Chunk;
 #endif
+#ifndef M9SL_m9_sl_Parquet_Mask
+#define M9SL_m9_sl_Parquet_Mask
+typedef struct { Parquet_Mask *p; int64_t len; } m9_sl_Parquet_Mask;
+#endif
 #ifndef M9SL_m9_sl_Parquet_Buf
 #define M9SL_m9_sl_Parquet_Buf
 typedef struct { Parquet_Buf *p; int64_t len; } m9_sl_Parquet_Buf;
@@ -111,6 +118,76 @@ struct Parquet_Options {
   bool nulls;
   int64_t codec;
   m9_sl_m9_sl_UTF8 usUtcCols;
+  int64_t rowGroup;
+  m9_sl_m9_sl_UTF8 statCols;
+  m9_sl_m9_sl_UTF8 nullOf;
+  m9_sl_m9_sl_UTF8 nullBy;
+};
+
+typedef struct Parquet_Stream Parquet_Stream;
+struct Parquet_Stream {
+  m9_sl_UTF8 path;
+  Parquet_Options o;
+  bool began;
+  bool ended;
+  bool fixed;
+  int64_t at;
+  int64_t rows;
+  int64_t ngroups;
+  int64_t ncols;
+  m9_sl_m9_sl_UTF8 names;
+  m9_sl_I64 kinds;
+  m9_sl_BOOL opt;
+  m9_sl_BYTE gb;
+  int64_t gn;
+};
+
+typedef struct Parquet_Info Parquet_Info;
+struct Parquet_Info {
+  int64_t rows;
+  int64_t groups;
+  m9_sl_I64 groupRows;
+  m9_sl_m9_sl_UTF8 names;
+  m9_sl_BOOL optional;
+  m9_sl_m9_sl_UTF8 kvK;
+  m9_sl_m9_sl_UTF8 kvV;
+  m9_sl_BOOL hasStat;
+  m9_sl_I64 statMin;
+  m9_sl_I64 statMax;
+  m9_sl_I64 nullCount;
+};
+
+typedef struct Parquet_ColInfo Parquet_ColInfo;
+struct Parquet_ColInfo {
+  m9_sl_UTF8 name;
+  int64_t phys;
+  int64_t conv;
+  bool optional;
+};
+
+typedef struct Parquet_Chunk Parquet_Chunk;
+struct Parquet_Chunk {
+  int64_t codec;
+  int64_t nvals;
+  int64_t off;
+  int64_t dictOff;
+  int64_t size;
+  bool hasStat;
+  int64_t smin;
+  int64_t smax;
+  int64_t snull;
+};
+
+typedef struct Parquet_Footing Parquet_Footing;
+struct Parquet_Footing {
+  int64_t rows;
+  int64_t ncols;
+  m9_sl_Parquet_ColInfo cols;
+  int64_t ngroups;
+  m9_sl_Parquet_Chunk chunks;
+  m9_sl_m9_sl_UTF8 kvKeys;
+  m9_sl_m9_sl_UTF8 kvVals;
+  int64_t nkv;
 };
 
 void Parquet_Write (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, m9_state *err);
@@ -118,8 +195,17 @@ void Parquet_WriteTs (m9_pool *pool, Frame_Ts * ts, m9_sl_UTF8 path, m9_state *e
 void Parquet_WriteX (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, m9_sl_m9_sl_UTF8 kvK, m9_sl_m9_sl_UTF8 kvV, m9_sl_m9_sl_UTF8 nsCols, m9_state *err);
 m9_sl_BYTE Parquet_BytesX (m9_pool *pool, Frame_Fr * f, m9_sl_m9_sl_UTF8 kvK, m9_sl_m9_sl_UTF8 kvV, m9_sl_m9_sl_UTF8 nsCols, m9_state *err);
 void Parquet_WriteOpt (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, Parquet_Options *o, m9_state *err);
+void Parquet_StreamBegin (m9_pool *pool, m9_sl_UTF8 path, Parquet_Options *o, Parquet_Stream *s, m9_pool *s_pool, m9_state *err);
+void Parquet_StreamAdd (m9_pool *pool, Parquet_Stream *s, m9_pool *s_pool, Frame_Fr * f, m9_state *err);
+void Parquet_StreamEnd (m9_pool *pool, Parquet_Stream *s, m9_pool *s_pool, m9_state *err);
 m9_sl_BYTE Parquet_BytesOpt (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m9_state *err);
 Frame_Fr * Parquet_Read (m9_pool *pool, m9_sl_UTF8 path, m9_state *err);
 Frame_Ts * Parquet_TsRead (m9_pool *pool, m9_sl_UTF8 path, m9_state *err);
+Parquet_Footing Parquet_ReadFooting (m9_pool *pool, m9_sl_UTF8 path, m9_state *err);
+Parquet_Info Parquet_InfoOf (m9_pool *pool, Parquet_Footing *m, m9_state *err);
+Frame_Fr * Parquet_ReadGroupsFrom (m9_pool *pool, m9_sl_UTF8 path, Parquet_Footing *m, int64_t g0, int64_t gn, m9_sl_m9_sl_UTF8 cols, m9_sl_UTF8 nullSuffix, m9_state *err);
+Parquet_Footing Parquet_CopyFooting (m9_pool *pool, Parquet_Footing *f, m9_state *err);
+Parquet_Info Parquet_Footer (m9_pool *pool, m9_sl_UTF8 path, m9_state *err);
+Frame_Fr * Parquet_ReadGroups (m9_pool *pool, m9_sl_UTF8 path, int64_t g0, int64_t gn, m9_sl_m9_sl_UTF8 cols, m9_sl_UTF8 nullSuffix, m9_state *err);
 
 #endif

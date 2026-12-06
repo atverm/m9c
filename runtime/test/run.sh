@@ -117,16 +117,17 @@ export M9CACHE="$RW/cache"
   # changes what a program does: the fixture runs each loop both ways
   # and the answers agree, a claim is read once, and a FALSE claim on a
   # range past the slice raises at index 5 with the stores before it
-  # made.  The review page lists each claim, --no-unsafe refuses one,
+  # made.  In a claimed body a call or a conversion inside a subscript
+  # still raises, and a grid of five axes keeps its check.  The review page lists each claim, --no-unsafe refuses one,
   # and only a FOR over a range takes one.  The unchecked accessors are
   # in the fixture's C and in no bootstrap C: nothing but a claimed
   # body names them.
   "$M9C" --run "$INR/Claim.m9" < /dev/null > o10.txt 2>&1 ||
     { echo "FAIL: inrange/Claim did not run:"; tail -3 o10.txt; exit 1; }
-  printf '1.0 5.0\nslice sums agree: 2015\narray sums agree: 49\ngrid sums agree: 1654.0\ncall sums agree: 13.8\nthe third claim raised; claims read: 3\nIndexError 5 of 5, v[4] = 4.0\n' > want10.txt
+  printf '1.0 5.0\nslice sums agree: 2015\narray sums agree: 49\ngrid sums agree: 1654.0\ncall sums agree: 13.8\na call in a claimed subscript raised at 3\na conversion in a claimed subscript raised after 2\na grid of five axes in a claimed body raised: 2 of 2 after 1\nthe third claim raised; claims read: 3\nIndexError 5 of 5, v[4] = 4.0\n' > want10.txt
   cmp -s o10.txt want10.txt || { echo "FAIL: inrange/Claim said:"; cat o10.txt; exit 1; }
-  "$M9C" --review "$INR/Claim.m9" 2> /dev/null | grep -q '^  INRANGE claims  *16  ' ||
-    { echo "FAIL: --review does not list Claim's sixteen INRANGE claims"; exit 1; }
+  "$M9C" --review "$INR/Claim.m9" 2> /dev/null | grep -q '^  INRANGE claims  *19  ' ||
+    { echo "FAIL: --review does not list Claim's nineteen INRANGE claims"; exit 1; }
   # A program's page lists the claims of the modules it imports: Main
   # has none of its own and Kern has two.  Plain has none and is not
   # named, and a module's own page has no such section.
@@ -224,6 +225,36 @@ export M9CACHE="$RW/cache"
     { echo "FAIL: RAISE payloads were read back wrong:"; cat o9.txt; exit 1; }
   printf 'pool wrong 0 of 1000\nplus wrong 0 of 1000\nrethrow wrong 0 of 1000\nnested wrong 0 of 2000\n' > want9.txt
   cmp -s o9.txt want9.txt || { echo "FAIL: RaisePayload said:"; cat o9.txt; exit 1; }
+  # A RAISE's arguments are all evaluated before its payload is
+  # written: a later argument's call that raises and catches an
+  # exception with fields wrote the slots already filled, up to 0.29.3
+  # (agweb's register handler answered HTTP status 1, 2026-12-04).
+  cp "$FIX/RaiseOrder.m9" src/
+  "$M9C" --run src/RaiseOrder.m9 < /dev/null > oRaiseOrder.txt 2>&1 ||
+    { echo "FAIL: a RAISE's payload was overwritten by a later argument:"; cat oRaiseOrder.txt; exit 1; }
+  printf 'integer wrong 0 of 100\nreal wrong 0 of 100\nstring wrong 0 of 100\n' > wantRaiseOrder.txt
+  cmp -s oRaiseOrder.txt wantRaiseOrder.txt || { echo "FAIL: RaiseOrder said:"; cat oRaiseOrder.txt; exit 1; }
+  # The wire boundary lends an ARRAY OF BYTE as a slice: it reached C as
+  # the array's struct until 2026-12-04 (the GeoTIFF reader's GetF64).
+  cp "$FIX/BytesArray.m9" src/
+  "$M9C" --run src/BytesArray.m9 < /dev/null > oBytesArray.txt 2>&1 ||
+    { echo "FAIL: an ARRAY OF BYTE at the wire boundary:"; cat oBytesArray.txt; exit 1; }
+  printf 'array 8: 0000000000000440\narray 4: -0.75\narray 2: IndexError\n' > wantBytesArray.txt
+  cmp -s oBytesArray.txt wantBytesArray.txt || { echo "FAIL: BytesArray said:"; cat oBytesArray.txt; exit 1; }
+  # The compiler's options may follow --run, before the file: until
+  # 2026-12-05 `--run -I DIR' said "cannot find: -I".  The words after
+  # the file stay the program's, its `-v' too.
+  mkdir -p lib2 src2 && cp "$FIX/RunHelper.m9" lib2/ && cp "$FIX/RunEcho.m9" src2/
+  st=0
+  printf '' | "$M9C" --run -I lib2 src2/RunEcho.m9 one -v > oRunOpts.txt 2> eRunOpts.txt || st=$?
+  [ $st = 2 ] || { echo "FAIL: --run -I DIR FILE: status $st, wanted 2 (its two words)"; cat eRunOpts.txt oRunOpts.txt; exit 1; }
+  grep -qx 'arg one' oRunOpts.txt && grep -qx 'arg -v' oRunOpts.txt ||
+    { echo "FAIL: --run -I DIR FILE did not hand the program its words:"; cat oRunOpts.txt; exit 1; }
+  # NEW takes a C type by its qualified name, as an alias of it
+  cp "$FIX/NewCType.m9" "$FIX/NewCMain.m9" src/
+  "$M9C" --run src/NewCMain.m9 < /dev/null > oNewC.txt 2>&1 ||
+    { echo "FAIL: NEW (C.MutPtr, n):"; cat oNewC.txt; exit 1; }
+  [ "$(cat oNewC.txt)" = 6 ] || { echo "FAIL: NewCMain said:"; cat oNewC.txt; exit 1; }
   # Test --show of an exported variable whose TYPE is a module the cell
   # does not import: ShObs.f is a PTR Frame.Fr.  The NULL test on a
   # value read out of a module variable (2026-10-21) named the type,

@@ -1952,8 +1952,12 @@ Regex_Re * Regex_Compile (m9_pool *pool, m9_sl_UTF8 pattern, m9_sl_UTF8 flags, m
       if ((c == 115u)) {
         ps.da = true;
     } else {
-      { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s0, 17 }), m9_utf_of_char (err->res, c, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s1, 26 }), err)) m9t2 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s0, 17 }), m9_utf_of_char (err->res, c, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s1, 26 }), err); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
-      err->i[0] = m9_neg_i64 (INT64_C(1), err);
+      {
+        __auto_type m9t2 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s0, 17 }), m9_utf_of_char (err->res, c, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s1, 26 }), err);
+        __auto_type m9t3 = m9_neg_i64 (INT64_C(1), err);
+      { __typeof__(m9t2) m9t4 = m9t2; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+      err->i[0] = m9t3;
+      }
       m9_raise (err, &Regex_BadPattern);
       m9_site (err, 1382, m9pn);
       goto L_ret;
@@ -1962,8 +1966,12 @@ Regex_Re * Regex_Compile (m9_pool *pool, m9_sl_UTF8 pattern, m9_sl_UTF8 flags, m
     i += 1;
   } }
   if ((ps.ci && ps.uni)) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s2, 75 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 75 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
-    err->i[0] = m9_neg_i64 (INT64_C(1), err);
+    {
+      __auto_type m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 75 });
+      __auto_type m9t6 = m9_neg_i64 (INT64_C(1), err);
+    { __typeof__(m9t5) m9t7 = m9t5; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
+    err->i[0] = m9t6;
+    }
     m9_raise (err, &Regex_BadPattern);
     m9_site (err, 1386, m9pn);
     goto L_ret;
@@ -1972,11 +1980,15 @@ Regex_Re * Regex_Compile (m9_pool *pool, m9_sl_UTF8 pattern, m9_sl_UTF8 flags, m
     if (err->exc) { m9ln = 1388; goto L_ret; };
     root = m9v;
   }
-  bool m9t4 = (!Regex_AtEnd (&(ps), err->res, err));
+  bool m9t8 = (!Regex_AtEnd (&(ps), err->res, err));
   if (err->exc) { m9ln = 1389; goto L_ret; };
-  if (m9t4) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s3, 22 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s3, 22 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
-    err->i[0] = ps.pos;
+  if (m9t8) {
+    {
+      __auto_type m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s3, 22 });
+      __auto_type m9t10 = ps.pos;
+    { __typeof__(m9t9) m9t11 = m9t9; err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
+    err->i[0] = m9t10;
+    }
     m9_raise (err, &Regex_BadPattern);
     m9_site (err, 1390, m9pn);
     goto L_ret;
@@ -3321,8 +3333,12 @@ static int64_t Regex_Emit (Regex_Re * *re, m9_pool *re_pool, int64_t op, int64_t
   m9_sl_I64 ny = {0}; (void) ny;
   int64_t i = 0; (void) i;
   if ((({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n >= Regex_MaxInst)) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s4, 55 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s4, 55 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-    err->i[0] = INT64_C(0);
+    {
+      __auto_type m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s4, 55 });
+      __auto_type m9t2 = INT64_C(0);
+    { __typeof__(m9t1) m9t3 = m9t1; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
+    err->i[0] = m9t2;
+    }
     m9_raise (err, &Regex_BadPattern);
     m9_site (err, 612, m9pn);
     goto L_ret;
@@ -3340,11 +3356,11 @@ static int64_t Regex_Emit (Regex_Re * *re, m9_pool *re_pool, int64_t op, int64_t
       if (err->exc) { m9ln = 617; goto L_ret; };
       ny = m9v;
     }
-    { __typeof__(i) m9t2to;
+    { __typeof__(i) m9t4to;
     i = INT64_C(0);
-    m9t2to = m9_sub_i64 (({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n, INT64_C(1), err);
+    m9t4to = m9_sub_i64 (({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n, INT64_C(1), err);
     if (err->exc) { m9ln = 618; goto L_ret; };
-    if (i <= m9t2to) for (;;) {
+    if (i <= m9t4to) for (;;) {
       { __typeof__((*(int64_t *) m9_at (no.p, i, no.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->op.p, i, ({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->op.len, sizeof (int64_t), err));
         if (err->exc) { m9ln = 618; goto L_ret; };
         (*(int64_t *) m9_at (no.p, i, no.len, sizeof (int64_t), err)) = m9v;
@@ -3360,7 +3376,7 @@ static int64_t Regex_Emit (Regex_Re * *re, m9_pool *re_pool, int64_t op, int64_t
         (*(int64_t *) m9_at (ny.p, i, ny.len, sizeof (int64_t), err)) = m9v;
         if (err->exc) { m9ln = 618; goto L_ret; };
       }
-      if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     ({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->op = no;
@@ -3476,8 +3492,12 @@ static void Regex_Fail (Regex_Parser *ps, m9_pool *ps_pool, m9_sl_UTF8 msg, int6
   err->res = &m9frame;
   static const char m9pn[] = "Regex.Fail"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__(msg) m9t1 = msg; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-  err->i[0] = at;
+  {
+    __auto_type m9t1 = msg;
+    __auto_type m9t2 = at;
+  { __typeof__(m9t1) m9t3 = m9t1; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
+  err->i[0] = m9t2;
+  }
   m9_raise (err, &Regex_BadPattern);
   m9_site (err, 662, m9pn);
   goto L_ret;
@@ -4990,8 +5010,12 @@ static Regex_Node * Regex_Seq (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, 
       bool m9t2 = Regex_Quant (ps, ps_pool, &(min), &(max), &(width), err);
       if (err->exc) { m9ln = 1183; goto L_ret; };
       if (m9t2) {
-        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s44, 17 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s44, 17 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
-        err->i[0] = at;
+        {
+          __auto_type m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s44, 17 });
+          __auto_type m9t4 = at;
+        { __typeof__(m9t3) m9t5 = m9t3; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
+        err->i[0] = m9t4;
+        }
         m9_raise (err, &Regex_BadPattern);
         m9_site (err, 1188, m9pn);
         goto L_ret;
@@ -5003,9 +5027,9 @@ static Regex_Node * Regex_Seq (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, 
         item = m9v;
       }
     } } } } } } }
-    bool m9t4 = Regex_Quant (ps, ps_pool, &(min), &(max), &(width), err);
+    bool m9t6 = Regex_Quant (ps, ps_pool, &(min), &(max), &(width), err);
     if (err->exc) { m9ln = 1193; goto L_ret; };
-    if (m9t4) {
+    if (m9t6) {
       if (((!some) || (item->kind == Regex_NAssert))) {
         Regex_Fail (ps, ps_pool, ((m9_sl_UTF8){ (uint8_t *) m9s45, 17 }), (*ps).pos, err);
         if (err->exc) { m9ln = 1194; goto L_ret; };
@@ -5030,22 +5054,22 @@ static Regex_Node * Regex_Seq (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, 
         }
       }
       lazy = false;
-      bool m9t5 = ((Regex_Cur (ps, ps_pool, err) == 63u) && (!Regex_AtEnd (ps, ps_pool, err)));
+      bool m9t7 = ((Regex_Cur (ps, ps_pool, err) == 63u) && (!Regex_AtEnd (ps, ps_pool, err)));
       if (err->exc) { m9ln = 1202; goto L_ret; };
-      if (m9t5) {
+      if (m9t7) {
         lazy = true;
         Regex_Advance (ps, ps_pool, err);
         if (err->exc) { m9ln = 1202; goto L_ret; };
       } else {
-        bool m9t6 = ((Regex_Cur (ps, ps_pool, err) == 43u) && (!Regex_AtEnd (ps, ps_pool, err)));
+        bool m9t8 = ((Regex_Cur (ps, ps_pool, err) == 43u) && (!Regex_AtEnd (ps, ps_pool, err)));
         if (err->exc) { m9ln = 1202; goto L_ret; };
-        if (m9t6) {
+        if (m9t8) {
           Regex_Fail (ps, ps_pool, ((m9_sl_UTF8){ (uint8_t *) m9s48, 77 }), at, err);
           if (err->exc) { m9ln = 1204; goto L_ret; };
       } }
-      bool m9t7 = Regex_Quant (ps, ps_pool, &(min), &(max), &(width), err);
+      bool m9t9 = Regex_Quant (ps, ps_pool, &(min), &(max), &(width), err);
       if (err->exc) { m9ln = 1206; goto L_ret; };
-      if (m9t7) {
+      if (m9t9) {
         Regex_Fail (ps, ps_pool, ((m9_sl_UTF8){ (uint8_t *) m9s49, 15 }), (*ps).pos, err);
         if (err->exc) { m9ln = 1206; goto L_ret; };
       }
@@ -6131,8 +6155,12 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
       bool m9t3 = (m9_add_i64 (i, INT64_C(1), err) >= Text_BLen (repl, err));
       if (err->exc) { m9ln = 1698; goto L_ret; };
       if (m9t3) {
-        { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s50, 46 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s50, 46 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
-        err->i[0] = m9_neg_i64 (INT64_C(1), err);
+        {
+          __auto_type m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s50, 46 });
+          __auto_type m9t5 = m9_neg_i64 (INT64_C(1), err);
+        { __typeof__(m9t4) m9t6 = m9t4; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
+        err->i[0] = m9t5;
+        }
         m9_raise (err, &Regex_BadPattern);
         m9_site (err, 1700, m9pn);
         goto L_ret;
@@ -6156,11 +6184,15 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
         g = m9v;
       }
       if ((c == 103u)) {
-        bool m9t6 = ((i >= Text_BLen (repl, err)) || (!Text_BIs (repl, i, 60u, err)));
+        bool m9t8 = ((i >= Text_BLen (repl, err)) || (!Text_BIs (repl, i, 60u, err)));
         if (err->exc) { m9ln = 1708; goto L_ret; };
-        if (m9t6) {
-          { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s51, 28 })) m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s51, 28 }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
-          err->i[0] = m9_neg_i64 (INT64_C(1), err);
+        if (m9t8) {
+          {
+            __auto_type m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s51, 28 });
+            __auto_type m9t10 = m9_neg_i64 (INT64_C(1), err);
+          { __typeof__(m9t9) m9t11 = m9t9; err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
+          err->i[0] = m9t10;
+          }
           m9_raise (err, &Regex_BadPattern);
           m9_site (err, 1709, m9pn);
           goto L_ret;
@@ -6171,9 +6203,9 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
         }
         at = i;
         for (;;) {
-          bool m9t8 = ((i < Text_BLen (repl, err)) && (!Text_BIs (repl, i, 62u, err)));
+          bool m9t12 = ((i < Text_BLen (repl, err)) && (!Text_BIs (repl, i, 62u, err)));
           if (err->exc) { m9ln = 1713; goto L_ret; };
-          if (!(m9t8)) break;
+          if (!(m9t12)) break;
           { __typeof__(i) m9v = m9_add_i64 (i, INT64_C(1), err);
             if (err->exc) { m9ln = 1713; goto L_ret; };
             i = m9v;
@@ -6183,11 +6215,15 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
           if (err->exc) { m9ln = 1714; goto L_ret; };
           name = m9v;
         }
-        bool m9t10 = (i >= Text_BLen (repl, err));
+        bool m9t14 = (i >= Text_BLen (repl, err));
         if (err->exc) { m9ln = 1715; goto L_ret; };
-        if (m9t10) {
-          { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s52, 28 })) m9t11 = ((m9_sl_UTF8){ (uint8_t *) m9s52, 28 }); err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
-          err->i[0] = m9_neg_i64 (INT64_C(1), err);
+        if (m9t14) {
+          {
+            __auto_type m9t15 = ((m9_sl_UTF8){ (uint8_t *) m9s52, 28 });
+            __auto_type m9t16 = m9_neg_i64 (INT64_C(1), err);
+          { __typeof__(m9t15) m9t17 = m9t15; err->s[0].p = m9t17.p; err->s[0].len = m9t17.len; m9_pay_keep (err, 0, sizeof (*m9t17.p)); }
+          err->i[0] = m9t16;
+          }
           m9_raise (err, &Regex_BadPattern);
           m9_site (err, 1715, m9pn);
           goto L_ret;
@@ -6196,33 +6232,41 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
           if (err->exc) { m9ln = 1716; goto L_ret; };
           i = m9v;
         }
-        bool m9t12 = (Text_BLen (name, err) == INT64_C(0));
+        bool m9t18 = (Text_BLen (name, err) == INT64_C(0));
         if (err->exc) { m9ln = 1717; goto L_ret; };
-        if (m9t12) {
-          { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s53, 37 })) m9t13 = ((m9_sl_UTF8){ (uint8_t *) m9s53, 37 }); err->s[0].p = m9t13.p; err->s[0].len = m9t13.len; m9_pay_keep (err, 0, sizeof (*m9t13.p)); }
-          err->i[0] = m9_neg_i64 (INT64_C(1), err);
+        if (m9t18) {
+          {
+            __auto_type m9t19 = ((m9_sl_UTF8){ (uint8_t *) m9s53, 37 });
+            __auto_type m9t20 = m9_neg_i64 (INT64_C(1), err);
+          { __typeof__(m9t19) m9t21 = m9t19; err->s[0].p = m9t21.p; err->s[0].len = m9t21.len; m9_pay_keep (err, 0, sizeof (*m9t21.p)); }
+          err->i[0] = m9t20;
+          }
           m9_raise (err, &Regex_BadPattern);
           m9_site (err, 1717, m9pn);
           goto L_ret;
         }
         { __typeof__(Text_BChar (name, INT64_C(0), err)) m9a60 = Text_BChar (name, INT64_C(0), err);
           if (err->exc) { m9ln = 1718; goto L_ret; };
-        bool m9t14 = Regex_IsDigit (m9a60, err);
+        bool m9t22 = Regex_IsDigit (m9a60, err);
         if (err->exc) { m9ln = 1718; goto L_ret; };
-        if (m9t14) {
+        if (m9t22) {
           g = INT64_C(0);
-          { __typeof__(k) m9t15to;
+          { __typeof__(k) m9t23to;
           k = INT64_C(0);
-          m9t15to = m9_sub_i64 (Text_BLen (name, err), INT64_C(1), err);
+          m9t23to = m9_sub_i64 (Text_BLen (name, err), INT64_C(1), err);
           if (err->exc) { m9ln = 1720; goto L_ret; };
-          if (k <= m9t15to) for (;;) {
+          if (k <= m9t23to) for (;;) {
             { __typeof__(Text_BChar (name, k, err)) m9a61 = Text_BChar (name, k, err);
               if (err->exc) { m9ln = 1721; goto L_ret; };
-            bool m9t16 = (!Regex_IsDigit (m9a61, err));
+            bool m9t24 = (!Regex_IsDigit (m9a61, err));
             if (err->exc) { m9ln = 1721; goto L_ret; };
-            if (m9t16) {
-              { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s54, 28 }), name, err)) m9t17 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s54, 28 }), name, err); err->s[0].p = m9t17.p; err->s[0].len = m9t17.len; m9_pay_keep (err, 0, sizeof (*m9t17.p)); }
-              err->i[0] = m9_neg_i64 (INT64_C(1), err);
+            if (m9t24) {
+              {
+                __auto_type m9t25 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s54, 28 }), name, err);
+                __auto_type m9t26 = m9_neg_i64 (INT64_C(1), err);
+              { __typeof__(m9t25) m9t27 = m9t25; err->s[0].p = m9t27.p; err->s[0].len = m9t27.len; m9_pay_keep (err, 0, sizeof (*m9t27.p)); }
+              err->i[0] = m9t26;
+              }
               m9_raise (err, &Regex_BadPattern);
               m9_site (err, 1722, m9pn);
               goto L_ret;
@@ -6233,7 +6277,7 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
                 g = m9v;
               }
             }
-            if ((uint64_t) m9t15to - (uint64_t) k < (uint64_t) 1) break;
+            if ((uint64_t) m9t23to - (uint64_t) k < (uint64_t) 1) break;
             k += 1;
           } }
         } else {
@@ -6242,24 +6286,28 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
             g = m9v;
           }
           if ((g < INT64_C(0))) {
-            { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s55, 19 }), name, err)) m9t18 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s55, 19 }), name, err); err->s[0].p = m9t18.p; err->s[0].len = m9t18.len; m9_pay_keep (err, 0, sizeof (*m9t18.p)); }
-            err->i[0] = m9_neg_i64 (INT64_C(1), err);
+            {
+              __auto_type m9t28 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s55, 19 }), name, err);
+              __auto_type m9t29 = m9_neg_i64 (INT64_C(1), err);
+            { __typeof__(m9t28) m9t30 = m9t28; err->s[0].p = m9t30.p; err->s[0].len = m9t30.len; m9_pay_keep (err, 0, sizeof (*m9t30.p)); }
+            err->i[0] = m9t29;
+            }
             m9_raise (err, &Regex_BadPattern);
             m9_site (err, 1728, m9pn);
             goto L_ret;
           }
         } }
       } else {
-        bool m9t19 = (Regex_IsDigit (c, err) && (c != 48u));
+        bool m9t31 = (Regex_IsDigit (c, err) && (c != 48u));
         if (err->exc) { m9ln = 1728; goto L_ret; };
-        if (m9t19) {
+        if (m9t31) {
           { __typeof__(g) m9v = m9_sub_i64 ((int64_t)(c), INT64_C(48), err);
             if (err->exc) { m9ln = 1731; goto L_ret; };
             g = m9v;
           }
-          bool m9t21 = ({ bool m9t20 = (i < Text_BLen (repl, err)); if (m9t20) { { __typeof__(Text_BChar (repl, i, err)) m9a62 = Text_BChar (repl, i, err);   if (err->exc) { m9ln = 1732; goto L_ret; }; m9t20 = (Regex_IsDigit (m9a62, err)); } } m9t20; });
+          bool m9t33 = ({ bool m9t32 = (i < Text_BLen (repl, err)); if (m9t32) { { __typeof__(Text_BChar (repl, i, err)) m9a62 = Text_BChar (repl, i, err);   if (err->exc) { m9ln = 1732; goto L_ret; }; m9t32 = (Regex_IsDigit (m9a62, err)); } } m9t32; });
           if (err->exc) { m9ln = 1732; goto L_ret; };
-          if (m9t21) {
+          if (m9t33) {
             { __typeof__(g) m9v = m9_sub_i64 (m9_add_i64 (m9_mul_i64 (g, INT64_C(10), err), (int64_t)(Text_BAt (repl, i, err)), err), INT64_C(48), err);
               if (err->exc) { m9ln = 1733; goto L_ret; };
               g = m9v;
@@ -6286,11 +6334,15 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
           DynStr_AppendChar (d, d_pool, 92u, err);
           if (err->exc) { m9ln = 1739; goto L_ret; };
       } else {
-        bool m9t22 = (Regex_IsAsciiLetter (c, err) || (c == 48u));
+        bool m9t34 = (Regex_IsAsciiLetter (c, err) || (c == 48u));
         if (err->exc) { m9ln = 1739; goto L_ret; };
-        if (m9t22) {
-          { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s56, 12 }), m9_utf_of_char (err->res, c, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s57, 19 }), err)) m9t23 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s56, 12 }), m9_utf_of_char (err->res, c, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s57, 19 }), err); err->s[0].p = m9t23.p; err->s[0].len = m9t23.len; m9_pay_keep (err, 0, sizeof (*m9t23.p)); }
-          err->i[0] = m9_neg_i64 (INT64_C(1), err);
+        if (m9t34) {
+          {
+            __auto_type m9t35 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s56, 12 }), m9_utf_of_char (err->res, c, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s57, 19 }), err);
+            __auto_type m9t36 = m9_neg_i64 (INT64_C(1), err);
+          { __typeof__(m9t35) m9t37 = m9t35; err->s[0].p = m9t37.p; err->s[0].len = m9t37.len; m9_pay_keep (err, 0, sizeof (*m9t37.p)); }
+          err->i[0] = m9t36;
+          }
           m9_raise (err, &Regex_BadPattern);
           m9_site (err, 1741, m9pn);
           goto L_ret;
@@ -6302,15 +6354,19 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
       } } } } } } }
       if ((g >= INT64_C(0))) {
         if ((g > re->ngroups)) {
-          { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s58, 42 })) m9t24 = ((m9_sl_UTF8){ (uint8_t *) m9s58, 42 }); err->s[0].p = m9t24.p; err->s[0].len = m9t24.len; m9_pay_keep (err, 0, sizeof (*m9t24.p)); }
-          err->i[0] = m9_neg_i64 (INT64_C(1), err);
+          {
+            __auto_type m9t38 = ((m9_sl_UTF8){ (uint8_t *) m9s58, 42 });
+            __auto_type m9t39 = m9_neg_i64 (INT64_C(1), err);
+          { __typeof__(m9t38) m9t40 = m9t38; err->s[0].p = m9t40.p; err->s[0].len = m9t40.len; m9_pay_keep (err, 0, sizeof (*m9t40.p)); }
+          err->i[0] = m9t39;
+          }
           m9_raise (err, &Regex_BadPattern);
           m9_site (err, 1747, m9pn);
           goto L_ret;
         }
-        bool m9t25 = ((*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), g, err), m->span.len, sizeof (int64_t), err)) >= INT64_C(0));
+        bool m9t41 = ((*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), g, err), m->span.len, sizeof (int64_t), err)) >= INT64_C(0));
         if (err->exc) { m9ln = 1748; goto L_ret; };
-        if (m9t25) {
+        if (m9t41) {
           { __typeof__(m9_utf_slice (s, (*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), g, err), m->span.len, sizeof (int64_t), err)), m9_sub_i64 ((*(int64_t *) m9_at (m->span.p, m9_add_i64 (m9_mul_i64 (INT64_C(2), g, err), INT64_C(1), err), m->span.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), g, err), m->span.len, sizeof (int64_t), err)), err), err)) m9a63 = m9_utf_slice (s, (*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), g, err), m->span.len, sizeof (int64_t), err)), m9_sub_i64 ((*(int64_t *) m9_at (m->span.p, m9_add_i64 (m9_mul_i64 (INT64_C(2), g, err), INT64_C(1), err), m->span.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), g, err), m->span.len, sizeof (int64_t), err)), err), err);
             if (err->exc) { m9ln = 1749; goto L_ret; };
           DynStr_Append (d, d_pool, m9a63, err);

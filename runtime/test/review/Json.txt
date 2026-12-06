@@ -1,21 +1,21 @@
-REVIEW Json -- 74 procedures with a body, 59 of them functions; 47 headings in a DEFINITION
+REVIEW Json -- 94 procedures with a body, 77 of them functions; 49 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              59
-  assignments                                   289
-  arguments                                     489
-  RETURN values                                  87
-  operands of a comparison or an operator       198
+  functions answering on every path              77
+  assignments                                   389
+  arguments                                     740
+  RETURN values                                 146
+  operands of a comparison or an operator       384
   CASE labels                                     3
   THREAD arguments                                0
-  CASE over variants, proved total                2
+  CASE over variants, proved total                3
 
 CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut                0
 
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
-  local pools                                    10   ParseNumber.scratch, ReprText.scratch, NumText.scratch, Quote.scratch, DecodeStr.scratch, Compact.scratch, +4 more
+  local pools                                    11   ParseNumber.scratch, ReprText.scratch, NumText.scratch, Quote.scratch, DecodeStr.scratch, Compact.scratch, +5 more
   pool parameters                                10   ParseIn, CloneIn, NewObjIn, NewArrIn, NewStrIn, NewI64In, +4 more
   KEPT parameters                                 5   MakeIx, Set, Set, Set, Add
   HEAP named                                      0
@@ -38,9 +38,9 @@ TRUSTED -- outside what the checker can see
     of them filling a descriptor ([FRESH])        0
 
 COUNTED -- how much there was to check
-  CASE statements                                22
-  RAISE statements                               26
-  handlers                                        4
+  CASE statements                                32
+  RAISE statements                               60
+  handlers                                       12
   NEW in the frame                               10
   NEW in a named pool                            33
   calls of a STR form with a UTF twin             0

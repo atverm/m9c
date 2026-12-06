@@ -1,11 +1,11 @@
-REVIEW Io -- 54 procedures with a body, 28 of them functions; 52 headings in a DEFINITION
+REVIEW Io -- 61 procedures with a body, 32 of them functions; 58 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              28
-  assignments                                    68
-  arguments                                     111
-  RETURN values                                  25
-  operands of a comparison or an operator        58
+  functions answering on every path              32
+  assignments                                    84
+  arguments                                     141
+  RETURN values                                  31
+  operands of a comparison or an operator        76
   CASE labels                                     0
   THREAD arguments                                0
   CASE over variants, proved total                0
@@ -15,8 +15,8 @@ CAN TRAP AT RUN TIME -- a byte cut a character can straddle
 
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
-  local pools                                    34   WriteLine.scratch, WriteI64.scratch, ErrLine.scratch, Run.scratch, Env.scratch, Exists.scratch, +28 more
-  pool parameters                                13   Env, ListDir, Arg, PathZ, ReadFile, ReadFileBytes, +7 more
+  local pools                                    40   WriteLine.scratch, WriteI64.scratch, ErrLine.scratch, Run.scratch, Env.scratch, Exists.scratch, +34 more
+  pool parameters                                14   Env, ListDir, Arg, PathZ, ReadFile, ReadFileBytes, +8 more
   KEPT parameters                                 0
   HEAP named                                      0
   NEW (OWN, T)                                    0
@@ -30,19 +30,19 @@ DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
 
 TRUSTED -- outside what the checker can see
   UNSAFE units                                    2   cio, Io
-  foreign procedures                             23
+  foreign procedures                             28
     of them [SERIAL]                              6
-    of them [REENTRANT]                          17
+    of them [REENTRANT]                          22
   THREADs writing STATEFUL state                  0
-  ADR sites (C reading or writing M9 storage)    30   reads in WriteBytes, writes or reads in ReadStdin, writes or reads in ReadFileHead, writes or reads in ReadFileAt, reads in ErrLineUtf, writes or reads in ReadFileBytesUtf, +24 more
+  ADR sites (C reading or writing M9 storage)    35   reads in WriteBytes, writes or reads in ReadStdin, writes or reads in ReadFileHead, writes or reads in ReadFileAt, writes or reads in Symlink, writes or reads in ReadLink, +29 more
     of them filling a descriptor ([FRESH])        1   descriptor ([FRESH]) in ReadFileUtf
 
 COUNTED -- how much there was to check
   CASE statements                                 0
-  RAISE statements                               34
-  handlers                                        1
+  RAISE statements                               42
+  handlers                                        3
   NEW in the frame                                3
-  NEW in a named pool                            21
+  NEW in a named pool                            22
   calls of a STR form with a UTF twin             0
   STR subscripts, writes and LEN                  0
   uses of a deprecated name                       0

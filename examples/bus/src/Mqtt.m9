@@ -1,0 +1,818 @@
+STATEFUL DEFINITION MODULE Mqtt ;
+
+(* Mqtt is m9bus's MQTT 3.1.1 broker, the subset of docs/mqtt.md, held
+   byte for byte to mosquitto 2.0.20 by tests/mqttcheck.py.
+
+   Each connection is a TASK.  A publisher's task delivers its message
+   to every matching subscriber itself, in the order it publishes, so
+   each subscriber sees one publisher's messages in order.  A write to
+   a subscriber takes that subscriber's write flag first, so two
+   publishers' packets never interleave on one socket.
+
+   Subscriptions form a tree of filter levels, searched as mosquitto
+   2.0 searches it: depth first, at each level the literal child, then
+   +, then #; a # child also matches its parent level, and is found
+   before the parent's own subscriptions.  A client matched twice gets
+   one copy, at the QoS of the match found first. *)
+
+EXCEPTION
+  Failed (RO why: STR) ;
+
+PROCEDURE Serve (RO bind: STR ; port: I64) RAISES Failed, ValueRange ;
+  (* Serve listens at bind and port and serves until the listener
+     fails. *)
+
+END Mqtt.
+
+
+IMPLEMENTATION MODULE Mqtt ;
+
+IMPORT Adapt ;
+IMPORT DynStr ;
+IMPORT Fmt ;
+IMPORT Seq ;
+IMPORT Tcp ;
+IMPORT Text ;
+IMPORT Time ;
+
+CONST
+  MaxClients = 20000 ;
+  MaxNodes = 200000 ;
+  MaxRetained = 100000 ;
+  MaxPacket = 16777216 ;     (* 16 MB; mosquitto takes up to 256 MB *)
+  Root = 0 ;
+
+TYPE
+  Bytes = SLICE OF BYTE ;
+
+  (* Node is a filter level.  Its subscriptions are subSlot and subQos
+     in the order they were made; an unsubscribed one has slot -1. *)
+  Node = RECORD
+    name : STR ;
+    kids : Seq.I64s ;
+    subSlot, subQos : Seq.I64s ;
+  END ;
+
+  Cli = RECORD
+    used : BOOL ;
+    id : STR ;
+    conn : Tcp.Conn ;
+    pid : I64 ;              (* the last packet id sent at QoS 1 *)
+  END ;
+
+  (* Ret is a level of the retained tree, as mosquitto keeps it: kids
+     in the order they were made (-1 for one pruned), a message when
+     has.  A level with no message and no kids is pruned, so a topic
+     retained again later comes after its siblings. *)
+  Ret = RECORD
+    used, has : BOOL ;
+    name, topic : STR ;
+    pay : Bytes ;
+    qos : I64 ;
+    kids : Seq.I64s ;
+    parent : I64 ;
+  END ;
+
+  (* Board guards the tree, the clients and the retained messages
+     (busy), and each client's socket for writing (writing). *)
+  Board = MONITOR RECORD
+    busy : BOOL ;
+    writing : SLICE OF BOOL ;
+  END ;
+
+  Job = RECORD
+    c : Tcp.Conn ;
+  END [SHARABLE] ;
+
+VAR
+  pool : POOL ;
+  board : Board ;
+  nodes : SLICE OF Node ;
+  nnodes : I64 ;
+  clients : SLICE OF Cli ;
+  rets : SLICE OF Ret ;
+  nrets : I64 ;
+  named : I64 ;              (* clients the broker has named *)
+
+(* ---- the board ---- *)
+
+PROCEDURE Claim (VAR b: Board) =
+BEGIN
+  WHILE b.busy DO WAIT (b) END ;
+  b.busy := TRUE
+END Claim ;
+
+PROCEDURE Free (VAR b: Board) =
+BEGIN
+  b.busy := FALSE ;
+  SIGNAL (b)
+END Free ;
+
+PROCEDURE Setup (VAR b: Board) =
+BEGIN
+  b.writing := NEW (pool, BOOL, MaxClients)
+END Setup ;
+
+PROCEDURE ClaimOut (VAR b: Board ; i: I64) =
+BEGIN
+  WHILE b.writing[i] DO WAIT (b) END ;
+  b.writing[i] := TRUE
+EXCEPT
+| IndexError :
+END ClaimOut ;
+
+PROCEDURE FreeOut (VAR b: Board ; i: I64) =
+BEGIN
+  b.writing[i] := FALSE ;
+  SIGNAL (b)
+EXCEPT
+| IndexError :
+END FreeOut ;
+
+(* ---- bytes ---- *)
+
+PROCEDURE S16 (RO s: STR) : Bytes RAISES ValueRange =
+VAR
+  b, out : Bytes ;
+  i : I64 ;
+BEGIN
+  b := OCTETS (s) ;
+  out := NEW (BYTE, LEN (b) + 2) ;
+  out[0] := BYTE (LEN (b) DIV 256) ;
+  out[1] := BYTE (LEN (b) MOD 256) ;
+  FOR i := 0 TO LEN (b) - 1 DO out[i + 2] := b[i] END ;
+  RETURN out
+EXCEPT
+| IndexError : RAISE ValueRange
+END S16 ;
+
+(* Packet answers a packet: its first byte, its remaining length and
+   the body, which is the parts joined. *)
+PROCEDURE Packet (first: I64 ; RO a, b, c: Bytes) : Bytes RAISES ValueRange =
+VAR
+  n, k, i, at, x : I64 ;
+  len : ARRAY 4 OF BYTE ;
+  out : Bytes ;
+BEGIN
+  n := LEN (a) + LEN (b) + LEN (c) ;
+  k := 0 ;
+  x := n ;
+  LOOP
+    len[k] := BYTE (x MOD 128) ;
+    x := x DIV 128 ;
+    IF x > 0 THEN len[k] := BYTE (I64 (len[k]) + 128) END ;
+    k := k + 1 ;
+    IF x = 0 THEN EXIT END
+  END ;
+  out := NEW (BYTE, 1 + k + n) ;
+  out[0] := BYTE (first) ;
+  FOR i := 0 TO k - 1 DO out[1 + i] := len[i] END ;
+  at := 1 + k ;
+  FOR i := 0 TO LEN (a) - 1 DO out[at] := a[i] ; at := at + 1 END ;
+  FOR i := 0 TO LEN (b) - 1 DO out[at] := b[i] ; at := at + 1 END ;
+  FOR i := 0 TO LEN (c) - 1 DO out[at] := c[i] ; at := at + 1 END ;
+  RETURN out
+EXCEPT
+| IndexError : RAISE ValueRange
+END Packet ;
+
+PROCEDURE Two (v: I64) : Bytes RAISES ValueRange =
+VAR
+  b : Bytes ;
+BEGIN
+  b := NEW (BYTE, 2) ;
+  b[0] := BYTE (v DIV 256) ;
+  b[1] := BYTE (v MOD 256) ;
+  RETURN b
+EXCEPT
+| IndexError : RAISE ValueRange
+END Two ;
+
+PROCEDURE None () : Bytes =
+BEGIN
+  RETURN NEW (BYTE, 0)
+END None ;
+
+(* ---- filters and topics ---- *)
+
+PROCEDURE Levels (RO s: STR) : SLICE OF STR =
+BEGIN
+  RETURN Text.Split (s, '/')
+END Levels ;
+
+(* ValidFilter refuses a # that is not the last level or not a level of
+   its own, and a + that is not a level of its own. *)
+PROCEDURE ValidFilter (RO f: STR) : BOOL =
+VAR
+  lv : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  IF Text.BLen (f) = 0 THEN RETURN FALSE END ;
+  lv := Levels (f) ;
+  FOR i := 0 TO LEN (lv) - 1 DO
+    IF Text.Contains (lv[i], '#') AND (NOT Text.Eq (lv[i], '#') OR i # LEN (lv) - 1) THEN RETURN FALSE END ;
+    IF Text.Contains (lv[i], '+') AND NOT Text.Eq (lv[i], '+') THEN RETURN FALSE END
+  END ;
+  RETURN TRUE
+EXCEPT
+| IndexError : RETURN FALSE
+END ValidFilter ;
+
+PROCEDURE ValidTopic (RO t: STR) : BOOL =
+BEGIN
+  RETURN Text.BLen (t) > 0 AND NOT Text.Contains (t, '+') AND NOT Text.Contains (t, '#')
+END ValidTopic ;
+
+(* Matches says whether filter f matches topic t (par 4.7): + one
+   level, # the rest and the parent, and no wildcard at the first level
+   matches a topic that begins with $. *)
+PROCEDURE Matches (RO f, t: STR) : BOOL =
+VAR
+  fl, tl : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  fl := Levels (f) ;
+  tl := Levels (t) ;
+  IF Text.StartsWith (t, '$') AND (Text.Eq (fl[0], '+') OR Text.Eq (fl[0], '#')) THEN RETURN FALSE END ;
+  i := 0 ;
+  WHILE i < LEN (fl) DO
+    IF Text.Eq (fl[i], '#') THEN RETURN TRUE END ;
+    IF i >= LEN (tl) THEN RETURN FALSE END ;
+    IF NOT Text.Eq (fl[i], '+') AND NOT Text.Eq (fl[i], tl[i]) THEN RETURN FALSE END ;
+    i := i + 1
+  END ;
+  RETURN i = LEN (tl)
+EXCEPT
+| IndexError : RETURN FALSE
+END Matches ;
+
+(* ---- the tree, under the claim ---- *)
+
+PROCEDURE Child (n: I64 ; RO name: STR) : I64 =
+VAR
+  i, k : I64 ;
+BEGIN
+  FOR i := 0 TO nodes[n].kids.n - 1 DO
+    k := nodes[n].kids.at[i] ;
+    IF Text.Eq (nodes[k].name, name) THEN RETURN k END
+  END ;
+  RETURN -1
+EXCEPT
+| IndexError : RETURN -1
+END Child ;
+
+PROCEDURE NodeOf (RO f: STR) : I64 RAISES Failed =
+VAR
+  lv : SLICE OF STR ;
+  i, n, k : I64 ;
+  e : Seq.I64s ;
+BEGIN
+  lv := Levels (f) ;
+  n := Root ;
+  FOR i := 0 TO LEN (lv) - 1 DO
+    k := Child (n, lv[i]) ;
+    IF k < 0 THEN
+      IF nnodes >= MaxNodes THEN RAISE Failed ('too many filter levels') END ;
+      k := nnodes ;
+      nnodes := nnodes + 1 ;
+      nodes[k].name := Text.Keep (pool, lv[i]) ;
+      nodes[k].kids := e ;
+      nodes[k].subSlot := e ;
+      nodes[k].subQos := e ;
+      Seq.AddI64 (pool, nodes[n].kids, k)
+    END ;
+    n := k
+  END ;
+  RETURN n
+EXCEPT
+| IndexError : RAISE Failed ('a filter level index out of range')
+END NodeOf ;
+
+(* Subscribe adds or replaces slot's subscription at f: a replaced one
+   keeps its place, as mosquitto's does. *)
+PROCEDURE Subscribe (slot: I64 ; RO f: STR ; qos: I64) RAISES Failed =
+VAR
+  n, i : I64 ;
+BEGIN
+  n := NodeOf (f) ;
+  FOR i := 0 TO nodes[n].subSlot.n - 1 DO
+    IF nodes[n].subSlot.at[i] = slot THEN
+      nodes[n].subQos.at[i] := qos ;
+      RETURN
+    END
+  END ;
+  Seq.AddI64 (pool, nodes[n].subSlot, slot) ;
+  Seq.AddI64 (pool, nodes[n].subQos, qos)
+EXCEPT
+| IndexError : RAISE Failed ('a subscription index out of range')
+END Subscribe ;
+
+PROCEDURE Unsubscribe (slot: I64 ; RO f: STR) =
+VAR
+  lv : SLICE OF STR ;
+  i, n : I64 ;
+BEGIN
+  lv := Levels (f) ;
+  n := Root ;
+  FOR i := 0 TO LEN (lv) - 1 DO
+    n := Child (n, lv[i]) ;
+    IF n < 0 THEN RETURN END
+  END ;
+  FOR i := 0 TO nodes[n].subSlot.n - 1 DO
+    IF nodes[n].subSlot.at[i] = slot THEN nodes[n].subSlot.at[i] := -1 END
+  END
+EXCEPT
+| IndexError :
+END Unsubscribe ;
+
+PROCEDURE Forget (slot: I64) =
+VAR
+  n, i : I64 ;
+BEGIN
+  FOR n := 0 TO nnodes - 1 DO
+    FOR i := 0 TO nodes[n].subSlot.n - 1 DO
+      IF nodes[n].subSlot.at[i] = slot THEN nodes[n].subSlot.at[i] := -1 END
+    END
+  END
+EXCEPT
+| IndexError :
+END Forget ;
+
+(* Send adds node n's subscribers to the targets, each client once:
+   a client already there keeps the QoS it was found with. *)
+PROCEDURE Send (n: I64 ; VAR tslot, tqos: Seq.I64s ; VAR p: POOL) =
+VAR
+  i, j, s : I64 ;
+  seen : BOOL ;
+BEGIN
+  FOR i := 0 TO nodes[n].subSlot.n - 1 DO
+    s := nodes[n].subSlot.at[i] ;
+    IF s >= 0 THEN
+      seen := FALSE ;
+      FOR j := 0 TO tslot.n - 1 DO
+        IF tslot.at[j] = s THEN seen := TRUE END
+      END ;
+      IF NOT seen THEN
+        Seq.AddI64 (p, tslot, s) ;
+        Seq.AddI64 (p, tqos, nodes[n].subQos.at[i])
+      END
+    END
+  END
+EXCEPT
+| IndexError :
+END Send ;
+
+(* Search walks the tree in mosquitto's order for topic levels lv from
+   level i at node n. *)
+PROCEDURE Search (n: I64 ; RO lv: SLICE OF STR ; i: I64 ; dollar: BOOL ;
+                  VAR tslot, tqos: Seq.I64s ; VAR p: POOL) =
+VAR
+  k : I64 ;
+BEGIN
+  IF i < LEN (lv) THEN
+    k := Child (n, lv[i]) ;
+    IF k >= 0 THEN
+      Search (k, lv, i + 1, FALSE, tslot, tqos, p) ;
+      IF i + 1 = LEN (lv) THEN Send (k, tslot, tqos, p) END
+    END ;
+    IF NOT dollar THEN
+      k := Child (n, '+') ;
+      IF k >= 0 THEN
+        Search (k, lv, i + 1, FALSE, tslot, tqos, p) ;
+        IF i + 1 = LEN (lv) THEN Send (k, tslot, tqos, p) END
+      END
+    END
+  END ;
+  IF NOT dollar THEN
+    k := Child (n, '#') ;
+    IF k >= 0 THEN
+      IF nodes[k].kids.n = 0 THEN Send (k, tslot, tqos, p) END
+    END
+  END
+EXCEPT
+| IndexError :
+END Search ;
+
+(* RChild answers n's living kid of that name, or -1. *)
+PROCEDURE RChild (n: I64 ; RO name: STR) : I64 =
+VAR
+  i, k : I64 ;
+BEGIN
+  FOR i := 0 TO rets[n].kids.n - 1 DO
+    k := rets[n].kids.at[i] ;
+    IF k >= 0 THEN
+      IF Text.Eq (rets[k].name, name) THEN RETURN k END
+    END
+  END ;
+  RETURN -1
+EXCEPT
+| IndexError : RETURN -1
+END RChild ;
+
+PROCEDURE Living (n: I64) : BOOL =
+VAR
+  i : I64 ;
+BEGIN
+  IF rets[n].has THEN RETURN TRUE END ;
+  FOR i := 0 TO rets[n].kids.n - 1 DO
+    IF rets[n].kids.at[i] >= 0 THEN RETURN TRUE END
+  END ;
+  RETURN FALSE
+EXCEPT
+| IndexError : RETURN TRUE
+END Living ;
+
+(* Retain keeps, replaces or removes topic t's retained message. *)
+PROCEDURE Retain (RO t: STR ; RO pay: Bytes ; qos: I64) RAISES Failed =
+VAR
+  lv : SLICE OF STR ;
+  i, n, k, up : I64 ;
+  e : Seq.I64s ;
+BEGIN
+  lv := Levels (t) ;
+  n := Root ;
+  FOR i := 0 TO LEN (lv) - 1 DO
+    k := RChild (n, lv[i]) ;
+    IF k < 0 THEN
+      IF LEN (pay) = 0 THEN RETURN END ;
+      IF nrets >= MaxRetained THEN RAISE Failed ('too many retained levels') END ;
+      k := nrets ;
+      nrets := nrets + 1 ;
+      rets[k].used := TRUE ;
+      rets[k].has := FALSE ;
+      rets[k].name := Text.Keep (pool, lv[i]) ;
+      rets[k].kids := e ;
+      rets[k].parent := n ;
+      Seq.AddI64 (pool, rets[n].kids, k)
+    END ;
+    n := k
+  END ;
+  IF LEN (pay) = 0 THEN
+    rets[n].has := FALSE ;
+    (* prune the levels left empty, upwards *)
+    WHILE n # Root AND NOT Living (n) DO
+      up := rets[n].parent ;
+      FOR i := 0 TO rets[up].kids.n - 1 DO
+        IF rets[up].kids.at[i] = n THEN rets[up].kids.at[i] := -1 END
+      END ;
+      rets[n].used := FALSE ;
+      n := up
+    END ;
+    RETURN
+  END ;
+  rets[n].topic := Text.Keep (pool, t) ;
+  rets[n].pay := NEW (pool, BYTE, LEN (pay)) ;
+  FOR i := 0 TO LEN (pay) - 1 DO rets[n].pay[i] := pay[i] END ;
+  rets[n].qos := qos ;
+  rets[n].has := TRUE
+EXCEPT
+| IndexError : RAISE Failed ('a retained index out of range')
+END Retain ;
+
+(* Found adds, depth first, every message below n that f matches: a
+   level's own message before its kids', kids in the order made. *)
+PROCEDURE Found (n: I64 ; RO f: STR ; VAR at: Seq.I64s ; VAR p: POOL) =
+VAR
+  i, k : I64 ;
+BEGIN
+  FOR i := 0 TO rets[n].kids.n - 1 DO
+    k := rets[n].kids.at[i] ;
+    IF k >= 0 THEN
+      IF rets[k].has AND Matches (f, rets[k].topic) THEN Seq.AddI64 (p, at, k) END ;
+      Found (k, f, at, p)
+    END
+  END
+EXCEPT
+| IndexError :
+END Found ;
+
+(* ---- writing to a client ---- *)
+
+(* Deliver writes a PUBLISH of topic t to the client in slot.  qos 1
+   takes the client's next packet id. *)
+PROCEDURE Deliver (slot: I64 ; RO t: STR ; RO pay: Bytes ; qos: I64 ; retain: BOOL) =
+VAR
+  c : Tcp.Conn ;
+  first, pid : I64 ;
+  id : Bytes ;
+BEGIN
+  ClaimOut (board, slot) ;
+  BEGIN
+    c := clients[slot].conn ;
+    first := 48 + qos * 2 ;
+    IF retain THEN first := first + 1 END ;
+    id := None () ;
+    IF qos > 0 THEN
+      pid := clients[slot].pid MOD 65535 + 1 ;
+      clients[slot].pid := pid ;
+      id := Two (pid)
+    END ;
+    Tcp.Write (c, Packet (first, S16 (t), id, pay))
+  FINALLY
+    FreeOut (board, slot)
+  END
+EXCEPT
+| Tcp.Error, ValueRange, IndexError :
+END Deliver ;
+
+PROCEDURE Reply (VAR c: Tcp.Conn ; slot: I64 ; RO b: Bytes) RAISES Tcp.Error, ValueRange =
+BEGIN
+  ClaimOut (board, slot) ;
+  BEGIN
+    Tcp.Write (c, b)
+  FINALLY
+    FreeOut (board, slot)
+  END
+END Reply ;
+
+(* ---- publishing ---- *)
+
+PROCEDURE Publish (RO t: STR ; RO pay: Bytes ; qos: I64 ; retain: BOOL) RAISES Failed =
+VAR
+  scratch : POOL ;
+  tslot, tqos : Seq.I64s ;
+  lv : SLICE OF STR ;
+  i, q : I64 ;
+BEGIN
+  lv := Levels (t) ;
+  Claim (board) ;
+  BEGIN
+    IF retain THEN Retain (t, pay, qos) END ;
+    Search (Root, lv, 0, Text.StartsWith (t, '$'), tslot, tqos, scratch)
+  FINALLY
+    Free (board)
+  END ;
+  FOR i := 0 TO tslot.n - 1 DO
+    q := tqos.at[i] ;
+    IF qos < q THEN q := qos END ;
+    Deliver (tslot.at[i], t, pay, q, FALSE)
+  END
+EXCEPT
+| IndexError : RAISE Failed ('a target index out of range')
+END Publish ;
+
+(* SendRetained sends slot the retained messages filter f matches. *)
+PROCEDURE SendRetained (slot: I64 ; RO f: STR ; granted: I64) =
+VAR
+  scratch : POOL ;
+  topics : Seq.Strs ;
+  qs, at : Seq.I64s ;
+  pays : SLICE OF Bytes ;
+  i, n, q : I64 ;
+BEGIN
+  Claim (board) ;
+  BEGIN
+    Found (Root, f, at, scratch) ;
+    pays := NEW (scratch, Bytes, at.n) ;
+    n := at.n ;
+    FOR i := 0 TO n - 1 DO
+      Seq.AddStr (scratch, topics, rets[at.at[i]].topic) ;
+      Seq.AddI64 (scratch, qs, rets[at.at[i]].qos) ;
+      pays[i] := rets[at.at[i]].pay
+    END
+  FINALLY
+    Free (board)
+  END ;
+  FOR i := 0 TO n - 1 DO
+    q := qs.at[i] ;
+    IF granted < q THEN q := granted END ;
+    Deliver (slot, topics.at[i], pays[i], q, TRUE)
+  END
+EXCEPT
+| IndexError :
+END SendRetained ;
+
+(* ---- a connection ---- *)
+
+(* ReadPacket reads one packet: its first byte in first, its body
+   answered.  FALSE in ok when the peer closed or broke the framing. *)
+PROCEDURE ReadPacket (VAR c: Tcp.Conn ; VAR first: I64 ; VAR ok: BOOL) : Bytes
+  RAISES Tcp.Error, Tcp.Timeout, ValueRange =
+VAR
+  h, body : Bytes ;
+  n, mul, k : I64 ;
+BEGIN
+  ok := FALSE ;
+  h := NEW (BYTE, 1) ;
+  IF NOT Tcp.ReadFull (c, h, 0, 1) THEN RETURN None () END ;
+  first := I64 (h[0]) ;
+  n := 0 ;
+  mul := 1 ;
+  k := 0 ;
+  LOOP
+    IF NOT Tcp.ReadFull (c, h, 0, 1) THEN RETURN None () END ;
+    n := n + (I64 (h[0]) MOD 128) * mul ;
+    mul := mul * 128 ;
+    k := k + 1 ;
+    IF I64 (h[0]) < 128 THEN EXIT END ;
+    IF k = 4 THEN RETURN None () END
+  END ;
+  IF n > MaxPacket THEN RETURN None () END ;
+  body := NEW (BYTE, n) ;
+  IF n > 0 THEN
+    IF NOT Tcp.ReadFull (c, body, 0, n) THEN RETURN None () END
+  END ;
+  ok := TRUE ;
+  RETURN body
+EXCEPT
+| IndexError : RETURN None ()
+END ReadPacket ;
+
+(* Str16 reads a length-prefixed string at at, and moves at on. *)
+PROCEDURE Str16 (VAR p: POOL ; RO b: Bytes ; VAR at: I64 ; VAR ok: BOOL) : STR RAISES ValueRange =
+VAR
+  n : I64 ;
+BEGIN
+  ok := FALSE ;
+  IF at + 2 > LEN (b) THEN RETURN '' END ;
+  n := I64 (b[at]) * 256 + I64 (b[at + 1]) ;
+  IF at + 2 + n > LEN (b) THEN RETURN '' END ;
+  ok := TRUE ;
+  at := at + 2 + n ;
+  IF n = 0 THEN RETURN '' END ;
+  RETURN DynStr.Decoded (p, SLICE (b, at - n, n))
+EXCEPT
+| IndexError : ok := FALSE ; RETURN ''
+END Str16 ;
+
+PROCEDURE Take (RO id: STR) : I64 =
+VAR
+  i : I64 ;
+BEGIN
+  FOR i := 0 TO MaxClients - 1 DO
+    IF NOT clients[i].used THEN
+      clients[i].used := TRUE ;
+      clients[i].id := Text.Keep (pool, id) ;
+      clients[i].pid := 0 ;
+      RETURN i
+    END
+  END ;
+  RETURN -1
+EXCEPT
+| IndexError : RETURN -1
+END Take ;
+
+PROCEDURE Session (VAR j: PTR Job) =
+VAR
+  scratch : POOL ;
+  c : Tcp.Conn ;
+  body, pay : Bytes ;
+  first, at, level, flags, ka, slot, qos, pid, i, n : I64 ;
+  ok, retain : BOOL ;
+  name, id, t : STR ;
+  granted : Bytes ;
+  filters : Seq.Strs ;
+  qs : Seq.I64s ;
+BEGIN
+  c := j.c ;
+  slot := -1 ;
+  BEGIN
+    Tcp.NoDelay (c) ;
+    Tcp.SetReadLimit (c, 30000) ;
+    body := ReadPacket (c, first, ok) ;
+    IF NOT ok OR first # 16 THEN RAISE Tcp.Timeout END ;
+    at := 0 ;
+    name := Str16 (scratch, body, at, ok) ;
+    IF NOT ok OR at + 4 > LEN (body) THEN RAISE Tcp.Timeout END ;
+    level := I64 (body[at]) ;
+    flags := I64 (body[at + 1]) ;
+    ka := I64 (body[at + 2]) * 256 + I64 (body[at + 3]) ;
+    at := at + 4 ;
+    id := Str16 (scratch, body, at, ok) ;
+    IF NOT ok THEN RAISE Tcp.Timeout END ;
+    IF NOT Text.Eq (name, 'MQTT') OR level # 4 THEN
+      Tcp.Write (c, Packet (32, Two (1), None (), None ())) ;
+      RAISE Tcp.Timeout
+    END ;
+    (* no persistent session, no will *)
+    IF (flags DIV 2) MOD 2 = 0 OR (flags DIV 4) MOD 2 = 1 THEN RAISE Tcp.Timeout END ;
+    Claim (board) ;
+    BEGIN
+      IF Text.BLen (id) = 0 THEN
+        named := named + 1 ;
+        id := 'm9bus-' + Fmt.I64Str (named)
+      END ;
+      slot := Take (id) ;
+      IF slot >= 0 THEN clients[slot].conn := c END
+    FINALLY
+      Free (board)
+    END ;
+    IF slot < 0 THEN RAISE Tcp.Timeout END ;
+    Reply (c, slot, Packet (32, Two (0), None (), None ())) ;
+    IF ka > 0 THEN Tcp.SetReadLimit (c, ka * 1500) ELSE Tcp.SetReadLimit (c, 0) END ;
+    LOOP
+      body := ReadPacket (c, first, ok) ;
+      IF NOT ok THEN EXIT END ;
+      CASE first DIV 16 OF
+      | 3 :
+          qos := (first DIV 2) MOD 4 ;
+          retain := first MOD 2 = 1 ;
+          IF qos > 1 THEN EXIT END ;
+          at := 0 ;
+          t := Str16 (scratch, body, at, ok) ;
+          IF NOT ok OR NOT ValidTopic (t) THEN EXIT END ;
+          pid := 0 ;
+          IF qos = 1 THEN
+            IF at + 2 > LEN (body) THEN EXIT END ;
+            pid := I64 (body[at]) * 256 + I64 (body[at + 1]) ;
+            at := at + 2
+          END ;
+          pay := SLICE (body, at, LEN (body) - at) ;
+          Publish (t, pay, qos, retain) ;
+          (* The adapters map it before the PUBACK, so a publisher whose
+             QoS 1 message is acknowledged finds its record stored. *)
+          Adapt.Message (t, pay, I64 (Time.Now ().t * 1000.0)) ;
+          IF qos = 1 THEN Reply (c, slot, Packet (64, Two (pid), None (), None ())) END
+      | 4 :
+      | 8 :
+          IF first # 130 OR LEN (body) < 2 THEN EXIT END ;
+          pid := I64 (body[0]) * 256 + I64 (body[1]) ;
+          at := 2 ;
+          filters.n := 0 ;
+          qs.n := 0 ;
+          WHILE at < LEN (body) DO
+            t := Str16 (scratch, body, at, ok) ;
+            IF NOT ok OR at >= LEN (body) OR NOT ValidFilter (t) THEN EXIT END ;
+            qos := I64 (body[at]) ;
+            at := at + 1 ;
+            IF qos > 1 THEN qos := 1 END ;
+            Seq.AddStr (scratch, filters, t) ;
+            Seq.AddI64 (scratch, qs, qos)
+          END ;
+          IF filters.n = 0 THEN EXIT END ;
+          Claim (board) ;
+          BEGIN
+            FOR i := 0 TO filters.n - 1 DO Subscribe (slot, filters.at[i], qs.at[i]) END
+          FINALLY
+            Free (board)
+          END ;
+          granted := NEW (scratch, BYTE, filters.n) ;
+          FOR i := 0 TO filters.n - 1 DO granted[i] := BYTE (qs.at[i]) END ;
+          Reply (c, slot, Packet (144, Two (pid), granted, None ())) ;
+          FOR i := 0 TO filters.n - 1 DO SendRetained (slot, filters.at[i], qs.at[i]) END
+      | 10 :
+          IF first # 162 OR LEN (body) < 2 THEN EXIT END ;
+          pid := I64 (body[0]) * 256 + I64 (body[1]) ;
+          at := 2 ;
+          WHILE at < LEN (body) DO
+            t := Str16 (scratch, body, at, ok) ;
+            IF NOT ok THEN EXIT END ;
+            Claim (board) ;
+            Unsubscribe (slot, t) ;
+            Free (board)
+          END ;
+          Reply (c, slot, Packet (176, Two (pid), None (), None ()))
+      | 12 : Reply (c, slot, Packet (208, None (), None (), None ()))
+      | 14 : EXIT
+      ELSE
+        EXIT
+      END
+    END
+  EXCEPT
+  | Tcp.Error, Tcp.Timeout, ValueRange, IndexError, Failed :
+  END ;
+  IF slot >= 0 THEN
+    Claim (board) ;
+    Forget (slot) ;
+    clients[slot].used := FALSE ;
+    Free (board)
+  END ;
+  Tcp.Close (c)
+EXCEPT
+| IndexError : Tcp.Close (c)
+END Session ;
+
+PROCEDURE Serve (RO bind: STR ; port: I64) RAISES Failed, ValueRange =
+VAR
+  l : Tcp.Listener ;
+  c : Tcp.Conn ;
+  j : PTR Job IN pool ;
+  e : Seq.I64s ;
+BEGIN
+  nodes := NEW (pool, Node, MaxNodes) ;
+  nodes[Root].name := '' ;
+  nodes[Root].kids := e ;
+  nodes[Root].subSlot := e ;
+  nodes[Root].subQos := e ;
+  nnodes := 1 ;
+  clients := NEW (pool, Cli, MaxClients) ;
+  rets := NEW (pool, Ret, MaxRetained) ;
+  rets[Root].used := TRUE ;
+  rets[Root].kids := e ;
+  nrets := 1 ;
+  named := 0 ;
+  Setup (board) ;
+  l := Tcp.Listen (bind, port, 1024) ;
+  LOOP
+    IF Tcp.Accept (l, 0, c) THEN
+      j := NEW (pool, Job) ;
+      j.c := c ;
+      TASK (Session, j)
+    END
+  END
+EXCEPT
+| Tcp.Error (m) : RAISE Failed (m)
+| IndexError : RAISE Failed ('the tables could not be made')
+END Serve ;
+
+END Mqtt.

@@ -1,0 +1,206 @@
+MODULE groupread ;
+
+(* groupread FILE
+     -> prints, as one JSON object, what Parquet.Footer says of FILE and
+        what Parquet.ReadGroups reads of each row group, every column,
+        with the null suffix '?':
+
+          {"rows": N, "groups": G, "groupRows": [...],
+           "names": [...], "optional": [...], "kv": [[k, v], ...],
+           "stats": [[has, min, max, nullCount], ...],   (group-major)
+           "data": [{"col": [v, ...], "col?": [b, ...]}, ...],
+           "pick": {"col": [v, ...]}}                    (group 1, one column)
+
+   runtime/test/groupread.sh drives it; groupcheck.py compares each
+   part with what pyarrow reads from the same file.  A real column's
+   NaN prints as the string "nan", for JSON has no NaN.
+
+   groupread FILE --footing prints the same through ReadFooting,
+   CopyFooting (the copy outlives the pool it was parsed in), InfoOf
+   and ReadGroupsFrom; groupread.sh requires the same bytes. *)
+
+IMPORT Faults ;
+IMPORT Fmt ;
+IMPORT Frame ;
+IMPORT Io ;
+IMPORT Json ;
+IMPORT Parquet ;
+IMPORT Text ;
+
+VAR
+  pool : POOL ;
+
+(* Copied answers the file's footing parsed in a pool of its own and
+   copied into the module's. *)
+PROCEDURE Copied (RO path: STR) : Parquet.Footing
+  RAISES Io.IOError, Faults.BadArg, ValueRange, Overflow, IndexError =
+VAR
+  scratch : POOL ;
+BEGIN
+  RETURN Parquet.CopyFooting (pool, Parquet.ReadFooting (scratch, path))
+END Copied ;
+
+PROCEDURE Groups (RO path: STR ; useF: BOOL ; RO foot: Parquet.Footing ; g: I64 ;
+                  RO cols: SLICE OF STR) : PTR Frame.Fr IN pool
+  RAISES Io.IOError, Faults.BadArg, ValueRange, Overflow, IndexError =
+BEGIN
+  IF useF THEN RETURN Parquet.ReadGroupsFrom (pool, path, foot, g, 1, cols, '?') END ;
+  RETURN Parquet.ReadGroups (pool, path, g, 1, cols, '?')
+END Groups ;
+
+PROCEDURE Real (x: F64) : STR RAISES ValueRange =
+BEGIN
+  IF NOT (x = x) THEN RETURN '"nan"' END ;
+  RETURN Fmt.Short (x)
+END Real ;
+
+PROCEDURE Bool (b: BOOL) : STR =
+BEGIN
+  IF b THEN RETURN 'true' END ;
+  RETURN 'false'
+END Bool ;
+
+(* Column answers a frame column as a JSON array, whatever its kind. *)
+PROCEDURE Column (f: PTR Frame.Fr ; RO name: STR) : STR
+  RAISES ValueRange, IndexError, Frame.Unknown =
+VAR
+  s : STR ;
+  r : I64 ;
+BEGIN
+  s := '[' ;
+  BEGIN
+    FOR r := 0 TO Frame.Rows (f) - 1 DO
+      IF r > 0 THEN s := s + ',' END ;
+      s := s + Real (Frame.ColF64 (f, name)[r])
+    END ;
+    RETURN s + ']'
+  EXCEPT
+  | Frame.WrongType :
+  END ;
+  BEGIN
+    FOR r := 0 TO Frame.Rows (f) - 1 DO
+      IF r > 0 THEN s := s + ',' END ;
+      s := s + Real (F64 (Frame.ColF32 (f, name)[r]))
+    END ;
+    RETURN s + ']'
+  EXCEPT
+  | Frame.WrongType :
+  END ;
+  BEGIN
+    FOR r := 0 TO Frame.Rows (f) - 1 DO
+      IF r > 0 THEN s := s + ',' END ;
+      s := s + Fmt.I64Str (Frame.ColI64 (f, name)[r])
+    END ;
+    RETURN s + ']'
+  EXCEPT
+  | Frame.WrongType :
+  END ;
+  BEGIN
+    FOR r := 0 TO Frame.Rows (f) - 1 DO
+      IF r > 0 THEN s := s + ',' END ;
+      s := s + Fmt.I64Str (I64 (Frame.ColI32 (f, name)[r]))
+    END ;
+    RETURN s + ']'
+  EXCEPT
+  | Frame.WrongType :
+  END ;
+  BEGIN
+    FOR r := 0 TO Frame.Rows (f) - 1 DO
+      IF r > 0 THEN s := s + ',' END ;
+      s := s + Bool (Frame.ColBools (f, name)[r])
+    END ;
+    RETURN s + ']'
+  EXCEPT
+  | Frame.WrongType :
+  END ;
+  BEGIN
+    FOR r := 0 TO Frame.Rows (f) - 1 DO
+      IF r > 0 THEN s := s + ',' END ;
+      s := s + Json.Quote (Frame.ColStrs (f, name)[r])
+    END ;
+    RETURN s + ']'
+  EXCEPT
+  | Frame.WrongType :
+  END ;
+  RETURN '"a kind groupread does not print"'
+END Column ;
+
+PROCEDURE Frame2 (f: PTR Frame.Fr) : STR
+  RAISES ValueRange, IndexError, Frame.Unknown =
+VAR
+  s : STR ;
+  c : I64 ;
+BEGIN
+  s := '{' ;
+  FOR c := 0 TO Frame.Cols (f) - 1 DO
+    IF c > 0 THEN s := s + ',' END ;
+    s := s + Json.Quote (Frame.NameAt (f, c)) + ':' + Column (f, Frame.NameAt (f, c))
+  END ;
+  RETURN s + '}'
+END Frame2 ;
+
+VAR
+  path, out : STR ;
+  t : Parquet.Info ;
+  i, g : I64 ;
+  none, one : SLICE OF STR ;
+  useF : BOOL ;
+  foot : Parquet.Footing ;
+
+BEGIN
+  IF Io.ArgCount () < 2 THEN Io.ErrLine ('usage: groupread FILE') ; Io.Halt (2) END ;
+  path := Io.Arg (pool, 1) ;
+  useF := Io.ArgCount () > 2 AND Text.Eq (Io.Arg (pool, 2), '--footing') ;
+  IF useF THEN
+    foot := Copied (path) ;
+    t := Parquet.InfoOf (pool, foot)
+  ELSE
+    t := Parquet.Footer (pool, path)
+  END ;
+  out := '{"rows":' + Fmt.I64Str (t.rows) + ',"groups":' + Fmt.I64Str (t.groups) + ',"groupRows":[' ;
+  FOR i := 0 TO LEN (t.groupRows) - 1 DO
+    IF i > 0 THEN out := out + ',' END ;
+    out := out + Fmt.I64Str (t.groupRows[i])
+  END ;
+  out := out + '],"names":[' ;
+  FOR i := 0 TO LEN (t.names) - 1 DO
+    IF i > 0 THEN out := out + ',' END ;
+    out := out + Json.Quote (t.names[i])
+  END ;
+  out := out + '],"optional":[' ;
+  FOR i := 0 TO LEN (t.optional) - 1 DO
+    IF i > 0 THEN out := out + ',' END ;
+    out := out + Bool (t.optional[i])
+  END ;
+  out := out + '],"kv":[' ;
+  FOR i := 0 TO LEN (t.kvK) - 1 DO
+    IF i > 0 THEN out := out + ',' END ;
+    out := out + '[' + Json.Quote (t.kvK[i]) + ',' + Json.Quote (t.kvV[i]) + ']'
+  END ;
+  out := out + '],"stats":[' ;
+  FOR i := 0 TO LEN (t.hasStat) - 1 DO
+    IF i > 0 THEN out := out + ',' END ;
+    out := out + '[' + Bool (t.hasStat[i]) + ',' + Fmt.I64Str (t.statMin[i]) + ','
+           + Fmt.I64Str (t.statMax[i]) + ',' + Fmt.I64Str (t.nullCount[i]) + ']'
+  END ;
+  out := out + '],"data":[' ;
+  none := NEW (pool, STR, 0) ;
+  FOR g := 0 TO t.groups - 1 DO
+    IF g > 0 THEN out := out + ',' END ;
+    out := out + Frame2 (Groups (path, useF, foot, g, none))
+  END ;
+  out := out + ']' ;
+  IF t.groups > 1 AND LEN (t.names) > 0 THEN
+    one := NEW (pool, STR, 1) ;
+    one[0] := t.names[LEN (t.names) - 1] ;
+    out := out + ',"pick":' + Frame2 (Groups (path, useF, foot, 1, one))
+  END ;
+  Io.WriteLine (out + '}')
+EXCEPT
+| Io.IOError (p) : Io.ErrLine ('groupread: io ' + p) ; Io.Halt (1)
+| Faults.BadArg (what) : Io.ErrLine ('groupread: BadArg ' + what) ; Io.Halt (1)
+| Frame.Unknown : Io.ErrLine ('groupread: unknown column') ; Io.Halt (1)
+| ValueRange : Io.ErrLine ('groupread: value range') ; Io.Halt (1)
+| Overflow : Io.ErrLine ('groupread: overflow') ; Io.Halt (1)
+| IndexError : Io.ErrLine ('groupread: index') ; Io.Halt (1)
+END groupread.

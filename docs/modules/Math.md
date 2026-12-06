@@ -202,6 +202,19 @@ in the port that reduces a longitude to (-180, 180].
 Hypot answers sqrt (x*x + y*y) without the intermediate
 overflow.
 
+### Atanh (x: F64) : F64 RAISES ValueRange
+
+Atanh answers the inverse hyperbolic tangent.  Its domain is
+-1 < x < 1.  At -1 and 1 C answers an infinity, and this raises,
+as Log (0.0) does.  The maps port asked for it: the authalic
+latitude of an ellipsoid is built on it.
+
+### Log1p (x: F64) : F64 RAISES ValueRange
+
+Log1p answers log (1 + x) without the rounding of 1 + x.  For a
+small x, Log (1.0 + x) loses x's digits and Log1p keeps them.
+Its domain is x > -1; at -1 it raises, as Log (0.0) does.
+
 ### Erf (x: F64) : F64 RAISES ValueRange
 
 _(documented with the group below)_
@@ -407,6 +420,14 @@ _(undocumented)_
 _(undocumented)_
 
 ### CErfc (x: C.Double) : C.Double [REENTRANT]
+
+_(undocumented)_
+
+### CAtanh (x: C.Double) : C.Double [REENTRANT]
+
+_(undocumented)_
+
+### CLog1p (x: C.Double) : C.Double [REENTRANT]
 
 _(undocumented)_
 

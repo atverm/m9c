@@ -776,8 +776,12 @@ m9_sl_UTF8 Pg_Name (Pg_Result * r, int64_t col, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   m9_sl_UTF8 m9ret = {0};
   if (((col < INT64_C(0)) || (col >= r->cols))) {
-    err->i[0] = col;
-    err->i[1] = r->cols;
+    {
+      __auto_type m9t1 = col;
+      __auto_type m9t2 = r->cols;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 737, m9pn);
     goto L_ret;
@@ -1660,15 +1664,23 @@ static int64_t Pg_At (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (((row < INT64_C(0)) || (row >= r->rows))) {
-    err->i[0] = row;
-    err->i[1] = r->rows;
+    {
+      __auto_type m9t1 = row;
+      __auto_type m9t2 = r->rows;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 697, m9pn);
     goto L_ret;
   }
   if (((col < INT64_C(0)) || (col >= r->cols))) {
-    err->i[0] = col;
-    err->i[1] = r->cols;
+    {
+      __auto_type m9t3 = col;
+      __auto_type m9t4 = r->cols;
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 698, m9pn);
     goto L_ret;

@@ -1,0 +1,157 @@
+# The breaks tcp.sh must see (corpus/Tcp.m9, 2026-12-01).  Each entry
+# is one small break of a COPY of corpus/Tcp.m9 (the default file) or
+# of runtime/tcpshim.c.  The form is runtime/test/Sabotage.m9's (see
+# rsasabotage.txt).  Run it with
+#
+#     runtime/test/Sabotage.m9 tcp M9C [NAME-PART]
+#
+# Each @name says what the edit breaks and, after the dash, the check
+# that must go red.
+
+@name Read puts every read at the buffer's start -- full: ReadFull gathers octets sent in pieces
+@old
+  n := I64 (ReadTo (C.Int (c.fd), ADR (SLICE (buf, off, max)), C.SizeT (max))) ;
+@new
+  n := I64 (ReadTo (C.Int (c.fd), ADR (SLICE (buf, 0, max)), C.SizeT (max))) ;
+@end
+
+@name ReadFull takes the peer's close for success -- short: ReadFull answers FALSE when the peer closes first
+@old
+    IF k = 0 THEN RETURN FALSE END ;
+@new
+    IF k = 0 THEN RETURN TRUE END ;
+@end
+
+@name Write stops after one write -- client (task): Connect, Write and ReadFull carry the octets both ways
+@old
+  WHILE at < LEN (b) DO
+    want := LEN (b) - at ;
+@new
+  IF at < LEN (b) THEN
+    want := LEN (b) - at ;
+@end
+
+@name a read's timeout reads as the peer's close -- readlimit: a silent peer raises Timeout
+@old
+  IF n = -2 THEN RAISE Timeout END ;
+@new
+  IF n = -2 THEN RETURN 0 END ;
+@end
+
+@name the read limit is set ten times too long -- readlimit: after the limit, not before nor long after
+@old
+  IF I64 (RcvTimeo (C.Int (c.fd), C.SSizeT (w))) # 0 THEN
+@new
+  IF I64 (RcvTimeo (C.Int (c.fd), C.SSizeT (w * 10))) # 0 THEN
+@end
+
+@name Accept takes nobody coming for a dead listener -- acceptnone: Accept answers FALSE when nobody comes
+@old
+  IF fd = -2 THEN RETURN FALSE END ;
+@new
+  IF fd = -3 THEN RETURN FALSE END ;
+@end
+
+@name Accept waits without its limit -- acceptnone: Accept answers FALSE when nobody comes
+@old
+  IF w <= 0 THEN w := -1 END ;
+  fd := I64 (AcceptWait (C.Int (l.fd), C.SSizeT (w))) ;
+@new
+  w := -1 ;
+  fd := I64 (AcceptWait (C.Int (l.fd), C.SSizeT (w))) ;
+@end
+
+@name a failed write goes unreported -- writegone: a write to a peer that left raises Error
+@old
+    IF n <= 0 THEN RAISE Error ('tcp: the connection failed while writing') END ;
+@new
+    IF n <= 0 THEN RETURN END ;
+@end
+
+@name Peer cuts the address short -- peer: the peer's address is 127.0.0.1
+@old
+  RETURN DynStr.Decoded (pool, SLICE (pb, 0, n))
+@new
+  RETURN DynStr.Decoded (pool, SLICE (pb, 0, n - 1))
+@end
+
+@name Listen takes a port past 65535 -- listen: a port past 65535 is refused
+@old
+  IF port < 0 OR port > 65535 THEN
+    RAISE Error ('tcp: port ' + Fmt.I64Str (port) + ' is not 0 to 65535')
+@new
+  IF port < 0 THEN
+    RAISE Error ('tcp: port ' + Fmt.I64Str (port) + ' is not 0 to 65535')
+@end
+
+@name Close leaves the handle open -- TcpTest: a closed Conn is not open
+@old
+    r := I64 (CClose (C.Int (c.fd))) ;
+    c.fd := -1
+@new
+    r := I64 (CClose (C.Int (c.fd)))
+@end
+
+@name Read lets a range past its buffer through -- TcpTest: a read past the end of its buffer raises Error
+@old
+  IF max < 1 OR off < 0 OR off + max > LEN (buf) THEN
+@new
+  IF max < 1 OR off < 0 THEN
+@end
+
+@name Connect ignores its limit -- connect limit: a connect nobody answers raises Error
+@old
+  c.fd := I64 (ConnectMs (ADR (hz), C.Int (port), C.SSizeT (w))) ;
+@new
+  c.fd := I64 (ConnectMs (ADR (hz), C.Int (port), C.SSizeT (0))) ;
+@end
+
+@name Listen takes a name -- listen: a name is refused
+@file runtime/tcpshim.c
+@old
+  hints.ai_flags = AI_PASSIVE | AI_NUMERICHOST | AI_NUMERICSERV;
+@new
+  hints.ai_flags = AI_PASSIVE | AI_NUMERICSERV;
+@end
+
+@name a listener at '::' takes IPv6 only -- dualstack: a listener at '::' takes an IPv4 client
+@file runtime/tcpshim.c
+@old
+    setsockopt (fd, IPPROTO_IPV6, IPV6_V6ONLY, OPTP (&zero), sizeof zero);
+@new
+    setsockopt (fd, IPPROTO_IPV6, IPV6_V6ONLY, OPTP (&one), sizeof one);
+@end
+
+@name Connect tries only the first address -- connect: to a listener by localhost
+@file runtime/tcpshim.c
+@old
+  for (ai = res; ai; ai = ai->ai_next) {
+    left = end - now_ms ();
+@new
+  for (ai = res; ai; ai = NULL) {
+    left = end - now_ms ();
+@end
+
+@name a task's read holds its carrier -- tasks: the connections stay up, or every connection's octets come back unchanged
+@file runtime/tcpshim.c
+@old
+  if (m9_in_task ()) {
+    for (;;) {
+      int e;
+      ssize_t r = try_io (fd, buf, n, 0, &e);
+@new
+  if (0) {
+    for (;;) {
+      int e;
+      ssize_t r = try_io (fd, buf, n, 0, &e);
+@end
+
+@name a task's send on macOS trusts MSG_DONTWAIT again -- stalled: tasks stalled in a write leave another connection served (macOS only; Linux honours the flag)
+@file runtime/tcpshim.c
+@old
+#if defined (__APPLE__)
+  if (w) {
+@new
+#if 0
+  if (w) {
+@end

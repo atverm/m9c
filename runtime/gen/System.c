@@ -27,6 +27,11 @@ extern int64_t m9_read_file (const void *, void *, int64_t);
 extern int64_t m9_utf_adopt_p (const void *, int64_t, void *);
 extern int m9_mkdir (const void *);
 extern int m9_rename (const void *, const void *);
+extern int m9_symlink (const void *, const void *);
+extern int64_t m9_readlink (const void *, void *, int64_t);
+extern int m9_islink (const void *);
+extern int m9_isdir (const void *);
+extern int m9_rmdir (const void *);
 extern int m9_write_file (const void *, const void *, size_t);
 extern int m9_append_file (const void *, const void *, size_t);
 extern int64_t m9_utf_cpcount_p (const void *, int64_t);
@@ -249,8 +254,12 @@ System_PoolInfo System_PoolAt (int64_t i, m9_state *err)
   m9_arr_3_int64_t m = {0}; (void) m;
   System_PoolInfo r = {0}; (void) r;
   if (((int64_t)(m9_pool_info (((int64_t)(i)), ((void *)(m).v))) == INT64_C(0))) {
-    err->i[0] = i;
-    err->i[1] = System_PoolCount (err);
+    {
+      __auto_type m9t3 = i;
+      __auto_type m9t4 = System_PoolCount (err);
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &System_NoPool);
     m9_site (err, 354, m9pn);
     goto L_ret;
@@ -1188,8 +1197,12 @@ static m9_sl_UTF8 System_Dup (m9_sl_UTF8 s, m9_state *err)
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    err->i[0] = INT64_C(0);
-    err->i[1] = Text_BLen (s, err);
+    {
+      __auto_type m9t3 = INT64_C(0);
+      __auto_type m9t4 = Text_BLen (s, err);
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 480, m9pn);
     goto L_ret;

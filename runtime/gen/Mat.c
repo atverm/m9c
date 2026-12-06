@@ -27,6 +27,8 @@ extern double round (double);
 extern double fabs (double);
 extern double erf (double);
 extern double erfc (double);
+extern double atanh (double);
+extern double log1p (double);
 extern double hypot (double, double);
 extern float fmodf (float, float);
 extern float sqrtf (float);
@@ -163,8 +165,12 @@ Mat_Matrix * Mat_New (m9_pool *pool, int64_t rows, int64_t cols, m9_state *err)
   Mat_Matrix * m9ret = NULL;
   Mat_Matrix * m = NULL; (void) m;
   if (((rows <= INT64_C(0)) || (cols <= INT64_C(0)))) {
-    err->i[0] = rows;
-    err->i[1] = cols;
+    {
+      __auto_type m9t1 = rows;
+      __auto_type m9t2 = cols;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 326, m9pn);
     goto L_ret;
@@ -173,7 +179,7 @@ Mat_Matrix * Mat_New (m9_pool *pool, int64_t rows, int64_t cols, m9_state *err)
     if (err->exc) { m9ln = 327; goto L_ret; };
     m = m9v;
   }
-  { __typeof__(m->d) m9v = ({ m9_gd2_double m9t1; m9t1.n[0] = rows; m9t1.n[1] = cols; m9t1.s[1] = 1; m9t1.s[0] = m9t1.s[1] * m9t1.n[1]; m9t1.p = (double *) m9_pool_alloc (&((*pool)), sizeof (double), m9_gcount (m9t1.n, 2, err), err); m9t1; });
+  { __typeof__(m->d) m9v = ({ m9_gd2_double m9t3; m9t3.n[0] = rows; m9t3.n[1] = cols; m9t3.s[1] = 1; m9t3.s[0] = m9t3.s[1] * m9t3.n[1]; m9t3.p = (double *) m9_pool_alloc (&((*pool)), sizeof (double), m9_gcount (m9t3.n, 2, err), err); m9t3; });
     if (err->exc) { m9ln = 328; goto L_ret; };
     m->d = m9v;
   }
@@ -278,37 +284,41 @@ void Mat_ColReduce (Mat_Matrix * m, Mat_ReduceOp op, m9_sl_F64 out, m9_state *er
   double acc = 0; (void) acc;
   double v = 0; (void) v;
   if (((out).len != (m->d).n[INT64_C(1)])) {
-    err->i[0] = (out).len;
-    err->i[1] = (m->d).n[INT64_C(1)];
+    {
+      __auto_type m9t1 = (out).len;
+      __auto_type m9t2 = (m->d).n[INT64_C(1)];
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 367, m9pn);
     goto L_ret;
   }
-  { __typeof__(c) m9t1to;
+  { __typeof__(c) m9t3to;
   c = INT64_C(0);
-  m9t1to = m9_sub_i64 ((m->d).n[INT64_C(1)], INT64_C(1), err);
+  m9t3to = m9_sub_i64 ((m->d).n[INT64_C(1)], INT64_C(1), err);
   if (err->exc) { m9ln = 369; goto L_ret; };
-  if (c <= m9t1to) for (;;) {
+  if (c <= m9t3to) for (;;) {
     M9_YCHK ();
     n = INT64_C(0);
     acc = 0.0;
-    { __typeof__(r) m9t2to;
+    { __typeof__(r) m9t4to;
     r = INT64_C(0);
-    m9t2to = m9_sub_i64 ((m->d).n[INT64_C(0)], INT64_C(1), err);
+    m9t4to = m9_sub_i64 ((m->d).n[INT64_C(0)], INT64_C(1), err);
     if (err->exc) { m9ln = 372; goto L_ret; };
-    if (r <= m9t2to) for (;;) {
+    if (r <= m9t4to) for (;;) {
       { __typeof__(v) m9v = (*(double *) m9_gat2 (m->d.p, sizeof (double), m->d.n[0], m->d.n[1], m->d.s[0], m->d.s[1], r, c, err));
         if (err->exc) { m9ln = 373; goto L_ret; };
         v = m9v;
       }
-      bool m9t3 = (!Math_IsNaN (v, err));
+      bool m9t5 = (!Math_IsNaN (v, err));
       if (err->exc) { m9ln = 374; goto L_ret; };
-      if (m9t3) {
+      if (m9t5) {
         if ((n == INT64_C(0))) {
           acc = v;
         } else {
-          { __typeof__(op) m9t4 = op;
-          switch (m9t4.tag) {
+          { __typeof__(op) m9t6 = op;
+          switch (m9t6.tag) {
           case Mat_ReduceOp_Mean:
           {
             acc = (acc + v);
@@ -340,15 +350,15 @@ void Mat_ColReduce (Mat_Matrix * m, Mat_ReduceOp op, m9_sl_F64 out, m9_state *er
           n = m9v;
         }
       }
-      if ((uint64_t) m9t2to - (uint64_t) r < (uint64_t) 1) break;
+      if ((uint64_t) m9t4to - (uint64_t) r < (uint64_t) 1) break;
       r += 1;
     } }
     if ((n == INT64_C(0))) {
       (*(double *) m9_at (out.p, c, out.len, sizeof (double), err)) = NAN;
       if (err->exc) { m9ln = 390; goto L_ret; };
     } else {
-      { __typeof__(op) m9t5 = op;
-      switch (m9t5.tag) {
+      { __typeof__(op) m9t7 = op;
+      switch (m9t7.tag) {
       case Mat_ReduceOp_Mean:
       {
         (*(double *) m9_at (out.p, c, out.len, sizeof (double), err)) = (acc / (double)(n));
@@ -377,7 +387,7 @@ void Mat_ColReduce (Mat_Matrix * m, Mat_ReduceOp op, m9_sl_F64 out, m9_state *er
       default: m9_trap_tag ();
       } }
     }
-    if ((uint64_t) m9t1to - (uint64_t) c < (uint64_t) 1) break;
+    if ((uint64_t) m9t3to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
   } }
 L_ret: ;
@@ -400,8 +410,12 @@ Mat_Matrix * Mat_SubRowVector (m9_pool *pool, Mat_Matrix * m, m9_sl_F64 v, m9_st
   int64_t r = 0; (void) r;
   int64_t c = 0; (void) c;
   if (((v).len != (m->d).n[INT64_C(1)])) {
-    err->i[0] = (v).len;
-    err->i[1] = (m->d).n[INT64_C(1)];
+    {
+      __auto_type m9t1 = (v).len;
+      __auto_type m9t2 = (m->d).n[INT64_C(1)];
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 416, m9pn);
     goto L_ret;
@@ -410,26 +424,26 @@ Mat_Matrix * Mat_SubRowVector (m9_pool *pool, Mat_Matrix * m, m9_sl_F64 v, m9_st
     if (err->exc) { m9ln = 418; goto L_ret; };
     res = m9v;
   }
-  { __typeof__(r) m9t1to;
+  { __typeof__(r) m9t3to;
   r = INT64_C(0);
-  m9t1to = m9_sub_i64 ((m->d).n[INT64_C(0)], INT64_C(1), err);
+  m9t3to = m9_sub_i64 ((m->d).n[INT64_C(0)], INT64_C(1), err);
   if (err->exc) { m9ln = 419; goto L_ret; };
-  if (r <= m9t1to) for (;;) {
+  if (r <= m9t3to) for (;;) {
     M9_YCHK ();
-    { __typeof__(c) m9t2to;
+    { __typeof__(c) m9t4to;
     c = INT64_C(0);
-    m9t2to = m9_sub_i64 ((m->d).n[INT64_C(1)], INT64_C(1), err);
+    m9t4to = m9_sub_i64 ((m->d).n[INT64_C(1)], INT64_C(1), err);
     if (err->exc) { m9ln = 420; goto L_ret; };
-    if (c <= m9t2to) for (;;) {
+    if (c <= m9t4to) for (;;) {
       { __typeof__((*(double *) m9_gat2 (res->d.p, sizeof (double), res->d.n[0], res->d.n[1], res->d.s[0], res->d.s[1], r, c, err))) m9v = ((*(double *) m9_gat2 (m->d.p, sizeof (double), m->d.n[0], m->d.n[1], m->d.s[0], m->d.s[1], r, c, err)) - (*(double *) m9_at (v.p, c, v.len, sizeof (double), err)));
         if (err->exc) { m9ln = 421; goto L_ret; };
         (*(double *) m9_gat2 (res->d.p, sizeof (double), res->d.n[0], res->d.n[1], res->d.s[0], res->d.s[1], r, c, err)) = m9v;
         if (err->exc) { m9ln = 421; goto L_ret; };
       }
-      if ((uint64_t) m9t2to - (uint64_t) c < (uint64_t) 1) break;
+      if ((uint64_t) m9t4to - (uint64_t) c < (uint64_t) 1) break;
       c += 1;
     } }
-    if ((uint64_t) m9t1to - (uint64_t) r < (uint64_t) 1) break;
+    if ((uint64_t) m9t3to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   err->res = m9res;
@@ -519,8 +533,12 @@ Mat_Matrix * Mat_MulM (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * b, m9_state *
   bool m9t1 = (Mat_Cols (a, err) != Mat_Rows (b, err));
   if (err->exc) { m9ln = 461; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Cols (a, err);
-    err->i[1] = Mat_Rows (b, err);
+    {
+      __auto_type m9t2 = Mat_Cols (a, err);
+      __auto_type m9t3 = Mat_Rows (b, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 461, m9pn);
     goto L_ret;
@@ -535,36 +553,36 @@ Mat_Matrix * Mat_MulM (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * b, m9_state *
   }
   }
   }
-  { __typeof__(r) m9t2to;
+  { __typeof__(r) m9t4to;
   r = INT64_C(0);
-  m9t2to = m9_sub_i64 (Mat_Rows (a, err), INT64_C(1), err);
+  m9t4to = m9_sub_i64 (Mat_Rows (a, err), INT64_C(1), err);
   if (err->exc) { m9ln = 463; goto L_ret; };
-  if (r <= m9t2to) for (;;) {
+  if (r <= m9t4to) for (;;) {
     M9_YCHK ();
-    { __typeof__(c) m9t3to;
+    { __typeof__(c) m9t5to;
     c = INT64_C(0);
-    m9t3to = m9_sub_i64 (Mat_Cols (b, err), INT64_C(1), err);
+    m9t5to = m9_sub_i64 (Mat_Cols (b, err), INT64_C(1), err);
     if (err->exc) { m9ln = 464; goto L_ret; };
-    if (c <= m9t3to) for (;;) {
+    if (c <= m9t5to) for (;;) {
       acc = 0.0;
-      { __typeof__(k) m9t4to;
+      { __typeof__(k) m9t6to;
       k = INT64_C(0);
-      m9t4to = m9_sub_i64 (Mat_Cols (a, err), INT64_C(1), err);
+      m9t6to = m9_sub_i64 (Mat_Cols (a, err), INT64_C(1), err);
       if (err->exc) { m9ln = 466; goto L_ret; };
-      if (k <= m9t4to) for (;;) {
+      if (k <= m9t6to) for (;;) {
         { __typeof__(acc) m9v = (acc + ((*(double *) m9_gat2 (a->d.p, sizeof (double), a->d.n[0], a->d.n[1], a->d.s[0], a->d.s[1], r, k, err)) * (*(double *) m9_gat2 (b->d.p, sizeof (double), b->d.n[0], b->d.n[1], b->d.s[0], b->d.s[1], k, c, err))));
           if (err->exc) { m9ln = 467; goto L_ret; };
           acc = m9v;
         }
-        if ((uint64_t) m9t4to - (uint64_t) k < (uint64_t) 1) break;
+        if ((uint64_t) m9t6to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
       } }
       (*(double *) m9_gat2 (m->d.p, sizeof (double), m->d.n[0], m->d.n[1], m->d.s[0], m->d.s[1], r, c, err)) = acc;
       if (err->exc) { m9ln = 469; goto L_ret; };
-      if ((uint64_t) m9t3to - (uint64_t) c < (uint64_t) 1) break;
+      if ((uint64_t) m9t5to - (uint64_t) c < (uint64_t) 1) break;
       c += 1;
     } }
-    if ((uint64_t) m9t2to - (uint64_t) r < (uint64_t) 1) break;
+    if ((uint64_t) m9t4to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   err->res = m9res;
@@ -594,8 +612,12 @@ Mat_Matrix * Mat_MulV (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 x, m9_state *err
   bool m9t1 = (Mat_Cols (a, err) != (x).len);
   if (err->exc) { m9ln = 483; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Cols (a, err);
-    err->i[1] = (x).len;
+    {
+      __auto_type m9t2 = Mat_Cols (a, err);
+      __auto_type m9t3 = (x).len;
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 483, m9pn);
     goto L_ret;
@@ -607,28 +629,28 @@ Mat_Matrix * Mat_MulV (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 x, m9_state *err
     m = m9v;
   }
   }
-  { __typeof__(r) m9t2to;
+  { __typeof__(r) m9t4to;
   r = INT64_C(0);
-  m9t2to = m9_sub_i64 (Mat_Rows (a, err), INT64_C(1), err);
+  m9t4to = m9_sub_i64 (Mat_Rows (a, err), INT64_C(1), err);
   if (err->exc) { m9ln = 485; goto L_ret; };
-  if (r <= m9t2to) for (;;) {
+  if (r <= m9t4to) for (;;) {
     M9_YCHK ();
     acc = 0.0;
-    { __typeof__(k) m9t3to;
+    { __typeof__(k) m9t5to;
     k = INT64_C(0);
-    m9t3to = m9_sub_i64 (Mat_Cols (a, err), INT64_C(1), err);
+    m9t5to = m9_sub_i64 (Mat_Cols (a, err), INT64_C(1), err);
     if (err->exc) { m9ln = 487; goto L_ret; };
-    if (k <= m9t3to) for (;;) {
+    if (k <= m9t5to) for (;;) {
       { __typeof__(acc) m9v = (acc + ((*(double *) m9_gat2 (a->d.p, sizeof (double), a->d.n[0], a->d.n[1], a->d.s[0], a->d.s[1], r, k, err)) * (*(double *) m9_at (x.p, k, x.len, sizeof (double), err))));
         if (err->exc) { m9ln = 488; goto L_ret; };
         acc = m9v;
       }
-      if ((uint64_t) m9t3to - (uint64_t) k < (uint64_t) 1) break;
+      if ((uint64_t) m9t5to - (uint64_t) k < (uint64_t) 1) break;
       k += 1;
     } }
     (*(double *) m9_gat2 (m->d.p, sizeof (double), m->d.n[0], m->d.n[1], m->d.s[0], m->d.s[1], r, INT64_C(0), err)) = acc;
     if (err->exc) { m9ln = 490; goto L_ret; };
-    if ((uint64_t) m9t2to - (uint64_t) r < (uint64_t) 1) break;
+    if ((uint64_t) m9t4to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   err->res = m9res;
@@ -966,8 +988,12 @@ Mat_Matrix * Mat_Cholesky (m9_pool *pool, Mat_Matrix * a, m9_state *err)
   bool m9t1 = (Mat_Rows (a, err) != Mat_Cols (a, err));
   if (err->exc) { m9ln = 594; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Rows (a, err);
-    err->i[1] = Mat_Cols (a, err);
+    {
+      __auto_type m9t2 = Mat_Rows (a, err);
+      __auto_type m9t3 = Mat_Cols (a, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 594, m9pn);
     goto L_ret;
@@ -980,30 +1006,30 @@ Mat_Matrix * Mat_Cholesky (m9_pool *pool, Mat_Matrix * a, m9_state *err)
     if (err->exc) { m9ln = 596; goto L_ret; };
     l = m9v;
   }
-  { __typeof__(i) m9t2to;
+  { __typeof__(i) m9t4to;
   i = INT64_C(0);
-  m9t2to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t4to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 597; goto L_ret; };
-  if (i <= m9t2to) for (;;) {
+  if (i <= m9t4to) for (;;) {
     M9_YCHK ();
-    { __typeof__(j) m9t3to;
+    { __typeof__(j) m9t5to;
     j = INT64_C(0);
-    m9t3to = i;
-    if (j <= m9t3to) for (;;) {
+    m9t5to = i;
+    if (j <= m9t5to) for (;;) {
       { __typeof__(acc) m9v = (*(double *) m9_gat2 (a->d.p, sizeof (double), a->d.n[0], a->d.n[1], a->d.s[0], a->d.s[1], i, j, err));
         if (err->exc) { m9ln = 599; goto L_ret; };
         acc = m9v;
       }
-      { __typeof__(k) m9t4to;
+      { __typeof__(k) m9t6to;
       k = INT64_C(0);
-      m9t4to = m9_sub_i64 (j, INT64_C(1), err);
+      m9t6to = m9_sub_i64 (j, INT64_C(1), err);
       if (err->exc) { m9ln = 600; goto L_ret; };
-      if (k <= m9t4to) for (;;) {
+      if (k <= m9t6to) for (;;) {
         { __typeof__(acc) m9v = (acc - ((*(double *) m9_gat2 (l->d.p, sizeof (double), l->d.n[0], l->d.n[1], l->d.s[0], l->d.s[1], i, k, err)) * (*(double *) m9_gat2 (l->d.p, sizeof (double), l->d.n[0], l->d.n[1], l->d.s[0], l->d.s[1], j, k, err))));
           if (err->exc) { m9ln = 601; goto L_ret; };
           acc = m9v;
         }
-        if ((uint64_t) m9t4to - (uint64_t) k < (uint64_t) 1) break;
+        if ((uint64_t) m9t6to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
       } }
       if ((i == j)) {
@@ -1025,10 +1051,10 @@ Mat_Matrix * Mat_Cholesky (m9_pool *pool, Mat_Matrix * a, m9_state *err)
           if (err->exc) { m9ln = 610; goto L_ret; };
         }
       }
-      if ((uint64_t) m9t3to - (uint64_t) j < (uint64_t) 1) break;
+      if ((uint64_t) m9t5to - (uint64_t) j < (uint64_t) 1) break;
       j += 1;
     } }
-    if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   err->res = m9res;
@@ -1060,17 +1086,25 @@ Mat_Matrix * Mat_CholSolve (m9_pool *pool, Mat_Matrix * l, Mat_Matrix * b, m9_st
   bool m9t1 = (Mat_Rows (l, err) != Mat_Cols (l, err));
   if (err->exc) { m9ln = 625; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Rows (l, err);
-    err->i[1] = Mat_Cols (l, err);
+    {
+      __auto_type m9t2 = Mat_Rows (l, err);
+      __auto_type m9t3 = Mat_Cols (l, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 625, m9pn);
     goto L_ret;
   }
-  bool m9t2 = (Mat_Rows (b, err) != Mat_Rows (l, err));
+  bool m9t4 = (Mat_Rows (b, err) != Mat_Rows (l, err));
   if (err->exc) { m9ln = 626; goto L_ret; };
-  if (m9t2) {
-    err->i[0] = Mat_Rows (b, err);
-    err->i[1] = Mat_Rows (l, err);
+  if (m9t4) {
+    {
+      __auto_type m9t5 = Mat_Rows (b, err);
+      __auto_type m9t6 = Mat_Rows (l, err);
+    err->i[0] = m9t5;
+    err->i[1] = m9t6;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 626, m9pn);
     goto L_ret;
@@ -1083,31 +1117,31 @@ Mat_Matrix * Mat_CholSolve (m9_pool *pool, Mat_Matrix * l, Mat_Matrix * b, m9_st
     if (err->exc) { m9ln = 628; goto L_ret; };
     x = m9v;
   }
-  { __typeof__(c) m9t3to;
+  { __typeof__(c) m9t7to;
   c = INT64_C(0);
-  m9t3to = m9_sub_i64 (Mat_Cols (b, err), INT64_C(1), err);
+  m9t7to = m9_sub_i64 (Mat_Cols (b, err), INT64_C(1), err);
   if (err->exc) { m9ln = 629; goto L_ret; };
-  if (c <= m9t3to) for (;;) {
+  if (c <= m9t7to) for (;;) {
     M9_YCHK ();
-    { __typeof__(i) m9t4to;
+    { __typeof__(i) m9t8to;
     i = INT64_C(0);
-    m9t4to = m9_sub_i64 (n, INT64_C(1), err);
+    m9t8to = m9_sub_i64 (n, INT64_C(1), err);
     if (err->exc) { m9ln = 631; goto L_ret; };
-    if (i <= m9t4to) for (;;) {
+    if (i <= m9t8to) for (;;) {
       { __typeof__(acc) m9v = (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err));
         if (err->exc) { m9ln = 632; goto L_ret; };
         acc = m9v;
       }
-      { __typeof__(k) m9t5to;
+      { __typeof__(k) m9t9to;
       k = INT64_C(0);
-      m9t5to = m9_sub_i64 (i, INT64_C(1), err);
+      m9t9to = m9_sub_i64 (i, INT64_C(1), err);
       if (err->exc) { m9ln = 633; goto L_ret; };
-      if (k <= m9t5to) for (;;) {
+      if (k <= m9t9to) for (;;) {
         { __typeof__(acc) m9v = (acc - ((*(double *) m9_gat2 (l->d.p, sizeof (double), l->d.n[0], l->d.n[1], l->d.s[0], l->d.s[1], i, k, err)) * (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], k, c, err))));
           if (err->exc) { m9ln = 634; goto L_ret; };
           acc = m9v;
         }
-        if ((uint64_t) m9t5to - (uint64_t) k < (uint64_t) 1) break;
+        if ((uint64_t) m9t9to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
       } }
       { __typeof__((*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err))) m9v = (acc / (*(double *) m9_gat2 (l->d.p, sizeof (double), l->d.n[0], l->d.n[1], l->d.s[0], l->d.s[1], i, i, err)));
@@ -1115,28 +1149,28 @@ Mat_Matrix * Mat_CholSolve (m9_pool *pool, Mat_Matrix * l, Mat_Matrix * b, m9_st
         (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err)) = m9v;
         if (err->exc) { m9ln = 636; goto L_ret; };
       }
-      if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    { __typeof__(i) m9t6to;
+    { __typeof__(i) m9t10to;
     i = m9_sub_i64 (n, INT64_C(1), err);
-    m9t6to = INT64_C(0);
+    m9t10to = INT64_C(0);
     if (err->exc) { m9ln = 639; goto L_ret; };
-    if (i >= m9t6to) for (;;) {
+    if (i >= m9t10to) for (;;) {
       { __typeof__(acc) m9v = (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err));
         if (err->exc) { m9ln = 640; goto L_ret; };
         acc = m9v;
       }
-      { __typeof__(k) m9t7to;
+      { __typeof__(k) m9t11to;
       k = m9_add_i64 (i, INT64_C(1), err);
-      m9t7to = m9_sub_i64 (n, INT64_C(1), err);
+      m9t11to = m9_sub_i64 (n, INT64_C(1), err);
       if (err->exc) { m9ln = 641; goto L_ret; };
-      if (k <= m9t7to) for (;;) {
+      if (k <= m9t11to) for (;;) {
         { __typeof__(acc) m9v = (acc - ((*(double *) m9_gat2 (l->d.p, sizeof (double), l->d.n[0], l->d.n[1], l->d.s[0], l->d.s[1], k, i, err)) * (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], k, c, err))));
           if (err->exc) { m9ln = 642; goto L_ret; };
           acc = m9v;
         }
-        if ((uint64_t) m9t7to - (uint64_t) k < (uint64_t) 1) break;
+        if ((uint64_t) m9t11to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
       } }
       { __typeof__((*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err))) m9v = (acc / (*(double *) m9_gat2 (l->d.p, sizeof (double), l->d.n[0], l->d.n[1], l->d.s[0], l->d.s[1], i, i, err)));
@@ -1144,10 +1178,10 @@ Mat_Matrix * Mat_CholSolve (m9_pool *pool, Mat_Matrix * l, Mat_Matrix * b, m9_st
         (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err)) = m9v;
         if (err->exc) { m9ln = 644; goto L_ret; };
       }
-      if ((uint64_t) i - (uint64_t) m9t6to < (uint64_t) 1) break;
+      if ((uint64_t) i - (uint64_t) m9t10to < (uint64_t) 1) break;
       i += -1;
     } }
-    if ((uint64_t) m9t3to - (uint64_t) c < (uint64_t) 1) break;
+    if ((uint64_t) m9t7to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
   } }
   err->res = m9res;
@@ -1209,8 +1243,12 @@ Mat_Matrix * Mat_CholeskyT (m9_pool *pool, Mat_Matrix * a, int64_t threads, m9_s
   bool m9t1 = (Mat_Rows (a, err) != Mat_Cols (a, err));
   if (err->exc) { m9ln = 947; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Rows (a, err);
-    err->i[1] = Mat_Cols (a, err);
+    {
+      __auto_type m9t2 = Mat_Rows (a, err);
+      __auto_type m9t3 = Mat_Cols (a, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 947, m9pn);
     goto L_ret;
@@ -1223,25 +1261,25 @@ Mat_Matrix * Mat_CholeskyT (m9_pool *pool, Mat_Matrix * a, int64_t threads, m9_s
     if (err->exc) { m9ln = 949; goto L_ret; };
     l = m9v;
   }
-  { __typeof__(i) m9t2to;
+  { __typeof__(i) m9t4to;
   i = INT64_C(0);
-  m9t2to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t4to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 950; goto L_ret; };
-  if (i <= m9t2to) for (;;) {
+  if (i <= m9t4to) for (;;) {
     M9_YCHK ();
-    { __typeof__(jj) m9t3to;
+    { __typeof__(jj) m9t5to;
     jj = INT64_C(0);
-    m9t3to = i;
-    if (jj <= m9t3to) for (;;) {
+    m9t5to = i;
+    if (jj <= m9t5to) for (;;) {
       { __typeof__((*(double *) m9_gat2 (l->d.p, sizeof (double), l->d.n[0], l->d.n[1], l->d.s[0], l->d.s[1], i, jj, err))) m9v = (*(double *) m9_gat2 (a->d.p, sizeof (double), a->d.n[0], a->d.n[1], a->d.s[0], a->d.s[1], i, jj, err));
         if (err->exc) { m9ln = 951; goto L_ret; };
         (*(double *) m9_gat2 (l->d.p, sizeof (double), l->d.n[0], l->d.n[1], l->d.s[0], l->d.s[1], i, jj, err)) = m9v;
         if (err->exc) { m9ln = 951; goto L_ret; };
       }
-      if ((uint64_t) m9t3to - (uint64_t) jj < (uint64_t) 1) break;
+      if ((uint64_t) m9t5to - (uint64_t) jj < (uint64_t) 1) break;
       jj += 1;
     } }
-    if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   Mat_FactorLower (&(l), &((*pool)), threads, err);
@@ -1272,8 +1310,12 @@ Mat_Matrix * Mat_CholInverse (m9_pool *pool, Mat_Matrix * l, int64_t threads, m9
   bool m9t1 = (Mat_Rows (l, err) != Mat_Cols (l, err));
   if (err->exc) { m9ln = 972; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Rows (l, err);
-    err->i[1] = Mat_Cols (l, err);
+    {
+      __auto_type m9t2 = Mat_Rows (l, err);
+      __auto_type m9t3 = Mat_Cols (l, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 972, m9pn);
     goto L_ret;
@@ -1342,8 +1384,12 @@ void Mat_CholeskyInPlace (Mat_Matrix * *a, m9_pool *a_pool, int64_t threads, m9_
       if (err->exc) { m9ln = 960; goto L_ret; };
     { __typeof__(({ __auto_type m9n = ((*a)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a19 = ({ __auto_type m9n = ((*a)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 960; goto L_ret; };
-    err->i[0] = Mat_Rows (m9a18, err);
-    err->i[1] = Mat_Cols (m9a19, err);
+    {
+      __auto_type m9t2 = Mat_Rows (m9a18, err);
+      __auto_type m9t3 = Mat_Cols (m9a19, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 960, m9pn);
     goto L_ret;
@@ -1383,8 +1429,12 @@ void Mat_CholInverseInPlace (Mat_Matrix * *a, m9_pool *a_pool, int64_t threads, 
       if (err->exc) { m9ln = 999; goto L_ret; };
     { __typeof__(({ __auto_type m9n = ((*a)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a23 = ({ __auto_type m9n = ((*a)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 999; goto L_ret; };
-    err->i[0] = Mat_Rows (m9a22, err);
-    err->i[1] = Mat_Cols (m9a23, err);
+    {
+      __auto_type m9t2 = Mat_Rows (m9a22, err);
+      __auto_type m9t3 = Mat_Cols (m9a23, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 999, m9pn);
     goto L_ret;
@@ -1415,17 +1465,17 @@ void Mat_CholInverseInPlace (Mat_Matrix * *a, m9_pool *a_pool, int64_t threads, 
     if (err->exc) { m9ln = 1005; goto L_ret; };
     j->pd = m9v;
   }
-  { __typeof__(i) m9t2to;
+  { __typeof__(i) m9t4to;
   i = INT64_C(0);
-  m9t2to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t4to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 1006; goto L_ret; };
-  if (i <= m9t2to) for (;;) {
+  if (i <= m9t4to) for (;;) {
     { __typeof__((*(double *) m9_at (j->ld.p, i, j->ld.len, sizeof (double), err))) m9v = (*(double *) m9_gat2 (({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, i, err));
       if (err->exc) { m9ln = 1006; goto L_ret; };
       (*(double *) m9_at (j->ld.p, i, j->ld.len, sizeof (double), err)) = m9v;
       if (err->exc) { m9ln = 1006; goto L_ret; };
     }
-    if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   j->band = INT64_C(32);
@@ -1474,18 +1524,26 @@ void Mat_AddNormal (Mat_Matrix * h, m9_sl_F64 w, Mat_Matrix * *k, m9_pool *k_poo
   if (m9t2) {
     { __typeof__(({ __auto_type m9n = ((*k)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a27 = ({ __auto_type m9n = ((*k)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 1066; goto L_ret; };
-    err->i[0] = Mat_Rows (m9a27, err);
-    err->i[1] = Mat_Cols (h, err);
+    {
+      __auto_type m9t3 = Mat_Rows (m9a27, err);
+      __auto_type m9t4 = Mat_Cols (h, err);
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1066, m9pn);
     goto L_ret;
     }
   } }
-  bool m9t3 = ((w).len != Mat_Rows (h, err));
+  bool m9t5 = ((w).len != Mat_Rows (h, err));
   if (err->exc) { m9ln = 1067; goto L_ret; };
-  if (m9t3) {
-    err->i[0] = (w).len;
-    err->i[1] = Mat_Rows (h, err);
+  if (m9t5) {
+    {
+      __auto_type m9t6 = (w).len;
+      __auto_type m9t7 = Mat_Rows (h, err);
+    err->i[0] = m9t6;
+    err->i[1] = m9t7;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1067, m9pn);
     goto L_ret;
@@ -1518,67 +1576,63 @@ void Mat_AddNormal (Mat_Matrix * h, m9_sl_F64 w, Mat_Matrix * *k, m9_pool *k_poo
   if ((threads < INT64_C(1))) {
     threads = INT64_C(1);
   }
-  { __typeof__(t) m9t4to;
+  { __typeof__(t) m9t8to;
   t = INT64_C(1);
-  m9t4to = threads;
-  if (t <= m9t4to) for (;;) {
+  m9t8to = threads;
+  if (t <= m9t8to) for (;;) {
     m9_thread_start2 (m9_thr_Mat_NormalWorker, (void *) j, &(scratch), err);
     if (err->exc) { m9ln = 1078; goto L_ret; };
-    if ((uint64_t) m9t4to - (uint64_t) t < (uint64_t) 1) break;
+    if ((uint64_t) m9t8to - (uint64_t) t < (uint64_t) 1) break;
     t += 1;
   } }
   Mat_AwaitAll (&(j->w), threads, err);
   if (err->exc) { m9ln = 1079; goto L_ret; };
-  { bool m9t5cl = false;
+  { bool m9t9cl = false;
     { __typeof__(({ __auto_type m9n = ((*k)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a28 = ({ __auto_type m9n = ((*k)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 1081; goto L_ret; };
-    m9t5cl = Mat_Square (m9a28, j->n, err);
+    m9t9cl = Mat_Square (m9a28, j->n, err);
     if (err->exc) { m9ln = 1081; goto L_ret; };
     }
-    if (m9t5cl) {
-      { __typeof__(c) m9t6to;
+    if (m9t9cl) {
+      { __typeof__(c) m9t10to;
       c = INT64_C(1);
-      m9t6to = m9_sub_i64 (j->n, INT64_C(1), err);
+      m9t10to = m9_sub_i64 (j->n, INT64_C(1), err);
       if (err->exc) { m9ln = 1081; goto L_ret; };
-      if (c <= m9t6to) for (;;) {
+      if (c <= m9t10to) for (;;) {
         M9_YCHK ();
-        { __typeof__(cc) m9t7to;
+        { __typeof__(cc) m9t11to;
         cc = INT64_C(0);
-        m9t7to = m9_sub_i64 (c, INT64_C(1), err);
+        m9t11to = m9_sub_i64 (c, INT64_C(1), err);
         if (err->exc) { m9ln = 1082; goto L_ret; };
-        if (cc <= m9t7to) for (;;) {
-          { __typeof__((*(double *) m9_ugat2 (({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], c, cc))) m9v = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], cc, c));
-            if (err->exc) { m9ln = 1083; goto L_ret; };
-            (*(double *) m9_ugat2 (({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], c, cc)) = m9v;
-            if (err->exc) { m9ln = 1083; goto L_ret; };
-          }
-          if ((uint64_t) m9t7to - (uint64_t) cc < (uint64_t) 1) break;
+        if (cc <= m9t11to) for (;;) {
+          (*(double *) m9_ugat2 (({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], c, cc)) = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], cc, c));
+          if ((uint64_t) m9t11to - (uint64_t) cc < (uint64_t) 1) break;
           cc += 1;
         } }
-        if ((uint64_t) m9t6to - (uint64_t) c < (uint64_t) 1) break;
+        if ((uint64_t) m9t10to - (uint64_t) c < (uint64_t) 1) break;
         c += 1;
       } }
     } else {
-      { __typeof__(c) m9t8to;
+      { __typeof__(c) m9t12to;
       c = INT64_C(1);
-      m9t8to = m9_sub_i64 (j->n, INT64_C(1), err);
+      m9t12to = m9_sub_i64 (j->n, INT64_C(1), err);
       if (err->exc) { m9ln = 1081; goto L_ret; };
-      if (c <= m9t8to) for (;;) {
+      if (c <= m9t12to) for (;;) {
         M9_YCHK ();
-        { __typeof__(cc) m9t9to;
+        { __typeof__(cc) m9t13to;
         cc = INT64_C(0);
-        m9t9to = m9_sub_i64 (c, INT64_C(1), err);
+        m9t13to = m9_sub_i64 (c, INT64_C(1), err);
         if (err->exc) { m9ln = 1082; goto L_ret; };
-        if (cc <= m9t9to) for (;;) {
+        if (cc <= m9t13to) for (;;) {
           { __typeof__((*(double *) m9_gat2 (({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], c, cc, err))) m9v = (*(double *) m9_gat2 (({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], cc, c, err));
             if (err->exc) { m9ln = 1083; goto L_ret; };
             (*(double *) m9_gat2 (({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*k)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], c, cc, err)) = m9v;
             if (err->exc) { m9ln = 1083; goto L_ret; };
           }
-          if ((uint64_t) m9t9to - (uint64_t) cc < (uint64_t) 1) break;
+          if ((uint64_t) m9t13to - (uint64_t) cc < (uint64_t) 1) break;
           cc += 1;
         } }
-        if ((uint64_t) m9t8to - (uint64_t) c < (uint64_t) 1) break;
+        if ((uint64_t) m9t12to - (uint64_t) c < (uint64_t) 1) break;
         c += 1;
       } }
     }
@@ -1615,17 +1669,25 @@ Mat_Matrix * Mat_Solve (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * b, m9_state 
   bool m9t1 = (Mat_Rows (a, err) != Mat_Cols (a, err));
   if (err->exc) { m9ln = 1151; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Rows (a, err);
-    err->i[1] = Mat_Cols (a, err);
+    {
+      __auto_type m9t2 = Mat_Rows (a, err);
+      __auto_type m9t3 = Mat_Cols (a, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1151, m9pn);
     goto L_ret;
   }
-  bool m9t2 = (Mat_Rows (b, err) != Mat_Rows (a, err));
+  bool m9t4 = (Mat_Rows (b, err) != Mat_Rows (a, err));
   if (err->exc) { m9ln = 1152; goto L_ret; };
-  if (m9t2) {
-    err->i[0] = Mat_Rows (b, err);
-    err->i[1] = Mat_Rows (a, err);
+  if (m9t4) {
+    {
+      __auto_type m9t5 = Mat_Rows (b, err);
+      __auto_type m9t6 = Mat_Rows (a, err);
+    err->i[0] = m9t5;
+    err->i[1] = m9t6;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1152, m9pn);
     goto L_ret;
@@ -1659,57 +1721,57 @@ Mat_Matrix * Mat_Solve (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * b, m9_state 
     x = m9v;
   }
   }
-  { __typeof__(c) m9t3to;
+  { __typeof__(c) m9t7to;
   c = INT64_C(0);
-  m9t3to = m9_sub_i64 (Mat_Cols (b, err), INT64_C(1), err);
+  m9t7to = m9_sub_i64 (Mat_Cols (b, err), INT64_C(1), err);
   if (err->exc) { m9ln = 1159; goto L_ret; };
-  if (c <= m9t3to) for (;;) {
+  if (c <= m9t7to) for (;;) {
     M9_YCHK ();
-    { __typeof__(i) m9t4to;
+    { __typeof__(i) m9t8to;
     i = INT64_C(0);
-    m9t4to = m9_sub_i64 (n, INT64_C(1), err);
+    m9t8to = m9_sub_i64 (n, INT64_C(1), err);
     if (err->exc) { m9ln = 1161; goto L_ret; };
-    if (i <= m9t4to) for (;;) {
+    if (i <= m9t8to) for (;;) {
       { __typeof__(acc) m9v = (*(double *) m9_gat2 (b->d.p, sizeof (double), b->d.n[0], b->d.n[1], b->d.s[0], b->d.s[1], (*(int64_t *) m9_at (perm.p, i, perm.len, sizeof (int64_t), err)), c, err));
         if (err->exc) { m9ln = 1162; goto L_ret; };
         acc = m9v;
       }
-      { __typeof__(k) m9t5to;
+      { __typeof__(k) m9t9to;
       k = INT64_C(0);
-      m9t5to = m9_sub_i64 (i, INT64_C(1), err);
+      m9t9to = m9_sub_i64 (i, INT64_C(1), err);
       if (err->exc) { m9ln = 1163; goto L_ret; };
-      if (k <= m9t5to) for (;;) {
+      if (k <= m9t9to) for (;;) {
         { __typeof__(acc) m9v = (acc - ((*(double *) m9_gat2 (lu->d.p, sizeof (double), lu->d.n[0], lu->d.n[1], lu->d.s[0], lu->d.s[1], i, k, err)) * (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], k, c, err))));
           if (err->exc) { m9ln = 1164; goto L_ret; };
           acc = m9v;
         }
-        if ((uint64_t) m9t5to - (uint64_t) k < (uint64_t) 1) break;
+        if ((uint64_t) m9t9to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
       } }
       (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err)) = acc;
       if (err->exc) { m9ln = 1166; goto L_ret; };
-      if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    { __typeof__(i) m9t6to;
+    { __typeof__(i) m9t10to;
     i = m9_sub_i64 (n, INT64_C(1), err);
-    m9t6to = INT64_C(0);
+    m9t10to = INT64_C(0);
     if (err->exc) { m9ln = 1169; goto L_ret; };
-    if (i >= m9t6to) for (;;) {
+    if (i >= m9t10to) for (;;) {
       { __typeof__(acc) m9v = (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err));
         if (err->exc) { m9ln = 1170; goto L_ret; };
         acc = m9v;
       }
-      { __typeof__(k) m9t7to;
+      { __typeof__(k) m9t11to;
       k = m9_add_i64 (i, INT64_C(1), err);
-      m9t7to = m9_sub_i64 (n, INT64_C(1), err);
+      m9t11to = m9_sub_i64 (n, INT64_C(1), err);
       if (err->exc) { m9ln = 1171; goto L_ret; };
-      if (k <= m9t7to) for (;;) {
+      if (k <= m9t11to) for (;;) {
         { __typeof__(acc) m9v = (acc - ((*(double *) m9_gat2 (lu->d.p, sizeof (double), lu->d.n[0], lu->d.n[1], lu->d.s[0], lu->d.s[1], i, k, err)) * (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], k, c, err))));
           if (err->exc) { m9ln = 1172; goto L_ret; };
           acc = m9v;
         }
-        if ((uint64_t) m9t7to - (uint64_t) k < (uint64_t) 1) break;
+        if ((uint64_t) m9t11to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
       } }
       { __typeof__((*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err))) m9v = (acc / (*(double *) m9_gat2 (lu->d.p, sizeof (double), lu->d.n[0], lu->d.n[1], lu->d.s[0], lu->d.s[1], i, i, err)));
@@ -1717,10 +1779,10 @@ Mat_Matrix * Mat_Solve (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * b, m9_state 
         (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err)) = m9v;
         if (err->exc) { m9ln = 1174; goto L_ret; };
       }
-      if ((uint64_t) i - (uint64_t) m9t6to < (uint64_t) 1) break;
+      if ((uint64_t) i - (uint64_t) m9t10to < (uint64_t) 1) break;
       i += -1;
     } }
-    if ((uint64_t) m9t3to - (uint64_t) c < (uint64_t) 1) break;
+    if ((uint64_t) m9t7to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
   } }
   err->res = m9res;
@@ -1753,8 +1815,12 @@ double Mat_Det (Mat_Matrix * a, m9_state *err)
   bool m9t1 = (Mat_Rows (a, err) != Mat_Cols (a, err));
   if (err->exc) { m9ln = 1188; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Rows (a, err);
-    err->i[1] = Mat_Cols (a, err);
+    {
+      __auto_type m9t2 = Mat_Rows (a, err);
+      __auto_type m9t3 = Mat_Cols (a, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1188, m9pn);
     goto L_ret;
@@ -1771,23 +1837,23 @@ double Mat_Det (Mat_Matrix * a, m9_state *err)
     if (err->exc) { m9ln = 1191; goto L_ret; };
     perm = m9v;
   }
-  bool m9t2 = (Mat_Factor (&(lu), &(scratch), &(perm), &(d), err) >= INT64_C(0));
+  bool m9t4 = (Mat_Factor (&(lu), &(scratch), &(perm), &(d), err) >= INT64_C(0));
   if (err->exc) { m9ln = 1192; goto L_ret; };
-  if (m9t2) {
+  if (m9t4) {
     err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
-  { __typeof__(i) m9t3to;
+  { __typeof__(i) m9t5to;
   i = INT64_C(0);
-  m9t3to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t5to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 1193; goto L_ret; };
-  if (i <= m9t3to) for (;;) {
+  if (i <= m9t5to) for (;;) {
     { __typeof__(d) m9v = (d * (*(double *) m9_gat2 (lu->d.p, sizeof (double), lu->d.n[0], lu->d.n[1], lu->d.s[0], lu->d.s[1], i, i, err)));
       if (err->exc) { m9ln = 1193; goto L_ret; };
       d = m9v;
     }
-    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   err->res = m9res;
@@ -1815,8 +1881,12 @@ Mat_Matrix * Mat_Inverse (m9_pool *pool, Mat_Matrix * a, m9_state *err)
   bool m9t1 = (Mat_Rows (a, err) != Mat_Cols (a, err));
   if (err->exc) { m9ln = 1203; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Rows (a, err);
-    err->i[1] = Mat_Cols (a, err);
+    {
+      __auto_type m9t2 = Mat_Rows (a, err);
+      __auto_type m9t3 = Mat_Cols (a, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1203, m9pn);
     goto L_ret;
@@ -2033,17 +2103,25 @@ Mat_Matrix * Mat_LstSq (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * b, m9_state 
     n = m9v;
   }
   if ((m < n)) {
-    err->i[0] = m;
-    err->i[1] = n;
+    {
+      __auto_type m9t1 = m;
+      __auto_type m9t2 = n;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1304, m9pn);
     goto L_ret;
   }
-  bool m9t1 = (Mat_Rows (b, err) != m);
+  bool m9t3 = (Mat_Rows (b, err) != m);
   if (err->exc) { m9ln = 1305; goto L_ret; };
-  if (m9t1) {
-    err->i[0] = Mat_Rows (b, err);
-    err->i[1] = m;
+  if (m9t3) {
+    {
+      __auto_type m9t4 = Mat_Rows (b, err);
+      __auto_type m9t5 = m;
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1305, m9pn);
     goto L_ret;
@@ -2051,36 +2129,36 @@ Mat_Matrix * Mat_LstSq (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * b, m9_state 
   Mat_Qr (&(scratch), a, &(q), &(scratch), &(r), &(scratch), err);
   if (err->exc) { m9ln = 1306; goto L_ret; };
   big = 0.0;
-  { __typeof__(i) m9t2to;
+  { __typeof__(i) m9t6to;
   i = INT64_C(0);
-  m9t2to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t6to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 1313; goto L_ret; };
-  if (i <= m9t2to) for (;;) {
-    bool m9t3 = ((*(double *) m9_gat2 (r->d.p, sizeof (double), r->d.n[0], r->d.n[1], r->d.s[0], r->d.s[1], i, i, err)) > big);
+  if (i <= m9t6to) for (;;) {
+    bool m9t7 = ((*(double *) m9_gat2 (r->d.p, sizeof (double), r->d.n[0], r->d.n[1], r->d.s[0], r->d.s[1], i, i, err)) > big);
     if (err->exc) { m9ln = 1314; goto L_ret; };
-    if (m9t3) {
+    if (m9t7) {
       { __typeof__(big) m9v = (*(double *) m9_gat2 (r->d.p, sizeof (double), r->d.n[0], r->d.n[1], r->d.s[0], r->d.s[1], i, i, err));
         if (err->exc) { m9ln = 1314; goto L_ret; };
         big = m9v;
       }
     }
-    if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  { __typeof__(i) m9t4to;
+  { __typeof__(i) m9t8to;
   i = INT64_C(0);
-  m9t4to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t8to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 1316; goto L_ret; };
-  if (i <= m9t4to) for (;;) {
-    bool m9t5 = ((*(double *) m9_gat2 (r->d.p, sizeof (double), r->d.n[0], r->d.n[1], r->d.s[0], r->d.s[1], i, i, err)) <= ((Mat_Eps * (double)(m)) * big));
+  if (i <= m9t8to) for (;;) {
+    bool m9t9 = ((*(double *) m9_gat2 (r->d.p, sizeof (double), r->d.n[0], r->d.n[1], r->d.s[0], r->d.s[1], i, i, err)) <= ((Mat_Eps * (double)(m)) * big));
     if (err->exc) { m9ln = 1317; goto L_ret; };
-    if (m9t5) {
+    if (m9t9) {
       err->i[0] = i;
       m9_raise (err, &Mat_Singular);
       m9_site (err, 1317, m9pn);
       goto L_ret;
     }
-    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(Mat_Cols (b, err)) m9a33 = Mat_Cols (b, err);
@@ -2090,54 +2168,54 @@ Mat_Matrix * Mat_LstSq (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * b, m9_state 
     x = m9v;
   }
   }
-  { __typeof__(c) m9t6to;
+  { __typeof__(c) m9t10to;
   c = INT64_C(0);
-  m9t6to = m9_sub_i64 (Mat_Cols (b, err), INT64_C(1), err);
+  m9t10to = m9_sub_i64 (Mat_Cols (b, err), INT64_C(1), err);
   if (err->exc) { m9ln = 1320; goto L_ret; };
-  if (c <= m9t6to) for (;;) {
+  if (c <= m9t10to) for (;;) {
     M9_YCHK ();
-    { __typeof__(i) m9t7to;
+    { __typeof__(i) m9t11to;
     i = INT64_C(0);
-    m9t7to = m9_sub_i64 (n, INT64_C(1), err);
+    m9t11to = m9_sub_i64 (n, INT64_C(1), err);
     if (err->exc) { m9ln = 1322; goto L_ret; };
-    if (i <= m9t7to) for (;;) {
+    if (i <= m9t11to) for (;;) {
       acc = 0.0;
-      { __typeof__(k) m9t8to;
+      { __typeof__(k) m9t12to;
       k = INT64_C(0);
-      m9t8to = m9_sub_i64 (m, INT64_C(1), err);
+      m9t12to = m9_sub_i64 (m, INT64_C(1), err);
       if (err->exc) { m9ln = 1324; goto L_ret; };
-      if (k <= m9t8to) for (;;) {
+      if (k <= m9t12to) for (;;) {
         { __typeof__(acc) m9v = (acc + ((*(double *) m9_gat2 (q->d.p, sizeof (double), q->d.n[0], q->d.n[1], q->d.s[0], q->d.s[1], k, i, err)) * (*(double *) m9_gat2 (b->d.p, sizeof (double), b->d.n[0], b->d.n[1], b->d.s[0], b->d.s[1], k, c, err))));
           if (err->exc) { m9ln = 1324; goto L_ret; };
           acc = m9v;
         }
-        if ((uint64_t) m9t8to - (uint64_t) k < (uint64_t) 1) break;
+        if ((uint64_t) m9t12to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
       } }
       (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err)) = acc;
       if (err->exc) { m9ln = 1325; goto L_ret; };
-      if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t11to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    { __typeof__(i) m9t9to;
+    { __typeof__(i) m9t13to;
     i = m9_sub_i64 (n, INT64_C(1), err);
-    m9t9to = INT64_C(0);
+    m9t13to = INT64_C(0);
     if (err->exc) { m9ln = 1327; goto L_ret; };
-    if (i >= m9t9to) for (;;) {
+    if (i >= m9t13to) for (;;) {
       { __typeof__(acc) m9v = (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err));
         if (err->exc) { m9ln = 1328; goto L_ret; };
         acc = m9v;
       }
-      { __typeof__(k) m9t10to;
+      { __typeof__(k) m9t14to;
       k = m9_add_i64 (i, INT64_C(1), err);
-      m9t10to = m9_sub_i64 (n, INT64_C(1), err);
+      m9t14to = m9_sub_i64 (n, INT64_C(1), err);
       if (err->exc) { m9ln = 1329; goto L_ret; };
-      if (k <= m9t10to) for (;;) {
+      if (k <= m9t14to) for (;;) {
         { __typeof__(acc) m9v = (acc - ((*(double *) m9_gat2 (r->d.p, sizeof (double), r->d.n[0], r->d.n[1], r->d.s[0], r->d.s[1], i, k, err)) * (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], k, c, err))));
           if (err->exc) { m9ln = 1330; goto L_ret; };
           acc = m9v;
         }
-        if ((uint64_t) m9t10to - (uint64_t) k < (uint64_t) 1) break;
+        if ((uint64_t) m9t14to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
       } }
       { __typeof__((*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err))) m9v = (acc / (*(double *) m9_gat2 (r->d.p, sizeof (double), r->d.n[0], r->d.n[1], r->d.s[0], r->d.s[1], i, i, err)));
@@ -2145,10 +2223,10 @@ Mat_Matrix * Mat_LstSq (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * b, m9_state 
         (*(double *) m9_gat2 (x->d.p, sizeof (double), x->d.n[0], x->d.n[1], x->d.s[0], x->d.s[1], i, c, err)) = m9v;
         if (err->exc) { m9ln = 1332; goto L_ret; };
       }
-      if ((uint64_t) i - (uint64_t) m9t9to < (uint64_t) 1) break;
+      if ((uint64_t) i - (uint64_t) m9t13to < (uint64_t) 1) break;
       i += -1;
     } }
-    if ((uint64_t) m9t6to - (uint64_t) c < (uint64_t) 1) break;
+    if ((uint64_t) m9t10to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
   } }
   err->res = m9res;
@@ -2190,8 +2268,12 @@ void Mat_Svd (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * *u, m9_pool *u_pool, m
   }
   if ((m >= n)) {
     if ((((*s)).len != n)) {
-      err->i[0] = ((*s)).len;
-      err->i[1] = n;
+      {
+        __auto_type m9t1 = ((*s)).len;
+        __auto_type m9t2 = n;
+      err->i[0] = m9t1;
+      err->i[1] = m9t2;
+      }
       m9_raise (err, &Faults_SizeError);
       m9_site (err, 1489, m9pn);
       goto L_ret;
@@ -2201,8 +2283,12 @@ void Mat_Svd (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * *u, m9_pool *u_pool, m
     goto L_ret;
   }
   if ((((*s)).len != m)) {
-    err->i[0] = ((*s)).len;
-    err->i[1] = m;
+    {
+      __auto_type m9t3 = ((*s)).len;
+      __auto_type m9t4 = m;
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1494, m9pn);
     goto L_ret;
@@ -2221,11 +2307,11 @@ void Mat_Svd (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * *u, m9_pool *u_pool, m
     if (err->exc) { m9ln = 1498; goto L_ret; };
     (*vt) = m9v;
   }
-  { __typeof__(k) m9t1to;
+  { __typeof__(k) m9t5to;
   k = INT64_C(0);
-  m9t1to = m9_sub_i64 (m, INT64_C(1), err);
+  m9t5to = m9_sub_i64 (m, INT64_C(1), err);
   if (err->exc) { m9ln = 1500; goto L_ret; };
-  if (k <= m9t1to) for (;;) {
+  if (k <= m9t5to) for (;;) {
     M9_YCHK ();
     { __typeof__(({ __auto_type m9n = ((*vt)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a34 = ({ __auto_type m9n = ((*vt)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 1501; goto L_ret; };
@@ -2235,34 +2321,34 @@ void Mat_Svd (m9_pool *pool, Mat_Matrix * a, Mat_Matrix * *u, m9_pool *u_pool, m
     }
     }
     if ((f < 0.0)) {
-      { __typeof__(i) m9t2to;
+      { __typeof__(i) m9t6to;
       i = INT64_C(0);
-      m9t2to = m9_sub_i64 (n, INT64_C(1), err);
+      m9t6to = m9_sub_i64 (n, INT64_C(1), err);
       if (err->exc) { m9ln = 1503; goto L_ret; };
-      if (i <= m9t2to) for (;;) {
+      if (i <= m9t6to) for (;;) {
         { __typeof__((*(double *) m9_gat2 (({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], k, i, err))) m9v = (- (*(double *) m9_gat2 (({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], k, i, err)));
           if (err->exc) { m9ln = 1503; goto L_ret; };
           (*(double *) m9_gat2 (({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*vt)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], k, i, err)) = m9v;
           if (err->exc) { m9ln = 1503; goto L_ret; };
         }
-        if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+        if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
-      { __typeof__(i) m9t3to;
+      { __typeof__(i) m9t7to;
       i = INT64_C(0);
-      m9t3to = m9_sub_i64 (m, INT64_C(1), err);
+      m9t7to = m9_sub_i64 (m, INT64_C(1), err);
       if (err->exc) { m9ln = 1504; goto L_ret; };
-      if (i <= m9t3to) for (;;) {
+      if (i <= m9t7to) for (;;) {
         { __typeof__((*(double *) m9_gat2 (({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k, err))) m9v = (- (*(double *) m9_gat2 (({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k, err)));
           if (err->exc) { m9ln = 1504; goto L_ret; };
           (*(double *) m9_gat2 (({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*u)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k, err)) = m9v;
           if (err->exc) { m9ln = 1504; goto L_ret; };
         }
-        if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+        if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
     }
-    if ((uint64_t) m9t1to - (uint64_t) k < (uint64_t) 1) break;
+    if ((uint64_t) m9t5to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
 L_ret: ;
@@ -2310,8 +2396,12 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
   bool m9t1 = (Mat_Rows (a, err) != Mat_Cols (a, err));
   if (err->exc) { m9ln = 1520; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Rows (a, err);
-    err->i[1] = Mat_Cols (a, err);
+    {
+      __auto_type m9t2 = Mat_Rows (a, err);
+      __auto_type m9t3 = Mat_Cols (a, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1520, m9pn);
     goto L_ret;
@@ -2321,8 +2411,12 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
     n = m9v;
   }
   if ((((*w)).len != n)) {
-    err->i[0] = ((*w)).len;
-    err->i[1] = n;
+    {
+      __auto_type m9t4 = ((*w)).len;
+      __auto_type m9t5 = n;
+    err->i[0] = m9t4;
+    err->i[1] = m9t5;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 1522, m9pn);
     goto L_ret;
@@ -2331,16 +2425,16 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
     if (err->exc) { m9ln = 1525; goto L_ret; };
     d = m9v;
   }
-  { __typeof__(i) m9t2to;
+  { __typeof__(i) m9t6to;
   i = INT64_C(0);
-  m9t2to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t6to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 1526; goto L_ret; };
-  if (i <= m9t2to) for (;;) {
+  if (i <= m9t6to) for (;;) {
     M9_YCHK ();
-    { __typeof__(j) m9t3to;
+    { __typeof__(j) m9t7to;
     j = INT64_C(0);
-    m9t3to = i;
-    if (j <= m9t3to) for (;;) {
+    m9t7to = i;
+    if (j <= m9t7to) for (;;) {
       { __typeof__((*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], i, j, err))) m9v = (*(double *) m9_gat2 (a->d.p, sizeof (double), a->d.n[0], a->d.n[1], a->d.s[0], a->d.s[1], i, j, err));
         if (err->exc) { m9ln = 1528; goto L_ret; };
         (*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], i, j, err)) = m9v;
@@ -2351,10 +2445,10 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
         (*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], j, i, err)) = m9v;
         if (err->exc) { m9ln = 1529; goto L_ret; };
       }
-      if ((uint64_t) m9t3to - (uint64_t) j < (uint64_t) 1) break;
+      if ((uint64_t) m9t7to - (uint64_t) j < (uint64_t) 1) break;
       j += 1;
     } }
-    if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(e) m9v = Mat_Identity (&(scratch), n, err);
@@ -2377,17 +2471,17 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
       goto L_ret;
     }
     turned = INT64_C(0);
-    { __typeof__(p) m9t4to;
+    { __typeof__(p) m9t8to;
     p = INT64_C(0);
-    m9t4to = m9_sub_i64 (n, INT64_C(2), err);
+    m9t8to = m9_sub_i64 (n, INT64_C(2), err);
     if (err->exc) { m9ln = 1539; goto L_ret; };
-    if (p <= m9t4to) for (;;) {
+    if (p <= m9t8to) for (;;) {
       M9_YCHK ();
-      { __typeof__(q) m9t5to;
+      { __typeof__(q) m9t9to;
       q = m9_add_i64 (p, INT64_C(1), err);
-      m9t5to = m9_sub_i64 (n, INT64_C(1), err);
+      m9t9to = m9_sub_i64 (n, INT64_C(1), err);
       if (err->exc) { m9ln = 1540; goto L_ret; };
-      if (q <= m9t5to) for (;;) {
+      if (q <= m9t9to) for (;;) {
         M9_YCHK ();
         { __typeof__(apq) m9v = (*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], p, q, err));
           if (err->exc) { m9ln = 1541; goto L_ret; };
@@ -2403,9 +2497,9 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
         }
         }
         }
-        bool m9t6 = (Math_Fabs (apq, err) > (Mat_Eps * limit));
+        bool m9t10 = (Math_Fabs (apq, err) > (Mat_Eps * limit));
         if (err->exc) { m9ln = 1543; goto L_ret; };
-        if (m9t6) {
+        if (m9t10) {
           { __typeof__(((*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], q, q, err)) - (*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], p, p, err)))) m9a37 = ((*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], q, q, err)) - (*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], p, p, err)));
             if (err->exc) { m9ln = 1544; goto L_ret; };
           Mat_Rotation (m9a37, apq, &(c), &(s), err);
@@ -2413,11 +2507,11 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
           }
           Mat_Turn (&(d), &(scratch), p, q, c, s, err);
           if (err->exc) { m9ln = 1546; goto L_ret; };
-          { __typeof__(k) m9t7to;
+          { __typeof__(k) m9t11to;
           k = INT64_C(0);
-          m9t7to = m9_sub_i64 (n, INT64_C(1), err);
+          m9t11to = m9_sub_i64 (n, INT64_C(1), err);
           if (err->exc) { m9ln = 1547; goto L_ret; };
-          if (k <= m9t7to) for (;;) {
+          if (k <= m9t11to) for (;;) {
             { __typeof__(x) m9v = (*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], p, k, err));
               if (err->exc) { m9ln = 1548; goto L_ret; };
               x = m9v;
@@ -2430,7 +2524,7 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
             if (err->exc) { m9ln = 1550; goto L_ret; };
             (*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], q, k, err)) = ((s * x) + (c * y));
             if (err->exc) { m9ln = 1551; goto L_ret; };
-            if ((uint64_t) m9t7to - (uint64_t) k < (uint64_t) 1) break;
+            if ((uint64_t) m9t11to - (uint64_t) k < (uint64_t) 1) break;
             k += 1;
           } }
           (*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], p, q, err)) = 0.0;
@@ -2444,10 +2538,10 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
             turned = m9v;
           }
         }
-        if ((uint64_t) m9t5to - (uint64_t) q < (uint64_t) 1) break;
+        if ((uint64_t) m9t9to - (uint64_t) q < (uint64_t) 1) break;
         q += 1;
       } }
-      if ((uint64_t) m9t4to - (uint64_t) p < (uint64_t) 1) break;
+      if ((uint64_t) m9t8to - (uint64_t) p < (uint64_t) 1) break;
       p += 1;
     } }
     settled = (turned == INT64_C(0));
@@ -2456,56 +2550,56 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
     if (err->exc) { m9ln = 1562; goto L_ret; };
     order = m9v;
   }
-  { __typeof__(j) m9t8to;
+  { __typeof__(j) m9t12to;
   j = INT64_C(0);
-  m9t8to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t12to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 1563; goto L_ret; };
-  if (j <= m9t8to) for (;;) {
+  if (j <= m9t12to) for (;;) {
     (*(int64_t *) m9_at (order.p, j, order.len, sizeof (int64_t), err)) = j;
     if (err->exc) { m9ln = 1563; goto L_ret; };
-    if ((uint64_t) m9t8to - (uint64_t) j < (uint64_t) 1) break;
+    if ((uint64_t) m9t12to - (uint64_t) j < (uint64_t) 1) break;
     j += 1;
   } }
-  { __typeof__(k) m9t9to;
+  { __typeof__(k) m9t13to;
   k = INT64_C(0);
-  m9t9to = m9_sub_i64 (n, INT64_C(2), err);
+  m9t13to = m9_sub_i64 (n, INT64_C(2), err);
   if (err->exc) { m9ln = 1565; goto L_ret; };
-  if (k <= m9t9to) for (;;) {
+  if (k <= m9t13to) for (;;) {
     M9_YCHK ();
     best = k;
-    { __typeof__(j) m9t10to;
+    { __typeof__(j) m9t14to;
     j = m9_add_i64 (k, INT64_C(1), err);
-    m9t10to = m9_sub_i64 (n, INT64_C(1), err);
+    m9t14to = m9_sub_i64 (n, INT64_C(1), err);
     if (err->exc) { m9ln = 1567; goto L_ret; };
-    if (j <= m9t10to) for (;;) {
-      bool m9t11 = ((*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], (*(int64_t *) m9_at (order.p, j, order.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (order.p, j, order.len, sizeof (int64_t), err)), err)) < (*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], (*(int64_t *) m9_at (order.p, best, order.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (order.p, best, order.len, sizeof (int64_t), err)), err)));
+    if (j <= m9t14to) for (;;) {
+      bool m9t15 = ((*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], (*(int64_t *) m9_at (order.p, j, order.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (order.p, j, order.len, sizeof (int64_t), err)), err)) < (*(double *) m9_gat2 (d->d.p, sizeof (double), d->d.n[0], d->d.n[1], d->d.s[0], d->d.s[1], (*(int64_t *) m9_at (order.p, best, order.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (order.p, best, order.len, sizeof (int64_t), err)), err)));
       if (err->exc) { m9ln = 1568; goto L_ret; };
-      if (m9t11) {
+      if (m9t15) {
         best = j;
       }
-      if ((uint64_t) m9t10to - (uint64_t) j < (uint64_t) 1) break;
+      if ((uint64_t) m9t14to - (uint64_t) j < (uint64_t) 1) break;
       j += 1;
     } }
     { __typeof__(held) m9v = (*(int64_t *) m9_at (order.p, best, order.len, sizeof (int64_t), err));
       if (err->exc) { m9ln = 1572; goto L_ret; };
       held = m9v;
     }
-    { __typeof__(j) m9t12to;
+    { __typeof__(j) m9t16to;
     j = best;
-    m9t12to = m9_add_i64 (k, INT64_C(1), err);
+    m9t16to = m9_add_i64 (k, INT64_C(1), err);
     if (err->exc) { m9ln = 1573; goto L_ret; };
-    if (j >= m9t12to) for (;;) {
+    if (j >= m9t16to) for (;;) {
       { __typeof__((*(int64_t *) m9_at (order.p, j, order.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (order.p, m9_sub_i64 (j, INT64_C(1), err), order.len, sizeof (int64_t), err));
         if (err->exc) { m9ln = 1573; goto L_ret; };
         (*(int64_t *) m9_at (order.p, j, order.len, sizeof (int64_t), err)) = m9v;
         if (err->exc) { m9ln = 1573; goto L_ret; };
       }
-      if ((uint64_t) j - (uint64_t) m9t12to < (uint64_t) 1) break;
+      if ((uint64_t) j - (uint64_t) m9t16to < (uint64_t) 1) break;
       j += -1;
     } }
     (*(int64_t *) m9_at (order.p, k, order.len, sizeof (int64_t), err)) = held;
     if (err->exc) { m9ln = 1574; goto L_ret; };
-    if ((uint64_t) m9t9to - (uint64_t) k < (uint64_t) 1) break;
+    if ((uint64_t) m9t13to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
   { __typeof__(et) m9v = Mat_Transpose (&(scratch), e, err);
@@ -2516,11 +2610,11 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
     if (err->exc) { m9ln = 1578; goto L_ret; };
     (*v) = m9v;
   }
-  { __typeof__(k) m9t13to;
+  { __typeof__(k) m9t17to;
   k = INT64_C(0);
-  m9t13to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t17to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 1579; goto L_ret; };
-  if (k <= m9t13to) for (;;) {
+  if (k <= m9t17to) for (;;) {
     M9_YCHK ();
     { __typeof__(j) m9v = (*(int64_t *) m9_at (order.p, k, order.len, sizeof (int64_t), err));
       if (err->exc) { m9ln = 1580; goto L_ret; };
@@ -2535,20 +2629,20 @@ void Mat_EigSym (m9_pool *pool, Mat_Matrix * a, m9_sl_F64 *w, Mat_Matrix * *v, m
       if (err->exc) { m9ln = 1582; goto L_ret; };
       f = m9v;
     }
-    { __typeof__(i) m9t14to;
+    { __typeof__(i) m9t18to;
     i = INT64_C(0);
-    m9t14to = m9_sub_i64 (n, INT64_C(1), err);
+    m9t18to = m9_sub_i64 (n, INT64_C(1), err);
     if (err->exc) { m9ln = 1583; goto L_ret; };
-    if (i <= m9t14to) for (;;) {
+    if (i <= m9t18to) for (;;) {
       { __typeof__((*(double *) m9_gat2 (({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k, err))) m9v = (f * (*(double *) m9_gat2 (e->d.p, sizeof (double), e->d.n[0], e->d.n[1], e->d.s[0], e->d.s[1], i, j, err)));
         if (err->exc) { m9ln = 1583; goto L_ret; };
         (*(double *) m9_gat2 (({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[0], ({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.n[1], ({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*v)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k, err)) = m9v;
         if (err->exc) { m9ln = 1583; goto L_ret; };
       }
-      if ((uint64_t) m9t14to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t18to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    if ((uint64_t) m9t13to - (uint64_t) k < (uint64_t) 1) break;
+    if ((uint64_t) m9t17to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
 L_ret: ;
@@ -2591,17 +2685,25 @@ static void Mat_Same (Mat_Matrix * a, Mat_Matrix * b, m9_state *err)
   bool m9t1 = (Mat_Rows (a, err) != Mat_Rows (b, err));
   if (err->exc) { m9ln = 512; goto L_ret; };
   if (m9t1) {
-    err->i[0] = Mat_Rows (a, err);
-    err->i[1] = Mat_Rows (b, err);
+    {
+      __auto_type m9t2 = Mat_Rows (a, err);
+      __auto_type m9t3 = Mat_Rows (b, err);
+    err->i[0] = m9t2;
+    err->i[1] = m9t3;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 512, m9pn);
     goto L_ret;
   }
-  bool m9t2 = (Mat_Cols (a, err) != Mat_Cols (b, err));
+  bool m9t4 = (Mat_Cols (a, err) != Mat_Cols (b, err));
   if (err->exc) { m9ln = 513; goto L_ret; };
-  if (m9t2) {
-    err->i[0] = Mat_Cols (a, err);
-    err->i[1] = Mat_Cols (b, err);
+  if (m9t4) {
+    {
+      __auto_type m9t5 = Mat_Cols (a, err);
+      __auto_type m9t6 = Mat_Cols (b, err);
+    err->i[0] = m9t5;
+    err->i[1] = m9t6;
+    }
     m9_raise (err, &Faults_SizeError);
     m9_site (err, 513, m9pn);
     goto L_ret;
@@ -2774,18 +2876,11 @@ static void Mat_InvBand (Mat_InvJob *j, m9_pool *j_pool, int64_t b, m9_state *er
             m9t6to = m9_sub_i64 (i, INT64_C(1), err);
             if (err->exc) { m9ln = 740; goto L_ret; };
             if (m <= m9t6to) for (;;) {
-              { __typeof__(acc) m9v = (acc - ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, m)) * (*(double *) m9_uat (x.p, m, sizeof (double)))));
-                if (err->exc) { m9ln = 741; goto L_ret; };
-                acc = m9v;
-              }
+              acc = (acc - ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, m)) * (*(double *) m9_uat (x.p, m, sizeof (double)))));
               if ((uint64_t) m9t6to - (uint64_t) m < (uint64_t) 1) break;
               m += 1;
             } }
-            { __typeof__((*(double *) m9_uat (x.p, i, sizeof (double)))) m9v = (acc / (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, i)));
-              if (err->exc) { m9ln = 743; goto L_ret; };
-              (*(double *) m9_uat (x.p, i, sizeof (double))) = m9v;
-              if (err->exc) { m9ln = 743; goto L_ret; };
-            }
+            (*(double *) m9_uat (x.p, i, sizeof (double))) = (acc / (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, i)));
             if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
             i += 1;
           } }
@@ -2795,7 +2890,6 @@ static void Mat_InvBand (Mat_InvJob *j, m9_pool *j_pool, int64_t b, m9_state *er
           if (err->exc) { m9ln = 745; goto L_ret; };
           if (i <= m9t7to) for (;;) {
             (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], col, i)) = 0.0;
-            if (err->exc) { m9ln = 745; goto L_ret; };
             if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
             i += 1;
           } }
@@ -2804,11 +2898,7 @@ static void Mat_InvBand (Mat_InvJob *j, m9_pool *j_pool, int64_t b, m9_state *er
           m9t8to = m9_sub_i64 (n, INT64_C(1), err);
           if (err->exc) { m9ln = 746; goto L_ret; };
           if (i <= m9t8to) for (;;) {
-            { __typeof__((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], col, i))) m9v = (*(double *) m9_uat (x.p, i, sizeof (double)));
-              if (err->exc) { m9ln = 746; goto L_ret; };
-              (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], col, i)) = m9v;
-              if (err->exc) { m9ln = 746; goto L_ret; };
-            }
+            (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], col, i)) = (*(double *) m9_uat (x.p, i, sizeof (double)));
             if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
             i += 1;
           } }
@@ -2903,17 +2993,12 @@ static void Mat_InvBand (Mat_InvJob *j, m9_pool *j_pool, int64_t b, m9_state *er
               m9t19to = m9_sub_i64 (n, INT64_C(1), err);
               if (err->exc) { m9ln = 753; goto L_ret; };
               if (kk <= m9t19to) for (;;) {
-                { __typeof__(acc) m9v = (acc + ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, kk)) * (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], bb, kk))));
-                  if (err->exc) { m9ln = 754; goto L_ret; };
-                  acc = m9v;
-                }
+                acc = (acc + ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, kk)) * (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).t); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], bb, kk))));
                 if ((uint64_t) m9t19to - (uint64_t) kk < (uint64_t) 1) break;
                 kk += 1;
               } }
               (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).p); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).p); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).p); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, bb)) = acc;
-              if (err->exc) { m9ln = 756; goto L_ret; };
               (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).p); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).p); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).p); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], bb, a)) = acc;
-              if (err->exc) { m9ln = 757; goto L_ret; };
               if ((uint64_t) m9t18to - (uint64_t) bb < (uint64_t) 1) break;
               bb += 1;
             } }
@@ -2988,18 +3073,11 @@ static void Mat_InvBand (Mat_InvJob *j, m9_pool *j_pool, int64_t b, m9_state *er
               m9t27to = m9_sub_i64 (i, INT64_C(1), err);
               if (err->exc) { m9ln = 766; goto L_ret; };
               if (m <= m9t27to) for (;;) {
-                { __typeof__(acc) m9v = (acc - ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, m)) * (*(double *) m9_uat (x.p, m, sizeof (double)))));
-                  if (err->exc) { m9ln = 767; goto L_ret; };
-                  acc = m9v;
-                }
+                acc = (acc - ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, m)) * (*(double *) m9_uat (x.p, m, sizeof (double)))));
                 if ((uint64_t) m9t27to - (uint64_t) m < (uint64_t) 1) break;
                 m += 1;
               } }
-              { __typeof__((*(double *) m9_uat (x.p, i, sizeof (double)))) m9v = (acc / (*(double *) m9_uat ((*j).ld.p, i, sizeof (double))));
-                if (err->exc) { m9ln = 769; goto L_ret; };
-                (*(double *) m9_uat (x.p, i, sizeof (double))) = m9v;
-                if (err->exc) { m9ln = 769; goto L_ret; };
-              }
+              (*(double *) m9_uat (x.p, i, sizeof (double))) = (acc / (*(double *) m9_uat ((*j).ld.p, i, sizeof (double))));
               if ((uint64_t) m9t26to - (uint64_t) i < (uint64_t) 1) break;
               i += 1;
             } }
@@ -3008,11 +3086,7 @@ static void Mat_InvBand (Mat_InvJob *j, m9_pool *j_pool, int64_t b, m9_state *er
             m9t28to = m9_sub_i64 (n, INT64_C(1), err);
             if (err->exc) { m9ln = 771; goto L_ret; };
             if (i <= m9t28to) for (;;) {
-              { __typeof__((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], col, i))) m9v = (*(double *) m9_uat (x.p, i, sizeof (double)));
-                if (err->exc) { m9ln = 771; goto L_ret; };
-                (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], col, i)) = m9v;
-                if (err->exc) { m9ln = 771; goto L_ret; };
-              }
+              (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], col, i)) = (*(double *) m9_uat (x.p, i, sizeof (double)));
               if ((uint64_t) m9t28to - (uint64_t) i < (uint64_t) 1) break;
               i += 1;
             } }
@@ -3097,19 +3171,14 @@ static void Mat_InvBand (Mat_InvJob *j, m9_pool *j_pool, int64_t b, m9_state *er
               m9t37to = m9_sub_i64 (n, INT64_C(1), err);
               if (err->exc) { m9ln = 778; goto L_ret; };
               if (kk <= m9t37to) for (;;) {
-                { __typeof__(acc) m9v = (acc + ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, kk)) * (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], bb, kk))));
-                  if (err->exc) { m9ln = 779; goto L_ret; };
-                  acc = m9v;
-                }
+                acc = (acc + ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, kk)) * (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], bb, kk))));
                 if ((uint64_t) m9t37to - (uint64_t) kk < (uint64_t) 1) break;
                 kk += 1;
               } }
               if ((bb == a)) {
                 (*(double *) m9_uat ((*j).pd.p, a, sizeof (double))) = acc;
-                if (err->exc) { m9ln = 781; goto L_ret; };
               } else {
                 (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], bb, a)) = acc;
-                if (err->exc) { m9ln = 781; goto L_ret; };
               }
               if ((uint64_t) m9t36to - (uint64_t) bb < (uint64_t) 1) break;
               bb += 1;
@@ -3168,21 +3237,13 @@ static void Mat_InvBand (Mat_InvJob *j, m9_pool *j_pool, int64_t b, m9_state *er
         if (err->exc) { m9ln = 785; goto L_ret; };
         if (a <= m9t43to) for (;;) {
           M9_YCHK ();
-          { __typeof__((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, a))) m9v = (*(double *) m9_uat ((*j).pd.p, a, sizeof (double)));
-            if (err->exc) { m9ln = 787; goto L_ret; };
-            (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, a)) = m9v;
-            if (err->exc) { m9ln = 787; goto L_ret; };
-          }
+          (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, a)) = (*(double *) m9_uat ((*j).pd.p, a, sizeof (double)));
           { __typeof__(bb) m9t44to;
           bb = m9_add_i64 (a, INT64_C(1), err);
           m9t44to = m9_sub_i64 (n, INT64_C(1), err);
           if (err->exc) { m9ln = 788; goto L_ret; };
           if (bb <= m9t44to) for (;;) {
-            { __typeof__((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, bb))) m9v = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], bb, a));
-              if (err->exc) { m9ln = 788; goto L_ret; };
-              (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, bb)) = m9v;
-              if (err->exc) { m9ln = 788; goto L_ret; };
-            }
+            (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], a, bb)) = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], bb, a));
             if ((uint64_t) m9t44to - (uint64_t) bb < (uint64_t) 1) break;
             bb += 1;
           } }
@@ -3354,27 +3415,17 @@ static void Mat_CholBand (Mat_CholJob *j, m9_pool *j_pool, int64_t b, m9_state *
           m9t3to = m9_sub_i64 ((*j).k1, INT64_C(1), err);
           if (err->exc) { m9ln = 845; goto L_ret; };
           if (jj <= m9t3to) for (;;) {
-            { __typeof__(acc) m9v = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj));
-              if (err->exc) { m9ln = 846; goto L_ret; };
-              acc = m9v;
-            }
+            acc = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj));
             { __typeof__(k) m9t4to;
             k = (*j).k0;
             m9t4to = m9_sub_i64 (jj, INT64_C(1), err);
             if (err->exc) { m9ln = 847; goto L_ret; };
             if (k <= m9t4to) for (;;) {
-              { __typeof__(acc) m9v = (acc - ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k)) * (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], jj, k))));
-                if (err->exc) { m9ln = 848; goto L_ret; };
-                acc = m9v;
-              }
+              acc = (acc - ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k)) * (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], jj, k))));
               if ((uint64_t) m9t4to - (uint64_t) k < (uint64_t) 1) break;
               k += 1;
             } }
-            { __typeof__((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj))) m9v = (acc / (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], jj, jj)));
-              if (err->exc) { m9ln = 850; goto L_ret; };
-              (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj)) = m9v;
-              if (err->exc) { m9ln = 850; goto L_ret; };
-            }
+            (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj)) = (acc / (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], jj, jj)));
             if ((uint64_t) m9t3to - (uint64_t) jj < (uint64_t) 1) break;
             jj += 1;
           } }
@@ -3436,24 +3487,17 @@ static void Mat_CholBand (Mat_CholJob *j, m9_pool *j_pool, int64_t b, m9_state *
           jj = (*j).k1;
           m9t10to = i;
           if (jj <= m9t10to) for (;;) {
-            { __typeof__(acc) m9v = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj));
-              if (err->exc) { m9ln = 859; goto L_ret; };
-              acc = m9v;
-            }
+            acc = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj));
             { __typeof__(k) m9t11to;
             k = (*j).k0;
             m9t11to = m9_sub_i64 ((*j).k1, INT64_C(1), err);
             if (err->exc) { m9ln = 860; goto L_ret; };
             if (k <= m9t11to) for (;;) {
-              { __typeof__(acc) m9v = (acc - ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k)) * (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], jj, k))));
-                if (err->exc) { m9ln = 861; goto L_ret; };
-                acc = m9v;
-              }
+              acc = (acc - ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k)) * (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], jj, k))));
               if ((uint64_t) m9t11to - (uint64_t) k < (uint64_t) 1) break;
               k += 1;
             } }
             (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).l); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj)) = acc;
-            if (err->exc) { m9ln = 863; goto L_ret; };
             if ((uint64_t) m9t10to - (uint64_t) jj < (uint64_t) 1) break;
             jj += 1;
           } }
@@ -3637,19 +3681,13 @@ static void Mat_FactorLower (Mat_Matrix * *l, m9_pool *l_pool, int64_t threads, 
           jj = k0;
           m9t3to = i;
           if (jj <= m9t3to) for (;;) {
-            { __typeof__(acc) m9v = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj));
-              if (err->exc) { m9ln = 914; goto L_ret; };
-              acc = m9v;
-            }
+            acc = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj));
             { __typeof__(k) m9t4to;
             k = k0;
             m9t4to = m9_sub_i64 (jj, INT64_C(1), err);
             if (err->exc) { m9ln = 915; goto L_ret; };
             if (k <= m9t4to) for (;;) {
-              { __typeof__(acc) m9v = (acc - ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k)) * (*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], jj, k))));
-                if (err->exc) { m9ln = 916; goto L_ret; };
-                acc = m9v;
-              }
+              acc = (acc - ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, k)) * (*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], jj, k))));
               if ((uint64_t) m9t4to - (uint64_t) k < (uint64_t) 1) break;
               k += 1;
             } }
@@ -3663,14 +3701,9 @@ static void Mat_FactorLower (Mat_Matrix * *l, m9_pool *l_pool, int64_t threads, 
               { __typeof__((*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj))) m9v = Math_Sqrt (acc, err);
                 if (err->exc) { m9ln = 920; goto L_ret; };
                 (*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj)) = m9v;
-                if (err->exc) { m9ln = 920; goto L_ret; };
               }
             } else {
-              { __typeof__((*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj))) m9v = (acc / (*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], jj, jj)));
-                if (err->exc) { m9ln = 922; goto L_ret; };
-                (*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj)) = m9v;
-                if (err->exc) { m9ln = 922; goto L_ret; };
-              }
+              (*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, jj)) = (acc / (*(double *) m9_ugat2 (({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*l)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], jj, jj)));
             }
             if ((uint64_t) m9t3to - (uint64_t) jj < (uint64_t) 1) break;
             jj += 1;
@@ -3805,30 +3838,17 @@ static void Mat_NormalBand (Mat_NormalJob *j, m9_pool *j_pool, int64_t b, m9_sta
         m9t4to = m9_sub_i64 (r1, INT64_C(1), err);
         if (err->exc) { m9ln = 1032; goto L_ret; };
         if (c <= m9t4to) for (;;) {
-          { __typeof__(hic) m9v = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, c));
-            if (err->exc) { m9ln = 1033; goto L_ret; };
-            hic = m9v;
-          }
+          hic = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, c));
           if ((hic != 0.0)) {
-            { __typeof__(hic) m9v = (hic * (*(double *) m9_uat ((*j).wt.p, i, sizeof (double))));
-              if (err->exc) { m9ln = 1035; goto L_ret; };
-              hic = m9v;
-            }
+            hic = (hic * (*(double *) m9_uat ((*j).wt.p, i, sizeof (double))));
             { __typeof__(cc) m9t5to;
             cc = c;
             m9t5to = m9_sub_i64 ((*j).n, INT64_C(1), err);
             if (err->exc) { m9ln = 1036; goto L_ret; };
             if (cc <= m9t5to) for (;;) {
-              { __typeof__(hv) m9v = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, cc));
-                if (err->exc) { m9ln = 1037; goto L_ret; };
-                hv = m9v;
-              }
+              hv = (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).h); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], i, cc));
               if ((hv != 0.0)) {
-                { __typeof__((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], c, cc))) m9v = ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], c, cc)) + (hic * hv));
-                  if (err->exc) { m9ln = 1039; goto L_ret; };
-                  (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], c, cc)) = m9v;
-                  if (err->exc) { m9ln = 1039; goto L_ret; };
-                }
+                (*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], c, cc)) = ((*(double *) m9_ugat2 (({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.p, sizeof (double), ({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[0], ({ __auto_type m9g = ((*j).k); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->d.s[1], c, cc)) + (hic * hv));
               }
               if ((uint64_t) m9t5to - (uint64_t) cc < (uint64_t) 1) break;
               cc += 1;

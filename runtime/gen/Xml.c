@@ -402,92 +402,102 @@ Xml_Reader * Xml_Open (m9_pool *pool, m9_sl_BYTE doc, m9_state *err)
   bool m9t1 = (((doc).len >= INT64_C(2)) && ((((((*(uint8_t *) m9_at (doc.p, INT64_C(0), doc.len, sizeof (uint8_t), err)) == INT64_C(0xFE)) && ((*(uint8_t *) m9_at (doc.p, INT64_C(1), doc.len, sizeof (uint8_t), err)) == INT64_C(0xFF)))) || ((((*(uint8_t *) m9_at (doc.p, INT64_C(0), doc.len, sizeof (uint8_t), err)) == INT64_C(0xFF)) && ((*(uint8_t *) m9_at (doc.p, INT64_C(1), doc.len, sizeof (uint8_t), err)) == INT64_C(0xFE)))))));
   if (err->exc) { m9ln = 1144; goto L_ret; };
   if (m9t1) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s0, 26 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 26 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
-    err->i[0] = INT64_C(1);
-    err->i[1] = INT64_C(1);
+    {
+      __auto_type m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 26 });
+      __auto_type m9t3 = INT64_C(1);
+      __auto_type m9t4 = INT64_C(1);
+    { __typeof__(m9t2) m9t5 = m9t2; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &Xml_Unsupported);
     m9_site (err, 1145, m9pn);
     goto L_ret;
   }
-  bool m9t3 = (((((doc).len >= INT64_C(3)) && ((*(uint8_t *) m9_at (doc.p, INT64_C(0), doc.len, sizeof (uint8_t), err)) == INT64_C(0xEF))) && ((*(uint8_t *) m9_at (doc.p, INT64_C(1), doc.len, sizeof (uint8_t), err)) == INT64_C(0xBB))) && ((*(uint8_t *) m9_at (doc.p, INT64_C(2), doc.len, sizeof (uint8_t), err)) == INT64_C(0xBF)));
+  bool m9t6 = (((((doc).len >= INT64_C(3)) && ((*(uint8_t *) m9_at (doc.p, INT64_C(0), doc.len, sizeof (uint8_t), err)) == INT64_C(0xEF))) && ((*(uint8_t *) m9_at (doc.p, INT64_C(1), doc.len, sizeof (uint8_t), err)) == INT64_C(0xBB))) && ((*(uint8_t *) m9_at (doc.p, INT64_C(2), doc.len, sizeof (uint8_t), err)) == INT64_C(0xBF)));
   if (err->exc) { m9ln = 1147; goto L_ret; };
-  if (m9t3) {
+  if (m9t6) {
     start = INT64_C(3);
   }
-  { __typeof__(({ __auto_type m9t4 = doc; int64_t m9t4a = start, m9t4n = m9_sub_i64 ((doc).len, start, err); int64_t m9t4o = m9_chk_slice (m9t4a, m9t4n, m9t4.len, err); (__typeof__(m9t4)){ m9t4.p + m9t4o, err->exc ? 0 : m9t4n }; })) m9a1 = ({ __auto_type m9t4 = doc; int64_t m9t4a = start, m9t4n = m9_sub_i64 ((doc).len, start, err); int64_t m9t4o = m9_chk_slice (m9t4a, m9t4n, m9t4.len, err); (__typeof__(m9t4)){ m9t4.p + m9t4o, err->exc ? 0 : m9t4n }; });
+  { __typeof__(({ __auto_type m9t7 = doc; int64_t m9t7a = start, m9t7n = m9_sub_i64 ((doc).len, start, err); int64_t m9t7o = m9_chk_slice (m9t7a, m9t7n, m9t7.len, err); (__typeof__(m9t7)){ m9t7.p + m9t7o, err->exc ? 0 : m9t7n }; })) m9a1 = ({ __auto_type m9t7 = doc; int64_t m9t7a = start, m9t7n = m9_sub_i64 ((doc).len, start, err); int64_t m9t7o = m9_chk_slice (m9t7a, m9t7n, m9t7.len, err); (__typeof__(m9t7)){ m9t7.p + m9t7o, err->exc ? 0 : m9t7n }; });
     if (err->exc) { m9ln = 1152; goto L_ret; };
   Xml_RawDecl (pool, m9a1, err);
   if (err->exc) { m9ln = 1152; goto L_ret; };
   }
-  { __typeof__(raw) m9v = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t7 = doc; int64_t m9t7a = start, m9t7n = m9_sub_i64 ((doc).len, start, err); int64_t m9t7o = m9_chk_slice (m9t7a, m9t7n, m9t7.len, err); (__typeof__(m9t7)){ m9t7.p + m9t7o, err->exc ? 0 : m9t7n }; }), err);
-    if (err->exc) { m9ln = 1154; goto L_hdl_m9t5; };
+  { __typeof__(raw) m9v = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t10 = doc; int64_t m9t10a = start, m9t10n = m9_sub_i64 ((doc).len, start, err); int64_t m9t10o = m9_chk_slice (m9t10a, m9t10n, m9t10.len, err); (__typeof__(m9t10)){ m9t10.p + m9t10o, err->exc ? 0 : m9t10n }; }), err);
+    if (err->exc) { m9ln = 1154; goto L_hdl_m9t8; };
     raw = m9v;
   }
   { __typeof__(s) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), Text_BLen (raw, err), err);
-    if (err->exc) { m9ln = 1158; goto L_hdl_m9t5; };
+    if (err->exc) { m9ln = 1158; goto L_hdl_m9t8; };
     s = m9v;
   }
   n = INT64_C(0);
   i = INT64_C(0);
   for (;;) {
-    bool m9t8 = (i < Text_BLen (raw, err));
-    if (err->exc) { m9ln = 1161; goto L_hdl_m9t5; };
-    if (!(m9t8)) break;
-    bool m9t9 = Text_BIs (raw, i, 13u, err);
-    if (err->exc) { m9ln = 1162; goto L_hdl_m9t5; };
-    if (m9t9) {
+    bool m9t11 = (i < Text_BLen (raw, err));
+    if (err->exc) { m9ln = 1161; goto L_hdl_m9t8; };
+    if (!(m9t11)) break;
+    bool m9t12 = Text_BIs (raw, i, 13u, err);
+    if (err->exc) { m9ln = 1162; goto L_hdl_m9t8; };
+    if (m9t12) {
       { __typeof__((*(uint8_t *) m9_at (s.p, n, s.len, sizeof (uint8_t), err))) m9v = m9_byte (INT64_C(10), err);
-        if (err->exc) { m9ln = 1163; goto L_hdl_m9t5; };
+        if (err->exc) { m9ln = 1163; goto L_hdl_m9t8; };
         (*(uint8_t *) m9_at (s.p, n, s.len, sizeof (uint8_t), err)) = m9v;
-        if (err->exc) { m9ln = 1163; goto L_hdl_m9t5; };
+        if (err->exc) { m9ln = 1163; goto L_hdl_m9t8; };
       }
-      bool m9t11 = ({ bool m9t10 = (m9_add_i64 (i, INT64_C(1), err) < Text_BLen (raw, err)); if (m9t10) { { __typeof__(m9_add_i64 (i, INT64_C(1), err)) m9a2 = m9_add_i64 (i, INT64_C(1), err);   if (err->exc) { m9ln = 1164; goto L_hdl_m9t5; }; m9t10 = (Text_BIs (raw, m9a2, 10u, err)); } } m9t10; });
-      if (err->exc) { m9ln = 1164; goto L_hdl_m9t5; };
-      if (m9t11) {
+      bool m9t14 = ({ bool m9t13 = (m9_add_i64 (i, INT64_C(1), err) < Text_BLen (raw, err)); if (m9t13) { { __typeof__(m9_add_i64 (i, INT64_C(1), err)) m9a2 = m9_add_i64 (i, INT64_C(1), err);   if (err->exc) { m9ln = 1164; goto L_hdl_m9t8; }; m9t13 = (Text_BIs (raw, m9a2, 10u, err)); } } m9t13; });
+      if (err->exc) { m9ln = 1164; goto L_hdl_m9t8; };
+      if (m9t14) {
         { __typeof__(i) m9v = m9_add_i64 (i, INT64_C(1), err);
-          if (err->exc) { m9ln = 1164; goto L_hdl_m9t5; };
+          if (err->exc) { m9ln = 1164; goto L_hdl_m9t8; };
           i = m9v;
         }
       }
     } else {
       { __typeof__((*(uint8_t *) m9_at (s.p, n, s.len, sizeof (uint8_t), err))) m9v = Text_BAt (raw, i, err);
-        if (err->exc) { m9ln = 1166; goto L_hdl_m9t5; };
+        if (err->exc) { m9ln = 1166; goto L_hdl_m9t8; };
         (*(uint8_t *) m9_at (s.p, n, s.len, sizeof (uint8_t), err)) = m9v;
-        if (err->exc) { m9ln = 1166; goto L_hdl_m9t5; };
+        if (err->exc) { m9ln = 1166; goto L_hdl_m9t8; };
       }
     }
     { __typeof__(n) m9v = m9_add_i64 (n, INT64_C(1), err);
-      if (err->exc) { m9ln = 1168; goto L_hdl_m9t5; };
+      if (err->exc) { m9ln = 1168; goto L_hdl_m9t8; };
       n = m9v;
     }
     { __typeof__(i) m9v = m9_add_i64 (i, INT64_C(1), err);
-      if (err->exc) { m9ln = 1169; goto L_hdl_m9t5; };
+      if (err->exc) { m9ln = 1169; goto L_hdl_m9t8; };
       i = m9v;
     }
   }
-  { __typeof__(r->src) m9v = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t12 = s; int64_t m9t12a = INT64_C(0), m9t12n = n; int64_t m9t12o = m9_chk_slice (m9t12a, m9t12n, m9t12.len, err); (__typeof__(m9t12)){ m9t12.p + m9t12o, err->exc ? 0 : m9t12n }; }), err);
-    if (err->exc) { m9ln = 1171; goto L_hdl_m9t5; };
+  { __typeof__(r->src) m9v = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t15 = s; int64_t m9t15a = INT64_C(0), m9t15n = n; int64_t m9t15o = m9_chk_slice (m9t15a, m9t15n, m9t15.len, err); (__typeof__(m9t15)){ m9t15.p + m9t15o, err->exc ? 0 : m9t15n }; }), err);
+    if (err->exc) { m9ln = 1171; goto L_hdl_m9t8; };
     r->src = m9v;
   }
-  goto L_dn_m9t6;
-L_hdl_m9t5: ;
+  goto L_dn_m9t9;
+L_hdl_m9t8: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s1, 32 })) m9t13 = ((m9_sl_UTF8){ (uint8_t *) m9s1, 32 }); err->s[0].p = m9t13.p; err->s[0].len = m9t13.len; m9_pay_keep (err, 0, sizeof (*m9t13.p)); }
-    err->i[0] = INT64_C(1);
-    err->i[1] = INT64_C(1);
+    {
+      __auto_type m9t16 = ((m9_sl_UTF8){ (uint8_t *) m9s1, 32 });
+      __auto_type m9t17 = INT64_C(1);
+      __auto_type m9t18 = INT64_C(1);
+    { __typeof__(m9t16) m9t19 = m9t16; err->s[0].p = m9t19.p; err->s[0].len = m9t19.len; m9_pay_keep (err, 0, sizeof (*m9t19.p)); }
+    err->i[0] = m9t17;
+    err->i[1] = m9t18;
+    }
     m9_raise (err, &Xml_SyntaxError);
     m9_site (err, 1174, m9pn);
     goto L_ret;
-    goto L_dn_m9t6;
+    goto L_dn_m9t9;
   }
   goto L_ret;
-L_dn_m9t6: ;
+L_dn_m9t9: ;
   Xml_CheckChars (&(r), &((*pool)), err);
   if (err->exc) { m9ln = 1176; goto L_ret; };
-  bool m9t15 = ({ bool m9t14 = (Xml_Ahead (&(r), &((*pool)), ((m9_sl_UTF8){ (uint8_t *) m9s2, 5 }), err) && (Text_BLen (r->src, err) > INT64_C(5))); if (m9t14) { { __typeof__(Text_BChar (r->src, INT64_C(5), err)) m9a3 = Text_BChar (r->src, INT64_C(5), err);   if (err->exc) { m9ln = 1177; goto L_ret; }; m9t14 = (Xml_IsSpace (m9a3, err)); } } m9t14; });
+  bool m9t21 = ({ bool m9t20 = (Xml_Ahead (&(r), &((*pool)), ((m9_sl_UTF8){ (uint8_t *) m9s2, 5 }), err) && (Text_BLen (r->src, err) > INT64_C(5))); if (m9t20) { { __typeof__(Text_BChar (r->src, INT64_C(5), err)) m9a3 = Text_BChar (r->src, INT64_C(5), err);   if (err->exc) { m9ln = 1177; goto L_ret; }; m9t20 = (Xml_IsSpace (m9a3, err)); } } m9t20; });
   if (err->exc) { m9ln = 1177; goto L_ret; };
-  if (m9t15) {
+  if (m9t21) {
     Xml_XmlDecl (&(r), &((*pool)), err);
     if (err->exc) { m9ln = 1177; goto L_ret; };
   }
@@ -1442,9 +1452,14 @@ static void Xml_Fail (Xml_Reader * *r, m9_pool *r_pool, m9_sl_UTF8 msg, m9_state
   int64_t col = 0; (void) col;
   Xml_Where (r, r_pool, ({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->pos, &(line), &(col), err);
   if (err->exc) { m9ln = 250; goto L_ret; };
-  { __typeof__(msg) m9t1 = msg; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-  err->i[0] = line;
-  err->i[1] = col;
+  {
+    __auto_type m9t1 = msg;
+    __auto_type m9t2 = line;
+    __auto_type m9t3 = col;
+  { __typeof__(m9t1) m9t4 = m9t1; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+  err->i[0] = m9t2;
+  err->i[1] = m9t3;
+  }
   m9_raise (err, &Xml_SyntaxError);
   m9_site (err, 251, m9pn);
   goto L_ret;
@@ -1468,9 +1483,14 @@ static void Xml_Refuse (Xml_Reader * *r, m9_pool *r_pool, m9_sl_UTF8 msg, m9_sta
   int64_t col = 0; (void) col;
   Xml_Where (r, r_pool, ({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->pos, &(line), &(col), err);
   if (err->exc) { m9ln = 257; goto L_ret; };
-  { __typeof__(msg) m9t1 = msg; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
-  err->i[0] = line;
-  err->i[1] = col;
+  {
+    __auto_type m9t1 = msg;
+    __auto_type m9t2 = line;
+    __auto_type m9t3 = col;
+  { __typeof__(m9t1) m9t4 = m9t1; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+  err->i[0] = m9t2;
+  err->i[1] = m9t3;
+  }
   m9_raise (err, &Xml_Unsupported);
   m9_site (err, 258, m9pn);
   goto L_ret;
@@ -2107,8 +2127,12 @@ static void Xml_Put (Xml_Reader * *r, m9_pool *r_pool, m9_sl_BYTE *buf, int64_t 
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
-    err->i[0] = v;
-    err->i[1] = INT64_C(256);
+    {
+      __auto_type m9t3 = v;
+      __auto_type m9t4 = INT64_C(256);
+    err->i[0] = m9t3;
+    err->i[1] = m9t4;
+    }
     m9_raise (err, &m9_exc_IndexError);
     m9_site (err, 442, m9pn);
     goto L_ret;
@@ -4111,9 +4135,14 @@ L_dn_m9t4: ;
   bool m9t6 = Text_EqUtf (m9a63, ((m9_sl_UTF8){ (uint8_t *) m9s186, 3 }), err);
   if (err->exc) { m9ln = 1107; goto L_ret; };
   if (m9t6) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s187, 25 })) m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s187, 25 }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
-    err->i[0] = INT64_C(1);
-    err->i[1] = INT64_C(1);
+    {
+      __auto_type m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s187, 25 });
+      __auto_type m9t8 = INT64_C(1);
+      __auto_type m9t9 = INT64_C(1);
+    { __typeof__(m9t7) m9t10 = m9t7; err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
+    err->i[0] = m9t8;
+    err->i[1] = m9t9;
+    }
     m9_raise (err, &Xml_Unsupported);
     m9_site (err, 1108, m9pn);
     goto L_ret;
@@ -4125,12 +4154,17 @@ L_dn_m9t4: ;
     e = m9v;
   }
   }
-  bool m9t8 = (((Text_BLen (e, err) > INT64_C(0)) && (!Text_EqUtf (e, ((m9_sl_UTF8){ (uint8_t *) m9s189, 5 }), err))) && (!Text_EqUtf (e, ((m9_sl_UTF8){ (uint8_t *) m9s190, 4 }), err)));
+  bool m9t11 = (((Text_BLen (e, err) > INT64_C(0)) && (!Text_EqUtf (e, ((m9_sl_UTF8){ (uint8_t *) m9s189, 5 }), err))) && (!Text_EqUtf (e, ((m9_sl_UTF8){ (uint8_t *) m9s190, 4 }), err)));
   if (err->exc) { m9ln = 1111; goto L_ret; };
-  if (m9t8) {
-    { __typeof__(({ m9_sl_UTF8 m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s191, 30 }); m9_utf_cat (err->res, m9t9, Xml_RawValue (head, ((m9_sl_UTF8){ (uint8_t *) m9s192, 8 }), err), err); })) m9t10 = ({ m9_sl_UTF8 m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s191, 30 }); m9_utf_cat (err->res, m9t9, Xml_RawValue (head, ((m9_sl_UTF8){ (uint8_t *) m9s192, 8 }), err), err); }); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
-    err->i[0] = INT64_C(1);
-    err->i[1] = INT64_C(1);
+  if (m9t11) {
+    {
+      __auto_type m9t13 = ({ m9_sl_UTF8 m9t12 = ((m9_sl_UTF8){ (uint8_t *) m9s191, 30 }); m9_utf_cat (err->res, m9t12, Xml_RawValue (head, ((m9_sl_UTF8){ (uint8_t *) m9s192, 8 }), err), err); });
+      __auto_type m9t14 = INT64_C(1);
+      __auto_type m9t15 = INT64_C(1);
+    { __typeof__(m9t13) m9t16 = m9t13; err->s[0].p = m9t16.p; err->s[0].len = m9t16.len; m9_pay_keep (err, 0, sizeof (*m9t16.p)); }
+    err->i[0] = m9t14;
+    err->i[1] = m9t15;
+    }
     m9_raise (err, &Xml_Unsupported);
     m9_site (err, 1112, m9pn);
     goto L_ret;

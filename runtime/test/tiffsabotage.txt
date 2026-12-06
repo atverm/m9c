@@ -1,0 +1,160 @@
+# The breaks of corpus/Tiff.m9 that TiffTest (runtime/test/gold/tiff:
+# rasterio 1.5.2, GDAL 3.12.2, judging) must see.  Sabotage.m9's form:
+# @name says what the edit breaks and, after the dash, text of the
+# FAIL line that must appear.  Run by hand until Sabotage.m9 has a kind
+# for a corpus test: build TiffTest against a copy of corpus/ with the
+# edit, run it from the root.
+#
+# Not listed, being no case the fixtures hold: Deflate's old code
+# 32946 (GDAL writes 8), BYTE-typed directory entries (GDAL writes SHORT
+# and LONG).
+
+@name a big-endian file read without swapping -- every pixel, by SHA-256
+@file Tiff.m9
+@test TiffTest
+@old
+    IF r.big AND size > 1 THEN Swap (out, size) END ;
+@new
+    IF FALSE AND size > 1 THEN Swap (out, size) END ;
+@end
+
+@name predictor 2 summed without its carry -- every pixel, by SHA-256
+@file Tiff.m9
+@test TiffTest
+@old
+        carry := s DIV 256
+@new
+        carry := 0
+@end
+
+@name predictor 2 with a stride of one sample in an interleaved block -- every pixel, by SHA-256
+@file Tiff.m9
+@test TiffTest
+@old
+    IF r.pred = 2 THEN HorPredictor (out, rowsHere, r.bw * per, size, per) END
+@new
+    IF r.pred = 2 THEN HorPredictor (out, rowsHere, r.bw * per, size, 1) END
+@end
+
+@name predictor 3's byte planes taken least significant first -- every pixel, by SHA-256
+@file Tiff.m9
+@test TiffTest
+@old
+        b[base + size * count + k] := tmp[(size - k - 1) * wc + count]
+@new
+        b[base + size * count + k] := tmp[k * wc + count]
+@end
+
+@name a PackBits run one byte short -- packbits
+@file Tiff.m9
+@test TiffTest
+@old
+      FOR k := 0 TO 256 - h DO out[pos + k] := src[at] END ;
+      at := at + 1 ;
+      pos := pos + 257 - h
+@new
+      FOR k := 0 TO 255 - h DO out[pos + k] := src[at] END ;
+      at := at + 1 ;
+      pos := pos + 256 - h
+@end
+
+@name the short last strip decoded as a full one -- strips
+@file Tiff.m9
+@test TiffTest
+@old
+    IF r.bw = r.width AND (row DIV r.bh + 1) * r.bh > r.height THEN
+@new
+    IF FALSE AND (row DIV r.bh + 1) * r.bh > r.height THEN
+@end
+
+@name a separate plane found without its band's offset -- every pixel, by SHA-256
+@file Tiff.m9
+@test TiffTest
+@old
+  IF r.planar THEN t := t + band * r.across * r.down END ;
+@new
+  IF r.planar THEN t := t + 0 * r.across * r.down END ;
+@end
+
+@name a 16-bit integer read without its sign -- every pixel, by SHA-256
+@file Tiff.m9
+@test TiffTest
+@old
+         IF r.format = Int AND v >= 32768 THEN v := v - 65536 END
+@new
+         IF FALSE AND v >= 32768 THEN v := v - 65536 END
+@end
+
+@name an 8-bit integer read without its sign -- every pixel, by SHA-256
+@file Tiff.m9
+@test TiffTest
+@old
+        IF r.format = Int AND v >= 128 THEN v := v - 256 END
+@new
+        IF FALSE AND v >= 128 THEN v := v - 256 END
+@end
+
+@name a 32-bit integer read without its sign -- every pixel, by SHA-256
+@file Tiff.m9
+@test TiffTest
+@old
+    IF r.format = Int AND v >= 2147483648 THEN v := v - 4294967296 END
+@new
+    IF FALSE AND v >= 2147483648 THEN v := v - 4294967296 END
+@end
+
+@name outside the grid answered 0 despite a nodata value -- rasterio.sample at 150 positions
+@file Tiff.m9
+@test TiffTest
+@old
+  IF r.hasNodata THEN RETURN r.nodata END ;
+  RETURN 0.0
+@new
+  RETURN 0.0
+@end
+
+@name a nodata of nan read as 0 -- its shape, sample type and nodata
+@file Tiff.m9
+@test TiffTest
+@old
+  IF Text.Eq (t, 'nan') OR Text.Eq (t, '-nan') THEN RETURN Fmt.ParseBits ('000000000000F87F') END ;
+@new
+  IF Text.Eq (t, 'nan') OR Text.Eq (t, '-nan') THEN RETURN 0.0 END ;
+@end
+
+@name the column by division, not by the reciprocal -- rasterio.sample at 150 positions
+@file Tiff.m9
+@test TiffTest
+@old
+  fc := Math.Floor ((x - r.x0) * (1.0 / r.dx)) ;
+@new
+  fc := Math.Floor ((x - r.x0) / r.dx) ;
+@end
+
+@name the row counted up from the tie point -- rasterio.sample at 150 positions
+@file Tiff.m9
+@test TiffTest
+@old
+  r.y0 := tie[4] ; r.dy := -scale[1] ;
+@new
+  r.y0 := tie[4] ; r.dy := scale[1] ;
+@end
+
+@name a 32-bit float read as a 64-bit one -- read without a ValueRange or an IndexError
+@file Tiff.m9
+@test TiffTest
+@old
+    IF r.bits = 32 THEN RETURN F64 (F32.FromBytesLE (SLICE (r.block, at, 4))) END ;
+@new
+    IF r.bits = 31 THEN RETURN F64 (F32.FromBytesLE (SLICE (r.block, at, 4))) END ;
+@end
+
+@name a BigTIFF taken as classic -- a BigTIFF by name
+@file Tiff.m9
+@test TiffTest
+@old
+  IF Get16 (r, 2) = 43 THEN RAISE Unsupported ('a BigTIFF') END ;
+  IF Get16 (r, 2) # 42 THEN RAISE Unsupported ('not a classic TIFF') END ;
+@new
+  IF Get16 (r, 2) # 42 AND Get16 (r, 2) # 43 THEN RAISE Unsupported ('not a classic TIFF') END ;
+@end

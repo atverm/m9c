@@ -378,6 +378,15 @@ END Sextet ;
    base64: 'XX=='.  It answers FALSE for anything else (a numeric
    fill, a longer string), so the caller falls through to the numeric
    path. *)
+(* BoolFill answers whether fv is a JSON true or false, and its byte. *)
+PROCEDURE BoolFill (fv: PTR Json.Node ; VAR b: I64) : BOOL =
+BEGIN
+  IF Json.AsBool (fv) THEN b := 1 ELSE b := 0 END ;
+  RETURN TRUE
+EXCEPT
+| TypeMismatch : RETURN FALSE
+END BoolFill ;
+
 PROCEDURE S1Fill (fv: PTR Json.Node ; VAR b: I64) : BOOL =
 VAR
   t : STR ;
@@ -469,13 +478,18 @@ BEGIN
          string column is not a number, and a pretence otherwise is
          how mojibake gets averaged. *)
       a.meta.dt := Dtype.Int (1, FALSE)
+    ELSIF Json.StrIs (dt, '|b1') THEN
+      (* A BOOL is one byte, 0 or 1, read as |u1: GetI64 answers 0 or
+         1.  The ICOS ocean store demanded it (2026-12-05): its
+         _obs/fixed is |b1, 476 bools in one blosc lz4 chunk. *)
+      a.meta.dt := Dtype.Int (1, FALSE)
     ELSIF Json.StrIs (dt, '|O') THEN
       (* An OBJECT array is a string array when its one filter is
          vlen-utf8; the filters below check that.  ReadStrs reads its
          items, never as numbers. *)
       a.meta.vlen := TRUE ;
       a.meta.dt := Dtype.Int (1, FALSE)
-    ELSE RAISE FormatError ('dtype not supported (numeric LE only, or |O with vlen-utf8)')
+    ELSE RAISE FormatError ('dtype not supported (numeric LE, |b1, |S1, or |O with vlen-utf8)')
     END
   ELSE
     RAISE FormatError ('dtype missing')
@@ -533,10 +547,20 @@ BEGIN
     ELSIF S1Fill (fv, sfb) THEN
       (* an |S1 fill arrives BASE64-ENCODED per zarr v2 spec ('LQ=='
          is '-'): one byte, two sextets, decoded without the Bits
-         module the language does not have yet *)
+         module the language does not have yet.  The byte goes into
+         fillB too, which FillChunk copies: until 2026-12-05 it did
+         not, and a missing |S1 chunk read as zero bytes, not the
+         fill. *)
       a.meta.hasFill := TRUE ;
       a.meta.fillI := sfb ;
-      a.meta.fillF := F64 (sfb)
+      a.meta.fillF := F64 (sfb) ;
+      a.meta.fillB[0] := BYTE (sfb)
+    ELSIF BoolFill (fv, sfb) THEN
+      (* a |b1 fill is a JSON true or false: the byte 1 or 0 *)
+      a.meta.hasFill := TRUE ;
+      a.meta.fillI := sfb ;
+      a.meta.fillF := F64 (sfb) ;
+      a.meta.fillB[0] := BYTE (sfb)
     ELSE
       a.meta.hasFill := TRUE ;
       a.meta.fillF := Json.AsF64 (fv) ;

@@ -179,7 +179,71 @@ def parquet(d):
     ok("plain: time is a bare int64", p.schema.field("time").type == pa.int64())
     ok("plain: tus is a bare int64", p.schema.field("tus").type == pa.int64())
     ok("plain: no key-value metadata", not pq.ParquetFile(d + "/plain.parquet").metadata.metadata)
+    groups(d, pa, pq)
     done("columnar parquet (pyarrow reads M9)")
+
+
+# ---- groups.parquet: row groups, statistics, NULLs by mask ---------------
+
+GROWS = 25
+G_OFF = [1000 + r for r in range(GROWS)]
+G_T = [1796000000000 + r * 2000 for r in range(GROWS)]
+G_NEG = [None if r % 6 == 5 or 20 <= r <= 24 else 50 - r * 7 for r in range(GROWS)]
+G_V = [None if r % 4 == 1 else r * 0.5 for r in range(GROWS)]
+G_S = ["r"] * GROWS
+G_S[0], G_S[3], G_S[7], G_S[11] = "", "é", "", "CO₂"
+G_S = [None if r % 5 == 2 else x for r, x in enumerate(G_S)]
+G_B = [None if r % 3 == 0 else r % 2 == 0 for r in range(GROWS)]
+G_COLUMNS = ["off", "t", "neg", "v", "s", "b"]
+
+
+def groups(d, pa, pq):
+    """groups.parquet (row groups of 10) and groups-one.parquet (one):
+    the values and NULLs, the mask columns gone, the row groups, and
+    each INT64 statistic computed here from the values."""
+    for name, rg in (("groups.parquet", 10), ("groups-one.parquet", GROWS)):
+        try:
+            pf = pq.ParquetFile(d + "/" + name)
+            md = pf.metadata
+            t = pf.read()
+        except Exception as e:                   # noqa: BLE001 -- a damaged file is a finding
+            ok(f"{name}: pyarrow reads it ({type(e).__name__}: {e})", False)
+            continue
+        ok(f"{name}: the columns, the masks not written ({t.column_names})", t.column_names == G_COLUMNS)
+        want = {"off": G_OFF, "t": G_T, "neg": G_NEG, "v": G_V, "s": G_S, "b": G_B}
+        for c in G_COLUMNS:
+            got = t.column(c).to_pylist()
+            ok(f"{name}: {c} = {want[c]} (pyarrow reads {got})", got == want[c])
+        ok(f"{name}: v, s, b and neg OPTIONAL, off and t REQUIRED",
+           [md.schema.column(i).max_definition_level for i in range(6)] == [0, 0, 1, 1, 1, 1])
+        ok(f"{name}: s is a string, b a bool", t.schema.field("s").type == pa.string()
+           and t.schema.field("b").type == pa.bool_())
+        sizes = [md.row_group(g).num_rows for g in range(md.num_row_groups)]
+        wantsizes = [min(rg, GROWS - g) for g in range(0, GROWS, rg)]
+        ok(f"{name}: row groups of {wantsizes} ({sizes})", sizes == wantsizes)
+        for g in range(md.num_row_groups):
+            lo, hi = g * rg, g * rg + sizes[g]
+            for i, c in enumerate(G_COLUMNS):
+                st = md.row_group(g).column(i).statistics
+                if c in ("off", "t", "neg"):
+                    vals = [x for x in want[c][lo:hi] if x is not None]
+                    nulls = sum(1 for x in want[c][lo:hi] if x is None)
+                    ok(f"{name}: group {g} {c} has statistics", st is not None)
+                    if st is None:
+                        continue
+                    if vals:
+                        ok(f"{name}: group {g} {c} min {min(vals)} max {max(vals)} ({st.min}, {st.max})",
+                           st.has_min_max and st.min == min(vals) and st.max == max(vals))
+                    else:
+                        ok(f"{name}: group {g} {c}: no value, no min or max ({st})", not st.has_min_max)
+                    ok(f"{name}: group {g} {c} null_count {nulls} ({st.null_count})",
+                       st.has_null_count and st.null_count == nulls)
+                else:
+                    ok(f"{name}: group {g} {c} has no statistics ({st})", st is None or not st.has_min_max)
+        # a reader that filters by statistics: pyarrow skips groups by them
+        sel = pq.read_table(d + "/" + name, filters=[("t", ">=", G_T[21])])
+        ok(f"{name}: a filter on t reads rows 21 .. 24 ({sel.column('off').to_pylist()})",
+           sel.column("off").to_pylist() == G_OFF[21:])
 
 
 def netcdf(d):

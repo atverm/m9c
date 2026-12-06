@@ -21,6 +21,7 @@ static const uint8_t Fmt_HexLower_d[16] = { 48, 49, 50, 51, 52, 53, 54, 55, 56, 
 #define Fmt_Two53 INT64_C(9007199254740992)
 #define Fmt_Two54 INT64_C(18014398509481984)
 #define Fmt_FmtBuf INT64_C(400)
+#define Fmt_NDigitsMax INT64_C(323)
 
 #ifndef M9SL_m9_arr_128_int64_t
 #define M9SL_m9_arr_128_int64_t
@@ -54,6 +55,8 @@ m9_sl_UTF8 Fmt_FixedUtf (double v, int64_t decimals, m9_state *err);
 m9_sl_UTF8 Fmt_FixedPadUtf (double v, int64_t width, int64_t decimals, m9_state *err);
 m9_sl_UTF8 Fmt_Sci (double v, int64_t decimals, m9_state *err);
 m9_sl_UTF8 Fmt_SciPad (double v, int64_t width, int64_t decimals, m9_state *err);
+m9_sl_UTF8 Fmt_General (double v, int64_t digits, m9_state *err);
+double Fmt_Round (double v, int64_t decimals, m9_state *err);
 m9_sl_UTF8 Fmt_Short (double v, m9_state *err);
 m9_sl_UTF8 Fmt_Bits (double v, m9_state *err);
 double Fmt_ParseF64Utf (m9_sl_UTF8 s, m9_state *err);
