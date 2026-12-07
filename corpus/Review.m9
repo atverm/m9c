@@ -113,6 +113,8 @@ IMPORT Text ;
 CONST
   LabelWidth = 44 ;
   MaxSites = 6 ;
+  ChainArms = 3 ;                (* docs/style.md rules 1 and 8 *)
+  LongProc = 60 ;
 
 TYPE
   Counts = RECORD
@@ -126,6 +128,7 @@ TYPE
     foreign, serial, reentrant : I64 ;
     cases, raises, handlers : I64 ;
     cuts : I64 ;                   (* text compared through a byte SLICE *)
+    chains, sets, longProcs : I64 ; (* docs/style.md rules 1, 2, 8 *)
     defs, impls, progs : I64 ;
   END ;
 
@@ -387,12 +390,173 @@ END CutRewrite ;
 
 (* ---- the walk over statements and expressions ---- *)
 
+(* ---- style: docs/style.md ---- *)
+
+(* Same answers whether two expressions are written alike: the same
+   kinds, names and parts. *)
+PROCEDURE Same (a, b: Ast.Kid) : BOOL =
+VAR i : I64 ;
+BEGIN
+  IF a IS SOME x THEN
+    IF b IS SOME y THEN
+      IF x.kind # y.kind OR x.nkids # y.nkids OR NOT Text.Eq (x.au, y.au) OR
+         NOT Text.Eq (x.bu, y.bu) THEN
+        RETURN FALSE
+      END ;
+      FOR i := 0 TO x.nkids - 1 DO
+        IF NOT Same (x.kids[i], y.kids[i]) THEN RETURN FALSE END
+      END ;
+      RETURN TRUE
+    END ;
+    RETURN FALSE
+  END ;
+  IF b IS SOME y2 THEN RETURN FALSE END ;
+  RETURN TRUE
+END Same ;
+
+PROCEDURE IsLiteral (k: Ast.Kid) : BOOL =
+BEGIN
+  IF k IS SOME n THEN
+    CASE n.kind OF
+    | Ast.NInt, Ast.NReal, Ast.NChar, Ast.NString, Ast.NTrue, Ast.NFalse : RETURN TRUE
+    | Ast.NParen : RETURN IsLiteral (n.kids[0])
+    ELSE RETURN FALSE
+    END
+  END ;
+  RETURN FALSE
+END IsLiteral ;
+
+(* Tests answers whether the condition k only compares the expression
+   subj with literals: `subj = lit', `lit = subj', or an OR of such
+   tests.  subj is NONE until the first test names it. *)
+PROCEDURE Tests (k: Ast.Kid ; VAR subj: Ast.Kid) : BOOL =
+VAR other : Ast.Kid ;
+BEGIN
+  IF k IS SOME n THEN
+    IF n.kind = Ast.NParen THEN RETURN Tests (n.kids[0], subj) END ;
+    IF n.kind # Ast.NBin OR n.nkids # 2 THEN RETURN FALSE END ;
+    IF Text.Eq (n.au, 'OR') THEN
+      RETURN Tests (n.kids[0], subj) AND Tests (n.kids[1], subj)
+    END ;
+    IF NOT Text.Eq (n.au, '=') THEN RETURN FALSE END ;
+    IF IsLiteral (n.kids[1]) THEN other := n.kids[0]
+    ELSIF IsLiteral (n.kids[0]) THEN other := n.kids[1]
+    ELSE RETURN FALSE
+    END ;
+    IF subj IS SOME s THEN RETURN Same (subj, other) END ;
+    subj := other ;
+    RETURN TRUE
+  END ;
+  RETURN FALSE
+END Tests ;
+
+(* Terms answers how many tests of one expression against literals
+   the condition k joins with OR, or 0 when it is anything else. *)
+PROCEDURE Terms (k: Ast.Kid ; VAR subj: Ast.Kid) : I64 =
+VAR a, b : I64 ;
+BEGIN
+  IF k IS SOME n THEN
+    IF n.kind = Ast.NParen THEN RETURN Terms (n.kids[0], subj) END ;
+    IF n.kind = Ast.NBin AND n.nkids = 2 AND Text.Eq (n.au, 'OR') THEN
+      a := Terms (n.kids[0], subj) ;
+      IF a = 0 THEN RETURN 0 END ;
+      b := Terms (n.kids[1], subj) ;
+      IF b = 0 THEN RETURN 0 END ;
+      RETURN a + b
+    END ;
+    IF Tests (k, subj) THEN RETURN 1 END
+  END ;
+  RETURN 0
+END Terms ;
+
+(* SetTest counts a condition that joins ChainArms or more tests of
+   one value with OR: a label list written out (docs/style.md
+   rule 2). *)
+PROCEDURE SetTest (VAR c: Counts ; VAR log: PTR DynStr.DString ;
+                   k: Ast.Kid ; line: I64 ; RO proc: UTF) =
+VAR subj : Ast.Kid ;
+BEGIN
+  subj := NONE ;
+  IF Terms (k, subj) >= ChainArms THEN
+    c.sets := c.sets + 1 ;
+    Site (log, 'Q', line, proc)
+  END
+END SetTest ;
+
+(* Arm answers whether one arm's condition k continues a run that
+   tests subj, and starts a new run when it does not: run is the run's
+   length so far, best the longest run seen. *)
+PROCEDURE Arm (k: Ast.Kid ; VAR subj: Ast.Kid ; VAR run, best: I64) =
+VAR fresh : Ast.Kid ;
+BEGIN
+  IF Tests (k, subj) THEN
+    run := run + 1
+  ELSE
+    fresh := NONE ;
+    IF Tests (k, fresh) THEN
+      subj := fresh ; run := 1
+    ELSE
+      subj := NONE ; run := 0
+    END
+  END ;
+  IF run > best THEN best := run END
+END Arm ;
+
+(* Chain counts an IF with ChainArms or more consecutive arms that
+   each compare one expression with literals: a CASE written as a
+   chain (docs/style.md rule 1).  Other arms may stand before or after
+   the run. *)
+PROCEDURE Chain (VAR c: Counts ; VAR log: PTR DynStr.DString ;
+                 n: PTR Ast.Node ; RO proc: UTF) =
+VAR
+  subj : Ast.Kid ;
+  run, best, i : I64 ;
+BEGIN
+  subj := NONE ;
+  run := 0 ;
+  best := 0 ;
+  Arm (n.kids[0], subj, run, best) ;
+  SetTest (c, log, n.kids[0], n.line, proc) ;
+  FOR i := 2 TO n.nkids - 1 DO
+    IF n.kids[i] IS SOME e THEN
+      IF e.kind = Ast.NElsif THEN
+        Arm (e.kids[0], subj, run, best) ;
+        SetTest (c, log, e.kids[0], e.line, proc)
+      END
+    END
+  END ;
+  IF best >= ChainArms THEN
+    c.chains := c.chains + 1 ;
+    Site (log, 'C', n.line, proc)
+  END
+END Chain ;
+
+(* LastLine answers the greatest line in the tree k. *)
+PROCEDURE LastLine (k: Ast.Kid) : I64 =
+VAR
+  i, m, l : I64 ;
+BEGIN
+  m := 0 ;
+  IF k IS SOME n THEN
+    m := n.line ;
+    FOR i := 0 TO n.nkids - 1 DO
+      l := LastLine (n.kids[i]) ;
+      IF l > m THEN m := l END
+    END
+  END ;
+  RETURN m
+END LastLine ;
+
 PROCEDURE Walk (VAR c: Counts ; VAR log: PTR DynStr.DString ;
                 root: PTR Ast.Node ; k: Ast.Kid ; RO proc: UTF) =
 VAR i : I64 ;
 BEGIN
   IF k IS SOME n THEN
     CASE n.kind OF
+    | Ast.NIf :
+        Chain (c, log, n, proc)
+    | Ast.NWhile :
+        SetTest (c, log, n.kids[0], n.line, proc)
     | Ast.NCase :
         c.cases := c.cases + 1
     | Ast.NRaiseStmt :
@@ -532,6 +696,11 @@ BEGIN
   END ;
   c.procs := c.procs + 1 ;
   IF isFunc THEN c.funcs := c.funcs + 1 END ;
+  (* from the heading to the last statement, and the END after it *)
+  IF LastLine (p.kids[4]) - p.line + 2 > LongProc THEN
+    c.longProcs := c.longProcs + 1 ;
+    Site (log, 'N', p.line, p.au)
+  END ;
   Params (c, log, p.kids[0], p.au) ;
   IF p.kids[4] IS SOME body THEN
     FOR i := 0 TO body.nkids - 2 DO
@@ -709,7 +878,7 @@ PROCEDURE Zero (VAR c: Counts) =
 BEGIN
   c.procs := 0 ; c.funcs := 0 ; c.exported := 0 ; c.fallOff := 0 ;
   c.modPools := 0 ; c.localPools := 0 ; c.poolParams := 0 ;
-  c.cuts := 0 ;
+  c.cuts := 0 ; c.chains := 0 ; c.sets := 0 ; c.longProcs := 0 ;
   c.kept := 0 ; c.heap := 0 ; c.newOwn := 0 ; c.newPool := 0 ;
   c.newFrame := 0 ; c.dispose := 0 ; c.shared := 0 ; c.thread := 0 ; c.task := 0 ; c.claims := 0 ;
   c.modVars := 0 ; c.sharable := 0 ; c.unsafeUnits := 0 ; c.statefulUnits := 0 ;
@@ -800,6 +969,11 @@ BEGIN
 
   Head (d, 'CAN TRAP AT RUN TIME -- a byte cut a character can straddle') ;
   Row (d, lines, 'text compared through a byte cut', c.cuts, 'Y') ;
+
+  Head (d, 'STYLE -- docs/style.md; slow to review, read each') ;
+  Row (d, lines, 'IF chains testing one value (a CASE)', c.chains, 'C') ;
+  Row (d, lines, 'ORs testing one value (a label list)', c.sets, 'Q') ;
+  Row (d, lines, 'procedures over 60 lines', c.longProcs, 'N') ;
 
   Head (d, 'DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each') ;
   Row (d, lines, 'module pools', c.modPools, 'M') ;

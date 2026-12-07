@@ -1,17 +1,22 @@
-REVIEW Review -- 26 procedures with a body, 14 of them functions; 4 headings in a DEFINITION
+REVIEW Review -- 34 procedures with a body, 19 of them functions; 4 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              14
-  assignments                                   108
-  arguments                                     469
-  RETURN values                                  48
-  operands of a comparison or an operator       139
-  CASE labels                                    16
+  functions answering on every path              19
+  assignments                                   134
+  arguments                                     564
+  RETURN values                                  73
+  operands of a comparison or an operator       165
+  CASE labels                                    25
   THREAD arguments                                0
   CASE over variants, proved total                0
 
 CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut                0
+
+STYLE -- docs/style.md; slow to review, read each
+  IF chains testing one value (a CASE)            0
+  ORs testing one value (a label list)            0
+  procedures over 60 lines                        2   Walk, Page
 
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
@@ -38,7 +43,7 @@ TRUSTED -- outside what the checker can see
     of them filling a descriptor ([FRESH])        0
 
 COUNTED -- how much there was to check
-  CASE statements                                 2
+  CASE statements                                 3
   RAISE statements                                0
   handlers                                        1
   NEW in the frame                                6

@@ -13,6 +13,11 @@ PROVED BY THE CHECKER -- examined, and nothing refused
 CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut                5   ExtBare: write Text.Find, or octets compared with Text.BAt, CallRaises: write Text.StartsWith (s, lit), Collapsed: write Text.Find, or octets compared with Text.BAt, CallC0: write Text.EndsWith (s, lit), CallC0: write Text.EndsWith (s, lit)
 
+STYLE -- docs/style.md; slow to review, read each
+  IF chains testing one value (a CASE)            0
+  ORs testing one value (a label list)            0
+  procedures over 60 lines                       21   Setup, TyC, QualIn, AdoptEmit, LoadUnit, RegisterExtern, +15 more
+
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    1   gpool
   local pools                                     4   ItoA.scratch, Line.scratch, SliceTy.scratch, StrCodes.scratch

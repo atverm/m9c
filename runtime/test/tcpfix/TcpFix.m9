@@ -59,6 +59,7 @@ TYPE
 
 VAR
   pool : POOL ;
+  tlsOn : BOOL ;             (* --cert and --key: each connection speaks TLS *)
 
 PROCEDURE Served (VAR t: Tally ; ok: BOOL) =
 BEGIN
@@ -98,6 +99,8 @@ VAR
 BEGIN
   ok := TRUE ;
   BEGIN
+    (* the server's handshake, in the connection's own task or thread *)
+    IF tlsOn THEN Tcp.StartTls (j.c, 10000) END ;
     buf := NEW (BYTE, BufLen) ;
     n := Tcp.Read (j.c, buf, 0, BufLen) ;
     WHILE n > 0 DO
@@ -138,6 +141,10 @@ VAR
   accepted, served, failed : I64 ;
 BEGIN
   srv := NEW (pool, Srv) ;
+  IF Text.BLen (System.Value ('--cert', '')) > 0 THEN
+    Tcp.ServeTls (System.Value ('--cert', ''), System.Value ('--key', '')) ;
+    tlsOn := TRUE
+  END ;
   Listening (l, port) ;
   accepted := 0 ;
   WHILE accepted < max DO
@@ -315,6 +322,24 @@ BEGIN
   AwaitEnded (srv.tally, 1)
 END RunClientTask ;
 
+(* RunTlsIdentity gives the process the identity --cert and --key name,
+   then a second one: it prints what each answered. *)
+PROCEDURE RunTlsIdentity () RAISES ValueRange =
+BEGIN
+  BEGIN
+    Tcp.ServeTls (System.Value ('--cert', ''), System.Value ('--key', '')) ;
+    Say ('tls first ok')
+  EXCEPT
+  | Tcp.Error (msg) : Say ('tls first error: ' + msg)
+  END ;
+  BEGIN
+    Tcp.ServeTls (System.Value ('--cert', ''), System.Value ('--key', '')) ;
+    Say ('tls second ok')
+  EXCEPT
+  | Tcp.Error (msg) : Say ('tls second error: ' + msg)
+  END
+END RunTlsIdentity ;
+
 PROCEDURE RunListen (RO bind: STR ; port: I64) RAISES ValueRange =
 VAR
   l : Tcp.Listener ;
@@ -348,6 +373,7 @@ BEGIN
       ELSE RunClient (port, Int ('--n', 1))
       END
     ELSIF Text.Eq (mode, 'listen') THEN RunListen (System.Value ('--bind', '127.0.0.1'), port)
+    ELSIF Text.Eq (mode, 'tlsidentity') THEN RunTlsIdentity ()
     ELSE
       Say ('unknown mode: ' + mode) ;
       Io.Halt (2)

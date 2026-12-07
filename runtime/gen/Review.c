@@ -37,6 +37,9 @@ struct Review_Counts {
   int64_t raises;
   int64_t handlers;
   int64_t cuts;
+  int64_t chains;
+  int64_t sets;
+  int64_t longProcs;
   int64_t defs;
   int64_t impls;
   int64_t progs;
@@ -88,76 +91,83 @@ static const uint8_t m9s7[61] = { 78, 79, 84, 32, 67, 72, 69, 67, 75, 69, 68, 32
 static const uint8_t m9s8[39] = { 102, 117, 110, 99, 116, 105, 111, 110, 115, 32, 116, 104, 97, 116, 32, 99, 97, 110, 32, 114, 101, 97, 99, 104, 32, 69, 78, 68, 32, 117, 110, 97, 110, 115, 119, 101, 114, 101, 100 };
 static const uint8_t m9s9[59] = { 67, 65, 78, 32, 84, 82, 65, 80, 32, 65, 84, 32, 82, 85, 78, 32, 84, 73, 77, 69, 32, 45, 45, 32, 97, 32, 98, 121, 116, 101, 32, 99, 117, 116, 32, 97, 32, 99, 104, 97, 114, 97, 99, 116, 101, 114, 32, 99, 97, 110, 32, 115, 116, 114, 97, 100, 100, 108, 101 };
 static const uint8_t m9s10[32] = { 116, 101, 120, 116, 32, 99, 111, 109, 112, 97, 114, 101, 100, 32, 116, 104, 114, 111, 117, 103, 104, 32, 97, 32, 98, 121, 116, 101, 32, 99, 117, 116 };
-static const uint8_t m9s11[71] = { 68, 69, 67, 73, 68, 69, 68, 32, 66, 89, 32, 65, 32, 80, 69, 82, 83, 79, 78, 32, 45, 45, 32, 97, 32, 108, 105, 102, 101, 116, 105, 109, 101, 32, 111, 114, 32, 97, 110, 32, 111, 119, 110, 101, 114, 32, 115, 111, 109, 101, 98, 111, 100, 121, 32, 99, 104, 111, 115, 101, 59, 32, 114, 101, 97, 100, 32, 101, 97, 99, 104 };
-static const uint8_t m9s12[12] = { 109, 111, 100, 117, 108, 101, 32, 112, 111, 111, 108, 115 };
-static const uint8_t m9s13[11] = { 108, 111, 99, 97, 108, 32, 112, 111, 111, 108, 115 };
-static const uint8_t m9s14[15] = { 112, 111, 111, 108, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 115 };
-static const uint8_t m9s15[15] = { 75, 69, 80, 84, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 115 };
-static const uint8_t m9s16[10] = { 72, 69, 65, 80, 32, 110, 97, 109, 101, 100 };
-static const uint8_t m9s17[12] = { 78, 69, 87, 32, 40, 79, 87, 78, 44, 32, 84, 41 };
-static const uint8_t m9s18[7] = { 68, 73, 83, 80, 79, 83, 69 };
-static const uint8_t m9s19[10] = { 83, 72, 65, 82, 69, 68, 32, 40, 120, 41 };
-static const uint8_t m9s20[6] = { 84, 72, 82, 69, 65, 68 };
-static const uint8_t m9s21[4] = { 84, 65, 83, 75 };
-static const uint8_t m9s22[14] = { 73, 78, 82, 65, 78, 71, 69, 32, 99, 108, 97, 105, 109, 115 };
-static const uint8_t m9s23[18] = { 91, 83, 72, 65, 82, 65, 66, 76, 69, 93, 32, 114, 101, 99, 111, 114, 100, 115 };
-static const uint8_t m9s24[16] = { 109, 111, 100, 117, 108, 101, 32, 118, 97, 114, 105, 97, 98, 108, 101, 115 };
-static const uint8_t m9s25[43] = { 84, 82, 85, 83, 84, 69, 68, 32, 45, 45, 32, 111, 117, 116, 115, 105, 100, 101, 32, 119, 104, 97, 116, 32, 116, 104, 101, 32, 99, 104, 101, 99, 107, 101, 114, 32, 99, 97, 110, 32, 115, 101, 101 };
-static const uint8_t m9s26[12] = { 85, 78, 83, 65, 70, 69, 32, 117, 110, 105, 116, 115 };
-static const uint8_t m9s27[18] = { 102, 111, 114, 101, 105, 103, 110, 32, 112, 114, 111, 99, 101, 100, 117, 114, 101, 115 };
-static const uint8_t m9s28[18] = { 32, 32, 111, 102, 32, 116, 104, 101, 109, 32, 91, 83, 69, 82, 73, 65, 76, 93 };
-static const uint8_t m9s29[21] = { 32, 32, 111, 102, 32, 116, 104, 101, 109, 32, 91, 82, 69, 69, 78, 84, 82, 65, 78, 84, 93 };
-static const uint8_t m9s30[2] = { 87, 32 };
-static const uint8_t m9s31[30] = { 84, 72, 82, 69, 65, 68, 115, 32, 119, 114, 105, 116, 105, 110, 103, 32, 83, 84, 65, 84, 69, 70, 85, 76, 32, 115, 116, 97, 116, 101 };
-static const uint8_t m9s32[2] = { 65, 32 };
-static const uint8_t m9s33[43] = { 65, 68, 82, 32, 115, 105, 116, 101, 115, 32, 40, 67, 32, 114, 101, 97, 100, 105, 110, 103, 32, 111, 114, 32, 119, 114, 105, 116, 105, 110, 103, 32, 77, 57, 32, 115, 116, 111, 114, 97, 103, 101, 41 };
-static const uint8_t m9s34[10] = { 100, 101, 115, 99, 114, 105, 112, 116, 111, 114 };
-static const uint8_t m9s35[10] = { 100, 101, 115, 99, 114, 105, 112, 116, 111, 114 };
-static const uint8_t m9s36[2] = { 68, 32 };
-static const uint8_t m9s37[40] = { 32, 32, 111, 102, 32, 116, 104, 101, 109, 32, 102, 105, 108, 108, 105, 110, 103, 32, 97, 32, 100, 101, 115, 99, 114, 105, 112, 116, 111, 114, 32, 40, 91, 70, 82, 69, 83, 72, 93, 41 };
-static const uint8_t m9s38[38] = { 67, 79, 85, 78, 84, 69, 68, 32, 45, 45, 32, 104, 111, 119, 32, 109, 117, 99, 104, 32, 116, 104, 101, 114, 101, 32, 119, 97, 115, 32, 116, 111, 32, 99, 104, 101, 99, 107 };
-static const uint8_t m9s39[15] = { 67, 65, 83, 69, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115 };
-static const uint8_t m9s40[16] = { 82, 65, 73, 83, 69, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115 };
-static const uint8_t m9s41[8] = { 104, 97, 110, 100, 108, 101, 114, 115 };
-static const uint8_t m9s42[16] = { 78, 69, 87, 32, 105, 110, 32, 116, 104, 101, 32, 102, 114, 97, 109, 101 };
-static const uint8_t m9s43[19] = { 78, 69, 87, 32, 105, 110, 32, 97, 32, 110, 97, 109, 101, 100, 32, 112, 111, 111, 108 };
-static const uint8_t m9s44[2] = { 88, 32 };
-static const uint8_t m9s45[35] = { 99, 97, 108, 108, 115, 32, 111, 102, 32, 97, 32, 83, 84, 82, 32, 102, 111, 114, 109, 32, 119, 105, 116, 104, 32, 97, 32, 85, 84, 70, 32, 116, 119, 105, 110 };
-static const uint8_t m9s46[2] = { 66, 32 };
-static const uint8_t m9s47[30] = { 83, 84, 82, 32, 115, 117, 98, 115, 99, 114, 105, 112, 116, 115, 44, 32, 119, 114, 105, 116, 101, 115, 32, 97, 110, 100, 32, 76, 69, 78 };
-static const uint8_t m9s48[2] = { 90, 32 };
-static const uint8_t m9s49[25] = { 117, 115, 101, 115, 32, 111, 102, 32, 97, 32, 100, 101, 112, 114, 101, 99, 97, 116, 101, 100, 32, 110, 97, 109, 101 };
-static const uint8_t m9s50[4] = { 80, 79, 79, 76 };
-static const uint8_t m9s51[1] = { 67 };
-static const uint8_t m9s52[4] = { 84, 101, 120, 116 };
-static const uint8_t m9s53[2] = { 69, 113 };
-static const uint8_t m9s54[6] = { 68, 121, 110, 83, 116, 114 };
-static const uint8_t m9s55[2] = { 69, 113 };
+static const uint8_t m9s11[49] = { 83, 84, 89, 76, 69, 32, 45, 45, 32, 100, 111, 99, 115, 47, 115, 116, 121, 108, 101, 46, 109, 100, 59, 32, 115, 108, 111, 119, 32, 116, 111, 32, 114, 101, 118, 105, 101, 119, 44, 32, 114, 101, 97, 100, 32, 101, 97, 99, 104 };
+static const uint8_t m9s12[36] = { 73, 70, 32, 99, 104, 97, 105, 110, 115, 32, 116, 101, 115, 116, 105, 110, 103, 32, 111, 110, 101, 32, 118, 97, 108, 117, 101, 32, 40, 97, 32, 67, 65, 83, 69, 41 };
+static const uint8_t m9s13[36] = { 79, 82, 115, 32, 116, 101, 115, 116, 105, 110, 103, 32, 111, 110, 101, 32, 118, 97, 108, 117, 101, 32, 40, 97, 32, 108, 97, 98, 101, 108, 32, 108, 105, 115, 116, 41 };
+static const uint8_t m9s14[24] = { 112, 114, 111, 99, 101, 100, 117, 114, 101, 115, 32, 111, 118, 101, 114, 32, 54, 48, 32, 108, 105, 110, 101, 115 };
+static const uint8_t m9s15[71] = { 68, 69, 67, 73, 68, 69, 68, 32, 66, 89, 32, 65, 32, 80, 69, 82, 83, 79, 78, 32, 45, 45, 32, 97, 32, 108, 105, 102, 101, 116, 105, 109, 101, 32, 111, 114, 32, 97, 110, 32, 111, 119, 110, 101, 114, 32, 115, 111, 109, 101, 98, 111, 100, 121, 32, 99, 104, 111, 115, 101, 59, 32, 114, 101, 97, 100, 32, 101, 97, 99, 104 };
+static const uint8_t m9s16[12] = { 109, 111, 100, 117, 108, 101, 32, 112, 111, 111, 108, 115 };
+static const uint8_t m9s17[11] = { 108, 111, 99, 97, 108, 32, 112, 111, 111, 108, 115 };
+static const uint8_t m9s18[15] = { 112, 111, 111, 108, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 115 };
+static const uint8_t m9s19[15] = { 75, 69, 80, 84, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 115 };
+static const uint8_t m9s20[10] = { 72, 69, 65, 80, 32, 110, 97, 109, 101, 100 };
+static const uint8_t m9s21[12] = { 78, 69, 87, 32, 40, 79, 87, 78, 44, 32, 84, 41 };
+static const uint8_t m9s22[7] = { 68, 73, 83, 80, 79, 83, 69 };
+static const uint8_t m9s23[10] = { 83, 72, 65, 82, 69, 68, 32, 40, 120, 41 };
+static const uint8_t m9s24[6] = { 84, 72, 82, 69, 65, 68 };
+static const uint8_t m9s25[4] = { 84, 65, 83, 75 };
+static const uint8_t m9s26[14] = { 73, 78, 82, 65, 78, 71, 69, 32, 99, 108, 97, 105, 109, 115 };
+static const uint8_t m9s27[18] = { 91, 83, 72, 65, 82, 65, 66, 76, 69, 93, 32, 114, 101, 99, 111, 114, 100, 115 };
+static const uint8_t m9s28[16] = { 109, 111, 100, 117, 108, 101, 32, 118, 97, 114, 105, 97, 98, 108, 101, 115 };
+static const uint8_t m9s29[43] = { 84, 82, 85, 83, 84, 69, 68, 32, 45, 45, 32, 111, 117, 116, 115, 105, 100, 101, 32, 119, 104, 97, 116, 32, 116, 104, 101, 32, 99, 104, 101, 99, 107, 101, 114, 32, 99, 97, 110, 32, 115, 101, 101 };
+static const uint8_t m9s30[12] = { 85, 78, 83, 65, 70, 69, 32, 117, 110, 105, 116, 115 };
+static const uint8_t m9s31[18] = { 102, 111, 114, 101, 105, 103, 110, 32, 112, 114, 111, 99, 101, 100, 117, 114, 101, 115 };
+static const uint8_t m9s32[18] = { 32, 32, 111, 102, 32, 116, 104, 101, 109, 32, 91, 83, 69, 82, 73, 65, 76, 93 };
+static const uint8_t m9s33[21] = { 32, 32, 111, 102, 32, 116, 104, 101, 109, 32, 91, 82, 69, 69, 78, 84, 82, 65, 78, 84, 93 };
+static const uint8_t m9s34[2] = { 87, 32 };
+static const uint8_t m9s35[30] = { 84, 72, 82, 69, 65, 68, 115, 32, 119, 114, 105, 116, 105, 110, 103, 32, 83, 84, 65, 84, 69, 70, 85, 76, 32, 115, 116, 97, 116, 101 };
+static const uint8_t m9s36[2] = { 65, 32 };
+static const uint8_t m9s37[43] = { 65, 68, 82, 32, 115, 105, 116, 101, 115, 32, 40, 67, 32, 114, 101, 97, 100, 105, 110, 103, 32, 111, 114, 32, 119, 114, 105, 116, 105, 110, 103, 32, 77, 57, 32, 115, 116, 111, 114, 97, 103, 101, 41 };
+static const uint8_t m9s38[10] = { 100, 101, 115, 99, 114, 105, 112, 116, 111, 114 };
+static const uint8_t m9s39[10] = { 100, 101, 115, 99, 114, 105, 112, 116, 111, 114 };
+static const uint8_t m9s40[2] = { 68, 32 };
+static const uint8_t m9s41[40] = { 32, 32, 111, 102, 32, 116, 104, 101, 109, 32, 102, 105, 108, 108, 105, 110, 103, 32, 97, 32, 100, 101, 115, 99, 114, 105, 112, 116, 111, 114, 32, 40, 91, 70, 82, 69, 83, 72, 93, 41 };
+static const uint8_t m9s42[38] = { 67, 79, 85, 78, 84, 69, 68, 32, 45, 45, 32, 104, 111, 119, 32, 109, 117, 99, 104, 32, 116, 104, 101, 114, 101, 32, 119, 97, 115, 32, 116, 111, 32, 99, 104, 101, 99, 107 };
+static const uint8_t m9s43[15] = { 67, 65, 83, 69, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115 };
+static const uint8_t m9s44[16] = { 82, 65, 73, 83, 69, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115 };
+static const uint8_t m9s45[8] = { 104, 97, 110, 100, 108, 101, 114, 115 };
+static const uint8_t m9s46[16] = { 78, 69, 87, 32, 105, 110, 32, 116, 104, 101, 32, 102, 114, 97, 109, 101 };
+static const uint8_t m9s47[19] = { 78, 69, 87, 32, 105, 110, 32, 97, 32, 110, 97, 109, 101, 100, 32, 112, 111, 111, 108 };
+static const uint8_t m9s48[2] = { 88, 32 };
+static const uint8_t m9s49[35] = { 99, 97, 108, 108, 115, 32, 111, 102, 32, 97, 32, 83, 84, 82, 32, 102, 111, 114, 109, 32, 119, 105, 116, 104, 32, 97, 32, 85, 84, 70, 32, 116, 119, 105, 110 };
+static const uint8_t m9s50[2] = { 66, 32 };
+static const uint8_t m9s51[30] = { 83, 84, 82, 32, 115, 117, 98, 115, 99, 114, 105, 112, 116, 115, 44, 32, 119, 114, 105, 116, 101, 115, 32, 97, 110, 100, 32, 76, 69, 78 };
+static const uint8_t m9s52[2] = { 90, 32 };
+static const uint8_t m9s53[25] = { 117, 115, 101, 115, 32, 111, 102, 32, 97, 32, 100, 101, 112, 114, 101, 99, 97, 116, 101, 100, 32, 110, 97, 109, 101 };
+static const uint8_t m9s54[4] = { 80, 79, 79, 76 };
+static const uint8_t m9s55[1] = { 67 };
 static const uint8_t m9s56[4] = { 84, 101, 120, 116 };
-static const uint8_t m9s57[5] = { 69, 113, 85, 116, 102 };
-static const uint8_t m9s58[1] = { 48 };
-static const uint8_t m9s59[24] = { 84, 101, 120, 116, 46, 83, 116, 97, 114, 116, 115, 87, 105, 116, 104, 32, 40, 115, 44, 32, 108, 105, 116, 41 };
+static const uint8_t m9s57[2] = { 69, 113 };
+static const uint8_t m9s58[6] = { 68, 121, 110, 83, 116, 114 };
+static const uint8_t m9s59[2] = { 69, 113 };
 static const uint8_t m9s60[4] = { 84, 101, 120, 116 };
-static const uint8_t m9s61[4] = { 66, 76, 101, 110 };
-static const uint8_t m9s62[22] = { 84, 101, 120, 116, 46, 69, 110, 100, 115, 87, 105, 116, 104, 32, 40, 115, 44, 32, 108, 105, 116, 41 };
-static const uint8_t m9s63[43] = { 84, 101, 120, 116, 46, 70, 105, 110, 100, 44, 32, 111, 114, 32, 111, 99, 116, 101, 116, 115, 32, 99, 111, 109, 112, 97, 114, 101, 100, 32, 119, 105, 116, 104, 32, 84, 101, 120, 116, 46, 66, 65, 116 };
-static const uint8_t m9s64[4] = { 84, 65, 83, 75 };
-static const uint8_t m9s65[3] = { 79, 87, 78 };
-static const uint8_t m9s66[4] = { 72, 69, 65, 80 };
-static const uint8_t m9s67[8] = { 58, 32, 119, 114, 105, 116, 101, 32 };
-static const uint8_t m9s68[1] = { 46 };
-static const uint8_t m9s69[6] = { 83, 69, 82, 73, 65, 76 };
-static const uint8_t m9s70[9] = { 82, 69, 69, 78, 84, 82, 65, 78, 84 };
-static const uint8_t m9s71[8] = { 83, 72, 65, 82, 65, 66, 76, 69 };
-static const uint8_t m9s72[6] = { 40, 98, 111, 100, 121, 41 };
-static const uint8_t m9s73[2] = { 44, 32 };
-static const uint8_t m9s74[3] = { 44, 32, 43 };
-static const uint8_t m9s75[5] = { 32, 109, 111, 114, 101 };
-static const uint8_t m9s76[6] = { 110, 111, 116, 101, 58, 32 };
-static const uint8_t m9s77[14] = { 32, 105, 115, 32, 100, 101, 112, 114, 101, 99, 97, 116, 101, 100 };
-static const uint8_t m9s78[1] = { 32 };
-static const uint8_t m9s79[32] = { 32, 32, 32, 112, 97, 115, 115, 101, 100, 32, 111, 118, 101, 114, 44, 32, 97, 32, 116, 121, 112, 101, 32, 117, 110, 107, 110, 111, 119, 110, 58, 32 };
-static const uint8_t m9s80[9] = { 32, 45, 45, 32, 108, 105, 110, 101, 32 };
+static const uint8_t m9s61[5] = { 69, 113, 85, 116, 102 };
+static const uint8_t m9s62[1] = { 48 };
+static const uint8_t m9s63[24] = { 84, 101, 120, 116, 46, 83, 116, 97, 114, 116, 115, 87, 105, 116, 104, 32, 40, 115, 44, 32, 108, 105, 116, 41 };
+static const uint8_t m9s64[4] = { 84, 101, 120, 116 };
+static const uint8_t m9s65[4] = { 66, 76, 101, 110 };
+static const uint8_t m9s66[22] = { 84, 101, 120, 116, 46, 69, 110, 100, 115, 87, 105, 116, 104, 32, 40, 115, 44, 32, 108, 105, 116, 41 };
+static const uint8_t m9s67[43] = { 84, 101, 120, 116, 46, 70, 105, 110, 100, 44, 32, 111, 114, 32, 111, 99, 116, 101, 116, 115, 32, 99, 111, 109, 112, 97, 114, 101, 100, 32, 119, 105, 116, 104, 32, 84, 101, 120, 116, 46, 66, 65, 116 };
+static const uint8_t m9s68[2] = { 79, 82 };
+static const uint8_t m9s69[1] = { 61 };
+static const uint8_t m9s70[2] = { 79, 82 };
+static const uint8_t m9s71[4] = { 84, 65, 83, 75 };
+static const uint8_t m9s72[3] = { 79, 87, 78 };
+static const uint8_t m9s73[4] = { 72, 69, 65, 80 };
+static const uint8_t m9s74[8] = { 58, 32, 119, 114, 105, 116, 101, 32 };
+static const uint8_t m9s75[1] = { 46 };
+static const uint8_t m9s76[6] = { 83, 69, 82, 73, 65, 76 };
+static const uint8_t m9s77[9] = { 82, 69, 69, 78, 84, 82, 65, 78, 84 };
+static const uint8_t m9s78[8] = { 83, 72, 65, 82, 65, 66, 76, 69 };
+static const uint8_t m9s79[6] = { 40, 98, 111, 100, 121, 41 };
+static const uint8_t m9s80[2] = { 44, 32 };
+static const uint8_t m9s81[3] = { 44, 32, 43 };
+static const uint8_t m9s82[5] = { 32, 109, 111, 114, 101 };
+static const uint8_t m9s83[6] = { 110, 111, 116, 101, 58, 32 };
+static const uint8_t m9s84[14] = { 32, 105, 115, 32, 100, 101, 112, 114, 101, 99, 97, 116, 101, 100 };
+static const uint8_t m9s85[1] = { 32 };
+static const uint8_t m9s86[32] = { 32, 32, 32, 112, 97, 115, 115, 101, 100, 32, 111, 118, 101, 114, 44, 32, 97, 32, 116, 121, 112, 101, 32, 117, 110, 107, 110, 111, 119, 110, 58, 32 };
+static const uint8_t m9s87[9] = { 32, 45, 45, 32, 108, 105, 110, 101, 32 };
 
 static void Review_Site (DynStr_DString * *log_, m9_pool *log__pool, uint32_t tag, int64_t line, m9_sl_UTF8 what, m9_state *err);
 static bool Review_IsPool (Ast_Node * k, m9_state *err);
@@ -169,6 +179,14 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err);
 static bool Review_CalleeIs (Ast_Node * e, m9_sl_UTF8 m, m9_sl_UTF8 name, m9_state *err);
 static Ast_Node * Review_SliceArgs (Ast_Node * k, m9_state *err);
 static m9_sl_UTF8 Review_CutRewrite (Ast_Node * e, m9_state *err);
+static bool Review_Same (Ast_Node * a, Ast_Node * b, m9_state *err);
+static bool Review_IsLiteral (Ast_Node * k, m9_state *err);
+static bool Review_Tests (Ast_Node * k, Ast_Node * *subj, m9_pool *subj_pool, m9_state *err);
+static int64_t Review_Terms (Ast_Node * k, Ast_Node * *subj, m9_pool *subj_pool, m9_state *err);
+static void Review_SetTest (Review_Counts *c, DynStr_DString * *log_, m9_pool *log__pool, Ast_Node * k, int64_t line, m9_sl_UTF8 proc, m9_state *err);
+static void Review_Arm (Ast_Node * k, Ast_Node * *subj, m9_pool *subj_pool, int64_t *run, int64_t *best, m9_state *err);
+static void Review_Chain (Review_Counts *c, DynStr_DString * *log_, m9_pool *log__pool, Ast_Node * n, m9_sl_UTF8 proc, m9_state *err);
+static int64_t Review_LastLine (Ast_Node * k, m9_state *err);
 static void Review_Walk (Review_Counts *c, DynStr_DString * *log_, m9_pool *log__pool, Ast_Node * root, Ast_Node * k, m9_sl_UTF8 proc, m9_state *err);
 static void Review_Vars (Review_Counts *c, DynStr_DString * *log_, m9_pool *log__pool, Ast_Node * sec, m9_sl_UTF8 proc, bool atModule, m9_state *err);
 static void Review_Params (Review_Counts *c, DynStr_DString * *log_, m9_pool *log__pool, Ast_Node * k, m9_sl_UTF8 proc, m9_state *err);
@@ -203,81 +221,81 @@ m9_sl_UTF8 Review_Page (Ast_Node * root, m9_sl_UTF8 modName, bool checked, m9_sl
   int64_t i = 0; (void) i;
   int64_t nd = 0; (void) nd;
   Review_Zero (&(c), err);
-  if (err->exc) { m9ln = 764; goto L_ret; };
+  if (err->exc) { m9ln = 933; goto L_ret; };
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 765; goto L_ret; };
+    if (err->exc) { m9ln = 934; goto L_ret; };
     d = m9v;
   }
   { __typeof__(log_) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 766; goto L_ret; };
+    if (err->exc) { m9ln = 935; goto L_ret; };
     log_ = m9v;
   }
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (root->nkids, INT64_C(1), err);
-  if (err->exc) { m9ln = 767; goto L_ret; };
+  if (err->exc) { m9ln = 936; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     { Ast_Node * u = (*(Ast_Node * *) m9_at (root->kids.p, i, root->kids.len, sizeof (Ast_Node *), err));
-    if (err->exc) { m9ln = 768; goto L_ret; };
+    if (err->exc) { m9ln = 937; goto L_ret; };
     if (u != NULL) {
       Review_Unit (&(c), &(log_), &(scratch), root, u, err);
-      if (err->exc) { m9ln = 768; goto L_ret; };
+      if (err->exc) { m9ln = 937; goto L_ret; };
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(DynStr_View (log_, err)) m9a1 = DynStr_View (log_, err);
-    if (err->exc) { m9ln = 770; goto L_ret; };
+    if (err->exc) { m9ln = 939; goto L_ret; };
   { __typeof__(lines) m9v = Text_SplitUtf (m9a1, 10u, err);
-    if (err->exc) { m9ln = 770; goto L_ret; };
+    if (err->exc) { m9ln = 939; goto L_ret; };
     lines = m9v;
   }
   }
   DynStr_Append (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s0, 7 }), err);
-  if (err->exc) { m9ln = 772; goto L_ret; };
+  if (err->exc) { m9ln = 941; goto L_ret; };
   DynStr_Append (&(d), &(scratch), modName, err);
-  if (err->exc) { m9ln = 773; goto L_ret; };
+  if (err->exc) { m9ln = 942; goto L_ret; };
   DynStr_Append (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s1, 4 }), err);
-  if (err->exc) { m9ln = 774; goto L_ret; };
+  if (err->exc) { m9ln = 943; goto L_ret; };
   DynStr_AppendI64 (&(d), &(scratch), c.procs, err);
-  if (err->exc) { m9ln = 775; goto L_ret; };
+  if (err->exc) { m9ln = 944; goto L_ret; };
   DynStr_Append (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s2, 25 }), err);
-  if (err->exc) { m9ln = 776; goto L_ret; };
+  if (err->exc) { m9ln = 945; goto L_ret; };
   DynStr_AppendI64 (&(d), &(scratch), c.funcs, err);
-  if (err->exc) { m9ln = 777; goto L_ret; };
+  if (err->exc) { m9ln = 946; goto L_ret; };
   DynStr_Append (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s3, 20 }), err);
-  if (err->exc) { m9ln = 778; goto L_ret; };
+  if (err->exc) { m9ln = 947; goto L_ret; };
   DynStr_AppendI64 (&(d), &(scratch), c.exported, err);
-  if (err->exc) { m9ln = 779; goto L_ret; };
+  if (err->exc) { m9ln = 948; goto L_ret; };
   DynStr_Append (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s4, 25 }), err);
-  if (err->exc) { m9ln = 780; goto L_ret; };
+  if (err->exc) { m9ln = 949; goto L_ret; };
   DynStr_AppendChar (&(d), &(scratch), 10u, err);
-  if (err->exc) { m9ln = 781; goto L_ret; };
+  if (err->exc) { m9ln = 950; goto L_ret; };
   if (checked) {
     Review_Head (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s5, 54 }), err);
-    if (err->exc) { m9ln = 787; goto L_ret; };
+    if (err->exc) { m9ln = 956; goto L_ret; };
     { __typeof__(m9_sub_i64 (c.funcs, c.fallOff, err)) m9a2 = m9_sub_i64 (c.funcs, c.fallOff, err);
-      if (err->exc) { m9ln = 788; goto L_ret; };
+      if (err->exc) { m9ln = 957; goto L_ret; };
     Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s6, 33 }), m9a2, 32u, err);
-    if (err->exc) { m9ln = 788; goto L_ret; };
+    if (err->exc) { m9ln = 957; goto L_ret; };
     }
     { __typeof__(i) m9t2to;
     i = INT64_C(0);
     m9t2to = m9_sub_i64 ((stats).len, INT64_C(1), err);
-    if (err->exc) { m9ln = 792; goto L_ret; };
+    if (err->exc) { m9ln = 961; goto L_ret; };
     if (i <= m9t2to) for (;;) {
       M9_YCHK ();
       { __typeof__((*(Review_Stat *) m9_at (stats.p, i, stats.len, sizeof (Review_Stat), err)).name) m9a3 = (*(Review_Stat *) m9_at (stats.p, i, stats.len, sizeof (Review_Stat), err)).name;
-        if (err->exc) { m9ln = 793; goto L_ret; };
+        if (err->exc) { m9ln = 962; goto L_ret; };
       { __typeof__((*(Review_Stat *) m9_at (stats.p, i, stats.len, sizeof (Review_Stat), err)).checked) m9a4 = (*(Review_Stat *) m9_at (stats.p, i, stats.len, sizeof (Review_Stat), err)).checked;
-        if (err->exc) { m9ln = 793; goto L_ret; };
+        if (err->exc) { m9ln = 962; goto L_ret; };
       { __typeof__((*(Review_Stat *) m9_at (stats.p, i, stats.len, sizeof (Review_Stat), err)).skipped) m9a5 = (*(Review_Stat *) m9_at (stats.p, i, stats.len, sizeof (Review_Stat), err)).skipped;
-        if (err->exc) { m9ln = 793; goto L_ret; };
+        if (err->exc) { m9ln = 962; goto L_ret; };
       { __typeof__((*(Review_Stat *) m9_at (stats.p, i, stats.len, sizeof (Review_Stat), err)).lines) m9a6 = (*(Review_Stat *) m9_at (stats.p, i, stats.len, sizeof (Review_Stat), err)).lines;
-        if (err->exc) { m9ln = 793; goto L_ret; };
+        if (err->exc) { m9ln = 962; goto L_ret; };
       Review_StatRow (&(d), &(scratch), m9a3, m9a4, m9a5, m9a6, err);
-      if (err->exc) { m9ln = 793; goto L_ret; };
+      if (err->exc) { m9ln = 962; goto L_ret; };
       }
       }
       }
@@ -287,104 +305,112 @@ m9_sl_UTF8 Review_Page (Ast_Node * root, m9_sl_UTF8 modName, bool checked, m9_sl
     } }
   } else {
     Review_Head (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s7, 61 }), err);
-    if (err->exc) { m9ln = 797; goto L_ret; };
+    if (err->exc) { m9ln = 966; goto L_ret; };
     Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s8, 39 }), c.fallOff, 70u, err);
-    if (err->exc) { m9ln = 798; goto L_ret; };
+    if (err->exc) { m9ln = 967; goto L_ret; };
   }
   Review_Head (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s9, 59 }), err);
-  if (err->exc) { m9ln = 801; goto L_ret; };
+  if (err->exc) { m9ln = 970; goto L_ret; };
   Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s10, 32 }), c.cuts, 89u, err);
-  if (err->exc) { m9ln = 802; goto L_ret; };
-  Review_Head (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s11, 71 }), err);
-  if (err->exc) { m9ln = 804; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s12, 12 }), c.modPools, 77u, err);
-  if (err->exc) { m9ln = 805; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s13, 11 }), c.localPools, 76u, err);
-  if (err->exc) { m9ln = 806; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s14, 15 }), c.poolParams, 80u, err);
-  if (err->exc) { m9ln = 807; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s15, 15 }), c.kept, 75u, err);
-  if (err->exc) { m9ln = 808; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s16, 10 }), c.heap, 72u, err);
-  if (err->exc) { m9ln = 809; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s17, 12 }), c.newOwn, 79u, err);
-  if (err->exc) { m9ln = 810; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s18, 7 }), c.dispose, 68u, err);
-  if (err->exc) { m9ln = 811; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s19, 10 }), c.shared, 83u, err);
-  if (err->exc) { m9ln = 812; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s20, 6 }), c.thread, 84u, err);
-  if (err->exc) { m9ln = 813; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s21, 4 }), c.task, 71u, err);
-  if (err->exc) { m9ln = 814; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s22, 14 }), c.claims, 73u, err);
-  if (err->exc) { m9ln = 815; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s23, 18 }), c.sharable, 82u, err);
-  if (err->exc) { m9ln = 816; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s24, 16 }), c.modVars, 86u, err);
-  if (err->exc) { m9ln = 817; goto L_ret; };
-  Review_Head (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s25, 43 }), err);
-  if (err->exc) { m9ln = 819; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s26, 12 }), c.unsafeUnits, 85u, err);
-  if (err->exc) { m9ln = 820; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s27, 18 }), c.foreign, 32u, err);
-  if (err->exc) { m9ln = 821; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s28, 18 }), c.serial, 32u, err);
-  if (err->exc) { m9ln = 822; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s29, 21 }), c.reentrant, 32u, err);
-  if (err->exc) { m9ln = 823; goto L_ret; };
+  if (err->exc) { m9ln = 971; goto L_ret; };
+  Review_Head (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s11, 49 }), err);
+  if (err->exc) { m9ln = 973; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s12, 36 }), c.chains, 67u, err);
+  if (err->exc) { m9ln = 974; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s13, 36 }), c.sets, 81u, err);
+  if (err->exc) { m9ln = 975; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s14, 24 }), c.longProcs, 78u, err);
+  if (err->exc) { m9ln = 976; goto L_ret; };
+  Review_Head (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s15, 71 }), err);
+  if (err->exc) { m9ln = 978; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s16, 12 }), c.modPools, 77u, err);
+  if (err->exc) { m9ln = 979; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s17, 11 }), c.localPools, 76u, err);
+  if (err->exc) { m9ln = 980; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s18, 15 }), c.poolParams, 80u, err);
+  if (err->exc) { m9ln = 981; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s19, 15 }), c.kept, 75u, err);
+  if (err->exc) { m9ln = 982; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s20, 10 }), c.heap, 72u, err);
+  if (err->exc) { m9ln = 983; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s21, 12 }), c.newOwn, 79u, err);
+  if (err->exc) { m9ln = 984; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s22, 7 }), c.dispose, 68u, err);
+  if (err->exc) { m9ln = 985; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s23, 10 }), c.shared, 83u, err);
+  if (err->exc) { m9ln = 986; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s24, 6 }), c.thread, 84u, err);
+  if (err->exc) { m9ln = 987; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s25, 4 }), c.task, 71u, err);
+  if (err->exc) { m9ln = 988; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s26, 14 }), c.claims, 73u, err);
+  if (err->exc) { m9ln = 989; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s27, 18 }), c.sharable, 82u, err);
+  if (err->exc) { m9ln = 990; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s28, 16 }), c.modVars, 86u, err);
+  if (err->exc) { m9ln = 991; goto L_ret; };
+  Review_Head (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s29, 43 }), err);
+  if (err->exc) { m9ln = 993; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s30, 12 }), c.unsafeUnits, 85u, err);
+  if (err->exc) { m9ln = 994; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s31, 18 }), c.foreign, 32u, err);
+  if (err->exc) { m9ln = 995; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s32, 18 }), c.serial, 32u, err);
+  if (err->exc) { m9ln = 996; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s33, 21 }), c.reentrant, 32u, err);
+  if (err->exc) { m9ln = 997; goto L_ret; };
   { __typeof__(wl) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, err->res, (writes).len, err);
-    if (err->exc) { m9ln = 824; goto L_ret; };
+    if (err->exc) { m9ln = 998; goto L_ret; };
     wl = m9v;
   }
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 ((writes).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 825; goto L_ret; };
+  if (err->exc) { m9ln = 999; goto L_ret; };
   if (i <= m9t3to) for (;;) {
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (wl.p, i, wl.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s30, 2 }), (*(m9_sl_UTF8 *) m9_at (writes.p, i, writes.len, sizeof (m9_sl_UTF8), err)), err);
-      if (err->exc) { m9ln = 825; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (wl.p, i, wl.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s34, 2 }), (*(m9_sl_UTF8 *) m9_at (writes.p, i, writes.len, sizeof (m9_sl_UTF8), err)), err);
+      if (err->exc) { m9ln = 999; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (wl.p, i, wl.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 825; goto L_ret; };
+      if (err->exc) { m9ln = 999; goto L_ret; };
     }
     if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  Review_Row (&(d), &(scratch), wl, ((m9_sl_UTF8){ (uint8_t *) m9s31, 30 }), (writes).len, 87u, err);
-  if (err->exc) { m9ln = 826; goto L_ret; };
+  Review_Row (&(d), &(scratch), wl, ((m9_sl_UTF8){ (uint8_t *) m9s35, 30 }), (writes).len, 87u, err);
+  if (err->exc) { m9ln = 1000; goto L_ret; };
   { __typeof__(wl) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, err->res, (adrs).len, err);
-    if (err->exc) { m9ln = 827; goto L_ret; };
+    if (err->exc) { m9ln = 1001; goto L_ret; };
     wl = m9v;
   }
   { __typeof__(i) m9t4to;
   i = INT64_C(0);
   m9t4to = m9_sub_i64 ((adrs).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 828; goto L_ret; };
+  if (err->exc) { m9ln = 1002; goto L_ret; };
   if (i <= m9t4to) for (;;) {
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (wl.p, i, wl.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s32, 2 }), (*(m9_sl_UTF8 *) m9_at (adrs.p, i, adrs.len, sizeof (m9_sl_UTF8), err)), err);
-      if (err->exc) { m9ln = 828; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (wl.p, i, wl.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s36, 2 }), (*(m9_sl_UTF8 *) m9_at (adrs.p, i, adrs.len, sizeof (m9_sl_UTF8), err)), err);
+      if (err->exc) { m9ln = 1002; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (wl.p, i, wl.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 828; goto L_ret; };
+      if (err->exc) { m9ln = 1002; goto L_ret; };
     }
     if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  Review_Row (&(d), &(scratch), wl, ((m9_sl_UTF8){ (uint8_t *) m9s33, 43 }), (adrs).len, 65u, err);
-  if (err->exc) { m9ln = 829; goto L_ret; };
+  Review_Row (&(d), &(scratch), wl, ((m9_sl_UTF8){ (uint8_t *) m9s37, 43 }), (adrs).len, 65u, err);
+  if (err->exc) { m9ln = 1003; goto L_ret; };
   nd = INT64_C(0);
   { __typeof__(i) m9t5to;
   i = INT64_C(0);
   m9t5to = m9_sub_i64 ((adrs).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 833; goto L_ret; };
+  if (err->exc) { m9ln = 1007; goto L_ret; };
   if (i <= m9t5to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at (adrs.p, i, adrs.len, sizeof (m9_sl_UTF8), err))) m9a7 = (*(m9_sl_UTF8 *) m9_at (adrs.p, i, adrs.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 834; goto L_ret; };
-    bool m9t6 = Text_ContainsUtf (m9a7, ((m9_sl_UTF8){ (uint8_t *) m9s34, 10 }), err);
-    if (err->exc) { m9ln = 834; goto L_ret; };
+      if (err->exc) { m9ln = 1008; goto L_ret; };
+    bool m9t6 = Text_ContainsUtf (m9a7, ((m9_sl_UTF8){ (uint8_t *) m9s38, 10 }), err);
+    if (err->exc) { m9ln = 1008; goto L_ret; };
     if (m9t6) {
       { __typeof__(nd) m9v = m9_add_i64 (nd, INT64_C(1), err);
-        if (err->exc) { m9ln = 834; goto L_ret; };
+        if (err->exc) { m9ln = 1008; goto L_ret; };
         nd = m9v;
       }
     } }
@@ -392,112 +418,112 @@ m9_sl_UTF8 Review_Page (Ast_Node * root, m9_sl_UTF8 modName, bool checked, m9_sl
     i += 1;
   } }
   { __typeof__(sl) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, err->res, nd, err);
-    if (err->exc) { m9ln = 836; goto L_ret; };
+    if (err->exc) { m9ln = 1010; goto L_ret; };
     sl = m9v;
   }
   nd = INT64_C(0);
   { __typeof__(i) m9t7to;
   i = INT64_C(0);
   m9t7to = m9_sub_i64 ((adrs).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 838; goto L_ret; };
+  if (err->exc) { m9ln = 1012; goto L_ret; };
   if (i <= m9t7to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at (adrs.p, i, adrs.len, sizeof (m9_sl_UTF8), err))) m9a8 = (*(m9_sl_UTF8 *) m9_at (adrs.p, i, adrs.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 839; goto L_ret; };
-    bool m9t8 = Text_ContainsUtf (m9a8, ((m9_sl_UTF8){ (uint8_t *) m9s35, 10 }), err);
-    if (err->exc) { m9ln = 839; goto L_ret; };
+      if (err->exc) { m9ln = 1013; goto L_ret; };
+    bool m9t8 = Text_ContainsUtf (m9a8, ((m9_sl_UTF8){ (uint8_t *) m9s39, 10 }), err);
+    if (err->exc) { m9ln = 1013; goto L_ret; };
     if (m9t8) {
-      { __typeof__((*(m9_sl_UTF8 *) m9_at (sl.p, nd, sl.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s36, 2 }), (*(m9_sl_UTF8 *) m9_at (adrs.p, i, adrs.len, sizeof (m9_sl_UTF8), err)), err);
-        if (err->exc) { m9ln = 839; goto L_ret; };
+      { __typeof__((*(m9_sl_UTF8 *) m9_at (sl.p, nd, sl.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s40, 2 }), (*(m9_sl_UTF8 *) m9_at (adrs.p, i, adrs.len, sizeof (m9_sl_UTF8), err)), err);
+        if (err->exc) { m9ln = 1013; goto L_ret; };
         (*(m9_sl_UTF8 *) m9_at (sl.p, nd, sl.len, sizeof (m9_sl_UTF8), err)) = m9v;
-        if (err->exc) { m9ln = 839; goto L_ret; };
+        if (err->exc) { m9ln = 1013; goto L_ret; };
       }
       { __typeof__(nd) m9v = m9_add_i64 (nd, INT64_C(1), err);
-        if (err->exc) { m9ln = 839; goto L_ret; };
+        if (err->exc) { m9ln = 1013; goto L_ret; };
         nd = m9v;
       }
     } }
     if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  Review_Row (&(d), &(scratch), sl, ((m9_sl_UTF8){ (uint8_t *) m9s37, 40 }), nd, 68u, err);
-  if (err->exc) { m9ln = 841; goto L_ret; };
-  Review_Head (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s38, 38 }), err);
-  if (err->exc) { m9ln = 843; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s39, 15 }), c.cases, 32u, err);
-  if (err->exc) { m9ln = 844; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s40, 16 }), c.raises, 32u, err);
-  if (err->exc) { m9ln = 845; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s41, 8 }), c.handlers, 32u, err);
-  if (err->exc) { m9ln = 846; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s42, 16 }), c.newFrame, 32u, err);
-  if (err->exc) { m9ln = 847; goto L_ret; };
-  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s43, 19 }), c.newPool, 32u, err);
-  if (err->exc) { m9ln = 848; goto L_ret; };
+  Review_Row (&(d), &(scratch), sl, ((m9_sl_UTF8){ (uint8_t *) m9s41, 40 }), nd, 68u, err);
+  if (err->exc) { m9ln = 1015; goto L_ret; };
+  Review_Head (&(d), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s42, 38 }), err);
+  if (err->exc) { m9ln = 1017; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s43, 15 }), c.cases, 32u, err);
+  if (err->exc) { m9ln = 1018; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s44, 16 }), c.raises, 32u, err);
+  if (err->exc) { m9ln = 1019; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s45, 8 }), c.handlers, 32u, err);
+  if (err->exc) { m9ln = 1020; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s46, 16 }), c.newFrame, 32u, err);
+  if (err->exc) { m9ln = 1021; goto L_ret; };
+  Review_Row (&(d), &(scratch), lines, ((m9_sl_UTF8){ (uint8_t *) m9s47, 19 }), c.newPool, 32u, err);
+  if (err->exc) { m9ln = 1022; goto L_ret; };
   { __typeof__(sl) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, err->res, (stale).len, err);
-    if (err->exc) { m9ln = 849; goto L_ret; };
+    if (err->exc) { m9ln = 1023; goto L_ret; };
     sl = m9v;
   }
   { __typeof__(i) m9t9to;
   i = INT64_C(0);
   m9t9to = m9_sub_i64 ((stale).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 850; goto L_ret; };
+  if (err->exc) { m9ln = 1024; goto L_ret; };
   if (i <= m9t9to) for (;;) {
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (sl.p, i, sl.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s44, 2 }), (*(m9_sl_UTF8 *) m9_at (stale.p, i, stale.len, sizeof (m9_sl_UTF8), err)), err);
-      if (err->exc) { m9ln = 850; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (sl.p, i, sl.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s48, 2 }), (*(m9_sl_UTF8 *) m9_at (stale.p, i, stale.len, sizeof (m9_sl_UTF8), err)), err);
+      if (err->exc) { m9ln = 1024; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (sl.p, i, sl.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 850; goto L_ret; };
+      if (err->exc) { m9ln = 1024; goto L_ret; };
     }
     if ((uint64_t) m9t9to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  Review_Row (&(d), &(scratch), sl, ((m9_sl_UTF8){ (uint8_t *) m9s45, 35 }), (stale).len, 88u, err);
-  if (err->exc) { m9ln = 851; goto L_ret; };
+  Review_Row (&(d), &(scratch), sl, ((m9_sl_UTF8){ (uint8_t *) m9s49, 35 }), (stale).len, 88u, err);
+  if (err->exc) { m9ln = 1025; goto L_ret; };
   { __typeof__(sl) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, err->res, (strs).len, err);
-    if (err->exc) { m9ln = 852; goto L_ret; };
+    if (err->exc) { m9ln = 1026; goto L_ret; };
     sl = m9v;
   }
   { __typeof__(i) m9t10to;
   i = INT64_C(0);
   m9t10to = m9_sub_i64 ((strs).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 853; goto L_ret; };
+  if (err->exc) { m9ln = 1027; goto L_ret; };
   if (i <= m9t10to) for (;;) {
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (sl.p, i, sl.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s46, 2 }), (*(m9_sl_UTF8 *) m9_at (strs.p, i, strs.len, sizeof (m9_sl_UTF8), err)), err);
-      if (err->exc) { m9ln = 853; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (sl.p, i, sl.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s50, 2 }), (*(m9_sl_UTF8 *) m9_at (strs.p, i, strs.len, sizeof (m9_sl_UTF8), err)), err);
+      if (err->exc) { m9ln = 1027; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (sl.p, i, sl.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 853; goto L_ret; };
+      if (err->exc) { m9ln = 1027; goto L_ret; };
     }
     if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  Review_Row (&(d), &(scratch), sl, ((m9_sl_UTF8){ (uint8_t *) m9s47, 30 }), (strs).len, 66u, err);
-  if (err->exc) { m9ln = 854; goto L_ret; };
+  Review_Row (&(d), &(scratch), sl, ((m9_sl_UTF8){ (uint8_t *) m9s51, 30 }), (strs).len, 66u, err);
+  if (err->exc) { m9ln = 1028; goto L_ret; };
   { __typeof__(sl) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, err->res, (deps).len, err);
-    if (err->exc) { m9ln = 855; goto L_ret; };
+    if (err->exc) { m9ln = 1029; goto L_ret; };
     sl = m9v;
   }
   { __typeof__(i) m9t11to;
   i = INT64_C(0);
   m9t11to = m9_sub_i64 ((deps).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 856; goto L_ret; };
+  if (err->exc) { m9ln = 1030; goto L_ret; };
   if (i <= m9t11to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at (deps.p, i, deps.len, sizeof (m9_sl_UTF8), err))) m9a9 = (*(m9_sl_UTF8 *) m9_at (deps.p, i, deps.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 856; goto L_ret; };
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (sl.p, i, sl.len, sizeof (m9_sl_UTF8), err))) m9v = ({ m9_sl_UTF8 m9t12 = ((m9_sl_UTF8){ (uint8_t *) m9s48, 2 }); m9_utf_cat (err->res, m9t12, Review_DepSite (m9a9, err), err); });
-      if (err->exc) { m9ln = 856; goto L_ret; };
+      if (err->exc) { m9ln = 1030; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (sl.p, i, sl.len, sizeof (m9_sl_UTF8), err))) m9v = ({ m9_sl_UTF8 m9t12 = ((m9_sl_UTF8){ (uint8_t *) m9s52, 2 }); m9_utf_cat (err->res, m9t12, Review_DepSite (m9a9, err), err); });
+      if (err->exc) { m9ln = 1030; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (sl.p, i, sl.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 856; goto L_ret; };
+      if (err->exc) { m9ln = 1030; goto L_ret; };
     }
     }
     if ((uint64_t) m9t11to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  Review_Row (&(d), &(scratch), sl, ((m9_sl_UTF8){ (uint8_t *) m9s49, 25 }), (deps).len, 90u, err);
-  if (err->exc) { m9ln = 857; goto L_ret; };
+  Review_Row (&(d), &(scratch), sl, ((m9_sl_UTF8){ (uint8_t *) m9s53, 25 }), (deps).len, 90u, err);
+  if (err->exc) { m9ln = 1031; goto L_ret; };
   err->res = m9res;
   m9ret = DynStr_View (d, err);
-  if (err->exc) { m9ln = 858; goto L_ret; };
+  if (err->exc) { m9ln = 1032; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -522,10 +548,10 @@ bool Review_IsProgram (Ast_Node * root, m9_state *err)
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (root->nkids, INT64_C(1), err);
-  if (err->exc) { m9ln = 724; goto L_ret; };
+  if (err->exc) { m9ln = 893; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     { Ast_Node * u = (*(Ast_Node * *) m9_at (root->kids.p, i, root->kids.len, sizeof (Ast_Node *), err));
-    if (err->exc) { m9ln = 725; goto L_ret; };
+    if (err->exc) { m9ln = 894; goto L_ret; };
     if (u != NULL) {
       if ((u->kind == Ast_NProgram)) {
         err->res = m9res;
@@ -561,26 +587,26 @@ m9_sl_UTF8 Review_ClaimsRow (Ast_Node * root, m9_sl_UTF8 modName, m9_state *err)
   Review_Counts c = {0}; (void) c;
   int64_t i = 0; (void) i;
   Review_Zero (&(c), err);
-  if (err->exc) { m9ln = 740; goto L_ret; };
+  if (err->exc) { m9ln = 909; goto L_ret; };
   { __typeof__(d) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 741; goto L_ret; };
+    if (err->exc) { m9ln = 910; goto L_ret; };
     d = m9v;
   }
   { __typeof__(log_) m9v = DynStr_New (&(scratch), err);
-    if (err->exc) { m9ln = 742; goto L_ret; };
+    if (err->exc) { m9ln = 911; goto L_ret; };
     log_ = m9v;
   }
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (root->nkids, INT64_C(1), err);
-  if (err->exc) { m9ln = 743; goto L_ret; };
+  if (err->exc) { m9ln = 912; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     { Ast_Node * u = (*(Ast_Node * *) m9_at (root->kids.p, i, root->kids.len, sizeof (Ast_Node *), err));
-    if (err->exc) { m9ln = 744; goto L_ret; };
+    if (err->exc) { m9ln = 913; goto L_ret; };
     if (u != NULL) {
       Review_Unit (&(c), &(log_), &(scratch), root, u, err);
-      if (err->exc) { m9ln = 744; goto L_ret; };
+      if (err->exc) { m9ln = 913; goto L_ret; };
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
@@ -591,16 +617,16 @@ m9_sl_UTF8 Review_ClaimsRow (Ast_Node * root, m9_sl_UTF8 modName, m9_state *err)
     goto L_ret;
   }
   { __typeof__(DynStr_View (log_, err)) m9a10 = DynStr_View (log_, err);
-    if (err->exc) { m9ln = 747; goto L_ret; };
+    if (err->exc) { m9ln = 916; goto L_ret; };
   { __typeof__(Text_SplitUtf (m9a10, 10u, err)) m9a11 = Text_SplitUtf (m9a10, 10u, err);
-    if (err->exc) { m9ln = 747; goto L_ret; };
+    if (err->exc) { m9ln = 916; goto L_ret; };
   Review_Row (&(d), &(scratch), m9a11, modName, c.claims, 73u, err);
-  if (err->exc) { m9ln = 747; goto L_ret; };
+  if (err->exc) { m9ln = 916; goto L_ret; };
   }
   }
   err->res = m9res;
   m9ret = DynStr_View (d, err);
-  if (err->exc) { m9ln = 748; goto L_ret; };
+  if (err->exc) { m9ln = 917; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -621,21 +647,21 @@ static void Review_Site (DynStr_DString * *log_, m9_pool *log__pool, uint32_t ta
   static const char m9pn[] = "Review.Site"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   DynStr_AppendChar (log_, log__pool, tag, err);
-  if (err->exc) { m9ln = 137; goto L_ret; };
-  DynStr_AppendChar (log_, log__pool, 32u, err);
-  if (err->exc) { m9ln = 138; goto L_ret; };
-  DynStr_AppendI64 (log_, log__pool, line, err);
-  if (err->exc) { m9ln = 139; goto L_ret; };
-  bool m9t1 = (Text_BLen (what, err) > INT64_C(0));
   if (err->exc) { m9ln = 140; goto L_ret; };
+  DynStr_AppendChar (log_, log__pool, 32u, err);
+  if (err->exc) { m9ln = 141; goto L_ret; };
+  DynStr_AppendI64 (log_, log__pool, line, err);
+  if (err->exc) { m9ln = 142; goto L_ret; };
+  bool m9t1 = (Text_BLen (what, err) > INT64_C(0));
+  if (err->exc) { m9ln = 143; goto L_ret; };
   if (m9t1) {
     DynStr_AppendChar (log_, log__pool, 32u, err);
-    if (err->exc) { m9ln = 141; goto L_ret; };
+    if (err->exc) { m9ln = 144; goto L_ret; };
     DynStr_Append (log_, log__pool, what, err);
-    if (err->exc) { m9ln = 142; goto L_ret; };
+    if (err->exc) { m9ln = 145; goto L_ret; };
   }
   DynStr_AppendChar (log_, log__pool, 10u, err);
-  if (err->exc) { m9ln = 144; goto L_ret; };
+  if (err->exc) { m9ln = 147; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -656,8 +682,8 @@ static bool Review_IsPool (Ast_Node * k, m9_state *err)
   { Ast_Node * t = k;
   if (t != NULL) {
     err->res = m9res;
-    m9ret = (((t->kind == Ast_NQualident) && Text_EqUtf (t->au, ((m9_sl_UTF8){ (uint8_t *) m9s50, 4 }), err)) && (Text_BLen (t->bu, err) == INT64_C(0)));
-    if (err->exc) { m9ln = 150; goto L_ret; };
+    m9ret = (((t->kind == Ast_NQualident) && Text_EqUtf (t->au, ((m9_sl_UTF8){ (uint8_t *) m9s54, 4 }), err)) && (Text_BLen (t->bu, err) == INT64_C(0)));
+    if (err->exc) { m9ln = 153; goto L_ret; };
     goto L_ret;
   } }
   err->res = m9res;
@@ -685,36 +711,36 @@ static bool Review_Declares (Ast_Node * root, m9_sl_UTF8 name, bool module, m9_s
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (root->nkids, INT64_C(1), err);
-  if (err->exc) { m9ln = 178; goto L_ret; };
+  if (err->exc) { m9ln = 181; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     { Ast_Node * u = (*(Ast_Node * *) m9_at (root->kids.p, i, root->kids.len, sizeof (Ast_Node *), err));
-    if (err->exc) { m9ln = 179; goto L_ret; };
+    if (err->exc) { m9ln = 182; goto L_ret; };
     if (u != NULL) {
       { __typeof__(j) m9t2to;
       j = INT64_C(0);
       m9t2to = m9_sub_i64 (u->nkids, INT64_C(1), err);
-      if (err->exc) { m9ln = 180; goto L_ret; };
+      if (err->exc) { m9ln = 183; goto L_ret; };
       if (j <= m9t2to) for (;;) {
         M9_YCHK ();
         { Ast_Node * sec = (*(Ast_Node * *) m9_at (u->kids.p, j, u->kids.len, sizeof (Ast_Node *), err));
-        if (err->exc) { m9ln = 181; goto L_ret; };
+        if (err->exc) { m9ln = 184; goto L_ret; };
         if (sec != NULL) {
           if ((module && (sec->kind == Ast_NImportList))) {
             { Ast_Node * ids = (*(Ast_Node * *) m9_at (sec->kids.p, INT64_C(0), sec->kids.len, sizeof (Ast_Node *), err));
-            if (err->exc) { m9ln = 183; goto L_ret; };
+            if (err->exc) { m9ln = 186; goto L_ret; };
             if (ids != NULL) {
               { __typeof__(k) m9t3to;
               k = INT64_C(0);
               m9t3to = m9_sub_i64 (ids->nkids, INT64_C(1), err);
-              if (err->exc) { m9ln = 184; goto L_ret; };
+              if (err->exc) { m9ln = 187; goto L_ret; };
               if (k <= m9t3to) for (;;) {
                 M9_YCHK ();
                 { Ast_Node * id = (*(Ast_Node * *) m9_at (ids->kids.p, k, ids->kids.len, sizeof (Ast_Node *), err));
-                if (err->exc) { m9ln = 185; goto L_ret; };
+                if (err->exc) { m9ln = 188; goto L_ret; };
                 if (id != NULL) {
                   bool m9t4 = Text_EqUtf (id->au, name, err);
-                  if (err->exc) { m9ln = 186; goto L_ret; };
+                  if (err->exc) { m9ln = 189; goto L_ret; };
                   if (m9t4) {
                     err->res = m9res;
                     m9ret = true;
@@ -730,14 +756,14 @@ static bool Review_Declares (Ast_Node * root, m9_sl_UTF8 name, bool module, m9_s
               { __typeof__(k) m9t5to;
               k = INT64_C(0);
               m9t5to = m9_sub_i64 (sec->nkids, INT64_C(1), err);
-              if (err->exc) { m9ln = 191; goto L_ret; };
+              if (err->exc) { m9ln = 194; goto L_ret; };
               if (k <= m9t5to) for (;;) {
                 M9_YCHK ();
                 { Ast_Node * td = (*(Ast_Node * *) m9_at (sec->kids.p, k, sec->kids.len, sizeof (Ast_Node *), err));
-                if (err->exc) { m9ln = 192; goto L_ret; };
+                if (err->exc) { m9ln = 195; goto L_ret; };
                 if (td != NULL) {
                   bool m9t6 = Text_EqUtf (td->au, name, err);
-                  if (err->exc) { m9ln = 193; goto L_ret; };
+                  if (err->exc) { m9ln = 196; goto L_ret; };
                   if (m9t6) {
                     err->res = m9res;
                     m9ret = true;
@@ -778,20 +804,20 @@ static bool Review_NamesType (Ast_Node * root, Ast_Node * d, m9_state *err)
   if ((d->nkids == INT64_C(0))) {
     err->res = m9res;
     { __typeof__(d->au) m9a12 = d->au;
-      if (err->exc) { m9ln = 208; goto L_ret; };
+      if (err->exc) { m9ln = 211; goto L_ret; };
     m9ret = (Text_OneOfUtf (m9a12, ((m9_sl_m9_sl_UTF8){ ((*Predeclared)).v, INT64_C(15) }), err) || Review_Declares (root, d->au, false, err));
-    if (err->exc) { m9ln = 208; goto L_ret; };
+    if (err->exc) { m9ln = 211; goto L_ret; };
     }
     goto L_ret;
   }
   if ((d->nkids == INT64_C(1))) {
     { Ast_Node * sel = (*(Ast_Node * *) m9_at (d->kids.p, INT64_C(0), d->kids.len, sizeof (Ast_Node *), err));
-    if (err->exc) { m9ln = 211; goto L_ret; };
+    if (err->exc) { m9ln = 214; goto L_ret; };
     if (sel != NULL) {
       if ((sel->kind == Ast_NSelField)) {
         err->res = m9res;
-        m9ret = (Text_EqUtf (d->au, ((m9_sl_UTF8){ (uint8_t *) m9s51, 1 }), err) || Review_Declares (root, d->au, true, err));
-        if (err->exc) { m9ln = 213; goto L_ret; };
+        m9ret = (Text_EqUtf (d->au, ((m9_sl_UTF8){ (uint8_t *) m9s55, 1 }), err) || Review_Declares (root, d->au, true, err));
+        if (err->exc) { m9ln = 216; goto L_ret; };
         goto L_ret;
       }
     } }
@@ -821,14 +847,14 @@ static bool Review_EndsSeq (Ast_Node * k, m9_state *err)
     { __typeof__(i) m9t1to;
     i = INT64_C(0);
     m9t1to = m9_sub_i64 (n->nkids, INT64_C(1), err);
-    if (err->exc) { m9ln = 300; goto L_ret; };
+    if (err->exc) { m9ln = 303; goto L_ret; };
     if (i <= m9t1to) for (;;) {
       M9_YCHK ();
       { Ast_Node * st = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 301; goto L_ret; };
+      if (err->exc) { m9ln = 304; goto L_ret; };
       if (st != NULL) {
         bool m9t2 = Review_EndsStmt (st, err);
-        if (err->exc) { m9ln = 302; goto L_ret; };
+        if (err->exc) { m9ln = 305; goto L_ret; };
         if (m9t2) {
           err->res = m9res;
           m9ret = true;
@@ -874,13 +900,13 @@ static bool Review_HasExit (Ast_Node * k, m9_state *err)
     { __typeof__(i) m9t1to;
     i = INT64_C(0);
     m9t1to = m9_sub_i64 (n->nkids, INT64_C(1), err);
-    if (err->exc) { m9ln = 239; goto L_ret; };
+    if (err->exc) { m9ln = 242; goto L_ret; };
     if (i <= m9t1to) for (;;) {
       M9_YCHK ();
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err))) m9a13 = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
-        if (err->exc) { m9ln = 240; goto L_ret; };
+        if (err->exc) { m9ln = 243; goto L_ret; };
       bool m9t2 = Review_HasExit (m9a13, err);
-      if (err->exc) { m9ln = 240; goto L_ret; };
+      if (err->exc) { m9ln = 243; goto L_ret; };
       if (m9t2) {
         err->res = m9res;
         m9ret = true;
@@ -923,9 +949,9 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
   case INT64_C(41):
   {
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a14 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 255; goto L_ret; };
+      if (err->exc) { m9ln = 258; goto L_ret; };
     bool m9t2 = (!Review_EndsSeq (m9a14, err));
-    if (err->exc) { m9ln = 255; goto L_ret; };
+    if (err->exc) { m9ln = 258; goto L_ret; };
     if (m9t2) {
       err->res = m9res;
       m9ret = false;
@@ -935,17 +961,17 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
     { __typeof__(i) m9t3to;
     i = INT64_C(2);
     m9t3to = m9_sub_i64 (n->nkids, INT64_C(1), err);
-    if (err->exc) { m9ln = 257; goto L_ret; };
+    if (err->exc) { m9ln = 260; goto L_ret; };
     if (i <= m9t3to) for (;;) {
       M9_YCHK ();
       { Ast_Node * e = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 258; goto L_ret; };
+      if (err->exc) { m9ln = 261; goto L_ret; };
       if (e != NULL) {
         if ((e->kind == Ast_NElsif)) {
           { __typeof__((*(Ast_Node * *) m9_at (e->kids.p, INT64_C(1), e->kids.len, sizeof (Ast_Node *), err))) m9a15 = (*(Ast_Node * *) m9_at (e->kids.p, INT64_C(1), e->kids.len, sizeof (Ast_Node *), err));
-            if (err->exc) { m9ln = 260; goto L_ret; };
+            if (err->exc) { m9ln = 263; goto L_ret; };
           bool m9t4 = (!Review_EndsSeq (m9a15, err));
-          if (err->exc) { m9ln = 260; goto L_ret; };
+          if (err->exc) { m9ln = 263; goto L_ret; };
           if (m9t4) {
             err->res = m9res;
             m9ret = false;
@@ -955,9 +981,9 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
           if ((e->kind == Ast_NElse)) {
             hasElse = true;
             { __typeof__((*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err))) m9a16 = (*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err));
-              if (err->exc) { m9ln = 263; goto L_ret; };
+              if (err->exc) { m9ln = 266; goto L_ret; };
             bool m9t5 = (!Review_EndsSeq (m9a16, err));
-            if (err->exc) { m9ln = 263; goto L_ret; };
+            if (err->exc) { m9ln = 266; goto L_ret; };
             if (m9t5) {
               err->res = m9res;
               m9ret = false;
@@ -977,17 +1003,17 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
     { __typeof__(i) m9t6to;
     i = INT64_C(1);
     m9t6to = m9_sub_i64 (n->nkids, INT64_C(1), err);
-    if (err->exc) { m9ln = 269; goto L_ret; };
+    if (err->exc) { m9ln = 272; goto L_ret; };
     if (i <= m9t6to) for (;;) {
       M9_YCHK ();
       { Ast_Node * arm = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 270; goto L_ret; };
+      if (err->exc) { m9ln = 273; goto L_ret; };
       if (arm != NULL) {
         if ((arm->kind == Ast_NCaseArm)) {
           { __typeof__((*(Ast_Node * *) m9_at (arm->kids.p, INT64_C(1), arm->kids.len, sizeof (Ast_Node *), err))) m9a17 = (*(Ast_Node * *) m9_at (arm->kids.p, INT64_C(1), arm->kids.len, sizeof (Ast_Node *), err));
-            if (err->exc) { m9ln = 272; goto L_ret; };
+            if (err->exc) { m9ln = 275; goto L_ret; };
           bool m9t7 = (!Review_EndsSeq (m9a17, err));
-          if (err->exc) { m9ln = 272; goto L_ret; };
+          if (err->exc) { m9ln = 275; goto L_ret; };
           if (m9t7) {
             err->res = m9res;
             m9ret = false;
@@ -996,9 +1022,9 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
         } else {
           if ((arm->kind == Ast_NElse)) {
             { __typeof__((*(Ast_Node * *) m9_at (arm->kids.p, INT64_C(0), arm->kids.len, sizeof (Ast_Node *), err))) m9a18 = (*(Ast_Node * *) m9_at (arm->kids.p, INT64_C(0), arm->kids.len, sizeof (Ast_Node *), err));
-              if (err->exc) { m9ln = 274; goto L_ret; };
+              if (err->exc) { m9ln = 277; goto L_ret; };
             bool m9t8 = (!Review_EndsSeq (m9a18, err));
-            if (err->exc) { m9ln = 274; goto L_ret; };
+            if (err->exc) { m9ln = 277; goto L_ret; };
             if (m9t8) {
               err->res = m9res;
               m9ret = false;
@@ -1017,18 +1043,18 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
   {
     err->res = m9res;
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a19 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 280; goto L_ret; };
+      if (err->exc) { m9ln = 283; goto L_ret; };
     m9ret = (!Review_HasExit (m9a19, err));
-    if (err->exc) { m9ln = 280; goto L_ret; };
+    if (err->exc) { m9ln = 283; goto L_ret; };
     }
     goto L_ret;
   } break;
   case INT64_C(21):
   {
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a20 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 282; goto L_ret; };
+      if (err->exc) { m9ln = 285; goto L_ret; };
     bool m9t9 = (!Review_EndsSeq (m9a20, err));
-    if (err->exc) { m9ln = 282; goto L_ret; };
+    if (err->exc) { m9ln = 285; goto L_ret; };
     if (m9t9) {
       err->res = m9res;
       m9ret = false;
@@ -1037,17 +1063,17 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
     { __typeof__(i) m9t10to;
     i = INT64_C(1);
     m9t10to = m9_sub_i64 (n->nkids, INT64_C(1), err);
-    if (err->exc) { m9ln = 283; goto L_ret; };
+    if (err->exc) { m9ln = 286; goto L_ret; };
     if (i <= m9t10to) for (;;) {
       M9_YCHK ();
       { Ast_Node * h = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 284; goto L_ret; };
+      if (err->exc) { m9ln = 287; goto L_ret; };
       if (h != NULL) {
         if ((h->kind == Ast_NHandler)) {
           { __typeof__((*(Ast_Node * *) m9_at (h->kids.p, INT64_C(2), h->kids.len, sizeof (Ast_Node *), err))) m9a21 = (*(Ast_Node * *) m9_at (h->kids.p, INT64_C(2), h->kids.len, sizeof (Ast_Node *), err));
-            if (err->exc) { m9ln = 286; goto L_ret; };
+            if (err->exc) { m9ln = 289; goto L_ret; };
           bool m9t11 = (!Review_EndsSeq (m9a21, err));
-          if (err->exc) { m9ln = 286; goto L_ret; };
+          if (err->exc) { m9ln = 289; goto L_ret; };
           if (m9t11) {
             err->res = m9res;
             m9ret = false;
@@ -1085,17 +1111,17 @@ static bool Review_CalleeIs (Ast_Node * e, m9_sl_UTF8 m, m9_sl_UTF8 name, m9_sta
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   { Ast_Node * d = (*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err));
-  if (err->exc) { m9ln = 323; goto L_ret; };
+  if (err->exc) { m9ln = 326; goto L_ret; };
   if (d != NULL) {
     bool m9t1 = (((d->kind == Ast_NDesignator) && (d->nkids == INT64_C(1))) && Text_EqUtf (d->au, m, err));
-    if (err->exc) { m9ln = 324; goto L_ret; };
+    if (err->exc) { m9ln = 327; goto L_ret; };
     if (m9t1) {
       { Ast_Node * sel = (*(Ast_Node * *) m9_at (d->kids.p, INT64_C(0), d->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 325; goto L_ret; };
+      if (err->exc) { m9ln = 328; goto L_ret; };
       if (sel != NULL) {
         err->res = m9res;
         m9ret = ((sel->kind == Ast_NSelField) && Text_EqUtf (sel->au, name, err));
-        if (err->exc) { m9ln = 326; goto L_ret; };
+        if (err->exc) { m9ln = 329; goto L_ret; };
         goto L_ret;
       } }
     }
@@ -1150,15 +1176,15 @@ static m9_sl_UTF8 Review_CutRewrite (Ast_Node * e, m9_state *err)
   int64_t i = 0; (void) i;
   int64_t lit = 0; (void) lit;
   Ast_Node * args = NULL; (void) args;
-  bool m9t3 = (!(((Review_CalleeIs (e, ((m9_sl_UTF8){ (uint8_t *) m9s52, 4 }), ((m9_sl_UTF8){ (uint8_t *) m9s53, 2 }), err) || Review_CalleeIs (e, ((m9_sl_UTF8){ (uint8_t *) m9s54, 6 }), ((m9_sl_UTF8){ (uint8_t *) m9s55, 2 }), err)) || Review_CalleeIs (e, ((m9_sl_UTF8){ (uint8_t *) m9s56, 4 }), ((m9_sl_UTF8){ (uint8_t *) m9s57, 5 }), err))));
-  if (err->exc) { m9ln = 352; goto L_hdl_m9t1; };
+  bool m9t3 = (!(((Review_CalleeIs (e, ((m9_sl_UTF8){ (uint8_t *) m9s56, 4 }), ((m9_sl_UTF8){ (uint8_t *) m9s57, 2 }), err) || Review_CalleeIs (e, ((m9_sl_UTF8){ (uint8_t *) m9s58, 6 }), ((m9_sl_UTF8){ (uint8_t *) m9s59, 2 }), err)) || Review_CalleeIs (e, ((m9_sl_UTF8){ (uint8_t *) m9s60, 4 }), ((m9_sl_UTF8){ (uint8_t *) m9s61, 5 }), err))));
+  if (err->exc) { m9ln = 355; goto L_hdl_m9t1; };
   if (m9t3) {
     err->res = m9res;
     m9ret = ((m9_sl_UTF8){ NULL, 0 });
     goto L_ret;
   }
   { Ast_Node * al = (*(Ast_Node * *) m9_at (e->kids.p, INT64_C(1), e->kids.len, sizeof (Ast_Node *), err));
-  if (err->exc) { m9ln = 356; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 359; goto L_hdl_m9t1; };
   if (al != NULL) {
     if ((al->nkids != INT64_C(2))) {
       err->res = m9res;
@@ -1166,7 +1192,7 @@ static m9_sl_UTF8 Review_CutRewrite (Ast_Node * e, m9_state *err)
       goto L_ret;
     }
     { __typeof__(lit) m9v = m9_neg_i64 (INT64_C(1), err);
-      if (err->exc) { m9ln = 360; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 363; goto L_hdl_m9t1; };
       lit = m9v;
     }
     { __typeof__(i) m9t4to;
@@ -1174,12 +1200,12 @@ static m9_sl_UTF8 Review_CutRewrite (Ast_Node * e, m9_state *err)
     m9t4to = INT64_C(1);
     if (i <= m9t4to) for (;;) {
       { __typeof__((*(Ast_Node * *) m9_at (al->kids.p, i, al->kids.len, sizeof (Ast_Node *), err))) m9a22 = (*(Ast_Node * *) m9_at (al->kids.p, i, al->kids.len, sizeof (Ast_Node *), err));
-        if (err->exc) { m9ln = 362; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 365; goto L_hdl_m9t1; };
       { Ast_Node * sx = Review_SliceArgs (m9a22, err);
-      if (err->exc) { m9ln = 362; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 365; goto L_hdl_m9t1; };
       if (sx != NULL) {
         { __typeof__(lit) m9v = m9_sub_i64 (INT64_C(1), i, err);
-          if (err->exc) { m9ln = 362; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 365; goto L_hdl_m9t1; };
           lit = m9v;
         }
       } }
@@ -1193,9 +1219,9 @@ static m9_sl_UTF8 Review_CutRewrite (Ast_Node * e, m9_state *err)
       goto L_ret;
     }
     { __typeof__((*(Ast_Node * *) m9_at (al->kids.p, m9_sub_i64 (INT64_C(1), lit, err), al->kids.len, sizeof (Ast_Node *), err))) m9a23 = (*(Ast_Node * *) m9_at (al->kids.p, m9_sub_i64 (INT64_C(1), lit, err), al->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 365; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 368; goto L_hdl_m9t1; };
     { __typeof__(args) m9v = Review_SliceArgs (m9a23, err);
-      if (err->exc) { m9ln = 365; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 368; goto L_hdl_m9t1; };
       args = m9v;
     }
     }
@@ -1207,31 +1233,31 @@ static m9_sl_UTF8 Review_CutRewrite (Ast_Node * e, m9_state *err)
         goto L_ret;
       }
       { Ast_Node * st = (*(Ast_Node * *) m9_at (sa->kids.p, INT64_C(1), sa->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 368; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 371; goto L_hdl_m9t1; };
       if (st != NULL) {
-        bool m9t5 = ((st->kind == Ast_NInt) && Text_EqUtf (st->au, ((m9_sl_UTF8){ (uint8_t *) m9s58, 1 }), err));
-        if (err->exc) { m9ln = 369; goto L_hdl_m9t1; };
+        bool m9t5 = ((st->kind == Ast_NInt) && Text_EqUtf (st->au, ((m9_sl_UTF8){ (uint8_t *) m9s62, 1 }), err));
+        if (err->exc) { m9ln = 372; goto L_hdl_m9t1; };
         if (m9t5) {
           err->res = m9res;
-          m9ret = ((m9_sl_UTF8){ (uint8_t *) m9s59, 24 });
+          m9ret = ((m9_sl_UTF8){ (uint8_t *) m9s63, 24 });
           goto L_ret;
         }
         if ((st->kind == Ast_NBin)) {
           { Ast_Node * l = (*(Ast_Node * *) m9_at (st->kids.p, INT64_C(0), st->kids.len, sizeof (Ast_Node *), err));
-          if (err->exc) { m9ln = 373; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 376; goto L_hdl_m9t1; };
           if (l != NULL) {
-            bool m9t6 = ((l->kind == Ast_NCallExpr) && Review_CalleeIs (l, ((m9_sl_UTF8){ (uint8_t *) m9s60, 4 }), ((m9_sl_UTF8){ (uint8_t *) m9s61, 4 }), err));
-            if (err->exc) { m9ln = 374; goto L_hdl_m9t1; };
+            bool m9t6 = ((l->kind == Ast_NCallExpr) && Review_CalleeIs (l, ((m9_sl_UTF8){ (uint8_t *) m9s64, 4 }), ((m9_sl_UTF8){ (uint8_t *) m9s65, 4 }), err));
+            if (err->exc) { m9ln = 377; goto L_hdl_m9t1; };
             if (m9t6) {
               err->res = m9res;
-              m9ret = ((m9_sl_UTF8){ (uint8_t *) m9s62, 22 });
+              m9ret = ((m9_sl_UTF8){ (uint8_t *) m9s66, 22 });
               goto L_ret;
             }
           } }
         }
       } }
       err->res = m9res;
-      m9ret = ((m9_sl_UTF8){ (uint8_t *) m9s63, 43 });
+      m9ret = ((m9_sl_UTF8){ (uint8_t *) m9s67, 43 });
       goto L_ret;
     } }
   } }
@@ -1257,6 +1283,465 @@ L_ret: ;
   return m9ret;
 }
 
+static bool Review_Same (Ast_Node * a, Ast_Node * b, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Review.Same"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  bool m9ret = false;
+  int64_t i = 0; (void) i;
+  { Ast_Node * x = a;
+  if (x != NULL) {
+    { Ast_Node * y = b;
+    if (y != NULL) {
+      bool m9t1 = ((((x->kind != y->kind) || (x->nkids != y->nkids)) || (!Text_EqUtf (x->au, y->au, err))) || (!Text_EqUtf (x->bu, y->bu, err)));
+      if (err->exc) { m9ln = 402; goto L_ret; };
+      if (m9t1) {
+        err->res = m9res;
+        m9ret = false;
+        goto L_ret;
+      }
+      { __typeof__(i) m9t2to;
+      i = INT64_C(0);
+      m9t2to = m9_sub_i64 (x->nkids, INT64_C(1), err);
+      if (err->exc) { m9ln = 406; goto L_ret; };
+      if (i <= m9t2to) for (;;) {
+        M9_YCHK ();
+        { __typeof__((*(Ast_Node * *) m9_at (x->kids.p, i, x->kids.len, sizeof (Ast_Node *), err))) m9a24 = (*(Ast_Node * *) m9_at (x->kids.p, i, x->kids.len, sizeof (Ast_Node *), err));
+          if (err->exc) { m9ln = 407; goto L_ret; };
+        { __typeof__((*(Ast_Node * *) m9_at (y->kids.p, i, y->kids.len, sizeof (Ast_Node *), err))) m9a25 = (*(Ast_Node * *) m9_at (y->kids.p, i, y->kids.len, sizeof (Ast_Node *), err));
+          if (err->exc) { m9ln = 407; goto L_ret; };
+        bool m9t3 = (!Review_Same (m9a24, m9a25, err));
+        if (err->exc) { m9ln = 407; goto L_ret; };
+        if (m9t3) {
+          err->res = m9res;
+          m9ret = false;
+          goto L_ret;
+        } } }
+        if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+        i += 1;
+      } }
+      err->res = m9res;
+      m9ret = true;
+      goto L_ret;
+    } }
+    err->res = m9res;
+    m9ret = false;
+    goto L_ret;
+  } }
+  { Ast_Node * y2 = b;
+  if (y2 != NULL) {
+    err->res = m9res;
+    m9ret = false;
+    goto L_ret;
+  } }
+  err->res = m9res;
+  m9ret = true;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static bool Review_IsLiteral (Ast_Node * k, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Review.IsLiteral"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  bool m9ret = false;
+  { Ast_Node * n = k;
+  if (n != NULL) {
+    { __typeof__(n->kind) m9t1 = n->kind;
+    switch (m9t1) {
+    case INT64_C(65):
+    case INT64_C(66):
+    case INT64_C(67):
+    case INT64_C(68):
+    case INT64_C(69):
+    case INT64_C(70):
+    {
+      err->res = m9res;
+      m9ret = true;
+      goto L_ret;
+    } break;
+    case INT64_C(64):
+    {
+      err->res = m9res;
+      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a26 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 422; goto L_ret; };
+      m9ret = Review_IsLiteral (m9a26, err);
+      if (err->exc) { m9ln = 422; goto L_ret; };
+      }
+      goto L_ret;
+    } break;
+    default: {
+      err->res = m9res;
+      m9ret = false;
+      goto L_ret;
+    } break;
+    } }
+  } }
+  err->res = m9res;
+  m9ret = false;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static bool Review_Tests (Ast_Node * k, Ast_Node * *subj, m9_pool *subj_pool, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Review.Tests"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  bool m9ret = false;
+  Ast_Node * other = NULL; (void) other;
+  { Ast_Node * n = k;
+  if (n != NULL) {
+    if ((n->kind == Ast_NParen)) {
+      err->res = m9res;
+      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a27 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 436; goto L_ret; };
+      m9ret = Review_Tests (m9a27, subj, subj_pool, err);
+      if (err->exc) { m9ln = 436; goto L_ret; };
+      }
+      goto L_ret;
+    }
+    if (((n->kind != Ast_NBin) || (n->nkids != INT64_C(2)))) {
+      err->res = m9res;
+      m9ret = false;
+      goto L_ret;
+    }
+    bool m9t1 = Text_EqUtf (n->au, ((m9_sl_UTF8){ (uint8_t *) m9s68, 2 }), err);
+    if (err->exc) { m9ln = 438; goto L_ret; };
+    if (m9t1) {
+      err->res = m9res;
+      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a28 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 439; goto L_ret; };
+      m9ret = ({ bool m9t2 = Review_Tests (m9a28, subj, subj_pool, err); if (m9t2) { { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a29 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));   if (err->exc) { m9ln = 439; goto L_ret; }; m9t2 = (Review_Tests (m9a29, subj, subj_pool, err)); } } m9t2; });
+      if (err->exc) { m9ln = 439; goto L_ret; };
+      }
+      goto L_ret;
+    }
+    bool m9t3 = (!Text_EqUtf (n->au, ((m9_sl_UTF8){ (uint8_t *) m9s69, 1 }), err));
+    if (err->exc) { m9ln = 441; goto L_ret; };
+    if (m9t3) {
+      err->res = m9res;
+      m9ret = false;
+      goto L_ret;
+    }
+    { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a30 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
+      if (err->exc) { m9ln = 442; goto L_ret; };
+    bool m9t4 = Review_IsLiteral (m9a30, err);
+    if (err->exc) { m9ln = 442; goto L_ret; };
+    if (m9t4) {
+      { __typeof__(other) m9v = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 442; goto L_ret; };
+        other = m9v;
+      }
+    } else {
+      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a31 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 442; goto L_ret; };
+      bool m9t5 = Review_IsLiteral (m9a31, err);
+      if (err->exc) { m9ln = 442; goto L_ret; };
+      if (m9t5) {
+        { __typeof__(other) m9v = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
+          if (err->exc) { m9ln = 443; goto L_ret; };
+          other = m9v;
+        }
+    } else {
+      err->res = m9res;
+      m9ret = false;
+      goto L_ret;
+    } } } }
+    { Ast_Node * s = (*subj);
+    if (s != NULL) {
+      err->res = m9res;
+      m9ret = Review_Same ((*subj), other, err);
+      if (err->exc) { m9ln = 446; goto L_ret; };
+      goto L_ret;
+    } }
+    (*subj) = other;
+    err->res = m9res;
+    m9ret = true;
+    goto L_ret;
+  } }
+  err->res = m9res;
+  m9ret = false;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, subj_pool, (*subj));
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static int64_t Review_Terms (Ast_Node * k, Ast_Node * *subj, m9_pool *subj_pool, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Review.Terms"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  int64_t m9ret = 0;
+  int64_t a = 0; (void) a;
+  int64_t b = 0; (void) b;
+  { Ast_Node * n = k;
+  if (n != NULL) {
+    if ((n->kind == Ast_NParen)) {
+      err->res = m9res;
+      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a32 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 459; goto L_ret; };
+      m9ret = Review_Terms (m9a32, subj, subj_pool, err);
+      if (err->exc) { m9ln = 459; goto L_ret; };
+      }
+      goto L_ret;
+    }
+    bool m9t1 = (((n->kind == Ast_NBin) && (n->nkids == INT64_C(2))) && Text_EqUtf (n->au, ((m9_sl_UTF8){ (uint8_t *) m9s70, 2 }), err));
+    if (err->exc) { m9ln = 460; goto L_ret; };
+    if (m9t1) {
+      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a33 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 461; goto L_ret; };
+      { __typeof__(a) m9v = Review_Terms (m9a33, subj, subj_pool, err);
+        if (err->exc) { m9ln = 461; goto L_ret; };
+        a = m9v;
+      }
+      }
+      if ((a == INT64_C(0))) {
+        err->res = m9res;
+        m9ret = INT64_C(0);
+        goto L_ret;
+      }
+      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a34 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 463; goto L_ret; };
+      { __typeof__(b) m9v = Review_Terms (m9a34, subj, subj_pool, err);
+        if (err->exc) { m9ln = 463; goto L_ret; };
+        b = m9v;
+      }
+      }
+      if ((b == INT64_C(0))) {
+        err->res = m9res;
+        m9ret = INT64_C(0);
+        goto L_ret;
+      }
+      err->res = m9res;
+      m9ret = m9_add_i64 (a, b, err);
+      if (err->exc) { m9ln = 465; goto L_ret; };
+      goto L_ret;
+    }
+    bool m9t2 = Review_Tests (k, subj, subj_pool, err);
+    if (err->exc) { m9ln = 467; goto L_ret; };
+    if (m9t2) {
+      err->res = m9res;
+      m9ret = INT64_C(1);
+      goto L_ret;
+    }
+  } }
+  err->res = m9res;
+  m9ret = INT64_C(0);
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, subj_pool, (*subj));
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static void Review_SetTest (Review_Counts *c, DynStr_DString * *log_, m9_pool *log__pool, Ast_Node * k, int64_t line, m9_sl_UTF8 proc, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Review.SetTest"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Ast_Node * subj = NULL; (void) subj;
+  subj = NULL;
+  bool m9t1 = (Review_Terms (k, &(subj), err->res, err) >= Review_ChainArms);
+  if (err->exc) { m9ln = 480; goto L_ret; };
+  if (m9t1) {
+    { __typeof__((*c).sets) m9v = m9_add_i64 ((*c).sets, INT64_C(1), err);
+      if (err->exc) { m9ln = 481; goto L_ret; };
+      (*c).sets = m9v;
+    }
+    Review_Site (log_, log__pool, 81u, line, proc, err);
+    if (err->exc) { m9ln = 482; goto L_ret; };
+  }
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, log__pool, (*log_));
+  m9_pool_free (&m9frame);
+  return;
+}
+
+static void Review_Arm (Ast_Node * k, Ast_Node * *subj, m9_pool *subj_pool, int64_t *run, int64_t *best, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Review.Arm"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Ast_Node * fresh = NULL; (void) fresh;
+  bool m9t1 = Review_Tests (k, subj, subj_pool, err);
+  if (err->exc) { m9ln = 492; goto L_ret; };
+  if (m9t1) {
+    { __typeof__((*run)) m9v = m9_add_i64 ((*run), INT64_C(1), err);
+      if (err->exc) { m9ln = 493; goto L_ret; };
+      (*run) = m9v;
+    }
+  } else {
+    fresh = NULL;
+    bool m9t2 = Review_Tests (k, &(fresh), err->res, err);
+    if (err->exc) { m9ln = 496; goto L_ret; };
+    if (m9t2) {
+      (*subj) = fresh;
+      (*run) = INT64_C(1);
+    } else {
+      (*subj) = NULL;
+      (*run) = INT64_C(0);
+    }
+  }
+  if (((*run) > (*best))) {
+    (*best) = (*run);
+  }
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, subj_pool, (*subj));
+  m9_pool_free (&m9frame);
+  return;
+}
+
+static void Review_Chain (Review_Counts *c, DynStr_DString * *log_, m9_pool *log__pool, Ast_Node * n, m9_sl_UTF8 proc, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Review.Chain"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Ast_Node * subj = NULL; (void) subj;
+  int64_t run = 0; (void) run;
+  int64_t best = 0; (void) best;
+  int64_t i = 0; (void) i;
+  subj = NULL;
+  run = INT64_C(0);
+  best = INT64_C(0);
+  { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a35 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
+    if (err->exc) { m9ln = 518; goto L_ret; };
+  Review_Arm (m9a35, &(subj), err->res, &(run), &(best), err);
+  if (err->exc) { m9ln = 518; goto L_ret; };
+  }
+  { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a36 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
+    if (err->exc) { m9ln = 519; goto L_ret; };
+  Review_SetTest (c, log_, log__pool, m9a36, n->line, proc, err);
+  if (err->exc) { m9ln = 519; goto L_ret; };
+  }
+  { __typeof__(i) m9t1to;
+  i = INT64_C(2);
+  m9t1to = m9_sub_i64 (n->nkids, INT64_C(1), err);
+  if (err->exc) { m9ln = 520; goto L_ret; };
+  if (i <= m9t1to) for (;;) {
+    M9_YCHK ();
+    { Ast_Node * e = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
+    if (err->exc) { m9ln = 521; goto L_ret; };
+    if (e != NULL) {
+      if ((e->kind == Ast_NElsif)) {
+        { __typeof__((*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err))) m9a37 = (*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err));
+          if (err->exc) { m9ln = 523; goto L_ret; };
+        Review_Arm (m9a37, &(subj), err->res, &(run), &(best), err);
+        if (err->exc) { m9ln = 523; goto L_ret; };
+        }
+        { __typeof__((*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err))) m9a38 = (*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err));
+          if (err->exc) { m9ln = 524; goto L_ret; };
+        Review_SetTest (c, log_, log__pool, m9a38, e->line, proc, err);
+        if (err->exc) { m9ln = 524; goto L_ret; };
+        }
+      }
+    } }
+    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  if ((best >= Review_ChainArms)) {
+    { __typeof__((*c).chains) m9v = m9_add_i64 ((*c).chains, INT64_C(1), err);
+      if (err->exc) { m9ln = 529; goto L_ret; };
+      (*c).chains = m9v;
+    }
+    Review_Site (log_, log__pool, 67u, n->line, proc, err);
+    if (err->exc) { m9ln = 530; goto L_ret; };
+  }
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, log__pool, (*log_));
+  m9_pool_free (&m9frame);
+  return;
+}
+
+static int64_t Review_LastLine (Ast_Node * k, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Review.LastLine"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  int64_t m9ret = 0;
+  int64_t i = 0; (void) i;
+  int64_t m = 0; (void) m;
+  int64_t l = 0; (void) l;
+  m = INT64_C(0);
+  { Ast_Node * n = k;
+  if (n != NULL) {
+    m = n->line;
+    { __typeof__(i) m9t1to;
+    i = INT64_C(0);
+    m9t1to = m9_sub_i64 (n->nkids, INT64_C(1), err);
+    if (err->exc) { m9ln = 542; goto L_ret; };
+    if (i <= m9t1to) for (;;) {
+      M9_YCHK ();
+      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err))) m9a39 = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 543; goto L_ret; };
+      { __typeof__(l) m9v = Review_LastLine (m9a39, err);
+        if (err->exc) { m9ln = 543; goto L_ret; };
+        l = m9v;
+      }
+      }
+      if ((l > m)) {
+        m = l;
+      }
+      if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+      i += 1;
+    } }
+  } }
+  err->res = m9res;
+  m9ret = m;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
 static void Review_Walk (Review_Counts *c, DynStr_DString * *log_, m9_pool *log__pool, Ast_Node * root, Ast_Node * k, m9_sl_UTF8 proc, m9_state *err)
 {
   m9_pool m9frame = {0};
@@ -1270,139 +1755,152 @@ static void Review_Walk (Review_Counts *c, DynStr_DString * *log_, m9_pool *log_
   if (n != NULL) {
     { __typeof__(n->kind) m9t1 = n->kind;
     switch (m9t1) {
+    case INT64_C(41):
+    {
+      Review_Chain (c, log_, log__pool, n, proc, err);
+      if (err->exc) { m9ln = 557; goto L_ret; };
+    } break;
+    case INT64_C(43):
+    {
+      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a40 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 559; goto L_ret; };
+      Review_SetTest (c, log_, log__pool, m9a40, n->line, proc, err);
+      if (err->exc) { m9ln = 559; goto L_ret; };
+      }
+    } break;
     case INT64_C(48):
     {
       { __typeof__((*c).cases) m9v = m9_add_i64 ((*c).cases, INT64_C(1), err);
-        if (err->exc) { m9ln = 397; goto L_ret; };
+        if (err->exc) { m9ln = 561; goto L_ret; };
         (*c).cases = m9v;
       }
     } break;
     case INT64_C(54):
     {
       { __typeof__((*c).raises) m9v = m9_add_i64 ((*c).raises, INT64_C(1), err);
-        if (err->exc) { m9ln = 399; goto L_ret; };
+        if (err->exc) { m9ln = 563; goto L_ret; };
         (*c).raises = m9v;
       }
     } break;
     case INT64_C(22):
     {
       { __typeof__((*c).handlers) m9v = m9_add_i64 ((*c).handlers, INT64_C(1), err);
-        if (err->exc) { m9ln = 401; goto L_ret; };
+        if (err->exc) { m9ln = 565; goto L_ret; };
         (*c).handlers = m9v;
       }
     } break;
     case INT64_C(55):
     {
       { __typeof__((*c).dispose) m9v = m9_add_i64 ((*c).dispose, INT64_C(1), err);
-        if (err->exc) { m9ln = 403; goto L_ret; };
+        if (err->exc) { m9ln = 567; goto L_ret; };
         (*c).dispose = m9v;
       }
       Review_Site (log_, log__pool, 68u, n->line, proc, err);
-      if (err->exc) { m9ln = 404; goto L_ret; };
+      if (err->exc) { m9ln = 568; goto L_ret; };
     } break;
     case INT64_C(73):
     {
       { __typeof__((*c).shared) m9v = m9_add_i64 ((*c).shared, INT64_C(1), err);
-        if (err->exc) { m9ln = 406; goto L_ret; };
+        if (err->exc) { m9ln = 570; goto L_ret; };
         (*c).shared = m9v;
       }
       Review_Site (log_, log__pool, 83u, n->line, proc, err);
-      if (err->exc) { m9ln = 407; goto L_ret; };
+      if (err->exc) { m9ln = 571; goto L_ret; };
     } break;
     case INT64_C(56):
     {
-      bool m9t2 = Text_EqUtf (n->au, ((m9_sl_UTF8){ (uint8_t *) m9s64, 4 }), err);
-      if (err->exc) { m9ln = 411; goto L_ret; };
+      bool m9t2 = Text_EqUtf (n->au, ((m9_sl_UTF8){ (uint8_t *) m9s71, 4 }), err);
+      if (err->exc) { m9ln = 575; goto L_ret; };
       if (m9t2) {
         { __typeof__((*c).task) m9v = m9_add_i64 ((*c).task, INT64_C(1), err);
-          if (err->exc) { m9ln = 412; goto L_ret; };
+          if (err->exc) { m9ln = 576; goto L_ret; };
           (*c).task = m9v;
         }
         Review_Site (log_, log__pool, 71u, n->line, proc, err);
-        if (err->exc) { m9ln = 413; goto L_ret; };
+        if (err->exc) { m9ln = 577; goto L_ret; };
       } else {
         { __typeof__((*c).thread) m9v = m9_add_i64 ((*c).thread, INT64_C(1), err);
-          if (err->exc) { m9ln = 415; goto L_ret; };
+          if (err->exc) { m9ln = 579; goto L_ret; };
           (*c).thread = m9v;
         }
         Review_Site (log_, log__pool, 84u, n->line, proc, err);
-        if (err->exc) { m9ln = 416; goto L_ret; };
+        if (err->exc) { m9ln = 580; goto L_ret; };
       }
     } break;
     case INT64_C(45):
     {
       if ((n->nkids > INT64_C(4))) {
         { __typeof__((*c).claims) m9v = m9_add_i64 ((*c).claims, INT64_C(1), err);
-          if (err->exc) { m9ln = 423; goto L_ret; };
+          if (err->exc) { m9ln = 587; goto L_ret; };
           (*c).claims = m9v;
         }
         Review_Site (log_, log__pool, 73u, n->line, proc, err);
-        if (err->exc) { m9ln = 424; goto L_ret; };
+        if (err->exc) { m9ln = 588; goto L_ret; };
       }
     } break;
     case INT64_C(74):
     {
       { Ast_Node * p = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 427; goto L_ret; };
+      if (err->exc) { m9ln = 591; goto L_ret; };
       if (p != NULL) {
-        bool m9t3 = Text_EqUtf (p->au, ((m9_sl_UTF8){ (uint8_t *) m9s65, 3 }), err);
-        if (err->exc) { m9ln = 428; goto L_ret; };
+        bool m9t3 = Text_EqUtf (p->au, ((m9_sl_UTF8){ (uint8_t *) m9s72, 3 }), err);
+        if (err->exc) { m9ln = 592; goto L_ret; };
         if (m9t3) {
           { __typeof__((*c).newOwn) m9v = m9_add_i64 ((*c).newOwn, INT64_C(1), err);
-            if (err->exc) { m9ln = 429; goto L_ret; };
+            if (err->exc) { m9ln = 593; goto L_ret; };
             (*c).newOwn = m9v;
           }
           Review_Site (log_, log__pool, 79u, n->line, proc, err);
-          if (err->exc) { m9ln = 430; goto L_ret; };
+          if (err->exc) { m9ln = 594; goto L_ret; };
         } else {
           bool m9t4 = Review_NamesType (root, p, err);
-          if (err->exc) { m9ln = 430; goto L_ret; };
+          if (err->exc) { m9ln = 594; goto L_ret; };
           if (m9t4) {
             { __typeof__((*c).newFrame) m9v = m9_add_i64 ((*c).newFrame, INT64_C(1), err);
-              if (err->exc) { m9ln = 432; goto L_ret; };
+              if (err->exc) { m9ln = 596; goto L_ret; };
               (*c).newFrame = m9v;
             }
         } else {
           { __typeof__((*c).newPool) m9v = m9_add_i64 ((*c).newPool, INT64_C(1), err);
-            if (err->exc) { m9ln = 434; goto L_ret; };
+            if (err->exc) { m9ln = 598; goto L_ret; };
             (*c).newPool = m9v;
           }
         } }
       } else {
         { __typeof__((*c).newFrame) m9v = m9_add_i64 ((*c).newFrame, INT64_C(1), err);
-          if (err->exc) { m9ln = 437; goto L_ret; };
+          if (err->exc) { m9ln = 601; goto L_ret; };
           (*c).newFrame = m9v;
         }
       } }
     } break;
     case INT64_C(77):
     {
-      bool m9t5 = Text_EqUtf (n->au, ((m9_sl_UTF8){ (uint8_t *) m9s66, 4 }), err);
-      if (err->exc) { m9ln = 440; goto L_ret; };
+      bool m9t5 = Text_EqUtf (n->au, ((m9_sl_UTF8){ (uint8_t *) m9s73, 4 }), err);
+      if (err->exc) { m9ln = 604; goto L_ret; };
       if (m9t5) {
         { __typeof__((*c).heap) m9v = m9_add_i64 ((*c).heap, INT64_C(1), err);
-          if (err->exc) { m9ln = 441; goto L_ret; };
+          if (err->exc) { m9ln = 605; goto L_ret; };
           (*c).heap = m9v;
         }
         Review_Site (log_, log__pool, 72u, n->line, proc, err);
-        if (err->exc) { m9ln = 442; goto L_ret; };
+        if (err->exc) { m9ln = 606; goto L_ret; };
       }
     } break;
     case INT64_C(76):
     {
-      { __typeof__(Review_CutRewrite (n, err)) m9a24 = Review_CutRewrite (n, err);
-        if (err->exc) { m9ln = 445; goto L_ret; };
-      bool m9t6 = (Text_BLen (m9a24, err) > INT64_C(0));
-      if (err->exc) { m9ln = 445; goto L_ret; };
+      { __typeof__(Review_CutRewrite (n, err)) m9a41 = Review_CutRewrite (n, err);
+        if (err->exc) { m9ln = 609; goto L_ret; };
+      bool m9t6 = (Text_BLen (m9a41, err) > INT64_C(0));
+      if (err->exc) { m9ln = 609; goto L_ret; };
       if (m9t6) {
         { __typeof__((*c).cuts) m9v = m9_add_i64 ((*c).cuts, INT64_C(1), err);
-          if (err->exc) { m9ln = 446; goto L_ret; };
+          if (err->exc) { m9ln = 610; goto L_ret; };
           (*c).cuts = m9v;
         }
-        { __typeof__(({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, proc, ((m9_sl_UTF8){ (uint8_t *) m9s67, 8 }), err); m9_utf_cat (err->res, m9t7, Review_CutRewrite (n, err), err); })) m9a25 = ({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, proc, ((m9_sl_UTF8){ (uint8_t *) m9s67, 8 }), err); m9_utf_cat (err->res, m9t7, Review_CutRewrite (n, err), err); });
-          if (err->exc) { m9ln = 447; goto L_ret; };
-        Review_Site (log_, log__pool, 89u, n->line, m9a25, err);
-        if (err->exc) { m9ln = 447; goto L_ret; };
+        { __typeof__(({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, proc, ((m9_sl_UTF8){ (uint8_t *) m9s74, 8 }), err); m9_utf_cat (err->res, m9t7, Review_CutRewrite (n, err), err); })) m9a42 = ({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, proc, ((m9_sl_UTF8){ (uint8_t *) m9s74, 8 }), err); m9_utf_cat (err->res, m9t7, Review_CutRewrite (n, err), err); });
+          if (err->exc) { m9ln = 611; goto L_ret; };
+        Review_Site (log_, log__pool, 89u, n->line, m9a42, err);
+        if (err->exc) { m9ln = 611; goto L_ret; };
         }
       } }
     } break;
@@ -1412,13 +1910,13 @@ static void Review_Walk (Review_Counts *c, DynStr_DString * *log_, m9_pool *log_
     { __typeof__(i) m9t8to;
     i = INT64_C(0);
     m9t8to = m9_sub_i64 (n->nkids, INT64_C(1), err);
-    if (err->exc) { m9ln = 451; goto L_ret; };
+    if (err->exc) { m9ln = 615; goto L_ret; };
     if (i <= m9t8to) for (;;) {
       M9_YCHK ();
-      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err))) m9a26 = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
-        if (err->exc) { m9ln = 451; goto L_ret; };
-      Review_Walk (c, log_, log__pool, root, m9a26, proc, err);
-      if (err->exc) { m9ln = 451; goto L_ret; };
+      { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err))) m9a43 = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 615; goto L_ret; };
+      Review_Walk (c, log_, log__pool, root, m9a43, proc, err);
+      if (err->exc) { m9ln = 615; goto L_ret; };
       }
       if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -1445,55 +1943,55 @@ static void Review_Vars (Review_Counts *c, DynStr_DString * *log_, m9_pool *log_
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (sec->nkids, INT64_C(1), err);
-  if (err->exc) { m9ln = 461; goto L_ret; };
+  if (err->exc) { m9ln = 625; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     { Ast_Node * vd = (*(Ast_Node * *) m9_at (sec->kids.p, i, sec->kids.len, sizeof (Ast_Node *), err));
-    if (err->exc) { m9ln = 462; goto L_ret; };
+    if (err->exc) { m9ln = 626; goto L_ret; };
     if (vd != NULL) {
       { Ast_Node * ids = (*(Ast_Node * *) m9_at (vd->kids.p, INT64_C(0), vd->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 463; goto L_ret; };
+      if (err->exc) { m9ln = 627; goto L_ret; };
       if (ids != NULL) {
         { __typeof__(j) m9t2to;
         j = INT64_C(0);
         m9t2to = m9_sub_i64 (ids->nkids, INT64_C(1), err);
-        if (err->exc) { m9ln = 464; goto L_ret; };
+        if (err->exc) { m9ln = 628; goto L_ret; };
         if (j <= m9t2to) for (;;) {
           M9_YCHK ();
           { Ast_Node * id = (*(Ast_Node * *) m9_at (ids->kids.p, j, ids->kids.len, sizeof (Ast_Node *), err));
-          if (err->exc) { m9ln = 465; goto L_ret; };
+          if (err->exc) { m9ln = 629; goto L_ret; };
           if (id != NULL) {
-            { __typeof__((*(Ast_Node * *) m9_at (vd->kids.p, INT64_C(1), vd->kids.len, sizeof (Ast_Node *), err))) m9a27 = (*(Ast_Node * *) m9_at (vd->kids.p, INT64_C(1), vd->kids.len, sizeof (Ast_Node *), err));
-              if (err->exc) { m9ln = 466; goto L_ret; };
-            bool m9t3 = Review_IsPool (m9a27, err);
-            if (err->exc) { m9ln = 466; goto L_ret; };
+            { __typeof__((*(Ast_Node * *) m9_at (vd->kids.p, INT64_C(1), vd->kids.len, sizeof (Ast_Node *), err))) m9a44 = (*(Ast_Node * *) m9_at (vd->kids.p, INT64_C(1), vd->kids.len, sizeof (Ast_Node *), err));
+              if (err->exc) { m9ln = 630; goto L_ret; };
+            bool m9t3 = Review_IsPool (m9a44, err);
+            if (err->exc) { m9ln = 630; goto L_ret; };
             if (m9t3) {
               if (atModule) {
                 { __typeof__((*c).modPools) m9v = m9_add_i64 ((*c).modPools, INT64_C(1), err);
-                  if (err->exc) { m9ln = 468; goto L_ret; };
+                  if (err->exc) { m9ln = 632; goto L_ret; };
                   (*c).modPools = m9v;
                 }
                 Review_Site (log_, log__pool, 77u, vd->line, id->au, err);
-                if (err->exc) { m9ln = 469; goto L_ret; };
+                if (err->exc) { m9ln = 633; goto L_ret; };
               } else {
                 { __typeof__((*c).localPools) m9v = m9_add_i64 ((*c).localPools, INT64_C(1), err);
-                  if (err->exc) { m9ln = 471; goto L_ret; };
+                  if (err->exc) { m9ln = 635; goto L_ret; };
                   (*c).localPools = m9v;
                 }
-                { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, proc, ((m9_sl_UTF8){ (uint8_t *) m9s68, 1 }), err), id->au, err)) m9a28 = m9_utf_cat (err->res, m9_utf_cat (err->res, proc, ((m9_sl_UTF8){ (uint8_t *) m9s68, 1 }), err), id->au, err);
-                  if (err->exc) { m9ln = 472; goto L_ret; };
-                Review_Site (log_, log__pool, 76u, vd->line, m9a28, err);
-                if (err->exc) { m9ln = 472; goto L_ret; };
+                { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, proc, ((m9_sl_UTF8){ (uint8_t *) m9s75, 1 }), err), id->au, err)) m9a45 = m9_utf_cat (err->res, m9_utf_cat (err->res, proc, ((m9_sl_UTF8){ (uint8_t *) m9s75, 1 }), err), id->au, err);
+                  if (err->exc) { m9ln = 636; goto L_ret; };
+                Review_Site (log_, log__pool, 76u, vd->line, m9a45, err);
+                if (err->exc) { m9ln = 636; goto L_ret; };
                 }
               }
             } else {
               if (atModule) {
                 { __typeof__((*c).modVars) m9v = m9_add_i64 ((*c).modVars, INT64_C(1), err);
-                  if (err->exc) { m9ln = 475; goto L_ret; };
+                  if (err->exc) { m9ln = 639; goto L_ret; };
                   (*c).modVars = m9v;
                 }
                 Review_Site (log_, log__pool, 86u, vd->line, id->au, err);
-                if (err->exc) { m9ln = 476; goto L_ret; };
+                if (err->exc) { m9ln = 640; goto L_ret; };
             } } }
           } }
           if ((uint64_t) m9t2to - (uint64_t) j < (uint64_t) 1) break;
@@ -1527,37 +2025,37 @@ static void Review_Params (Review_Counts *c, DynStr_DString * *log_, m9_pool *lo
     { __typeof__(i) m9t1to;
     i = INT64_C(0);
     m9t1to = m9_sub_i64 (pl->nkids, INT64_C(1), err);
-    if (err->exc) { m9ln = 491; goto L_ret; };
+    if (err->exc) { m9ln = 655; goto L_ret; };
     if (i <= m9t1to) for (;;) {
       M9_YCHK ();
       { Ast_Node * p = (*(Ast_Node * *) m9_at (pl->kids.p, i, pl->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 492; goto L_ret; };
+      if (err->exc) { m9ln = 656; goto L_ret; };
       if (p != NULL) {
         n = INT64_C(1);
         { Ast_Node * ids = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(0), p->kids.len, sizeof (Ast_Node *), err));
-        if (err->exc) { m9ln = 494; goto L_ret; };
+        if (err->exc) { m9ln = 658; goto L_ret; };
         if (ids != NULL) {
           n = ids->nkids;
         } }
-        { __typeof__((*(Ast_Node * *) m9_at (p->kids.p, INT64_C(1), p->kids.len, sizeof (Ast_Node *), err))) m9a29 = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(1), p->kids.len, sizeof (Ast_Node *), err));
-          if (err->exc) { m9ln = 495; goto L_ret; };
-        bool m9t2 = Review_IsPool (m9a29, err);
-        if (err->exc) { m9ln = 495; goto L_ret; };
+        { __typeof__((*(Ast_Node * *) m9_at (p->kids.p, INT64_C(1), p->kids.len, sizeof (Ast_Node *), err))) m9a46 = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(1), p->kids.len, sizeof (Ast_Node *), err));
+          if (err->exc) { m9ln = 659; goto L_ret; };
+        bool m9t2 = Review_IsPool (m9a46, err);
+        if (err->exc) { m9ln = 659; goto L_ret; };
         if (m9t2) {
           { __typeof__((*c).poolParams) m9v = m9_add_i64 ((*c).poolParams, n, err);
-            if (err->exc) { m9ln = 496; goto L_ret; };
+            if (err->exc) { m9ln = 660; goto L_ret; };
             (*c).poolParams = m9v;
           }
           Review_Site (log_, log__pool, 80u, p->line, proc, err);
-          if (err->exc) { m9ln = 497; goto L_ret; };
+          if (err->exc) { m9ln = 661; goto L_ret; };
         } }
         if (p->f4) {
           { __typeof__((*c).kept) m9v = m9_add_i64 ((*c).kept, n, err);
-            if (err->exc) { m9ln = 500; goto L_ret; };
+            if (err->exc) { m9ln = 664; goto L_ret; };
             (*c).kept = m9v;
           }
           Review_Site (log_, log__pool, 75u, p->line, proc, err);
-          if (err->exc) { m9ln = 501; goto L_ret; };
+          if (err->exc) { m9ln = 665; goto L_ret; };
         }
       } }
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
@@ -1585,37 +2083,37 @@ static void Review_Proc (Review_Counts *c, DynStr_DString * *log_, m9_pool *log_
   bool hasBody = false; (void) hasBody;
   isFunc = false;
   { Ast_Node * rt = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(1), p->kids.len, sizeof (Ast_Node *), err));
-  if (err->exc) { m9ln = 515; goto L_ret; };
+  if (err->exc) { m9ln = 679; goto L_ret; };
   if (rt != NULL) {
     isFunc = true;
   } }
   hasBody = false;
   { Ast_Node * b0 = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(4), p->kids.len, sizeof (Ast_Node *), err));
-  if (err->exc) { m9ln = 517; goto L_ret; };
+  if (err->exc) { m9ln = 681; goto L_ret; };
   if (b0 != NULL) {
     hasBody = true;
   } }
   if (foreignUnit) {
     { __typeof__((*c).foreign) m9v = m9_add_i64 ((*c).foreign, INT64_C(1), err);
-      if (err->exc) { m9ln = 519; goto L_ret; };
+      if (err->exc) { m9ln = 683; goto L_ret; };
       (*c).foreign = m9v;
     }
     { Ast_Node * at = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(3), p->kids.len, sizeof (Ast_Node *), err));
-    if (err->exc) { m9ln = 520; goto L_ret; };
+    if (err->exc) { m9ln = 684; goto L_ret; };
     if (at != NULL) {
-      bool m9t1 = Text_EqUtf (at->au, ((m9_sl_UTF8){ (uint8_t *) m9s69, 6 }), err);
-      if (err->exc) { m9ln = 521; goto L_ret; };
+      bool m9t1 = Text_EqUtf (at->au, ((m9_sl_UTF8){ (uint8_t *) m9s76, 6 }), err);
+      if (err->exc) { m9ln = 685; goto L_ret; };
       if (m9t1) {
         { __typeof__((*c).serial) m9v = m9_add_i64 ((*c).serial, INT64_C(1), err);
-          if (err->exc) { m9ln = 521; goto L_ret; };
+          if (err->exc) { m9ln = 685; goto L_ret; };
           (*c).serial = m9v;
         }
       } else {
-        bool m9t2 = Text_EqUtf (at->au, ((m9_sl_UTF8){ (uint8_t *) m9s70, 9 }), err);
-        if (err->exc) { m9ln = 521; goto L_ret; };
+        bool m9t2 = Text_EqUtf (at->au, ((m9_sl_UTF8){ (uint8_t *) m9s77, 9 }), err);
+        if (err->exc) { m9ln = 685; goto L_ret; };
         if (m9t2) {
           { __typeof__((*c).reentrant) m9v = m9_add_i64 ((*c).reentrant, INT64_C(1), err);
-            if (err->exc) { m9ln = 522; goto L_ret; };
+            if (err->exc) { m9ln = 686; goto L_ret; };
             (*c).reentrant = m9v;
           }
       } }
@@ -1624,65 +2122,77 @@ static void Review_Proc (Review_Counts *c, DynStr_DString * *log_, m9_pool *log_
   }
   if ((!hasBody)) {
     { __typeof__((*c).exported) m9v = m9_add_i64 ((*c).exported, INT64_C(1), err);
-      if (err->exc) { m9ln = 530; goto L_ret; };
+      if (err->exc) { m9ln = 694; goto L_ret; };
       (*c).exported = m9v;
     }
     goto L_ret;
   }
   { __typeof__((*c).procs) m9v = m9_add_i64 ((*c).procs, INT64_C(1), err);
-    if (err->exc) { m9ln = 533; goto L_ret; };
+    if (err->exc) { m9ln = 697; goto L_ret; };
     (*c).procs = m9v;
   }
   if (isFunc) {
     { __typeof__((*c).funcs) m9v = m9_add_i64 ((*c).funcs, INT64_C(1), err);
-      if (err->exc) { m9ln = 534; goto L_ret; };
+      if (err->exc) { m9ln = 698; goto L_ret; };
       (*c).funcs = m9v;
     }
   }
-  { __typeof__((*(Ast_Node * *) m9_at (p->kids.p, INT64_C(0), p->kids.len, sizeof (Ast_Node *), err))) m9a30 = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(0), p->kids.len, sizeof (Ast_Node *), err));
-    if (err->exc) { m9ln = 535; goto L_ret; };
-  Review_Params (c, log_, log__pool, m9a30, p->au, err);
-  if (err->exc) { m9ln = 535; goto L_ret; };
+  { __typeof__((*(Ast_Node * *) m9_at (p->kids.p, INT64_C(4), p->kids.len, sizeof (Ast_Node *), err))) m9a47 = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(4), p->kids.len, sizeof (Ast_Node *), err));
+    if (err->exc) { m9ln = 700; goto L_ret; };
+  bool m9t3 = (m9_add_i64 (m9_sub_i64 (Review_LastLine (m9a47, err), p->line, err), INT64_C(2), err) > Review_LongProc);
+  if (err->exc) { m9ln = 700; goto L_ret; };
+  if (m9t3) {
+    { __typeof__((*c).longProcs) m9v = m9_add_i64 ((*c).longProcs, INT64_C(1), err);
+      if (err->exc) { m9ln = 701; goto L_ret; };
+      (*c).longProcs = m9v;
+    }
+    Review_Site (log_, log__pool, 78u, p->line, p->au, err);
+    if (err->exc) { m9ln = 702; goto L_ret; };
+  } }
+  { __typeof__((*(Ast_Node * *) m9_at (p->kids.p, INT64_C(0), p->kids.len, sizeof (Ast_Node *), err))) m9a48 = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(0), p->kids.len, sizeof (Ast_Node *), err));
+    if (err->exc) { m9ln = 704; goto L_ret; };
+  Review_Params (c, log_, log__pool, m9a48, p->au, err);
+  if (err->exc) { m9ln = 704; goto L_ret; };
   }
   { Ast_Node * body = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(4), p->kids.len, sizeof (Ast_Node *), err));
-  if (err->exc) { m9ln = 536; goto L_ret; };
+  if (err->exc) { m9ln = 705; goto L_ret; };
   if (body != NULL) {
-    { __typeof__(i) m9t3to;
+    { __typeof__(i) m9t4to;
     i = INT64_C(0);
-    m9t3to = m9_sub_i64 (body->nkids, INT64_C(2), err);
-    if (err->exc) { m9ln = 537; goto L_ret; };
-    if (i <= m9t3to) for (;;) {
+    m9t4to = m9_sub_i64 (body->nkids, INT64_C(2), err);
+    if (err->exc) { m9ln = 706; goto L_ret; };
+    if (i <= m9t4to) for (;;) {
       M9_YCHK ();
       { Ast_Node * dc = (*(Ast_Node * *) m9_at (body->kids.p, i, body->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 538; goto L_ret; };
+      if (err->exc) { m9ln = 707; goto L_ret; };
       if (dc != NULL) {
         if ((dc->kind == Ast_NVarSection)) {
           Review_Vars (c, log_, log__pool, dc, p->au, false, err);
-          if (err->exc) { m9ln = 539; goto L_ret; };
+          if (err->exc) { m9ln = 708; goto L_ret; };
         }
       } }
-      if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     if ((body->nkids > INT64_C(0))) {
-      { __typeof__((*(Ast_Node * *) m9_at (body->kids.p, m9_sub_i64 (body->nkids, INT64_C(1), err), body->kids.len, sizeof (Ast_Node *), err))) m9a31 = (*(Ast_Node * *) m9_at (body->kids.p, m9_sub_i64 (body->nkids, INT64_C(1), err), body->kids.len, sizeof (Ast_Node *), err));
-        if (err->exc) { m9ln = 543; goto L_ret; };
-      Review_Walk (c, log_, log__pool, root, m9a31, p->au, err);
-      if (err->exc) { m9ln = 543; goto L_ret; };
+      { __typeof__((*(Ast_Node * *) m9_at (body->kids.p, m9_sub_i64 (body->nkids, INT64_C(1), err), body->kids.len, sizeof (Ast_Node *), err))) m9a49 = (*(Ast_Node * *) m9_at (body->kids.p, m9_sub_i64 (body->nkids, INT64_C(1), err), body->kids.len, sizeof (Ast_Node *), err));
+        if (err->exc) { m9ln = 712; goto L_ret; };
+      Review_Walk (c, log_, log__pool, root, m9a49, p->au, err);
+      if (err->exc) { m9ln = 712; goto L_ret; };
       }
       if (isFunc) {
         { Ast_Node * blk = (*(Ast_Node * *) m9_at (body->kids.p, m9_sub_i64 (body->nkids, INT64_C(1), err), body->kids.len, sizeof (Ast_Node *), err));
-        if (err->exc) { m9ln = 545; goto L_ret; };
+        if (err->exc) { m9ln = 714; goto L_ret; };
         if (blk != NULL) {
-          bool m9t4 = (!Review_EndsStmt (blk, err));
-          if (err->exc) { m9ln = 546; goto L_ret; };
-          if (m9t4) {
+          bool m9t5 = (!Review_EndsStmt (blk, err));
+          if (err->exc) { m9ln = 715; goto L_ret; };
+          if (m9t5) {
             { __typeof__((*c).fallOff) m9v = m9_add_i64 ((*c).fallOff, INT64_C(1), err);
-              if (err->exc) { m9ln = 547; goto L_ret; };
+              if (err->exc) { m9ln = 716; goto L_ret; };
               (*c).fallOff = m9v;
             }
             Review_Site (log_, log__pool, 70u, p->line, p->au, err);
-            if (err->exc) { m9ln = 548; goto L_ret; };
+            if (err->exc) { m9ln = 717; goto L_ret; };
           }
         } }
       }
@@ -1708,28 +2218,28 @@ static void Review_Sharable (Review_Counts *c, DynStr_DString * *log_, m9_pool *
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (sec->nkids, INT64_C(1), err);
-  if (err->exc) { m9ln = 563; goto L_ret; };
+  if (err->exc) { m9ln = 732; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     { Ast_Node * td = (*(Ast_Node * *) m9_at (sec->kids.p, i, sec->kids.len, sizeof (Ast_Node *), err));
-    if (err->exc) { m9ln = 564; goto L_ret; };
+    if (err->exc) { m9ln = 733; goto L_ret; };
     if (td != NULL) {
       { Ast_Node * body = (*(Ast_Node * *) m9_at (td->kids.p, INT64_C(0), td->kids.len, sizeof (Ast_Node *), err));
-      if (err->exc) { m9ln = 565; goto L_ret; };
+      if (err->exc) { m9ln = 734; goto L_ret; };
       if (body != NULL) {
         if (((body->kind == Ast_NRecordType) && (body->nkids > INT64_C(2)))) {
           { Ast_Node * at = (*(Ast_Node * *) m9_at (body->kids.p, INT64_C(2), body->kids.len, sizeof (Ast_Node *), err));
-          if (err->exc) { m9ln = 567; goto L_ret; };
+          if (err->exc) { m9ln = 736; goto L_ret; };
           if (at != NULL) {
-            bool m9t2 = Text_EqUtf (at->au, ((m9_sl_UTF8){ (uint8_t *) m9s71, 8 }), err);
-            if (err->exc) { m9ln = 568; goto L_ret; };
+            bool m9t2 = Text_EqUtf (at->au, ((m9_sl_UTF8){ (uint8_t *) m9s78, 8 }), err);
+            if (err->exc) { m9ln = 737; goto L_ret; };
             if (m9t2) {
               { __typeof__((*c).sharable) m9v = m9_add_i64 ((*c).sharable, INT64_C(1), err);
-                if (err->exc) { m9ln = 569; goto L_ret; };
+                if (err->exc) { m9ln = 738; goto L_ret; };
                 (*c).sharable = m9v;
               }
               Review_Site (log_, log__pool, 82u, td->line, td->au, err);
-              if (err->exc) { m9ln = 570; goto L_ret; };
+              if (err->exc) { m9ln = 739; goto L_ret; };
             }
           } }
         }
@@ -1757,66 +2267,66 @@ static void Review_Unit (Review_Counts *c, DynStr_DString * *log_, m9_pool *log_
   int64_t i = 0; (void) i;
   bool foreignUnit = false; (void) foreignUnit;
   { __typeof__(foreignUnit) m9v = ((u->kind == Ast_NDefinition) && (Text_BLen (u->bu, err) > INT64_C(0)));
-    if (err->exc) { m9ln = 585; goto L_ret; };
+    if (err->exc) { m9ln = 754; goto L_ret; };
     foreignUnit = m9v;
   }
   if ((u->kind == Ast_NDefinition)) {
     { __typeof__((*c).defs) m9v = m9_add_i64 ((*c).defs, INT64_C(1), err);
-      if (err->exc) { m9ln = 586; goto L_ret; };
+      if (err->exc) { m9ln = 755; goto L_ret; };
       (*c).defs = m9v;
     }
   } else {
     if ((u->kind == Ast_NImplementation)) {
       { __typeof__((*c).impls) m9v = m9_add_i64 ((*c).impls, INT64_C(1), err);
-        if (err->exc) { m9ln = 587; goto L_ret; };
+        if (err->exc) { m9ln = 756; goto L_ret; };
         (*c).impls = m9v;
       }
   } else {
     { __typeof__((*c).progs) m9v = m9_add_i64 ((*c).progs, INT64_C(1), err);
-      if (err->exc) { m9ln = 588; goto L_ret; };
+      if (err->exc) { m9ln = 757; goto L_ret; };
       (*c).progs = m9v;
     }
   } }
   if (u->f1) {
     { __typeof__((*c).unsafeUnits) m9v = m9_add_i64 ((*c).unsafeUnits, INT64_C(1), err);
-      if (err->exc) { m9ln = 590; goto L_ret; };
+      if (err->exc) { m9ln = 759; goto L_ret; };
       (*c).unsafeUnits = m9v;
     }
     Review_Site (log_, log__pool, 85u, u->line, u->au, err);
-    if (err->exc) { m9ln = 591; goto L_ret; };
+    if (err->exc) { m9ln = 760; goto L_ret; };
   }
   if (u->f2) {
     { __typeof__((*c).statefulUnits) m9v = m9_add_i64 ((*c).statefulUnits, INT64_C(1), err);
-      if (err->exc) { m9ln = 593; goto L_ret; };
+      if (err->exc) { m9ln = 762; goto L_ret; };
       (*c).statefulUnits = m9v;
     }
   }
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (u->nkids, INT64_C(1), err);
-  if (err->exc) { m9ln = 594; goto L_ret; };
+  if (err->exc) { m9ln = 763; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     { Ast_Node * kd = (*(Ast_Node * *) m9_at (u->kids.p, i, u->kids.len, sizeof (Ast_Node *), err));
-    if (err->exc) { m9ln = 595; goto L_ret; };
+    if (err->exc) { m9ln = 764; goto L_ret; };
     if (kd != NULL) {
       if ((kd->kind == Ast_NVarSection)) {
         Review_Vars (c, log_, log__pool, kd, u->au, true, err);
-        if (err->exc) { m9ln = 597; goto L_ret; };
+        if (err->exc) { m9ln = 766; goto L_ret; };
       } else {
         if ((kd->kind == Ast_NProcDecl)) {
           Review_Proc (c, log_, log__pool, root, kd, foreignUnit, err);
-          if (err->exc) { m9ln = 599; goto L_ret; };
+          if (err->exc) { m9ln = 768; goto L_ret; };
       } else {
         if ((kd->kind == Ast_NTypeSection)) {
           Review_Sharable (c, log_, log__pool, kd, err);
-          if (err->exc) { m9ln = 601; goto L_ret; };
+          if (err->exc) { m9ln = 770; goto L_ret; };
       } else {
         if ((kd->kind == Ast_NModBody)) {
-          { __typeof__((*(Ast_Node * *) m9_at (u->kids.p, i, u->kids.len, sizeof (Ast_Node *), err))) m9a32 = (*(Ast_Node * *) m9_at (u->kids.p, i, u->kids.len, sizeof (Ast_Node *), err));
-            if (err->exc) { m9ln = 603; goto L_ret; };
-          Review_Walk (c, log_, log__pool, root, m9a32, ((m9_sl_UTF8){ (uint8_t *) m9s72, 6 }), err);
-          if (err->exc) { m9ln = 603; goto L_ret; };
+          { __typeof__((*(Ast_Node * *) m9_at (u->kids.p, i, u->kids.len, sizeof (Ast_Node *), err))) m9a50 = (*(Ast_Node * *) m9_at (u->kids.p, i, u->kids.len, sizeof (Ast_Node *), err));
+            if (err->exc) { m9ln = 772; goto L_ret; };
+          Review_Walk (c, log_, log__pool, root, m9a50, ((m9_sl_UTF8){ (uint8_t *) m9s79, 6 }), err);
+          if (err->exc) { m9ln = 772; goto L_ret; };
           }
       } } } }
     } }
@@ -1846,7 +2356,7 @@ static void Review_Spaces (DynStr_DString * *d, m9_pool *d_pool, int64_t n, m9_s
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     DynStr_AppendChar (d, d_pool, 32u, err);
-    if (err->exc) { m9ln = 614; goto L_ret; };
+    if (err->exc) { m9ln = 783; goto L_ret; };
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
@@ -1874,11 +2384,11 @@ static int64_t Review_Digits (int64_t n, m9_state *err)
   for (;;) {
     if (!((v >= INT64_C(10)))) break;
     { __typeof__(v) m9v = m9_div_i64 (v, INT64_C(10), err);
-      if (err->exc) { m9ln = 623; goto L_ret; };
+      if (err->exc) { m9ln = 792; goto L_ret; };
       v = m9v;
     }
     { __typeof__(k) m9v = m9_add_i64 (k, INT64_C(1), err);
-      if (err->exc) { m9ln = 624; goto L_ret; };
+      if (err->exc) { m9ln = 793; goto L_ret; };
       k = m9v;
     }
   }
@@ -1905,54 +2415,54 @@ static void Review_Row (DynStr_DString * *d, m9_pool *d_pool, m9_sl_m9_sl_UTF8 l
   int64_t total = 0; (void) total;
   m9_sl_UTF8 ln = {0}; (void) ln;
   Review_Spaces (d, d_pool, INT64_C(2), err);
-  if (err->exc) { m9ln = 638; goto L_ret; };
+  if (err->exc) { m9ln = 807; goto L_ret; };
   DynStr_Append (d, d_pool, label, err);
-  if (err->exc) { m9ln = 639; goto L_ret; };
-  { __typeof__(m9_sub_i64 (m9_add_i64 (m9_sub_i64 (Review_LabelWidth, Text_CpCount (label, err), err), INT64_C(5), err), Review_Digits (n, err), err)) m9a33 = m9_sub_i64 (m9_add_i64 (m9_sub_i64 (Review_LabelWidth, Text_CpCount (label, err), err), INT64_C(5), err), Review_Digits (n, err), err);
-    if (err->exc) { m9ln = 640; goto L_ret; };
-  Review_Spaces (d, d_pool, m9a33, err);
-  if (err->exc) { m9ln = 640; goto L_ret; };
+  if (err->exc) { m9ln = 808; goto L_ret; };
+  { __typeof__(m9_sub_i64 (m9_add_i64 (m9_sub_i64 (Review_LabelWidth, Text_CpCount (label, err), err), INT64_C(5), err), Review_Digits (n, err), err)) m9a51 = m9_sub_i64 (m9_add_i64 (m9_sub_i64 (Review_LabelWidth, Text_CpCount (label, err), err), INT64_C(5), err), Review_Digits (n, err), err);
+    if (err->exc) { m9ln = 809; goto L_ret; };
+  Review_Spaces (d, d_pool, m9a51, err);
+  if (err->exc) { m9ln = 809; goto L_ret; };
   }
   DynStr_AppendI64 (d, d_pool, n, err);
-  if (err->exc) { m9ln = 641; goto L_ret; };
+  if (err->exc) { m9ln = 810; goto L_ret; };
   if ((tag != 32u)) {
     shown = INT64_C(0);
     total = INT64_C(0);
     { __typeof__(i) m9t1to;
     i = INT64_C(0);
     m9t1to = m9_sub_i64 ((lines).len, INT64_C(1), err);
-    if (err->exc) { m9ln = 645; goto L_ret; };
+    if (err->exc) { m9ln = 814; goto L_ret; };
     if (i <= m9t1to) for (;;) {
       M9_YCHK ();
       { __typeof__(ln) m9v = (*(m9_sl_UTF8 *) m9_at (lines.p, i, lines.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 646; goto L_ret; };
+        if (err->exc) { m9ln = 815; goto L_ret; };
         ln = m9v;
       }
       bool m9t2 = (Text_BLen (ln, err) > INT64_C(2));
-      if (err->exc) { m9ln = 647; goto L_ret; };
+      if (err->exc) { m9ln = 816; goto L_ret; };
       if (m9t2) {
         bool m9t3 = (Text_CpAt (ln, INT64_C(0), err) == tag);
-        if (err->exc) { m9ln = 648; goto L_ret; };
+        if (err->exc) { m9ln = 817; goto L_ret; };
         if (m9t3) {
           { __typeof__(total) m9v = m9_add_i64 (total, INT64_C(1), err);
-            if (err->exc) { m9ln = 649; goto L_ret; };
+            if (err->exc) { m9ln = 818; goto L_ret; };
             total = m9v;
           }
           if ((shown < Review_MaxSites)) {
             if ((shown == INT64_C(0))) {
               Review_Spaces (d, d_pool, INT64_C(3), err);
-              if (err->exc) { m9ln = 651; goto L_ret; };
+              if (err->exc) { m9ln = 820; goto L_ret; };
             } else {
-              DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s73, 2 }), err);
-              if (err->exc) { m9ln = 651; goto L_ret; };
+              DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s80, 2 }), err);
+              if (err->exc) { m9ln = 820; goto L_ret; };
             }
-            { __typeof__(m9_utf_slice (ln, INT64_C(2), m9_sub_i64 (Text_BLen (ln, err), INT64_C(2), err), err)) m9a34 = m9_utf_slice (ln, INT64_C(2), m9_sub_i64 (Text_BLen (ln, err), INT64_C(2), err), err);
-              if (err->exc) { m9ln = 652; goto L_ret; };
-            DynStr_Append (d, d_pool, m9a34, err);
-            if (err->exc) { m9ln = 652; goto L_ret; };
+            { __typeof__(m9_utf_slice (ln, INT64_C(2), m9_sub_i64 (Text_BLen (ln, err), INT64_C(2), err), err)) m9a52 = m9_utf_slice (ln, INT64_C(2), m9_sub_i64 (Text_BLen (ln, err), INT64_C(2), err), err);
+              if (err->exc) { m9ln = 821; goto L_ret; };
+            DynStr_Append (d, d_pool, m9a52, err);
+            if (err->exc) { m9ln = 821; goto L_ret; };
             }
             { __typeof__(shown) m9v = m9_add_i64 (shown, INT64_C(1), err);
-              if (err->exc) { m9ln = 653; goto L_ret; };
+              if (err->exc) { m9ln = 822; goto L_ret; };
               shown = m9v;
             }
           }
@@ -1962,19 +2472,19 @@ static void Review_Row (DynStr_DString * *d, m9_pool *d_pool, m9_sl_m9_sl_UTF8 l
       i += 1;
     } }
     if ((total > shown)) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s74, 3 }), err);
-      if (err->exc) { m9ln = 659; goto L_ret; };
-      { __typeof__(m9_sub_i64 (total, shown, err)) m9a35 = m9_sub_i64 (total, shown, err);
-        if (err->exc) { m9ln = 660; goto L_ret; };
-      DynStr_AppendI64 (d, d_pool, m9a35, err);
-      if (err->exc) { m9ln = 660; goto L_ret; };
+      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s81, 3 }), err);
+      if (err->exc) { m9ln = 828; goto L_ret; };
+      { __typeof__(m9_sub_i64 (total, shown, err)) m9a53 = m9_sub_i64 (total, shown, err);
+        if (err->exc) { m9ln = 829; goto L_ret; };
+      DynStr_AppendI64 (d, d_pool, m9a53, err);
+      if (err->exc) { m9ln = 829; goto L_ret; };
       }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s75, 5 }), err);
-      if (err->exc) { m9ln = 661; goto L_ret; };
+      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s82, 5 }), err);
+      if (err->exc) { m9ln = 830; goto L_ret; };
     }
   }
   DynStr_AppendChar (d, d_pool, 10u, err);
-  if (err->exc) { m9ln = 664; goto L_ret; };
+  if (err->exc) { m9ln = 833; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -1996,27 +2506,27 @@ static m9_sl_UTF8 Review_DepSite (m9_sl_UTF8 note, m9_state *err)
   int64_t a = 0; (void) a;
   int64_t b = 0; (void) b;
   { __typeof__(c) m9v = Text_FindCharUtf (note, 58u, err);
-    if (err->exc) { m9ln = 672; goto L_ret; };
+    if (err->exc) { m9ln = 841; goto L_ret; };
     c = m9v;
   }
-  { __typeof__(a) m9v = Text_FindUtf (note, ((m9_sl_UTF8){ (uint8_t *) m9s76, 6 }), err);
-    if (err->exc) { m9ln = 673; goto L_ret; };
+  { __typeof__(a) m9v = Text_FindUtf (note, ((m9_sl_UTF8){ (uint8_t *) m9s83, 6 }), err);
+    if (err->exc) { m9ln = 842; goto L_ret; };
     a = m9v;
   }
-  { __typeof__(b) m9v = Text_FindUtf (note, ((m9_sl_UTF8){ (uint8_t *) m9s77, 14 }), err);
-    if (err->exc) { m9ln = 674; goto L_ret; };
+  { __typeof__(b) m9v = Text_FindUtf (note, ((m9_sl_UTF8){ (uint8_t *) m9s84, 14 }), err);
+    if (err->exc) { m9ln = 843; goto L_ret; };
     b = m9v;
   }
   bool m9t1 = (((c < INT64_C(0)) || (a < INT64_C(0))) || (b < m9_add_i64 (a, INT64_C(6), err)));
-  if (err->exc) { m9ln = 675; goto L_ret; };
+  if (err->exc) { m9ln = 844; goto L_ret; };
   if (m9t1) {
     err->res = m9res;
     m9ret = note;
     goto L_ret;
   }
   err->res = m9res;
-  m9ret = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_slice (note, INT64_C(0), c, err), ((m9_sl_UTF8){ (uint8_t *) m9s78, 1 }), err), m9_utf_slice (note, m9_add_i64 (a, INT64_C(6), err), m9_sub_i64 (m9_sub_i64 (b, a, err), INT64_C(6), err), err), err);
-  if (err->exc) { m9ln = 676; goto L_ret; };
+  m9ret = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_slice (note, INT64_C(0), c, err), ((m9_sl_UTF8){ (uint8_t *) m9s85, 1 }), err), m9_utf_slice (note, m9_add_i64 (a, INT64_C(6), err), m9_sub_i64 (m9_sub_i64 (b, a, err), INT64_C(6), err), err), err);
+  if (err->exc) { m9ln = 845; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -2035,11 +2545,11 @@ static void Review_Head (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_
   static const char m9pn[] = "Review.Head"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   DynStr_AppendChar (d, d_pool, 10u, err);
-  if (err->exc) { m9ln = 681; goto L_ret; };
+  if (err->exc) { m9ln = 850; goto L_ret; };
   DynStr_Append (d, d_pool, s, err);
-  if (err->exc) { m9ln = 682; goto L_ret; };
+  if (err->exc) { m9ln = 851; goto L_ret; };
   DynStr_AppendChar (d, d_pool, 10u, err);
-  if (err->exc) { m9ln = 683; goto L_ret; };
+  if (err->exc) { m9ln = 852; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -2057,32 +2567,32 @@ static void Review_StatRow (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 lab
   static const char m9pn[] = "Review.StatRow"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Review_Spaces (d, d_pool, INT64_C(2), err);
-  if (err->exc) { m9ln = 693; goto L_ret; };
+  if (err->exc) { m9ln = 862; goto L_ret; };
   DynStr_Append (d, d_pool, label, err);
-  if (err->exc) { m9ln = 694; goto L_ret; };
-  { __typeof__(m9_sub_i64 (m9_add_i64 (m9_sub_i64 (Review_LabelWidth, Text_BLen (label, err), err), INT64_C(5), err), Review_Digits (checked, err), err)) m9a36 = m9_sub_i64 (m9_add_i64 (m9_sub_i64 (Review_LabelWidth, Text_BLen (label, err), err), INT64_C(5), err), Review_Digits (checked, err), err);
-    if (err->exc) { m9ln = 695; goto L_ret; };
-  Review_Spaces (d, d_pool, m9a36, err);
-  if (err->exc) { m9ln = 695; goto L_ret; };
+  if (err->exc) { m9ln = 863; goto L_ret; };
+  { __typeof__(m9_sub_i64 (m9_add_i64 (m9_sub_i64 (Review_LabelWidth, Text_BLen (label, err), err), INT64_C(5), err), Review_Digits (checked, err), err)) m9a54 = m9_sub_i64 (m9_add_i64 (m9_sub_i64 (Review_LabelWidth, Text_BLen (label, err), err), INT64_C(5), err), Review_Digits (checked, err), err);
+    if (err->exc) { m9ln = 864; goto L_ret; };
+  Review_Spaces (d, d_pool, m9a54, err);
+  if (err->exc) { m9ln = 864; goto L_ret; };
   }
   DynStr_AppendI64 (d, d_pool, checked, err);
-  if (err->exc) { m9ln = 696; goto L_ret; };
+  if (err->exc) { m9ln = 865; goto L_ret; };
   if ((skipped > INT64_C(0))) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s79, 32 }), err);
-    if (err->exc) { m9ln = 698; goto L_ret; };
+    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s86, 32 }), err);
+    if (err->exc) { m9ln = 867; goto L_ret; };
     DynStr_AppendI64 (d, d_pool, skipped, err);
-    if (err->exc) { m9ln = 699; goto L_ret; };
+    if (err->exc) { m9ln = 868; goto L_ret; };
     bool m9t1 = (Text_BLen (lines, err) > INT64_C(0));
-    if (err->exc) { m9ln = 700; goto L_ret; };
+    if (err->exc) { m9ln = 869; goto L_ret; };
     if (m9t1) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s80, 9 }), err);
-      if (err->exc) { m9ln = 701; goto L_ret; };
+      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s87, 9 }), err);
+      if (err->exc) { m9ln = 870; goto L_ret; };
       DynStr_Append (d, d_pool, lines, err);
-      if (err->exc) { m9ln = 702; goto L_ret; };
+      if (err->exc) { m9ln = 871; goto L_ret; };
     }
   }
   DynStr_AppendChar (d, d_pool, 10u, err);
-  if (err->exc) { m9ln = 705; goto L_ret; };
+  if (err->exc) { m9ln = 874; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -2107,6 +2617,9 @@ static void Review_Zero (Review_Counts *c, m9_state *err)
   (*c).localPools = INT64_C(0);
   (*c).poolParams = INT64_C(0);
   (*c).cuts = INT64_C(0);
+  (*c).chains = INT64_C(0);
+  (*c).sets = INT64_C(0);
+  (*c).longProcs = INT64_C(0);
   (*c).kept = INT64_C(0);
   (*c).heap = INT64_C(0);
   (*c).newOwn = INT64_C(0);

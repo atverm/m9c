@@ -1,17 +1,22 @@
-REVIEW Sem -- 703 procedures with a body, 489 of them functions; 97 headings in a DEFINITION
+REVIEW Sem -- 704 procedures with a body, 490 of them functions; 97 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path             489
-  assignments                                  2873
-  arguments                                   12340
-  RETURN values                                1772
-  operands of a comparison or an operator      3741
+  functions answering on every path             490
+  assignments                                  2878
+  arguments                                   12379
+  RETURN values                                1779
+  operands of a comparison or an operator      3746
   CASE labels                                   191
   THREAD arguments                                0
   CASE over variants, proved total                0
 
 CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut               10   StrScan: write Text.EndsWith (s, lit), ProcHead: write Text.Find, or octets compared with Text.BAt, ProcFits: write Text.StartsWith (s, lit), Compat: write Text.Find, or octets compared with Text.BAt, UtfTwin: write Text.Find, or octets compared with Text.BAt, WidthTwin: write Text.Find, or octets compared with Text.BAt, +4 more
+
+STYLE -- docs/style.md; slow to review, read each
+  IF chains testing one value (a CASE)            0
+  ORs testing one value (a label list)            0
+  procedures over 60 lines                       55   Setup, CheckTypeNode, CollectUnit, ProcSig, CanonT, CheckWrite0, +49 more
 
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    1   pool

@@ -474,6 +474,160 @@ def listen_case(port):
         f.finish()
 
 
+# ---- TLS (the server's side; Tcp.ServeTls and Tcp.StartTls) ------------
+
+TLSDIR = None
+
+
+def tls_files():
+    """A certificate for localhost and 127.0.0.1 and its key, made with
+    the openssl command once per run; None when there is no openssl."""
+    global TLSDIR
+    if TLSDIR is None:
+        import tempfile
+        d = tempfile.mkdtemp(prefix="tcpfix-tls.")
+        r = subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
+                            "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1",
+                            "-keyout", d + "/key.pem", "-out", d + "/cert.pem"],
+                           capture_output=True)
+        TLSDIR = d if r.returncode == 0 else ""
+    if not TLSDIR:
+        return None
+    return TLSDIR + "/cert.pem", TLSDIR + "/key.pem"
+
+
+def tls_conn(port, cert):
+    import ssl
+    ctx = ssl.create_default_context(cafile=cert)
+    raw = socket.create_connection(("127.0.0.1", port), 10)
+    return ctx.wrap_socket(raw, server_hostname="localhost")
+
+
+def tls_echo_case(name, port, n, tasks, size):
+    files = tls_files()
+    if files is None:
+        print("tcp: SKIP %s -- no openssl command for a test certificate" % name)
+        return
+    cert, key = files
+    args = ["--mode=echo", "--port=%d" % port, "--max=%d" % n, "--cert=" + cert, "--key=" + key]
+    if tasks:
+        args.append("--tasks")
+    f = Fix(*args)
+    if not listening(f, name):
+        f.finish(5)
+        return
+    socks, sent = [], []
+    try:
+        for k in range(n):
+            socks.append(tls_conn(port, cert))
+        check(name + ": every TLS handshake verifies the server, all open at once", len(socks) == n)
+        for k, s in enumerate(socks):
+            data = payload(1000 + k, size)
+            s.sendall(data)
+            sent.append(data)
+        same = 0
+        for s, data in zip(socks, sent):
+            got = b""
+            while len(got) < len(data):
+                b = s.recv(65536)
+                if not b:
+                    break
+                got += b
+            if got == data:
+                same += 1
+        check(name + ": every connection's octets come back through TLS unchanged", same == n,
+              "(%d of %d)" % (same, n))
+    except OSError as e:
+        check(name + ": the TLS connections stay up", False, "(%s)" % e)
+    finally:
+        for s in socks:
+            s.close()
+    l = f.line("echo served")
+    check(name + ": TcpFix counts every TLS connection served", l == "echo served %d failed 0" % n, "(%r)" % l)
+    check(name + ": TcpFix ends", f.finish() == 0)
+
+
+def tls_big_case(name, port, size):
+    files = tls_files()
+    if files is None:
+        return
+    cert, key = files
+    f = Fix("--mode=echo", "--port=%d" % port, "--max=1", "--tasks", "--cert=" + cert, "--key=" + key)
+    if not listening(f, name):
+        f.finish(5)
+        return
+    data = payload(98, size)
+    s = tls_conn(port, cert)
+    # one thread, in lockstep: a piece out, the same piece back.  An ssl
+    # socket must not be read and written from two threads at once
+    # (Python's ssl shares one SSL object; on Linux it hung, 2026-12-06)
+    got = []
+    step = 256 * 1024
+    for at in range(0, size, step):
+        piece = data[at:at + step]
+        s.sendall(piece)
+        n = 0
+        while n < len(piece):
+            b = s.recv(65536)
+            if not b:
+                break
+            got.append(b)
+            n += len(b)
+    s.close()
+    back = b"".join(got)
+    check(name + ": %d octets come back through TLS, the same SHA-256" % size,
+          hashlib.sha256(back).digest() == hashlib.sha256(data).digest(), "(%d octets back)" % len(back))
+    f.line("echo served")
+    f.finish()
+
+
+def tls_plain_case(name, port):
+    """A client that speaks no TLS to a TLS server: that connection
+    fails, and the next, a TLS one, is served."""
+    files = tls_files()
+    if files is None:
+        return
+    cert, key = files
+    f = Fix("--mode=echo", "--port=%d" % port, "--max=2", "--tasks", "--cert=" + cert, "--key=" + key)
+    if not listening(f, name):
+        f.finish(5)
+        return
+    p = conn(port)
+    p.sendall(b"GET / HTTP/1.0\r\n\r\n")
+    try:
+        back0 = recv_all(p)
+    except OSError:
+        back0 = b""
+    p.close()
+    closed = b"GET" not in back0
+    s = tls_conn(port, cert)
+    s.sendall(b"after")
+    back = s.recv(64)
+    s.close()
+    check(name + ": a client without TLS is closed, nothing echoed", closed, "(%r)" % back0[:40])
+    check(name + ": the next client's TLS is served", back == b"after", "(%r)" % back)
+    l = f.line("echo served")
+    check(name + ": TcpFix counts one served, one failed", l == "echo served 1 failed 1", "(%r)" % l)
+    f.finish()
+
+
+def tls_identity_case(name):
+    files = tls_files()
+    if files is None:
+        return
+    cert, key = files
+    f = Fix("--mode=tlsidentity", "--cert=" + cert, "--key=" + key)
+    a, b = f.line("tls first"), f.line("tls second")
+    f.finish()
+    check(name + ": the identity is taken", a == "tls first ok", "(%r)" % a)
+    check(name + ": a second identity is refused", b is not None and b.startswith("tls second error:"), "(%r)" % b)
+    f = Fix("--mode=tlsidentity", "--cert=" + cert, "--key=" + cert)
+    a = f.line("tls first")
+    f.finish()
+    check(name + ": a key that is not the certificate's is refused",
+          a is not None and a.startswith("tls first error:"), "(%r)" % a)
+
+
 def main():
     echo_case("tasks", BASE, CLIENTS, True, 2048)
     echo_case("threads", BASE + 1, 50, False, 2048)
@@ -491,6 +645,11 @@ def main():
     listen_case(BASE + 12)               # and BASE + 13
     dualstack_case(BASE + 14)
     connect_limit_case()
+    tls_echo_case("tls tasks", BASE + 17, 200, True, 2048)
+    tls_echo_case("tls threads", BASE + 18, 20, False, 2048)
+    tls_big_case("tls big", BASE + 19, 8 * 1024 * 1024)
+    tls_plain_case("tls plain client", BASE + 20)
+    tls_identity_case("tls identity")
     if failures:
         print("tcp: %d checks passed, %d FAILED: %s"
               % (passed, len(failures), "; ".join(failures)))

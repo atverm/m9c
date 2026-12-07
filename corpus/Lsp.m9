@@ -33,7 +33,7 @@ IMPORT JsonUtf ;
 IMPORT Diag ;
 
 CONST
-  Version = '0.30.0' ;
+  Version = '0.30.1' ;
   RdCap = 65536 ;
 
 VAR

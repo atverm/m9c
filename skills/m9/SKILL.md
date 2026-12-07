@@ -64,7 +64,7 @@ heading with `m9c --json MODULE`):
 | "every character is a digit / a-z / ..." | `Text.AllDigits/AllLower/AllUpper/AllAlnum`, `Text.AllIn (s, 'a-z-')` |
 | remove a folder and what is in it, test for a folder or a link | `Io.RemoveTree` (never follows a link, refuses a root), `Io.RemoveDir`, `Io.IsDir`, `Io.IsLink`, `Io.ReadLink`, `Io.Symlink` (0.30) |
 | one member of a ZIP on a web server, without fetching the archive | `Zip.OpenUrl` (by byte ranges, 0.30) |
-| a socket for a protocol that is not HTTP | `Tcp` (Listen, Accept, Connect, Read with a limit; a task parks on each wait, 0.30) |
+| a socket for a protocol that is not HTTP | `Tcp` (Listen, Accept, Connect, Read with a limit; a task parks on each wait, 0.30); a TLS server: `Tcp.ServeTls (cert, key)` once, `Tcp.StartTls (c, ms)` on an accepted connection (0.30.1) |
 | an instant with nanoseconds, ISO 8601 with an offset | `Time.Nanos`, `Time.ParseNanos`, `Time.IsoNanos` |
 | a check that a time is `YYYY-MM-DDThh:mm:ss[.f]` with `Z` or `+hh:mm` (RFC 3339, nothing looser) | `Time.ParseRfc3339`; it raises ValueRange for anything else |
 | a queue of work, a mailbox and a supervisor that gives a dead worker's job out again | `Jobs.Board`: `Jobs.Add`, `Take`, `Done`, `GiveBack` (to the back of the line), and `Failed (b, id)` to end a job that fails every time (the worker loop is in the module's header) |
@@ -72,6 +72,13 @@ heading with `m9c --json MODULE`):
 | a request's query parameter, or the parts of its path | `HttpServer.Query (req, 'from', value)` (BOOL: is it there), `HttpServer.Segments (req)`, both decoded |
 | a JSON error answer, or outside text inside JSON built with `+` | `HttpServer.ReplyError (404, 'no such batch')`; `'{"id":' + Json.Quote (id) + '}'` |
 | a handler that catches `Pg.PgError` and answers 503, and nothing else | `Pg.Ensure (conn)` as the first statement of every handler and every loop turn that uses a connection: a connection the server closed is opened again before the statement.  Without it the handler answers 503 until the program is started again |
+
+**A choice on one value is a `CASE`, a set test an arm with a list of
+labels (`| '[', '{', '!' :`), a repeated call a loop over a `CONST`
+table** -- not a long `IF ... ELSIF` chain or `(c = 'a') OR (c = 'b')
+OR ...`, which is slow to review (docs/style.md).  `m9c --review`
+counts both, and procedures over 60 lines, in its STYLE section
+(0.30.1).
 
 **One handler arm for several exceptions** (0.22): `| Bad, Worse (n)
 : ...` -- a binder only when they all have the same fields.
@@ -348,10 +355,10 @@ disagree is not evidence.
    `Keep (f, v)` would.  Since 0.30 a function's RECORD ANSWER
    carries them too: `e.name := name ; RETURN e` keeps `name`, and
    a record filled with frame `NEW`s and stored past the frame is
-   refused.  The common catch is `HttpServer.Reply (200, ctype,
-   body)` with `body` built in a local `POOL` and the response
-   returned: Reply does not copy, so build the body in the frame or
-   a pool the response outlives.  Par 4.1, 4.3; probes
+   refused.  `HttpServer.Reply (200, ctype, body)` with `body` built
+   in a local `POOL` was the common catch in 0.30.0; since 0.30.1
+   Reply, ReplyBytes and ReplyFile keep copies, so it is accepted
+   and sound.  Par 4.1, 4.3; probes
    `write-through-value-ptr`, `lend-value-ptr-as-var`,
    `kept-via-record`, `kept-via-constructor`, `kept-via-answer-record`,
    `frame-answer-record-via-var`.

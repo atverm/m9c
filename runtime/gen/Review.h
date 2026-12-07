@@ -13,6 +13,8 @@ typedef struct Review_Counts Review_Counts;
 
 #define Review_LabelWidth INT64_C(44)
 #define Review_MaxSites INT64_C(6)
+#define Review_ChainArms INT64_C(3)
+#define Review_LongProc INT64_C(60)
 
 #ifndef M9SL_m9_arr_15_m9_sl_UTF8
 #define M9SL_m9_arr_15_m9_sl_UTF8

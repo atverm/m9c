@@ -18,6 +18,11 @@ extern int tcp_close (int);
 extern int tcp_rcvtimeo (int, int64_t);
 extern int tcp_nodelay (int);
 extern int64_t tcp_peer (int, void *, int64_t);
+extern int tls_server_init (const void *, const void *);
+extern int tls_accept (int, int64_t);
+extern int64_t tls_read_to (int, void *, size_t);
+extern int64_t tls_write (int, const void *, size_t);
+extern int tls_close (int);
 
 static m9_pool m9mframe = {0};
 
@@ -50,6 +55,12 @@ static const uint8_t m9s25[11] = { 32, 111, 99, 116, 101, 116, 115, 32, 97, 116,
 static const uint8_t m9s26[26] = { 32, 100, 111, 101, 115, 32, 110, 111, 116, 32, 102, 105, 116, 32, 97, 32, 98, 117, 102, 102, 101, 114, 32, 111, 102, 32 };
 static const uint8_t m9s27[35] = { 116, 99, 112, 58, 32, 97, 32, 119, 114, 105, 116, 101, 32, 111, 110, 32, 97, 32, 99, 108, 111, 115, 101, 100, 32, 99, 111, 110, 110, 101, 99, 116, 105, 111, 110 };
 static const uint8_t m9s28[40] = { 116, 99, 112, 58, 32, 116, 104, 101, 32, 99, 111, 110, 110, 101, 99, 116, 105, 111, 110, 32, 102, 97, 105, 108, 101, 100, 32, 119, 104, 105, 108, 101, 32, 119, 114, 105, 116, 105, 110, 103 };
+static const uint8_t m9s29[26] = { 116, 99, 112, 58, 32, 110, 111, 32, 84, 76, 83, 32, 105, 100, 101, 110, 116, 105, 116, 121, 32, 102, 114, 111, 109, 32 };
+static const uint8_t m9s30[5] = { 32, 97, 110, 100, 32 };
+static const uint8_t m9s31[52] = { 58, 32, 117, 110, 114, 101, 97, 100, 97, 98, 108, 101, 44, 32, 110, 111, 116, 32, 109, 97, 116, 99, 104, 105, 110, 103, 44, 32, 111, 114, 32, 111, 110, 101, 32, 119, 97, 115, 32, 103, 105, 118, 101, 110, 32, 97, 108, 114, 101, 97, 100, 121 };
+static const uint8_t m9s32[31] = { 116, 99, 112, 58, 32, 84, 76, 83, 32, 111, 110, 32, 97, 32, 99, 108, 111, 115, 101, 100, 32, 99, 111, 110, 110, 101, 99, 116, 105, 111, 110 };
+static const uint8_t m9s33[38] = { 116, 99, 112, 58, 32, 116, 104, 101, 32, 99, 111, 110, 110, 101, 99, 116, 105, 111, 110, 32, 115, 112, 101, 97, 107, 115, 32, 84, 76, 83, 32, 97, 108, 114, 101, 97, 100, 121 };
+static const uint8_t m9s34[48] = { 116, 99, 112, 58, 32, 116, 104, 101, 32, 84, 76, 83, 32, 104, 97, 110, 100, 115, 104, 97, 107, 101, 32, 102, 97, 105, 108, 101, 100, 32, 111, 114, 32, 114, 97, 110, 32, 111, 117, 116, 32, 111, 102, 32, 116, 105, 109, 101 };
 
 
 Tcp_Listener Tcp_Listen (m9_sl_UTF8 addr, int64_t port, int64_t backlog, m9_state *err)
@@ -71,21 +82,21 @@ Tcp_Listener Tcp_Listen (m9_sl_UTF8 addr, int64_t port, int64_t backlog, m9_stat
   if (((port < INT64_C(0)) || (port > INT64_C(65535)))) {
     { __typeof__(m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 10 }); m9_utf_cat (err->res, m9t1, Fmt_I64Str (port, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s1, 18 }), err)) m9t2 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 10 }); m9_utf_cat (err->res, m9t1, Fmt_I64Str (port, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s1, 18 }), err); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 192, m9pn);
+    m9_site (err, 240, m9pn);
     goto L_ret;
   }
   { __typeof__(az) m9v = m9_utf_octets (m9_utf_cat (err->res, addr, m9_utf_of_char (err->res, 0u, err), err));
-    if (err->exc) { m9ln = 194; goto L_ret; };
+    if (err->exc) { m9ln = 242; goto L_ret; };
     az = m9v;
   }
-  { __typeof__(l.fd) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((void *)(az).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (port, err))); if (err->exc) { m9ln = 195; goto L_ret; }; __auto_type m9_fam9t5 = (((int) m9_i32 (b, err))); if (err->exc) { m9ln = 195; goto L_ret; }; tcp_listen_at (m9_fam9t3, m9_fam9t4, m9_fam9t5); }));
-    if (err->exc) { m9ln = 195; goto L_ret; };
+  { __typeof__(l.fd) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((void *)(az).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (port, err))); if (err->exc) { m9ln = 243; goto L_ret; }; __auto_type m9_fam9t5 = (((int) m9_i32 (b, err))); if (err->exc) { m9ln = 243; goto L_ret; }; tcp_listen_at (m9_fam9t3, m9_fam9t4, m9_fam9t5); }));
+    if (err->exc) { m9ln = 243; goto L_ret; };
     l.fd = m9v;
   }
   if ((l.fd < INT64_C(0))) {
     { __typeof__(m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s2, 22 }), addr, err), ((m9_sl_UTF8){ (uint8_t *) m9s3, 6 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (port, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s4, 45 }), err)) m9t7 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s2, 22 }), addr, err), ((m9_sl_UTF8){ (uint8_t *) m9s3, 6 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (port, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s4, 45 }), err); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 197, m9pn);
+    m9_site (err, 245, m9pn);
     goto L_ret;
   }
   err->res = m9res;
@@ -112,22 +123,22 @@ bool Tcp_Accept (Tcp_Listener *l, int64_t ms, Tcp_Conn *c, m9_state *err)
   if (((*l).fd < INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s5, 32 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s5, 32 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 208, m9pn);
+    m9_site (err, 256, m9pn);
     goto L_ret;
   }
   w = ms;
   if ((w <= INT64_C(0))) {
     { __typeof__(w) m9v = m9_neg_i64 (INT64_C(1), err);
-      if (err->exc) { m9ln = 210; goto L_ret; };
+      if (err->exc) { m9ln = 258; goto L_ret; };
       w = m9v;
     }
   }
-  { __typeof__(fd) m9v = (int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 ((*l).fd, err))); if (err->exc) { m9ln = 211; goto L_ret; }; __auto_type m9_fam9t3 = (((int64_t)(w))); tcp_accept_wait (m9_fam9t2, m9_fam9t3); }));
-    if (err->exc) { m9ln = 211; goto L_ret; };
+  { __typeof__(fd) m9v = (int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 ((*l).fd, err))); if (err->exc) { m9ln = 259; goto L_ret; }; __auto_type m9_fam9t3 = (((int64_t)(w))); tcp_accept_wait (m9_fam9t2, m9_fam9t3); }));
+    if (err->exc) { m9ln = 259; goto L_ret; };
     fd = m9v;
   }
   bool m9t4 = (fd == m9_neg_i64 (INT64_C(2), err));
-  if (err->exc) { m9ln = 212; goto L_ret; };
+  if (err->exc) { m9ln = 260; goto L_ret; };
   if (m9t4) {
     err->res = m9res;
     m9ret = false;
@@ -136,10 +147,11 @@ bool Tcp_Accept (Tcp_Listener *l, int64_t ms, Tcp_Conn *c, m9_state *err)
   if ((fd < INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s6, 28 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s6, 28 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 213, m9pn);
+    m9_site (err, 261, m9pn);
     goto L_ret;
   }
   (*c).fd = fd;
+  (*c).tls = INT64_C(0);
   err->res = m9res;
   m9ret = true;
   goto L_ret;
@@ -160,12 +172,12 @@ void Tcp_CloseListener (Tcp_Listener *l, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   int64_t r = 0; (void) r;
   if (((*l).fd >= INT64_C(0))) {
-    { __typeof__(r) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((int) m9_i32 ((*l).fd, err))); if (err->exc) { m9ln = 223; goto L_hdl_m9t1; }; tcp_close (m9_fam9t3); }));
-      if (err->exc) { m9ln = 223; goto L_hdl_m9t1; };
+    { __typeof__(r) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((int) m9_i32 ((*l).fd, err))); if (err->exc) { m9ln = 272; goto L_hdl_m9t1; }; tcp_close (m9_fam9t3); }));
+      if (err->exc) { m9ln = 272; goto L_hdl_m9t1; };
       r = m9v;
     }
     { __typeof__((*l).fd) m9v = m9_neg_i64 (INT64_C(1), err);
-      if (err->exc) { m9ln = 224; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 273; goto L_hdl_m9t1; };
       (*l).fd = m9v;
     }
   }
@@ -174,7 +186,7 @@ L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
     { __typeof__((*l).fd) m9v = m9_neg_i64 (INT64_C(1), err);
-      if (err->exc) { m9ln = 227; goto L_ret; };
+      if (err->exc) { m9ln = 276; goto L_ret; };
       (*l).fd = m9v;
     }
     goto L_dn_m9t2;
@@ -203,7 +215,7 @@ Tcp_Conn Tcp_Connect (m9_sl_UTF8 host, int64_t port, int64_t ms, m9_state *err)
   if (((port < INT64_C(1)) || (port > INT64_C(65535)))) {
     { __typeof__(m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s7, 10 }); m9_utf_cat (err->res, m9t1, Fmt_I64Str (port, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s8, 18 }), err)) m9t2 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s7, 10 }); m9_utf_cat (err->res, m9t1, Fmt_I64Str (port, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s8, 18 }), err); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 238, m9pn);
+    m9_site (err, 287, m9pn);
     goto L_ret;
   }
   w = ms;
@@ -211,27 +223,28 @@ Tcp_Conn Tcp_Connect (m9_sl_UTF8 host, int64_t port, int64_t ms, m9_state *err)
     w = INT64_C(0);
   }
   { __typeof__(hz) m9v = m9_utf_octets (m9_utf_cat (err->res, host, m9_utf_of_char (err->res, 0u, err), err));
-    if (err->exc) { m9ln = 242; goto L_ret; };
+    if (err->exc) { m9ln = 291; goto L_ret; };
     hz = m9v;
   }
-  { __typeof__(c.fd) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((void *)(hz).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (port, err))); if (err->exc) { m9ln = 243; goto L_ret; }; __auto_type m9_fam9t5 = (((int64_t)(w))); tcp_connect_ms (m9_fam9t3, m9_fam9t4, m9_fam9t5); }));
-    if (err->exc) { m9ln = 243; goto L_ret; };
+  { __typeof__(c.fd) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((void *)(hz).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (port, err))); if (err->exc) { m9ln = 292; goto L_ret; }; __auto_type m9_fam9t5 = (((int64_t)(w))); tcp_connect_ms (m9_fam9t3, m9_fam9t4, m9_fam9t5); }));
+    if (err->exc) { m9ln = 292; goto L_ret; };
     c.fd = m9v;
   }
   bool m9t6 = (c.fd == m9_neg_i64 (INT64_C(2), err));
-  if (err->exc) { m9ln = 244; goto L_ret; };
+  if (err->exc) { m9ln = 293; goto L_ret; };
   if (m9t6) {
     { __typeof__(m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t8 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s9, 5 }), host, err), ((m9_sl_UTF8){ (uint8_t *) m9s10, 1 }), err); m9_utf_cat (err->res, m9t7, Fmt_I64Str (port, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s11, 23 }), err); m9_utf_cat (err->res, m9t8, Fmt_I64Str (ms, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s12, 3 }), err)) m9t9 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t8 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s9, 5 }), host, err), ((m9_sl_UTF8){ (uint8_t *) m9s10, 1 }), err); m9_utf_cat (err->res, m9t7, Fmt_I64Str (port, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s11, 23 }), err); m9_utf_cat (err->res, m9t8, Fmt_I64Str (ms, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s12, 3 }), err); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 245, m9pn);
+    m9_site (err, 294, m9pn);
     goto L_ret;
   }
   if ((c.fd < INT64_C(0))) {
     { __typeof__(({ m9_sl_UTF8 m9t10 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s13, 23 }), host, err), ((m9_sl_UTF8){ (uint8_t *) m9s14, 1 }), err); m9_utf_cat (err->res, m9t10, Fmt_I64Str (port, err), err); })) m9t11 = ({ m9_sl_UTF8 m9t10 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s13, 23 }), host, err), ((m9_sl_UTF8){ (uint8_t *) m9s14, 1 }), err); m9_utf_cat (err->res, m9t10, Fmt_I64Str (port, err), err); }); err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 249, m9pn);
+    m9_site (err, 298, m9pn);
     goto L_ret;
   }
+  c.tls = INT64_C(0);
   err->res = m9res;
   m9ret = c;
   goto L_ret;
@@ -254,19 +267,19 @@ void Tcp_SetReadLimit (Tcp_Conn *c, int64_t ms, m9_state *err)
   if (((*c).fd < INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s15, 40 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s15, 40 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 258, m9pn);
+    m9_site (err, 308, m9pn);
     goto L_ret;
   }
   w = ms;
   if ((w < INT64_C(0))) {
     w = INT64_C(0);
   }
-  bool m9t4 = ((int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 261; goto L_ret; }; __auto_type m9_fam9t3 = (((int64_t)(w))); tcp_rcvtimeo (m9_fam9t2, m9_fam9t3); })) != INT64_C(0));
-  if (err->exc) { m9ln = 261; goto L_ret; };
+  bool m9t4 = ((int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 311; goto L_ret; }; __auto_type m9_fam9t3 = (((int64_t)(w))); tcp_rcvtimeo (m9_fam9t2, m9_fam9t3); })) != INT64_C(0));
+  if (err->exc) { m9ln = 311; goto L_ret; };
   if (m9t4) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s16, 36 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s16, 36 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 262, m9pn);
+    m9_site (err, 312, m9pn);
     goto L_ret;
   }
 L_ret: ;
@@ -287,15 +300,15 @@ void Tcp_NoDelay (Tcp_Conn *c, m9_state *err)
   if (((*c).fd < INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s17, 35 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s17, 35 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 268, m9pn);
+    m9_site (err, 318, m9pn);
     goto L_ret;
   }
-  bool m9t3 = ((int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 269; goto L_ret; }; tcp_nodelay (m9_fam9t2); })) != INT64_C(0));
-  if (err->exc) { m9ln = 269; goto L_ret; };
+  bool m9t3 = ((int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 319; goto L_ret; }; tcp_nodelay (m9_fam9t2); })) != INT64_C(0));
+  if (err->exc) { m9ln = 319; goto L_ret; };
   if (m9t3) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s18, 29 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s18, 29 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 270, m9pn);
+    m9_site (err, 320, m9pn);
     goto L_ret;
   }
 L_ret: ;
@@ -318,32 +331,39 @@ int64_t Tcp_Read (Tcp_Conn *c, m9_sl_BYTE *buf, int64_t off, int64_t max, m9_sta
   if (((*c).fd < INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s19, 34 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s19, 34 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 279, m9pn);
+    m9_site (err, 329, m9pn);
     goto L_hdl_m9t1;
   }
   bool m9t4 = (((max < INT64_C(1)) || (off < INT64_C(0))) || (m9_add_i64 (off, max, err) > ((*buf)).len));
-  if (err->exc) { m9ln = 280; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 330; goto L_hdl_m9t1; };
   if (m9t4) {
     { __typeof__(({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s20, 15 }); m9_utf_cat (err->res, m9t5, Fmt_I64Str (max, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s21, 11 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (off, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s22, 26 }), err); m9_utf_cat (err->res, m9t7, Fmt_I64Str (((*buf)).len, err), err); })) m9t8 = ({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s20, 15 }); m9_utf_cat (err->res, m9t5, Fmt_I64Str (max, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s21, 11 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (off, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s22, 26 }), err); m9_utf_cat (err->res, m9t7, Fmt_I64Str (((*buf)).len, err), err); }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 281, m9pn);
+    m9_site (err, 331, m9pn);
     goto L_hdl_m9t1;
   }
-  { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t9 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 285; goto L_hdl_m9t1; }; __auto_type m9_fam9t11 = (((void *)(({ __auto_type m9t10 = (*buf); int64_t m9t10a = off, m9t10n = max; int64_t m9t10o = m9_chk_slice (m9t10a, m9t10n, m9t10.len, err); (__typeof__(m9t10)){ m9t10.p + m9t10o, err->exc ? 0 : m9t10n }; })).p)); if (err->exc) { m9ln = 285; goto L_hdl_m9t1; }; __auto_type m9_fam9t12 = (((size_t) m9_u64 (max, err))); if (err->exc) { m9ln = 285; goto L_hdl_m9t1; }; tcp_read_to (m9_fam9t9, m9_fam9t11, m9_fam9t12); }));
-    if (err->exc) { m9ln = 285; goto L_hdl_m9t1; };
-    n = m9v;
+  if (((*c).tls > INT64_C(0))) {
+    { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t9 = (((int) m9_i32 (m9_sub_i64 ((*c).tls, INT64_C(1), err), err))); if (err->exc) { m9ln = 336; goto L_hdl_m9t1; }; __auto_type m9_fam9t11 = (((void *)(({ __auto_type m9t10 = (*buf); int64_t m9t10a = off, m9t10n = max; int64_t m9t10o = m9_chk_slice (m9t10a, m9t10n, m9t10.len, err); (__typeof__(m9t10)){ m9t10.p + m9t10o, err->exc ? 0 : m9t10n }; })).p)); if (err->exc) { m9ln = 336; goto L_hdl_m9t1; }; __auto_type m9_fam9t12 = (((size_t) m9_u64 (max, err))); if (err->exc) { m9ln = 336; goto L_hdl_m9t1; }; tls_read_to (m9_fam9t9, m9_fam9t11, m9_fam9t12); }));
+      if (err->exc) { m9ln = 336; goto L_hdl_m9t1; };
+      n = m9v;
+    }
+  } else {
+    { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t13 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 338; goto L_hdl_m9t1; }; __auto_type m9_fam9t15 = (((void *)(({ __auto_type m9t14 = (*buf); int64_t m9t14a = off, m9t14n = max; int64_t m9t14o = m9_chk_slice (m9t14a, m9t14n, m9t14.len, err); (__typeof__(m9t14)){ m9t14.p + m9t14o, err->exc ? 0 : m9t14n }; })).p)); if (err->exc) { m9ln = 338; goto L_hdl_m9t1; }; __auto_type m9_fam9t16 = (((size_t) m9_u64 (max, err))); if (err->exc) { m9ln = 338; goto L_hdl_m9t1; }; tcp_read_to (m9_fam9t13, m9_fam9t15, m9_fam9t16); }));
+      if (err->exc) { m9ln = 338; goto L_hdl_m9t1; };
+      n = m9v;
+    }
   }
-  bool m9t13 = (n == m9_neg_i64 (INT64_C(2), err));
-  if (err->exc) { m9ln = 286; goto L_hdl_m9t1; };
-  if (m9t13) {
+  bool m9t17 = (n == m9_neg_i64 (INT64_C(2), err));
+  if (err->exc) { m9ln = 340; goto L_hdl_m9t1; };
+  if (m9t17) {
     m9_raise (err, &Tcp_Timeout);
-    m9_site (err, 286, m9pn);
+    m9_site (err, 340, m9pn);
     goto L_hdl_m9t1;
   }
   if ((n < INT64_C(0))) {
-    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s23, 40 })) m9t14 = ((m9_sl_UTF8){ (uint8_t *) m9s23, 40 }); err->s[0].p = m9t14.p; err->s[0].len = m9t14.len; m9_pay_keep (err, 0, sizeof (*m9t14.p)); }
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s23, 40 })) m9t18 = ((m9_sl_UTF8){ (uint8_t *) m9s23, 40 }); err->s[0].p = m9t18.p; err->s[0].len = m9t18.len; m9_pay_keep (err, 0, sizeof (*m9t18.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 287, m9pn);
+    m9_site (err, 341, m9pn);
     goto L_hdl_m9t1;
   }
   err->res = m9res;
@@ -354,7 +374,7 @@ L_hdl_m9t1: ;
   if (err->exc == &m9_exc_IndexError) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 290, m9pn);
+    m9_site (err, 344, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -380,11 +400,11 @@ bool Tcp_ReadFull (Tcp_Conn *c, m9_sl_BYTE *buf, int64_t off, int64_t n, m9_stat
   int64_t got = 0; (void) got;
   int64_t k = 0; (void) k;
   bool m9t1 = (((n < INT64_C(0)) || (off < INT64_C(0))) || (m9_add_i64 (off, n, err) > ((*buf)).len));
-  if (err->exc) { m9ln = 298; goto L_ret; };
+  if (err->exc) { m9ln = 352; goto L_ret; };
   if (m9t1) {
     { __typeof__(({ m9_sl_UTF8 m9t4 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t3 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s24, 15 }); m9_utf_cat (err->res, m9t2, Fmt_I64Str (n, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s25, 11 }), err); m9_utf_cat (err->res, m9t3, Fmt_I64Str (off, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s26, 26 }), err); m9_utf_cat (err->res, m9t4, Fmt_I64Str (((*buf)).len, err), err); })) m9t5 = ({ m9_sl_UTF8 m9t4 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t3 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s24, 15 }); m9_utf_cat (err->res, m9t2, Fmt_I64Str (n, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s25, 11 }), err); m9_utf_cat (err->res, m9t3, Fmt_I64Str (off, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s26, 26 }), err); m9_utf_cat (err->res, m9t4, Fmt_I64Str (((*buf)).len, err), err); }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 299, m9pn);
+    m9_site (err, 353, m9pn);
     goto L_ret;
   }
   got = INT64_C(0);
@@ -392,11 +412,11 @@ bool Tcp_ReadFull (Tcp_Conn *c, m9_sl_BYTE *buf, int64_t off, int64_t n, m9_stat
     if (!((got < n))) break;
     M9_YCHK ();
     { __typeof__(m9_add_i64 (off, got, err)) m9a1 = m9_add_i64 (off, got, err);
-      if (err->exc) { m9ln = 305; goto L_ret; };
+      if (err->exc) { m9ln = 359; goto L_ret; };
     { __typeof__(m9_sub_i64 (n, got, err)) m9a2 = m9_sub_i64 (n, got, err);
-      if (err->exc) { m9ln = 305; goto L_ret; };
+      if (err->exc) { m9ln = 359; goto L_ret; };
     { __typeof__(k) m9v = Tcp_Read (c, buf, m9a1, m9a2, err);
-      if (err->exc) { m9ln = 305; goto L_ret; };
+      if (err->exc) { m9ln = 359; goto L_ret; };
       k = m9v;
     }
     }
@@ -407,7 +427,7 @@ bool Tcp_ReadFull (Tcp_Conn *c, m9_sl_BYTE *buf, int64_t off, int64_t n, m9_stat
       goto L_ret;
     }
     { __typeof__(got) m9v = m9_add_i64 (got, k, err);
-      if (err->exc) { m9ln = 307; goto L_ret; };
+      if (err->exc) { m9ln = 361; goto L_ret; };
       got = m9v;
     }
   }
@@ -436,28 +456,35 @@ void Tcp_Write (Tcp_Conn *c, m9_sl_BYTE b, m9_state *err)
   if (((*c).fd < INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s27, 35 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s27, 35 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Tcp_Error);
-    m9_site (err, 316, m9pn);
+    m9_site (err, 370, m9pn);
     goto L_hdl_m9t1;
   }
   at = INT64_C(0);
   for (;;) {
     if (!((at < (b).len))) break;
     { __typeof__(want) m9v = m9_sub_i64 ((b).len, at, err);
-      if (err->exc) { m9ln = 319; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 373; goto L_hdl_m9t1; };
       want = m9v;
     }
-    { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 320; goto L_hdl_m9t1; }; __auto_type m9_fam9t6 = (((void *)(({ __auto_type m9t5 = b; int64_t m9t5a = at, m9t5n = want; int64_t m9t5o = m9_chk_slice (m9t5a, m9t5n, m9t5.len, err); (__typeof__(m9t5)){ m9t5.p + m9t5o, err->exc ? 0 : m9t5n }; })).p)); if (err->exc) { m9ln = 320; goto L_hdl_m9t1; }; __auto_type m9_fam9t7 = (((size_t) m9_u64 (want, err))); if (err->exc) { m9ln = 320; goto L_hdl_m9t1; }; tcp_write (m9_fam9t4, m9_fam9t6, m9_fam9t7); }));
-      if (err->exc) { m9ln = 320; goto L_hdl_m9t1; };
-      n = m9v;
+    if (((*c).tls > INT64_C(0))) {
+      { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((int) m9_i32 (m9_sub_i64 ((*c).tls, INT64_C(1), err), err))); if (err->exc) { m9ln = 375; goto L_hdl_m9t1; }; __auto_type m9_fam9t6 = (((void *)(({ __auto_type m9t5 = b; int64_t m9t5a = at, m9t5n = want; int64_t m9t5o = m9_chk_slice (m9t5a, m9t5n, m9t5.len, err); (__typeof__(m9t5)){ m9t5.p + m9t5o, err->exc ? 0 : m9t5n }; })).p)); if (err->exc) { m9ln = 375; goto L_hdl_m9t1; }; __auto_type m9_fam9t7 = (((size_t) m9_u64 (want, err))); if (err->exc) { m9ln = 375; goto L_hdl_m9t1; }; tls_write (m9_fam9t4, m9_fam9t6, m9_fam9t7); }));
+        if (err->exc) { m9ln = 375; goto L_hdl_m9t1; };
+        n = m9v;
+      }
+    } else {
+      { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t8 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 377; goto L_hdl_m9t1; }; __auto_type m9_fam9t10 = (((void *)(({ __auto_type m9t9 = b; int64_t m9t9a = at, m9t9n = want; int64_t m9t9o = m9_chk_slice (m9t9a, m9t9n, m9t9.len, err); (__typeof__(m9t9)){ m9t9.p + m9t9o, err->exc ? 0 : m9t9n }; })).p)); if (err->exc) { m9ln = 377; goto L_hdl_m9t1; }; __auto_type m9_fam9t11 = (((size_t) m9_u64 (want, err))); if (err->exc) { m9ln = 377; goto L_hdl_m9t1; }; tcp_write (m9_fam9t8, m9_fam9t10, m9_fam9t11); }));
+        if (err->exc) { m9ln = 377; goto L_hdl_m9t1; };
+        n = m9v;
+      }
     }
     if ((n <= INT64_C(0))) {
-      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s28, 40 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s28, 40 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
+      { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s28, 40 })) m9t12 = ((m9_sl_UTF8){ (uint8_t *) m9s28, 40 }); err->s[0].p = m9t12.p; err->s[0].len = m9t12.len; m9_pay_keep (err, 0, sizeof (*m9t12.p)); }
       m9_raise (err, &Tcp_Error);
-      m9_site (err, 321, m9pn);
+      m9_site (err, 379, m9pn);
       goto L_hdl_m9t1;
     }
     { __typeof__(at) m9v = m9_add_i64 (at, n, err);
-      if (err->exc) { m9ln = 322; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 380; goto L_hdl_m9t1; };
       at = m9v;
     }
   }
@@ -466,7 +493,7 @@ L_hdl_m9t1: ;
   if (err->exc == &m9_exc_IndexError) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 325, m9pn);
+    m9_site (err, 383, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -495,8 +522,8 @@ m9_sl_UTF8 Tcp_Peer (m9_pool *pool, Tcp_Conn *c, m9_state *err)
     m9ret = ((m9_sl_UTF8){ NULL, 0 });
     goto L_ret;
   }
-  { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 334; goto L_hdl_m9t1; }; __auto_type m9_fam9t4 = (((void *)(pb).v)); __auto_type m9_fam9t5 = (((int64_t)(Tcp_PeerMax))); tcp_peer (m9_fam9t3, m9_fam9t4, m9_fam9t5); }));
-    if (err->exc) { m9ln = 334; goto L_hdl_m9t1; };
+  { __typeof__(n) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 392; goto L_hdl_m9t1; }; __auto_type m9_fam9t4 = (((void *)(pb).v)); __auto_type m9_fam9t5 = (((int64_t)(Tcp_PeerMax))); tcp_peer (m9_fam9t3, m9_fam9t4, m9_fam9t5); }));
+    if (err->exc) { m9ln = 392; goto L_hdl_m9t1; };
     n = m9v;
   }
   if ((n <= INT64_C(0))) {
@@ -506,9 +533,9 @@ m9_sl_UTF8 Tcp_Peer (m9_pool *pool, Tcp_Conn *c, m9_state *err)
   }
   err->res = m9res;
   { __typeof__(({ int64_t m9t6a = INT64_C(0), m9t6n = n; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, INT64_C(64), err); (m9_sl_BYTE){ (pb).v + m9t6o, err->exc ? 0 : m9t6n }; })) m9a3 = ({ int64_t m9t6a = INT64_C(0), m9t6n = n; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, INT64_C(64), err); (m9_sl_BYTE){ (pb).v + m9t6o, err->exc ? 0 : m9t6n }; });
-    if (err->exc) { m9ln = 336; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 394; goto L_hdl_m9t1; };
   m9ret = DynStr_Decoded (pool, m9a3, err);
-  if (err->exc) { m9ln = 336; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 394; goto L_hdl_m9t1; };
   }
   goto L_ret;
   goto L_dn_m9t2;
@@ -540,23 +567,32 @@ void Tcp_Close (Tcp_Conn *c, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   int64_t r = 0; (void) r;
   if (((*c).fd >= INT64_C(0))) {
-    { __typeof__(r) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 346; goto L_hdl_m9t1; }; tcp_close (m9_fam9t3); }));
-      if (err->exc) { m9ln = 346; goto L_hdl_m9t1; };
-      r = m9v;
+    if (((*c).tls > INT64_C(0))) {
+      { __typeof__(r) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((int) m9_i32 (m9_sub_i64 ((*c).tls, INT64_C(1), err), err))); if (err->exc) { m9ln = 405; goto L_hdl_m9t1; }; tls_close (m9_fam9t3); }));
+        if (err->exc) { m9ln = 405; goto L_hdl_m9t1; };
+        r = m9v;
+      }
+    } else {
+      { __typeof__(r) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 405; goto L_hdl_m9t1; }; tcp_close (m9_fam9t4); }));
+        if (err->exc) { m9ln = 405; goto L_hdl_m9t1; };
+        r = m9v;
+      }
     }
     { __typeof__((*c).fd) m9v = m9_neg_i64 (INT64_C(1), err);
-      if (err->exc) { m9ln = 347; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 406; goto L_hdl_m9t1; };
       (*c).fd = m9v;
     }
+    (*c).tls = INT64_C(0);
   }
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_ValueRange) {
     err->exc = NULL;
     { __typeof__((*c).fd) m9v = m9_neg_i64 (INT64_C(1), err);
-      if (err->exc) { m9ln = 350; goto L_ret; };
+      if (err->exc) { m9ln = 410; goto L_ret; };
       (*c).fd = m9v;
     }
+    (*c).tls = INT64_C(0);
     goto L_dn_m9t2;
   }
   goto L_ret;
@@ -566,6 +602,105 @@ L_ret: ;
   err->res = m9res;
   m9_pool_free (&m9frame);
   return;
+}
+
+void Tcp_ServeTls (m9_sl_UTF8 certFile, m9_sl_UTF8 keyFile, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Tcp.ServeTls"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_sl_BYTE cz = {0}; (void) cz;
+  m9_sl_BYTE kz = {0}; (void) kz;
+  { __typeof__(cz) m9v = m9_utf_octets (m9_utf_cat (err->res, certFile, m9_utf_of_char (err->res, 0u, err), err));
+    if (err->exc) { m9ln = 417; goto L_ret; };
+    cz = m9v;
+  }
+  { __typeof__(kz) m9v = m9_utf_octets (m9_utf_cat (err->res, keyFile, m9_utf_of_char (err->res, 0u, err), err));
+    if (err->exc) { m9ln = 418; goto L_ret; };
+    kz = m9v;
+  }
+  if (((int64_t)(tls_server_init (((void *)(cz).p), ((void *)(kz).p))) != INT64_C(0))) {
+    { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s29, 26 }), certFile, err), ((m9_sl_UTF8){ (uint8_t *) m9s30, 5 }), err), keyFile, err), ((m9_sl_UTF8){ (uint8_t *) m9s31, 52 }), err)) m9t3 = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s29, 26 }), certFile, err), ((m9_sl_UTF8){ (uint8_t *) m9s30, 5 }), err), keyFile, err), ((m9_sl_UTF8){ (uint8_t *) m9s31, 52 }), err); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
+    m9_raise (err, &Tcp_Error);
+    m9_site (err, 420, m9pn);
+    goto L_ret;
+  }
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  return;
+}
+
+void Tcp_StartTls (Tcp_Conn *c, int64_t ms, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Tcp.StartTls"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  int64_t w = 0; (void) w;
+  int64_t h = 0; (void) h;
+  if (((*c).fd < INT64_C(0))) {
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s32, 31 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s32, 31 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
+    m9_raise (err, &Tcp_Error);
+    m9_site (err, 429, m9pn);
+    goto L_ret;
+  }
+  if (((*c).tls > INT64_C(0))) {
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s33, 38 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s33, 38 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
+    m9_raise (err, &Tcp_Error);
+    m9_site (err, 430, m9pn);
+    goto L_ret;
+  }
+  w = ms;
+  if ((w < INT64_C(0))) {
+    w = INT64_C(0);
+  }
+  { __typeof__(h) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((int) m9_i32 ((*c).fd, err))); if (err->exc) { m9ln = 433; goto L_ret; }; __auto_type m9_fam9t4 = (((int64_t)(w))); tls_accept (m9_fam9t3, m9_fam9t4); }));
+    if (err->exc) { m9ln = 433; goto L_ret; };
+    h = m9v;
+  }
+  if ((h < INT64_C(0))) {
+    Tcp_Close (c, err);
+    if (err->exc) { m9ln = 435; goto L_ret; };
+    { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s34, 48 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s34, 48 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
+    m9_raise (err, &Tcp_Error);
+    m9_site (err, 436, m9pn);
+    goto L_ret;
+  }
+  { __typeof__((*c).tls) m9v = m9_add_i64 (h, INT64_C(1), err);
+    if (err->exc) { m9ln = 438; goto L_ret; };
+    (*c).tls = m9v;
+  }
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  return;
+}
+
+bool Tcp_IsTls (Tcp_Conn *c, m9_state *err)
+{
+  m9_pool m9frame = {0};
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Tcp.IsTls"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  bool m9ret = false;
+  err->res = m9res;
+  m9ret = ((*c).tls > INT64_C(0));
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_pool_free (&m9frame);
+  return m9ret;
 }
 
 bool Tcp_IsOpen (Tcp_Conn *c, m9_state *err)

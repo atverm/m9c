@@ -2,16 +2,21 @@ REVIEW HttpServer -- 112 procedures with a body, 77 of them functions; 26 headin
 
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path              77
-  assignments                                   524
+  assignments                                   526
   arguments                                    1202
   RETURN values                                 272
-  operands of a comparison or an operator       538
+  operands of a comparison or an operator       539
   CASE labels                                    35
   THREAD arguments                                2
   CASE over variants, proved total                0
 
 CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut                0
+
+STYLE -- docs/style.md; slow to review, read each
+  IF chains testing one value (a CASE)            0
+  ORs testing one value (a label list)            0
+  procedures over 60 lines                        2   One, Run
 
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
@@ -41,7 +46,7 @@ COUNTED -- how much there was to check
   CASE statements                                 1
   RAISE statements                                7
   handlers                                       26
-  NEW in the frame                                2
+  NEW in the frame                                3
   NEW in a named pool                            13
   calls of a STR form with a UTF twin             0
   STR subscripts, writes and LEN                  0

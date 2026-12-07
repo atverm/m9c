@@ -10,9 +10,9 @@
 
 @name Read puts every read at the buffer's start -- full: ReadFull gathers octets sent in pieces
 @old
-  n := I64 (ReadTo (C.Int (c.fd), ADR (SLICE (buf, off, max)), C.SizeT (max))) ;
+    n := I64 (ReadTo (C.Int (c.fd), ADR (SLICE (buf, off, max)), C.SizeT (max)))
 @new
-  n := I64 (ReadTo (C.Int (c.fd), ADR (SLICE (buf, 0, max)), C.SizeT (max))) ;
+    n := I64 (ReadTo (C.Int (c.fd), ADR (SLICE (buf, 0, max)), C.SizeT (max)))
 @end
 
 @name ReadFull takes the peer's close for success -- short: ReadFull answers FALSE when the peer closes first
@@ -86,10 +86,12 @@
 
 @name Close leaves the handle open -- TcpTest: a closed Conn is not open
 @old
-    r := I64 (CClose (C.Int (c.fd))) ;
-    c.fd := -1
+    c.fd := -1 ;
+    c.tls := 0
+  END
 @new
-    r := I64 (CClose (C.Int (c.fd)))
+    c.tls := 0
+  END
 @end
 
 @name Read lets a range past its buffer through -- TcpTest: a read past the end of its buffer raises Error
@@ -154,4 +156,51 @@
 @new
 #if 0
   if (w) {
+@end
+
+# TLS, the server's side (2026-12-06): runtime/tlsshim.c's
+# tls_server_init and tls_accept, and Tcp's routing of a TLS
+# connection's reads, writes and close.
+
+@name the server's handshake is the server's -- tls tasks: every TLS handshake verifies the server
+@file runtime/tlsshim.c
+@old
+    r = SSL_accept (ssl);
+@new
+    r = SSL_connect (ssl);
+@end
+
+@name a process has one TLS identity -- tls identity: a second identity is refused
+@file runtime/tlsshim.c
+@old
+  if (server_ctx == NULL) {
+    c = SSL_CTX_new (TLS_server_method ());
+@new
+  if (1) {
+    c = SSL_CTX_new (TLS_server_method ());
+@end
+
+@name a TLS connection reads through TLS -- tls tasks: every connection's octets come back through TLS unchanged
+@old
+    n := I64 (TlsReadTo (C.Int (c.tls - 1), ADR (SLICE (buf, off, max)), C.SizeT (max)))
+@new
+    n := I64 (ReadTo (C.Int (c.fd), ADR (SLICE (buf, off, max)), C.SizeT (max)))
+@end
+
+@name a TLS connection writes through TLS -- tls tasks: every connection's octets come back through TLS unchanged
+@old
+      n := I64 (TlsWrite (C.Int (c.tls - 1), ADR (SLICE (b, at, want)), C.SizeT (want)))
+@new
+      n := I64 (CWrite (C.Int (c.fd), ADR (SLICE (b, at, want)), C.SizeT (want)))
+@end
+
+@name a failed handshake is no connection -- tls plain client: a client without TLS is closed, nothing echoed
+@old
+  IF h < 0 THEN
+    Close (c) ;
+    RAISE Error ('tcp: the TLS handshake failed or ran out of time')
+  END ;
+  c.tls := h + 1
+@new
+  IF h >= 0 THEN c.tls := h + 1 END
 @end

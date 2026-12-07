@@ -397,15 +397,20 @@ PROCEDURE Run (RO cfg: Config ; KEPT r: PTR Router ; VAR st: Stats)
 
 PROCEDURE Reply (status: I64 ; RO ctype: STR ; RO text: STR)
   : Response ;
-  (* Reply answers a response carrying text, sent as UTF-8.           *)
+  (* Reply answers a response carrying text, sent as UTF-8.  It keeps
+     a copy of text, not text itself, so a handler may build the body
+     in a pool that dies with its frame (2026-12-06, after a handler's
+     page sent freed memory).                                         *)
 
 PROCEDURE ReplyBytes (status: I64 ; RO ctype: STR ;
                       RO data: SLICE OF BYTE) : Response ;
-  (* ReplyBytes answers a response carrying octets as they are.      *)
+  (* ReplyBytes answers a response carrying octets as they are.  It
+     keeps a copy of data, as Reply keeps a copy of its text.        *)
 
 PROCEDURE ReplyFile (RO path: STR ; RO ctype: STR) : Response ;
   (* ReplyFile answers 200 and the file at path, read as it is sent.
-     A file that cannot be read when it is sent is answered 404. *)
+     A file that cannot be read when it is sent is answered 404.  It
+     keeps a copy of path, as Reply keeps a copy of its text. *)
 
 PROCEDURE ReplyStream (status: I64 ; RO ctype: STR ; p: Producer) : Response ;
   (* ReplyStream answers status and the parts p answers, sent as they
@@ -811,7 +816,7 @@ VAR r : Response ;
 BEGIN
   r.status := status ;
   r.ctype := ctype ;
-  r.text := text ;
+  r.text := '' + text ;           (* a copy: the definition says why *)
   r.binary := FALSE ;
   r.headers := '' ;
   r.close := FALSE ;
@@ -822,12 +827,17 @@ END Reply ;
 
 PROCEDURE ReplyBytes (status: I64 ; RO ctype: STR ;
                       RO data: SLICE OF BYTE) : Response =
-VAR r : Response ;
+VAR
+  r : Response ;
+  copy : SLICE OF BYTE ;
+  i : I64 ;
 BEGIN
+  copy := NEW (BYTE, LEN (data)) ;   (* a copy: the definition says why *)
+  FOR i := 0 TO LEN (data) - 1 DO copy[i] := data[i] END ;
   r.status := status ;
   r.ctype := ctype ;
   r.text := '' ;
-  r.data := data ;
+  r.data := copy ;
   r.binary := TRUE ;
   r.headers := '' ;
   r.close := FALSE ;
@@ -840,7 +850,7 @@ PROCEDURE ReplyFile (RO path: STR ; RO ctype: STR) : Response =
 VAR r : Response ;
 BEGIN
   r := Reply (200, ctype, '') ;
-  r.file := path ;
+  r.file := '' + path ;           (* a copy: the definition says why *)
   RETURN r
 END ReplyFile ;
 

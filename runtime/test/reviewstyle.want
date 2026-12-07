@@ -1,0 +1,3 @@
+IF chains testing one value (a CASE): 2
+ORs testing one value (a label list): 2
+procedures over 60 lines: 1

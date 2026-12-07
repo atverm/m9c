@@ -1,0 +1,34 @@
+(* EXPECT: no field v -- the type Lib.Node is opaque; its fields are reached only inside Lib *)
+(* A type declared opaque in a definition (TYPE Node ;) is the
+   module's alone: outside it, a pointer to one is handed to the
+   module's procedures, never selected from (par 3).  The checker saw
+   the implementation's RECORD and passed n.v, and the generator, which
+   sees the definition, refused it as unsupported (Json.Node,
+   2026-12-06).  The legal form asks Lib.V. *)
+DEFINITION MODULE Lib ;
+TYPE Node ;
+PROCEDURE Make () : PTR Node ;
+PROCEDURE V (n: PTR Node) : I64 ;
+END Lib.
+IMPLEMENTATION MODULE Lib ;
+TYPE Node = RECORD v : I64 END ;
+PROCEDURE Make () : PTR Node =
+VAR n : PTR Node ;
+BEGIN
+  n := NEW (Node) ; n.v := 1 ; RETURN n
+END Make ;
+PROCEDURE V (n: PTR Node) : I64 =
+BEGIN
+  RETURN n.v
+END V ;
+END Lib.
+MODULE p ;
+IMPORT Lib ;
+VAR
+  n : PTR Lib.Node ;
+  x : I64 ;
+BEGIN
+  n := Lib.Make () ;
+  x := Lib.V (n) ;
+  x := n.v
+END p.

@@ -91,6 +91,21 @@ if ! diff reviewnew.want "$OUT/new.got" > "$OUT/new.diff"; then
 fi
 echo "reviewdiff: the NEW rows reproduce the hand count of reviewnew.m9 (1 owned, 7 in the frame, 5 in a pool)"
 
+# STYLE, held to a hand count the same way (docs/style.md rules 1, 2
+# and 8).  reviewstyle.m9 has chains and ORs that count and some that
+# must not -- too few arms, two values, a variable instead of a
+# literal -- and one procedure over 60 lines.  reviewstyle.want is
+# the three rows typed from its comments.
+"$M9C" --review reviewstyle.m9 2> "$OUT/style.err" |
+  sed -n '/^STYLE/,/^$/s/^  \([A-Za-z][A-Za-z0-9 ()]*[a-z)]\)   *\([0-9][0-9]*\).*$/\1: \2/p' > "$OUT/style.got"
+if ! diff reviewstyle.want "$OUT/style.got" > "$OUT/style.diff"; then
+  echo "reviewdiff: the STYLE rows do not reproduce the hand count of reviewstyle.m9"
+  echo "            (< counted by hand, > this page):"
+  sed 's/^/    /' "$OUT/style.diff"; cat "$OUT/style.err"
+  exit 1
+fi
+echo "reviewdiff: the STYLE rows reproduce the hand count of reviewstyle.m9 (2 chains, 2 ORs, 1 long procedure)"
+
 # A THREAD WRITING A STATEFUL MODULE'S STATE is listed under TRUSTED
 # (report par 6, decision 49).  reviewthread.m9 has two such threads,
 # one direct and one through a helper, and one that only reads.  The

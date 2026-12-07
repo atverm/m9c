@@ -13,6 +13,11 @@ PROVED BY THE CHECKER -- examined, and nothing refused
 CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut                0
 
+STYLE -- docs/style.md; slow to review, read each
+  IF chains testing one value (a CASE)            1   Quoted
+  ORs testing one value (a label list)            1   Retryable
+  procedures over 60 lines                        4   Head, Once, Store, Send
+
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
   local pools                                    18   Line.pool, OpenConn.scratch, Head.scratch, Once.scratch, Follow.scratch, Fetch.scratch, +12 more

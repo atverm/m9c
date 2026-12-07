@@ -219,6 +219,8 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `NEW takes the pool first, then the type` | NEW's arguments are the wrong way round: the pool comes first, then the type | NEW (pool, T) for a pointer, NEW (pool, T, n) for a slice, NEW (pool, T, n1, n2) for a grid (par 4.3) | `new-reversed` |
 | `unknown type: Nosuch` | the type position of a NEW names a type no module declares -- a bare name declared nowhere, or Mod.T where the loaded module Mod has no T; until 2026-10-08 the checker passed it and the generator refused the C | name the type as declared, qualified by its module where it is imported; a type is declared in this module or imported, never guessed | `new-type-unknown` |
 | `no field w` | the record has no field of that name | read the record in docs/modules/<M>.md; a variant's payload is reached through CASE | `no-such-field` |
+| `no field v -- the type Lib.Node is opaque; its fields are reached only inside Lib` | the type is opaque in its module's definition (TYPE T ;), so its fields are that module's alone; the checker saw the implementation's RECORD and passed the selection, and the generator refused it as unsupported -- until 2026-12-06 (Json.Node) | ask the module: its procedures read what the type holds (Json.NumText, Json.AsI64, Json.Count for a Json.Node); docs/modules/<M>.md lists them (par 3) | `opaque-field-select` |
+| `cannot index -- the type Lib.Node is opaque outside Lib` | the type is opaque in its module's definition (TYPE T ;), so its parts are that module's alone, an array or not; the checker named the hidden type's kind instead -- until 2026-12-06 | ask the module: its procedures read the parts (docs/modules/<M>.md, par 3) | `opaque-index` |
 | `opaque type not defined in the implementation` | the DEFINITION declares an opaque TYPE the IMPLEMENTATION never completes | TYPE T = RECORD ... END in the implementation | `opaque-not-defined` |
 | `OPT holds a pointer or a procedure value, and I64 is neither: keep a BOOL beside the value, or OPT PTR to it (par 2.2)` | OPT holds what can be absent -- a pointer or a procedure value, a C pointer that may be NULL -- and the type named is a value | write OPT PTR T for a value that may be absent, or keep a BOOL beside the value | `opt-over-value` |
 | `OPT value used without IS SOME guard` | an OPT field was read without IS SOME; OPT is traced through fields, not only names | IF r.f IS SOME p THEN ... END, and use p inside (par 2.2) | `opt-through-field` |
@@ -5509,6 +5511,82 @@ TYPE R = RECORD v : I64 END ;
 VAR r : R ; x : I64 ;
 PROCEDURE F () = BEGIN x := r.w END F ;
 END m.
+```
+
+### opaque-field-select
+
+`no field v -- the type Lib.Node is opaque; its fields are reached only inside Lib`
+
+```
+(* A type declared opaque in a definition (TYPE Node ;) is the
+   module's alone: outside it, a pointer to one is handed to the
+   module's procedures, never selected from (par 3).  The checker saw
+   the implementation's RECORD and passed n.v, and the generator, which
+   sees the definition, refused it as unsupported (Json.Node,
+   2026-12-06).  The legal form asks Lib.V. *)
+DEFINITION MODULE Lib ;
+TYPE Node ;
+PROCEDURE Make () : PTR Node ;
+PROCEDURE V (n: PTR Node) : I64 ;
+END Lib.
+IMPLEMENTATION MODULE Lib ;
+TYPE Node = RECORD v : I64 END ;
+PROCEDURE Make () : PTR Node =
+VAR n : PTR Node ;
+BEGIN
+  n := NEW (Node) ; n.v := 1 ; RETURN n
+END Make ;
+PROCEDURE V (n: PTR Node) : I64 =
+BEGIN
+  RETURN n.v
+END V ;
+END Lib.
+MODULE p ;
+IMPORT Lib ;
+VAR
+  n : PTR Lib.Node ;
+  x : I64 ;
+BEGIN
+  n := Lib.Make () ;
+  x := Lib.V (n) ;
+  x := n.v
+END p.
+```
+
+### opaque-index
+
+`cannot index -- the type Lib.Node is opaque outside Lib`
+
+```
+(* An opaque type is no array outside its module either: its parts are
+   the module's (par 3).  The legal form asks Lib.At. *)
+DEFINITION MODULE Lib ;
+TYPE Node ;
+PROCEDURE Make () : PTR Node ;
+PROCEDURE At (n: PTR Node ; i: I64) : I64 RAISES IndexError ;
+END Lib.
+IMPLEMENTATION MODULE Lib ;
+TYPE Node = ARRAY 4 OF I64 ;
+PROCEDURE Make () : PTR Node =
+VAR n : PTR Node ;
+BEGIN
+  n := NEW (Node) ; RETURN n
+END Make ;
+PROCEDURE At (n: PTR Node ; i: I64) : I64 RAISES IndexError =
+BEGIN
+  RETURN n[i]
+END At ;
+END Lib.
+MODULE p ;
+IMPORT Lib ;
+VAR
+  n : PTR Lib.Node ;
+  x : I64 ;
+BEGIN
+  n := Lib.Make () ;
+  x := Lib.At (n, 0) ;
+  x := n[0]
+END p.
 ```
 
 ### opaque-not-defined

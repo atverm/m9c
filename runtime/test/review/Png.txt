@@ -13,6 +13,11 @@ PROVED BY THE CHECKER -- examined, and nothing refused
 CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut                0
 
+STYLE -- docs/style.md; slow to review, read each
+  IF chains testing one value (a CASE)            2   Decode, DrawPath
+  ORs testing one value (a label list)            0
+  procedures over 60 lines                        8   Decode, Flush, Outline, StrokeLine, ArcTo, NextTag, +2 more
+
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
   local pools                                     4   Encode.scratch, Decode.scratch, Raster.scratch, FromSvg.scratch

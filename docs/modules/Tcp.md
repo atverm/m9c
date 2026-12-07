@@ -20,10 +20,19 @@ stops reading holds the writer.  A server keeps each connection's
 writes in that connection's own TASK, so a slow peer holds only
 itself.
 
+A server may speak TLS (2026-12-06, for m9bus: a WIS2 node's broker
+speaks MQTT over TLS to WMO's global brokers).  ServeTls gives the
+process its certificate and key, once.  StartTls runs the server's
+handshake on a connection Accept answered, and Read, ReadFull,
+Write, SetReadLimit and Close then go through TLS
+(runtime/tlsshim.c), the same calls as on a plain connection.  The
+client's TLS is Http's.
+
 TcpTest holds the calls that need no peer.  runtime/test/tcp.sh
 holds the rest against Python's socket module, the peer M9 did not
 write: octets both ways, half-close, the limits, many connections
-at once on tasks, and the refusals.
+at once on tasks, and the refusals; TLS against Python's ssl
+module.
 
 ### EXCEPTION Error
 
@@ -49,10 +58,11 @@ in its own records.  Nothing outside this module reads fd.
 
 ### TYPE Conn
 
-A Conn is one connection.  Nothing outside this module reads
-fd.
+_(undocumented)_
 
 - `fd : I64` -- the socket; -1 when closed
+- `tls : I64` -- its TLS handle plus 1; 0: plain TCP,
+  so a Conn of zeros is a plain one
 
 ### Listen (RO addr: STR ; port: I64 ; backlog: I64) : Listener RAISES Error, ValueRange
 
@@ -122,6 +132,25 @@ system cannot say.
 
 Close closes the connection.  Closing it twice does nothing.
 
+### ServeTls (RO certFile, keyFile: STR) RAISES Error, ValueRange
+
+ServeTls gives the process the identity a TLS server shows: a
+certificate chain and its private key, PEM files, TLS 1.2 or later;
+no client certificate is asked for.  Error says the files could not
+be read, do not match, or a second identity was given: a process
+has one.
+
+### StartTls (VAR c: Conn ; ms: I64) RAISES Error, ValueRange
+
+StartTls runs the server's TLS handshake on c, a connection Accept
+answered, within ms (0 or less: no limit), after ServeTls.  The
+connection's reads and writes then go through TLS.  A handshake
+that fails or runs out of time closes c and raises Error.
+
+### IsTls (RO c: Conn) : BOOL
+
+IsTls answers whether c speaks TLS.
+
 ### IsOpen (RO c: Conn) : BOOL
 
 IsOpen answers whether c holds a connection not yet closed.
@@ -174,3 +203,24 @@ _(undocumented)_
 ### CPeer (fd: C.Int ; buf: C.MutPtr ; cap: C.SSizeT) : C.SSizeT [REENTRANT]
 
 _(undocumented)_
+
+### TlsServerInit (cert: C.ConstPtr ; key: C.ConstPtr) : C.Int [REENTRANT]
+
+TlsServerInit answers 0, or -1 when the files will not do or an
+identity was given already.
+
+### TlsAccept (fd: C.Int ; ms: C.SSizeT) : C.Int [REENTRANT]
+
+TlsAccept answers the handle, or -1 with fd still the caller's.
+
+### TlsReadTo (h: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT [REENTRANT]
+
+TlsReadTo answers as ReadTo does: -2 when the timeout ran out.
+
+### TlsWrite (h: C.Int ; buf: C.ConstPtr ; n: C.SizeT) : C.SSizeT [REENTRANT]
+
+_(documented with the group below)_
+
+### TlsClose (h: C.Int) : C.Int [REENTRANT]
+
+TlsClose ends the session and closes its socket.

@@ -13,6 +13,11 @@ PROVED BY THE CHECKER -- examined, and nothing refused
 CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut                0
 
+STYLE -- docs/style.md; slow to review, read each
+  IF chains testing one value (a CASE)            5   Esc, EscC, Legend, XAxis, XAxis
+  ORs testing one value (a label list)            0
+  procedures over 60 lines                        7   Render, RenderHeat, RenderTaylor, Legend, XAxis, Chart, +1 more
+
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
   local pools                                     6   CmapHex.scratch, Render.pool, RenderHeat.pool, RenderTaylor.pool, Chart.pool, Panels.pool

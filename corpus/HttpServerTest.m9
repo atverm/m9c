@@ -2,12 +2,16 @@ MODULE HttpServerTest ;
 
 (* HttpServerTest holds what a handler reads a request with and
    answers an error with: HttpServer.Query, Segments and ReplyError,
-   and Json.Quote under the last.  The golden file is
+   and Json.Quote under the last; and that Reply keeps a copy of its
+   text, so a body built in a pool that dies with the handler's frame
+   is still whole when the response is read.  The golden file is
    runtime/test/gold/HttpQuery.gold, written by tools/HttpQueryGold.py:
    Python's urllib decodes and its json quotes.  The server itself is
    held by the httpserver gate, against h11. *)
 
 IMPORT Check ;
+IMPORT DynStr ;
+IMPORT Fmt ;
 IMPORT HttpServer ;
 IMPORT Io ;
 IMPORT Json ;
@@ -117,9 +121,73 @@ EXCEPT
 | IndexError : Check.That (t, 'the quote golden lines differ in length', FALSE)
 END Quotes ;
 
+(* Page is a handler that builds its body in a local pool, which dies
+   when it returns.  It is accepted because Reply copies: when Reply
+   kept the text itself, the checker refused this escape (0.30), and
+   a server's item page sent freed memory under 0.29.3. *)
+PROCEDURE Page (n: I64) : HttpServer.Response =
+VAR
+  scratch : POOL ;
+  body : STR ;
+BEGIN
+  body := Text.Keep (scratch, 'page ' + Fmt.I64Str (n) + ' of the scratch pool') ;
+  RETURN HttpServer.Reply (200, 'text/plain', body)
+END Page ;
+
+(* Blob and File build their argument in a local pool, as Page does. *)
+PROCEDURE Blob (n: I64) : HttpServer.Response =
+VAR
+  scratch : POOL ;
+  b : SLICE OF BYTE ;
+  i : I64 ;
+BEGIN
+  b := NEW (scratch, BYTE, 4) ;
+  FOR i := 0 TO 3 DO b[i] := BYTE (n + i) END ;
+  RETURN HttpServer.ReplyBytes (200, 'application/octet-stream', b)
+EXCEPT
+| ValueRange, IndexError : RETURN HttpServer.Reply (500, 'text/plain', 'Blob')
+END Blob ;
+
+PROCEDURE File (n: I64) : HttpServer.Response =
+VAR
+  scratch : POOL ;
+  path : STR ;
+BEGIN
+  path := Text.Keep (scratch, '/srv/file-' + Fmt.I64Str (n) + '.txt') ;
+  RETURN HttpServer.ReplyFile (path, 'text/plain')
+END File ;
+
+PROCEDURE Copies () =
+VAR
+  r, s : HttpServer.Response ;
+  other : POOL ;
+  junk : STR ;
+BEGIN
+  r := Page (7) ;
+  (* the dead pool's storage is handed out again *)
+  junk := Text.Keep (other, 'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ') ;
+  s := Page (8) ;
+  Check.EqStr (t, 'Reply copies: a body from a dead pool is whole', r.text, 'page 7 of the scratch pool') ;
+  Check.EqStr (t, 'and stays whole after the next reply', s.text, 'page 8 of the scratch pool') ;
+  Check.EqI64 (t, 'Reply carries the status', r.status, 200) ;
+  r := Blob (65) ;
+  junk := Text.Keep (other, 'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY') ;
+  s := Blob (97) ;
+  Check.EqI64 (t, 'ReplyBytes copies: four octets', LEN (r.data), 4) ;
+  Check.EqStr (t, 'and they are whole after the next reply', DynStr.Decoded (other, r.data) + DynStr.Decoded (other, s.data), 'ABCDabcd') ;
+  r := File (3) ;
+  junk := Text.Keep (other, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX') ;
+  s := File (4) ;
+  Check.EqStr (t, 'ReplyFile copies: the path is whole', r.file, '/srv/file-3.txt') ;
+  Check.EqStr (t, 'and the next one too', s.file, '/srv/file-4.txt')
+EXCEPT
+| ValueRange : Check.That (t, 'the octets could not be read as text', FALSE)
+END Copies ;
+
 BEGIN
   Queries () ;
   Paths () ;
   Quotes () ;
+  Copies () ;
   Io.Halt (Check.Done (t, 'HttpServer'))
 END HttpServerTest.

@@ -1,17 +1,22 @@
-REVIEW Tcp -- 12 procedures with a body, 7 of them functions; 12 headings in a DEFINITION
+REVIEW Tcp -- 15 procedures with a body, 8 of them functions; 15 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path               7
-  assignments                                    29
-  arguments                                      40
-  RETURN values                                  12
-  operands of a comparison or an operator        44
+  functions answering on every path               8
+  assignments                                    42
+  arguments                                      52
+  RETURN values                                  13
+  operands of a comparison or an operator        57
   CASE labels                                     0
   THREAD arguments                                0
   CASE over variants, proved total                0
 
 CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut                0
+
+STYLE -- docs/style.md; slow to review, read each
+  IF chains testing one value (a CASE)            0
+  ORs testing one value (a label list)            0
+  procedures over 60 lines                        0
 
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
@@ -30,16 +35,16 @@ DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
 
 TRUSTED -- outside what the checker can see
   UNSAFE units                                    2   ctcp, Tcp
-  foreign procedures                              9
+  foreign procedures                             14
     of them [SERIAL]                              0
-    of them [REENTRANT]                           9
+    of them [REENTRANT]                          14
   THREADs writing STATEFUL state                  0
-  ADR sites (C reading or writing M9 storage)     5   reads in Listen, reads in Connect, writes or reads in Read, reads in Write, writes or reads in Peer
+  ADR sites (C reading or writing M9 storage)     8   reads in Listen, reads in Connect, writes or reads in Read, writes or reads in Read, reads in Write, reads in Write, +2 more
     of them filling a descriptor ([FRESH])        0
 
 COUNTED -- how much there was to check
   CASE statements                                 0
-  RAISE statements                               20
+  RAISE statements                               24
   handlers                                        5
   NEW in the frame                                0
   NEW in a named pool                             0

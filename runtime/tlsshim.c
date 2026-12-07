@@ -440,6 +440,101 @@ int tls_wrap (int fd, const char *host)
   return h;
 }
 
+/* THE SERVER SIDE (2026-12-06, for m9bus's MQTT over TLS: a WIS2
+   node's broker must speak it to WMO's global brokers).
+
+   One server context, made by tls_server_init from a certificate
+   chain and its key, both PEM files, TLS 1.2 or later, no client
+   certificate asked for.  It is set once, under the slot lock, and a
+   second call answers -1: a process serves one identity.  tls_accept
+   runs the server's handshake on a socket the caller has accepted, by
+   a deadline, waiting as the client side waits (a task parks).  Its
+   handle is the client's kind: tls_read_to, tls_write, tls_rcvtimeo
+   and tls_close serve both. */
+static SSL_CTX *server_ctx;
+
+int tls_server_init (const char *cert, const char *key)
+{
+  SSL_CTX *c;
+  int rc = -1;
+  LOCK ();
+  if (server_ctx == NULL) {
+    c = SSL_CTX_new (TLS_server_method ());
+    if (c != NULL) {
+      SSL_CTX_set_min_proto_version (c, TLS1_2_VERSION);
+      if (SSL_CTX_use_certificate_chain_file (c, cert) == 1 &&
+          SSL_CTX_use_PrivateKey_file (c, key, SSL_FILETYPE_PEM) == 1 &&
+          SSL_CTX_check_private_key (c) == 1) {
+        server_ctx = c;
+        rc = 0;
+      } else {
+        SSL_CTX_free (c);
+      }
+    }
+  }
+  UNLOCK ();
+  ERR_clear_error ();
+  return rc;
+}
+
+/* accept_handshake runs SSL_accept to the end, as handshake runs
+   SSL_connect. */
+static int accept_handshake (SSL *ssl, int fd, int nb, int64_t end)
+{
+  int r;
+  int64_t left;
+  for (;;) {
+    ERR_clear_error ();
+    r = SSL_accept (ssl);
+    if (r == 1) return 1;
+    left = -1;
+    if (end >= 0 && (left = end - now_ms ()) <= 0) return 0;
+    if (!nb || !wait_ssl (fd, SSL_get_error (ssl, r), left)) return 0;
+  }
+}
+
+/* tls_accept answers a handle for the server's side of fd, after a
+   handshake ended within ms (ms <= 0: no limit), or -1.  On -1 the fd
+   is the caller's still, open, as it came.  A thread's socket is made
+   non-blocking for the handshake alone, as connect_tls does, so the
+   deadline holds there too. */
+int tls_accept (int fd, int64_t ms)
+{
+  int h, nb, tmp = 0;
+  SSL *ssl;
+  int64_t end = ms > 0 ? now_ms () + ms : -1;
+
+  if (server_ctx == NULL || fd < 0) return -1;
+  h = claim ();
+  if (h < 0) return -1;
+  ssl = SSL_new (server_ctx);
+  if (ssl == NULL) { release (h); return -1; }
+  nb = go_nonblocking (fd);
+#ifndef _WIN32
+  if (!nb && end >= 0) {
+    int f = fcntl (fd, F_GETFL);
+    if (f >= 0 && fcntl (fd, F_SETFL, f | O_NONBLOCK) == 0) tmp = 1;
+  }
+#endif
+  SSL_set_fd (ssl, fd);
+  if (!accept_handshake (ssl, fd, nb || tmp, end))
+  {
+    SSL_free (ssl);
+#ifndef _WIN32
+    if (nb || tmp) fcntl (fd, F_SETFL, fcntl (fd, F_GETFL) & ~O_NONBLOCK);
+#endif
+    release (h);
+    return -1;
+  }
+#ifndef _WIN32
+  if (tmp) fcntl (fd, F_SETFL, fcntl (fd, F_GETFL) & ~O_NONBLOCK);
+#endif
+  slots[h].ssl = ssl;
+  slots[h].fd = fd;
+  slots[h].nb = nb;
+  return h;
+}
+
 /* tls_read and tls_write call again after a wait only on a task's
    handle.  On a thread's, WANT_READ means SO_RCVTIMEO ran out, and
    the answer is -1 as before. */

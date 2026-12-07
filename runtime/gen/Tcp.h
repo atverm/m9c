@@ -29,6 +29,7 @@ struct Tcp_Listener {
 typedef struct Tcp_Conn Tcp_Conn;
 struct Tcp_Conn {
   int64_t fd;
+  int64_t tls;
 };
 
 Tcp_Listener Tcp_Listen (m9_sl_UTF8 addr, int64_t port, int64_t backlog, m9_state *err);
@@ -42,6 +43,9 @@ bool Tcp_ReadFull (Tcp_Conn *c, m9_sl_BYTE *buf, int64_t off, int64_t n, m9_stat
 void Tcp_Write (Tcp_Conn *c, m9_sl_BYTE b, m9_state *err);
 m9_sl_UTF8 Tcp_Peer (m9_pool *pool, Tcp_Conn *c, m9_state *err);
 void Tcp_Close (Tcp_Conn *c, m9_state *err);
+void Tcp_ServeTls (m9_sl_UTF8 certFile, m9_sl_UTF8 keyFile, m9_state *err);
+void Tcp_StartTls (Tcp_Conn *c, int64_t ms, m9_state *err);
+bool Tcp_IsTls (Tcp_Conn *c, m9_state *err);
 bool Tcp_IsOpen (Tcp_Conn *c, m9_state *err);
 
 #endif

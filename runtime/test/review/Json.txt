@@ -13,6 +13,11 @@ PROVED BY THE CHECKER -- examined, and nothing refused
 CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut                0
 
+STYLE -- docs/style.md; slow to review, read each
+  IF chains testing one value (a CASE)            5   DecodeStr, EscapeBody, PString, PClose, PWalk
+  ORs testing one value (a label list)            3   Skip, PSkip, PCompare
+  procedures over 60 lines                        7   ParseNumber, CopyInto, DecodeStr, EmitSorted, Same, PString, +1 more
+
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
   local pools                                    11   ParseNumber.scratch, ReprText.scratch, NumText.scratch, Quote.scratch, DecodeStr.scratch, Compact.scratch, +5 more

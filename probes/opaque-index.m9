@@ -1,0 +1,30 @@
+(* EXPECT: cannot index -- the type Lib.Node is opaque outside Lib *)
+(* An opaque type is no array outside its module either: its parts are
+   the module's (par 3).  The legal form asks Lib.At. *)
+DEFINITION MODULE Lib ;
+TYPE Node ;
+PROCEDURE Make () : PTR Node ;
+PROCEDURE At (n: PTR Node ; i: I64) : I64 RAISES IndexError ;
+END Lib.
+IMPLEMENTATION MODULE Lib ;
+TYPE Node = ARRAY 4 OF I64 ;
+PROCEDURE Make () : PTR Node =
+VAR n : PTR Node ;
+BEGIN
+  n := NEW (Node) ; RETURN n
+END Make ;
+PROCEDURE At (n: PTR Node ; i: I64) : I64 RAISES IndexError =
+BEGIN
+  RETURN n[i]
+END At ;
+END Lib.
+MODULE p ;
+IMPORT Lib ;
+VAR
+  n : PTR Lib.Node ;
+  x : I64 ;
+BEGIN
+  n := Lib.Make () ;
+  x := Lib.At (n, 0) ;
+  x := n[0]
+END p.

@@ -418,16 +418,21 @@ the whole run.
 
 ### Reply (status: I64 ; RO ctype: STR ; RO text: STR) : Response
 
-Reply answers a response carrying text, sent as UTF-8.
+Reply answers a response carrying text, sent as UTF-8.  It keeps
+a copy of text, not text itself, so a handler may build the body
+in a pool that dies with its frame (2026-12-06, after a handler's
+page sent freed memory).
 
 ### ReplyBytes (status: I64 ; RO ctype: STR ; RO data: SLICE OF BYTE) : Response
 
-ReplyBytes answers a response carrying octets as they are.
+ReplyBytes answers a response carrying octets as they are.  It
+keeps a copy of data, as Reply keeps a copy of its text.
 
 ### ReplyFile (RO path: STR ; RO ctype: STR) : Response
 
 ReplyFile answers 200 and the file at path, read as it is sent.
-A file that cannot be read when it is sent is answered 404.
+A file that cannot be read when it is sent is answered 404.  It
+keeps a copy of path, as Reply keeps a copy of its text.
 
 ### ReplyStream (status: I64 ; RO ctype: STR ; p: Producer) : Response
 

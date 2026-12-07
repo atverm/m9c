@@ -21,10 +21,19 @@ DEFINITION MODULE Tcp ;
    writes in that connection's own TASK, so a slow peer holds only
    itself.
 
+   A server may speak TLS (2026-12-06, for m9bus: a WIS2 node's broker
+   speaks MQTT over TLS to WMO's global brokers).  ServeTls gives the
+   process its certificate and key, once.  StartTls runs the server's
+   handshake on a connection Accept answered, and Read, ReadFull,
+   Write, SetReadLimit and Close then go through TLS
+   (runtime/tlsshim.c), the same calls as on a plain connection.  The
+   client's TLS is Http's.
+
    TcpTest holds the calls that need no peer.  runtime/test/tcp.sh
    holds the rest against Python's socket module, the peer M9 did not
    write: octets both ways, half-close, the limits, many connections
-   at once on tasks, and the refusals. *)
+   at once on tasks, and the refusals; TLS against Python's ssl
+   module. *)
 
 EXCEPTION
   Error (RO msg: STR) ;
@@ -47,9 +56,11 @@ TYPE
 
   Conn = RECORD
     fd : I64 ;                 (* the socket; -1 when closed *)
+    tls : I64 ;                (* its TLS handle plus 1; 0: plain TCP,
+                                  so a Conn of zeros is a plain one *)
   END ;
     (* A Conn is one connection.  Nothing outside this module reads
-       fd. *)
+       its fields. *)
 
 PROCEDURE Listen (RO addr: STR ; port: I64 ; backlog: I64) : Listener
   RAISES Error, ValueRange ;
@@ -113,6 +124,22 @@ PROCEDURE Peer (VAR pool: POOL ; RO c: Conn) : STR RAISES ValueRange ;
 PROCEDURE Close (VAR c: Conn) ;
   (* Close closes the connection.  Closing it twice does nothing. *)
 
+PROCEDURE ServeTls (RO certFile, keyFile: STR) RAISES Error, ValueRange ;
+  (* ServeTls gives the process the identity a TLS server shows: a
+     certificate chain and its private key, PEM files, TLS 1.2 or later;
+     no client certificate is asked for.  Error says the files could not
+     be read, do not match, or a second identity was given: a process
+     has one. *)
+
+PROCEDURE StartTls (VAR c: Conn ; ms: I64) RAISES Error, ValueRange ;
+  (* StartTls runs the server's TLS handshake on c, a connection Accept
+     answered, within ms (0 or less: no limit), after ServeTls.  The
+     connection's reads and writes then go through TLS.  A handshake
+     that fails or runs out of time closes c and raises Error. *)
+
+PROCEDURE IsTls (RO c: Conn) : BOOL ;
+  (* IsTls answers whether c speaks TLS. *)
+
 PROCEDURE IsOpen (RO c: Conn) : BOOL ;
   (* IsOpen answers whether c holds a connection not yet closed. *)
 
@@ -163,6 +190,26 @@ PROCEDURE CNoDelay = "tcp_nodelay" (fd: C.Int) : C.Int  [REENTRANT] ;
 PROCEDURE CPeer = "tcp_peer" (fd: C.Int ; buf: C.MutPtr ;
                              cap: C.SSizeT) : C.SSizeT  [REENTRANT] ;
 
+(* The TLS calls are runtime/tlsshim.c's, REENTRANT by its own audit
+   (its header): one shared context each side, a slot table under a
+   mutex held only to claim or release, and a handle's SSL object its
+   owner's.  tls_server_init takes the same mutex. *)
+
+PROCEDURE TlsServerInit = "tls_server_init" (cert: C.ConstPtr ; key: C.ConstPtr) : C.Int  [REENTRANT] ;
+  (* TlsServerInit answers 0, or -1 when the files will not do or an
+     identity was given already. *)
+
+PROCEDURE TlsAccept = "tls_accept" (fd: C.Int ; ms: C.SSizeT) : C.Int  [REENTRANT] ;
+  (* TlsAccept answers the handle, or -1 with fd still the caller's. *)
+
+PROCEDURE TlsReadTo = "tls_read_to" (h: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT  [REENTRANT] ;
+  (* TlsReadTo answers as ReadTo does: -2 when the timeout ran out. *)
+
+PROCEDURE TlsWrite = "tls_write" (h: C.Int ; buf: C.ConstPtr ; n: C.SizeT) : C.SSizeT  [REENTRANT] ;
+
+PROCEDURE TlsClose = "tls_close" (h: C.Int) : C.Int  [REENTRANT] ;
+  (* TlsClose ends the session and closes its socket. *)
+
 END ctcp.
 
 
@@ -172,7 +219,8 @@ UNSAFE IMPLEMENTATION MODULE Tcp ;
    and Smtp are. *)
 
 FROM ctcp IMPORT ListenAt, AcceptWait, ConnectMs, ReadTo, CWrite, CClose,
-                 RcvTimeo, CNoDelay, CPeer ;
+                 RcvTimeo, CNoDelay, CPeer, TlsServerInit, TlsAccept, TlsReadTo,
+                 TlsWrite, TlsClose ;
 IMPORT DynStr ;
 IMPORT Fmt ;
 
@@ -212,6 +260,7 @@ BEGIN
   IF fd = -2 THEN RETURN FALSE END ;
   IF fd < 0 THEN RAISE Error ('tcp: the listener has failed') END ;
   c.fd := fd ;
+  c.tls := 0 ;
   RETURN TRUE
 END Accept ;
 
@@ -248,6 +297,7 @@ BEGIN
   IF c.fd < 0 THEN
     RAISE Error ('tcp: cannot connect to ' + host + ':' + Fmt.I64Str (port))
   END ;
+  c.tls := 0 ;
   RETURN c
 END Connect ;
 
@@ -282,7 +332,11 @@ BEGIN
                  + Fmt.I64Str (off) + ' does not fit a buffer of '
                  + Fmt.I64Str (LEN (buf)))
   END ;
-  n := I64 (ReadTo (C.Int (c.fd), ADR (SLICE (buf, off, max)), C.SizeT (max))) ;
+  IF c.tls > 0 THEN
+    n := I64 (TlsReadTo (C.Int (c.tls - 1), ADR (SLICE (buf, off, max)), C.SizeT (max)))
+  ELSE
+    n := I64 (ReadTo (C.Int (c.fd), ADR (SLICE (buf, off, max)), C.SizeT (max)))
+  END ;
   IF n = -2 THEN RAISE Timeout END ;
   IF n < 0 THEN RAISE Error ('tcp: the connection failed while reading') END ;
   RETURN n
@@ -317,7 +371,11 @@ BEGIN
   at := 0 ;
   WHILE at < LEN (b) DO
     want := LEN (b) - at ;
-    n := I64 (CWrite (C.Int (c.fd), ADR (SLICE (b, at, want)), C.SizeT (want))) ;
+    IF c.tls > 0 THEN
+      n := I64 (TlsWrite (C.Int (c.tls - 1), ADR (SLICE (b, at, want)), C.SizeT (want)))
+    ELSE
+      n := I64 (CWrite (C.Int (c.fd), ADR (SLICE (b, at, want)), C.SizeT (want)))
+    END ;
     IF n <= 0 THEN RAISE Error ('tcp: the connection failed while writing') END ;
     at := at + n
   END
@@ -343,12 +401,47 @@ VAR
   r : I64 ;
 BEGIN
   IF c.fd >= 0 THEN
-    r := I64 (CClose (C.Int (c.fd))) ;
-    c.fd := -1
+    (* a TLS session closes its socket with it *)
+    IF c.tls > 0 THEN r := I64 (TlsClose (C.Int (c.tls - 1))) ELSE r := I64 (CClose (C.Int (c.fd))) END ;
+    c.fd := -1 ;
+    c.tls := 0
   END
 EXCEPT
-| ValueRange : c.fd := -1
+| ValueRange : c.fd := -1 ; c.tls := 0
 END Close ;
+
+PROCEDURE ServeTls (RO certFile, keyFile: STR) RAISES Error, ValueRange =
+VAR
+  cz, kz : SLICE OF BYTE ;
+BEGIN
+  cz := OCTETS (certFile + 0C) ;
+  kz := OCTETS (keyFile + 0C) ;
+  IF I64 (TlsServerInit (ADR (cz), ADR (kz))) # 0 THEN
+    RAISE Error ('tcp: no TLS identity from ' + certFile + ' and ' + keyFile
+                 + ': unreadable, not matching, or one was given already')
+  END
+END ServeTls ;
+
+PROCEDURE StartTls (VAR c: Conn ; ms: I64) RAISES Error, ValueRange =
+VAR
+  w, h : I64 ;
+BEGIN
+  IF c.fd < 0 THEN RAISE Error ('tcp: TLS on a closed connection') END ;
+  IF c.tls > 0 THEN RAISE Error ('tcp: the connection speaks TLS already') END ;
+  w := ms ;
+  IF w < 0 THEN w := 0 END ;
+  h := I64 (TlsAccept (C.Int (c.fd), C.SSizeT (w))) ;
+  IF h < 0 THEN
+    Close (c) ;
+    RAISE Error ('tcp: the TLS handshake failed or ran out of time')
+  END ;
+  c.tls := h + 1
+END StartTls ;
+
+PROCEDURE IsTls (RO c: Conn) : BOOL =
+BEGIN
+  RETURN c.tls > 0
+END IsTls ;
 
 PROCEDURE IsOpen (RO c: Conn) : BOOL =
 BEGIN

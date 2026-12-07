@@ -387,7 +387,9 @@ CONST
     'pool-into-var-by-new',
     'pool-into-local-returned',
     'pool-escape-bare-var',
-    'kept-pool-outer-keeper'
+    'kept-pool-outer-keeper',
+    'opaque-field-select',
+    'opaque-index'
   ] ;
   Cause = [
     'ADR takes the address of a value, which is the one thing the memory rules cannot check',
@@ -740,7 +742,9 @@ CONST
     "the callee stores NEW (pool, ...) in a field of its VAR parameter, so the variable holds storage of the pool it was handed; handed a pool local to the caller, the storage dies at the caller's END while the variable lives on -- the summary missed a NEW and saw only calls, accepted until 2026-11-30 (airgradient's Escape.m9)",
     "a callee filled a local of this procedure from a pool local to it, so the local holds that pool's storage, and the local is returned or copied where it outlives the frame -- the call left the local untainted until 2026-11-30, and the caller read freed memory",
     'a value holding storage of a local pool is assigned whole to a bare VAR or OWN parameter; frame storage there is re-homed at exit, but a local pool is freed and never re-homed -- accepted until 2026-11-30',
-    'a KEPT argument holds storage of a local pool, and the call also hands over a VAR or OWN argument that outlives this frame, where the callee may keep it; another frame value among the arguments no longer excuses it, since a local pool is freed at the END and never re-homed -- accepted until 2026-11-30'
+    'a KEPT argument holds storage of a local pool, and the call also hands over a VAR or OWN argument that outlives this frame, where the callee may keep it; another frame value among the arguments no longer excuses it, since a local pool is freed at the END and never re-homed -- accepted until 2026-11-30',
+    "the type is opaque in its module's definition (TYPE T ;), so its fields are that module's alone; the checker saw the implementation's RECORD and passed the selection, and the generator refused it as unsupported -- until 2026-12-06 (Json.Node)",
+    "the type is opaque in its module's definition (TYPE T ;), so its parts are that module's alone, an array or not; the checker named the hidden type's kind instead -- until 2026-12-06"
   ] ;
   Fix = [
     'put the procedure in an UNSAFE module, or pass a SLICE/VAR instead of an address (par 7)',
@@ -1093,7 +1097,9 @@ CONST
     "hand the call a pool that lives as long as the variable -- the caller's own POOL parameter or a module pool -- or keep the result in a local of the same procedure (par 4.3)",
     'fill it from a pool the caller hands in, through a VAR pool parameter of your own, or read what you need from the local before the frame ends (par 4.3)',
     "allocate in the caller's pool, handed in as a VAR pool parameter, or in the frame (NEW with no pool), which is re-homed (par 4.3)",
-    "allocate the kept value in a pool that lives as long as the outer argument -- the caller's own POOL parameter or a module pool (par 4.1, 4.3)"
+    "allocate the kept value in a pool that lives as long as the outer argument -- the caller's own POOL parameter or a module pool (par 4.1, 4.3)",
+    "ask the module: its procedures read what the type holds (Json.NumText, Json.AsI64, Json.Count for a Json.Node); docs/modules/<M>.md lists them (par 3)",
+    "ask the module: its procedures read the parts (docs/modules/<M>.md, par 3)"
   ] ;
 
 VAR

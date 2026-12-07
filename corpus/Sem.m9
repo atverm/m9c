@@ -6290,6 +6290,44 @@ BEGIN
   END
 END SelRefuse ;
 
+(* OpaqueRefuse refuses a field or a subscript of an opaque type
+   seen from outside its module, and answers whether it did: tmod, or
+   the qualident's own module, names the module the type is in.  The
+   checker loads the implementation too, so the type resolves to its
+   RECORD and the selection passed; the generator, which sees only the
+   definition, refused it as `unsupported yet' (Json.Node, found in a
+   port 2026-12-06). *)
+PROCEDURE OpaqueRefuse (d: PTR Ast.Node ; RO ctx: UTF ; sel: PTR Ast.Node ;
+                        dk: Ast.Kid ; RO tmod: UTF) : BOOL =
+VAR
+  owner, name : UTF ;
+  m : I64 ;
+BEGIN
+  IF dk IS SOME bn THEN
+    IF bn.kind # Ast.NQualident THEN RETURN FALSE END ;
+    IF Text.BLen (bn.bu) > 0 THEN
+      owner := bn.au ; name := bn.bu
+    ELSE
+      owner := tmod ; name := bn.au
+    END
+  ELSE
+    RETURN FALSE
+  END ;
+  IF Text.BLen (owner) = 0 OR Text.Eq (owner, curMod) THEN RETURN FALSE END ;
+  m := FindMod (owner) ;
+  IF m < 0 THEN RETURN FALSE END ;
+  IF NOT IsOpaqueIn (m, name) THEN RETURN FALSE END ;
+  IF sel.kind = Ast.NSelField THEN
+    ErrN (d, ctx, S5 (Print.ExprTextUtf (SOME (d)), ': no field ', sel.au,
+      Cat (' -- the type ', Qualify (owner, name)),
+      Cat (' is opaque; its fields are reached only inside ', owner)))
+  ELSE
+    ErrN (d, ctx, S4 (Print.ExprTextUtf (SOME (d)), ': cannot index -- the type ',
+      Qualify (owner, name), Cat (' is opaque outside ', owner)))
+  END ;
+  RETURN TRUE
+END OpaqueRefuse ;
+
 PROCEDURE SelWalk (d: PTR Ast.Node ; RO ctx: UTF ; start: Ast.Kid ;
                    from: I64) : Ast.Kid =
 VAR
@@ -6359,6 +6397,7 @@ BEGIN
         RETURN NONE
       END ;
       IF d.kids[j] IS SOME sel THEN
+        IF OpaqueRefuse (d, ctx, sel, declN, tmod) THEN RETURN NONE END ;
         IF sel.kind = Ast.NSelField THEN
           IF r.kind = Ast.NRecordType THEN
             declN := InMod (FieldTypeOf (r, sel.au), tmod) ;
