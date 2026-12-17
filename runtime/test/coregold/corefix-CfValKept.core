@@ -1,0 +1,29 @@
+  proc CfValKept.Make (<void>)
+12:    param VAR pool : POOL
+12:    param RO KEPT name : SLICE OF <u8>
+12:    param VAR out : PTR CfValKept.Box   ; pool
+14:    t1 := alloc pool pool : PTR CfValKept.Box   ; NEW
+14:    out := t1
+15:    store out^.name := name : SLICE OF <u8>   ; own
+  endproc
+  proc CfValKept.Run (<void>)
+18:    param VAR pool : POOL
+18:    param m : PROCEDURE (VAR POOL ; RO KEPT SLICE OF <u8> ; VAR PTR CfValKept.Box)
+18:    param RO stem : SLICE OF <u8>
+18:    param VAR out : PTR CfValKept.Box   ; pool
+    local name : SLICE OF <u8>
+21:    t1 := lit
+21:    t2 := call Text.CatUtf (pool, stem, t1) : SLICE OF <u8>   ; proc
+21:    name := t2
+22:    call m (pool, name, out)   ; value
+  endproc
+  proc CfValKept body (<void>)
+28:    t1 := alloc pool mpool   ; NEW
+    global module mpool : POOL : PTR CfValKept.Box
+    global module b : PTR CfValKept.Box
+28:    b := t1
+29:    t2 := lit
+29:    call CfValKept.Run -,-,-,in:mpool (mpool, Make, t2, b)   ; proc
+30:    t3 := load b^.name : SLICE OF <u8>
+30:    call Io.WriteLineUtf (t3)   ; proc
+  endproc

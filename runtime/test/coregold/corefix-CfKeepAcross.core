@@ -1,0 +1,46 @@
+  proc CfKeepAcross.Fill (<void>)
+13:    param VAR b : CfHolder.Box   ; pool
+13:    param i : I64
+15:    t1 := lit
+15:    t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+15:    t3 := alloc frame (t1, t2)   ; concat
+15:    call CfHolder.Add of:b,- (b, t3)   ; proc
+  endproc
+  proc CfKeepAcross.Mark (<void>)
+18:    param i : I64
+20:    t1 := lit
+20:    t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+20:    t3 := alloc frame (t1, t2)   ; concat
+20:    call CfHolder.Stamp (t3)   ; proc
+  endproc
+  proc CfKeepAcross.Good (<void>)
+23:    param VAR b : CfHolder.Box   ; pool
+25:    t1 := lit
+25:    call CfHolder.Add of:b,- (b, t1)   ; proc
+26:    t2 := lit
+26:    call CfHolder.Stamp (t2)   ; proc
+  endproc
+  proc CfKeepAcross body (<void>)
+29:    try
+      global module pool : POOL
+      global module box : CfHolder.Box
+30:      call CfHolder.Init -,module (pool, box)   ; proc
+31:      call CfKeepAcross.Fill module,- (box, #)   ; proc
+32:      call CfKeepAcross.Fill module,- (box, #)   ; proc
+33:      call CfKeepAcross.Mark (#)   ; proc
+34:      call CfKeepAcross.Good module (box)   ; proc
+35:      t1 := load box^.names[] : SLICE OF <u8>
+35:      t2 := lit
+35:      t3 := alloc frame (t1, t2)   ; concat
+35:      t4 := load box^.names[] : SLICE OF <u8>
+35:      t5 := alloc frame (t3, t4)   ; concat
+35:      t6 := lit
+35:      t7 := alloc frame (t5, t6)   ; concat
+35:      t8 := call CfHolder.Last : SLICE OF <u8>   ; proc
+35:      t9 := alloc frame (t7, t8)   ; concat
+35:      call Io.WriteLineUtf (t9)   ; proc
+37:    handler   ; IndexError, ValueRange
+37:      t10 := lit
+37:      call Io.WriteLineUtf (t10)   ; proc
+29:    endtry
+  endproc

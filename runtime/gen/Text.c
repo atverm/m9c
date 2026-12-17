@@ -10529,7 +10529,7 @@ static m9_sl_BYTE Text_FromBase64Oct (m9_sl_BYTE s, m9_state *err);
 
 int64_t Text_BLen (m9_sl_UTF8 u, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10548,7 +10548,7 @@ L_ret: ;
 
 uint8_t Text_BAt (m9_sl_UTF8 u, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10570,7 +10570,7 @@ L_ret: ;
 
 uint32_t Text_BChar (m9_sl_UTF8 u, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10609,7 +10609,7 @@ L_ret: ;
 
 bool Text_BIs (m9_sl_UTF8 u, int64_t i, uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10634,7 +10634,7 @@ L_ret: ;
 
 int64_t Text_CpCount (m9_sl_UTF8 u, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10660,7 +10660,7 @@ L_ret: ;
 
 m9_sl_CHAR Text_Chars (m9_sl_UTF8 u, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10708,7 +10708,7 @@ L_ret: ;
 
 uint32_t Text_CpAt (m9_sl_UTF8 u, int64_t x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10768,7 +10768,7 @@ L_ret: ;
 
 uint32_t Text_NextCp (m9_sl_UTF8 u, int64_t *at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10869,7 +10869,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_ToUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10890,7 +10890,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_FromUtf (m9_sl_UTF8 u, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10911,7 +10911,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_FromUtf8 (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10932,7 +10932,7 @@ L_ret: ;
 
 bool Text_EqUtf (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10976,7 +10976,7 @@ L_ret: ;
 
 int64_t Text_CompareUtf (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11039,7 +11039,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_NextGr (m9_sl_UTF8 u, int64_t *at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11159,7 +11159,7 @@ L_ret: ;
 
 int64_t Text_GrCount (m9_sl_UTF8 u, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11197,7 +11197,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_GrAt (m9_sl_UTF8 u, int64_t x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11258,7 +11258,7 @@ L_ret: ;
 
 int64_t Text_FindUtf (m9_sl_UTF8 hay, m9_sl_UTF8 needle, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11278,7 +11278,7 @@ L_ret: ;
 
 int64_t Text_FindCharUtf (m9_sl_UTF8 s, uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11301,7 +11301,7 @@ L_ret: ;
 
 int64_t Text_LastCharUtf (m9_sl_UTF8 s, uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11346,7 +11346,7 @@ L_ret: ;
 
 bool Text_ContainsUtf (m9_sl_UTF8 hay, m9_sl_UTF8 needle, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11366,7 +11366,7 @@ L_ret: ;
 
 bool Text_StartsWithUtf (m9_sl_UTF8 s, m9_sl_UTF8 prefix, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11407,7 +11407,7 @@ L_ret: ;
 
 bool Text_EndsWithUtf (m9_sl_UTF8 s, m9_sl_UTF8 suffix, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11448,7 +11448,7 @@ L_ret: ;
 
 int64_t Text_CountCharUtf (m9_sl_UTF8 s, uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11493,7 +11493,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_TrimUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11517,7 +11517,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_TrimLeftUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11562,7 +11562,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_TrimRightUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11607,7 +11607,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 Text_SplitUtf (m9_sl_UTF8 s, uint32_t sep, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -11688,7 +11688,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 Text_FieldsUtf (m9_sl_UTF8 s, uint32_t sep, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -11763,7 +11763,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_JoinUtf (m9_sl_m9_sl_UTF8 parts, m9_sl_UTF8 sep, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11854,7 +11854,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_ReplaceUtf (m9_sl_UTF8 s, m9_sl_UTF8 old, m9_sl_UTF8 by, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11954,7 +11954,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_LowerUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12023,7 +12023,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_UpperUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12092,7 +12092,7 @@ L_ret: ;
 
 int64_t Text_IndexOfUtf (m9_sl_m9_sl_UTF8 among, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12131,7 +12131,7 @@ L_ret: ;
 
 bool Text_OneOfUtf (m9_sl_UTF8 s, m9_sl_m9_sl_UTF8 among, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12151,7 +12151,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_KeepUtf (m9_pool *pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12172,7 +12172,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_CatUtf (m9_pool *pool, m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12193,7 +12193,7 @@ L_ret: ;
 
 bool Text_MatchUtf (m9_sl_UTF8 pattern, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12286,7 +12286,7 @@ L_ret: ;
 
 bool Text_AllInUtf (m9_sl_UTF8 s, m9_sl_UTF8 set, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12336,7 +12336,7 @@ L_ret: ;
 
 bool Text_AllDigitsUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12356,7 +12356,7 @@ L_ret: ;
 
 bool Text_AllLowerUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12376,7 +12376,7 @@ L_ret: ;
 
 bool Text_AllUpperUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12396,7 +12396,7 @@ L_ret: ;
 
 bool Text_AllAlnumUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12416,7 +12416,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_ToBase64Utf (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12564,7 +12564,7 @@ L_ret: ;
 
 m9_sl_UTF8 Text_ToBase64UrlUtf (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12656,7 +12656,7 @@ L_ret: ;
 
 m9_sl_BYTE Text_FromBase64Utf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -12677,7 +12677,7 @@ L_ret: ;
 
 m9_sl_BYTE Text_FromBase64UrlUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -12789,7 +12789,7 @@ L_ret: ;
 
 static int64_t Text_CaseFind (m9_sl_I64 from, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12844,7 +12844,7 @@ L_ret: ;
 
 static bool Text_IsCont (uint8_t b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12863,7 +12863,7 @@ L_ret: ;
 
 static uint32_t Text_Scalar (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12894,7 +12894,7 @@ L_ret: ;
 
 static int64_t Text_GrClass (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12951,7 +12951,7 @@ L_ret: ;
 
 static bool Text_IsCtl (int64_t g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12970,7 +12970,7 @@ L_ret: ;
 
 static bool Text_Joins (int64_t p, int64_t q, bool conj, bool zwj, int64_t ri, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13055,7 +13055,7 @@ L_ret: ;
 
 static int64_t Text_OctFind (m9_sl_BYTE h, m9_sl_BYTE n, int64_t from, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13087,7 +13087,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Text_CharUtf (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13113,7 +13113,7 @@ L_ret: ;
 
 static bool Text_OctBlank (uint8_t b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13132,7 +13132,7 @@ L_ret: ;
 
 static int64_t Text_Oc (m9_sl_UTF8 u, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13152,7 +13152,7 @@ L_ret: ;
 
 static int64_t Text_SetEndUtf (m9_sl_UTF8 pat, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13212,7 +13212,7 @@ L_ret: ;
 
 static bool Text_InSetUtf (m9_sl_UTF8 pat, int64_t a, int64_t b, uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13271,7 +13271,7 @@ L_ret: ;
 
 static int64_t Text_TakesUtf (m9_sl_UTF8 pat, int64_t p, uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13348,7 +13348,7 @@ L_ret: ;
 
 static int64_t Text_B64ValB (int64_t b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13396,7 +13396,7 @@ L_ret: ;
 
 static m9_sl_BYTE Text_FromBase64Oct (m9_sl_BYTE s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;

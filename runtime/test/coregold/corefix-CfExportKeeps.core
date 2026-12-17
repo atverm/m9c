@@ -1,0 +1,33 @@
+  proc CfExportKeeps.Put (<void>)
+18:    param RO KEPT s : SLICE OF <u8>
+    global module saved : SLICE OF <u8>
+20:    saved := s
+  endproc
+  proc CfExportKeeps.Inner (<void>)
+23:    param VAR n : PTR CfExportKeeps.Node   ; pool
+25:    t1 := load n^.kid : OPT PTR CfExportKeeps.Node
+25:    calc t1   ; IS
+25:    if #
+25:      k := load t1 : PTR CfExportKeeps.Node   ; IS SOME
+25:      t2 := load k^.name : SLICE OF <u8>
+25:      call CfExportKeeps.Put (t2)   ; proc
+25:    end
+  endproc
+  proc CfExportKeeps.Load (<void>)
+28:    param VAR root : PTR CfExportKeeps.Node   ; pool
+30:    t1 := load root^.kid : OPT PTR CfExportKeeps.Node
+30:    calc t1   ; IS
+30:    if #
+30:      k := load t1 : PTR CfExportKeeps.Node   ; IS SOME
+30:      call CfExportKeeps.Inner of:root (k)   ; proc
+30:    end
+  endproc
+  proc CfExportKeeps.Saved (SLICE OF <u8>)
+    global module saved : SLICE OF <u8>
+35:    return saved
+  endproc
+  proc CfExportKeeps body (<void>)
+39:    t1 := lit
+    global module saved : SLICE OF <u8>
+39:    saved := t1
+  endproc

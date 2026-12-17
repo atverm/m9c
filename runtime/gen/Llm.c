@@ -238,7 +238,7 @@ static void *m9_thr_Llm_Asker (void *p, m9_pool *pool)
 
 void Llm_Init (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, m9_sl_UTF8 url, m9_sl_UTF8 model, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -271,7 +271,7 @@ L_ret: ;
 
 void Llm_System (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, m9_sl_UTF8 text, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -293,7 +293,7 @@ L_ret: ;
 
 void Llm_User (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, m9_sl_UTF8 text, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -315,7 +315,7 @@ L_ret: ;
 
 void Llm_UserImage (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, m9_sl_UTF8 text, m9_sl_UTF8 mime, m9_sl_BYTE image, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -343,7 +343,7 @@ L_ret: ;
 
 void Llm_Tool (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, m9_sl_UTF8 name, m9_sl_UTF8 description, m9_sl_UTF8 parameters, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -416,7 +416,7 @@ L_ret: ;
 
 void Llm_ToolResult (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, m9_sl_UTF8 callId, m9_sl_UTF8 content, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -441,7 +441,7 @@ L_ret: ;
 
 void Llm_Assistant (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, Llm_Reply *r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -502,7 +502,7 @@ L_ret: ;
 
 void Llm_Expect (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, m9_sl_UTF8 name, m9_sl_UTF8 schema, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -577,7 +577,7 @@ L_ret: ;
 
 void Llm_Free (Llm_Chat *c, m9_pool *c_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -598,7 +598,7 @@ L_ret: ;
 
 int64_t Llm_Messages (Llm_Chat *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -617,7 +617,7 @@ L_ret: ;
 
 m9_sl_UTF8 Llm_Body (Llm_Chat *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -638,7 +638,7 @@ L_ret: ;
 
 void Llm_Send (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, Llm_Reply *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -709,7 +709,7 @@ L_ret: ;
 
 void Llm_Parse (m9_pool *pool, m9_sl_UTF8 doc, Llm_Reply *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -885,7 +885,7 @@ L_ret: ;
 
 Http_Stream * Llm_Stream (m9_pool *pool, Llm_Chat *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -956,7 +956,7 @@ L_ret: ;
 
 bool Llm_Next (m9_pool *pool, Http_Stream * *s, m9_pool *s_pool, Llm_Delta *d, m9_pool *d_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -977,7 +977,7 @@ bool Llm_Next (m9_pool *pool, Http_Stream * *s, m9_pool *s_pool, Llm_Delta *d, m
   (*d).reasoningTokens = INT64_C(0);
   for (;;) {
     M9_YCHK ();
-    bool m9t3 = (!Http_NextLine (&(scratch), s, s_pool, &(line), err));
+    bool m9t3 = (!Http_NextLine (&(scratch), s, m9_pool_of ((const void *) ((*s)), s_pool), &(line), err));
     if (err->exc) { m9ln = 525; goto L_hdl_m9t1; };
     if (m9t3) {
       { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s79, 30 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s79, 30 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
@@ -1001,7 +1001,7 @@ bool Llm_Next (m9_pool *pool, Http_Stream * *s, m9_pool *s_pool, Llm_Delta *d, m
       bool m9t8 = Text_EqUtf (data, ((m9_sl_UTF8){ (uint8_t *) m9s81, 6 }), err);
       if (err->exc) { m9ln = 534; goto L_hdl_m9t1; };
       if (m9t8) {
-        Http_CloseStream (s, s_pool, err);
+        Http_CloseStream (s, m9_pool_of ((const void *) ((*s)), s_pool), err);
         if (err->exc) { m9ln = 535; goto L_hdl_m9t1; };
         err->res = m9res;
         m9ret = false;
@@ -1014,7 +1014,7 @@ bool Llm_Next (m9_pool *pool, Http_Stream * *s, m9_pool *s_pool, Llm_Delta *d, m
       { Json_Node * e = Json_Field (doc, ((m9_sl_UTF8){ (uint8_t *) m9s82, 5 }), err);
       if (err->exc) { m9ln = 539; goto L_hdl_m9t1; };
       if (e != NULL) {
-        Http_CloseStream (s, s_pool, err);
+        Http_CloseStream (s, m9_pool_of ((const void *) ((*s)), s_pool), err);
         if (err->exc) { m9ln = 540; goto L_hdl_m9t1; };
         {
           __auto_type m9t9 = Llm_ErrorText (data, err);
@@ -1054,7 +1054,7 @@ bool Llm_Next (m9_pool *pool, Http_Stream * *s, m9_pool *s_pool, Llm_Delta *d, m
               bool m9t12 = (!Json_IsNull (tc, err));
               if (err->exc) { m9ln = 551; goto L_hdl_m9t1; };
               if (m9t12) {
-                Http_CloseStream (s, s_pool, err);
+                Http_CloseStream (s, m9_pool_of ((const void *) ((*s)), s_pool), err);
                 if (err->exc) { m9ln = 552; goto L_hdl_m9t1; };
                 { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s89, 20 })) m9t13 = ((m9_sl_UTF8){ (uint8_t *) m9s89, 20 }); err->s[0].p = m9t13.p; err->s[0].len = m9t13.len; m9_pay_keep (err, 0, sizeof (*m9t13.p)); }
                 m9_raise (err, &Llm_FormatError);
@@ -1065,7 +1065,7 @@ bool Llm_Next (m9_pool *pool, Http_Stream * *s, m9_pool *s_pool, Llm_Delta *d, m
           } }
         } }
       } else {
-        Http_CloseStream (s, s_pool, err);
+        Http_CloseStream (s, m9_pool_of ((const void *) ((*s)), s_pool), err);
         if (err->exc) { m9ln = 559; goto L_hdl_m9t1; };
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s90, 23 })) m9t14 = ((m9_sl_UTF8){ (uint8_t *) m9s90, 23 }); err->s[0].p = m9t14.p; err->s[0].len = m9t14.len; m9_pay_keep (err, 0, sizeof (*m9t14.p)); }
         m9_raise (err, &Llm_FormatError);
@@ -1104,7 +1104,7 @@ L_hdl_m9t1: ;
     int64_t row = err->i[0]; (void) row;
     int64_t col = err->i[1]; (void) col;
     err->exc = NULL;
-    Http_CloseStream (s, s_pool, err);
+    Http_CloseStream (s, m9_pool_of ((const void *) ((*s)), s_pool), err);
     if (err->exc) { m9ln = 574; goto L_ret; };
     { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s95, 26 }), m9_utf_of_i64 (err->res, (int64_t) (row), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s96, 1 }), err), m9_utf_of_i64 (err->res, (int64_t) (col), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s97, 2 }), err), m, err), ((m9_sl_UTF8){ (uint8_t *) m9s98, 1 }), err)) m9t16 = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s95, 26 }), m9_utf_of_i64 (err->res, (int64_t) (row), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s96, 1 }), err), m9_utf_of_i64 (err->res, (int64_t) (col), 0, 0, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s97, 2 }), err), m, err), ((m9_sl_UTF8){ (uint8_t *) m9s98, 1 }), err); err->s[0].p = m9t16.p; err->s[0].len = m9t16.len; m9_pay_keep (err, 0, sizeof (*m9t16.p)); }
     m9_raise (err, &Llm_FormatError);
@@ -1115,7 +1115,7 @@ L_hdl_m9t1: ;
   if (err->exc == &Json_TypeMismatch) {
     m9_sl_UTF8 m = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) m;
     err->exc = NULL;
-    Http_CloseStream (s, s_pool, err);
+    Http_CloseStream (s, m9_pool_of ((const void *) ((*s)), s_pool), err);
     if (err->exc) { m9ln = 577; goto L_ret; };
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s99, 21 }), m, err)) m9t17 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s99, 21 }), m, err); err->s[0].p = m9t17.p; err->s[0].len = m9t17.len; m9_pay_keep (err, 0, sizeof (*m9t17.p)); }
     m9_raise (err, &Llm_FormatError);
@@ -1139,7 +1139,7 @@ L_ret: ;
 
 void Llm_Collect (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, Http_Stream * *s, m9_pool *s_pool, Llm_Reply *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1162,7 +1162,7 @@ void Llm_Collect (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, Http_Stream * *s,
   (*r).completionTokens = INT64_C(0);
   (*r).reasoningTokens = INT64_C(0);
   for (;;) {
-    bool m9t1 = Llm_Next (&(scratch), s, s_pool, &(d), err->res, err);
+    bool m9t1 = Llm_Next (&(scratch), s, m9_pool_of ((const void *) ((*s)), s_pool), &(d), err->res, err);
     if (err->exc) { m9ln = 594; goto L_ret; };
     if (!(m9t1)) break;
     M9_YCHK ();
@@ -1234,7 +1234,7 @@ L_ret: ;
 
 void Llm_Batch (m9_pool *pool, Llm_Chat *c, m9_sl_m9_sl_UTF8 prompts, int64_t inFlight, m9_sl_m9_sl_UTF8 *answers, m9_sl_m9_sl_UTF8 *errors, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1315,7 +1315,7 @@ L_ret: ;
 
 static void Llm_Say (m9_pool *pool, Llm_Chat *c, m9_pool *c_pool, m9_sl_UTF8 role, m9_sl_UTF8 text, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1340,7 +1340,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Llm_BodyOf (Llm_Chat *c, bool stream, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1392,7 +1392,7 @@ L_ret: ;
 
 static Json_Node * Llm_Member (Json_Node * obj, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1420,7 +1420,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Llm_TextOf (m9_pool *pool, Json_Node * obj, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1471,7 +1471,7 @@ L_ret: ;
 
 static int64_t Llm_CountOf (Json_Node * obj, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1526,7 +1526,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Llm_Shown (m9_sl_UTF8 body, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1554,7 +1554,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Llm_ErrorText (m9_sl_UTF8 body, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1642,7 +1642,7 @@ L_ret: ;
 
 static void Llm_Size (Llm_Results *o, m9_pool *o_pool, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1671,7 +1671,7 @@ L_ret: ;
 
 static void Llm_Put (Llm_Results *o, m9_pool *o_pool, int64_t k, m9_sl_UTF8 answer, m9_sl_UTF8 error, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1710,7 +1710,7 @@ L_ret: ;
 
 static void Llm_Ended (Llm_Results *o, m9_pool *o_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1736,7 +1736,7 @@ L_ret: ;
 
 static void Llm_AwaitEnded (Llm_Results *o, m9_pool *o_pool, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1761,7 +1761,7 @@ L_ret: ;
 
 static void Llm_CopyOut (Llm_Results *o, m9_pool *o_pool, m9_pool *pool, m9_sl_m9_sl_UTF8 *answers, m9_sl_m9_sl_UTF8 *errors, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1818,7 +1818,7 @@ L_ret: ;
 
 static void Llm_AskOne (Llm_Job *j, m9_pool *j_pool, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1948,7 +1948,7 @@ L_ret: ;
 
 static void Llm_Asker (Llm_Job *j, m9_pool *j_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

@@ -1,0 +1,5 @@
+  proc GfHpB.Zero (<void>)
+17:    param VAR v : GfHpB.V
+19:    store v.n := # : I64
+20:    store v.ok := # : BOOL
+  endproc

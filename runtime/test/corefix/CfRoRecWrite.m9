@@ -1,0 +1,34 @@
+MODULE CfRoRecWrite ;
+(* The checker accepts this (m9c 0.30.1).  The core's interpreter has one
+   finding, in Work (coregold).  The read-only
+   record of settings holds a vector of numbers.  Work copies the
+   record into a job and writes an element of the vector through the
+   copy: the write lands in what the record lends. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Settings = RECORD dt : F64 ; limits : SLICE OF F64 END ;
+  Job = RECORD s : Settings ; out : SLICE OF F64 END ;
+
+PROCEDURE Work (VAR pool: POOL ; RO KEPT s: Settings) : F64 RAISES IndexError =
+VAR job : Job ;
+BEGIN
+  job.s := s ;
+  job.out := NEW (pool, F64, 2) ;
+  job.out[0] := 1.0 ;
+  job.s.limits[0] := 9.0 ;
+  RETURN job.s.dt + job.out[0]
+END Work ;
+
+PROCEDURE Main () RAISES IndexError =
+VAR pool : POOL ; s : Settings ;
+BEGIN
+  s.dt := 0.5 ; s.limits := NEW (pool, F64, 2) ;
+  Io.WriteLine (Fmt.Short (Work (pool, s) + s.limits[0]))
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CfRoRecWrite.

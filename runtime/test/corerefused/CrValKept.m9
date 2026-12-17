@@ -1,0 +1,31 @@
+MODULE CrValKept ;
+(* The core's interpreter refuses Run (coregold).  It calls a maker
+   through a procedure value and hands its KEPT parameter a text of its
+   own frame.  The maker may keep the text in the pool of the call,
+   which is the caller's and outlives the frame. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Box = RECORD name : STR END ;
+  Maker = PROCEDURE (VAR pool: POOL ; RO KEPT name: STR ; VAR out: PTR Box) ;
+
+PROCEDURE Make (VAR pool: POOL ; RO KEPT name: STR ; VAR out: PTR Box) =
+BEGIN
+  out := NEW (pool, Box) ;
+  out.name := name
+END Make ;
+
+PROCEDURE Run (VAR pool: POOL ; m: Maker ; n: I64 ; VAR out: PTR Box) =
+VAR name : STR ;
+BEGIN
+  name := 'store-' + Fmt.I64Str (n) ;
+  m (pool, name, out)
+END Run ;
+
+VAR mpool : POOL ; b : PTR Box IN mpool ;
+
+BEGIN
+  b := NEW (mpool, Box) ;
+  Run (mpool, Make, 7, b) ;
+  Io.WriteLine (b.name)
+END CrValKept.

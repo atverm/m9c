@@ -1,7 +1,17 @@
-(* EXPECT: cannot be stored through r *)
+(* EXPECT: storage of this activation (a concatenation) stored into what r leads to *)
 MODULE m ;
+(* This probe stores a string built in the frame into a field of a
+   record reached through a pointer.  The exit tests the pointers a
+   VAR parameter's own variable holds, and the string is not one of
+   them.  The legal form comes first: the field of a VAR record held
+   in place is the variable's own, and the frame goes to the caller
+   with it (the rule follows the generator since 2026-12-11). *)
 TYPE Rec = RECORD name : STR END ;
-PROCEDURE Store (VAR r: Rec ; RO a: STR ; RO b: STR) =
+PROCEDURE Legal (VAR r: Rec ; RO a: STR ; RO b: STR) =
+BEGIN
+  r.name := a + b
+END Legal ;
+PROCEDURE Store (VAR r: PTR Rec ; RO a: STR ; RO b: STR) =
 BEGIN
   r.name := a + b
 END Store ;

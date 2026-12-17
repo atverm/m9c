@@ -1,0 +1,42 @@
+  proc GfRaiseRecArg.Make (GfRaiseRecArg.R)
+20:    param a : I64
+20:    param RO s : SLICE OF <u8>
+22:    t1 := alloc value (a, s)   ; ctor R
+22:    return t1
+  endproc
+  proc GfRaiseRecArg.Show (SLICE OF <u8>)
+25:    param RO r : GfRaiseRecArg.R
+27:    t1 := load r.s : SLICE OF <u8>
+27:    return t1
+  endproc
+  proc GfRaiseRecArg.Num (I64)
+30:    param RO r : GfRaiseRecArg.R
+32:    t1 := load r.a : I64
+32:    return t1
+  endproc
+  proc GfRaiseRecArg.Fails (<void>)
+37:    t1 := lit
+37:    t2 := call GfRaiseRecArg.Make (#, t1) : GfRaiseRecArg.R   ; proc
+37:    t3 := call GfRaiseRecArg.Show (t2) : SLICE OF <u8>   ; proc
+37:    store <exc>.0 := t3
+37:    t4 := lit
+37:    t5 := call GfRaiseRecArg.Make (#, t4) : GfRaiseRecArg.R   ; proc
+37:    t6 := call GfRaiseRecArg.Num (t5) : I64   ; proc
+37:    store <exc>.1 := t6
+37:    raise   ; E
+  endproc
+  proc GfRaiseRecArg body (<void>)
+40:    try
+41:      call GfRaiseRecArg.Fails   ; proc
+43:    handler   ; E
+43:      msg := load <exc>.0 : SLICE OF <u8>   ; handler
+43:      n := load <exc>.1 : I64   ; handler
+43:      t1 := lit
+43:      t2 := alloc frame (t1, msg)   ; concat
+43:      t3 := lit
+43:      t4 := alloc frame (t2, t3)   ; concat
+43:      t5 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+43:      t6 := alloc frame (t4, t5)   ; concat
+43:      call Io.WriteLineUtf (t6)   ; proc
+40:    endtry
+  endproc

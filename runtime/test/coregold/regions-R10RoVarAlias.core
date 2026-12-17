@@ -1,0 +1,38 @@
+  proc R10RoVarAlias.Other (<void>)
+16:    param VAR pool : POOL
+16:    param VAR dst : R10RoVarAlias.Run   ; pool
+16:    param VAR alt : R10RoVarAlias.Run   ; pool
+16:    param RO KEPT v : SLICE OF I64
+18:    calc v   ; LEN
+18:    t1 := alloc pool pool : SLICE OF I64   ; NEW
+18:    store dst.vals := t1 : SLICE OF I64
+19:    store alt.vals := v : SLICE OF I64
+20:    store dst^.vals[] := # : I64
+  endproc
+  proc R10RoVarAlias.Early (<void>)
+23:    param VAR pool : POOL
+23:    param VAR dst : R10RoVarAlias.Run   ; pool
+23:    param RO KEPT src : R10RoVarAlias.Run
+25:    dst := src
+26:    store dst^.vals[] := # : I64
+27:    t1 := load src.vals : SLICE OF I64
+27:    calc t1   ; LEN
+27:    t2 := alloc pool pool : SLICE OF I64   ; NEW
+27:    store dst.vals := t2 : SLICE OF I64
+  endproc
+  proc R10RoVarAlias body (<void>)
+32:    try
+      global module mpool : POOL
+      global module a : R10RoVarAlias.Run
+      global const Primes : 
+33:      call R10RoVarAlias.Other -,module,module,- (mpool, a, a, Primes)   ; proc
+      global module b : R10RoVarAlias.Run
+34:      call R10RoVarAlias.Early -,module,- (mpool, b, a)   ; proc
+35:      t1 := load a^.vals[] : I64
+35:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+35:      call Io.WriteLineUtf (t2)   ; proc
+37:    handler   ; IndexError
+37:      t3 := lit
+37:      call Io.WriteLineUtf (t3)   ; proc
+32:    endtry
+  endproc

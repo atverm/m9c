@@ -1,4 +1,4 @@
-(* EXPECT: use of p after it was moved into a TASK running Work *)
+(* EXPECT: use of p after it was handed to a TASK running Work at line 9 *)
 (* An owned value handed to a TASK is moved, as one handed to a THREAD
    is (thread-moves-its-argument is the twin). *)
 MODULE m ;

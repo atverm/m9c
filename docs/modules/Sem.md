@@ -15,7 +15,7 @@ a checker that guesses produces diagnostics nobody can act on.
 The checker is built in passes, in the order the oracle grew them,
 so each is differentially verified before the next is written.
 
-### LoadFile (VAR root: PTR Ast.Node)
+### LoadFile (VAR KEPT root: PTR Ast.Node)
 
 LoadFile registers one file.  Every unit of every file must be
 loaded before ANY is checked: cross-module names resolve against
@@ -90,6 +90,42 @@ UTF's is, and STR (u) and UTF (s) are identities.  The twins
 collapse too: a procedure X whose module declares XUtf is not
 checked, because its body is the one the switch deletes.  Every
 call of X is a call of XUtf.  `m9c --utf-str' sets it.  Off,
+nothing changes.
+
+### SetCore (on: BOOL)
+
+_(documented with the group below)_
+
+### SetCoreWhy (RO name: UTF)
+
+The interpreter lists, for the procedure named as a finding names
+it (`Module.Proc'), every operation at which a root gains storage
+of the frame, the stack, the caller or storage nothing is known
+of.  `*' lists every procedure.  The switch is M9_CORE_WHY.
+
+### ShadowFile (VAR KEPT root: PTR Ast.Node)
+
+ShadowFile lowers an imported file, so that its procedures have
+summaries when the file checked calls them (step 3).  It runs the
+checker over the file with every diagnostic dropped, and does
+nothing without SetCore (TRUE).  Call it for every import before
+CheckFile.
+
+### CoreText () : UTF
+
+_(documented with the group below)_
+
+### CoreUnknown () : UTF
+
+_(documented with the group below)_
+
+### CoreFindings () : UTF
+
+These lower the file checked into Core's operations
+(docs/checker-core-plan.md, step 1).  With SetCore (TRUE) before
+CheckFile, every procedure checked is lowered after its walk, and
+the module body after its own.  CoreText prints them, and
+CoreUnknown lists the forms the lowering does not know.  Off,
 nothing changes.
 
 ### SetRegions (on: BOOL)

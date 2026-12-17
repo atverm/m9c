@@ -88,7 +88,7 @@ static m9_sl_UTF8 System_StreamUtf (m9_pool *pool, int64_t h, int64_t which, m9_
 
 m9_sl_UTF8 System_Machine (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -125,7 +125,7 @@ L_ret: ;
 
 m9_sl_UTF8 System_Os (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -168,7 +168,7 @@ L_ret: ;
 
 int64_t System_Cores (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -187,7 +187,7 @@ L_ret: ;
 
 System_Memory System_Mem (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -225,7 +225,7 @@ L_ret: ;
 
 int64_t System_PoolCount (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -244,7 +244,7 @@ L_ret: ;
 
 System_PoolInfo System_PoolAt (int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -288,7 +288,7 @@ L_ret: ;
 
 int64_t System_PoolBytes (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -323,7 +323,7 @@ L_ret: ;
 
 void System_KeepAtMost (int64_t bytes, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -339,7 +339,7 @@ L_ret: ;
 
 void System_ReleaseKept (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -355,7 +355,7 @@ L_ret: ;
 
 int64_t System_KeptBytes (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -374,7 +374,7 @@ L_ret: ;
 
 int64_t System_ProcessId (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -393,7 +393,7 @@ L_ret: ;
 
 m9_sl_UTF8 System_Program (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -414,7 +414,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 System_Args (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -462,7 +462,7 @@ L_ret: ;
 
 bool System_Flag (m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -516,7 +516,7 @@ L_ret: ;
 
 m9_sl_UTF8 System_Value (m9_sl_UTF8 name, m9_sl_UTF8 dflt, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -586,7 +586,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 System_Positional (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -697,7 +697,7 @@ L_ret: ;
 
 System_ResultUtf System_ExecUtf (m9_pool *pool, m9_sl_UTF8 prog, m9_sl_m9_sl_UTF8 args, m9_sl_UTF8 input, m9_sl_m9_sl_UTF8 env, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -719,7 +719,7 @@ L_ret: ;
 
 System_ResultUtf System_ExecWithinUtf (m9_pool *pool, m9_sl_UTF8 prog, m9_sl_m9_sl_UTF8 args, m9_sl_UTF8 input, m9_sl_m9_sl_UTF8 env, double seconds, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -866,7 +866,7 @@ L_ret: ;
 
 void System_BecomeUtf (m9_sl_UTF8 prog, m9_sl_UTF8 name, m9_sl_m9_sl_UTF8 args, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -943,7 +943,7 @@ L_ret: ;
 
 m9_sl_UTF8 System_ExecutableUtf (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -982,7 +982,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 System_GlobUtf (m9_sl_UTF8 pattern, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1162,7 +1162,7 @@ L_ret: ;
 
 static bool System_IsOption (m9_sl_UTF8 a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1182,7 +1182,7 @@ L_ret: ;
 
 static m9_sl_UTF8 System_Dup (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1220,7 +1220,7 @@ L_ret: ;
 
 static bool System_HasMagic (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1248,7 +1248,7 @@ L_ret: ;
 
 static m9_sl_UTF8 System_Joined (m9_sl_UTF8 dir, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1287,7 +1287,7 @@ L_ret: ;
 
 static m9_sl_m9_sl_UTF8 System_Entries (m9_pool *pool, m9_sl_UTF8 dir, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1336,7 +1336,7 @@ L_ret: ;
 
 static bool System_IsDir (m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1380,7 +1380,7 @@ L_ret: ;
 
 static bool System_Fits (m9_sl_UTF8 piece, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1411,7 +1411,7 @@ L_ret: ;
 
 static m9_sl_m9_sl_UTF8 System_Expand (m9_sl_m9_sl_UTF8 dirs, m9_sl_UTF8 piece, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1552,7 +1552,7 @@ L_ret: ;
 
 static bool System_Before (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1608,7 +1608,7 @@ L_ret: ;
 
 static void System_PutU (m9_sl_BYTE *block, int64_t *k, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1648,7 +1648,7 @@ L_ret: ;
 
 static m9_sl_UTF8 System_StreamUtf (m9_pool *pool, int64_t h, int64_t which, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

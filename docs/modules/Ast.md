@@ -509,6 +509,14 @@ _(undocumented)_
 
 _(undocumented)_
 
+### SetPoolWord (id: I64 ; RO w: UTF)
+
+_(undocumented)_
+
+### PoolWordAt (id: I64) : UTF
+
+_(undocumented)_
+
 ### SetNoWrites (id: I64)
 
 _(undocumented)_

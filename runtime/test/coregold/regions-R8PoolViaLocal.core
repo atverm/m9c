@@ -1,0 +1,45 @@
+  proc R8PoolViaLocal.Mk (<void>)
+11:    param VAR p : POOL
+11:    param VAR out : SLICE OF I64
+    local s : SLICE OF I64
+14:    t1 := alloc pool p : SLICE OF I64   ; NEW
+14:    s := t1
+15:    store s^[] := # : I64
+16:    out := s
+  endproc
+  proc R8PoolViaLocal.Make (<void>)
+    local lp : POOL
+    global module last : SLICE OF I64
+22:    call R8PoolViaLocal.Mk (lp, last)   ; proc
+  endproc
+  proc R8PoolViaLocal.Churn (<void>)
+    local i : I64
+    local xs : SLICE OF I64
+    local cp : POOL
+31:    i := calc # (#)   ; FOR
+31:    loop   ; FOR
+31:      if #
+32:        t1 := alloc pool cp : SLICE OF I64   ; NEW
+32:        xs := t1
+33:        store xs^[] := # : I64
+31:      else
+31:        exit
+31:      end
+31:    endloop
+35:    t2 := load xs^[] : I64
+35:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+35:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc R8PoolViaLocal body (<void>)
+38:    try
+39:      call R8PoolViaLocal.Make   ; proc
+40:      call R8PoolViaLocal.Churn   ; proc
+      global module last : SLICE OF I64
+41:      t1 := load last^[] : I64
+41:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+41:      call Io.WriteLineUtf (t2)   ; proc
+43:    handler   ; IndexError
+43:      t3 := lit
+43:      call Io.WriteLineUtf (t3)   ; proc
+38:    endtry
+  endproc

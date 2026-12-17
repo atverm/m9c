@@ -1,0 +1,69 @@
+  proc CfPrivateBuffer.Emit (<void>)
+14:    param n : I64
+    local lines : SLICE OF SLICE OF <u8>
+    local nb : SLICE OF SLICE OF <u8>
+    local nl : I64
+    local i : I64
+    local q : I64
+19:    t1 := alloc pool gp   ; NEW
+    global module gp : POOL : SLICE OF SLICE OF <u8>
+    global module names : SLICE OF SLICE OF <u8>
+19:    names := t1
+20:    t2 := alloc pool gp : SLICE OF SLICE OF <u8>   ; NEW
+20:    lines := t2
+21:    nl := #
+22:    calc n (#)   ; -
+22:    i := calc # (#)   ; FOR
+22:    loop   ; FOR
+22:      if #
+23:        calc lines   ; LEN
+23:        calc nl (#)   ; =
+23:        if #
+24:          calc lines   ; LEN
+24:          t3 := alloc pool gp : SLICE OF SLICE OF <u8>   ; NEW
+24:          nb := t3
+25:          calc nl (#)   ; -
+25:          q := calc # (#)   ; FOR
+25:          loop   ; FOR
+25:            if #
+25:              t4 := load lines^[] : SLICE OF <u8>
+25:              store nb^[] := t4 : SLICE OF <u8>
+25:            else
+25:              exit
+25:            end
+25:          endloop
+26:          lines := nb
+23:        end
+28:        t5 := lit
+28:        t6 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+28:        t7 := alloc frame (t5, t6)   ; concat
+28:        store lines^[] := t7 : SLICE OF <u8>
+29:        calc nl (#)   ; +
+29:        nl := #
+22:      else
+22:        exit
+22:      end
+22:    endloop
+31:    calc nl (#)   ; -
+31:    q := calc # (#)   ; FOR
+31:    loop   ; FOR
+31:      if #
+31:        t8 := load lines^[] : SLICE OF <u8>
+31:        call Io.WriteLineUtf (t8)   ; proc
+31:      else
+31:        exit
+31:      end
+31:    endloop
+  endproc
+  proc CfPrivateBuffer body (<void>)
+34:    try
+35:      call CfPrivateBuffer.Emit (#)   ; proc
+      global module names : SLICE OF SLICE OF <u8>
+36:      calc names   ; LEN
+36:      t1 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+36:      call Io.WriteLineUtf (t1)   ; proc
+38:    handler   ; IndexError
+38:      t2 := lit
+38:      call Io.WriteLineUtf (t2)   ; proc
+34:    endtry
+  endproc

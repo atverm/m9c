@@ -1,4 +1,4 @@
-(* EXPECT: a view of a concatenation dies with this frame; it cannot be stored in module variable keep (par 2.3) *)
+(* EXPECT: storage of this activation (the answer of Head) stored into module variable keep *)
 (* This probe keeps a view of frame storage in a module variable
    (2026-10-11).  A SLICE over a concatenation, or the answer of a
    function that answers a view of its argument (Text.Trim's shape),

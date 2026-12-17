@@ -72,7 +72,7 @@ cp "$F/Grow.m9" "$F/Pooled.m9" "$W/pooled/"
 if ( cd "$W/pooled" && "$M9C" --check -I . Pooled.m9 > check.txt 2>&1 ); then
   echo "elide: the checker accepted a frame answer stored in a pooled module variable"; exit 1
 fi
-grep -q 'cannot be stored in module variable q' "$W/pooled/check.txt" || \
+grep -q 'stored into module variable q' "$W/pooled/check.txt" || \
   { echo "elide: the refusal is not the one expected:"; cat "$W/pooled/check.txt"; exit 1; }
 cp "$F/Grow.m9" "$W/decided/" && cp "$F/Pooled.decided.m9" "$W/decided/Pooled.m9"
 ( cd "$W/decided" && "$EL" -w Grow.m9 Pooled.m9 2> /dev/null )

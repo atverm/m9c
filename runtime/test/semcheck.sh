@@ -25,6 +25,11 @@
 # twins' comparison had filtered out: the owner walk joined a loop
 # body's end back into the next turn even when the body always EXITs
 # (probe use-after-move-loop's legal form, Sem.OlLoop).
+#
+# SEMCHECK_ONLY="NAME ..." checks only the probes and museum pieces
+# named, for a sabotage plant that targets them: seconds, where the
+# whole run takes minutes.  The corpus and its kill-gate are skipped,
+# and the last line says so.  The round runs it whole.
 set -e
 cd "$(dirname "$0")"
 . ./lib/gen.sh          # runtime/gen is BUILT here, not found
@@ -33,7 +38,7 @@ gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label \
     -Wno-unused-parameter -Wno-unused-function \
     -iquote .. -iquote ../gen ../m9rt.c ../gen/DynStr.c \
     ../gen/Text.c ../gen/Lex.c ../gen/Ast.c ../gen/DynUtf.c ../gen/Print.c \
-    ../gen/Parse.c ../gen/Sem.c semdump_m9.c -lm -o semdump_m9
+    ../gen/Parse.c ../gen/Core.c ../gen/Sem.c semdump_m9.c -lm -o semdump_m9
 
 M9=$(pwd)/semdump_m9
 DEPS=""
@@ -47,13 +52,18 @@ trap 'rm -rf "$W"' EXIT
 J=${M9_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}
 i=0
 : > "$W/list"
-for f in ../../corpus/*.m9 ../../bench/*.m9; do
-  i=$((i+1)); printf '%s corpus %s\n' "$i" "$f" >> "$W/list"
-done
+only () { [ -z "$SEMCHECK_ONLY" ] || echo " $SEMCHECK_ONLY " | grep -q " $(basename "$1" .m9) "; }
+if [ -z "$SEMCHECK_ONLY" ]; then
+  for f in ../../corpus/*.m9 ../../bench/*.m9; do
+    i=$((i+1)); printf '%s corpus %s\n' "$i" "$f" >> "$W/list"
+  done
+fi
 for f in ../../museum/*.m9; do
+  only "$f" || continue
   i=$((i+1)); printf '%s museum %s\n' "$i" "$f" >> "$W/list"
 done
 for f in ../../probes/*.m9; do
+  only "$f" || continue
   i=$((i+1)); printf '%s probe %s\n' "$i" "$f" >> "$W/list"
 done
 export DEPS M9 W
@@ -129,6 +139,11 @@ while read -r n kind f; do
   esac
 done < "$W/list"
 
+if [ -n "$SEMCHECK_ONLY" ]; then
+  if [ "$bad" -ne 0 ]; then echo "semcheck: $bad FAIL (only: $SEMCHECK_ONLY)"; exit 1; fi
+  echo "semcheck: only $SEMCHECK_ONLY: $nm museum pieces refused as meant, $np probes fire (corpus and kill-gate not run)"
+  exit 0
+fi
 nl=$(sort -u "$W/ctxs" | grep -c . || :)
 rate=$(awk -v a="$nl" -v b="$nb" 'BEGIN { if (b > 0) printf "%.1f", 100 * a / b; else print "100.0" }')
 over=$(awk -v r="$rate" 'BEGIN { print (r > 20.0) ? 1 : 0 }')

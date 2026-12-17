@@ -1,0 +1,40 @@
+MODULE CfHeapBranch ;
+(* The core's interpreter finds nothing here (coregold).  Note grows a
+   table of the module in HEAP, and names HEAP first in one branch of
+   an IF and then in the other.  Every root is known before the
+   procedure is interpreted, so the second branch knows HEAP as the
+   first does (Lex.Note). *)
+IMPORT Io, Fmt, Text ;
+TYPE Comment = RECORD line : I64 ; text : STR END ;
+VAR
+  coms : SLICE OF Comment ;
+  ncom : I64 ;
+  mp : POOL ;
+
+PROCEDURE Note (line: I64 ; RO text: STR) RAISES IndexError =
+VAR
+  nc : SLICE OF Comment ;
+  i : I64 ;
+BEGIN
+  IF ncom = LEN (coms) THEN
+    IF LEN (coms) = 0 THEN
+      nc := NEW (HEAP, Comment, 4)
+    ELSE
+      nc := NEW (HEAP, Comment, 2 * LEN (coms))
+    END ;
+    FOR i := 0 TO ncom - 1 DO nc[i] := coms[i] END ;
+    coms := nc
+  END ;
+  coms[ncom].line := line ;
+  coms[ncom].text := Text.Keep (mp, text) ;
+  ncom := ncom + 1
+END Note ;
+
+VAR i : I64 ;
+BEGIN
+  ncom := 0 ;
+  FOR i := 0 TO 9 DO Note (i, 'comment ' + Fmt.I64Str (i)) END ;
+  Io.WriteLine (coms[9].text)
+EXCEPT
+| IndexError : Io.WriteLine ('range')
+END CfHeapBranch.

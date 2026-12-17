@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Grow: the pool of h is not known here, and the callee may allocate in it -- h is a value parameter (par 4.3) *)
+(* EXPECT: argument 1 of Grow: cannot lend what the value parameter h points to as VAR (shared borrow, par 4.1) *)
 MODULE m ;
 TYPE Node = RECORD v : I64 ; next : PTR Node END ;
 PROCEDURE Grow (VAR n: PTR Node) =

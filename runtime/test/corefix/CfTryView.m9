@@ -1,0 +1,36 @@
+MODULE CfTryView ;
+(* A handler sees the state at any point of its block, the start
+   included.  At the start t refers to nothing yet; after the first
+   statement it is an object of the caller's pool.  The handlers answer
+   an empty view of it, which is no storage of this activation (the
+   shape of a station's metadata fetch, whose handlers each answer
+   SLICE (t, 0, 0)). *)
+IMPORT Io ;
+TYPE Atts = SLICE OF I64 ;
+
+PROCEDURE Fail (n: I64) RAISES ValueRange =
+BEGIN
+  IF n > 0 THEN RAISE ValueRange END
+END Fail ;
+
+PROCEDURE Fetch (VAR pool: POOL ; n: I64) : Atts =
+VAR t : Atts ;
+BEGIN
+  t := NEW (pool, I64, 4) ;
+  t[0] := n ;
+  Fail (n) ;
+  RETURN SLICE (t, 0, 1)
+EXCEPT
+| ValueRange : RETURN SLICE (t, 0, 0)
+| IndexError : RETURN SLICE (t, 0, 0)
+END Fetch ;
+
+VAR
+  pool : POOL ;
+  a : Atts ;
+BEGIN
+  a := Fetch (pool, 0) ;
+  Io.WriteLine ('first')
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfTryView.

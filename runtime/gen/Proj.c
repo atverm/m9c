@@ -286,7 +286,7 @@ static double Proj_DV (m9_sl_F64 tab, int64_t i, double z, m9_state *err);
 
 Proj_Crs Proj_LonLat (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -307,7 +307,7 @@ L_ret: ;
 
 Proj_Crs Proj_Laea (double lat0, double lon0, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -338,7 +338,7 @@ L_ret: ;
 
 Proj_Crs Proj_Epsg3035 (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -359,7 +359,7 @@ L_ret: ;
 
 Proj_Crs Proj_Robinson (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -388,7 +388,7 @@ L_ret: ;
 
 bool Proj_Same (Proj_Crs *a, Proj_Crs *b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -407,7 +407,7 @@ L_ret: ;
 
 bool Proj_Fwd (Proj_Crs *c, double lon, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -627,7 +627,7 @@ L_ret: ;
 
 bool Proj_Inv (Proj_Crs *c, double x, double y, double *lon, double *lat, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -921,7 +921,7 @@ L_ret: ;
 
 bool Proj_Transform (Proj_Crs *from, Proj_Crs *to, double x, double y, double *tx, double *ty, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -970,7 +970,7 @@ L_ret: ;
 
 void Proj_RobinsonUnit (double lon, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -993,7 +993,7 @@ L_ret: ;
 
 void Proj_RobinsonUnitInverse (double x, double y, double *lon, double *lat, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1016,7 +1016,7 @@ L_ret: ;
 
 double Proj_Inf (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1047,7 +1047,7 @@ L_ret: ;
 
 static double Proj_F (double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1078,7 +1078,7 @@ L_ret: ;
 
 static double Proj_Adjlon (double l, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1110,7 +1110,7 @@ L_ret: ;
 
 static void Proj_Ellipsoid (Proj_Crs *c, m9_pool *c_pool, double rf, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1159,7 +1159,7 @@ L_ret: ;
 
 static Proj_Crs Proj_Blank (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1221,7 +1221,7 @@ L_ret: ;
 
 static double Proj_Polyval (double x, m9_sl_F64 p, int64_t o, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1263,7 +1263,7 @@ L_ret: ;
 
 static void Proj_Coeffs (double n, m9_sl_F64 table, m9_arr_12_double *apa, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1306,7 +1306,7 @@ L_ret: ;
 
 static double Proj_Clenshaw (double s, double c, m9_arr_12_double *apa, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1347,7 +1347,7 @@ L_ret: ;
 
 static double Proj_Qfn (Proj_Crs *c, double sinphi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1371,7 +1371,7 @@ L_ret: ;
 
 static double Proj_Authalic (Proj_Crs *c, double phi, double sinphi, double cosphi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1391,7 +1391,7 @@ L_ret: ;
 
 static Proj_Crs Proj_LaeaOn (double rf, double lat0, double lon0, double x0, double y0_, m9_sl_UTF8 srs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1511,7 +1511,7 @@ L_ret: ;
 
 static Proj_Crs Proj_UnitRobinson (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1540,7 +1540,7 @@ L_ret: ;
 
 static bool Proj_Fail (double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1567,7 +1567,7 @@ L_ret: ;
 
 static double Proj_V (m9_sl_F64 tab, int64_t i, double z, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1599,7 +1599,7 @@ L_ret: ;
 
 static double Proj_DV (m9_sl_F64 tab, int64_t i, double z, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

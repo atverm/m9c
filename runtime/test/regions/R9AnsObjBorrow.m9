@@ -1,0 +1,58 @@
+MODULE R9AnsObjBorrow ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found by the core interpreter in an application
+   on 2026-12-11 (a caller of NetCDF.Create4, which kept its path so). *)
+(* Make answers a pooled object that holds a view of its string
+   parameter.  Open hands it a frame string and stores the answer in
+   the caller's record.  The path dies with Open's frame.  The checker
+   asks whether a slice or a record answer views a parameter, and not
+   whether the object behind a pointer answer does. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Text ;
+
+TYPE
+  File = RECORD id : I64 ; path : STR END ;
+  FileP = PTR File ;
+  Out = RECORD files : SLICE OF FileP END ;
+
+PROCEDURE Make (VAR pool: POOL ; RO path: STR ; id: I64) : PTR File IN pool =
+VAR f : PTR File IN pool ;
+BEGIN
+  f := NEW (pool, File) ;
+  f.id := id ;
+  f.path := path ;
+  RETURN f
+END Make ;
+
+PROCEDURE Open (VAR pool: POOL ; VAR o: Out ; n: I64)
+  RAISES IndexError =
+VAR path : STR ;
+BEGIN
+  path := 'dir/hourly_' + Fmt.I64Str (n) + '.nc' ;
+  o.files[0] := Make (pool, path, n)
+END Open ;
+
+PROCEDURE Noise (n: I64) : I64 =
+VAR
+  s : STR ;
+  i : I64 ;
+BEGIN
+  s := '' ;
+  FOR i := 0 TO n DO s := s + 'zzzzzzzzzzzzzzzz' END ;
+  RETURN Text.BLen (s)
+END Noise ;
+
+VAR
+  pool : POOL ;
+  o : Out ;
+BEGIN
+  o.files := NEW (pool, FileP, 2) ;
+  Open (pool, o, 7) ;
+  Io.WriteLine (Fmt.I64Str (Noise (2000))) ;
+  Io.WriteLine (o.files[0].path)
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END R9AnsObjBorrow.

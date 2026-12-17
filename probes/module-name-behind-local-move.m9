@@ -1,4 +1,4 @@
-(* EXPECT: cannot move the module variable own into an OWN parameter in a procedure *)
+(* EXPECT: storage that own does not own moved into an OWN parameter *)
 (* m.own behind a parameter own is the module's variable in the
    ownership judgement too: a procedure may not move it away, exactly
    as when it is written bare (par 4.2, docs/module-name-plan.md). *)

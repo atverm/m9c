@@ -1,0 +1,59 @@
+MODULE CfOwnVector ;
+(* Two vectors lie in one local pool.  Strings of that pool are stored
+   into the first.  Records are copied out of the second into the
+   caller's pool.  The interpreter finds nothing: the first vector was
+   allocated here and never stored, handed on or answered, so a store
+   through it reaches no other root.  Before 2026-12-11 every root in
+   the same pool took the store (Calib.Fits of an application). *)
+IMPORT Io, Fmt, Text ;
+
+TYPE
+  Fit = RECORD
+    when : I64 ;
+    vals : SLICE OF F64 ;
+    slope, icpt : F64 ;
+  END ;
+
+PROCEDURE Line (RO x: SLICE OF F64 ; VAR slope: F64 ; VAR icpt: F64) =
+BEGIN
+  slope := 1.0 ; icpt := 0.0
+END Line ;
+
+PROCEDURE Fits (VAR pool: POOL ; n: I64) : SLICE OF Fit
+  RAISES ValueRange, IndexError =
+VAR
+  scratch : POOL ;
+  out, fits : SLICE OF Fit ;
+  f : Fit ;
+  names : SLICE OF STR ;
+  k : I64 ;
+BEGIN
+  out := NEW (scratch, Fit, n) ;
+  names := NEW (scratch, STR, n) ;
+  FOR k := 0 TO n - 1 DO
+    names[k] := Text.Keep (scratch, 'tank ' + Fmt.I64Str (k)) ;
+    f.when := n - k + Text.BLen (names[k]) ;
+    f.vals := NEW (pool, F64, 3) ;
+    f.vals[0] := F64 (k) ;
+    Line (f.vals, f.slope, f.icpt) ;
+    out[k] := f
+  END ;
+  fits := NEW (pool, Fit, n) ;
+  FOR k := 0 TO n - 1 DO fits[k] := out[n - 1 - k] END ;
+  RETURN fits
+END Fits ;
+
+PROCEDURE Run (VAR pool: POOL) RAISES ValueRange, IndexError =
+VAR fits : SLICE OF Fit ;
+BEGIN
+  fits := Fits (pool, 5) ;
+  Io.WriteLine (Fmt.I64Str (fits[0].when) + ' ' + Fmt.Short (fits[0].vals[0]))
+END Run ;
+
+VAR pool : POOL ;
+BEGIN
+  Run (pool)
+EXCEPT
+| ValueRange : Io.WriteLine ('range')
+| IndexError : Io.WriteLine ('index')
+END CfOwnVector.

@@ -1,4 +1,4 @@
-(* EXPECT: argument 2 of Keep: borrowed v is kept by the callee -- declare KEPT v (par 4.1) *)
+(* EXPECT: undeclared retention: borrowed v stored into what f leads to, which the callee fills: m.Keep -- declare KEPT v *)
 (* This probe hands a borrow to a KEPT parameter inside a CONSTRUCTOR.
    `Keep (f, Data.F64s (v, 0.0))' is `Keep (f, v)' for par 4.1.  Until
    2026-10-08 the call check saw a call where it looked for a borrow, so

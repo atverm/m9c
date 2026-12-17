@@ -63,7 +63,7 @@ static const uint8_t m9s4[30] = { 69, 120, 112, 111, 114, 116, 68, 101, 102, 58,
 
 void ExportDef_Show (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -96,7 +96,7 @@ L_ret: ;
 
 void ExportDef_SetTime (int64_t t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

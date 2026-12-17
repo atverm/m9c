@@ -1,0 +1,35 @@
+  proc R9PoolAnsFrame.Vocab (PTR Json.Node)   ; IN pool
+14:    param VAR pool : POOL
+14:    param RO text : SLICE OF <u8>
+17:    t1 := call Json.Parse (text) : PTR Json.Node   ; proc
+17:    return t1
+  endproc
+  proc R9PoolAnsFrame.Fill (<void>)
+20:    param VAR pool : POOL
+20:    param VAR KEPT ex : PTR Json.Node   ; pool
+20:    param RO text : SLICE OF <u8>
+    local v : PTR Json.Node   ; IN pool
+24:    t1 := call R9PoolAnsFrame.Vocab (pool, text) : PTR Json.Node   ; proc
+24:    v := t1
+25:    t2 := lit
+25:    call Json.Set ato:ex,-,in:pool (ex, t2, v)   ; proc
+  endproc
+  proc R9PoolAnsFrame.Run (<void>)
+28:    param VAR pool : POOL
+    local ex : PTR Json.Node   ; IN pool
+32:    t1 := call Json.NewObjIn (pool) : PTR Json.Node   ; proc
+32:    ex := t1
+33:    t2 := lit
+33:    call R9PoolAnsFrame.Fill -,in:pool,- (pool, ex, t2)   ; proc
+34:    t3 := call Json.Compact (ex) : SLICE OF <u8>   ; proc
+34:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc R9PoolAnsFrame body (<void>)
+38:    try
+      global module pool : POOL
+39:      call R9PoolAnsFrame.Run (pool)   ; proc
+41:    handler   ; Json.ParseError, Json.TypeMismatch, ValueRange, Io.IOError
+41:      t1 := lit
+41:      call Io.WriteLineUtf (t1)   ; proc
+38:    endtry
+  endproc

@@ -1,0 +1,48 @@
+  proc CfClientPool.Fetch (I64)
+14:    param VAR p : POOL
+14:    param RO url : SLICE OF <u8>
+    local status : I64
+    local rh : SLICE OF <u8>
+    local none : SLICE OF BYTE
+    local body : SLICE OF BYTE
+19:    try
+20:      t1 := lit
+20:      t2 := lit
+      global module mpool : POOL
+      global module cl : PTR Http.Client
+20:      t3 := call Http.Send -,in:mpool,-,-,-,-,-,-,- (p, cl, t1, url, t2, none, #, status, rh) : SLICE OF BYTE   ; proc
+20:      body := t3
+21:      calc body   ; LEN
+21:      calc status (#)   ; +
+21:      return #
+23:    handler   ; Http.TransportError
+23:      m := load <exc>.0 : SLICE OF <u8>   ; handler
+23:      return #
+19:    endtry
+  endproc
+  proc CfClientPool.Once (I64)
+26:    param RO url : SLICE OF <u8>
+    local p : POOL
+29:    t1 := call CfClientPool.Fetch (p, url) : I64   ; proc
+29:    return t1
+  endproc
+  proc CfClientPool body (<void>)
+32:    try
+      global module mpool : POOL
+33:      t1 := call Http.NewClient (mpool) : PTR Http.Client   ; proc
+      global module cl : PTR Http.Client
+33:      cl := t1
+34:      t2 := lit
+34:      t3 := call CfClientPool.Once (t2) : I64   ; proc
+34:      t4 := lit
+34:      t5 := call CfClientPool.Once (t4) : I64   ; proc
+34:      calc t3 (t5)   ; +
+34:      if #
+35:        t6 := lit
+35:        call Io.WriteLineUtf (t6)   ; proc
+34:      end
+38:    handler   ; ValueRange
+38:      t7 := lit
+38:      call Io.WriteLineUtf (t7)   ; proc
+32:    endtry
+  endproc

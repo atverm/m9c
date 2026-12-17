@@ -1,0 +1,37 @@
+MODULE CrPrivHolder ;
+(* The core's interpreter refuses Keep and Late (coregold).  It gives a local
+   name a new vector in HEAP and stores texts of its own frame in it.
+   Then it stores the vector in a module variable.  The texts are gone
+   when the frame ends, and the vector is still reached. *)
+IMPORT Io, Fmt ;
+
+VAR kept : SLICE OF STR ;
+
+PROCEDURE Keep (n: I64) RAISES IndexError =
+VAR
+  names : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  names := NEW (HEAP, STR, n) ;
+  FOR i := 0 TO n - 1 DO names[i] := Fmt.I64Str (i) + '.csv' END ;
+  kept := names
+END Keep ;
+
+(* Late shows the vector first and fills it after: the same fault. *)
+PROCEDURE Late (n: I64) RAISES IndexError =
+VAR
+  names : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  names := NEW (HEAP, STR, n) ;
+  kept := names ;
+  FOR i := 0 TO n - 1 DO names[i] := Fmt.I64Str (i) + '.txt' END
+END Late ;
+
+BEGIN
+  Late (3) ;
+  Keep (3) ;
+  Io.WriteLine (kept[2])
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CrPrivHolder.

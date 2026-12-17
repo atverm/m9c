@@ -51,11 +51,11 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `no '=' between two values of type ARRAY 3 OF I64` | two arrays, records, slices or grids are compared with an operator; an operator compares scalars -- numbers, characters, booleans, enumeration values, pointers -- and the generated C has no == for a struct | compare what is inside: the fields by name, the elements in a loop; for arrays of reals the question is usually 'near', not 'equal' (Check.NearF64s in a test) (par 2.3) | `compare-composite` |
 | `cannot compare I64 with UTF` | the two sides of a comparison have different types and nothing converts implicitly | convert one side explicitly; for strings use DynStr.Eq / Text.Eq, not = (par 2.1) | `compare-mismatch` |
 | `no '=' between two strings: Text.Eq (a, b) answers equality` | two strings are compared with = or #, or ordered with < and its kin; a STR is a slice (a pointer and a length), no operator compares two of them, and until 2026-10-02 the checker passed this on to a C compiler that refused it | Text.Eq (a, b) for equality (IF Text.Eq (name, 'cancel') THEN ...); a CHAR against a one-character literal is still =; there is no ordering operator for strings -- Sort.Strs sorts, and a comparison of two strings is written out or taken from a library (par 2.3) | `compare-strings` |
-| `cannot be stored in module variable saved` | a string concatenation (+) is built in the procedure's frame arena and dies when the frame returns; storing it in a module variable, which outlives the frame, leaves the variable pointing at freed storage (par 2.3) | copy it into a durable pool -- DynStr.Append (HEAP, ...), or a pool the caller owns; the module init body is exempt, because there frame and module variable share a lifetime | `concat-escapes-modvar` |
-| `cannot be stored through r` | a string concatenation is frame-scoped; a bare VAR/OWN STR parameter is re-homed into the caller's arena at exit, but a COMPONENT reached through a reference parameter (a record field, an element, a value pointer's target) is not, so the caller would hold freed storage (par 2.3) | assign the whole VAR STR parameter, or build the field's string in a pool the caller can see (pass a POOL, or DynStr.Append into the caller's) | `concat-escapes-param` |
+| `storage of this activation (a concatenation) stored into module variable saved` | a string concatenation (+) is built in the procedure's frame arena and dies when the frame returns; storing it in a module variable, which outlives the frame, leaves the variable pointing at freed storage (par 2.3) | copy it into a durable pool -- DynStr.Append (HEAP, ...), or a pool the caller owns; the module init body is exempt, because there frame and module variable share a lifetime | `concat-escapes-modvar` |
+| `storage of this activation (a concatenation) stored into what r leads to` | a string concatenation is frame-scoped; the exit hands the frame to the caller when the VAR parameter's own variable holds a pointer into it (the parameter itself, or a field of a record held in place), but a COMPONENT reached through a pointer or a slice (a pointer's target, an element) is not looked at, so the caller would hold freed storage (par 2.3) | assign the whole VAR STR parameter or a field of a VAR record held in place, or build the string in a pool the caller can see (pass a POOL, or DynStr.Append into the caller's) | `concat-escapes-param` |
 | `cannot concatenate a string with an integer literal` | + on strings takes strings on both sides (a CHAR joins as one code point); an integer literal is not one | format first: Fmt.I64Str (n) or DynStr.AppendI64 | `concat-non-string` |
 | `condition must be BOOL, not I64` | IF/WHILE/ELSIF take a BOOL; an integer is not implicitly a truth value | write the comparison out: IF n # 0 THEN | `cond-not-bool` |
-| `use of s after it was consumed by SHARED` | SHARED (s) consumed s on one arm, so after the join s may be gone (moved in ANY arm = moved after) | share on every path, or share before the branch; see par 4.2 | `conditional-move` |
+| `use of s after it was made SHARED at line 7` | SHARED (s) consumed s on one arm, so after the join s may be gone (moved in ANY arm = moved after) | share on every path, or share before the branch; see par 4.2 | `conditional-move` |
 | `argument 1 of Bump: the CONST Pi cannot be passed to a VAR or OWN parameter` | a CONST is passed to a VAR or OWN parameter, which exists to be written through; there is nothing to write | pass a variable holding the value, or make the parameter by-value or RO if the callee only reads | `const-as-var-argument` |
 | `a CONST takes only the attribute [DEPRECATED 'text']` | a CONST takes one attribute, [DEPRECATED 'text'], written before its = (par 3.9); [PURE] and the others say something about a procedure or a record | drop the attribute, or write [DEPRECATED 'what to write instead'] | `const-attribute-not-deprecated` |
 | `CONST Big: the expression overflows I64 or divides by zero (par 2.2.4)` | an integer CONST expression is folded with the run-time arithmetic, and this one overflows I64 or divides by zero (or a CONST is a form no generator writes: a name, a call, a comparison) | compute the value in a procedure, or split the expression so each part fits I64 | `const-expression-overflow` |
@@ -76,13 +76,13 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `[DEPRECATED] belongs on the definition, which its callers read` | [DEPRECATED] retires a name for one release, and each use from another module gets a note (par 3.9); a caller reads the definition, so a mark in the implementation or in a program module would reach nobody | move [DEPRECATED 'text'] to the procedure's heading or the CONST in the module's DEFINITION; the implementation's heading need not repeat it | `deprecated-not-in-definition` |
 | `[DEPRECATED] says what to write instead: [DEPRECATED 'Mod.New (x)']` | the note a use of a deprecated name gets says what to write instead, and that text is the attribute's (par 3.9); without one the caller learns only that the name is going | say what to write instead: [DEPRECATED 'Mod.New (x)'] | `deprecated-without-text` |
 | `a borrow is not yours to free` | the value came in as a value/VAR/RO parameter -- a borrow -- and a borrow is not yours to free | only OWN parameters and locals holding owned PTRs may be DISPOSEd; move ownership with OWN | `dispose-a-borrow` |
-| `cannot DISPOSE r: nothing here gives it an owned pointer -- only NEW (OWN, T), an owned name moved in or a call that does not answer what it was lent does (par 4.2)` | the name was given the answer of a call whose callee answers a pointer it was lent -- a parameter that is not OWN, or part of one -- so the answer is a borrow of the caller's own object; until 2026-10-21 a call's answer counted as owned and this freed it twice, or freed pool storage (par 4.2) | DISPOSE the name the object was made under, once; or take the parameter OWN so the callee hands ownership back | `dispose-borrowed-answer` |
-| `cannot DISPOSE c: nothing here gives it an owned pointer -- only NEW (OWN, T), an owned name moved in or a call that does not answer what it was lent does (par 4.2)` | the answer of a call whose callee answers what a further callee answers of its argument -- RETURN Id (a) -- is that argument, a borrow; disposing it frees what the caller's owner still names | DISPOSE the owner the borrow came from, once, and only read through the answer | `dispose-borrowed-via-call` |
-| `cannot DISPOSE the module variable g in a procedure` | a procedure DISPOSEs a module variable: the module owns it, and nothing in the procedure shows that no other name still holds what it points to | DISPOSE it in the module body, or keep the owned value in a local or an OWN parameter | `dispose-module-variable` |
-| `cannot DISPOSE r: nothing here gives it an owned pointer -- only NEW (OWN, T), an owned name moved in or a call that does not answer what it was lent does (par 4.2)` | DISPOSE of a local that nothing in the procedure gives an owned pointer -- only a copy of a field, a pool or a frame allocation reaches it -- so freeing it may free what another name still owns (par 4.2) | DISPOSE the name that took NEW (OWN, T) or the OWN parameter that was moved in; a copy of a field owns nothing | `dispose-not-owned` |
+| `DISPOSE of r, whose object another name owns` | the name was given the answer of a call whose callee answers a pointer it was lent -- a parameter that is not OWN, or part of one -- so the answer is a borrow of the caller's own object; until 2026-10-21 a call's answer counted as owned and this freed it twice, or freed pool storage (par 4.2) | DISPOSE the name the object was made under, once; or take the parameter OWN so the callee hands ownership back | `dispose-borrowed-answer` |
+| `DISPOSE of c, whose object another name owns` | the answer of a call whose callee answers what a further callee answers of its argument -- RETURN Id (a) -- is that argument, a borrow; disposing it frees what the caller's owner still names | DISPOSE the owner the borrow came from, once, and only read through the answer | `dispose-borrowed-via-call` |
+| `DISPOSE of g, which holds storage of the module` | a procedure DISPOSEs a module variable: the module owns it, and nothing in the procedure shows that no other name still holds what it points to | DISPOSE it in the module body, or keep the owned value in a local or an OWN parameter | `dispose-module-variable` |
+| `DISPOSE of r, whose object another name owns` | DISPOSE of a local that nothing in the procedure gives an owned pointer -- only a copy of a field, a pool or a frame allocation reaches it -- so freeing it may free what another name still owns (par 4.2) | DISPOSE the name that took NEW (OWN, T) or the OWN parameter that was moved in; a copy of a field owns nothing | `dispose-not-owned` |
 | `the pool owns p; free the pool` | PTR T IN pool is carved from a pool and the pool frees it as a whole | never DISPOSE a pool-interior pointer; free the pool (par 4.3, docs/pools.md) | `dispose-pool-interior` |
-| `cannot DISPOSE p: nothing here gives it an owned pointer` | DISPOSE of the answer of a call through a procedure value: which body runs is unknown, so the answer may be one of its reference arguments, owned elsewhere (par 4.2) | free the owner the argument came from; a procedure type whose parameters carry no reference answers an object of its own | `dispose-procval-answer` |
-| `cannot DISPOSE through a selector of b: DISPOSE frees a name that owns its pointer, and ownership is not followed into a field (par 4.2)` | DISPOSE through a selector: ownership moved into a record field is not followed there, so the checker cannot see a second DISPOSE of the same object (par 4.2) | keep the owned pointer in a local or an OWN parameter and DISPOSE that name; a pointer moved into a field is not freed by DISPOSE | `dispose-through-field` |
+| `DISPOSE of p, which a procedure value answered: it may be what the value was lent` | DISPOSE of the answer of a call through a procedure value: which body runs is unknown, so the answer may be one of its reference arguments, owned elsewhere (par 4.2) | free the owner the argument came from; a procedure type whose parameters carry no reference answers an object of its own | `dispose-procval-answer` |
+| `DISPOSE through a field or an element of b: ownership is not followed into one` | DISPOSE through a selector: ownership moved into a record field is not followed there, so the checker cannot see a second DISPOSE of the same object (par 4.2) | keep the owned pointer in a local or an OWN parameter and DISPOSE that name; a pointer moved into a field is not freed by DISPOSE | `dispose-through-field` |
 | `DIV is integer division` | DIV and MOD are integer operators | use / for floats; Math.Fmod for a float remainder | `div-on-float` |
 | `unhandled RAISES ValueRange from Colour conversion` | an integer-to-enumeration conversion, Colour (i) or Mod.Type (i), can turn an integer that names no member into a value, so it RAISES ValueRange -- and a procedure that converts without declaring or handling that failure is refused, the same as I64 (x) on a value that might not fit | add RAISES ValueRange to the signature, or handle it with EXCEPT; the conversion is the checked inverse of ORD, and the exhaustive RAISES accounting reaches it like every other narrowing | `enum-conversion-no-raises` |
 | `A is declared twice in type E (par 2.2)` | an enumeration lists one member twice; until 2026-10-22 it compiled, and the second was the first (par 2.2) | drop the second member, or give it its own name | `enum-member-twice` |
@@ -92,7 +92,7 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `cannot assign through IndexError -- IndexError is an EXCEPTION, not a variable` | an EXCEPTION is raised and handled, never stored into: it has no storage to index or select | declare a variable for the data, and RAISE the exception with it as its payload | `exception-written-through` |
 | `EXIT across a FINALLY would skip its cleanup: leave the protected block first, or move the loop inside it (par 5)` | EXIT would leave its loop from inside a block with a FINALLY that the loop is outside of, skipping the cleanup | leave the protected block first (set a flag and test it after the block), or put the loop inside the block | `exit-across-finally` |
 | `EXIT outside a loop: EXIT leaves the innermost LOOP, WHILE or FOR (par 5)` | EXIT leaves the innermost LOOP, WHILE or FOR, and this one is in none of them | end the WHILE or FOR by its condition, or wrap the work in a LOOP | `exit-outside-loop` |
-| `a frame allocation dies with this frame; it cannot be stored in module variable Lib.box` | another module's variable outlives this procedure as the module's own do: a frame value stored there would dangle (par 4.3, decision 28) | allocate where the exporter lives: NEW (HEAP, T), a pool the exporter owns, or assign from the module body | `export-var-frame-ptr` |
+| `storage of this activation (a frame allocation) stored into module variable Lib.box` | another module's variable outlives this procedure as the module's own do: a frame value stored there would dangle (par 4.3, decision 28) | allocate where the exporter lives: NEW (HEAP, T), a pool the exporter owns, or assign from the module body | `export-var-frame-ptr` |
 | `cannot write through the RO variable Lib.limits` | a VAR RO export is read-only storage to every module, its importers included (par 2.4, decision 28) | write through a writable export, or have the module that owns it change it | `export-var-ro-write` |
 | `cannot assign a real literal to I64` | another module's exported variable Mod.v has the type its definition declares, and nothing converts implicitly (decision 28, par 3) | convert explicitly to the declared type, or read the definition: m9c --json Mod | `export-var-typed` |
 | `a is declared twice in type R (par 2.2)` | a record, monitor or variant arm declares one field name twice; until 2026-10-22 the checker passed it and the C compiler refused the duplicate member (par 2.2) | rename one of the two fields | `field-declared-twice` |
@@ -102,7 +102,7 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `cannot bound FOR variable i of I32 by I64 (no implicit conversions, par 2.1)` | a FOR bound is of a wider type than the loop variable -- an I64 for an I32; the variable takes the bounds and the loop compares in its type, so until 2026-10-21 C truncated the bound (an I64 3e9 gave 2 passes at -O2, 1001 at -O1) | declare the loop variable of the bound's type, or convert the bound: FOR i := 0 TO I32 (n) | `for-bound-wider` |
 | `FOR over an enumeration needs both bounds of one type, not m.Colour and m.Fruit` | a FOR loop over an enumeration walks the members of ONE enumeration in declaration order, so its two bounds must name that same type; giving Colour.Red as the low bound and a member of a different enumeration as the high bound has no meaning, since members of unrelated enumerations are not comparable | make both bounds members of the one type -- FOR c := Colour.Red TO Colour.Blue; a loop that must cross two enumerations is two loops, or a conversion through ORD if the ordinals really are meant to line up | `for-enum-bounds-differ` |
 | `FOR over an enumeration takes no BY step` | BY names an integer stride and an enumeration's members are not numbers to step over -- the loop already visits every member from the low bound to the high one, with nothing between them to skip -- so BY on an enumeration bound is refused | drop the BY: FOR c := Colour.Red TO Colour.Blue visits Red, Green, Blue in order; if you need to skip members, guard the body with an IF or CASE rather than striding the loop | `for-enum-takes-no-step` |
-| `undeclared retention: borrowed rows (carried by p) reaches module state -- declare KEPT rows (par 4.1)` | x holds each element as x := s[i] would, so over a borrowed slice of pointers x carries the borrow, and keeping it is a retention the heading does not declare (par 4.1) | declare the parameter KEPT, or keep a copy that is not the borrowed one | `for-in-borrow-kept` |
+| `undeclared retention: borrowed rows stored into module variable kept -- declare KEPT rows` | x holds each element as x := s[i] would, so over a borrowed slice of pointers x carries the borrow, and keeping it is a retention the heading does not declare (par 4.1) | declare the parameter KEPT, or keep a copy that is not the borrowed one | `for-in-borrow-kept` |
 | `FOR c IN takes a name -- a variable, a field, an element: give the value one first (par 10)` | FOR x IN goes over what a NAME holds -- a variable, a field, an element, a constant table -- and here it is handed a literal or a call (par 10) | assign the value to a local first, then FOR x IN that local | `for-in-not-a-name` |
 | `FOR x IN goes over a slice, an array or a string, not I64 (par 10)` | FOR x IN goes over a slice, an array or a string (STR is a slice of CHAR), and this is none of them (par 10) | go over a GRID or a count by its index: FOR i := 0 TO LEN (g, 0) - 1 | `for-in-not-a-sequence` |
 | `cannot write through t, which holds the RO parameter v` | x holds each element as x := s[i] would, so over read-only storage -- a constant table, an RO parameter -- x holds read-only storage, and the write lands in it (par 2.4) | write through a copy that is not read-only -- Text.Keep (pool, t) -- or write into a slice the procedure owns | `for-in-ro-written` |
@@ -116,22 +116,23 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `FOR variable x is F64: a loop over integers counts in an integer variable` | the variable of a FOR loop over integer bounds is declared with a type that is not an integer -- an F64, a STR; a loop counts in an integer | declare the loop variable I64 (or another integer width), and convert inside the body where a real is wanted: F64 (i) | `for-variable-not-integer` |
 | `FOR variable j is not declared` | the variable of a FOR loop is not declared; a loop does not declare its variable, and until 2026-10-02 the checker passed this and the generator said `unknown name` | declare it in the procedure's VAR section: VAR i : I64 ; | `for-variable-undeclared` |
 | `i is the control variable of the FOR at line 19: it cannot be handed to a VAR or OWN parameter inside the loop -- pass a copy (par 2.1)` | the control variable of an enclosing FOR handed to a VAR or OWN parameter inside the loop: the callee may write it, which is the assignment the rule refuses | pass a copy: k := j ; P (k) | `for-variable-var-arg` |
-| `the answer of View dies with this frame; it cannot be stored in module variable kept` | a function whose RETURN is a UTF builtin -- UTF (x), UTF (b), STR (u) -- or a `+` of UTFs builds its answer in its caller's frame, as a STR function answering `s + t` does (par 2.3, 4.3); DynUtf.View answers `UTF (...)`, so a builder's view is such an answer | copy the answer into a durable pool before storing it: UTF (pool, u), Text.KeepUtf (pool, u), or DynUtf.ViewIn (pool, d) where the builder lives in pool | `frame-answer-conversion` |
-| `a KEPT parameter cannot take the answer of Label` | a string a function built with `+` is re-homed into its caller's frame and dies with it; a KEPT parameter would retain it past that frame (par 2.3, 4.1) | Text.Keep (pool, s) into a pool the keeper can see, or build the string in that pool | `frame-answer-kept-arg` |
-| `the answer of Make dies with this frame; it cannot be stored through out, which outlives it (par 2.3)` | a function that takes no pool answers a RECORD whose fields it filled with frame NEWs (s.paths := NEW (Path, 1) ; RETURN s), so the record's slices live in ITS CALLER's frame (par 4.3, rule 1); the caller stores it through a VAR parameter whose storage outlives that frame.  Until 2026-12-04 only a pointer, slice or grid answer was taken as frame storage, and the maps port read its shapes back from a reused arena | give the callee the caller's pool to build the record's slices in (NEW (pool, Path, 1)), or deep-copy the record into a durable pool before storing it | `frame-answer-record-via-var` |
-| `the answer of Make dies with this frame; it cannot be stored in module variable saved` | a function that takes no pool and answers a pointer built in its body (a NEW with no pool, a `+`, a local POOL for a string) answers storage that lives in ITS CALLER's frame (par 4.3, rule 1); a module variable outlives that frame | give the callee a pool to build in -- NEW (pool, T) with the caller's pool, or NEW (HEAP, T) -- or copy the answer into a durable pool before storing it | `frame-answer-to-modvar` |
-| `the frame owns p; it is freed at exit, not by DISPOSE` | the frame owns its allocations and frees them as a unit at exit; there is nothing for DISPOSE to free | drop the DISPOSE, or allocate with NEW (OWN, T) if one binding must own and free it (par 4.2) | `frame-ptr-dispose` |
-| `a frame allocation dies with this frame; it cannot be held by n, which is declared IN a pool (par 4.3)` | a local declared IN a pool claims that pool's lifetime, and rule 2 of the pool elision plan hands that pool to every callee that grows the object -- a frame value held there would have its growth outlive its head (par 4.3) | drop the IN clause when the object dies with the frame, or allocate it in the pool it is declared in: NEW (pool, T) | `frame-ptr-in-pooled-local` |
-| `a KEPT parameter cannot take a frame allocation` | a KEPT parameter is retained past the call, and a frame allocation dies with the frame that made it (par 4.1) | allocate it in a pool the keeper can see -- NEW (pool, T) with the caller's pool, or NEW (HEAP, T) | `frame-ptr-kept-arg` |
-| `a frame allocation dies with this frame; it cannot be stored through n, which is declared IN a pool (par 4.3)` | a local declared IN a pool has a target that outlives the frame, so a component of it may not hold a frame value (par 4.3) | allocate the component in the pool the local is declared in: NEW (pool, T), or a callee that takes the pool | `frame-ptr-pooled-component` |
-| `the answer of Make dies with this frame; it cannot be stored in module variable tab (par 2.3)` | a frame value stored into a COMPONENT of a local (a record field, a pointer's target) taints the local as a whole, so copying that local into a module variable would hand the module storage that dies with the frame (par 2.3) | keep the record in the frame, or build the component in the pool the module variable owns: NEW (pool, T), or a callee that takes the pool | `frame-ptr-record-copy` |
-| `SHARED needs an OWN allocation; s lives in the frame` | SHARED needs the rc header only NEW (OWN, T) carries; a frame allocation has none and dies with the frame (par 4.2) | s := NEW (OWN, T) ; g := SHARED (s) | `frame-ptr-shared` |
-| `a frame allocation dies with this frame; it cannot be stored in module variable saved (par 2.3) -- allocate it in a module pool (VAR mpool : POOL ; NEW (mpool, T)), or copy a string: Text.Keep (mpool, s)` | NEW (T) with no pool allocates from the procedure's frame, which dies when the frame returns; a module variable outlives it and would point at freed storage (par 4.3, docs/pool-elision-plan.md) | allocate it where the reader lives: NEW (HEAP, T) for the process's lifetime, NEW (pool, T) in a pool the caller owns, or return it -- a returned frame pointer keeps its storage | `frame-ptr-to-modvar` |
-| `THREAD (Work): cannot hand a frame allocation to a thread` | a frame allocation dies when this frame returns, and a thread does not wait for that | allocate what a thread receives with NEW (OWN, T): the thread owns it and DISPOSEs it (par 4.2, 6) | `frame-ptr-to-thread` |
-| `a frame allocation dies with this frame; it cannot be stored through n, which outlives it` | a frame allocation stored into a COMPONENT reached through a reference parameter (a field, an element, a pointer's target) is not seen by the exit adoption, which looks at the parameter itself, so the caller would hold freed storage (par 4.3) | assign the whole VAR parameter (its target is adopted at exit), or allocate in the pool the object lives in: NEW (pool, T) | `frame-ptr-via-var-component` |
-| `a concatenation dies with this frame; it cannot be stored through fs, which outlives it (par 2.3)` | a string built in this frame -- a concatenation, a builder's view, a UTF conversion -- stored into a field of an element of a VAR slice: the slice's storage is the caller's, nothing adopts an element, and the frame is freed when the procedure returns | copy it into the pool the slice lives in -- take that POOL as a parameter and store Text.Keep (pool, s) or UTF (pool, s) -- or store a literal | `frame-str-via-var-slice-element` |
-| `argument 2 of Keep: a KEPT parameter cannot take a view of a concatenation -- it dies with this frame (par 4.1)` | a VIEW of frame storage -- a SLICE of a concatenation, or a callee's answer that views one -- is handed to a KEPT parameter, which keeps it past the frame it dies with; followed here too since 2026-10-18, not only where the view is stored (par 4.1) | give the keeper storage that outlives the call: Text.Keep (pool, s) for the string, or a slice of a kept string | `frame-view-kept-arg` |
-| `a view of a concatenation dies with this frame; it cannot be stored in module variable keep (par 2.3)` | a VIEW of frame storage -- a SLICE over a concatenation, or the answer of a function that answers a view of its argument (Text.Trim's shape) -- is kept in a module variable, which outlives the frame (par 2.3) | copy it into storage that lives as long as the module variable: Text.Keep (mpool, s) with a module pool | `frame-view-stored` |
+| `storage of this activation (the answer of View) stored into module variable kept` | a function whose RETURN is a UTF builtin -- UTF (x), UTF (b), STR (u) -- or a `+` of UTFs builds its answer in its caller's frame, as a STR function answering `s + t` does (par 2.3, 4.3); DynUtf.View answers `UTF (...)`, so a builder's view is such an answer | copy the answer into a durable pool before storing it: UTF (pool, u), Text.KeepUtf (pool, u), or DynUtf.ViewIn (pool, d) where the builder lives in pool | `frame-answer-conversion` |
+| `storage of this activation (the answer of Label) stored into the parameter 1 of m.Keep, which keeps it` | a string a function built with `+` is re-homed into its caller's frame and dies with it; a KEPT parameter would retain it past that frame (par 2.3, 4.1) | Text.Keep (pool, s) into a pool the keeper can see, or build the string in that pool | `frame-answer-kept-arg` |
+| `storage of this activation (the answer of Make) stored into what out leads to` | a function that takes no pool answers a RECORD whose fields it filled with frame NEWs (s.paths := NEW (Path, 1) ; RETURN s), so the record's slices live in ITS CALLER's frame (par 4.3, rule 1); the caller stores it through a VAR parameter whose storage outlives that frame.  Until 2026-12-04 only a pointer, slice or grid answer was taken as frame storage, and the maps port read its shapes back from a reused arena | give the callee the caller's pool to build the record's slices in (NEW (pool, Path, 1)), or deep-copy the record into a durable pool before storing it | `frame-answer-record-via-var` |
+| `storage of this activation (the answer of Make) stored into module variable saved` | a function that takes no pool and answers a pointer built in its body (a NEW with no pool, a `+`, a local POOL for a string) answers storage that lives in ITS CALLER's frame (par 4.3, rule 1); a module variable outlives that frame | give the callee a pool to build in -- NEW (pool, T) with the caller's pool, or NEW (HEAP, T) -- or copy the answer into a durable pool before storing it | `frame-answer-to-modvar` |
+| `DISPOSE of p, which holds storage of this activation (a frame allocation)` | the frame owns its allocations and frees them as a unit at exit; there is nothing for DISPOSE to free | drop the DISPOSE, or allocate with NEW (OWN, T) if one binding must own and free it (par 4.2) | `frame-ptr-dispose` |
+| `storage of this activation (a frame allocation) held by n, which is declared IN pool p` | a local declared IN a pool claims that pool's lifetime, and rule 2 of the pool elision plan hands that pool to every callee that grows the object -- a frame value held there would have its growth outlive its head (par 4.3) | drop the IN clause when the object dies with the frame, or allocate it in the pool it is declared in: NEW (pool, T) | `frame-ptr-in-pooled-local` |
+| `storage of this activation (a frame allocation) stored into the parameter 1 of m.Keep, which keeps it` | a KEPT parameter is retained past the call, and a frame allocation dies with the frame that made it (par 4.1) | allocate it in a pool the keeper can see -- NEW (pool, T) with the caller's pool, or NEW (HEAP, T) | `frame-ptr-kept-arg` |
+| `storage that p does not own moved into an OWN parameter` | NEW (T) with no pool allocates in the frame, which frees it at exit; an OWN parameter takes ownership and may DISPOSE or keep it, so the frame and the callee would both free it | allocate it with OWN -- NEW (OWN, T) -- when it is to be moved, or lend it to a value or VAR parameter (par 4.2, 4.3) | `frame-ptr-own-arg` |
+| `storage of this activation (a frame allocation) stored through n, which is declared IN pool p` | a local declared IN a pool has a target that outlives the frame, so a component of it may not hold a frame value (par 4.3) | allocate the component in the pool the local is declared in: NEW (pool, T), or a callee that takes the pool | `frame-ptr-pooled-component` |
+| `storage of this activation stored into module variable tab` | a frame value stored into a COMPONENT of a local (a record field, a pointer's target) taints the local as a whole, so copying that local into a module variable would hand the module storage that dies with the frame (par 2.3) | keep the record in the frame, or build the component in the pool the module variable owns: NEW (pool, T), or a callee that takes the pool | `frame-ptr-record-copy` |
+| `storage that s does not own made SHARED` | SHARED needs the rc header only NEW (OWN, T) carries; a frame allocation has none and dies with the frame (par 4.2) | s := NEW (OWN, T) ; g := SHARED (s) | `frame-ptr-shared` |
+| `storage of this activation (a frame allocation) stored into module variable saved` | NEW (T) with no pool allocates from the procedure's frame, which dies when the frame returns; a module variable outlives it and would point at freed storage (par 4.3, docs/pool-elision-plan.md) | allocate it where the reader lives: NEW (HEAP, T) for the process's lifetime, NEW (pool, T) in a pool the caller owns, or return it -- a returned frame pointer keeps its storage | `frame-ptr-to-modvar` |
+| `storage that p does not own handed to a THREAD` | a frame allocation dies when this frame returns, and a thread does not wait for that | allocate what a thread receives with NEW (OWN, T): the thread owns it and DISPOSEs it (par 4.2, 6) | `frame-ptr-to-thread` |
+| `storage of this activation (a frame allocation) stored into what n leads to` | a frame allocation stored into a COMPONENT reached through a pointer or a slice (a pointer's target, an element) is not seen by the exit adoption, which looks at the pointers the VAR parameter's own variable holds (the parameter itself, or a field of a record held in place), so the caller would hold freed storage (par 4.3) | assign the whole VAR parameter (its target is adopted at exit), or allocate in the pool the object lives in: NEW (pool, T) | `frame-ptr-via-var-component` |
+| `storage of this activation (a concatenation) stored into what fs leads to` | a string built in this frame -- a concatenation, a builder's view, a UTF conversion -- stored into a field of an element of a VAR slice: the slice's storage is the caller's, nothing adopts an element, and the frame is freed when the procedure returns | copy it into the pool the slice lives in -- take that POOL as a parameter and store Text.Keep (pool, s) or UTF (pool, s) -- or store a literal | `frame-str-via-var-slice-element` |
+| `storage of this activation (a view of a concatenation) stored into the parameter 2 of m.Keep, which keeps it` | a VIEW of frame storage -- a SLICE of a concatenation, or a callee's answer that views one -- is handed to a KEPT parameter, which keeps it past the frame it dies with; followed here too since 2026-10-18, not only where the view is stored (par 4.1) | give the keeper storage that outlives the call: Text.Keep (pool, s) for the string, or a slice of a kept string | `frame-view-kept-arg` |
+| `storage of this activation (the answer of Head) stored into module variable keep` | a VIEW of frame storage -- a SLICE over a concatenation, or the answer of a function that answers a view of its argument (Text.Trim's shape) -- is kept in a module variable, which outlives the frame (par 2.3) | copy it into storage that lives as long as the module variable: Text.Keep (mpool, s) with a module pool | `frame-view-stored` |
 | `[FRESH] states what an UNSAFE body cannot show; in a safe module the body is the evidence` | [FRESH] on a procedure of a safe module: the statement is for an UNSAFE body whose C the checker cannot read, and beside a body it reads it could only disagree | drop the attribute: the checker reads the body | `fresh-in-safe-module` |
 | `is an M9 module -- use IMPORT lib` | FROM ... IMPORT names an M9 module; FROM is for foreign FOR-C units only (there is no Module.m9 the generator can honour that way) | use IMPORT Module and write Module.Name; a Modula-2 unqualified FROM of an M9 module is caught here, at the import, instead of as a generator error later | `from-m9-module` |
 | `F64.FromBytesLE needs a SLICE OF BYTE or an ARRAY OF BYTE, not I64` | the wire boundary, F64/F32 . FromBytesLE and ToBytesLE, reads and writes bytes: a SLICE OF BYTE, or an ARRAY OF BYTE lent as one.  Until 2026-12-04 the argument was counted, not typed, and an array reached C as its struct and the call failed there (par 2.1) | hand it a SLICE OF BYTE or an ARRAY OF BYTE of at least 8 bytes (4 for F32); a number is converted with F64 (x), not read from bytes | `frombytes-not-bytes` |
@@ -144,6 +145,7 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `cannot assign GRID 3 OF F64 to GRID 2 OF F64` | GRID 3 OF F64 and GRID 2 OF F64 are different types; rank is in the type, shape in the value | declare the matching rank, or take a VIEW that drops an axis | `grid-rank-is-part-of-the-type` |
 | `a GRID's rank is a number from 1 to 32, not 0 (par 2.2.1)` | a GRID's rank is part of its type and says how many subscripts it takes; 0 takes none and a rank past 32 is no grid anyone writes (par 2.2.1) | write the rank as a number from 1 to 32 | `grid-rank-range` |
 | `a GRID 3 needs 3 subscripts, not 2` | every axis must be subscripted; a GRID is not a nested array | g[i, j, k] for a GRID 3; VIEW (g, i, ALL, ALL) to select a plane | `grid-subscript-arity` |
+| `storage of this activation stored into module variable last` | a callee filled a local through its VAR parameter from another argument, so the local holds what that argument reaches -- here storage of this frame -- and the local is stored where it outlives the frame; a local filled by a call was not followed until 2026-12-08 | allocate what is handed over in a pool that lives as long as where it is kept: a module pool, or the pool the caller hands in (par 4, 4.3) | `hand-back-local-kept` |
 | `unhandled RAISES Bad from call to Boom -- add it to this procedure's RAISES, or handle it: EXCEPT \| Bad : ...` | a call raising an exception comes AFTER the block whose handler names it; a block catches only for its own guarded sequence, and until 2026-10-21 the checker counted a handler anywhere in the procedure as catching everywhere (par 5) | move the call inside the block, give it a block of its own with the handler, or add the exception to the RAISES | `handled-only-inside` |
 | `unhandled RAISES Bad from RAISE -- add it to this procedure's RAISES, or handle it: EXCEPT \| Bad : ...` | a handler's own body raises the exception it handles, or another; the body is outside the block it handles for, and until 2026-10-21 the flat handled set counted the re-raise as caught (par 5) | catch it in an enclosing block, add it to the procedure's RAISES, or recover in the handler without raising | `handled-reraise` |
 | `one handler arm binds a payload only when every exception it names has the same fields: Bad (I64) and Other (UTF) differ -- give each its own arm, or bind nothing (par 5)` | one handler arm names several exceptions and binds a payload, but their fields differ, so a binder would mean a different thing for each (par 5) | give each exception its own arm, or bind nothing in the shared arm | `handler-arm-fields-differ` |
@@ -160,7 +162,7 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `a hole takes a string, not SLICE OF CHAR: UTF (s) converts (par 2.3)` | a hole holds a SLICE OF CHAR, which is characters edited in place and no string; nothing converts it silently | write ${UTF (cs)}, which makes the string and RAISES ValueRange for a character no text holds (par 2.3) | `interp-char-array` |
 | `the format .25 asks for more decimals than a real has: 0 to 17 (par 2.3)` | the format of a hole asks for more than 17 decimals; the decimals are a literal, and the checker holds them to what Fmt takes so that the hole raises nothing at run time | ask for 0 to 17 decimals; ${x:e} gives every digit a real has (par 2.3) | `interp-decimals-past-17` |
 | `an integer in a hole takes a width and no decimals: write ${n:8}, or ${F64 (n):8.2} for a real (par 2.3)` | the format of a hole gives decimals or e to an integer; the format is checked against the type of the hole, and an integer takes a width only | drop the decimals, as in ${n:8}; or convert by name where a real is meant, ${F64 (n):8.2} (par 2.3) | `interp-integer-decimals` |
-| `argument 1 of Keep: a KEPT parameter cannot take a concatenation -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T)` | an interpolation literal is the concatenation it stands for, built in this frame; a KEPT parameter would keep it past the frame, as it would a chain of + | copy what is kept: Text.Keep (pool, $"...") in a pool that lives as long as the keeper (par 4.1) | `interp-kept` |
+| `storage of this activation (a concatenation) stored into the parameter 1 of m.Keep, which keeps it` | an interpolation literal is the concatenation it stands for, built in this frame; a KEPT parameter would keep it past the frame, as it would a chain of + | copy what is kept: Text.Keep (pool, $"...") in a pool that lives as long as the keeper (par 4.1) | `interp-kept` |
 | `a value of type m.Colour has no text form in a hole: a hole takes a string, a CHAR, a number or a BOOL; for an enumeration answer a string from a CASE (par 2.3)` | a hole holds an enumeration, a record, a slice or a pointer; none of them has a text form nobody disputes | write a function with a CASE that answers the text, and call it in the hole; or put the fields in holes of their own (par 2.3) | `interp-no-text-form` |
 | `a string, a CHAR and a BOOL take no format: only a number is padded in a hole (par 2.3)` | the format of a hole gives a width to a string, a CHAR or a BOOL; a number is padded on the left and a name on the right, so a hole pads numbers only | write the string with no format; pad it by name before the hole where a column needs it (par 2.3) | `interp-string-format` |
 | `a hole holds a value: this call answers none (par 2.3)` | a hole holds a call of a procedure that answers nothing, so there is no value to write | call a function that answers a value, or make the call a statement of its own before the literal (par 2.3) | `interp-void-call` |
@@ -169,26 +171,26 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `argument 1 of Show: cannot pass PTR m.Point where m.Point is expected` | the binder of IS SOME over a CALL result carries the callee's declared payload type (PTR Point here), and the parameter wants something else | pass what the parameter asks for: read p.x for a record parameter, or declare the parameter as the pointer | `is-some-call-binder` |
 | `IS SOME needs an OPT operand` | `x IS SOME` or `x IS NONE` (no binder, a BOOL since 2026-10-09) was asked of a value that is not an OPT -- only an OPT can be absent | ask it of the OPT (the field, the variable, the call answering OPT), or drop the test: a value that is not OPT is always there | `is-some-expression` |
 | `IS SOME needs an OPT operand` | IS SOME is the guard for OPT; the operand is not OPT (a cross-module PTR T IN pool may type as unknown and NOT be diagnosed -- check the declaration) | declare the type OPT PTR T, or drop the guard if it cannot be absent | `is-some-on-non-opt` |
-| `argument 1 of Note: borrowed msg is kept by the callee -- declare KEPT msg (par 4.1)` | a borrowed parameter is passed to a parameter the callee declares KEPT, so the caller is retaining it too | declare the caller's own parameter KEPT as well -- the declaration composes upward, exactly as RAISES does (par 4.1, docs/retention.md) | `kept-borrow-arg` |
-| `argument 1 of Note: a KEPT parameter cannot take a concatenation -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T)` | a + result lives in the frame's arena and dies at RETURN, but the callee declares it will keep the argument | build the string in a pool that outlives the retention (DynStr into a caller-supplied pool, or HEAP) and pass that (par 2.3, par 4.1) | `kept-concat-arg` |
-| `argument 2 of Keep: borrowed v is kept by the callee -- declare KEPT v (par 4.1)` | a borrowed slice or pointer is an argument of a variant or record CONSTRUCTOR handed to a KEPT parameter (Keep (f, Data.F64s (v, 0.0))); since 2026-10-08 the call check reads through the constructor, as it reads a record value's fields | declare KEPT on the caller's own parameter, as for a bare borrow; or construct the value from a copy | `kept-constructor-arg` |
-| `argument 1 of Grow: borrowed p is kept by the callee -- declare KEPT p (par 4.1)` | a POOL parameter handed on to a KEPT one: this procedure's caller may have passed a local pool, so the keeping is a retention this procedure declares too (par 4.1) | declare the POOL parameter KEPT, as the callee does | `kept-pool-forward` |
-| `argument 1 of FwdKept: a KEPT parameter cannot take the pool scratch -- it dies with this frame` | a local pool handed to a KEPT POOL parameter that forwards it to another: refused at the first KEPT parameter, however far down the keeping is (par 4.1) | give the first KEPT parameter HEAP or a module's pool | `kept-pool-forward-local` |
-| `argument 1 of Grow: a KEPT parameter cannot take the pool n.pool -- it dies with this frame` | the POOL field of a record reached through a local handed to a KEPT POOL parameter: the rule reads the root, a local, which may die with this frame (par 4.1) | name the pool through a module variable, or use HEAP or a module pool | `kept-pool-in-pooled-local` |
-| `argument 1 of Grow: a KEPT parameter cannot take the pool scratch -- it dies with this frame (par 4.1); give it a pool that outlives the call: HEAP, a module's pool, or a POOL parameter declared KEPT` | a local pool handed to a KEPT POOL parameter: the callee keeps what it allocates there past the call, and the pool dies with this frame (par 4.1) | allocate in HEAP or a module's pool (VAR mpool : POOL), or hand on a POOL parameter declared KEPT | `kept-pool-local` |
-| `argument 1 of Grow: a KEPT parameter cannot take the pool r.pool -- it dies with this frame` | the POOL field of a local record handed to a KEPT POOL parameter: the record and its pool die with this frame (par 4.1) | use a module variable's pool field, or a module pool | `kept-pool-local-field` |
-| `argument 2 of Keep: a KEPT parameter cannot take an allocation in pool sp -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T)` | a KEPT argument holds storage of a local pool, and the call also hands over a VAR or OWN argument that outlives this frame, where the callee may keep it; another frame value among the arguments no longer excuses it, since a local pool is freed at the END and never re-homed -- accepted until 2026-11-30 | allocate the kept value in a pool that lives as long as the outer argument -- the caller's own POOL parameter or a module pool (par 4.1, 4.3) | `kept-pool-outer-keeper` |
-| `argument 1 of Grow: a KEPT parameter cannot take the pool h.pool -- it dies when h is disposed` | the POOL field of an owned object handed to a KEPT POOL parameter: DISPOSE frees the pool while the callee's state still points into it (par 4.1) | keep what outlives the object in a module pool; use the object's pool only for what dies with it | `kept-pool-owned-field` |
-| `argument 1 of Grow: borrowed o is kept by the callee -- declare KEPT o (par 4.1)` | the POOL field of a VAR parameter handed to a KEPT POOL parameter: the caller's record may be a local whose pool dies first (par 4.1) | declare the VAR parameter KEPT, as for any borrow the callee keeps | `kept-pool-param-field` |
-| `undeclared retention: borrowed p reaches module state -- declare KEPT p (par 4.1)` | a RECORD handed by value whose fields hold references (a STR, a slice, a pointer) is stored in module state, through a VAR parameter or into the answer; since 2026-10-08 a record value counts as the references it holds | declare the parameter KEPT; a record of scalars needs nothing | `kept-record-value` |
-| `undeclared retention: borrowed msg reaches module state -- declare KEPT msg (par 4.1)` | a borrowed parameter is stored somewhere that outlives the call -- module state, the caller's storage, or the answer -- and the signature does not say so | declare the parameter KEPT so every caller can see the retention, or copy the bytes instead of keeping the borrow (par 4.1, docs/retention.md) | `kept-undeclared` |
-| `undeclared retention: borrowed msg (carried by p) reaches module state -- declare KEPT msg (par 4.1)` | a callee answers a VIEW of its argument (the splitter shape, parts[n] := SLICE (s, a, b) ; RETURN parts) and the caller stores that answer where it outlives the frame; since 2026-10-18 the answer CARRIES the borrow, so the retention is the caller to declare and the callee says no KEPT (par 4.1) | declare the parameter KEPT in the procedure that keeps the answer, or keep a copy (Text.Keep) instead of the view | `kept-via-answer` |
-| `undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1)` | a callee answers a record CONSTRUCTED around its argument (RETURN Entry (name, 0)), and the caller stores that answer where it outlives the frame; each constructor argument whose field can hold a view carries it, as in a store (par 4.1, 2026-12-04) | declare the parameter KEPT in the procedure that stores the answer, or construct the record from a copy (Text.Keep) | `kept-via-answer-ctor` |
-| `undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1)` | a callee puts its argument in a RECORD and answers the record (e.name := name ; RETURN e), and the caller stores that answer where it outlives the frame; the record answer CARRIES the borrow as a slice answer does.  Until 2026-12-04 only SLICE and GRID answers were followed, and the maps port read freed bytes back (par 4.1) | declare the parameter KEPT in the procedure that stores the answer, or copy the string into a pool that lives long enough (Text.Keep) before the record is made | `kept-via-answer-record` |
-| `undeclared retention: borrowed v reaches the caller through f -- declare KEPT v (par 4.1)` | a borrowed slice or pointer is an argument of a variant or record CONSTRUCTOR on the right of a store that outlives the call (f.cell := Data.F64s (v, 0.0)); since 2026-10-08 each reference-typed argument of a constructor is stored as the argument itself would be | declare the parameter KEPT, or construct the value from a copy | `kept-via-constructor` |
-| `undeclared retention: borrowed msg (carried by t) reaches module state -- declare KEPT msg (par 4.1)` | a borrowed parameter was copied into a local (or bound by IS SOME or a CASE pattern) and the copy was stored somewhere that outlives the call -- the local carried the borrow | the retention is real even though indirect: declare the parameter KEPT, or copy the bytes instead of the reference (par 4.1, docs/retention.md) | `kept-via-local` |
-| `undeclared retention: borrowed v (carried by c) reaches the caller through f -- declare KEPT v (par 4.1)` | a borrowed slice or pointer was put into a FIELD of a local record (c.data := v) and the record stored where it outlives the call -- through a VAR parameter, in module state, or answered; since 2026-10-08 a record value that holds a reference is stored as the reference would be, and a local record carries what its fields were given (Frame.AddF64 kept its callers' buffers without KEPT until then) | declare the parameter KEPT, which tells the caller its storage must outlive the call; or copy the slice into the record (NEW and a loop) | `kept-via-record` |
-| `undeclared retention: borrowed items reaches module state -- declare KEPT items (par 4.1)` | a callee fills a VAR parameter's own storage with a view of another argument (res := SLICE (out, 0, n) in Pick (pool, items, res)) and the caller handed it a module variable; since 2026-10-18 the argument CARRIES the borrow -- a hand-back, not a retention of the callee's -- and storing it durably is the caller's retention (par 4.1) | declare the parameter KEPT in the procedure that stores the argument durably, or fill a local and copy what must outlive the frame | `kept-via-var` |
+| `undeclared retention: borrowed msg stored into the parameter 1 of m.Note, which keeps it -- declare KEPT msg` | a borrowed parameter is passed to a parameter the callee declares KEPT, so the caller is retaining it too | declare the caller's own parameter KEPT as well -- the declaration composes upward, exactly as RAISES does (par 4.1, docs/retention.md) | `kept-borrow-arg` |
+| `storage of this activation (a concatenation) stored into the parameter 1 of m.Note, which keeps it` | a + result lives in the frame's arena and dies at RETURN, but the callee declares it will keep the argument | build the string in a pool that outlives the retention (DynStr into a caller-supplied pool, or HEAP) and pass that (par 2.3, par 4.1) | `kept-concat-arg` |
+| `undeclared retention: borrowed v stored into what f leads to, which the callee fills: m.Keep -- declare KEPT v` | a borrowed slice or pointer is an argument of a variant or record CONSTRUCTOR handed to a KEPT parameter (Keep (f, Data.F64s (v, 0.0))); since 2026-10-08 the call check reads through the constructor, as it reads a record value's fields | declare KEPT on the caller's own parameter, as for a bare borrow; or construct the value from a copy | `kept-constructor-arg` |
+| `undeclared retention: the pool p handed to m.Grow, which may keep it -- declare KEPT p` | a POOL parameter handed on to a KEPT one: this procedure's caller may have passed a local pool, so the keeping is a retention this procedure declares too (par 4.1) | declare the POOL parameter KEPT, as the callee does | `kept-pool-forward` |
+| `the pool scratch dies with this frame, and m.FwdKept may keep it (KEPT)` | a local pool handed to a KEPT POOL parameter that forwards it to another: refused at the first KEPT parameter, however far down the keeping is (par 4.1) | give the first KEPT parameter HEAP or a module's pool | `kept-pool-forward-local` |
+| `the pool n^.pool dies with this frame, and m.Grow may keep it (KEPT)` | the POOL field of a record reached through a local handed to a KEPT POOL parameter: the rule reads the root, a local, which may die with this frame (par 4.1) | name the pool through a module variable, or use HEAP or a module pool | `kept-pool-in-pooled-local` |
+| `the pool scratch dies with this frame, and m.Grow may keep it (KEPT)` | a local pool handed to a KEPT POOL parameter: the callee keeps what it allocates there past the call, and the pool dies with this frame (par 4.1) | allocate in HEAP or a module's pool (VAR mpool : POOL), or hand on a POOL parameter declared KEPT | `kept-pool-local` |
+| `the pool r.pool dies with this frame, and m.Grow may keep it (KEPT)` | the POOL field of a local record handed to a KEPT POOL parameter: the record and its pool die with this frame (par 4.1) | use a module variable's pool field, or a module pool | `kept-pool-local-field` |
+| `storage of this activation (an allocation in pool sp) stored into VAR parameter out, which the callee fills: m.Keep` | a KEPT argument holds storage of a local pool, and the call also hands over a VAR or OWN argument that outlives this frame, where the callee may keep it; another frame value among the arguments no longer excuses it, since a local pool is freed at the END and never re-homed -- accepted until 2026-11-30 | allocate the kept value in a pool that lives as long as the outer argument -- the caller's own POOL parameter or a module pool (par 4.1, 4.3) | `kept-pool-outer-keeper` |
+| `the pool h^.pool dies when its owner is disposed, and m.Grow may keep it (KEPT)` | the POOL field of an owned object handed to a KEPT POOL parameter: DISPOSE frees the pool while the callee's state still points into it (par 4.1) | keep what outlives the object in a module pool; use the object's pool only for what dies with it | `kept-pool-owned-field` |
+| `undeclared retention: the pool o.pool handed to m.Grow, which may keep it -- declare KEPT o` | the POOL field of a VAR parameter handed to a KEPT POOL parameter: the caller's record may be a local whose pool dies first (par 4.1) | declare the VAR parameter KEPT, as for any borrow the callee keeps | `kept-pool-param-field` |
+| `undeclared retention: borrowed p stored into what procs leads to -- declare KEPT p` | a RECORD handed by value whose fields hold references (a STR, a slice, a pointer) is stored in module state, through a VAR parameter or into the answer; since 2026-10-08 a record value counts as the references it holds | declare the parameter KEPT; a record of scalars needs nothing | `kept-record-value` |
+| `undeclared retention: borrowed msg stored into module variable last -- declare KEPT msg` | a borrowed parameter is stored somewhere that outlives the call -- module state, the caller's storage, or the answer -- and the signature does not say so | declare the parameter KEPT so every caller can see the retention, or copy the bytes instead of keeping the borrow (par 4.1, docs/retention.md) | `kept-undeclared` |
+| `the caller's arena stored into module variable last` | a callee answers a VIEW of its argument (the splitter shape, parts[n] := SLICE (s, a, b) ; RETURN parts) and the caller stores that answer where it outlives the frame; since 2026-10-18 the answer CARRIES the borrow, so the retention is the caller to declare and the callee says no KEPT (par 4.1) | declare the parameter KEPT in the procedure that keeps the answer, or keep a copy (Text.Keep) instead of the view | `kept-via-answer` |
+| `undeclared retention: borrowed name stored into what h leads to -- declare KEPT name` | a callee answers a record CONSTRUCTED around its argument (RETURN Entry (name, 0)), and the caller stores that answer where it outlives the frame; each constructor argument whose field can hold a view carries it, as in a store (par 4.1, 2026-12-04) | declare the parameter KEPT in the procedure that stores the answer, or construct the record from a copy (Text.Keep) | `kept-via-answer-ctor` |
+| `undeclared retention: borrowed name stored into what h leads to -- declare KEPT name` | a callee puts its argument in a RECORD and answers the record (e.name := name ; RETURN e), and the caller stores that answer where it outlives the frame; the record answer CARRIES the borrow as a slice answer does.  Until 2026-12-04 only SLICE and GRID answers were followed, and the maps port read freed bytes back (par 4.1) | declare the parameter KEPT in the procedure that stores the answer, or copy the string into a pool that lives long enough (Text.Keep) before the record is made | `kept-via-answer-record` |
+| `undeclared retention: borrowed v stored into what f leads to -- declare KEPT v` | a borrowed slice or pointer is an argument of a variant or record CONSTRUCTOR on the right of a store that outlives the call (f.cell := Data.F64s (v, 0.0)); since 2026-10-08 each reference-typed argument of a constructor is stored as the argument itself would be | declare the parameter KEPT, or construct the value from a copy | `kept-via-constructor` |
+| `undeclared retention: borrowed msg stored into module variable last -- declare KEPT msg` | a borrowed parameter was copied into a local (or bound by IS SOME or a CASE pattern) and the copy was stored somewhere that outlives the call -- the local carried the borrow | the retention is real even though indirect: declare the parameter KEPT, or copy the bytes instead of the reference (par 4.1, docs/retention.md) | `kept-via-local` |
+| `undeclared retention: borrowed v stored into what f leads to -- declare KEPT v` | a borrowed slice or pointer was put into a FIELD of a local record (c.data := v) and the record stored where it outlives the call -- through a VAR parameter, in module state, or answered; since 2026-10-08 a record value that holds a reference is stored as the reference would be, and a local record carries what its fields were given (Frame.AddF64 kept its callers' buffers without KEPT until then) | declare the parameter KEPT, which tells the caller its storage must outlive the call; or copy the slice into the record (NEW and a loop) | `kept-via-record` |
+| `the caller's arena stored into module variable saved, which the callee fills: m.Pick` | a callee fills a VAR parameter's own storage with a view of another argument (res := SLICE (out, 0, n) in Pick (pool, items, res)) and the caller handed it a module variable; since 2026-10-18 the argument CARRIES the borrow -- a hand-back, not a retention of the callee's -- and storing it durably is the caller's retention (par 4.1) | declare the parameter KEPT in the procedure that stores the argument durably, or fill a local and copy what must outlive the frame | `kept-via-var` |
 | `LEN takes a value, not the type I64` | LEN measures a value: an array, a slice, a grid or a string; it was handed a type name or a scalar, which until 2026-10-22 passed the checker and reached the generator as an unknown name (par 2.2.1) | hand LEN the value: LEN (a), LEN (s), LEN (g, 0); a type has no length | `len-of-type` |
 | `cannot lend the value parameter p as VAR` | a value PTR parameter is a shared borrow; passing it on as VAR would launder it into a mutable one | take the parameter as VAR yourself if you need to pass it as VAR (par 4.1) | `lend-value-ptr-as-var` |
 | `cannot lend what the value parameter q points to as VAR` | what a value pointer parameter points to -- a field or element through it -- handed to a VAR parameter: the same write as the assignment through it, which a shared borrow forbids; and no pool comes with a value pointer, so a new string the callee gives it would be re-homed into this frame | take the parameter VAR, so its object and its pool come with it; a MONITOR field handed to its bound procedure is exempt | `lend-value-ptr-field-as-var` |
@@ -197,10 +199,12 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `argument 1 of Up: a string literal can be lent only to an RO parameter` | a string literal is passed to a by-value STR (or SLICE) parameter that is not RO; such a parameter can be written through, a literal is read-only data, and until 2026-10-01 this was accepted and a callee that wrote died with SIGSEGV (museum/write-through-literal.m9) | declare the parameter RO if the procedure only reads it -- every STR parameter that is not written should say so; if it does write, pass a variable (par 2.4) | `literal-to-writable-slice` |
 | `a local CONST may not shadow a module CONST: Tag` | a procedure declares a CONST with the same name as one the module already declares | rename one of them.  Which would win depends on lookup order, and the map answers the first hit, so the shadow is refused rather than resolved (docs/frame-pools.md) | `local-const-shadow` |
 | `m is a module, not a value -- name what it declares: m.X` | a module is a namespace, not a value: what it declares is named through it, Io.WriteLine | name what the module declares, Io.X | `module-as-value` |
-| `use of p in the next turn of the loop, after it was moved into an OWN parameter of Eat at line 35 (par 4.2)` | a module variable moved in the module body (handed to an OWN parameter or a THREAD, DISPOSEd) is used again -- the body tracks ownership as a procedure does (par 4.2) | give it a fresh value after the move (p := NEW (OWN, T)), or move it once; a POOL allocation is lent to a thread, not moved | `module-body-use-after-move` |
+| `Show may read module variable g, which reaches storage of g after it was disposed at line 13` | the module body DISPOSEd or moved its variable, and then calls a procedure of the module, which may read the variable; only a view of a dead owner was asked, not the dead owner itself, until 2026-12-08 | give the variable a new object before the call, or DISPOSE it after the last procedure that reads it (par 4.2) | `module-body-dead-read` |
+| `a write into storage that may be a literal, through rows` | the module body stores a literal where a write then reaches it; a literal is read-only storage -- the region judgement walked procedures only, so the body was accepted until 2026-12-08 and the write was a bus error | copy the literal into storage of your own before writing: Text.Keep (pool, s), or NEW and fill (par 2.4) | `module-body-ro-write` |
+| `use of p after it was moved into an OWN parameter of m.Eat at line 35` | a module variable moved in the module body (handed to an OWN parameter or a THREAD, DISPOSEd) is used again -- the body tracks ownership as a procedure does (par 4.2) | give it a fresh value after the move (p := NEW (OWN, T)), or move it once; a POOL allocation is lent to a thread, not moved | `module-body-use-after-move` |
 | `module Other is named and not imported: write IMPORT Other` | the same refusal; the probe holds what must stay LEGAL before it -- an implementation naming a module only its definition imports, a module naming itself, a local variable that has a module's name | IMPORT the module the last procedure names | `module-import-allowed-forms` |
 | `unknown name: Lib.Nosuch -- Lib declares no such name` | a qualified name Mod.X names a module the checker has loaded and a member it does not declare -- no procedure, type, constant, exception or exported variable X; a module NOT loaded stays soft (that is a missing import, said elsewhere) | spell the member as the module declares it (m9c --json MODULE lists them), or import the module that has it | `module-member-unknown` |
-| `cannot move the module variable own into an OWN parameter in a procedure` | inside Mod, Mod.own beside a parameter own is the module's variable in the ownership rules too: a procedure may not move a module's owned value away, however it is named | move it in the module body, or keep the owned value in a local | `module-name-behind-local-move` |
+| `storage that own does not own moved into an OWN parameter` | inside Mod, Mod.own beside a parameter own is the module's variable in the ownership rules too: a procedure may not move a module's owned value away, however it is named | move it in the module body, or keep the owned value in a local | `module-name-behind-local-move` |
 | `m.Wrong: cannot assign BOOL to I64` | inside Mod, Mod.time beside a parameter time is the module's variable, with the module's type; the parameter's type does not make it fit | convert the value to the type of the module variable, or give the parameter that type | `module-name-behind-local-type` |
 | `m.time: this procedure declares a time of its own, which hides the module's` | a module names itself (par 3 rule 5): inside Mod, Mod.x is x.  Where the procedure declares an x of its own, Mod.x still reaches the module's (0.28.0).  The form stays refused where that x is also a member in the procedure, a parameter of a procedure type say: the checker cannot follow such a name | rename the parameter or the local, and write the module variable bare or as Mod.x | `module-name-hidden` |
 | `module Lib is named and not imported: write IMPORT Lib` | a qualified name's module is known to the compiler -- something imported imports it -- and this module does not import it; until 2026-10-02 any module in the import closure could be named, so a program's IMPORT lines did not say what it depended on (museum/named-not-imported.m9) | add the line: IMPORT Lib ;  An implementation may lean on its definition's IMPORT and the other way round.  NOT SOURCE COMPATIBLE for a program that leaned on the gap: 5 sites in 386 files (par 3) | `module-named-not-imported` |
@@ -224,32 +228,31 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `opaque type not defined in the implementation` | the DEFINITION declares an opaque TYPE the IMPLEMENTATION never completes | TYPE T = RECORD ... END in the implementation | `opaque-not-defined` |
 | `OPT holds a pointer or a procedure value, and I64 is neither: keep a BOOL beside the value, or OPT PTR to it (par 2.2)` | OPT holds what can be absent -- a pointer or a procedure value, a C pointer that may be NULL -- and the type named is a value | write OPT PTR T for a value that may be absent, or keep a BOOL beside the value | `opt-over-value` |
 | `OPT value used without IS SOME guard` | an OPT field was read without IS SOME; OPT is traced through fields, not only names | IF r.f IS SOME p THEN ... END, and use p inside (par 2.2) | `opt-through-field` |
-| `argument 1 of Use: p is moved into an OWN parameter and lent as argument 2 of the same call (par 4.2)` | one call hands the same object to an OWN parameter, which may DISPOSE it, and as another argument the callee reads; until 2026-10-21 it compiled and was a use after free (par 4.2) | read what the callee needs out of it before the call, or move it in a separate call after the one that reads it | `own-and-lent` |
-| `cannot move the module variable g into an OWN parameter in a procedure` | a procedure moves a module variable into an OWN parameter, which may free it, while the module body reads it after the call | move it in the module body, or keep the owned value in a local | `own-module-variable` |
-| `argument 1 of Eat: cannot move r into an OWN parameter: nothing here gives it an owned pointer -- only NEW (OWN, T), an owned name moved in or a call that does not answer what it was lent does (par 4.2)` | a name that owns nothing -- a borrowed answer, a copy -- moved into an OWN parameter: the callee frees what the owner still holds (par 4.2) | move the owner itself, or make the object the callee frees with NEW (OWN, T) | `own-move-borrowed-answer` |
-| `argument 1 of Eat: cannot move p into an OWN parameter: nothing here gives it an owned pointer` | the answer of a call through a procedure value moved into an OWN parameter: it may be one of its reference arguments, owned elsewhere (par 4.2) | move the owner the argument came from; a procedure type whose parameters carry no reference answers an object of its own | `own-move-procval-answer` |
-| `argument 1 of Eat: cannot move through a selector of a into an OWN parameter` | an array element moved into an OWN parameter: as through a field, the element still names what the callee frees (par 4.2) | keep the owned pointer in a local or an OWN parameter and move that name; an element is read through, not moved out of | `own-move-through-element` |
-| `argument 1 of Eat: cannot move through a selector of b into an OWN parameter: a move takes a name that owns its pointer, and ownership is not followed into a field or an element (par 4.2)` | a field moved into an OWN parameter: ownership is not followed into a field, so the field still names what the callee frees, and a second move frees it again (par 4.2) | keep the owned pointer in a local or an OWN parameter and move that name; a pointer in a field is read through it, not moved out of it | `own-move-through-field` |
-| `argument 1 of Eat: cannot move through a selector of h into an OWN parameter` | a field reached through a pointer moved into an OWN parameter: the object still names what the callee frees (par 4.2) | move the whole owner (an OWN parameter of the object), or keep the field and read through it | `own-move-through-pointer` |
-| `argument 1 of Eat: cannot move through a selector of b into an OWN parameter` | a field of a VAR parameter moved into an OWN parameter: the caller's record still names what the callee frees (par 4.2) | take the owned pointer as an OWN parameter of this procedure, or leave it in the record and read through it | `own-move-through-var-field` |
+| `p is moved into an OWN parameter and lent to the same call` | one call hands the same object to an OWN parameter, which may DISPOSE it, and as another argument the callee reads; until 2026-10-21 it compiled and was a use after free (par 4.2) | read what the callee needs out of it before the call, or move it in a separate call after the one that reads it | `own-and-lent` |
+| `storage that g does not own moved into an OWN parameter` | a procedure moves a module variable into an OWN parameter, which may free it, while the module body reads it after the call | move it in the module body, or keep the owned value in a local | `own-module-variable` |
+| `storage that r does not own moved into an OWN parameter` | a name that owns nothing -- a borrowed answer, a copy -- moved into an OWN parameter: the callee frees what the owner still holds (par 4.2) | move the owner itself, or make the object the callee frees with NEW (OWN, T) | `own-move-borrowed-answer` |
+| `storage that p does not own moved into an OWN parameter` | the answer of a call through a procedure value moved into an OWN parameter: it may be one of its reference arguments, owned elsewhere (par 4.2) | move the owner the argument came from; a procedure type whose parameters carry no reference answers an object of its own | `own-move-procval-answer` |
+| `storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one` | an array element moved into an OWN parameter: as through a field, the element still names what the callee frees (par 4.2) | keep the owned pointer in a local or an OWN parameter and move that name; an element is read through, not moved out of | `own-move-through-element` |
+| `storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one` | a field moved into an OWN parameter: ownership is not followed into a field, so the field still names what the callee frees, and a second move frees it again (par 4.2) | keep the owned pointer in a local or an OWN parameter and move that name; a pointer in a field is read through it, not moved out of it | `own-move-through-field` |
+| `storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one` | a field reached through a pointer moved into an OWN parameter: the object still names what the callee frees (par 4.2) | move the whole owner (an OWN parameter of the object), or keep the field and read through it | `own-move-through-pointer` |
+| `storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one` | a field of a VAR parameter moved into an OWN parameter: the caller's record still names what the callee frees (par 4.2) | take the owned pointer as an OWN parameter of this procedure, or leave it in the record and read through it | `own-move-through-var-field` |
 | `unhandled RAISES Overflow from RAISE -- add it to this procedure's RAISES, or handle it: EXCEPT \| Overflow : ...` | the module declares an EXCEPTION named like a predeclared one -- Overflow, IndexError, OutOfMemory -- and raises it undeclared; until 2026-10-21 the exemption of the predeclared three was by bare name and covered it (par 5) | declare it in the RAISES or handle it; or rename the module's exception so it does not read as the predeclared one | `own-overflow-checked` |
+| `o is disposed here, and storage derived from it was kept at line 12` | the callee answers NEW in a POOL field of the object, so the answer lives in the object and dies with it; the answer is kept where it outlives the procedure, and the object is DISPOSEd -- the callee's NEW was read as fresh storage, accepted until 2026-12-08 | keep the object as long as its answer is used, or allocate the answer in a pool that outlives the object (par 4.2) | `own-pool-answer-disposed` |
 | `cannot pass UTF where I64 is expected` | a parameter (or a local) has the name of a module CONST and is used as the parameter it is; the refusal shown is an ordinary type error, and the point is that the checker now reads the name as the PARAMETER -- until 2026-10-01 it read it as the constant, so the type error went unseen and the generated C used the parameter | nothing to change in a correct program; give the parameter another name if the shadowing confuses the reader | `param-shadows-const` |
-| `d is declared IN scratch but allocated in p (par 4.3)` | the IN clause of a declaration is the pool rule 2 hands to every callee that grows the object, so it must be the pool the object was allocated in; a buffer grown in the declared pool while the head lives in another dies at the wrong time (par 4.3) | declare the variable IN the pool it is allocated in, or allocate it in the pool it is declared in | `pool-clause-disagrees` |
-| `an allocation in pool scratch dies with this frame; it cannot be stored through r, which outlives it (par 4.3)` | a value holding storage of a local pool is assigned whole to a bare VAR or OWN parameter; frame storage there is re-homed at exit, but a local pool is freed and never re-homed -- accepted until 2026-11-30 | allocate in the caller's pool, handed in as a VAR pool parameter, or in the frame (NEW with no pool), which is re-homed (par 4.3) | `pool-escape-bare-var` |
-| `an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)` | a component of a local record was itself given storage from a local pool (c.pix := NEW (scratch, BYTE, n)) and is answered or stored where it outlives the frame; until 2026-10-03 only the whole record was refused and the field passed (museum/escape-by-component.m9, Png.Raster's crash) | allocate the component in the caller's pool, or build the answer in the frame (NEW (BYTE, n)) so that it is re-homed; a value READ out of a slice that merely lives in a local pool is not this case and stays legal (par 4.3) | `pool-escape-by-component` |
-| `an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)` | the RETURN rule for a name declared IN a local pool, applied by SHAPE: a pool-less name holding an allocation made in a local pool, or a view of one, answers storage that is freed when the frame exits; a STR alone is re-homed at exit (par 4.3) | answer frame storage (NEW (T), rule 1) or allocate in a pool the caller hands in | `pool-escape-by-shape` |
-| `pool-interior pointer escapes its pool` | PTR T IN pool cannot outlive its pool, and this pool dies with the frame | take the pool as a VAR parameter so the caller owns it, or return by value (docs/pools.md) | `pool-escape-on-return` |
-| `an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)` | a call whose callee takes a POOL and answers a pointer-bearing value (a slice, a pointer, a record holding one) answers INTO that pool, as the parameter promises; handed a LOCAL pool, the answer dies with the frame, and here it is returned or stored where the frame's end would be read -- a string answer is exempt, being copied out at exit | give the callee a pool that outlives the use -- the caller's, through a VAR pool parameter of your own -- or build the answer in the frame (NEW with no pool) and let the frame rules re-home it; copying a scratch-pool answer into a KEPT parameter is the same escape | `pool-escape-via-callee` |
-| `an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)` | a callee filled a local of this procedure from a pool local to it, so the local holds that pool's storage, and the local is returned or copied where it outlives the frame -- the call left the local untainted until 2026-11-30, and the caller read freed memory | fill it from a pool the caller hands in, through a VAR pool parameter of your own, or read what you need from the local before the frame ends (par 4.3) | `pool-into-local-returned` |
-| `a call of Fill stores what it allocates in pool p into g, which outlives it: p is local to this procedure and its storage dies at its END -- pass a pool that lives as long as g (par 4.3)` | the callee stores NEW (pool, ...) in a field of its VAR parameter, so the variable holds storage of the pool it was handed; handed a pool local to the caller, the storage dies at the caller's END while the variable lives on -- the summary missed a NEW and saw only calls, accepted until 2026-11-30 (airgradient's Escape.m9) | hand the call a pool that lives as long as the variable -- the caller's own POOL parameter or a module pool -- or keep the result in a local of the same procedure (par 4.3) | `pool-into-var-by-new` |
-| `a call of Fill stores what it allocates in pool p into g, which outlives it: p is local to this procedure and its storage dies at its END -- pass a pool that lives as long as g (par 4.3)` | the callee keeps what it allocates in its POOL parameter in its VAR parameter (directly or through a further call), so the variable points into that pool; a pool local to the caller dies at the caller's END while the variable lives on -- oneflux's PeriodPool, a use after free accepted until 2026-10-30 | hand the call a pool that lives as long as the variable -- the caller's own POOL parameter or a module pool -- or keep the result in a local of the same procedure | `pool-into-var-outlives` |
-| `an allocation in pool p, the caller's, may die before module variable last is read (par 4.3)` | an allocation in a POOL parameter -- the caller's pool, perhaps a local that dies when the caller returns -- is kept in a module variable (par 4.3) | allocate it in the module's own pool (VAR mpool : POOL ; NEW (mpool, T)) or in HEAP, or copy a string: Text.Keep (mpool, s) | `pool-param-into-module` |
-| `an allocation in pool scratch dies with this frame; it cannot be stored through v, which outlives it (par 4.3)` | an allocation in a LOCAL pool, or a name declared IN one, dies with the frame and is neither re-homed nor adopted at exit, so it may not be stored through a reference parameter, in a module variable, through KEPT, or in a name declared IN a pool that outlives the frame (par 4.3) | allocate in the pool the destination lives in, or in the frame (NEW (T)) so that the store adopts it | `pool-ptr-via-var` |
-| `argument 1 of Grow: the pool of u is not known here, and the callee may allocate in it -- u is bound from the value parameter h -- take it as VAR, so its pool comes with it (par 4.3)` | a binder bound from a VALUE parameter (IF h.next IS SOME u) is handed to a VAR pointer parameter: the callee may allocate in the binder pool, which is the value parameter pool, and nobody named that one (par 4.3) | take the parameter VAR (VAR h: PTR Node), so its pool comes with it; or copy the binder into a local declared IN the pool it lives in | `pool-root-binder` |
-| `argument 1 of SetName: the pool of n is not known here, and the callee may allocate in it -- n holds a pool allocation and is declared without IN` | a local declared without IN lends the FRAME as its object's pool (rule 2); for a local that holds a POOL allocation the callee's growth would die with the frame while the object lives on in its pool (par 4.3) | declare the local IN the pool it is allocated in: n : PTR T IN pool | `pool-root-local-no-in` |
-| `argument 1 of Grow: the pool of o is not known here, and the callee may allocate in it -- o is an OWN parameter (par 4.3)` | a VAR parameter of a pointer-bearing type carries the pool its object lives in, named from the ROOT of the argument (rule 2 of the pool elision plan); an OWN parameter's object is heap storage with no pool to name (par 4.3) | grow an owned object through a procedure that takes it OWN, or hold it in a pool and hand the pooled variable on | `pool-root-own` |
-| `argument 1 of Grow: the pool of h is not known here, and the callee may allocate in it -- h is a value parameter (par 4.3)` | the same hidden pool cannot be named for a component reached through a value parameter: the object is a borrow whose pool nobody stated (par 4.1, 4.3) | take the object as VAR, so its pool comes in with it | `pool-root-value` |
-| `a view into pool scratch dies with this frame; it cannot be stored through v, which outlives it (par 4.3)` | a view answered by a procedure that takes no pool and answers RO (DynStr.View) lives where its argument does; an argument in a LOCAL pool makes the view die with the frame, neither re-homed nor adopted at exit, so it may not be stored through a reference parameter, in a module variable, or through KEPT -- the zarr proxy read freed memory back as variable ids once a scratch pool had replaced a pool parameter (par 4.3) | build the string in the pool the record lives in -- take the pool as a parameter, or NEW (v, T) under rule 2 -- or copy it there with Text.Keep (pool, s) | `pool-view-via-var` |
+| `d is declared IN scratch but allocated in p` | the IN clause of a declaration is the pool rule 2 hands to every callee that grows the object, so it must be the pool the object was allocated in; a buffer grown in the declared pool while the head lives in another dies at the wrong time (par 4.3) | declare the variable IN the pool it is allocated in, or allocate it in the pool it is declared in | `pool-clause-disagrees` |
+| `storage of this activation stored into VAR parameter r` | a value holding storage of a local pool is assigned whole to a bare VAR or OWN parameter; frame storage there is re-homed at exit, but a local pool is freed and never re-homed -- accepted until 2026-11-30 | allocate in the caller's pool, handed in as a VAR pool parameter, or in the frame (NEW with no pool), which is re-homed (par 4.3) | `pool-escape-bare-var` |
+| `storage of this activation answered to the caller` | a component of a local record was itself given storage from a local pool (c.pix := NEW (scratch, BYTE, n)) and is answered or stored where it outlives the frame; until 2026-10-03 only the whole record was refused and the field passed (museum/escape-by-component.m9, Png.Raster's crash) | allocate the component in the caller's pool, or build the answer in the frame (NEW (BYTE, n)) so that it is re-homed; a value READ out of a slice that merely lives in a local pool is not this case and stays legal (par 4.3) | `pool-escape-by-component` |
+| `storage of this activation (an allocation in pool scratch) answered to the caller` | the RETURN rule for a name declared IN a local pool, applied by SHAPE: a pool-less name holding an allocation made in a local pool, or a view of one, answers storage that is freed when the frame exits; a STR alone is re-homed at exit (par 4.3) | answer frame storage (NEW (T), rule 1) or allocate in a pool the caller hands in | `pool-escape-by-shape` |
+| `storage of this activation (an allocation in pool pool) answered to the caller` | PTR T IN pool cannot outlive its pool, and this pool dies with the frame | take the pool as a VAR parameter so the caller owns it, or return by value (docs/pools.md) | `pool-escape-on-return` |
+| `storage of this activation (the answer of Octets) answered to the caller` | a call whose callee takes a POOL and answers a pointer-bearing value (a slice, a pointer, a record holding one) answers INTO that pool, as the parameter promises; handed a LOCAL pool, the answer dies with the frame, and here it is returned or stored where the frame's end would be read -- a string answer is exempt, being copied out at exit | give the callee a pool that outlives the use -- the caller's, through a VAR pool parameter of your own -- or build the answer in the frame (NEW with no pool) and let the frame rules re-home it; copying a scratch-pool answer into a KEPT parameter is the same escape | `pool-escape-via-callee` |
+| `storage of this activation answered to the caller` | a callee filled a local of this procedure from a pool local to it, so the local holds that pool's storage, and the local is returned or copied where it outlives the frame -- the call left the local untainted until 2026-11-30, and the caller read freed memory | fill it from a pool the caller hands in, through a VAR pool parameter of your own, or read what you need from the local before the frame ends (par 4.3) | `pool-into-local-returned` |
+| `storage of this activation stored into module variable g, which the callee fills: m.Fill` | the callee stores NEW (pool, ...) in a field of its VAR parameter, so the variable holds storage of the pool it was handed; handed a pool local to the caller, the storage dies at the caller's END while the variable lives on -- the summary missed a NEW and saw only calls, accepted until 2026-11-30 (airgradient's Escape.m9) | hand the call a pool that lives as long as the variable -- the caller's own POOL parameter or a module pool -- or keep the result in a local of the same procedure (par 4.3) | `pool-into-var-by-new` |
+| `storage of this activation stored into module variable g, which the callee fills: m.Fill` | the callee keeps what it allocates in its POOL parameter in its VAR parameter (directly or through a further call), so the variable points into that pool; a pool local to the caller dies at the caller's END while the variable lives on -- oneflux's PeriodPool, a use after free accepted until 2026-10-30 | hand the call a pool that lives as long as the variable -- the caller's own POOL parameter or a module pool -- or keep the result in a local of the same procedure | `pool-into-var-outlives` |
+| `the caller's arena stored into module variable last` | an allocation in a POOL parameter -- the caller's pool, perhaps a local that dies when the caller returns -- is kept in a module variable (par 4.3) | allocate it in the module's own pool (VAR mpool : POOL ; NEW (mpool, T)) or in HEAP, or copy a string: Text.Keep (mpool, s) | `pool-param-into-module` |
+| `storage of this activation (an allocation in pool scratch) stored into what v leads to` | an allocation in a LOCAL pool, or a name declared IN one, dies with the frame and is neither re-homed nor adopted at exit, so it may not be stored through a reference parameter, in a module variable, through KEPT, or in a name declared IN a pool that outlives the frame (par 4.3) | allocate in the pool the destination lives in, or in the frame (NEW (T)) so that the store adopts it | `pool-ptr-via-var` |
+| `storage nothing is known of stored into what o leads to, which the callee fills: m.Grow` | a VAR parameter of a pointer-bearing type carries the pool its object lives in, named from the ROOT of the argument (rule 2 of the pool elision plan); an OWN parameter's object is heap storage with no pool to name (par 4.3) | grow an owned object through a procedure that takes it OWN, or hold it in a pool and hand the pooled variable on | `pool-root-own` |
+| `argument 1 of Grow: cannot lend what the value parameter h points to as VAR (shared borrow, par 4.1)` | a value parameter is a shared borrow: what it points to cannot be lent as VAR, and no pool comes with it for the callee to grow it in (par 4.1, 4.3) | take the object as VAR, so its pool comes in with it | `pool-root-value` |
+| `storage of this activation (the answer of View) stored into what v leads to` | a view answered by a procedure that takes no pool and answers RO (DynStr.View) lives where its argument does; an argument in a LOCAL pool makes the view die with the frame, neither re-homed nor adopted at exit, so it may not be stored through a reference parameter, in a module variable, or through KEPT -- the zarr proxy read freed memory back as variable ids once a scratch pool had replaced a pool parameter (par 4.3) | build the string in the pool the record lives in -- take the pool as a parameter, or NEW (v, T) under rule 2 -- or copy it there with Text.Keep (pool, s) | `pool-view-via-var` |
 | `cannot pass POOL where I64 is expected` | a POOL is passed where the parameter is some other type (or the other way round); POOL is a type like any other to an argument and its parameter -- until 2026-10-01 it had no canonical form and such a call was accepted | pass what the parameter declares; a pool goes to a VAR pool: POOL parameter and nowhere else (par 4.3) | `pool-where-a-value-is-wanted` |
 | `a field of procedure type must be OPT (par 2.2.3)` | a record field of procedure type starts zeroed like every field, and a zero procedure value cannot be called | declare the field OPT and read it through IS SOME (par 2.2.3) | `proc-field-must-be-opt` |
 | `PURE procedure calls through the procedure value k (par 3.2)` | a PURE body may call only PURE procedures, and a procedure value names no procedure the checker could look at | take the value out of the PURE procedure, or make the computation a named PURE procedure (par 3.2) | `proc-value-call-in-pure` |
@@ -272,11 +275,10 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `cannot write the CONST E` | a field of a record CONST, or the whole of it, is assigned: it is read-only data | copy it to a variable (r := E) and change the copy | `record-const-written` |
 | `type extension, RECORD (E0) ..., is not in the language yet: give the fields one by one (par 2.2)` | type extension is specified with IS tests and type guards (par 2.2, par 8) and not built: the generator knew no field of a base until 2026-10-30, when the checker began to refuse it | write the base's fields into the record itself, or hold the base as a field: RECORD base : Base ; a1 : I64 END | `record-extension` |
 | `a RECORD is a TYPE of its own: declare it, TYPE T = RECORD ... END, and use its name (par 2.2)` | the generator builds a record from its TYPE declaration, by name; a RECORD written as a variable's, field's or element's type had none and was `type kind unsupported yet' until 2026-10-30 | declare the record as a TYPE, TYPE Inner = RECORD b : I64 END, and write Inner where the RECORD was | `record-inline` |
-| `undeclared retention: borrowed o (carried by spec) reaches module state` | a borrowed parameter reaches module state through a record that carries it -- here a field of a field of a local record, stored whole in a module variable; storing the borrow into the local alone, at any depth through records held by value, is legal | declare KEPT o, or store a copy that outlives the call: Text.Keep (pool, s) into a module pool | `region-inline-field` |
+| `undeclared retention: borrowed o stored into module variable g -- declare KEPT o` | a borrowed parameter reaches module state through a record that carries it -- here a field of a field of a local record, stored whole in a module variable; storing the borrow into the local alone, at any depth through records held by value, is legal | declare KEPT o, or store a copy that outlives the call: Text.Keep (pool, s) into a module pool | `region-inline-field` |
 | `[RESET] rebuilds the monitor its procedure is bound to, from zero; Clear is bound to none` | [RESET] marks the one procedure that may enter a poisoned monitor and rebuilds it from zero (par 6, stage 5 of docs/task-plan.md); a procedure bound to no monitor has nothing to rebuild | bind the procedure to the monitor it rebuilds (its first parameter, VAR m: TheMonitor), or drop the attribute | `reset-unbound` |
 | `function result discarded: G returns I64` | a function's result was not used; M9 does not let a value fall on the floor | assign it, or make the procedure proper if the result is not wanted | `result-discarded` |
-| `retention: borrowed x stored into r` *(ledger, not an error)* | NOT an error: the P3 ledger noting that a borrowed parameter was stored beyond the frame | nothing to fix; it is measured against the kill-gate (docs/p3-ledger.md) | `retention-ledgered` |
-| `undeclared retention: borrowed items reaches module state -- declare KEPT items (par 4.1)` | a VIEW of a retaining local -- SLICE (out, 0, n) over a slice holding the borrowed elements -- is stored in module state; until 2026-10-18 the view escaped unrooted, because the root finder looked for a call named SLICE and the parser makes a node of its own (par 4.1) | declare the parameter KEPT, or copy the elements before keeping the slice | `retention-module-view` |
+| `the caller's arena stored into module variable saved` | a VIEW of a retaining local -- SLICE (out, 0, n) over a slice holding the borrowed elements -- is stored in module state; until 2026-10-18 the view escaped unrooted, because the root finder looked for a call named SLICE and the parser makes a node of its own (par 4.1) | declare the parameter KEPT, or copy the elements before keeping the slice | `retention-module-view` |
 | `cannot RETURN UTF from a function of type I64` | the RETURN's type is not the function's declared result type | convert explicitly, or change the declaration | `return-mismatch` |
 | `RETURN with a value in a proper procedure` | a proper procedure (no ': T') cannot RETURN a value | declare a result type, or RETURN without a value | `return-value-in-proper-proc` |
 | `cannot write through t, which holds the RO answer of View (line 20) (par 2.4)` | a local, parameter or module variable was given the answer of a function declared `: RO T' -- read-only storage lent onward -- and is written through; since 2026-10-08 decision 33 follows the call as it follows a literal | copy the answer (NEW and a loop, or DynStr) before writing, or keep the name for reading | `ro-answer-copied` |
@@ -291,35 +293,36 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `cannot write through t, which holds the RO parameter r (line 26) (par 2.4)` | a RECORD (or pointer) copied from read-only storage -- an RO parameter, an RO answer, an RO field -- is written THROUGH: through a slice or a pointer one of its fields holds; since 2026-10-08 the copy carries the mark, and the refusal is for a write that lands beyond the copy (writing a field of the copy itself stays legal) | copy the field's storage before writing through it (NEW and a loop), or write the copy's own fields only | `ro-record-copy-written` |
 | `argument 1 of Fill: the RO parameter xs can be lent only to an RO parameter` | an RO parameter, or something reached through one, is passed on to a parameter that is not RO; the callee could write what this procedure promised its own caller not to | declare the callee's parameter RO if it only reads; otherwise this procedure is a mutator too, and its own parameter is not RO (par 2.4) | `ro-relent-writable` |
 | `argument 1 of Fill: the RO variable view can be lent only to an RO parameter` | a VAR RO variable is handed to a SLICE or GRID parameter that is not RO, where the callee could write through it | make the parameter RO, or hand over a writable copy (par 2.4) | `ro-variable-lent-writable` |
-| `SHARED cannot consume p: nothing here gives it an owned pointer` | SHARED (x) of a name that owns nothing: the handle's last DISPOSE frees what the owner still holds (par 4.2) | make the handle from the owner itself, or from NEW (OWN, T) | `shared-borrowed-answer` |
-| `use of q after it was consumed by SHARED` | a name used after SHARED consumed it, the argument written in parentheses (par 4.2) | use the handle SHARED answered, not the name it consumed | `shared-paren-move` |
-| `SHARED cannot consume through a selector of b: a move takes a name that owns its pointer, and ownership is not followed into a field or an element (par 4.2)` | SHARED (x) of a field or an element: SHARED consumes an owned pointer, and the field still names what the last handle frees (par 4.2) | make the handle from a local or an OWN parameter that owns the pointer: SHARED (q), parentheses or not | `shared-through-field` |
+| `storage that p does not own made SHARED` | SHARED (x) of a name that owns nothing: the handle's last DISPOSE frees what the owner still holds (par 4.2) | make the handle from the owner itself, or from NEW (OWN, T) | `shared-borrowed-answer` |
+| `use of q after it was made SHARED at line 21` | a name used after SHARED consumed it, the argument written in parentheses (par 4.2) | use the handle SHARED answered, not the name it consumed | `shared-paren-move` |
+| `storage reached through a field or an element made SHARED: ownership is not followed into one` | SHARED (x) of a field or an element: SHARED consumes an owned pointer, and the field still names what the last handle frees (par 4.2) | make the handle from a local or an OWN parameter that owns the pointer: SHARED (q), parentheses or not | `shared-through-field` |
 | `signature differs from definition` | the IMPLEMENTATION's procedure heading is not the DEFINITION's, printed canonically (modes, types, RAISES all count) | copy the definition's heading exactly; the IMPLEMENTATION adds only '=' | `signature-differs-from-definition` |
 | `a slice written in brackets holds strings, numbers, characters or booleans, not m.Row` | a slice in brackets holds records or pointers; the form is for values with no owner to follow: strings, numbers, characters and booleans | fill a slice from NEW (T, n) and pass it by name (par 2.2.5) | `slice-lit-element` |
 | `storage of this activation stored into module variable held` | a record built over a slice in brackets is stored in a module variable; the record carries the slice, and the slice dies with the frame | keep the record in a local, or build its slice with NEW (pool, T, n) in a pool that lives as long as the module variable (par 4) | `slice-lit-in-record` |
-| `argument 1 of Keep: a KEPT parameter cannot take a slice written in brackets -- it dies with this frame (par 4.1)` | a slice written in brackets is handed to a KEPT parameter; it is built in the frame of the call, and the keeper would hold it after the frame is gone | build the slice where it may stay: NEW (pool, T, n) in a pool that outlives the call, filled element by element (par 2.2.5, par 4.1) | `slice-lit-kept` |
+| `storage of this activation (a slice written in brackets) stored into the parameter 1 of m.Keep, which keeps it` | a slice written in brackets is handed to a KEPT parameter; it is built in the frame of the call, and the keeper would hold it after the frame is gone | build the slice where it may stay: NEW (pool, T, n) in a pool that outlives the call, filled element by element (par 2.2.5, par 4.1) | `slice-lit-kept` |
 | `element 2 of the slice in brackets: cannot give I32 where I64 is expected` | the elements of a slice in brackets do not have one type; a numeric literal adapts to the others, and nothing else converts | convert the element by name, I64 (w), or write the literal in the type of the others (par 2.2.5) | `slice-lit-mixed` |
-| `a view of a slice written in brackets dies with this frame; it cannot be stored in module variable keep` | a function answers a view of the slice in brackets it was lent, and the answer is stored in a module variable, which outlives the frame the slice is in | copy what is kept: Text.Keep (pool, s) for a string, or build the slice in a module pool and pass it by name (par 2.3) | `slice-lit-view-stored` |
+| `storage of this activation (the answer of First) stored into module variable keep` | a function answers a view of the slice in brackets it was lent, and the answer is stored in a module variable, which outlives the frame the slice is in | copy what is kept: Text.Keep (pool, s) for a string, or build the slice in a module pool and pass it by name (par 2.3) | `slice-lit-view-stored` |
 | `argument 1 of Fill: a slice written in brackets can be lent only to an RO parameter (par 2.4)` | a slice written in brackets is handed to a parameter that is not RO; it has no name, so nobody could read what the callee wrote into it | declare the parameter RO if the callee only reads; if it writes, give it a variable: NEW (T, n), filled, then passed by name (par 2.2.5) | `slice-lit-writable` |
 | `a SLICE of an array no variable holds: the array is gone at the end of the statement -- name it first: a := F (...) ; SLICE (a, ...)` | SLICE over an ARRAY that a call answers (or a field of one): an array is a value, held in a temporary that is gone at the end of the statement, and the slice would point into it (par 2.2.1) | assign the answer to a variable first, a := F (x), and slice the variable; a function answering a SLICE OF T can be sliced as it is | `slice-of-call-array` |
 | `TASK (Fly): the argument is a m.Sky, a record: a thread is handed a pointer or a monitor -- hand it the PTR the record is reached through (par 6)` | a THREAD or a TASK is handed a record that is not a monitor, such as a VAR parameter of the procedure that starts it; a thread takes one word, a pointer or a monitor by its address | hand the thread the PTR the record is reached through: start it where that pointer is, or pass the pointer down to the procedure that starts it (par 6) | `task-argument-record` |
 | `TASK (Work): cannot pass I64 where PTR m.Rec is expected` | a TASK hands its argument to the target, as a THREAD does, and this one is not of the type the target takes: the checker holds TASK by THREAD's own code (docs/task-plan.md) | pass what the target declares, as for THREAD: a PTR T or SHARED PTR T for a `VAR r: T` or `p: PTR T` parameter, or a monitor by name (par 6) | `task-argument-type` |
-| `use of p after it was moved into a TASK running Work` | a bare owned pointer handed to a TASK is MOVED, as one handed to a THREAD is: the task owns it now, and tasks run on more than one carrier from stage 2 of docs/task-plan.md | hand the task a MONITOR or a record marked [SHARABLE], or do not touch the owned value again after the TASK (par 6, par 4.2) | `task-moves-its-argument` |
+| `use of p after it was handed to a TASK running Work at line 9` | a bare owned pointer handed to a TASK is MOVED, as one handed to a THREAD is: the task owns it now, and tasks run on more than one carrier from stage 2 of docs/task-plan.md | hand the task a MONITOR or a record marked [SHARABLE], or do not touch the owned value again after the TASK (par 6, par 4.2) | `task-moves-its-argument` |
 | `TASK (Work): both threads hold the m.Job handed over, and it is neither a MONITOR nor a RECORD marked [SHARABLE]` | a TASK is handed a record it does not own -- a pool pointer, a VAR parameter, a module variable -- so it and its starter both hold it, and the record is neither a MONITOR nor marked [SHARABLE] (par 6; the rule is THREAD's) | as for THREAD: end the record END [SHARABLE] if the writes are disjoint, put what is shared in a MONITOR, or move an owned value in | `task-sharable` |
 | `THREAD (Grow): the target allocates through its parameter, in the pool of the record both threads hold, and the pool takes no lock` | a THREAD target calls a procedure value and hands it the shared record or a part of it: what the value does there is unseen, and it may allocate in the record pool both threads use | hand the procedure value only what is read out of the record, or give the worker a POOL of its own | `thread-alloc-through-value` |
 | `THREAD (Grow): the target allocates through its parameter, in the pool of the record both threads hold, and the pool takes no lock` | a THREAD target that allocates through its parameter -- a NEW on it, a callee growing a builder in it -- while the record it was handed is shared: both threads carve the one pool at once, and the pool takes no lock | give the worker a POOL of its own (a field of a record each thread gets, or a local) to allocate in, or move an owned value in | `thread-allocs-shared-pool` |
 | `THREAD (Work): cannot pass I64 where PTR m.Rec is expected` | THREAD hands its argument to the target's first parameter, and this one is not of that type -- until 2026-09-27 neither checker looked at the argument (only the generator refused a non-pointer shape) | pass what the target declares: a PTR T or SHARED PTR T for a `VAR r: T` or `p: PTR T` parameter, or a monitor by name (par 6) | `thread-argument-type` |
 | `the value moved in holds a SHARED handle to` | a value moved into a THREAD holds a SHARED handle to a record that is neither a MONITOR nor [SHARABLE]: the starting thread may still hold the other handle and write the same record | mark the record [SHARABLE] if the threads write disjoint parts of it, make it a MONITOR, or hand the worker a copy | `thread-moved-shared-field` |
-| `use of p after it was moved into a THREAD running Work` | a bare owned pointer handed to a THREAD is MOVED: the thread owns it now, and reading or writing it in the caller is a race the language refuses by construction | hand the thread a record it may share -- a MONITOR, or a pool value both sides may read -- or do not touch the owned value again after the THREAD (par 6, par 4.2) | `thread-moves-its-argument` |
+| `use of p after it was handed to a THREAD running Work at line 7` | a bare owned pointer handed to a THREAD is MOVED: the thread owns it now, and reading or writing it in the caller is a race the language refuses by construction | hand the thread a record it may share -- a MONITOR, or a pool value both sides may read -- or do not touch the owned value again after the THREAD (par 6, par 4.2) | `thread-moves-its-argument` |
 | `THREAD (Work): both threads hold the m.Job handed over, and it is neither a MONITOR nor a RECORD marked [SHARABLE]` | a THREAD is handed a record it does not own -- a pool pointer, a VAR parameter, a module variable -- so both threads hold it, and the record is neither a MONITOR nor marked [SHARABLE] (par 6) | if the threads' writes to the record are disjoint -- a band each, dealt out by a monitor field -- end its declaration END [SHARABLE]; else put what they share in a MONITOR, or move an owned value in | `thread-not-sharable` |
-| `THREAD (Work): cannot move borrowed p into its OWN parameter (par 4.2)` | a borrowed name handed to a THREAD whose target takes its parameter OWN: the target frees what the lender still holds (par 4.2) | take the parameter OWN in this procedure too, or give the target a value parameter | `thread-own-borrow` |
-| `THREAD (Work): cannot move p into its OWN parameter: nothing here gives it an owned pointer` | a name that owns nothing handed to a THREAD whose target takes its parameter OWN: the target frees what the owner still holds (par 4.2) | hand the thread the owner itself, or an object made with NEW (OWN, T) | `thread-own-borrowed-answer` |
-| `THREAD (Work): cannot move through a selector of b into its OWN parameter: a move takes a name that owns its pointer, and ownership is not followed into a field or an element (par 4.2)` | a field or an element handed to a THREAD whose target takes its parameter OWN: the target frees it while the field still names it (par 4.2) | hand the thread a local or an OWN parameter that owns the pointer, or give the target a value parameter to lend to | `thread-own-through-field` |
-| `use of q after it was moved into a THREAD running Work` | a name used after a THREAD took it, the argument written in parentheses (par 4.2) | do not use a name after handing it to a thread; read what is needed before | `thread-paren-move` |
+| `storage that p does not own handed to a THREAD` | a borrowed name handed to a THREAD whose target takes its parameter OWN: the target frees what the lender still holds (par 4.2) | take the parameter OWN in this procedure too, or give the target a value parameter | `thread-own-borrow` |
+| `storage that p does not own handed to a THREAD` | a name that owns nothing handed to a THREAD whose target takes its parameter OWN: the target frees what the owner still holds (par 4.2) | hand the thread the owner itself, or an object made with NEW (OWN, T) | `thread-own-borrowed-answer` |
+| `storage reached through a field or an element handed to a THREAD: ownership is not followed into one` | a field or an element handed to a THREAD whose target takes its parameter OWN: the target frees it while the field still names it (par 4.2) | hand the thread a local or an OWN parameter that owns the pointer, or give the target a value parameter to lend to | `thread-own-through-field` |
+| `use of q after it was handed to a THREAD running Work at line 24` | a name used after a THREAD took it, the argument written in parentheses (par 4.2) | do not use a name after handing it to a thread; read what is needed before | `thread-paren-move` |
 | `THREAD (Own): the target allocates through its parameter, in the pool of the record both threads hold, and the pool takes no lock` | one record handed to several threads in a loop, and the target allocates in its POOL field: the field is shared, not the worker own, and the pool takes no lock | hand each thread its own record (an element of a slice of jobs), or give each worker a POOL of its own | `thread-pool-field-in-loop` |
 | `THREAD (Work): the target takes its m.Job by value, and a thread is handed PTR m.Job` | a thread is handed a pointer; a target whose first parameter is a RECORD taken by value or RO wants the record itself, which only a VAR parameter reaches through the pointer (par 6) | declare the parameter VAR, or of the pointer type | `thread-record-by-value` |
 | `THREAD (Lib.Work): the target must be a procedure of this module, not Lib's -- start it from a procedure declared here (par 6)` | a THREAD names a procedure of another module as its target; the generator makes the thread's thunk in the module that starts it, so this was a link error naming a C symbol until 2026-10-08 | declare a procedure in this module that calls the imported one, and start that | `thread-target-elsewhere` |
 | `THREAD (Name): the target allocates through its parameter, in the pool of the record both threads hold, and the pool takes no lock` | UTF (pool, s) carves its pool as NEW (pool, T) does; the threads share the one record, so they carve its POOL field at once, and the pool takes no lock (par 6). A MONITOR's POOL field, carved in a procedure bound to it, is legal: the lock is held | give each worker its own record (THREAD (W, js[i])), or put the POOL in a MONITOR and build the UTF in a procedure bound to it | `thread-utf-shared-pool` |
+| `use of p after it was handed to a THREAD running Work at line 9` | an owned pointer handed to a THREAD is moved whatever the mode of the target parameter: a VAR or value target would share it with the caller, unlocked | pass the thread a pool value or a MONITOR it may share, or do not touch the owned value after the THREAD; a VAR or value target does not lend it back (par 6, par 4.2) | `thread-var-moves-its-argument` |
 | `is not total (missing R)` | CASE over a CASE RECORD must name every variant of the selector's own type | add the missing arm; there is no ELSE for variants (par 8) | `totality-uses-selector-type` |
 | `type H refers to itself other than through a pointer to a record: it would have no size or no end -- point to it with PTR from a RECORD field (par 2.2)` | a type is a pointer to itself, or two names are each other: there is no record for the recursion to stop at, and until 2026-10-21 --check followed the names until it ran out of stack or for ever (par 2.2) | point to a RECORD that holds the pointer back: P = PTR R ; R = RECORD p : P END | `type-alias-cycle` |
 | `I64 is a type, not a value -- a value of it is written I64 (x)` | a type names a set of values, not one: it is read as a value only through a conversion or as the argument of MAX or SizeOf | convert a value, I64 (x), or ask MAX (I64) for the type | `type-as-value` |
@@ -335,11 +338,11 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `unknown procedure: Prnt -- did you mean Print?` | the name is one or two edits from a procedure the module declares -- a typo; the checker names the nearest, case aside, the first so near in declaration order | write the name the hint gives, if it is the one meant | `unknown-procedure-near` |
 | `unknown name: w` | the name before the selector is declared nowhere this module can see: no variable, parameter, CONST, type or imported module (par 3 rule 7) | declare the variable, or IMPORT the module whose name it is | `unknown-root-selector` |
 | `unknown type: Lib.Dstring -- Lib declares no such type` | a declaration names a type as Module.Name, the module is imported and loaded, and it declares no type or opaque of that name -- a typo, most often in case (DynStr.Dstring for DynStr.DString), since names are case-sensitive | spell it as the module declares it (m9c --json Module lists every name); an unknown type is otherwise SOFT and never diagnosed, because a bare name found nowhere may only be a missing IMPORT -- but a known module lacking the name is not softness, and until 2026-09-15 this rode through --check to surface as cc's `unknown type name Module_Name', the M9 line gone | `unknown-type-in-known-module` |
-| `use of s after it was DISPOSEd` | the name was DISPOSEd on an earlier line and is dead | do not read it; re-assign to bring it back to life (par 4.2) | `use-after-dispose` |
+| `use of s after it was DISPOSEd at line 6` | the name was DISPOSEd on an earlier line and is dead | do not read it; re-assign to bring it back to life (par 4.2) | `use-after-dispose` |
 | `use of s after it was moved` | assigning a bare owned pointer to another name MOVES it; the source is dead | use the destination; if both must live, that is a SHARED handle | `use-after-move-assign` |
-| `use of p in the next turn of the loop, after it was moved into an OWN parameter of Eat at line 27 (par 4.2)` | an owned pointer moved inside a loop body (handed to an OWN parameter, DISPOSEd) is used again in the next turn, with no fresh value given before it (par 4.2) | give it a fresh value in the body after the move (p := NEW (OWN, T)), move it outside the loop, or leave the loop (EXIT) after the move | `use-after-move-loop` |
-| `use of s after it was moved at line 18 (par 4.2)` | an owned pointer moved in parentheses -- t := (s) -- is moved as t := s is, and s is used after it (par 4.2); the M9 checker missed the parenthesised form until 2026-10-11 | give s a fresh value before using it again, or use t, the name that owns the object now | `use-after-move-paren` |
-| `use of s after it was consumed by SHARED` | SHARED (s) consumed s; the handle is what lives on | use the SHARED result; s is gone | `use-after-shared` |
+| `use of p, which reaches storage of p after it was moved into an OWN parameter at line 19` | an owned pointer moved inside a loop body (handed to an OWN parameter, DISPOSEd) is used again in the next turn, with no fresh value given before it (par 4.2) | give it a fresh value in the body after the move (p := NEW (OWN, T)), move it outside the loop, or leave the loop (EXIT) after the move | `use-after-move-loop` |
+| `use of s after it was moved to t at line 18` | an owned pointer moved in parentheses -- t := (s) -- is moved as t := s is, and s is used after it (par 4.2); the M9 checker missed the parenthesised form until 2026-10-11 | give s a fresh value before using it again, or use t, the name that owns the object now | `use-after-move-paren` |
+| `use of s after it was made SHARED at line 6` | SHARED (s) consumed s; the handle is what lives on | use the SHARED result; s is gone | `use-after-shared` |
 | `no '=' between two strings: Text.Eq (a, b) answers equality` | two UTF values are compared with = or #, or ordered with < and its kin; a UTF is a slice of octets, and no operator compares two of them | Text.Eq (a, b) for equality -- with UTF arguments it resolves to Text.EqUtf; there is no ordering operator | `utf-compared` |
 | `cannot concatenate a string with SLICE OF CHAR -- UTF (s) converts a SLICE OF CHAR` | a SLICE OF CHAR is concatenated with a UTF; the two are different types and nothing converts silently -- only a literal adapts | convert the STR: u + UTF (s), or keep both sides STR until the end | `utf-concat-str` |
 | `cannot assign SLICE OF CHAR to UTF` | a SLICE OF CHAR is assigned to a UTF (or passed, or answered); a string literal adapts to a UTF, and so does a CONST naming one (decision 66) -- a SLICE OF CHAR variable does not, nothing converts silently | write the value as a literal or a string CONST, or convert it: UTF (s) encodes a SLICE OF CHAR | `utf-const-adapts` |
@@ -358,7 +361,7 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `needs 3 axis arguments, not 2` | VIEW takes exactly one argument per axis of the grid: an index (drops it) or ALL (keeps it) | VIEW (g, i, ALL, ALL) for a GRID 3 | `view-axis-count` |
 | `a VIEW that keeps no axis is an index` | a VIEW with an index on every axis is a single element, not a view | subscript instead: g[i, j] | `view-keeps-nothing` |
 | `VIEW needs a GRID` | VIEW is a GRID operation; a slice has no strides to keep | SLICE (s, start, len) for a sub-slice | `view-of-a-slice` |
-| `a write through r, which holds read-only storage` | a VIEW is its grid's storage, so a view of what an RO parameter lends is read-only as the grid is (par 2.4); a view of a VAR or value grid may be written through | take the grid as VAR or by value where the procedure writes it; RO promises it does not | `view-of-ro-written` |
+| `a write into what an RO parameter lends, through r` | a VIEW is its grid's storage, so a view of what an RO parameter lends is read-only as the grid is (par 2.4); a view of a VAR or value grid may be written through | take the grid as VAR or by value where the procedure writes it; RO promises it does not | `view-of-ro-written` |
 | `WAIT and SIGNAL take the monitor this procedure is bound to -- its first parameter -- and no other: on another monitor there is no lock held to release (par 6)` | WAIT or SIGNAL on a monitor the procedure is not bound to: WAIT releases the lock its procedure holds, and on another monitor there is none to release | WAIT and SIGNAL on the procedure first parameter, the monitor it is bound to; to wait on another monitor, call a procedure bound to it | `wait-not-bound` |
 | `cannot write through the RO field s` | the record came in RO, so its fields are read-only too | take it as VAR if it must be written | `write-through-readonly-field` |
 | `cannot write through the RO parameter r` | RO is a read-only borrow | VAR | `write-through-readonly-record` |
@@ -1196,7 +1199,7 @@ END m.
 
 ### concat-escapes-modvar
 
-`cannot be stored in module variable saved`
+`storage of this activation (a concatenation) stored into module variable saved`
 
 ```
 MODULE m ;
@@ -1211,12 +1214,22 @@ END m.
 
 ### concat-escapes-param
 
-`cannot be stored through r`
+`storage of this activation (a concatenation) stored into what r leads to`
 
 ```
 MODULE m ;
+(* This probe stores a string built in the frame into a field of a
+   record reached through a pointer.  The exit tests the pointers a
+   VAR parameter's own variable holds, and the string is not one of
+   them.  The legal form comes first: the field of a VAR record held
+   in place is the variable's own, and the frame goes to the caller
+   with it (the rule follows the generator since 2026-12-11). *)
 TYPE Rec = RECORD name : STR END ;
-PROCEDURE Store (VAR r: Rec ; RO a: STR ; RO b: STR) =
+PROCEDURE Legal (VAR r: Rec ; RO a: STR ; RO b: STR) =
+BEGIN
+  r.name := a + b
+END Legal ;
+PROCEDURE Store (VAR r: PTR Rec ; RO a: STR ; RO b: STR) =
 BEGIN
   r.name := a + b
 END Store ;
@@ -1251,7 +1264,7 @@ END m.
 
 ### conditional-move
 
-`use of s after it was consumed by SHARED`
+`use of s after it was made SHARED at line 7`
 
 ```
 MODULE m ;
@@ -1738,7 +1751,7 @@ END m.
 
 ### dispose-borrowed-answer
 
-`cannot DISPOSE r: nothing here gives it an owned pointer -- only NEW (OWN, T), an owned name moved in or a call that does not answer what it was lent does (par 4.2)`
+`DISPOSE of r, whose object another name owns`
 
 ```
 (* A call's answer owns what it points to unless the callee answers what
@@ -1786,7 +1799,7 @@ END m.
 
 ### dispose-borrowed-via-call
 
-`cannot DISPOSE c: nothing here gives it an owned pointer -- only NEW (OWN, T), an owned name moved in or a call that does not answer what it was lent does (par 4.2)`
+`DISPOSE of c, whose object another name owns`
 
 ```
 (* A callee may answer what a FURTHER callee answers of its argument, as
@@ -1836,7 +1849,7 @@ END m.
 
 ### dispose-module-variable
 
-`cannot DISPOSE the module variable g in a procedure`
+`DISPOSE of g, which holds storage of the module`
 
 ```
 MODULE m ;
@@ -1867,7 +1880,7 @@ END m.
 
 ### dispose-not-owned
 
-`cannot DISPOSE r: nothing here gives it an owned pointer -- only NEW (OWN, T), an owned name moved in or a call that does not answer what it was lent does (par 4.2)`
+`DISPOSE of r, whose object another name owns`
 
 ```
 (* DISPOSE frees only a name that may own what it holds (2026-10-10).
@@ -1926,7 +1939,7 @@ END m.
 
 ### dispose-procval-answer
 
-`cannot DISPOSE p: nothing here gives it an owned pointer`
+`DISPOSE of p, which a procedure value answered: it may be what the value was lent`
 
 ```
 (* A call through a procedure value was taken at its word, and its
@@ -1961,7 +1974,7 @@ END m.
 
 ### dispose-through-field
 
-`cannot DISPOSE through a selector of b: DISPOSE frees a name that owns its pointer, and ownership is not followed into a field (par 4.2)`
+`DISPOSE through a field or an element of b: ownership is not followed into one`
 
 ```
 (* An owned pointer moved into a record field was DISPOSEd through the
@@ -2185,7 +2198,7 @@ END m.
 
 ### export-var-frame-ptr
 
-`a frame allocation dies with this frame; it cannot be stored in module variable Lib.box`
+`storage of this activation (a frame allocation) stored into module variable Lib.box`
 
 ```
 (* Another module's variable is a module variable.  A FRAME value from a
@@ -2427,7 +2440,7 @@ END m.
 
 ### for-in-borrow-kept
 
-`undeclared retention: borrowed rows (carried by p) reaches module state -- declare KEPT rows (par 4.1)`
+`undeclared retention: borrowed rows stored into module variable kept -- declare KEPT rows`
 
 ```
 (* FOR p IN rows gives p each element: a pointer the caller lent, as `p
@@ -2771,7 +2784,7 @@ END m.
 
 ### frame-answer-conversion
 
-`the answer of View dies with this frame; it cannot be stored in module variable kept`
+`storage of this activation (the answer of View) stored into module variable kept`
 
 ```
 (* Some functions build their answer in their caller's frame, as a STR
@@ -2834,7 +2847,7 @@ END p.
 
 ### frame-answer-kept-arg
 
-`a KEPT parameter cannot take the answer of Label`
+`storage of this activation (the answer of Label) stored into the parameter 1 of m.Keep, which keeps it`
 
 ```
 MODULE m ;
@@ -2852,7 +2865,7 @@ END m.
 
 ### frame-answer-record-via-var
 
-`the answer of Make dies with this frame; it cannot be stored through out, which outlives it (par 2.3)`
+`storage of this activation (the answer of Make) stored into what out leads to`
 
 ```
 (* This probe answers a RECORD whose slices are FRAME allocations.
@@ -2924,7 +2937,7 @@ END m.
 
 ### frame-answer-to-modvar
 
-`the answer of Make dies with this frame; it cannot be stored in module variable saved`
+`storage of this activation (the answer of Make) stored into module variable saved`
 
 ```
 MODULE m ;
@@ -2947,7 +2960,7 @@ END m.
 
 ### frame-ptr-dispose
 
-`the frame owns p; it is freed at exit, not by DISPOSE`
+`DISPOSE of p, which holds storage of this activation (a frame allocation)`
 
 ```
 MODULE m ;
@@ -2959,7 +2972,7 @@ END m.
 
 ### frame-ptr-in-pooled-local
 
-`a frame allocation dies with this frame; it cannot be held by n, which is declared IN a pool (par 4.3)`
+`storage of this activation (a frame allocation) held by n, which is declared IN pool p`
 
 ```
 MODULE m ;
@@ -2976,7 +2989,7 @@ END m.
 
 ### frame-ptr-kept-arg
 
-`a KEPT parameter cannot take a frame allocation`
+`storage of this activation (a frame allocation) stored into the parameter 1 of m.Keep, which keeps it`
 
 ```
 MODULE m ;
@@ -2988,9 +3001,22 @@ BEGIN
 END m.
 ```
 
+### frame-ptr-own-arg
+
+`storage that p does not own moved into an OWN parameter`
+
+```
+MODULE m ;
+TYPE R = RECORD v : I64 END ;
+PROCEDURE Eat (OWN p: PTR R) = BEGIN DISPOSE (p) END Eat ;
+PROCEDURE F () = VAR p : PTR R ;
+BEGIN p := NEW (R) ; Eat (p) END F ;
+END m.
+```
+
 ### frame-ptr-pooled-component
 
-`a frame allocation dies with this frame; it cannot be stored through n, which is declared IN a pool (par 4.3)`
+`storage of this activation (a frame allocation) stored through n, which is declared IN pool p`
 
 ```
 MODULE m ;
@@ -3007,7 +3033,7 @@ END m.
 
 ### frame-ptr-record-copy
 
-`the answer of Make dies with this frame; it cannot be stored in module variable tab (par 2.3)`
+`storage of this activation stored into module variable tab`
 
 ```
 MODULE m ;
@@ -3029,7 +3055,7 @@ END m.
 
 ### frame-ptr-shared
 
-`SHARED needs an OWN allocation; s lives in the frame`
+`storage that s does not own made SHARED`
 
 ```
 MODULE m ;
@@ -3042,7 +3068,7 @@ END m.
 
 ### frame-ptr-to-modvar
 
-`a frame allocation dies with this frame; it cannot be stored in module variable saved (par 2.3) -- allocate it in a module pool (VAR mpool : POOL ; NEW (mpool, T)), or copy a string: Text.Keep (mpool, s)`
+`storage of this activation (a frame allocation) stored into module variable saved`
 
 ```
 MODULE m ;
@@ -3060,7 +3086,7 @@ END m.
 
 ### frame-ptr-to-thread
 
-`THREAD (Work): cannot hand a frame allocation to a thread`
+`storage that p does not own handed to a THREAD`
 
 ```
 MODULE m ;
@@ -3074,12 +3100,22 @@ END m.
 
 ### frame-ptr-via-var-component
 
-`a frame allocation dies with this frame; it cannot be stored through n, which outlives it`
+`storage of this activation (a frame allocation) stored into what n leads to`
 
 ```
 MODULE m ;
+(* This probe stores a frame allocation into a field of a node reached
+   through a pointer.  The exit tests the pointers a VAR parameter's
+   own variable holds, and this one lies in the node, in its pool.  The
+   legal form comes first: the field of a VAR record held in place is
+   the variable's own, and the frame goes to the caller with it (the
+   rule follows the generator since 2026-12-11). *)
 TYPE Node = RECORD v : I64 ; next : OPT PTR Node END ;
-PROCEDURE Grow (VAR n: Node) =
+PROCEDURE Legal (VAR n: Node) =
+BEGIN
+  n.next := SOME (NEW (Node))
+END Legal ;
+PROCEDURE Grow (VAR n: PTR Node) =
 BEGIN
   n.next := SOME (NEW (Node))
 END Grow ;
@@ -3089,7 +3125,7 @@ END m.
 
 ### frame-str-via-var-slice-element
 
-`a concatenation dies with this frame; it cannot be stored through fs, which outlives it (par 2.3)`
+`storage of this activation (a concatenation) stored into what fs leads to`
 
 ```
 MODULE m ;
@@ -3129,7 +3165,7 @@ END m.
 
 ### frame-view-kept-arg
 
-`argument 2 of Keep: a KEPT parameter cannot take a view of a concatenation -- it dies with this frame (par 4.1)`
+`storage of this activation (a view of a concatenation) stored into the parameter 2 of m.Keep, which keeps it`
 
 ```
 (* This probe hands a VIEW of frame storage to a KEPT parameter.  `Keep
@@ -3164,7 +3200,7 @@ END m.
 
 ### frame-view-stored
 
-`a view of a concatenation dies with this frame; it cannot be stored in module variable keep (par 2.3)`
+`storage of this activation (the answer of Head) stored into module variable keep`
 
 ```
 (* This probe keeps a view of frame storage in a module variable
@@ -3428,6 +3464,27 @@ END m.
 MODULE m ;
 VAR g : GRID 3 OF F64 ; x : F64 ; i : I64 ;
 BEGIN x := g[i, i] END m.
+```
+
+### hand-back-local-kept
+
+`storage of this activation stored into module variable last`
+
+```
+MODULE m ;
+TYPE Cell = RECORD v : I64 END ;
+VAR last : OPT PTR Cell ;
+PROCEDURE Pass (o: OPT PTR Cell ; VAR out: OPT PTR Cell) =
+BEGIN
+  out := o
+END Pass ;
+PROCEDURE Make () = VAR c : PTR Cell ; u : OPT PTR Cell ;
+BEGIN
+  c := NEW (Cell) ;
+  Pass (SOME (c), u) ;
+  last := u
+END Make ;
+END m.
 ```
 
 ### handled-only-inside
@@ -3849,7 +3906,7 @@ END m.
 
 ### interp-kept
 
-`argument 1 of Keep: a KEPT parameter cannot take a concatenation -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T)`
+`storage of this activation (a concatenation) stored into the parameter 1 of m.Keep, which keeps it`
 
 ```
 (* An interpolation literal IS the concatenation it stands for, and
@@ -4084,7 +4141,7 @@ END m.
 
 ### kept-borrow-arg
 
-`argument 1 of Note: borrowed msg is kept by the callee -- declare KEPT msg (par 4.1)`
+`undeclared retention: borrowed msg stored into the parameter 1 of m.Note, which keeps it -- declare KEPT msg`
 
 ```
 MODULE m ;
@@ -4103,7 +4160,7 @@ END m.
 
 ### kept-concat-arg
 
-`argument 1 of Note: a KEPT parameter cannot take a concatenation -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T)`
+`storage of this activation (a concatenation) stored into the parameter 1 of m.Note, which keeps it`
 
 ```
 MODULE m ;
@@ -4122,7 +4179,7 @@ END m.
 
 ### kept-constructor-arg
 
-`argument 2 of Keep: borrowed v is kept by the callee -- declare KEPT v (par 4.1)`
+`undeclared retention: borrowed v stored into what f leads to, which the callee fills: m.Keep -- declare KEPT v`
 
 ```
 (* This probe hands a borrow to a KEPT parameter inside a CONSTRUCTOR.
@@ -4160,7 +4217,7 @@ END m.
 
 ### kept-pool-forward
 
-`argument 1 of Grow: borrowed p is kept by the callee -- declare KEPT p (par 4.1)`
+`undeclared retention: the pool p handed to m.Grow, which may keep it -- declare KEPT p`
 
 ```
 (* This is kept-pool-local one call away.  A POOL parameter handed on to
@@ -4191,7 +4248,7 @@ END m.
 
 ### kept-pool-forward-local
 
-`argument 1 of FwdKept: a KEPT parameter cannot take the pool scratch -- it dies with this frame`
+`the pool scratch dies with this frame, and m.FwdKept may keep it (KEPT)`
 
 ```
 (* This is kept-pool-local through a KEPT forwarder.  The local pool is
@@ -4228,7 +4285,7 @@ END m.
 
 ### kept-pool-in-pooled-local
 
-`argument 1 of Grow: a KEPT parameter cannot take the pool n.pool -- it dies with this frame`
+`the pool n^.pool dies with this frame, and m.Grow may keep it (KEPT)`
 
 ```
 (* This is kept-pool-local-field with the record in a LOCAL pool.  `n :
@@ -4262,7 +4319,7 @@ END m.
 
 ### kept-pool-local
 
-`argument 1 of Grow: a KEPT parameter cannot take the pool scratch -- it dies with this frame (par 4.1); give it a pool that outlives the call: HEAP, a module's pool, or a POOL parameter declared KEPT`
+`the pool scratch dies with this frame, and m.Grow may keep it (KEPT)`
 
 ```
 (* `VAR KEPT p: POOL' is the callee's word that it keeps what it
@@ -4310,7 +4367,7 @@ END m.
 
 ### kept-pool-local-field
 
-`argument 1 of Grow: a KEPT parameter cannot take the pool r.pool -- it dies with this frame`
+`the pool r.pool dies with this frame, and m.Grow may keep it (KEPT)`
 
 ```
 (* This is kept-pool-local with the pool a FIELD of a local record.  The
@@ -4344,7 +4401,7 @@ END m.
 
 ### kept-pool-outer-keeper
 
-`argument 2 of Keep: a KEPT parameter cannot take an allocation in pool sp -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T)`
+`storage of this activation (an allocation in pool sp) stored into VAR parameter out, which the callee fills: m.Keep`
 
 ```
 (* A KEPT argument holds a local pool's storage, and another argument
@@ -4392,7 +4449,7 @@ END m.
 
 ### kept-pool-owned-field
 
-`argument 1 of Grow: a KEPT parameter cannot take the pool h.pool -- it dies when h is disposed`
+`the pool h^.pool dies when its owner is disposed, and m.Grow may keep it (KEPT)`
 
 ```
 (* This is kept-pool-local with the pool a field of an OWNED object.
@@ -4431,7 +4488,7 @@ END m.
 
 ### kept-pool-param-field
 
-`argument 1 of Grow: borrowed o is kept by the callee -- declare KEPT o (par 4.1)`
+`undeclared retention: the pool o.pool handed to m.Grow, which may keep it -- declare KEPT o`
 
 ```
 (* This is kept-pool-forward with the pool a field of a VAR parameter.
@@ -4463,7 +4520,7 @@ END m.
 
 ### kept-record-value
 
-`undeclared retention: borrowed p reaches module state -- declare KEPT p (par 4.1)`
+`undeclared retention: borrowed p stored into what procs leads to -- declare KEPT p`
 
 ```
 (* This probe hands a pointer-bearing RECORD by VALUE and keeps it.
@@ -4487,7 +4544,7 @@ END m.
 
 ### kept-undeclared
 
-`undeclared retention: borrowed msg reaches module state -- declare KEPT msg (par 4.1)`
+`undeclared retention: borrowed msg stored into module variable last -- declare KEPT msg`
 
 ```
 MODULE m ;
@@ -4502,7 +4559,7 @@ END m.
 
 ### kept-via-answer
 
-`undeclared retention: borrowed msg (carried by p) reaches module state -- declare KEPT msg (par 4.1)`
+`the caller's arena stored into module variable last`
 
 ```
 (* This probe launders a borrow through a call's ANSWER.  Parts answers
@@ -4530,7 +4587,7 @@ END m.
 
 ### kept-via-answer-ctor
 
-`undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1)`
+`undeclared retention: borrowed name stored into what h leads to -- declare KEPT name`
 
 ```
 (* This probe is kept-via-answer-record with the record CONSTRUCTED in
@@ -4571,7 +4628,7 @@ END m.
 
 ### kept-via-answer-record
 
-`undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1)`
+`undeclared retention: borrowed name stored into what h leads to -- declare KEPT name`
 
 ```
 (* This probe launders a borrow through a call's ANSWER of a RECORD
@@ -4605,7 +4662,7 @@ END m.
 
 ### kept-via-constructor
 
-`undeclared retention: borrowed v reaches the caller through f -- declare KEPT v (par 4.1)`
+`undeclared retention: borrowed v stored into what f leads to -- declare KEPT v`
 
 ```
 (* This probe wraps a borrow in a CONSTRUCTOR.  `f.cell := Data.F64s (v,
@@ -4635,7 +4692,7 @@ END m.
 
 ### kept-via-local
 
-`undeclared retention: borrowed msg (carried by t) reaches module state -- declare KEPT msg (par 4.1)`
+`undeclared retention: borrowed msg stored into module variable last -- declare KEPT msg`
 
 ```
 MODULE m ;
@@ -4652,7 +4709,7 @@ END m.
 
 ### kept-via-record
 
-`undeclared retention: borrowed v (carried by c) reaches the caller through f -- declare KEPT v (par 4.1)`
+`undeclared retention: borrowed v stored into what f leads to -- declare KEPT v`
 
 ```
 (* This probe keeps a borrow through a RECORD LOCAL.  `c.data := v'
@@ -4699,7 +4756,7 @@ END m.
 
 ### kept-via-var
 
-`undeclared retention: borrowed items reaches module state -- declare KEPT items (par 4.1)`
+`the caller's arena stored into module variable saved, which the callee fills: m.Pick`
 
 ```
 (* This probe hands a borrow BACK through a VAR parameter.  Pick fills
@@ -4885,9 +4942,47 @@ BEGIN
 END m.
 ```
 
+### module-body-dead-read
+
+`Show may read module variable g, which reaches storage of g after it was disposed at line 13`
+
+```
+MODULE m ;
+TYPE Node = RECORD v : I64 END ;
+VAR g : PTR Node ; n : I64 ;
+PROCEDURE Show () =
+BEGIN
+  n := g.v
+END Show ;
+BEGIN
+  g := NEW (OWN, Node) ;
+  g.v := 5 ;
+  n := 0 ;
+  DISPOSE (g) ;
+  Show ()
+END m.
+```
+
+### module-body-ro-write
+
+`a write into storage that may be a literal, through rows`
+
+```
+MODULE m ;
+TYPE Cs = SLICE OF CHAR ;
+VAR rows : SLICE OF Cs ;
+BEGIN
+  rows := NEW (Cs, 1) ;
+  rows[0] := 'abc' ;
+  rows[0][0] := 'X'
+EXCEPT
+| IndexError : rows := NEW (Cs, 0)
+END m.
+```
+
 ### module-body-use-after-move
 
-`use of p in the next turn of the loop, after it was moved into an OWN parameter of Eat at line 35 (par 4.2)`
+`use of p after it was moved into an OWN parameter of m.Eat at line 35`
 
 ```
 (* The module body tracks ownership as a procedure does (2026-10-10).
@@ -4996,7 +5091,7 @@ END m.
 
 ### module-name-behind-local-move
 
-`cannot move the module variable own into an OWN parameter in a procedure`
+`storage that own does not own moved into an OWN parameter`
 
 ```
 (* m.own behind a parameter own is the module's variable in the
@@ -5636,7 +5731,7 @@ BEGIN x := p.nxt.v END m.
 
 ### own-and-lent
 
-`argument 1 of Use: p is moved into an OWN parameter and lent as argument 2 of the same call (par 4.2)`
+`p is moved into an OWN parameter and lent to the same call`
 
 ```
 (* A name moved into an OWN parameter is not also lent in the same call
@@ -5670,7 +5765,7 @@ END m.
 
 ### own-module-variable
 
-`cannot move the module variable g into an OWN parameter in a procedure`
+`storage that g does not own moved into an OWN parameter`
 
 ```
 MODULE m ;
@@ -5703,7 +5798,7 @@ END m.
 
 ### own-move-borrowed-answer
 
-`argument 1 of Eat: cannot move r into an OWN parameter: nothing here gives it an owned pointer -- only NEW (OWN, T), an owned name moved in or a call that does not answer what it was lent does (par 4.2)`
+`storage that r does not own moved into an OWN parameter`
 
 ```
 (* DISPOSE asked whether a name can own what it points to; the other
@@ -5744,7 +5839,7 @@ END m.
 
 ### own-move-procval-answer
 
-`argument 1 of Eat: cannot move p into an OWN parameter: nothing here gives it an owned pointer`
+`storage that p does not own moved into an OWN parameter`
 
 ```
 (* This is dispose-procval-answer with an OWN argument for the DISPOSE:
@@ -5779,7 +5874,7 @@ END m.
 
 ### own-move-through-element
 
-`argument 1 of Eat: cannot move through a selector of a into an OWN parameter`
+`storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one`
 
 ```
 (* This is own-move-through-field with an ELEMENT.  `Eat (a[0])' left
@@ -5813,7 +5908,7 @@ END m.
 
 ### own-move-through-field
 
-`argument 1 of Eat: cannot move through a selector of b into an OWN parameter: a move takes a name that owns its pointer, and ownership is not followed into a field or an element (par 4.2)`
+`storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one`
 
 ```
 (* An owned pointer moved into a record field was moved OUT of it into
@@ -5855,7 +5950,7 @@ END m.
 
 ### own-move-through-pointer
 
-`argument 1 of Eat: cannot move through a selector of h into an OWN parameter`
+`storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one`
 
 ```
 (* This is own-move-through-field through an owned POINTER.  `Eat (h.p)'
@@ -5898,7 +5993,7 @@ END m.
 
 ### own-move-through-var-field
 
-`argument 1 of Eat: cannot move through a selector of b into an OWN parameter`
+`storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one`
 
 ```
 (* This is own-move-through-field through a VAR parameter.  `Steal (VAR
@@ -5960,6 +6055,27 @@ BEGIN
 END m.
 ```
 
+### own-pool-answer-disposed
+
+`o is disposed here, and storage derived from it was kept at line 12`
+
+```
+MODULE m ;
+TYPE Box = RECORD p : POOL ; n : I64 END ;
+VAR gs : SLICE OF I64 ;
+PROCEDURE Alloc (VAR o: PTR Box) : SLICE OF I64 =
+BEGIN
+  RETURN NEW (o.p, I64, 4)
+END Alloc ;
+PROCEDURE Fill () = VAR o : PTR Box ;
+BEGIN
+  o := NEW (OWN, Box) ;
+  gs := Alloc (o) ;
+  DISPOSE (o)
+END Fill ;
+END m.
+```
+
 ### param-shadows-const
 
 `cannot pass UTF where I64 is expected`
@@ -5975,7 +6091,7 @@ END m.
 
 ### pool-clause-disagrees
 
-`d is declared IN scratch but allocated in p (par 4.3)`
+`d is declared IN scratch but allocated in p`
 
 ```
 MODULE m ;
@@ -5988,13 +6104,29 @@ BEGIN
   d := NEW (p, Node) ;
   d.v := 1
 END F ;
+PROCEDURE Bad2 (VAR p: POOL) =
+VAR scratch : POOL ; d : PTR Node IN scratch ;
+BEGIN
+  d := Make2 (scratch, 1) ;
+  d := Make2 (p, 1) ;
+  d.v := 1
+END Bad2 ;
+(* Make2 answers in its first POOL argument (docs/pools.md).  So
+   `Make2 (p, 1)' makes its answer in p, and line 16 is the call form
+   of line 9: acc := DynUtf.New (pool) into a local IN scratch grew
+   its buffer in the wrong arena (stage 5, Http.Once).  Line 15 is
+   the legal form. *)
+PROCEDURE Make2 (VAR q: POOL ; k: I64) : PTR Node =
+BEGIN
+  RETURN NEW (q, Node)
+END Make2 ;
 BEGIN
 END m.
 ```
 
 ### pool-escape-bare-var
 
-`an allocation in pool scratch dies with this frame; it cannot be stored through r, which outlives it (par 4.3)`
+`storage of this activation stored into VAR parameter r`
 
 ```
 (* A record holding a local pool's storage is assigned whole to a bare
@@ -6028,7 +6160,7 @@ END m.
 
 ### pool-escape-by-component
 
-`an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)`
+`storage of this activation answered to the caller`
 
 ```
 (* The storage rules followed a bare local and a view of one, not a
@@ -6064,7 +6196,7 @@ END m.
 
 ### pool-escape-by-shape
 
-`an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)`
+`storage of this activation (an allocation in pool scratch) answered to the caller`
 
 ```
 MODULE m ;
@@ -6078,7 +6210,7 @@ END m.
 
 ### pool-escape-on-return
 
-`pool-interior pointer escapes its pool`
+`storage of this activation (an allocation in pool pool) answered to the caller`
 
 ```
 MODULE m ;
@@ -6091,7 +6223,7 @@ END m.
 
 ### pool-escape-via-callee
 
-`an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)`
+`storage of this activation (the answer of Octets) answered to the caller`
 
 ```
 MODULE m ;
@@ -6117,7 +6249,7 @@ END m.
 
 ### pool-into-local-returned
 
-`an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3)`
+`storage of this activation answered to the caller`
 
 ```
 (* A callee fills a LOCAL record from the caller's local pool, and the
@@ -6164,7 +6296,7 @@ END m.
 
 ### pool-into-var-by-new
 
-`a call of Fill stores what it allocates in pool p into g, which outlives it: p is local to this procedure and its storage dies at its END -- pass a pool that lives as long as g (par 4.3)`
+`storage of this activation stored into module variable g, which the callee fills: m.Fill`
 
 ```
 (* The callee stores NEW (pool, ...) itself into a field of its VAR
@@ -6210,7 +6342,7 @@ END m.
 
 ### pool-into-var-outlives
 
-`a call of Fill stores what it allocates in pool p into g, which outlives it: p is local to this procedure and its storage dies at its END -- pass a pool that lives as long as g (par 4.3)`
+`storage of this activation stored into module variable g, which the callee fills: m.Fill`
 
 ```
 (* A callee stores what it allocates in its POOL parameter into its VAR
@@ -6259,7 +6391,7 @@ END m.
 
 ### pool-param-into-module
 
-`an allocation in pool p, the caller's, may die before module variable last is read (par 4.3)`
+`the caller's arena stored into module variable last`
 
 ```
 (* A POOL parameter is the CALLER's pool, and the caller's pool may be a
@@ -6296,7 +6428,7 @@ END m.
 
 ### pool-ptr-via-var
 
-`an allocation in pool scratch dies with this frame; it cannot be stored through v, which outlives it (par 4.3)`
+`storage of this activation (an allocation in pool scratch) stored into what v leads to`
 
 ```
 MODULE m ;
@@ -6312,110 +6444,9 @@ BEGIN
 END m.
 ```
 
-### pool-root-binder
-
-`argument 1 of Grow: the pool of u is not known here, and the callee may allocate in it -- u is bound from the value parameter h -- take it as VAR, so its pool comes with it (par 4.3)`
-
-```
-(* A VAR argument of a pointer-bearing type carries the pool its object
-   lives in, named from the argument's ROOT; a binder's pool is its
-   origin's.  The legal forms come first: a binder on a VAR parameter's
-   component, on a local's, on a binder of those.  Then comes a binder
-   on a VALUE parameter's component, whose pool nobody named.  The
-   generator fell back to the calling frame, and what the callee
-   allocated there died with the caller (Sem.CheckFile lending a binder
-   on root.kids[i] to ExportWalk, 2026-10-10). *)
-MODULE m ;
-TYPE
-  Kid = OPT PTR Node ;
-  Node = RECORD v : I64 ; next : Kid END ;
-PROCEDURE Grow (VAR n: PTR Node) =
-BEGIN
-  n.v := n.v + 1
-END Grow ;
-PROCEDURE ViaVar (VAR h: PTR Node) =
-BEGIN
-  IF h.next IS SOME u THEN
-    Grow (u) ;
-    IF u.next IS SOME w THEN Grow (w) END
-  END
-END ViaVar ;
-PROCEDURE ViaLocal () =
-VAR h : PTR Node ;
-BEGIN
-  h := NEW (Node) ;
-  IF h.next IS SOME u THEN Grow (u) END
-END ViaLocal ;
-PROCEDURE ViaValue (h: PTR Node) =
-BEGIN
-  IF h.next IS SOME u THEN Grow (u) END
-END ViaValue ;
-BEGIN
-END m.
-```
-
-### pool-root-local-no-in
-
-`argument 1 of SetName: the pool of n is not known here, and the callee may allocate in it -- n holds a pool allocation and is declared without IN`
-
-```
-(* Rule 2 hands a callee the pool of the object behind a VAR pointer
-   argument, named from the argument's ROOT.  A local's pool is its IN
-   clause or else the FRAME.  Some locals hold a POOL allocation and say
-   no IN (`n := NEW (pool, Node)`, nobody's to own since stage 6).  For
-   them the frame is the wrong pool.  The callee's `NEW (n, ...)` grows
-   the object in this frame, and the object lives on in its pool with a
-   dangling part.  The parser's first UTF cut allocated every node's
-   name so (2026-10-23).  The checker was silent, and the names read
-   back as freed storage; runtime/test/museum/object-pool-form.m9 traps
-   under ASan.  The forms that must NOT be refused come first: the IN
-   spelling, a frame-form local (the frame IS its pool), a module
-   variable without IN (the module frame lives as long as the program),
-   and a local whose pool allocation was replaced by a frame one. *)
-MODULE m ;
-TYPE
-  Node = RECORD name : SLICE OF CHAR END ;
-VAR
-  pool : POOL ;
-  shared : PTR Node ;
-PROCEDURE SetName (VAR n: PTR Node ; RO s: SLICE OF CHAR) =
-VAR c : SLICE OF CHAR ;
-BEGIN
-  c := NEW (n, CHAR, LEN (s)) ;
-  COPY (c, s) ;
-  n.name := c
-END SetName ;
-PROCEDURE Fine (RO s: SLICE OF CHAR) =
-VAR
-  p : PTR Node IN pool ;
-  f : PTR Node ;
-BEGIN
-  p := NEW (pool, Node) ;
-  SetName (p, s) ;
-  f := NEW (Node) ;
-  SetName (f, s) ;
-  shared := NEW (pool, Node) ;
-  SetName (shared, s) ;
-  f := NEW (pool, Node) ;
-  f := NEW (Node) ;
-  SetName (f, s)
-END Fine ;
-PROCEDURE Bad (RO s: SLICE OF CHAR) =
-VAR n : PTR Node ;
-BEGIN
-  n := NEW (pool, Node) ;
-  SetName (n, s) ;
-  shared := n
-END Bad ;
-BEGIN
-  Fine ('x') ;
-  Bad ('x')
-END m.
-```
-
 ### pool-root-own
 
-`argument 1 of Grow: the pool of o is not known here, and the callee may allocate in it -- o is an OWN parameter (par 4.3)`
+`storage nothing is known of stored into what o leads to, which the callee fills: m.Grow`
 
 ```
 MODULE m ;
@@ -6435,7 +6466,7 @@ END m.
 
 ### pool-root-value
 
-`argument 1 of Grow: the pool of h is not known here, and the callee may allocate in it -- h is a value parameter (par 4.3)`
+`argument 1 of Grow: cannot lend what the value parameter h points to as VAR (shared borrow, par 4.1)`
 
 ```
 MODULE m ;
@@ -6454,7 +6485,7 @@ END m.
 
 ### pool-view-via-var
 
-`a view into pool scratch dies with this frame; it cannot be stored through v, which outlives it (par 4.3)`
+`storage of this activation (the answer of View) stored into what v leads to`
 
 ```
 MODULE m ;
@@ -6977,7 +7008,7 @@ END m.
 
 ### region-inline-field
 
-`undeclared retention: borrowed o (carried by spec) reaches module state`
+`undeclared retention: borrowed o stored into module variable g -- declare KEPT o`
 
 ```
 MODULE m ;
@@ -7069,21 +7100,9 @@ PROCEDURE F () = BEGIN G () END F ;
 END m.
 ```
 
-### retention-ledgered
-
-`retention: borrowed x stored into r`
-
-```
-MODULE m ;
-TYPE R = RECORD s : SLICE OF CHAR END ;
-PROCEDURE F (VAR r: PTR R ; x: SLICE OF CHAR) = 
-BEGIN r.s := x END F ;
-END m.
-```
-
 ### retention-module-view
 
-`undeclared retention: borrowed items reaches module state -- declare KEPT items (par 4.1)`
+`the caller's arena stored into module variable saved`
 
 ```
 (* The retaining local leaves through a VIEW of itself.  `saved := out'
@@ -7101,7 +7120,7 @@ BEGIN
   out := NEW (pool, STR, LEN (items)) ;
   n := 0 ;
   FOR i := 0 TO LEN (items) - 1 DO
-    IF LEN (items[i]) > 0 THEN out[n] := items[i] ; n := n + 1 END
+    IF i # 3 THEN out[n] := items[i] ; n := n + 1 END
   END ;
   saved := SLICE (out, 0, n)
 END Pick ;
@@ -7514,7 +7533,7 @@ END m.
 
 ### shared-borrowed-answer
 
-`SHARED cannot consume p: nothing here gives it an owned pointer`
+`storage that p does not own made SHARED`
 
 ```
 (* This is own-move-borrowed-answer with SHARED for the move: `p := Id
@@ -7546,7 +7565,7 @@ END m.
 
 ### shared-paren-move
 
-`use of q after it was consumed by SHARED`
+`use of q after it was made SHARED at line 21`
 
 ```
 (* `s := SHARED ((q))' consumed q without the M9 checker marking it.
@@ -7579,7 +7598,7 @@ END m.
 
 ### shared-through-field
 
-`SHARED cannot consume through a selector of b: a move takes a name that owns its pointer, and ownership is not followed into a field or an element (par 4.2)`
+`storage reached through a field or an element made SHARED: ownership is not followed into one`
 
 ```
 (* SHARED (x) consumes an owned pointer as DISPOSE and an OWN argument
@@ -7680,7 +7699,7 @@ END m.
 
 ### slice-lit-kept
 
-`argument 1 of Keep: a KEPT parameter cannot take a slice written in brackets -- it dies with this frame (par 4.1)`
+`storage of this activation (a slice written in brackets) stored into the parameter 1 of m.Keep, which keeps it`
 
 ```
 (* A slice written in brackets is built in the frame of the call.  A
@@ -7737,7 +7756,7 @@ END m.
 
 ### slice-lit-view-stored
 
-`a view of a slice written in brackets dies with this frame; it cannot be stored in module variable keep`
+`storage of this activation (the answer of First) stored into module variable keep`
 
 ```
 (* First answers a view of its parameter.  Lent a slice in brackets,
@@ -7877,7 +7896,7 @@ END m.
 
 ### task-moves-its-argument
 
-`use of p after it was moved into a TASK running Work`
+`use of p after it was handed to a TASK running Work at line 9`
 
 ```
 (* An owned value handed to a TASK is moved, as one handed to a THREAD
@@ -8090,7 +8109,7 @@ END m.
 
 ### thread-moves-its-argument
 
-`use of p after it was moved into a THREAD running Work`
+`use of p after it was handed to a THREAD running Work at line 7`
 
 ```
 MODULE m ;
@@ -8141,7 +8160,7 @@ END m.
 
 ### thread-own-borrow
 
-`THREAD (Work): cannot move borrowed p into its OWN parameter (par 4.2)`
+`storage that p does not own handed to a THREAD`
 
 ```
 (* This is thread-own-through-field with a BORROW.  `THREAD (Work, p)',
@@ -8173,7 +8192,7 @@ END m.
 
 ### thread-own-borrowed-answer
 
-`THREAD (Work): cannot move p into its OWN parameter: nothing here gives it an owned pointer`
+`storage that p does not own handed to a THREAD`
 
 ```
 (* This is own-move-borrowed-answer with a THREAD for the move.  The
@@ -8208,7 +8227,7 @@ END m.
 
 ### thread-own-through-field
 
-`THREAD (Work): cannot move through a selector of b into its OWN parameter: a move takes a name that owns its pointer, and ownership is not followed into a field or an element (par 4.2)`
+`storage reached through a field or an element handed to a THREAD: ownership is not followed into one`
 
 ```
 (* A THREAD whose target takes its argument OWN frees it.  Handed a
@@ -8249,7 +8268,7 @@ END m.
 
 ### thread-paren-move
 
-`use of q after it was moved into a THREAD running Work`
+`use of q after it was handed to a THREAD running Work at line 24`
 
 ```
 (* In `THREAD (Work, (q))' the M9 checker did not see the parenthesised
@@ -8473,6 +8492,22 @@ BEGIN
   FOR i := 0 TO 3 DO
     THREAD (Name, d)
   END
+END m.
+```
+
+### thread-var-moves-its-argument
+
+`use of p after it was handed to a THREAD running Work at line 9`
+
+```
+(* An owned value handed to a THREAD is moved whatever the target's
+   parameter mode.  Work takes it VAR, and the starter's write below
+   would race the thread's. *)
+MODULE m ;
+TYPE Rec = RECORD n : I64 END ;
+PROCEDURE Work (VAR r: PTR Rec) = BEGIN r.n := r.n + 1 END Work ;
+PROCEDURE F () = VAR p : PTR Rec ;
+BEGIN p := NEW (OWN, Rec) ; THREAD (Work, p) ; p.n := 8 END F ;
 END m.
 ```
 
@@ -8881,7 +8916,7 @@ END m.
 
 ### use-after-dispose
 
-`use of s after it was DISPOSEd`
+`use of s after it was DISPOSEd at line 6`
 
 ```
 MODULE m ;
@@ -8907,7 +8942,7 @@ END m.
 
 ### use-after-move-loop
 
-`use of p in the next turn of the loop, after it was moved into an OWN parameter of Eat at line 27 (par 4.2)`
+`use of p, which reaches storage of p after it was moved into an OWN parameter at line 19`
 
 ```
 (* A move inside a loop carries into the next turn (ownership pass 3,
@@ -8943,7 +8978,7 @@ END m.
 
 ### use-after-move-paren
 
-`use of s after it was moved at line 18 (par 4.2)`
+`use of s after it was moved to t at line 18`
 
 ```
 (* A move is a move in parentheses too (2026-10-11).  `t := (s)' left s
@@ -8972,7 +9007,7 @@ END m.
 
 ### use-after-shared
 
-`use of s after it was consumed by SHARED`
+`use of s after it was made SHARED at line 6`
 
 ```
 MODULE m ;
@@ -9390,7 +9425,7 @@ BEGIN g := VIEW (s, ALL) END m.
 
 ### view-of-ro-written
 
-`a write through r, which holds read-only storage`
+`a write into what an RO parameter lends, through r`
 
 ```
 (* A VIEW is its grid's storage.  The legal forms come first: a row of

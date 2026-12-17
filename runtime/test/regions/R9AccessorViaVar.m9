@@ -1,0 +1,54 @@
+MODULE R9AccessorViaVar ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-09 by reading what the core's
+   interpreter finds in the corpus (docs/checker-core-plan.md, step 3;
+   docs/soundness-map-2026-12-08.md, section 4). *)
+(* Setup stores a slice that Frame.ColBools answers, a borrow of the
+   frame f, into a structure it hands back through a VAR parameter.
+   f is not KEPT.  `skips[0].label := label' with a borrowed parameter
+   is refused; through the accessor's answer it is not.  Short hands a
+   frame of its own pool, and the body reads the mask after that pool
+   is gone.  Parquet.Setup has this shape; its callers use the
+   structure only while the frame lives. *)
+IMPORT Io, Frame, Faults ;
+TYPE Mask = RECORD m : SLICE OF BOOL END ;
+VAR mp : POOL ; got : I64 ;
+
+PROCEDURE Setup (VAR pool: POOL ; f: PTR Frame.Fr ; VAR skips: SLICE OF Mask)
+  RAISES Frame.Unknown, Frame.WrongType, IndexError =
+BEGIN
+  skips := NEW (pool, Mask, 1) ;
+  skips[0].m := Frame.ColBools (f, 'b')
+END Setup ;
+
+PROCEDURE Short (VAR out: SLICE OF Mask)
+  RAISES Frame.Unknown, Frame.WrongType, IndexError, Faults.SizeError, Frame.Duplicate =
+VAR
+  sp : POOL ;
+  f : PTR Frame.Fr IN sp ;
+  v : SLICE OF BOOL ;
+BEGIN
+  f := Frame.New (sp, 3) ;
+  v := NEW (sp, BOOL, 3) ;
+  v[0] := TRUE ;
+  Frame.AddBools (sp, f, 'b', v) ;
+  Setup (mp, f, out)
+END Short ;
+
+PROCEDURE Churn () RAISES IndexError =
+VAR sp : POOL ; a : SLICE OF BOOL ;
+BEGIN
+  a := NEW (sp, BOOL, 3) ; a[1] := TRUE ; got := LEN (a)
+END Churn ;
+
+VAR ms : SLICE OF Mask ;
+BEGIN
+  Short (ms) ;
+  Churn () ;
+  IF ms[0].m[0] THEN Io.WriteLine ('null') ELSE Io.WriteLine ('value') END
+EXCEPT
+| Frame.Unknown (n) : Io.WriteLine ('unknown')
+| Frame.WrongType (n) : Io.WriteLine ('type')
+| IndexError, Faults.SizeError : Io.WriteLine ('index')
+| Frame.Duplicate (n) : Io.WriteLine ('dup')
+END R9AccessorViaVar.

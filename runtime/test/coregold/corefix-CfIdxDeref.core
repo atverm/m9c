@@ -1,0 +1,28 @@
+  proc CfIdxDeref.Fill (<void>)
+14:    param n : I64
+    local w : ARRAY 2 OF PTR CfIdxDeref.Node
+17:    t1 := alloc pool mp   ; NEW
+    global module mp : POOL : PTR CfIdxDeref.Node
+17:    store w[] := t1 : PTR CfIdxDeref.Node
+18:    t2 := load w[] : PTR CfIdxDeref.Node
+18:    store w[] := t2 : PTR CfIdxDeref.Node
+19:    t3 := load w[] : PTR CfIdxDeref.Node
+    global module keep : PTR CfIdxDeref.Node
+19:    keep := t3
+20:    t4 := lit
+20:    t5 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+20:    t6 := alloc frame (t4, t5)   ; concat
+20:    t7 := call Text.KeepUtf (mp, t6) : SLICE OF <u8>   ; proc
+20:    store w^[].s := t7 : SLICE OF <u8>
+  endproc
+  proc CfIdxDeref body (<void>)
+23:    try
+24:      call CfIdxDeref.Fill (#)   ; proc
+      global module keep : PTR CfIdxDeref.Node
+25:      t1 := load keep^.s : SLICE OF <u8>
+25:      call Io.WriteLineUtf (t1)   ; proc
+27:    handler   ; IndexError
+27:      t2 := lit
+27:      call Io.WriteLineUtf (t2)   ; proc
+23:    endtry
+  endproc

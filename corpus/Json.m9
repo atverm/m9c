@@ -1045,50 +1045,57 @@ END CopyStrTo ;
 
 PROCEDURE Clone (n: PTR Node) : PTR Node
   RAISES TypeMismatch =
-VAR c : PTR Node ;
+VAR c, t : PTR Node ;
 BEGIN
   c := NEW (Node) ;
-  CopyInto (c, c, n) ;
+  t := CopyOf (c, n) ;
+  c.v := t.v ;
+  c.raw := t.raw ;
+  c.ix := t.ix ;
   RETURN c
 END Clone ;
 
 PROCEDURE CloneIn (VAR pool: POOL ; n: PTR Node) : PTR Node IN pool
   RAISES TypeMismatch =
-VAR c : PTR Node IN pool ;
+VAR c : PTR Node IN pool ; t : PTR Node ;
 BEGIN
   c := NEW (pool, Node) ;
-  CopyInto (c, c, n) ;
+  t := CopyOf (c, n) ;
+  c.v := t.v ;
+  c.raw := t.raw ;
+  c.ix := t.ix ;
   RETURN c
 END CloneIn ;
 
-(* CopyInto is the deep copy itself.  c already exists, in the frame
-   or in a pool, and every node, payload and name the copy makes is
-   allocated where the ROOT lives.  root is the clone's root, carried
-   down the recursion as its own VAR parameter so that NEW (root, T)
-   names the tree's pool at every depth.  A child held in a local
-   would name this frame instead: rule 2 reads the pool off the
-   argument's root, and a pool-less local is the frame.  That is how
-   the first CloneIn handed back grandchildren that died with the
-   copy.  So
-   Clone and CloneIn differ only in where the root was made.  The
-   member chains are linked here as the parser links them, not
-   through Set and Add, which KEEP their object and would want c
-   declared so. *)
-PROCEDURE CopyInto (VAR root: PTR Node ; VAR c: PTR Node ; n: PTR Node)
+(* CopyOf is the deep copy itself.  It answers a new node, and every
+   node, payload and name the copy makes is allocated where the ROOT
+   lives.  root is the clone's root, carried down the recursion as its
+   own VAR parameter so that NEW (root, T) names the tree's pool at
+   every depth.  A child held in a local would name this frame
+   instead: rule 2 reads the pool off the argument's root, and a
+   pool-less local is the frame.  That is how the first CloneIn handed
+   back grandchildren that died with the copy.  The copy is built in
+   new nodes only and answered: nothing is stored into a node handed
+   in, so nothing has to say that two parameters live in one pool
+   (R9PoolOfVarIntoVar, 2026-12-10).  Clone and CloneIn made the root
+   and take the answer's value into it.  The member chains are linked
+   here as the parser links them, not through Set and Add, which KEEP
+   their object. *)
+PROCEDURE CopyOf (VAR root: PTR Node ; n: PTR Node) : PTR Node
   RAISES TypeMismatch =
 VAR
-  cc : PTR Node ;
+  c, cc : PTR Node ;
   cur, head, last : OPT PTR Node ;
   k : I64 ;
   x : PTR ArrIx ;
 BEGIN
+  c := NEW (root, Node) ;
   CASE n.v OF
   | Object (first) :
       head := NONE ; last := NONE ;
       cur := first ;
       WHILE cur IS SOME p DO
-        cc := NEW (root, Node) ;
-        CopyInto (root, cc, p) ;
+        cc := CopyOf (root, p) ;
         cc.name := CopyStrTo (root, p.name) ;
         cc.next := NONE ;
         IF last IS SOME lp THEN lp.next := SOME (cc) ELSE head := SOME (cc) END ;
@@ -1100,8 +1107,7 @@ BEGIN
       head := NONE ; last := NONE ; k := 0 ;
       cur := first ;
       WHILE cur IS SOME p DO
-        cc := NEW (root, Node) ;
-        CopyInto (root, cc, p) ;
+        cc := CopyOf (root, p) ;
         cc.next := NONE ;
         IF last IS SOME lp THEN lp.next := SOME (cc) ELSE head := SOME (cc) END ;
         last := SOME (cc) ;
@@ -1135,8 +1141,9 @@ BEGIN
       c.v := Value.Bool (b)
   | Null :
       c.v := Value.Null
-  END
-END CopyInto ;
+  END ;
+  RETURN c
+END CopyOf ;
 
 (* EscapeBody raises ValueRange only from HexDigit, for a digit above
    15, and it gives none.  So Quote handles it where it cannot happen. *)

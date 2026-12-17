@@ -1,0 +1,73 @@
+  proc R10RowsLoaded.Fill (<void>)
+10:    param VAR pool : POOL
+10:    param VAR out : SLICE OF SLICE OF <u8>
+10:    param k : I64
+    local i : I64
+13:    t1 := lit
+13:    t2 := call Text.KeepUtf (pool, t1) : SLICE OF <u8>   ; proc
+13:    store out^[] := t2 : SLICE OF <u8>
+14:    i := calc # (k)   ; FOR
+14:    loop   ; FOR
+14:      if #
+14:        t3 := load out^[] : SLICE OF <u8>
+14:        t4 := lit
+14:        t5 := alloc frame (t3, t4)   ; concat
+14:        t6 := call Text.KeepUtf (pool, t5) : SLICE OF <u8>   ; proc
+14:        store out^[] := t6 : SLICE OF <u8>
+14:      else
+14:        exit
+14:      end
+14:    endloop
+  endproc
+  proc R10RowsLoaded.Gather (I64)
+17:    param VAR pool : POOL
+17:    param VAR keys : SLICE OF SLICE OF <u8>
+    local scratch : POOL
+    local tk : SLICE OF SLICE OF SLICE OF <u8>
+    local k : I64
+    local row : SLICE OF SLICE OF <u8>
+24:    t1 := alloc pool scratch : SLICE OF SLICE OF SLICE OF <u8>   ; NEW
+24:    tk := t1
+25:    k := calc # (#)   ; FOR
+25:    loop   ; FOR
+25:      if #
+26:        t2 := alloc pool scratch : SLICE OF SLICE OF <u8>   ; NEW
+26:        store tk^[] := t2 : SLICE OF SLICE OF <u8>
+27:        t3 := load tk^[] : SLICE OF SLICE OF <u8>
+27:        call R10RowsLoaded.Fill (scratch, t3, #)   ; proc
+27:        store tk^[] := t3 : SLICE OF SLICE OF <u8>   ; VAR
+25:      else
+25:        exit
+25:      end
+25:    endloop
+29:    t4 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+29:    keys := t4
+30:    k := calc # (#)   ; FOR
+30:    loop   ; FOR
+30:      if #
+31:        t5 := load tk^[] : SLICE OF SLICE OF <u8>
+31:        row := t5
+32:        t6 := load row^[] : SLICE OF <u8>
+32:        store keys^[] := t6 : SLICE OF <u8>
+30:      else
+30:        exit
+30:      end
+30:    endloop
+34:    return #
+  endproc
+  proc R10RowsLoaded body (<void>)
+41:    try
+      global module pool : POOL
+      global module keys : SLICE OF SLICE OF <u8>
+42:      t1 := call R10RowsLoaded.Gather (pool, keys) : I64   ; proc
+      global module n : I64
+42:      n := t1
+43:      t2 := load keys^[] : SLICE OF <u8>
+43:      t3 := load keys^[] : SLICE OF <u8>
+43:      t4 := alloc frame (t2, t3)   ; concat
+43:      call Io.WriteLineUtf (t4)   ; proc
+45:    handler   ; IndexError
+45:      t5 := lit
+45:      call Io.WriteLineUtf (t5)   ; proc
+41:    endtry
+  endproc

@@ -1,4 +1,4 @@
-(* EXPECT-ERROR: an allocation in pool scratch escapes its pool *)
+(* EXPECT-ERROR: storage of this activation answered to the caller *)
 (* The same slice leaks through a field.  It was observed 2026-10-03
    writing Png.Raster.  A canvas record held its pixels in a field, the
    pixels were allocated in the procedure's own scratch pool, and the
@@ -30,4 +30,6 @@ BEGIN
 END Raster ;
 BEGIN
   out := Raster (4, 3)
+EXCEPT
+| ValueRange : out := NEW (BYTE, 0)
 END Canvas.

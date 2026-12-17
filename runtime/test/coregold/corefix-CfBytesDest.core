@@ -1,0 +1,92 @@
+  proc CfBytesDest.FirstOfEach (PTR Json.Node)   ; IN pool
+13:    param VAR pool : POOL
+13:    param ops : PTR Json.Node
+    local fresh : PTR Json.Node   ; IN pool
+    local m : PTR Json.Node   ; IN pool
+    local j : I64
+    local n : SLICE OF <u8>
+20:    t1 := call Json.NewObjIn (pool) : PTR Json.Node   ; proc
+20:    fresh := t1
+21:    t2 := call Json.MemberCount (ops) : I64   ; proc
+21:    calc t2 (#)   ; -
+21:    j := calc # (#)   ; FOR
+21:    loop   ; FOR
+21:      if #
+22:        t3 := call Json.NameAt (ops, j) : SLICE OF <u8>   ; proc
+22:        t4 := call Text.LowerUtf (t3) : SLICE OF <u8>   ; proc
+22:        t5 := call Text.KeepUtf (pool, t4) : SLICE OF <u8>   ; proc
+22:        n := t5
+23:        t6 := call Json.Field (fresh, n) : OPT PTR Json.Node   ; proc
+23:        calc t6   ; IS
+23:        if #
+24:          t7 := call Json.MemberAt (ops, j) : PTR Json.Node   ; proc
+24:          t8 := call Json.CloneIn (pool, t7) : PTR Json.Node   ; proc
+24:          m := t8
+25:          call Json.Set in:pool,-,in:pool (fresh, n, m)   ; proc
+23:        end
+21:      else
+21:        exit
+21:      end
+21:    endloop
+28:    return fresh
+  endproc
+  proc CfBytesDest.Count (I64)
+31:    param RO doc : SLICE OF <u8>
+    local scratch : POOL
+    local root : PTR Json.Node   ; IN scratch
+    local paths : PTR Json.Node   ; IN scratch
+    local ops : PTR Json.Node   ; IN scratch
+    local i : I64
+    local p : SLICE OF <u8>
+39:    t1 := call Json.ParseIn (scratch, doc) : PTR Json.Node   ; proc
+39:    root := t1
+40:    t2 := lit
+40:    t3 := call Json.Field (root, t2) : OPT PTR Json.Node   ; proc
+40:    calc t3   ; IS
+40:    if #
+40:      ps := load t3 : PTR Json.Node   ; IS SOME
+41:      paths := ps
+42:      t4 := call Json.MemberCount (paths) : I64   ; proc
+42:      calc t4 (#)   ; -
+42:      i := calc # (#)   ; FOR
+42:      loop   ; FOR
+42:        if #
+43:          t5 := call Json.NameAt (paths, i) : SLICE OF <u8>   ; proc
+43:          p := t5
+44:          t6 := call Json.MemberAt (paths, i) : PTR Json.Node   ; proc
+44:          t7 := call CfBytesDest.FirstOfEach (scratch, t6) : PTR Json.Node   ; proc
+44:          ops := t7
+45:          call Json.Set in:scratch,-,in:scratch (paths, p, ops)   ; proc
+42:        else
+42:          exit
+42:        end
+42:      endloop
+47:      t8 := call Json.MemberCount (paths) : I64   ; proc
+47:      return t8
+40:    end
+49:    return #
+  endproc
+  proc CfBytesDest body (<void>)
+52:    try
+53:      t1 := lit
+53:      t2 := call CfBytesDest.Count (t1) : I64   ; proc
+53:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+53:      call Io.WriteLineUtf (t3)   ; proc
+55:    handler   ; Json.TypeMismatch
+55:      m := load <exc>.0 : SLICE OF <u8>   ; handler
+55:      t4 := lit
+55:      call Io.WriteLineUtf (t4)   ; proc
+56:    handler   ; Json.ParseError
+56:      m := load <exc>.0 : SLICE OF <u8>   ; handler
+56:      l := load <exc>.1 : I64   ; handler
+56:      c := load <exc>.2 : I64   ; handler
+56:      t5 := lit
+56:      call Io.WriteLineUtf (t5)   ; proc
+57:    handler   ; ValueRange
+57:      t6 := lit
+57:      call Io.WriteLineUtf (t6)   ; proc
+58:    handler   ; IndexError
+58:      t7 := lit
+58:      call Io.WriteLineUtf (t7)   ; proc
+52:    endtry
+  endproc

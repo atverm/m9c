@@ -1,4 +1,4 @@
-(* EXPECT: the answer of Make dies with this frame; it cannot be stored through out, which outlives it (par 2.3) *)
+(* EXPECT: storage of this activation (the answer of Make) stored into what out leads to *)
 (* This probe answers a RECORD whose slices are FRAME allocations.
    Make takes no pool, so its NEWs build in its caller's arena (rule 1
    of docs/pool-elision-plan.md), and the record it answers holds them.

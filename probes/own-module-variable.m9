@@ -1,4 +1,4 @@
-(* EXPECT: cannot move the module variable g into an OWN parameter in a procedure *)
+(* EXPECT: storage that g does not own moved into an OWN parameter *)
 MODULE m ;
 (* As with DISPOSE, a procedure cannot move what the module owns into an
    OWN parameter, which may free it, while the body reads it after the

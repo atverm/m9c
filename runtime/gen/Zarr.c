@@ -310,7 +310,7 @@ static void Zarr_WalkSorted (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool
 
 int64_t Zarr_Lz4 (int64_t clevel, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -336,7 +336,7 @@ L_ret: ;
 
 int64_t Zarr_Zstd (int64_t clevel, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -362,7 +362,7 @@ L_ret: ;
 
 void Zarr_CreateGroup (m9_pool *pool, m9_sl_UTF8 dir, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -397,7 +397,7 @@ L_ret: ;
 
 void Zarr_WriteAttrs (m9_pool *pool, m9_sl_UTF8 dir, m9_sl_UTF8 json, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -430,7 +430,7 @@ L_ret: ;
 
 void Zarr_WriteF32 (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_F32 data, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -447,7 +447,7 @@ L_ret: ;
 
 void Zarr_WriteF64 (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_F64 data, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -464,7 +464,7 @@ L_ret: ;
 
 void Zarr_WriteInt (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_I64 data, int64_t width, bool signed_, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -481,7 +481,7 @@ L_ret: ;
 
 void Zarr_WriteTimeNs (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_I64 data, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -552,7 +552,7 @@ L_ret: ;
 
 void Zarr_WriteBool (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_BOOL data, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -622,7 +622,7 @@ L_ret: ;
 
 m9_sl_I64 Zarr_GuessChunks (m9_pool *pool, m9_sl_I64 shape, int64_t typesize, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -753,7 +753,7 @@ L_ret: ;
 
 void Zarr_DeclareF32 (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -801,7 +801,7 @@ L_ret: ;
 
 void Zarr_PutChunkF32 (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_I64 ci, m9_sl_F32 data, m9_sl_I64 chunks, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -902,7 +902,7 @@ L_ret: ;
 
 void Zarr_WriteIntFill (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_I64 data, int64_t width, bool signed_, bool hasFill, int64_t fill, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1010,7 +1010,7 @@ L_ret: ;
 
 void Zarr_WriteF32Fill (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_F32 data, bool hasFill, double fill, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1073,7 +1073,7 @@ L_ret: ;
 
 void Zarr_WriteF64Fill (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_F64 data, bool hasFill, double fill, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1130,7 +1130,7 @@ L_ret: ;
 
 void Zarr_WriteStrFixedFill (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_m9_sl_UTF8 data, int64_t width, bool hasFill, m9_sl_UTF8 fill, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1282,7 +1282,7 @@ L_ret: ;
 
 void Zarr_WriteStrFixed (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_m9_sl_UTF8 data, int64_t width, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1299,7 +1299,7 @@ L_ret: ;
 
 void Zarr_WriteOctets (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_BYTE raw, int64_t width, bool hasFill, m9_sl_UTF8 fill, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1400,7 +1400,7 @@ L_ret: ;
 
 void Zarr_WriteStrUcs4 (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_m9_sl_UTF8 data, int64_t width, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1545,7 +1545,7 @@ L_ret: ;
 
 void Zarr_WriteStrVlen (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_m9_sl_UTF8 data, m9_sl_I64 shape, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1707,7 +1707,7 @@ L_ret: ;
 
 Zarr_Sink * Zarr_SinkF32 (m9_pool *pool, m9_sl_UTF8 adir, int64_t chunk, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1735,7 +1735,7 @@ L_ret: ;
 
 Zarr_Sink * Zarr_SinkF64 (m9_pool *pool, m9_sl_UTF8 adir, int64_t chunk, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1763,7 +1763,7 @@ L_ret: ;
 
 Zarr_Sink * Zarr_SinkInt (m9_pool *pool, m9_sl_UTF8 adir, int64_t width, bool signed_, int64_t chunk, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1792,7 +1792,7 @@ L_ret: ;
 
 Zarr_Sink * Zarr_SinkTimeNs (m9_pool *pool, m9_sl_UTF8 adir, int64_t chunk, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1818,14 +1818,14 @@ L_ret: ;
 
 void Zarr_PutF32 (Zarr_Sink * *s, m9_pool *s_pool, float v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Zarr.PutF32"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_pool scratch = {0}; (void) scratch;
-  Zarr_Room (s, s_pool, err);
+  Zarr_Room (s, m9_pool_of ((const void *) ((*s)), s_pool), err);
   if (err->exc) { m9ln = 1612; goto L_hdl_m9t1; };
   m9_f32_to_le (v, ({ __auto_type m9t3 = ({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->buf; int64_t m9t3a = m9_mul_i64 (({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->n, INT64_C(4), err), m9t3n = INT64_C(4); int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; }), err);
   if (err->exc) { m9ln = 1613; goto L_hdl_m9t1; };
@@ -1860,14 +1860,14 @@ L_ret: ;
 
 void Zarr_PutF64 (Zarr_Sink * *s, m9_pool *s_pool, double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Zarr.PutF64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_pool scratch = {0}; (void) scratch;
-  Zarr_Room (s, s_pool, err);
+  Zarr_Room (s, m9_pool_of ((const void *) ((*s)), s_pool), err);
   if (err->exc) { m9ln = 1625; goto L_hdl_m9t1; };
   m9_f64_to_le (v, ({ __auto_type m9t3 = ({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->buf; int64_t m9t3a = m9_mul_i64 (({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->n, INT64_C(8), err), m9t3n = INT64_C(8); int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; }), err);
   if (err->exc) { m9ln = 1626; goto L_hdl_m9t1; };
@@ -1902,14 +1902,14 @@ L_ret: ;
 
 void Zarr_PutI64 (Zarr_Sink * *s, m9_pool *s_pool, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Zarr.PutI64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_pool scratch = {0}; (void) scratch;
-  Zarr_Room (s, s_pool, err);
+  Zarr_Room (s, m9_pool_of ((const void *) ((*s)), s_pool), err);
   if (err->exc) { m9ln = 1638; goto L_hdl_m9t1; };
   if ((!({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->isTime)) {
     Zarr_FitsInt (&(scratch), v, ({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->esize, ({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->signed_, ({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->adir, err);
@@ -1951,7 +1951,7 @@ L_ret: ;
 
 int64_t Zarr_Rows (Zarr_Sink * s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1970,7 +1970,7 @@ L_ret: ;
 
 void Zarr_Seal (Zarr_Sink * *s, m9_pool *s_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1982,7 +1982,7 @@ void Zarr_Seal (Zarr_Sink * *s, m9_pool *s_pool, m9_state *err)
   if (({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->sealed) {
     goto L_ret;
   }
-  Zarr_Flush (s, s_pool, true, err);
+  Zarr_Flush (s, m9_pool_of ((const void *) ((*s)), s_pool), true, err);
   if (err->exc) { m9ln = 1662; goto L_hdl_m9t1; };
   { __typeof__(shape) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), INT64_C(1), err);
     if (err->exc) { m9ln = 1663; goto L_hdl_m9t1; };
@@ -2047,7 +2047,7 @@ L_ret: ;
 
 void Zarr_Consolidate (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2056,31 +2056,31 @@ void Zarr_Consolidate (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
   DynStr_DString * d = NULL; (void) d;
   int64_t n = 0; (void) n;
   bool m9t3 = Zarr_IsSlim (pool, store, err);
-  if (err->exc) { m9ln = 1852; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1853; goto L_hdl_m9t1; };
   if (m9t3) {
     { __typeof__(Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s71, 53 }), store, err)) m9t4 = Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s71, 53 }), store, err); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Zarr_Error);
-    m9_site (err, 1853, m9pn);
+    m9_site (err, 1854, m9pn);
     goto L_hdl_m9t1;
   }
   { __typeof__(d) m9v = DynStr_New (pool, err);
-    if (err->exc) { m9ln = 1856; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1857; goto L_hdl_m9t1; };
     d = m9v;
   }
   DynStr_Append (&(d), &((*pool)), ((m9_sl_UTF8){ (uint8_t *) m9s72, 14 }), err);
-  if (err->exc) { m9ln = 1857; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1858; goto L_hdl_m9t1; };
   n = INT64_C(0);
   Zarr_Walk (pool, &(d), &((*pool)), &(n), store, store, ((m9_sl_UTF8){ NULL, 0 }), true, err);
-  if (err->exc) { m9ln = 1859; goto L_hdl_m9t1; };
-  Zarr_Finish (pool, store, &(d), &((*pool)), err);
   if (err->exc) { m9ln = 1860; goto L_hdl_m9t1; };
+  Zarr_Finish (pool, store, &(d), &((*pool)), err);
+  if (err->exc) { m9ln = 1861; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_IndexError) {
     err->exc = NULL;
     { __typeof__(Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s73, 26 }), store, err)) m9t5 = Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s73, 26 }), store, err); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Zarr_Error);
-    m9_site (err, 1862, m9pn);
+    m9_site (err, 1863, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -2095,7 +2095,7 @@ L_ret: ;
 
 void Zarr_ConsolidateSlim (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2108,62 +2108,62 @@ void Zarr_ConsolidateSlim (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
   int64_t n = 0; (void) n;
   int64_t i = 0; (void) i;
   Zarr_MarkSlim (pool, store, err);
-  if (err->exc) { m9ln = 1910; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1911; goto L_hdl_m9t1; };
   { __typeof__(d) m9v = DynStr_New (pool, err);
-    if (err->exc) { m9ln = 1911; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1912; goto L_hdl_m9t1; };
     d = m9v;
   }
   DynStr_Append (&(d), &((*pool)), ((m9_sl_UTF8){ (uint8_t *) m9s74, 14 }), err);
-  if (err->exc) { m9ln = 1912; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1913; goto L_hdl_m9t1; };
   n = INT64_C(0);
   Zarr_AddMeta (pool, &(d), &((*pool)), &(n), store, ((m9_sl_UTF8){ NULL, 0 }), ((m9_sl_UTF8){ (uint8_t *) m9s75, 7 }), err);
-  if (err->exc) { m9ln = 1914; goto L_hdl_m9t1; };
-  Zarr_AddMeta (pool, &(d), &((*pool)), &(n), store, ((m9_sl_UTF8){ NULL, 0 }), ((m9_sl_UTF8){ (uint8_t *) m9s76, 7 }), err);
   if (err->exc) { m9ln = 1915; goto L_hdl_m9t1; };
+  Zarr_AddMeta (pool, &(d), &((*pool)), &(n), store, ((m9_sl_UTF8){ NULL, 0 }), ((m9_sl_UTF8){ (uint8_t *) m9s76, 7 }), err);
+  if (err->exc) { m9ln = 1916; goto L_hdl_m9t1; };
   { __typeof__(kids) m9v = Io_ListDirUtf (&(scratch), store, err);
-    if (err->exc) { m9ln = 1916; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1917; goto L_hdl_m9t1; };
     kids = m9v;
   }
   Zarr_SortNames (&(kids), err);
-  if (err->exc) { m9ln = 1917; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1918; goto L_hdl_m9t1; };
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 ((kids).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1918; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1919; goto L_hdl_m9t1; };
   if (i <= m9t3to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err))) m9a31 = (*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1923; goto L_hdl_m9t1; };
-    bool m9t5 = ({ bool m9t4 = (!Text_BIs (m9a31, INT64_C(0), 46u, err)); if (m9t4) { { __typeof__((*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err))) m9a32 = (*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 1923; goto L_hdl_m9t1; }; m9t4 = ((!Text_BIs (m9a32, INT64_C(0), 95u, err))); } } m9t4; });
-    if (err->exc) { m9ln = 1923; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1924; goto L_hdl_m9t1; };
+    bool m9t5 = ({ bool m9t4 = (!Text_BIs (m9a31, INT64_C(0), 46u, err)); if (m9t4) { { __typeof__((*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err))) m9a32 = (*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 1924; goto L_hdl_m9t1; }; m9t4 = ((!Text_BIs (m9a32, INT64_C(0), 95u, err))); } } m9t4; });
+    if (err->exc) { m9ln = 1924; goto L_hdl_m9t1; };
     if (m9t5) {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err))) m9a33 = (*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1924; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1925; goto L_hdl_m9t1; };
       { __typeof__(Zarr_Cat (&(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s77, 1 }), m9a33, err)) m9a34 = Zarr_Cat (&(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s77, 1 }), m9a33, err);
-        if (err->exc) { m9ln = 1924; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1925; goto L_hdl_m9t1; };
       { __typeof__(sub) m9v = Zarr_Cat (&(scratch), store, m9a34, err);
-        if (err->exc) { m9ln = 1924; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1925; goto L_hdl_m9t1; };
         sub = m9v;
       }
       }
       }
       bool m9t6 = Zarr_IsDir (&(scratch), sub, err);
-      if (err->exc) { m9ln = 1925; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1926; goto L_hdl_m9t1; };
       if (m9t6) {
         { __typeof__(Zarr_Cat (&(scratch), sub, ((m9_sl_UTF8){ (uint8_t *) m9s78, 8 }), err)) m9a35 = Zarr_Cat (&(scratch), sub, ((m9_sl_UTF8){ (uint8_t *) m9s78, 8 }), err);
-          if (err->exc) { m9ln = 1926; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1927; goto L_hdl_m9t1; };
         bool m9t7 = Io_ExistsUtf (m9a35, err);
-        if (err->exc) { m9ln = 1926; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1927; goto L_hdl_m9t1; };
         if (m9t7) {
           { __typeof__((*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err))) m9a36 = (*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err));
-            if (err->exc) { m9ln = 1927; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1928; goto L_hdl_m9t1; };
           Zarr_AddMeta (pool, &(d), &((*pool)), &(n), sub, m9a36, ((m9_sl_UTF8){ (uint8_t *) m9s79, 7 }), err);
-          if (err->exc) { m9ln = 1927; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1928; goto L_hdl_m9t1; };
           }
           { __typeof__((*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err))) m9a37 = (*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err));
-            if (err->exc) { m9ln = 1928; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1929; goto L_hdl_m9t1; };
           Zarr_AddMeta (pool, &(d), &((*pool)), &(n), sub, m9a37, ((m9_sl_UTF8){ (uint8_t *) m9s80, 7 }), err);
-          if (err->exc) { m9ln = 1928; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1929; goto L_hdl_m9t1; };
           }
         } }
       }
@@ -2172,17 +2172,17 @@ void Zarr_ConsolidateSlim (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
     i += 1;
   } }
   { __typeof__(sub) m9v = Zarr_Cat (&(scratch), store, ((m9_sl_UTF8){ (uint8_t *) m9s81, 10 }), err);
-    if (err->exc) { m9ln = 1935; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1936; goto L_hdl_m9t1; };
     sub = m9v;
   }
   bool m9t8 = Zarr_IsDir (&(scratch), sub, err);
-  if (err->exc) { m9ln = 1936; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1937; goto L_hdl_m9t1; };
   if (m9t8) {
     Zarr_WalkSorted (pool, &(d), &((*pool)), &(n), sub, ((m9_sl_UTF8){ (uint8_t *) m9s82, 9 }), err);
-    if (err->exc) { m9ln = 1937; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1938; goto L_hdl_m9t1; };
   }
   Zarr_Finish (pool, store, &(d), &((*pool)), err);
-  if (err->exc) { m9ln = 1939; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1940; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Io_IOError) {
@@ -2190,7 +2190,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s83, 12 }), store, err)) m9t9 = Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s83, 12 }), store, err); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
     m9_raise (err, &Zarr_Error);
-    m9_site (err, 1942, m9pn);
+    m9_site (err, 1943, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -2198,7 +2198,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s84, 26 }), store, err)) m9t10 = Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s84, 26 }), store, err); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
     m9_raise (err, &Zarr_Error);
-    m9_site (err, 1944, m9pn);
+    m9_site (err, 1945, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -2214,7 +2214,7 @@ L_ret: ;
 
 static void Zarr_WriteText (m9_pool *pool, m9_sl_UTF8 path, m9_sl_UTF8 text, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2231,7 +2231,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zarr_ReadText (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2252,7 +2252,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zarr_Cat (m9_pool *pool, m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2282,7 +2282,7 @@ L_ret: ;
 
 static void Zarr_MkDirP (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2342,7 +2342,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zarr_CodecName (int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2377,7 +2377,7 @@ L_ret: ;
 
 static int64_t Zarr_Level (int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2413,7 +2413,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zarr_CompressorJson (m9_pool *pool, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2461,7 +2461,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zarr_Meta (m9_pool *pool, m9_sl_UTF8 dtype, m9_sl_UTF8 fill, m9_sl_UTF8 filters, m9_sl_I64 shape, m9_sl_I64 chunks, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2549,7 +2549,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zarr_DimsJson (m9_sl_m9_sl_UTF8 dims, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2605,7 +2605,7 @@ L_ret: ;
 
 static void Zarr_PutChunk (m9_pool *pool, m9_sl_UTF8 path, m9_sl_BYTE raw, int64_t typesize, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2670,7 +2670,7 @@ L_ret: ;
 
 static void Zarr_CheckGrid (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_I64 shape, m9_sl_I64 chunks, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2723,7 +2723,7 @@ L_ret: ;
 
 static void Zarr_WriteChunks (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_BYTE raw, int64_t esize, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_BYTE fillB, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2996,7 +2996,7 @@ L_ret: ;
 
 static void Zarr_Emit (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_UTF8 dtype, m9_sl_UTF8 fill, m9_sl_BYTE fillB, int64_t esize, m9_sl_BYTE raw, m9_sl_I64 shape, m9_sl_I64 chunks, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3069,7 +3069,7 @@ L_ret: ;
 
 static void Zarr_PutIntLE (m9_sl_BYTE *raw, int64_t at, int64_t width, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3116,7 +3116,7 @@ L_ret: ;
 
 static void Zarr_FitsInt (m9_pool *pool, int64_t v, int64_t width, bool signed_, m9_sl_UTF8 adir, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3171,7 +3171,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zarr_IntDtype (m9_pool *pool, int64_t width, bool signed_, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3234,7 +3234,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zarr_Base64 (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3381,7 +3381,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zarr_UDtype (int64_t width, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3414,7 +3414,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zarr_ZeroChunk (m9_sl_UTF8 adir, int64_t r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3459,7 +3459,7 @@ L_ret: ;
 
 static Zarr_Sink * Zarr_NewSink (m9_pool *pool, m9_sl_UTF8 adir, m9_sl_UTF8 dtype, m9_sl_UTF8 fill, int64_t esize, int64_t chunk, m9_sl_m9_sl_UTF8 dims, int64_t comp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3541,7 +3541,7 @@ L_ret: ;
 
 static void Zarr_Flush (Zarr_Sink * *s, m9_pool *s_pool, bool pad, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3621,7 +3621,7 @@ L_ret: ;
 
 static void Zarr_Room (Zarr_Sink * *s, m9_pool *s_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3635,7 +3635,7 @@ static void Zarr_Room (Zarr_Sink * *s, m9_pool *s_pool, m9_state *err)
     goto L_ret;
   }
   if ((({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n == ({ __auto_type m9g = ((*s)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->chunk)) {
-    Zarr_Flush (s, s_pool, false, err);
+    Zarr_Flush (s, m9_pool_of ((const void *) ((*s)), s_pool), false, err);
     if (err->exc) { m9ln = 1605; goto L_ret; };
   }
 L_ret: ;
@@ -3649,7 +3649,7 @@ L_ret: ;
 
 static void Zarr_SortNames (m9_sl_m9_sl_UTF8 *a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3698,7 +3698,7 @@ L_ret: ;
 
 static bool Zarr_Less (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3737,7 +3737,7 @@ L_ret: ;
 
 static bool Zarr_IsDir (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3760,7 +3760,7 @@ L_ret: ;
 
 static void Zarr_AddMeta (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, int64_t *n, m9_sl_UTF8 dir, m9_sl_UTF8 rel, m9_sl_UTF8 leaf, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3787,28 +3787,28 @@ static void Zarr_AddMeta (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, i
   }
   }
   if (((*n) > INT64_C(0))) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s140, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s140, 2 }), err);
     if (err->exc) { m9ln = 1728; goto L_hdl_m9t1; };
   }
-  DynStr_AppendChar (d, d_pool, 34u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
   if (err->exc) { m9ln = 1729; goto L_hdl_m9t1; };
   bool m9t4 = (Text_BLen (rel, err) > INT64_C(0));
   if (err->exc) { m9ln = 1730; goto L_hdl_m9t1; };
   if (m9t4) {
-    DynStr_Append (d, d_pool, rel, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), rel, err);
     if (err->exc) { m9ln = 1731; goto L_hdl_m9t1; };
-    DynStr_AppendChar (d, d_pool, 47u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 47u, err);
     if (err->exc) { m9ln = 1732; goto L_hdl_m9t1; };
   }
-  DynStr_Append (d, d_pool, leaf, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), leaf, err);
   if (err->exc) { m9ln = 1734; goto L_hdl_m9t1; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s141, 3 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s141, 3 }), err);
   if (err->exc) { m9ln = 1735; goto L_hdl_m9t1; };
   { __typeof__(Json_Parse (body, err)) m9a84 = Json_Parse (body, err);
     if (err->exc) { m9ln = 1742; goto L_hdl_m9t1; };
   { __typeof__(Json_Spaced (m9a84, err)) m9a85 = Json_Spaced (m9a84, err);
     if (err->exc) { m9ln = 1742; goto L_hdl_m9t1; };
-  DynStr_Append (d, d_pool, m9a85, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a85, err);
   if (err->exc) { m9ln = 1742; goto L_hdl_m9t1; };
   }
   }
@@ -3850,7 +3850,7 @@ L_ret: ;
 
 static void Zarr_Walk (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, int64_t *n, m9_sl_UTF8 root, m9_sl_UTF8 dir, m9_sl_UTF8 rel, bool deep, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3866,15 +3866,15 @@ static void Zarr_Walk (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, int6
   bool m9t3 = Io_ExistsUtf (m9a86, err);
   if (err->exc) { m9ln = 1762; goto L_hdl_m9t1; };
   if (m9t3) {
-    Zarr_AddMeta (pool, d, d_pool, n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s143, 7 }), err);
+    Zarr_AddMeta (pool, d, m9_pool_of ((const void *) ((*d)), d_pool), n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s143, 7 }), err);
     if (err->exc) { m9ln = 1763; goto L_hdl_m9t1; };
-    Zarr_AddMeta (pool, d, d_pool, n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s144, 7 }), err);
+    Zarr_AddMeta (pool, d, m9_pool_of ((const void *) ((*d)), d_pool), n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s144, 7 }), err);
     if (err->exc) { m9ln = 1764; goto L_hdl_m9t1; };
     goto L_ret;
   } }
-  Zarr_AddMeta (pool, d, d_pool, n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s145, 7 }), err);
+  Zarr_AddMeta (pool, d, m9_pool_of ((const void *) ((*d)), d_pool), n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s145, 7 }), err);
   if (err->exc) { m9ln = 1767; goto L_hdl_m9t1; };
-  Zarr_AddMeta (pool, d, d_pool, n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s146, 7 }), err);
+  Zarr_AddMeta (pool, d, m9_pool_of ((const void *) ((*d)), d_pool), n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s146, 7 }), err);
   if (err->exc) { m9ln = 1768; goto L_hdl_m9t1; };
   if ((!deep)) {
     goto L_ret;
@@ -3928,7 +3928,7 @@ static void Zarr_Walk (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, int6
             subRel = m9v;
           }
         }
-        Zarr_Walk (pool, d, d_pool, n, root, sub, subRel, true, err);
+        Zarr_Walk (pool, d, m9_pool_of ((const void *) ((*d)), d_pool), n, root, sub, subRel, true, err);
         if (err->exc) { m9ln = 1781; goto L_hdl_m9t1; };
       }
     } }
@@ -3956,13 +3956,13 @@ L_ret: ;
 
 static void Zarr_Finish (m9_pool *pool, m9_sl_UTF8 store, DynStr_DString * *d, m9_pool *d_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Zarr.Finish"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s149, 33 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s149, 33 }), err);
   if (err->exc) { m9ln = 1793; goto L_hdl_m9t1; };
   { __typeof__(Zarr_Cat (pool, store, ((m9_sl_UTF8){ (uint8_t *) m9s150, 11 }), err)) m9a92 = Zarr_Cat (pool, store, ((m9_sl_UTF8){ (uint8_t *) m9s150, 11 }), err);
     if (err->exc) { m9ln = 1794; goto L_hdl_m9t1; };
@@ -3998,7 +3998,7 @@ L_ret: ;
 
 static Json_Node * Zarr_RootAttrs (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4007,23 +4007,23 @@ static Json_Node * Zarr_RootAttrs (m9_pool *pool, m9_sl_UTF8 store, m9_state *er
   Json_Node * m9ret = NULL;
   m9_sl_UTF8 path = {0}; (void) path;
   { __typeof__(path) m9v = Zarr_Cat (pool, store, ((m9_sl_UTF8){ (uint8_t *) m9s152, 8 }), err);
-    if (err->exc) { m9ln = 1810; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1811; goto L_hdl_m9t1; };
     path = m9v;
   }
   bool m9t3 = Io_ExistsUtf (path, err);
-  if (err->exc) { m9ln = 1811; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1812; goto L_hdl_m9t1; };
   if (m9t3) {
     err->res = m9res;
     { __typeof__(Zarr_ReadText (pool, path, err)) m9a95 = Zarr_ReadText (pool, path, err);
-      if (err->exc) { m9ln = 1812; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1813; goto L_hdl_m9t1; };
     m9ret = Json_Parse (m9a95, err);
-    if (err->exc) { m9ln = 1812; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1813; goto L_hdl_m9t1; };
     }
     goto L_ret;
   }
   err->res = m9res;
   m9ret = Json_NewObj (err);
-  if (err->exc) { m9ln = 1814; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1815; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -4032,7 +4032,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     err->res = m9res;
     m9ret = Json_NewObj (err);
-    if (err->exc) { m9ln = 1816; goto L_ret; };
+    if (err->exc) { m9ln = 1817; goto L_ret; };
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -4043,7 +4043,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     err->res = m9res;
     m9ret = Json_NewObj (err);
-    if (err->exc) { m9ln = 1817; goto L_ret; };
+    if (err->exc) { m9ln = 1818; goto L_ret; };
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -4059,7 +4059,7 @@ L_ret: ;
 
 static bool Zarr_IsSlim (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4068,9 +4068,9 @@ static bool Zarr_IsSlim (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
   bool m9ret = false;
   Json_Node * f = NULL; (void) f;
   { __typeof__(Zarr_RootAttrs (pool, store, err)) m9a96 = Zarr_RootAttrs (pool, store, err);
-    if (err->exc) { m9ln = 1824; goto L_ret; };
+    if (err->exc) { m9ln = 1825; goto L_ret; };
   { __typeof__(f) m9v = Json_Field (m9a96, ((m9_sl_UTF8){ (uint8_t *) m9s153, 15 }), err);
-    if (err->exc) { m9ln = 1824; goto L_ret; };
+    if (err->exc) { m9ln = 1825; goto L_ret; };
     f = m9v;
   }
   }
@@ -4078,7 +4078,7 @@ static bool Zarr_IsSlim (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
   if (n != NULL) {
     err->res = m9res;
     m9ret = Json_StrIs (n, ((m9_sl_UTF8){ (uint8_t *) m9s154, 12 }), err);
-    if (err->exc) { m9ln = 1825; goto L_ret; };
+    if (err->exc) { m9ln = 1826; goto L_ret; };
     goto L_ret;
   } }
   err->res = m9res;
@@ -4093,7 +4093,7 @@ L_ret: ;
 
 static void Zarr_MarkSlim (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4102,21 +4102,21 @@ static void Zarr_MarkSlim (m9_pool *pool, m9_sl_UTF8 store, m9_state *err)
   Json_Node * a = NULL; (void) a;
   Json_Node * v = NULL; (void) v;
   { __typeof__(a) m9v = Zarr_RootAttrs (pool, store, err);
-    if (err->exc) { m9ln = 1835; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1836; goto L_hdl_m9t1; };
     a = m9v;
   }
   { __typeof__(v) m9v = Json_NewStr (((m9_sl_UTF8){ (uint8_t *) m9s155, 12 }), err);
-    if (err->exc) { m9ln = 1836; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1837; goto L_hdl_m9t1; };
     v = m9v;
   }
-  Json_Set (&(a), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s156, 15 }), &(v), err->res, err);
-  if (err->exc) { m9ln = 1837; goto L_hdl_m9t1; };
-  { __typeof__(Zarr_Cat (pool, store, ((m9_sl_UTF8){ (uint8_t *) m9s157, 8 }), err)) m9a97 = Zarr_Cat (pool, store, ((m9_sl_UTF8){ (uint8_t *) m9s157, 8 }), err);
-    if (err->exc) { m9ln = 1838; goto L_hdl_m9t1; };
-  { __typeof__(Json_Spaced (a, err)) m9a98 = Json_Spaced (a, err);
-    if (err->exc) { m9ln = 1838; goto L_hdl_m9t1; };
-  Zarr_WriteText (pool, m9a97, m9a98, err);
+  Json_Set (&(a), m9_pool_of ((const void *) (a), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s156, 15 }), &(v), m9_pool_of ((const void *) (v), err->res), err);
   if (err->exc) { m9ln = 1838; goto L_hdl_m9t1; };
+  { __typeof__(Zarr_Cat (pool, store, ((m9_sl_UTF8){ (uint8_t *) m9s157, 8 }), err)) m9a97 = Zarr_Cat (pool, store, ((m9_sl_UTF8){ (uint8_t *) m9s157, 8 }), err);
+    if (err->exc) { m9ln = 1839; goto L_hdl_m9t1; };
+  { __typeof__(Json_Spaced (a, err)) m9a98 = Json_Spaced (a, err);
+    if (err->exc) { m9ln = 1839; goto L_hdl_m9t1; };
+  Zarr_WriteText (pool, m9a97, m9a98, err);
+  if (err->exc) { m9ln = 1839; goto L_hdl_m9t1; };
   }
   }
   goto L_dn_m9t2;
@@ -4126,7 +4126,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s158, 18 }), store, err)) m9t3 = Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s158, 18 }), store, err); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Zarr_Error);
-    m9_site (err, 1841, m9pn);
+    m9_site (err, 1842, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -4135,7 +4135,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s159, 33 }), store, err)) m9t4 = Zarr_Cat (pool, ((m9_sl_UTF8){ (uint8_t *) m9s159, 33 }), store, err); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Zarr_Error);
-    m9_site (err, 1843, m9pn);
+    m9_site (err, 1844, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -4150,7 +4150,7 @@ L_ret: ;
 
 static void Zarr_WalkSorted (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, int64_t *n, m9_sl_UTF8 dir, m9_sl_UTF8 rel, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4161,54 +4161,54 @@ static void Zarr_WalkSorted (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool
   m9_sl_UTF8 sub = {0}; (void) sub;
   m9_sl_UTF8 subRel = {0}; (void) subRel;
   int64_t i = 0; (void) i;
-  Zarr_AddMeta (pool, d, d_pool, n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s160, 7 }), err);
-  if (err->exc) { m9ln = 1881; goto L_hdl_m9t1; };
-  Zarr_AddMeta (pool, d, d_pool, n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s161, 7 }), err);
+  Zarr_AddMeta (pool, d, m9_pool_of ((const void *) ((*d)), d_pool), n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s160, 7 }), err);
   if (err->exc) { m9ln = 1882; goto L_hdl_m9t1; };
-  Zarr_AddMeta (pool, d, d_pool, n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s162, 7 }), err);
+  Zarr_AddMeta (pool, d, m9_pool_of ((const void *) ((*d)), d_pool), n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s161, 7 }), err);
   if (err->exc) { m9ln = 1883; goto L_hdl_m9t1; };
+  Zarr_AddMeta (pool, d, m9_pool_of ((const void *) ((*d)), d_pool), n, dir, rel, ((m9_sl_UTF8){ (uint8_t *) m9s162, 7 }), err);
+  if (err->exc) { m9ln = 1884; goto L_hdl_m9t1; };
   { __typeof__(kids) m9v = Io_ListDirUtf (&(scratch), dir, err);
-    if (err->exc) { m9ln = 1884; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1885; goto L_hdl_m9t1; };
     kids = m9v;
   }
   Zarr_SortNames (&(kids), err);
-  if (err->exc) { m9ln = 1885; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1886; goto L_hdl_m9t1; };
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 ((kids).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1886; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1887; goto L_hdl_m9t1; };
   if (i <= m9t3to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err))) m9a99 = (*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1887; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1888; goto L_hdl_m9t1; };
     bool m9t4 = (!Text_BIs (m9a99, INT64_C(0), 46u, err));
-    if (err->exc) { m9ln = 1887; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1888; goto L_hdl_m9t1; };
     if (m9t4) {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err))) m9a100 = (*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1888; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1889; goto L_hdl_m9t1; };
       { __typeof__(Zarr_Cat (&(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s163, 1 }), m9a100, err)) m9a101 = Zarr_Cat (&(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s163, 1 }), m9a100, err);
-        if (err->exc) { m9ln = 1888; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1889; goto L_hdl_m9t1; };
       { __typeof__(sub) m9v = Zarr_Cat (&(scratch), dir, m9a101, err);
-        if (err->exc) { m9ln = 1888; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1889; goto L_hdl_m9t1; };
         sub = m9v;
       }
       }
       }
       bool m9t5 = Zarr_IsDir (&(scratch), sub, err);
-      if (err->exc) { m9ln = 1889; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1890; goto L_hdl_m9t1; };
       if (m9t5) {
         { __typeof__((*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err))) m9a102 = (*(m9_sl_UTF8 *) m9_at (kids.p, i, kids.len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 1890; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1891; goto L_hdl_m9t1; };
         { __typeof__(Zarr_Cat (&(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s164, 1 }), m9a102, err)) m9a103 = Zarr_Cat (&(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s164, 1 }), m9a102, err);
-          if (err->exc) { m9ln = 1890; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1891; goto L_hdl_m9t1; };
         { __typeof__(subRel) m9v = Zarr_Cat (&(scratch), rel, m9a103, err);
-          if (err->exc) { m9ln = 1890; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1891; goto L_hdl_m9t1; };
           subRel = m9v;
         }
         }
         }
-        Zarr_WalkSorted (pool, d, d_pool, n, sub, subRel, err);
-        if (err->exc) { m9ln = 1891; goto L_hdl_m9t1; };
+        Zarr_WalkSorted (pool, d, m9_pool_of ((const void *) ((*d)), d_pool), n, sub, subRel, err);
+        if (err->exc) { m9ln = 1892; goto L_hdl_m9t1; };
       }
     } }
     if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;

@@ -1,0 +1,41 @@
+MODULE CrExactCall ;
+(* The interpreter must find this.  Run gives the field buf of the box
+   a vector of the caller's pool, and the record of that field is
+   exact.  Swap then puts a vector of a local pool of Run into the same
+   field, through a second name of the box.  A call ends what is
+   exact, so the answer is the vector of the local pool, which dies
+   with Run. *)
+IMPORT Io, Fmt ;
+
+TYPE Box = RECORD buf : SLICE OF I64 END ;
+
+PROCEDURE Swap (VAR b: PTR Box ; RO KEPT v: SLICE OF I64) =
+BEGIN
+  b.buf := v
+END Swap ;
+
+PROCEDURE Run (VAR pool: POOL) : SLICE OF I64 RAISES IndexError =
+VAR
+  lp : POOL ;
+  b, q : PTR Box IN pool ;
+  tmp : SLICE OF I64 ;
+BEGIN
+  b := NEW (pool, Box) ;
+  b.buf := NEW (pool, I64, 4) ;
+  tmp := NEW (lp, I64, 4) ;
+  tmp[0] := 7 ;
+  q := b ;
+  Swap (q, tmp) ;
+  RETURN b.buf
+END Run ;
+
+VAR
+  mpool : POOL ;
+  got : SLICE OF I64 ;
+
+BEGIN
+  got := Run (mpool) ;
+  Io.WriteLine (Fmt.I64Str (got[0]))
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CrExactCall.

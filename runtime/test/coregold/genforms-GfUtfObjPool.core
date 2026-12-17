@@ -1,0 +1,58 @@
+  proc GfUtfObjPool.Keep (SLICE OF <u8>)
+26:    param VAR f : PTR GfUtfObjPool.Form   ; pool
+26:    param RO s : SLICE OF <u8>
+    global module pool : POOL
+28:    t1 := alloc pool f (s) : SLICE OF <u8>   ; f
+28:    return t1
+  endproc
+  proc GfUtfObjPool.Add (<void>)
+31:    param VAR f : PTR GfUtfObjPool.Form   ; pool
+31:    param RO s : SLICE OF <u8>
+33:    t1 := call GfUtfObjPool.Keep ato:f,- (f, s) : SLICE OF <u8>   ; proc
+33:    t2 := load f^.n : I64
+33:    store f^.names[] := t1 : SLICE OF <u8>
+34:    t3 := load f^.n : I64
+34:    calc t3 (#)   ; +
+34:    store f^.n := # : I64   ; own
+  endproc
+  proc GfUtfObjPool.Fill (<void>)
+37:    param VAR f : PTR GfUtfObjPool.Form   ; pool
+    local a : SLICE OF <u8>
+    local b : SLICE OF <u8>
+41:    t1 := lit
+41:    t2 := lit
+41:    t3 := alloc frame (t1, t2)   ; concat
+41:    t4 := alloc frame (t3)   ; UTF
+41:    a := t4
+42:    t5 := lit
+42:    t6 := lit
+42:    t7 := alloc frame (t5, t6)   ; concat
+42:    t8 := alloc frame (t7)   ; UTF
+42:    b := t8
+43:    call GfUtfObjPool.Add ato:f,- (f, a)   ; proc
+44:    call GfUtfObjPool.Add ato:f,- (f, b)   ; proc
+  endproc
+  proc GfUtfObjPool body (<void>)
+    global module pool : POOL
+48:    t1 := alloc pool pool : PTR GfUtfObjPool.Form   ; NEW
+    global module f : PTR GfUtfObjPool.Form
+48:    f := t1
+49:    t2 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+49:    store f^.names := t2 : SLICE OF SLICE OF <u8>   ; own
+50:    store f^.n := # : I64   ; own
+51:    call GfUtfObjPool.Fill in:pool (f)   ; proc
+52:    t3 := lit
+52:    t4 := load f^.names[] : SLICE OF <u8>
+52:    t5 := alloc frame (t3, t4)   ; concat
+52:    t6 := lit
+52:    t7 := alloc frame (t5, t6)   ; concat
+52:    t8 := load f^.names[] : SLICE OF <u8>
+52:    t9 := alloc frame (t7, t8)   ; concat
+53:    t10 := lit
+52:    t11 := alloc frame (t9, t10)   ; concat
+53:    t12 := load f^.n : I64
+53:    t13 := call Fmt.I64Str (t12) : SLICE OF <u8>   ; proc
+53:    t14 := alloc frame (t13)   ; UTF
+53:    t15 := alloc frame (t11, t14)   ; concat
+52:    call Io.WriteLineUtf (t15)   ; proc
+  endproc

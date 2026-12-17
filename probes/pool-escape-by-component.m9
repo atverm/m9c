@@ -1,4 +1,4 @@
-(* EXPECT: an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3) *)
+(* EXPECT: storage of this activation answered to the caller *)
 (* The storage rules followed a bare local and a view of one, not a
    COMPONENT of a local.  `c.pix := NEW (scratch, BYTE, n)' tainted c,
    so `RETURN c' was refused.  `RETURN c.pix', the same slice through

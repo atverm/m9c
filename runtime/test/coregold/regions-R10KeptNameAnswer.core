@@ -1,0 +1,55 @@
+  proc R10KeptNameAnswer.Merge (<void>)
+8:    param VAR pool : POOL
+8:    param VAR KEPT dst : PTR Json.Node   ; pool
+8:    param src : PTR Json.Node
+    local i : I64
+    local c : PTR Json.Node   ; IN pool
+14:    t1 := call Json.MemberCount (src) : I64   ; proc
+14:    calc t1 (#)   ; -
+14:    i := calc # (#)   ; FOR
+14:    loop   ; FOR
+14:      if #
+15:        t2 := call Json.MemberAt (src, i) : PTR Json.Node   ; proc
+15:        t3 := call Json.CloneIn (pool, t2) : PTR Json.Node   ; proc
+15:        c := t3
+16:        t4 := call Json.NameAt (src, i) : SLICE OF <u8>   ; proc
+16:        call Json.Set ato:dst,-,in:pool (dst, t4, c)   ; proc
+14:      else
+14:        exit
+14:      end
+14:    endloop
+  endproc
+  proc R10KeptNameAnswer.Fill (<void>)
+20:    param VAR pool : POOL
+20:    param VAR KEPT dst : PTR Json.Node   ; pool
+    local scratch : POOL
+    local src : PTR Json.Node   ; IN scratch
+26:    t1 := lit
+26:    t2 := call Text.KeepUtf (scratch, t1) : SLICE OF <u8>   ; proc
+26:    t3 := call Json.ParseIn (scratch, t2) : PTR Json.Node   ; proc
+26:    src := t3
+27:    call R10KeptNameAnswer.Merge -,ato:dst,- (pool, dst, src)   ; proc
+  endproc
+  proc R10KeptNameAnswer body (<void>)
+33:    try
+      global module pool : POOL
+34:      t1 := call Json.NewObjIn (pool) : PTR Json.Node   ; proc
+      global module dst : PTR Json.Node
+34:      dst := t1
+35:      call R10KeptNameAnswer.Fill -,in:pool (pool, dst)   ; proc
+36:      t2 := call Json.Compact (dst) : SLICE OF <u8>   ; proc
+36:      call Io.WriteLineUtf (t2)   ; proc
+38:    handler   ; Json.TypeMismatch
+38:      m := load <exc>.0 : SLICE OF <u8>   ; handler
+38:      call Io.WriteLineUtf (m)   ; proc
+39:    handler   ; Json.ParseError
+39:      m := load <exc>.0 : SLICE OF <u8>   ; handler
+39:      call Io.WriteLineUtf (m)   ; proc
+40:    handler   ; ValueRange
+40:      t3 := lit
+40:      call Io.WriteLineUtf (t3)   ; proc
+41:    handler   ; IndexError
+41:      t4 := lit
+41:      call Io.WriteLineUtf (t4)   ; proc
+33:    endtry
+  endproc

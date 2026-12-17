@@ -1,0 +1,41 @@
+MODULE CfRoType ;
+(* The core's interpreter finds nothing here (coregold).  Add keeps the
+   read-only name in a new column and answers the column.  Fill then
+   writes numbers into a vector of the column that Add allocated.  A
+   number cannot land in what a string lends: the write is no write
+   into the name. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Col = RECORD name : STR ; cnt : SLICE OF I64 END ;
+  ColP = PTR Col ;
+  Tab = RECORD cols : SLICE OF ColP ; n : I64 END ;
+
+PROCEDURE Add (VAR pool: POOL ; VAR t: Tab ; RO KEPT name: STR) : PTR Col IN pool RAISES IndexError =
+VAR c : PTR Col IN pool ;
+BEGIN
+  c := NEW (pool, Col) ;
+  c.name := name ;
+  c.cnt := NEW (pool, I64, 4) ;
+  t.cols[t.n] := c ; t.n := t.n + 1 ;
+  RETURN c
+END Add ;
+
+PROCEDURE Fill (VAR pool: POOL ; VAR t: Tab ; RO KEPT name: STR) RAISES IndexError =
+VAR c : PTR Col IN pool ; i : I64 ;
+BEGIN
+  c := Add (pool, t, name) ;
+  FOR i := 0 TO 3 DO c.cnt[i] := i END
+END Fill ;
+
+VAR
+  mpool : POOL ;
+  tab : Tab ;
+
+BEGIN
+  tab.cols := NEW (mpool, ColP, 4) ; tab.n := 0 ;
+  Fill (mpool, tab, 'first') ;
+  Io.WriteLine (Fmt.I64Str (tab.n))
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CfRoType.

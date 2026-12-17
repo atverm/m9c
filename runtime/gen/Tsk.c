@@ -43,7 +43,7 @@ static void Tsk_AwaitLeft (Tsk_Done *d, int64_t workers, m9_state *err);
 
 void Tsk_Chunk (int64_t k, int64_t n, int64_t workers, int64_t *lo, int64_t *hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -92,7 +92,7 @@ L_ret: ;
 
 int64_t Tsk_Workers (int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -122,7 +122,7 @@ L_ret: ;
 
 void Tsk_Start (Tsk_Crew *c, int64_t workers, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -151,7 +151,7 @@ L_ret: ;
 
 Tsk_Seat Tsk_Join (Tsk_Crew *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -181,7 +181,7 @@ L_ret: ;
 
 bool Tsk_Next (Tsk_Crew *c, Tsk_Seat *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -214,7 +214,7 @@ L_ret: ;
 
 void Tsk_For (Tsk_Crew *c, int64_t n, int64_t op, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -247,7 +247,7 @@ L_ret: ;
 
 void Tsk_Stop (Tsk_Crew *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -269,7 +269,7 @@ L_ret: ;
 
 static bool Tsk_Size (Tsk_Go *g, int64_t workers, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -298,7 +298,7 @@ L_ret: ;
 
 static int64_t Tsk_TakeId (Tsk_Go *g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -327,7 +327,7 @@ L_ret: ;
 
 static bool Tsk_Await (Tsk_Go *g, Tsk_Seat *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -364,7 +364,7 @@ L_ret: ;
 
 static int64_t Tsk_Open (Tsk_Go *g, int64_t n, int64_t op, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -399,7 +399,7 @@ L_ret: ;
 
 static int64_t Tsk_Halt (Tsk_Go *g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -424,7 +424,7 @@ L_ret: ;
 
 static void Tsk_Finish (Tsk_Done *d, bool failed, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -454,7 +454,7 @@ L_ret: ;
 
 static void Tsk_Leave (Tsk_Done *d, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -478,7 +478,7 @@ L_ret: ;
 
 static int64_t Tsk_AwaitRound (Tsk_Done *d, int64_t workers, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -509,7 +509,7 @@ L_ret: ;
 
 static void Tsk_AwaitLeft (Tsk_Done *d, int64_t workers, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

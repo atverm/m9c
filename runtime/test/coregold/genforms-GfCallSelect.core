@@ -1,0 +1,131 @@
+  proc GfCallSelect.MkPair (GfCallSelect.Pair)
+19:    param n : I64
+    local p : GfCallSelect.Pair
+22:    store p.a := n : I64
+23:    calc n (#)   ; *
+23:    store p.b := # : I64
+24:    return p
+  endproc
+  proc GfCallSelect.MkBox (PTR GfCallSelect.Box)
+27:    param n : I64
+    local b : PTR GfCallSelect.Box
+30:    t1 := alloc frame : PTR GfCallSelect.Box   ; NEW
+30:    b := t1
+31:    t2 := call GfCallSelect.MkPair (n) : GfCallSelect.Pair   ; proc
+31:    store b^.p := t2 : GfCallSelect.Pair   ; own
+32:    t3 := alloc frame : SLICE OF I64   ; NEW
+32:    store b^.xs := t3 : SLICE OF I64   ; own
+33:    calc n (#)   ; +
+33:    store b^.xs[] := # : I64
+34:    return b
+  endproc
+  proc GfCallSelect.Tens (SLICE OF I64)
+37:    param n : I64
+    local s : SLICE OF I64
+    local k : I64
+41:    t1 := alloc frame : SLICE OF I64   ; NEW
+41:    s := t1
+42:    calc n (#)   ; -
+42:    k := calc # (#)   ; FOR
+42:    loop   ; FOR
+42:      if #
+42:        calc # (k)   ; *
+42:        store s^[] := # : I64
+42:      else
+42:        exit
+42:      end
+42:    endloop
+43:    return s
+  endproc
+  proc GfCallSelect.MkRow (ARRAY 4 OF I64)
+    local r : ARRAY 4 OF I64
+49:    store r[] := # : I64
+49:    store r[] := # : I64
+49:    store r[] := # : I64
+49:    store r[] := # : I64
+50:    return r
+  endproc
+  proc GfCallSelect.Must (SLICE OF I64)
+53:    param n : I64
+55:    calc n (#)   ; =
+55:    if #
+55:      raise   ; Empty
+55:    end
+56:    t1 := call GfCallSelect.Tens (n) : SLICE OF I64   ; proc
+56:    return t1
+  endproc
+  proc GfCallSelect body (<void>)
+60:    t1 := lit
+60:    t2 := call GfCallSelect.MkPair (#) : GfCallSelect.Pair   ; proc
+60:    t3 := load t2.a : I64
+60:    t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+60:    t5 := alloc frame (t1, t4)   ; concat
+    global module out : SLICE OF <u8>
+60:    out := t5
+61:    t6 := lit
+61:    t7 := alloc frame (out, t6)   ; concat
+61:    t8 := call GfCallSelect.MkBox (#) : PTR GfCallSelect.Box   ; proc
+61:    t9 := load t8.p.b : I64
+61:    t10 := call Fmt.I64Str (t9) : SLICE OF <u8>   ; proc
+61:    t11 := alloc frame (t7, t10)   ; concat
+61:    out := t11
+62:    t12 := lit
+62:    t13 := alloc frame (out, t12)   ; concat
+62:    t14 := call GfCallSelect.Tens (#) : SLICE OF I64   ; proc
+62:    t15 := load t14[] : I64
+62:    t16 := call Fmt.I64Str (t15) : SLICE OF <u8>   ; proc
+62:    t17 := alloc frame (t13, t16)   ; concat
+62:    out := t17
+63:    t18 := lit
+63:    t19 := alloc frame (out, t18)   ; concat
+63:    t20 := call GfCallSelect.MkRow : ARRAY 4 OF I64   ; proc
+63:    t21 := load t20[] : I64
+63:    t22 := call Fmt.I64Str (t21) : SLICE OF <u8>   ; proc
+63:    t23 := alloc frame (t19, t22)   ; concat
+63:    out := t23
+64:    t24 := lit
+64:    t25 := alloc frame (out, t24)   ; concat
+64:    t26 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+64:    t27 := call Text.Chars (t26) : SLICE OF CHAR   ; proc
+64:    t28 := load t27[] : CHAR
+64:    t29 := alloc frame (t25, t28)   ; concat
+64:    out := t29
+65:    t30 := lit
+65:    t31 := alloc frame (out, t30)   ; concat
+65:    t32 := call GfCallSelect.MkBox (#) : PTR GfCallSelect.Box   ; proc
+65:    t33 := load t32.xs[] : I64
+65:    t34 := call Fmt.I64Str (t33) : SLICE OF <u8>   ; proc
+65:    t35 := alloc frame (t31, t34)   ; concat
+65:    out := t35
+66:    try
+67:      t36 := lit
+67:      t37 := alloc frame (out, t36)   ; concat
+67:      t38 := call GfCallSelect.Must (#) : SLICE OF I64   ; proc
+67:      t39 := load t38[] : I64
+67:      t40 := call Fmt.I64Str (t39) : SLICE OF <u8>   ; proc
+67:      t41 := alloc frame (t37, t40)   ; concat
+67:      out := t41
+69:    handler   ; Empty
+69:      t42 := lit
+69:      t43 := alloc frame (out, t42)   ; concat
+69:      out := t43
+66:    endtry
+    global module i : I64
+71:    i := #
+72:    loop   ; WHILE
+72:      t44 := call GfCallSelect.Tens (#) : SLICE OF I64   ; proc
+72:      t45 := load t44[] : I64
+72:      calc t45 (#)   ; <
+72:      if #
+72:        calc i (#)   ; +
+72:        i := #
+72:      else
+72:        exit
+72:      end
+72:    endloop
+73:    t46 := lit
+73:    t47 := alloc frame (out, t46)   ; concat
+73:    t48 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+73:    t49 := alloc frame (t47, t48)   ; concat
+73:    call Io.WriteLineUtf (t49)   ; proc
+  endproc

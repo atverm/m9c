@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Use: p is moved into an OWN parameter and lent as argument 2 of the same call (par 4.2) *)
+(* EXPECT: p is moved into an OWN parameter and lent to the same call *)
 (* A name moved into an OWN parameter is not also lent in the same call
    (since 2026-10-21, the compiler review's C7).  `Use (p, p)' handed
    the callee one object to DISPOSE and to read.  The legal forms come

@@ -1,0 +1,38 @@
+MODULE R10RoVarAlias ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: the program
+   dies of a write into read-only memory.  Written on 2026-12-13. *)
+(* Other gives the field vals of dst a vector of its own.  It then
+   stores the slice its RO parameter lends into the same field of alt,
+   and the caller named one record for both.  The write through dst
+   lands in the CONST table the caller lent.  Early writes through the
+   copied field before it has new storage. *)
+IMPORT Io, Fmt ;
+
+CONST Primes = [2, 3, 5, 7] ;
+
+TYPE Run = RECORD vals : SLICE OF I64 ; n : I64 END ;
+
+PROCEDURE Other (VAR pool: POOL ; VAR dst, alt: Run ; RO KEPT v: SLICE OF I64) RAISES IndexError =
+BEGIN
+  dst.vals := NEW (pool, I64, LEN (v)) ;
+  alt.vals := v ;
+  dst.vals[0] := 9
+END Other ;
+
+PROCEDURE Early (VAR pool: POOL ; VAR dst: Run ; RO KEPT src: Run) RAISES IndexError =
+BEGIN
+  dst := src ;
+  dst.vals[0] := 9 ;
+  dst.vals := NEW (pool, I64, LEN (src.vals))
+END Early ;
+
+VAR mpool : POOL ; a, b : Run ;
+
+BEGIN
+  Other (mpool, a, a, Primes) ;
+  Early (mpool, b, a) ;
+  Io.WriteLine (Fmt.I64Str (a.vals[1]))
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END R10RoVarAlias.

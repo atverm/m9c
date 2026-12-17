@@ -1,4 +1,4 @@
-(* EXPECT: the answer of View dies with this frame; it cannot be stored in module variable kept *)
+(* EXPECT: storage of this activation (the answer of View) stored into module variable kept *)
 (* Some functions build their answer in their caller's frame, as a STR
    function answering `s + t` does: a function whose RETURN is a UTF
    builtin (`UTF (s)`, `UTF (b)`, `STR (u)`) or a `+` of UTFs.  Their

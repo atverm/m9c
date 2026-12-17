@@ -1,0 +1,36 @@
+(* CfHolder is the callee of CfKeepAcross.  Add keeps its parameter in
+   what b leads to, and Stamp keeps its parameter in the module's
+   state.  Neither heading says KEPT.  The interpreter finds nothing
+   here: a kept parameter is judged at each call, with the object
+   handed in (decided 2026-12-12). *)
+STATEFUL DEFINITION MODULE CfHolder ;
+TYPE Box = RECORD names : SLICE OF STR ; n : I64 END ;
+PROCEDURE Init (VAR pool: POOL ; VAR b: Box) ;
+PROCEDURE Add (VAR b: Box ; RO name: STR) RAISES IndexError ;
+PROCEDURE Stamp (RO name: STR) ;
+PROCEDURE Last () : STR ;
+END CfHolder.
+
+IMPLEMENTATION MODULE CfHolder ;
+VAR last : STR ;
+PROCEDURE Init (VAR pool: POOL ; VAR b: Box) =
+BEGIN
+  b.names := NEW (pool, STR, 8) ;
+  b.n := 0
+END Init ;
+PROCEDURE Add (VAR b: Box ; RO name: STR) RAISES IndexError =
+BEGIN
+  b.names[b.n] := name ;
+  b.n := b.n + 1
+END Add ;
+PROCEDURE Stamp (RO name: STR) =
+BEGIN
+  last := name
+END Stamp ;
+PROCEDURE Last () : STR =
+BEGIN
+  RETURN last
+END Last ;
+BEGIN
+  last := ''
+END CfHolder.

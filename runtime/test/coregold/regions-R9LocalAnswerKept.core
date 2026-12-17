@@ -1,0 +1,49 @@
+  proc R9LocalAnswerKept.S2 (SLICE OF <u8>)
+15:    param RO a : SLICE OF <u8>
+15:    param RO b : SLICE OF <u8>
+17:    t1 := alloc frame (a, b)   ; concat
+17:    return t1
+  endproc
+  proc R9LocalAnswerKept.Reg (<void>)
+20:    param RO KEPT dst : SLICE OF <u8>
+    global module saved : SLICE OF <u8>
+22:    saved := dst
+  endproc
+  proc R9LocalAnswerKept.Gen (<void>)
+25:    param n : I64
+    local dst : SLICE OF <u8>
+28:    calc n (#)   ; >
+28:    if #
+29:      t1 := lit
+29:      t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+29:      t3 := alloc frame (t1, t2)   ; concat
+29:      t4 := lit
+29:      t5 := call R9LocalAnswerKept.S2 (t3, t4) : SLICE OF <u8>   ; proc
+29:      dst := t5
+30:    else
+31:      t6 := lit
+31:      dst := t6
+28:    end
+33:    call R9LocalAnswerKept.Reg (dst)   ; proc
+  endproc
+  proc R9LocalAnswerKept.Churn (<void>)
+    local i : I64
+    local s : SLICE OF <u8>
+39:    i := calc # (#)   ; FOR
+39:    loop   ; FOR
+39:      if #
+39:        t1 := lit
+39:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+39:        t3 := alloc frame (t1, t2)   ; concat
+39:        s := t3
+39:      else
+39:        exit
+39:      end
+39:    endloop
+  endproc
+  proc R9LocalAnswerKept body (<void>)
+43:    call R9LocalAnswerKept.Gen (#)   ; proc
+44:    call R9LocalAnswerKept.Churn   ; proc
+    global module saved : SLICE OF <u8>
+45:    call Io.WriteLineUtf (saved)   ; proc
+  endproc

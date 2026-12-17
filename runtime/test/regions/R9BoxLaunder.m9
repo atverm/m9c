@@ -1,0 +1,35 @@
+MODULE R9BoxLaunder ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Written on 2026-12-12. *)
+(* Hide stores its parameter into a field of a frame record, loads it
+   back and stores it into the caller's record.  No heading says KEPT.
+   Run hands Hide an object of a local pool, and its exit frees the
+   pool.  The body then reads the freed object. *)
+(* The core's interpreter finds the call in Run. *)
+IMPORT Io, Fmt ;
+TYPE Box = RECORD kid : OPT PTR Box ; n : I64 END ;
+
+PROCEDURE Hide (VAR out: Box ; a: PTR Box) =
+VAR b : PTR Box ;
+BEGIN
+  b := NEW (Box) ;
+  b.kid := SOME (a) ;
+  IF b.kid IS SOME k THEN out.kid := SOME (k) END
+END Hide ;
+
+PROCEDURE Run (VAR out: Box ; which: I64) =
+VAR sp : POOL ; x : PTR Box IN sp ;
+BEGIN
+  x := NEW (sp, Box) ;
+  x.n := 7 ;
+  IF which > 0 THEN Hide (out, x) END
+END Run ;
+
+VAR top : Box ;
+BEGIN
+  top.kid := NONE ;
+  Run (top, 1) ;
+  Run (top, 2) ;
+  IF top.kid IS SOME k THEN Io.WriteLine (Fmt.I64Str (k.n)) END
+END R9BoxLaunder.

@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of FwdKept: a KEPT parameter cannot take the pool scratch -- it dies with this frame *)
+(* EXPECT: the pool scratch dies with this frame, and m.FwdKept may keep it (KEPT) *)
 (* This is kept-pool-local through a KEPT forwarder.  The local pool is
    refused where it is handed to the first KEPT parameter, however many
    calls down the keeping happens (2026-10-28).  Legal forms come first:

@@ -1,0 +1,80 @@
+  proc GfVarPoison.Poke (<void>)
+20:    param VAR r : GfVarPoison.R   ; pool
+22:    store r^.q.n := # : I64
+  endproc
+  proc GfVarPoison.Worker (<void>)
+25:    param VAR j : GfVarPoison.Job
+27:    store j.id := # : I64
+  endproc
+  proc GfVarPoison body (<void>)
+39:    t1 := alloc pool mp   ; NEW
+    global module mp : POOL : PTR GfVarPoison.L
+    global module live : PTR GfVarPoison.L
+39:    live := t1
+39:    store live^.n := # : I64   ; own
+    global module good : GfVarPoison.R
+40:    store good.q := live : PTR GfVarPoison.L
+41:    t2 := alloc pool mp : SLICE OF GfVarPoison.R   ; NEW
+    global module s : SLICE OF GfVarPoison.R
+41:    s := t2
+42:    t3 := alloc pool mp : SLICE OF PTR GfVarPoison.Job   ; NEW
+    global module jobs : SLICE OF PTR GfVarPoison.Job
+42:    jobs := t3
+43:    t4 := alloc pool mp : PTR GfVarPoison.Job   ; NEW
+43:    store jobs^[] := t4 : PTR GfVarPoison.Job
+43:    store jobs^[].id := # : I64
+44:    t5 := alloc pool mp : PTR GfVarPoison.Job   ; NEW
+44:    store jobs^[] := t5 : PTR GfVarPoison.Job
+44:    store jobs^[].id := # : I64
+    global module k : I64
+45:    k := #
+    global module caught : I64
+46:    caught := #
+47:    try
+48:      store s^[] := good : GfVarPoison.R
+50:    handler   ; IndexError
+50:      caught := #
+47:    endtry
+52:    try
+53:      t6 := load s^[] : GfVarPoison.R
+53:      call GfVarPoison.Poke module (t6)   ; proc
+53:      store s^[] := t6 : GfVarPoison.R   ; VAR
+55:    handler   ; IndexError
+55:      calc caught (#)   ; +
+55:      caught := #
+52:    endtry
+57:    try
+58:      t7 := load jobs^[] : PTR GfVarPoison.Job
+58:      store jobs^[] := t7 : PTR GfVarPoison.Job
+60:    handler   ; IndexError
+60:      calc caught (#)   ; +
+60:      caught := #
+57:    endtry
+62:    try
+63:      t8 := load jobs^[] : PTR GfVarPoison.Job
+63:      call Worker (t8)   ; THREAD
+65:    handler   ; IndexError
+65:      calc caught (#)   ; +
+65:      caught := #
+62:    endtry
+67:    call Time.Sleep (#)   ; proc
+68:    t9 := lit
+68:    t10 := call Fmt.I64Str (caught) : SLICE OF <u8>   ; proc
+68:    t11 := alloc frame (t9, t10)   ; concat
+68:    t12 := lit
+68:    t13 := alloc frame (t11, t12)   ; concat
+68:    t14 := load live^.n : I64
+68:    t15 := call Fmt.I64Str (t14) : SLICE OF <u8>   ; proc
+68:    t16 := alloc frame (t13, t15)   ; concat
+69:    t17 := lit
+68:    t18 := alloc frame (t16, t17)   ; concat
+69:    t19 := load jobs^[].id : I64
+69:    t20 := call Fmt.I64Str (t19) : SLICE OF <u8>   ; proc
+69:    t21 := alloc frame (t18, t20)   ; concat
+69:    t22 := lit
+69:    t23 := alloc frame (t21, t22)   ; concat
+69:    t24 := load jobs^[].id : I64
+69:    t25 := call Fmt.I64Str (t24) : SLICE OF <u8>   ; proc
+69:    t26 := alloc frame (t23, t25)   ; concat
+68:    call Io.WriteLineUtf (t26)   ; proc
+  endproc

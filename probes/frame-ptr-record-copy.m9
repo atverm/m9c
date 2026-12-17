@@ -1,4 +1,4 @@
-(* EXPECT: the answer of Make dies with this frame; it cannot be stored in module variable tab (par 2.3) *)
+(* EXPECT: storage of this activation stored into module variable tab *)
 MODULE m ;
 TYPE Info = RECORD names : SLICE OF STR END ;
 VAR tab : Info ;

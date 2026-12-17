@@ -1,0 +1,57 @@
+MODULE R9BinderGrow ;
+
+(* This is safe since the block map (2026-12-11).  Before, the call
+   handed the frame's arena as the pool of a binder of a call's answer. *)
+(* Grow adds to an array it reaches through a binder of a call's
+   answer.  The array lives in the module's pool, and the call asks the
+   block map where it was carved. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Json ;
+IMPORT Text ;
+
+VAR
+  pool : POOL ;
+  keep : PTR Json.Node IN pool ;
+
+PROCEDURE Grow ()
+  RAISES Json.TypeMismatch, ValueRange =
+VAR
+  i : I64 ;
+  n : PTR Json.Node IN pool ;
+BEGIN
+  IF Json.Field (keep, 'heights') IS SOME hh THEN
+    FOR i := 0 TO 199 DO
+      n := Json.NewI64In (pool, i) ;
+      Json.Add (hh, n)
+    END
+  END
+END Grow ;
+
+PROCEDURE Noise (n: I64) : I64 =
+VAR
+  s : STR ;
+  i : I64 ;
+BEGIN
+  s := '' ;
+  FOR i := 0 TO n DO s := s + 'zzzzzzzzzzzzzzzz' END ;
+  RETURN Text.BLen (s)
+END Noise ;
+
+VAR a0 : PTR Json.Node IN pool ;
+BEGIN
+  keep := Json.NewObjIn (pool) ;
+  a0 := Json.NewArrIn (pool) ;
+  Json.Set (keep, 'heights', a0) ;
+  Grow () ;
+  Io.WriteLine (Fmt.I64Str (Noise (2000))) ;
+  IF Json.Field (keep, 'heights') IS SOME a THEN
+    Io.WriteLine (Fmt.I64Str (Json.Count (a)) + ' ' +
+                  Fmt.I64Str (Json.AsI64 (Json.Item (a, 150))))
+  END
+EXCEPT
+| Json.TypeMismatch (m) : Io.WriteLine ('type')
+| ValueRange : Io.WriteLine ('range')
+| IndexError : Io.WriteLine ('index')
+END R9BinderGrow.

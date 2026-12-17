@@ -1,0 +1,39 @@
+MODULE CfPrivateBuffer ;
+(* The core's interpreter finds nothing here (coregold).  Emit keeps
+   lines in a buffer of the module's pool.  Only locals hold the
+   buffer: it is never stored, handed on or answered.  So it may hold
+   strings of the frame, although other objects of the same pool are
+   reached by everybody (Gen.EmitHandler).  A buffer stored into a
+   module variable with such strings in it is refused by the checker
+   itself (concat-escapes-modvar). *)
+IMPORT Io, Fmt ;
+VAR
+  gp : POOL ;
+  names : SLICE OF STR ;
+
+PROCEDURE Emit (n: I64) RAISES IndexError =
+VAR
+  lines, nb : SLICE OF STR ;
+  nl, i, q : I64 ;
+BEGIN
+  names := NEW (gp, STR, 2) ;
+  lines := NEW (gp, STR, 2) ;
+  nl := 0 ;
+  FOR i := 0 TO n - 1 DO
+    IF nl = LEN (lines) THEN
+      nb := NEW (gp, STR, 2 * LEN (lines)) ;
+      FOR q := 0 TO nl - 1 DO nb[q] := lines[q] END ;
+      lines := nb
+    END ;
+    lines[nl] := 'line ' + Fmt.I64Str (i) ;
+    nl := nl + 1
+  END ;
+  FOR q := 0 TO nl - 1 DO Io.WriteLine (lines[q]) END
+END Emit ;
+
+BEGIN
+  Emit (5) ;
+  Io.WriteLine (Fmt.I64Str (LEN (names)))
+EXCEPT
+| IndexError : Io.WriteLine ('range')
+END CfPrivateBuffer.

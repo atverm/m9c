@@ -1,0 +1,47 @@
+MODULE CrEscAlias ;
+
+(* The checker refuses this, rightly, and the interpreter must find it.
+   The vector tk is handed to Same, so al names it too.  The borrowed
+   string v is stored through tk and leaves through al into the module
+   variable.  The finding in Run is the one that counts: Leak keeps
+   its parameter, and Run hands it a frame string.  This is the
+   counterpart of corefix/CfOwnVector: a vector that was handed on is
+   not held by one root only, and a store through it reaches its other
+   names. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+
+VAR
+  kept : STR ;
+
+PROCEDURE Same (list: SLICE OF STR) : SLICE OF STR =
+BEGIN
+  RETURN list
+END Same ;
+
+PROCEDURE Leak (RO v: STR) RAISES IndexError =
+VAR
+  p : POOL ;
+  tk, al : SLICE OF STR ;
+BEGIN
+  tk := NEW (p, STR, 2) ;
+  al := Same (tk) ;
+  tk[0] := v ;
+  kept := al[0]
+END Leak ;
+
+PROCEDURE Run (n: I64) RAISES IndexError =
+VAR s : STR ;
+BEGIN
+  s := 'made in a frame ' + Fmt.I64Str (n) ;
+  Leak (s)
+END Run ;
+
+BEGIN
+  kept := '' ;
+  Run (3) ;
+  Io.WriteLine (kept)
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CrEscAlias.

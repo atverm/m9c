@@ -1,0 +1,121 @@
+  proc GfScalarCopy.GrowS (SLICE OF Seq.I64s)
+24:    param VAR pool : POOL
+24:    param RO KEPT a : SLICE OF Seq.I64s
+24:    param n : I64
+    local b : SLICE OF Seq.I64s
+    local i : I64
+29:    calc # (n)   ; *
+29:    t1 := alloc pool pool : SLICE OF Seq.I64s   ; NEW
+29:    b := t1
+30:    calc n (#)   ; -
+30:    i := calc # (#)   ; FOR
+30:    loop   ; FOR
+30:      if #
+30:        t2 := load a^[] : Seq.I64s
+30:        store b^[] := t2 : Seq.I64s
+30:      else
+30:        exit
+30:      end
+30:    endloop
+31:    return b
+  endproc
+  proc GfScalarCopy.CopyPairs (SLICE OF GfScalarCopy.Pair)
+34:    param VAR pool : POOL
+34:    param RO a : SLICE OF GfScalarCopy.Pair
+    local b : SLICE OF GfScalarCopy.Pair
+    local i : I64
+39:    calc a   ; LEN
+39:    t1 := alloc pool pool : SLICE OF GfScalarCopy.Pair   ; NEW
+39:    b := t1
+40:    calc a   ; LEN
+40:    i := calc # (#)   ; FOR
+40:    loop   ; FOR
+40:      if #
+40:        t2 := load a^[] : GfScalarCopy.Pair
+40:        store b^[] := t2 : GfScalarCopy.Pair
+40:      else
+40:        exit
+40:      end
+40:    endloop
+41:    return b
+  endproc
+  proc GfScalarCopy.Build (PTR GfScalarCopy.Set)   ; IN pool
+44:    param VAR pool : POOL
+44:    param u : PTR GfScalarCopy.Usage
+    local scratch : POOL
+    local s : PTR GfScalarCopy.Set   ; IN pool
+    local lists : SLICE OF Seq.I64s
+    local out : SLICE OF GfScalarCopy.Pair
+    local i : I64
+52:    t1 := alloc pool pool : PTR GfScalarCopy.Set   ; NEW
+52:    s := t1
+53:    t2 := alloc pool pool : SLICE OF GfScalarCopy.Fam   ; NEW
+53:    store s^.families := t2 : SLICE OF GfScalarCopy.Fam   ; own
+54:    t3 := alloc pool scratch : SLICE OF Seq.I64s   ; NEW
+54:    lists := t3
+55:    t4 := call GfScalarCopy.GrowS (scratch, lists, #) : SLICE OF Seq.I64s   ; proc
+55:    lists := t4
+56:    i := calc # (#)   ; FOR
+56:    loop   ; FOR
+56:      if #
+57:        t5 := load lists^[] : Seq.I64s
+57:        calc i (#)   ; +
+57:        call Seq.AddI64 -,frame,- (scratch, t5, #)   ; proc
+57:        store lists^[] := t5 : Seq.I64s   ; VAR
+58:        t6 := load lists^[] : Seq.I64s
+58:        t7 := call Seq.I64sOf (pool, t6) : SLICE OF I64   ; proc
+58:        store s^.families[].products := t7 : SLICE OF I64
+59:        t8 := load s^.families[].n : I64
+59:        t9 := load u^.dl[] : I64
+59:        calc t8 (t9)   ; +
+59:        store s^.families[].n := # : I64
+56:      else
+56:        exit
+56:      end
+56:    endloop
+61:    t10 := alloc pool scratch : SLICE OF GfScalarCopy.Pair   ; NEW
+61:    out := t10
+62:    store out^[].key := # : I64
+63:    t11 := call GfScalarCopy.CopyPairs (pool, out) : SLICE OF GfScalarCopy.Pair   ; proc
+63:    store s^.pairs := t11 : SLICE OF GfScalarCopy.Pair   ; own
+64:    return s
+  endproc
+  proc GfScalarCopy.Of (PTR GfScalarCopy.Set)
+    local scratch : POOL
+    local u : PTR GfScalarCopy.Usage   ; IN scratch
+    local s : PTR GfScalarCopy.Set   ; IN mp
+73:    t1 := alloc pool scratch : PTR GfScalarCopy.Usage   ; NEW
+73:    u := t1
+74:    t2 := alloc pool scratch : SLICE OF I64   ; NEW
+74:    store u^.dl := t2 : SLICE OF I64   ; own
+75:    store u^.dl[] := # : I64
+    global module mp : POOL
+76:    t3 := call GfScalarCopy.Build (mp, u) : PTR GfScalarCopy.Set   ; proc
+76:    s := t3
+    global module kept : OPT PTR GfScalarCopy.Set
+77:    kept := s
+78:    return s
+  endproc
+  proc GfScalarCopy body (<void>)
+83:    try
+84:      t1 := call GfScalarCopy.Of : PTR GfScalarCopy.Set   ; proc
+      global module t : PTR GfScalarCopy.Set
+84:      t := t1
+85:      t2 := load t^.families[].products[] : I64
+85:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+85:      t4 := lit
+85:      t5 := alloc frame (t3, t4)   ; concat
+85:      t6 := load t^.families[].n : I64
+85:      t7 := call Fmt.I64Str (t6) : SLICE OF <u8>   ; proc
+85:      t8 := alloc frame (t5, t7)   ; concat
+86:      t9 := lit
+86:      t10 := alloc frame (t8, t9)   ; concat
+86:      t11 := load t^.pairs[].key : I64
+86:      t12 := call Fmt.I64Str (t11) : SLICE OF <u8>   ; proc
+86:      t13 := alloc frame (t10, t12)   ; concat
+85:      call Io.WriteLineUtf (t13)   ; proc
+88:    handler   ; IndexError
+88:      t14 := lit
+88:      call Io.WriteLineUtf (t14)   ; proc
+83:    endtry
+  endproc

@@ -1,0 +1,78 @@
+  proc CfInPlaceLoad.Start (PTR CfInPlaceLoad.Day)   ; IN cell
+16:    param VAR cell : POOL
+16:    param VAR KEPT pp : PTR CfInPlaceLoad.Params   ; pool
+    local d : PTR CfInPlaceLoad.Day   ; IN cell
+    global module pool : POOL
+19:    t1 := alloc pool cell : PTR CfInPlaceLoad.Day   ; NEW
+19:    d := t1
+20:    store d^.pp := pp : PTR CfInPlaceLoad.Params   ; own
+21:    t2 := load pp^.n : I64
+21:    t3 := alloc pool cell : SLICE OF CfInPlaceLoad.Row   ; NEW
+21:    store d^.rows := t3 : SLICE OF CfInPlaceLoad.Row   ; own
+22:    return d
+  endproc
+  proc CfInPlaceLoad.Step (<void>)
+25:    param VAR cell : POOL
+25:    param VAR d : PTR CfInPlaceLoad.Day   ; pool
+    local i : I64
+28:    t1 := load d^.rows : SLICE OF CfInPlaceLoad.Row
+28:    calc t1   ; LEN
+28:    i := calc # (#)   ; FOR
+28:    loop   ; FOR
+28:      if #
+        global module pool : POOL
+29:        t2 := alloc pool cell : SLICE OF F64   ; NEW
+29:        store d^.rows[].v := t2 : SLICE OF F64
+30:        t3 := load d^.pp.n : I64
+30:        calc t3   ; F64
+30:        store d^.rows[].v[] := # : F64
+28:      else
+28:        exit
+28:      end
+28:    endloop
+  endproc
+  proc CfInPlaceLoad.RunCell (F64)
+34:    param VAR KEPT pp : PTR CfInPlaceLoad.Params   ; pool
+    local cell : POOL
+    local w : ARRAY 2 OF PTR CfInPlaceLoad.Day
+    local m : I64
+40:    m := calc # (#)   ; FOR
+40:    loop   ; FOR
+40:      if #
+40:        t1 := call CfInPlaceLoad.Start -,ato:pp (cell, pp) : PTR CfInPlaceLoad.Day   ; proc
+40:        store w[] := t1 : PTR CfInPlaceLoad.Day
+40:      else
+40:        exit
+40:      end
+40:    endloop
+41:    m := calc # (#)   ; FOR
+41:    loop   ; FOR
+41:      if #
+41:        t2 := load w[] : PTR CfInPlaceLoad.Day
+41:        call CfInPlaceLoad.Step -,frame (cell, t2)   ; proc
+41:        store w[] := t2 : PTR CfInPlaceLoad.Day   ; VAR
+41:      else
+41:        exit
+41:      end
+41:    endloop
+42:    t3 := load w^[].rows[].v[] : F64
+42:    return t3
+  endproc
+  proc CfInPlaceLoad body (<void>)
+    global module pool : POOL
+50:    t1 := alloc pool pool : PTR CfInPlaceLoad.Params   ; NEW
+    global module pp : PTR CfInPlaceLoad.Params
+50:    pp := t1
+51:    store pp^.n := # : I64   ; own
+52:    t2 := call CfInPlaceLoad.RunCell in:pool (pp) : F64   ; proc
+    global module x : F64
+52:    x := t2
+53:    calc x (#)   ; >
+53:    if #
+53:      t3 := lit
+53:      t4 := load pp^.n : I64
+53:      t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+53:      t6 := alloc frame (t3, t5)   ; concat
+53:      call Io.WriteLineUtf (t6)   ; proc
+53:    end
+  endproc

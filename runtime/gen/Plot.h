@@ -95,10 +95,6 @@ typedef struct { int64_t v[4]; } m9_arr_4_int64_t;
 #define M9SL_m9_arr_4_m9_sl_UTF8
 typedef struct { m9_sl_UTF8 v[4]; } m9_arr_4_m9_sl_UTF8;
 #endif
-#ifndef M9SL_m9_arr_4_m9_sl_F64
-#define M9SL_m9_arr_4_m9_sl_F64
-typedef struct { m9_sl_F64 v[4]; } m9_arr_4_m9_sl_F64;
-#endif
 #ifndef M9SL_m9_arr_4_bool
 #define M9SL_m9_arr_4_bool
 typedef struct { bool v[4]; } m9_arr_4_bool;

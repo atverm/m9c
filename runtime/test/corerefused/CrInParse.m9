@@ -1,0 +1,36 @@
+MODULE CrInParse ;
+
+(* The checker refuses this, rightly, and the interpreter must find it.
+   Json.Parse builds its tree in the caller's frame, and doc is declared
+   IN p, the caller's pool.  The declaration lets the tree be stored in
+   p's objects, which outlive this frame: Fill stores it in the
+   module's box, which then holds a node of a dead frame.  Until
+   2026-12-15 no rule of the interpreter read a local's IN clause. *)
+
+IMPORT Io ;
+IMPORT Json ;
+
+TYPE
+  Box = RECORD n : PTR Json.Node END ;
+
+VAR
+  mp : POOL ;
+  keep : PTR Box IN mp ;
+
+PROCEDURE Fill (VAR p: POOL ; VAR b: PTR Box ; RO text: STR)
+  RAISES Json.ParseError =
+VAR
+  doc : PTR Json.Node IN p ;
+BEGIN
+  doc := Json.Parse (text) ;
+  b.n := doc
+END Fill ;
+
+BEGIN
+  keep := NEW (mp, Box) ;
+  Fill (mp, keep, '[1, 2]') ;
+  IF Json.Count (keep.n) = 2 THEN Io.WriteLine ('two') END
+EXCEPT
+| Json.ParseError : Io.WriteLine ('parse')
+| Json.TypeMismatch : Io.WriteLine ('type')
+END CrInParse.

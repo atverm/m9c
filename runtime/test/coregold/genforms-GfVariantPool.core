@@ -1,0 +1,23 @@
+  proc GfVariantPool.Go (<void>)
+    local o : PTR GfVariantPool.Obj
+15:    t1 := alloc own : PTR GfVariantPool.Obj   ; NEW
+15:    o := t1
+16:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+16:    t3 := alloc value (t2)   ; ctor V.Sl
+16:    store o^.v := t3 : GfVariantPool.V   ; own
+17:    t4 := load o^.v : GfVariantPool.V
+17:    case t4
+18:    arm
+18:      xs := load t4.Sl.0 : SLICE OF I64   ; CASE
+18:      calc xs   ; LEN
+18:      t5 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+18:      call Io.WriteLineUtf (t5)   ; proc
+19:    arm
+19:      t6 := lit
+19:      call Io.WriteLineUtf (t6)   ; proc
+17:    endcase
+21:    kill o   ; DISPOSE
+  endproc
+  proc GfVariantPool body (<void>)
+24:    call GfVariantPool.Go   ; proc
+  endproc

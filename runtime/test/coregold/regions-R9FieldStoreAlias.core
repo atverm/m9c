@@ -1,0 +1,63 @@
+  proc R9FieldStoreAlias.Get (SLICE OF I64)
+21:    param n : I64
+    local sc : POOL
+    local v : SLICE OF SLICE OF I64
+    local r : R9FieldStoreAlias.Rec
+    local row : SLICE OF I64
+28:    t1 := alloc pool sc : SLICE OF SLICE OF I64   ; NEW
+28:    v := t1
+29:    store r.v := v : SLICE OF SLICE OF I64
+30:    t2 := alloc pool sc : SLICE OF I64   ; NEW
+30:    row := t2
+31:    store row^[] := n : I64
+32:    store r^.v[] := row : SLICE OF I64
+33:    t3 := load v^[] : SLICE OF I64
+33:    return t3
+  endproc
+  proc R9FieldStoreAlias.Churn (I64)
+36:    param n : I64
+    local s : SLICE OF <u8>
+    local i : I64
+39:    t1 := lit
+39:    s := t1
+40:    i := calc # (n)   ; FOR
+40:    loop   ; FOR
+40:      if #
+40:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+40:        t3 := alloc frame (s, t2)   ; concat
+40:        t4 := lit
+40:        t5 := alloc frame (t3, t4)   ; concat
+40:        s := t5
+40:      else
+40:        exit
+40:      end
+40:    endloop
+41:    t6 := call Text.BLen (s) : I64   ; proc
+41:    return t6
+  endproc
+  proc R9FieldStoreAlias.Run (<void>)
+    local s : SLICE OF I64
+    local k : I64
+47:    t1 := call R9FieldStoreAlias.Get (#) : SLICE OF I64   ; proc
+47:    s := t1
+48:    t2 := call R9FieldStoreAlias.Churn (#) : I64   ; proc
+48:    k := t2
+49:    t3 := load s^[] : I64
+49:    t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+49:    t5 := lit
+49:    t6 := alloc frame (t4, t5)   ; concat
+49:    t7 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+49:    t8 := alloc frame (t6, t7)   ; concat
+49:    call Io.WriteLineUtf (t8)   ; proc
+  endproc
+  proc R9FieldStoreAlias body (<void>)
+52:    try
+53:      call R9FieldStoreAlias.Run   ; proc
+55:    handler   ; ValueRange
+55:      t1 := lit
+55:      call Io.WriteLineUtf (t1)   ; proc
+56:    handler   ; IndexError
+56:      t2 := lit
+56:      call Io.WriteLineUtf (t2)   ; proc
+52:    endtry
+  endproc

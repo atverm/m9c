@@ -1,0 +1,40 @@
+  proc R10ValKeepsModule.Stash (<void>)
+15:    param VAR pool : POOL
+15:    param RO KEPT name : SLICE OF <u8>
+    global module kept : SLICE OF <u8>
+17:    kept := name
+  endproc
+  proc R10ValKeepsModule.Run (<void>)
+20:    param m : PROCEDURE (VAR POOL ; RO KEPT SLICE OF <u8>)
+20:    param n : I64
+    local lp : POOL
+    local name : SLICE OF <u8>
+23:    t1 := lit
+23:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+23:    t3 := call Text.CatUtf (lp, t1, t2) : SLICE OF <u8>   ; proc
+23:    name := t3
+24:    call m (lp, name)   ; value
+  endproc
+  proc R10ValKeepsModule.Churn (<void>)
+    local i : I64
+    local t : SLICE OF <u8>
+    local lp : POOL
+30:    i := calc # (#)   ; FOR
+30:    loop   ; FOR
+30:      if #
+30:        t1 := lit
+30:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+30:        t3 := call Text.CatUtf (lp, t1, t2) : SLICE OF <u8>   ; proc
+30:        t := t3
+30:      else
+30:        exit
+30:      end
+30:    endloop
+31:    call Io.WriteLineUtf (t)   ; proc
+  endproc
+  proc R10ValKeepsModule body (<void>)
+35:    call R10ValKeepsModule.Run (Stash, #)   ; proc
+36:    call R10ValKeepsModule.Churn   ; proc
+    global module kept : SLICE OF <u8>
+37:    call Io.WriteLineUtf (kept)   ; proc
+  endproc

@@ -51,7 +51,7 @@ static void OpenApi_Operation (DynStr_DString * *d, m9_pool *d_pool, HttpServer_
 
 m9_sl_UTF8 OpenApi_Document (m9_sl_UTF8 title, m9_sl_UTF8 version, HttpServer_Router * r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -156,7 +156,7 @@ L_ret: ;
 
 static bool OpenApi_PathSeen (HttpServer_Router * r, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -196,7 +196,7 @@ L_ret: ;
 
 static void OpenApi_AppendMethod (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 m, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -205,34 +205,34 @@ static void OpenApi_AppendMethod (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UT
   bool m9t1 = Text_EqUtf (m, ((m9_sl_UTF8){ (uint8_t *) m9s5, 3 }), err);
   if (err->exc) { m9ln = 50; goto L_ret; };
   if (m9t1) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s6, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s6, 3 }), err);
     if (err->exc) { m9ln = 50; goto L_ret; };
   } else {
     bool m9t2 = Text_EqUtf (m, ((m9_sl_UTF8){ (uint8_t *) m9s7, 4 }), err);
     if (err->exc) { m9ln = 50; goto L_ret; };
     if (m9t2) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s8, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s8, 4 }), err);
       if (err->exc) { m9ln = 51; goto L_ret; };
   } else {
     bool m9t3 = Text_EqUtf (m, ((m9_sl_UTF8){ (uint8_t *) m9s9, 3 }), err);
     if (err->exc) { m9ln = 51; goto L_ret; };
     if (m9t3) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s10, 3 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s10, 3 }), err);
       if (err->exc) { m9ln = 52; goto L_ret; };
   } else {
     bool m9t4 = Text_EqUtf (m, ((m9_sl_UTF8){ (uint8_t *) m9s11, 6 }), err);
     if (err->exc) { m9ln = 52; goto L_ret; };
     if (m9t4) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s12, 6 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s12, 6 }), err);
       if (err->exc) { m9ln = 53; goto L_ret; };
   } else {
     bool m9t5 = Text_EqUtf (m, ((m9_sl_UTF8){ (uint8_t *) m9s13, 4 }), err);
     if (err->exc) { m9ln = 53; goto L_ret; };
     if (m9t5) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s14, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s14, 4 }), err);
       if (err->exc) { m9ln = 54; goto L_ret; };
   } else {
-    DynStr_Append (d, d_pool, m, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m, err);
     if (err->exc) { m9ln = 55; goto L_ret; };
   } } } } }
 L_ret: ;
@@ -245,48 +245,48 @@ L_ret: ;
 
 static void OpenApi_Operation (DynStr_DString * *d, m9_pool *d_pool, HttpServer_Router * r, int64_t j, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "OpenApi.Operation"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  DynStr_AppendChar (d, d_pool, 34u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
   if (err->exc) { m9ln = 65; goto L_ret; };
   { __typeof__(HttpServer_RouteMethod (r, j, err)) m9a6 = HttpServer_RouteMethod (r, j, err);
     if (err->exc) { m9ln = 66; goto L_ret; };
-  OpenApi_AppendMethod (d, d_pool, m9a6, err);
+  OpenApi_AppendMethod (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a6, err);
   if (err->exc) { m9ln = 66; goto L_ret; };
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s15, 14 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s15, 14 }), err);
   if (err->exc) { m9ln = 67; goto L_ret; };
   { __typeof__(HttpServer_RouteSummary (r, j, err)) m9a7 = HttpServer_RouteSummary (r, j, err);
     if (err->exc) { m9ln = 68; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a7, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a7, err);
   if (err->exc) { m9ln = 68; goto L_ret; };
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s16, 16 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s16, 16 }), err);
   if (err->exc) { m9ln = 69; goto L_ret; };
   { __typeof__(HttpServer_RouteStatus (r, j, err)) m9a8 = HttpServer_RouteStatus (r, j, err);
     if (err->exc) { m9ln = 70; goto L_ret; };
-  DynStr_AppendI64 (d, d_pool, m9a8, err);
+  DynStr_AppendI64 (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a8, err);
   if (err->exc) { m9ln = 70; goto L_ret; };
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s17, 18 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s17, 18 }), err);
   if (err->exc) { m9ln = 71; goto L_ret; };
   { __typeof__(HttpServer_RouteSummary (r, j, err)) m9a9 = HttpServer_RouteSummary (r, j, err);
     if (err->exc) { m9ln = 72; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a9, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a9, err);
   if (err->exc) { m9ln = 72; goto L_ret; };
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s18, 14 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s18, 14 }), err);
   if (err->exc) { m9ln = 73; goto L_ret; };
   { __typeof__(HttpServer_RouteType (r, j, err)) m9a10 = HttpServer_RouteType (r, j, err);
     if (err->exc) { m9ln = 74; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a10, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a10, err);
   if (err->exc) { m9ln = 74; goto L_ret; };
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s19, 8 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s19, 8 }), err);
   if (err->exc) { m9ln = 75; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);

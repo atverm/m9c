@@ -1,0 +1,50 @@
+  proc CfCallOrder.Parse (<void>)
+19:    param VAR pool : POOL
+19:    param RO qs : SLICE OF <u8>
+19:    param VAR p : CfCallOrder.Params   ; pool
+    local key : SLICE OF <u8>
+22:    t1 := call CfCallOrder.Decode (pool, qs) : SLICE OF <u8>   ; proc
+22:    key := t1
+23:    t2 := call Text.BLen (key) : I64   ; proc
+23:    calc t2 (#)   ; >
+23:    if #   ; AND
+23:      t3 := call Text.BLen (key) : I64   ; proc
+23:      calc t3 (#)   ; -
+23:      t4 := lit
+23:      t5 := call Text.BIs (key, #, t4) : BOOL   ; proc
+23:    end
+23:    calc # (t5)   ; AND
+23:    if #
+24:      t6 := call Text.BLen (key) : I64   ; proc
+24:      calc t6 (#)   ; -
+24:      t7 := view key : SLICE OF <u8>   ; SLICE
+24:      key := t7
+23:    end
+26:    store p.unit := key : SLICE OF <u8>
+27:    t8 := load p.n : I64
+27:    calc t8 (#)   ; +
+27:    store p.n := # : I64
+  endproc
+  proc CfCallOrder.Decode (SLICE OF <u8>)
+30:    param VAR pool : POOL
+30:    param RO s : SLICE OF <u8>
+32:    t1 := lit
+32:    t2 := lit
+32:    t3 := call Text.ReplaceUtf (s, t1, t2) : SLICE OF <u8>   ; proc
+32:    t4 := call Text.KeepUtf (pool, t3) : SLICE OF <u8>   ; proc
+32:    return t4
+  endproc
+  proc CfCallOrder body (<void>)
+35:    try
+      global module p : CfCallOrder.Params
+36:      store p.n := # : I64
+37:      t1 := lit
+      global module pool : POOL
+37:      call CfCallOrder.Parse -,-,module (pool, t1, p)   ; proc
+38:      t2 := load p.unit : SLICE OF <u8>
+38:      call Io.WriteLineUtf (t2)   ; proc
+40:    handler   ; ValueRange
+40:      t3 := lit
+40:      call Io.WriteLineUtf (t3)   ; proc
+35:    endtry
+  endproc

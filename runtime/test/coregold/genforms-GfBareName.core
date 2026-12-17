@@ -1,0 +1,26 @@
+  proc GfBareName.Size (I64)
+21:    param x : I64
+23:    calc # (x)   ; *
+23:    return #
+  endproc
+  proc GfBareName body (<void>)
+    global module k : I64
+27:    k := #
+    global module pool : POOL
+28:    t1 := call GfBnA.Get (pool, #) : OPT PTR GfBnA.Node   ; proc
+28:    calc t1   ; IS
+28:    if #
+28:      p := load t1 : PTR GfBnA.Node   ; IS SOME
+28:      t2 := load p^.v : I64
+28:      k := t2
+28:    end
+29:    t3 := lit
+29:    t4 := call GfBareName.Size (#) : I64   ; proc
+29:    t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+29:    t6 := alloc frame (t3, t5)   ; concat
+29:    t7 := lit
+29:    t8 := alloc frame (t6, t7)   ; concat
+29:    t9 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+29:    t10 := alloc frame (t8, t9)   ; concat
+29:    call Io.WriteLineUtf (t10)   ; proc
+  endproc

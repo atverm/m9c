@@ -1,0 +1,47 @@
+MODULE CfPlaceArg ;
+(* Collect fills the list out, a record held in its frame, through a
+   callee, with strings of a scratch pool.  It answers e, another record
+   held in its frame, which holds only a string of the caller's pool.
+   Until 2026-12-14 the place of out stood in for what the callee filled,
+   and every record held in the frame took the scratch strings: e was
+   found answered with them. *)
+IMPORT Io, Fmt, Text ;
+
+TYPE
+  List = RECORD n : I64 ; items : SLICE OF STR END ;
+  Extra = RECORD name : STR ; count : I64 END ;
+
+PROCEDURE Add (VAR pool: POOL ; VAR l: List ; RO s: STR) RAISES IndexError =
+VAR grown : SLICE OF STR ; i : I64 ;
+BEGIN
+  IF l.n = LEN (l.items) THEN
+    grown := NEW (pool, STR, 2 * l.n + 4) ;
+    FOR i := 0 TO l.n - 1 DO grown[i] := l.items[i] END ;
+    l.items := grown
+  END ;
+  l.items[l.n] := Text.Keep (pool, s) ;
+  l.n := l.n + 1
+END Add ;
+
+PROCEDURE Collect (VAR pool: POOL ; n: I64) : Extra RAISES IndexError =
+VAR
+  scratch : POOL ;
+  out : List ;
+  e : Extra ;
+  i : I64 ;
+BEGIN
+  e.name := Text.Keep (pool, 'extra') ;
+  FOR i := 0 TO n - 1 DO Add (scratch, out, 'item ' + Fmt.I64Str (i)) END ;
+  e.count := out.n ;
+  RETURN e
+END Collect ;
+
+VAR
+  mp : POOL ;
+  x : Extra ;
+BEGIN
+  x := Collect (mp, 5) ;
+  Io.WriteLine (x.name + ' ' + Fmt.I64Str (x.count))
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfPlaceArg.

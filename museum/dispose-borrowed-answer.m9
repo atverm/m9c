@@ -1,4 +1,4 @@
-(* EXPECT-ERROR: cannot DISPOSE r: nothing here gives it an owned pointer *)
+(* EXPECT-ERROR: DISPOSE of r, whose object another name owns *)
 (* A call's answer was taken to own what it pointed to, whatever the
    callee did.  The compiler review observed it 2026-10-21 (O4b).  Id
    answers the pointer it was lent, so this freed p twice; with p in a

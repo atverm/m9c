@@ -1907,7 +1907,7 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
 
 Regex_Re * Regex_Compile (m9_pool *pool, m9_sl_UTF8 pattern, m9_sl_UTF8 flags, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2026,7 +2026,7 @@ L_ret: ;
 
 int64_t Regex_Groups (Regex_Re * re, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2045,7 +2045,7 @@ L_ret: ;
 
 int64_t Regex_GroupIndex (Regex_Re * re, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2085,7 +2085,7 @@ L_ret: ;
 
 Regex_Found * Regex_Search (Regex_Re * re, m9_sl_UTF8 s, int64_t from, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2106,7 +2106,7 @@ L_ret: ;
 
 Regex_Found * Regex_Match (Regex_Re * re, m9_sl_UTF8 s, int64_t from, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2127,7 +2127,7 @@ L_ret: ;
 
 Regex_Found * Regex_FullMatch (Regex_Re * re, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2148,7 +2148,7 @@ L_ret: ;
 
 int64_t Regex_Start (Regex_Found * m, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2168,7 +2168,7 @@ L_ret: ;
 
 int64_t Regex_End (Regex_Found * m, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2188,7 +2188,7 @@ L_ret: ;
 
 bool Regex_Took (Regex_Found * m, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2208,7 +2208,7 @@ L_ret: ;
 
 m9_sl_UTF8 Regex_Group (m9_sl_UTF8 s, Regex_Found * m, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2244,7 +2244,7 @@ L_ret: ;
 
 m9_sl_Regex_Foundp Regex_FindAll (Regex_Re * re, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2325,7 +2325,7 @@ L_ret: ;
 
 m9_sl_UTF8 Regex_Sub (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, int64_t count, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2406,7 +2406,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 Regex_Split (Regex_Re * re, m9_sl_UTF8 s, int64_t maxsplit, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2557,7 +2557,7 @@ L_ret: ;
 
 static void Regex_SetNew (m9_pool *sp, Regex_Set *st, m9_pool *st_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2583,7 +2583,7 @@ L_ret: ;
 
 static void Regex_SetAdd (m9_pool *sp, Regex_Set *st, m9_pool *st_pool, int64_t lo, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2641,7 +2641,7 @@ L_ret: ;
 
 static void Regex_SetAddTable (m9_pool *sp, Regex_Set *st, m9_pool *st_pool, m9_sl_I64 lo, m9_sl_I64 hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2676,7 +2676,7 @@ L_ret: ;
 
 static void Regex_SetNormal (Regex_Set *st, m9_pool *st_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2780,7 +2780,7 @@ L_ret: ;
 
 static void Regex_SetNegate (m9_pool *sp, Regex_Set *st, m9_pool *st_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2830,7 +2830,7 @@ L_ret: ;
 
 static void Regex_SetCaseless (m9_pool *sp, Regex_Set *st, m9_pool *st_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2909,7 +2909,7 @@ L_ret: ;
 
 static bool Regex_InTable (m9_sl_I64 lo, m9_sl_I64 hi, int64_t at, int64_t n, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2963,7 +2963,7 @@ L_ret: ;
 
 static bool Regex_IsWord (int64_t c, bool uni, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2993,7 +2993,7 @@ L_ret: ;
 
 static void Regex_SetAddEscape (m9_pool *sp, Regex_Set *st, m9_pool *st_pool, uint32_t e, bool uni, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3061,7 +3061,7 @@ L_ret: ;
 
 static Regex_Re * Regex_NewRe (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3129,7 +3129,7 @@ L_ret: ;
 
 static int64_t Regex_AddClass (Regex_Re * *re, m9_pool *re_pool, Regex_Set *st, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3261,7 +3261,7 @@ L_ret: ;
 
 static void Regex_AddName (Regex_Re * *re, m9_pool *re_pool, m9_sl_UTF8 name, int64_t group, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3321,7 +3321,7 @@ L_ret: ;
 
 static int64_t Regex_Emit (Regex_Re * *re, m9_pool *re_pool, int64_t op, int64_t x, int64_t y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3407,7 +3407,7 @@ L_ret: ;
 
 static Regex_Node * Regex_Mk (m9_pool *sp, int64_t kind, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3442,7 +3442,7 @@ L_ret: ;
 
 static void Regex_AddKid (m9_pool *sp, Regex_Node * *nd, m9_pool *nd_pool, Regex_Node * kid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3486,7 +3486,7 @@ L_ret: ;
 
 static void Regex_Fail (Regex_Parser *ps, m9_pool *ps_pool, m9_sl_UTF8 msg, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3511,7 +3511,7 @@ L_ret: ;
 
 static bool Regex_AtEnd (Regex_Parser *ps, m9_pool *ps_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3532,7 +3532,7 @@ L_ret: ;
 
 static uint32_t Regex_Cur (Regex_Parser *ps, m9_pool *ps_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3562,7 +3562,7 @@ L_ret: ;
 
 static uint32_t Regex_At (Regex_Parser *ps, m9_pool *ps_pool, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3617,7 +3617,7 @@ L_ret: ;
 
 static void Regex_Advance (Regex_Parser *ps, m9_pool *ps_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3645,7 +3645,7 @@ L_ret: ;
 
 static int64_t Regex_CpBefore (m9_sl_UTF8 s, int64_t pos, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3685,7 +3685,7 @@ L_ret: ;
 
 static int64_t Regex_CpAt (m9_sl_UTF8 s, int64_t pos, int64_t *next, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3714,7 +3714,7 @@ L_ret: ;
 
 static bool Regex_IsDigit (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3733,7 +3733,7 @@ L_ret: ;
 
 static bool Regex_IsOct (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3752,7 +3752,7 @@ L_ret: ;
 
 static int64_t Regex_HexVal (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3790,7 +3790,7 @@ L_ret: ;
 
 static bool Regex_IsAsciiLetter (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3809,7 +3809,7 @@ L_ret: ;
 
 static int64_t Regex_Hex (Regex_Parser *ps, m9_pool *ps_pool, int64_t n, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3866,7 +3866,7 @@ L_ret: ;
 
 static bool Regex_CharEscape (Regex_Parser *ps, m9_pool *ps_pool, uint32_t c, int64_t at, int64_t *code, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3959,7 +3959,7 @@ L_ret: ;
 
 static Regex_Node * Regex_CharNode (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, Regex_Re * *re, m9_pool *re_pool, int64_t code, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3977,7 +3977,7 @@ static Regex_Node * Regex_CharNode (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_p
     Regex_SetNormal (&(st), err->res, err);
     if (err->exc) { m9ln = 822; goto L_ret; };
     err->res = m9res;
-    { __typeof__(Regex_AddClass (re, re_pool, &(st), err)) m9a16 = Regex_AddClass (re, re_pool, &(st), err);
+    { __typeof__(Regex_AddClass (re, m9_pool_of ((const void *) ((*re)), re_pool), &(st), err)) m9a16 = Regex_AddClass (re, m9_pool_of ((const void *) ((*re)), re_pool), &(st), err);
       if (err->exc) { m9ln = 823; goto L_ret; };
     m9ret = Regex_Mk (sp, Regex_NClass, m9a16, err);
     if (err->exc) { m9ln = 823; goto L_ret; };
@@ -4000,7 +4000,7 @@ L_ret: ;
 
 static Regex_Node * Regex_Escape (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, Regex_Re * *re, m9_pool *re_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4059,7 +4059,7 @@ static Regex_Node * Regex_Escape (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_poo
     Regex_SetNormal (&(st), err->res, err);
     if (err->exc) { m9ln = 848; goto L_ret; };
     err->res = m9res;
-    { __typeof__(Regex_AddClass (re, re_pool, &(st), err)) m9a17 = Regex_AddClass (re, re_pool, &(st), err);
+    { __typeof__(Regex_AddClass (re, m9_pool_of ((const void *) ((*re)), re_pool), &(st), err)) m9a17 = Regex_AddClass (re, m9_pool_of ((const void *) ((*re)), re_pool), &(st), err);
       if (err->exc) { m9ln = 849; goto L_ret; };
     m9ret = Regex_Mk (sp, Regex_NClass, m9a17, err);
     if (err->exc) { m9ln = 849; goto L_ret; };
@@ -4070,7 +4070,7 @@ static Regex_Node * Regex_Escape (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_poo
   if (err->exc) { m9ln = 851; goto L_ret; };
   if (m9t2) {
     err->res = m9res;
-    m9ret = Regex_CharNode (sp, ps, ps_pool, re, re_pool, code, err);
+    m9ret = Regex_CharNode (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), code, err);
     if (err->exc) { m9ln = 851; goto L_ret; };
     goto L_ret;
   }
@@ -4091,7 +4091,7 @@ static Regex_Node * Regex_Escape (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_poo
         if (err->exc) { m9ln = 857; goto L_ret; };
       }
       err->res = m9res;
-      m9ret = Regex_CharNode (sp, ps, ps_pool, re, re_pool, v, err);
+      m9ret = Regex_CharNode (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), v, err);
       if (err->exc) { m9ln = 858; goto L_ret; };
       goto L_ret;
     }
@@ -4108,7 +4108,7 @@ static Regex_Node * Regex_Escape (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_poo
     }
   }
   err->res = m9res;
-  m9ret = Regex_CharNode (sp, ps, ps_pool, re, re_pool, (int64_t)(c), err);
+  m9ret = Regex_CharNode (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), (int64_t)(c), err);
   if (err->exc) { m9ln = 863; goto L_ret; };
   goto L_ret;
 L_ret: ;
@@ -4123,7 +4123,7 @@ L_ret: ;
 
 static bool Regex_ClassItem (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, Regex_Set *one, m9_pool *one_pool, int64_t *code, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4241,7 +4241,7 @@ L_ret: ;
 
 static Regex_Node * Regex_ParseClass (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, Regex_Re * *re, m9_pool *re_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4362,7 +4362,7 @@ static Regex_Node * Regex_ParseClass (m9_pool *sp, Regex_Parser *ps, m9_pool *ps
     if (err->exc) { m9ln = 950; goto L_ret; };
   }
   err->res = m9res;
-  { __typeof__(Regex_AddClass (re, re_pool, &(st), err)) m9a28 = Regex_AddClass (re, re_pool, &(st), err);
+  { __typeof__(Regex_AddClass (re, m9_pool_of ((const void *) ((*re)), re_pool), &(st), err)) m9a28 = Regex_AddClass (re, m9_pool_of ((const void *) ((*re)), re_pool), &(st), err);
     if (err->exc) { m9ln = 951; goto L_ret; };
   m9ret = Regex_Mk (sp, Regex_NClass, m9a28, err);
   if (err->exc) { m9ln = 951; goto L_ret; };
@@ -4380,7 +4380,7 @@ L_ret: ;
 
 static void Regex_Flags (Regex_Parser *ps, m9_pool *ps_pool, uint32_t c, bool on, int64_t at, bool scoped, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4427,7 +4427,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Regex_GroupName (Regex_Parser *ps, m9_pool *ps_pool, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4489,7 +4489,7 @@ L_ret: ;
 
 static Regex_Node * Regex_ParseGroup (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, Regex_Re * *re, m9_pool *re_pool, bool first, bool *some, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4559,7 +4559,7 @@ static Regex_Node * Regex_ParseGroup (m9_pool *sp, Regex_Parser *ps, m9_pool *ps
           ({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ngroups = m9v;
         }
         k = ({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ngroups;
-        Regex_AddName (re, re_pool, name, k, err);
+        Regex_AddName (re, m9_pool_of ((const void *) ((*re)), re_pool), name, k, err);
         if (err->exc) { m9ln = 1032; goto L_ret; };
     } else {
       bool m9t5 = ((c == 80u) && (Regex_At (ps, ps_pool, INT64_C(1), err) == 61u));
@@ -4680,7 +4680,7 @@ static Regex_Node * Regex_ParseGroup (m9_pool *sp, Regex_Parser *ps, m9_pool *ps
           if (err->exc) { m9ln = 1079; goto L_ret; };
           goto L_ret;
         }
-        { __typeof__(body) m9v = Regex_Alt (sp, ps, ps_pool, re, re_pool, false, err);
+        { __typeof__(body) m9v = Regex_Alt (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), false, err);
           if (err->exc) { m9ln = 1081; goto L_ret; };
           body = m9v;
         }
@@ -4722,7 +4722,7 @@ static Regex_Node * Regex_ParseGroup (m9_pool *sp, Regex_Parser *ps, m9_pool *ps
     }
     k = ({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ngroups;
   }
-  { __typeof__(body) m9v = Regex_Alt (sp, ps, ps_pool, re, re_pool, false, err);
+  { __typeof__(body) m9v = Regex_Alt (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), false, err);
     if (err->exc) { m9ln = 1095; goto L_ret; };
     body = m9v;
   }
@@ -4755,7 +4755,7 @@ L_ret: ;
 
 static bool Regex_Quant (Regex_Parser *ps, m9_pool *ps_pool, int64_t *min, int64_t *max, int64_t *width, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4911,7 +4911,7 @@ L_ret: ;
 
 static Regex_Node * Regex_Seq (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, Regex_Re * *re, m9_pool *re_pool, bool top, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4949,13 +4949,13 @@ static Regex_Node * Regex_Seq (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, 
     at = (*ps).pos;
     some = true;
     if ((c == 40u)) {
-      { __typeof__(item) m9v = Regex_ParseGroup (sp, ps, ps_pool, re, re_pool, (top && (cat->nk == INT64_C(0))), &(some), err);
+      { __typeof__(item) m9v = Regex_ParseGroup (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), (top && (cat->nk == INT64_C(0))), &(some), err);
         if (err->exc) { m9ln = 1169; goto L_ret; };
         item = m9v;
       }
     } else {
       if ((c == 91u)) {
-        { __typeof__(item) m9v = Regex_ParseClass (sp, ps, ps_pool, re, re_pool, err);
+        { __typeof__(item) m9v = Regex_ParseClass (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), err);
           if (err->exc) { m9ln = 1171; goto L_ret; };
           item = m9v;
         }
@@ -5002,7 +5002,7 @@ static Regex_Node * Regex_Seq (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, 
         }
     } else {
       if ((c == 92u)) {
-        { __typeof__(item) m9v = Regex_Escape (sp, ps, ps_pool, re, re_pool, err);
+        { __typeof__(item) m9v = Regex_Escape (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), err);
           if (err->exc) { m9ln = 1183; goto L_ret; };
           item = m9v;
         }
@@ -5022,7 +5022,7 @@ static Regex_Node * Regex_Seq (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, 
     } else {
       Regex_Advance (ps, ps_pool, err);
       if (err->exc) { m9ln = 1190; goto L_ret; };
-      { __typeof__(item) m9v = Regex_CharNode (sp, ps, ps_pool, re, re_pool, (int64_t)(c), err);
+      { __typeof__(item) m9v = Regex_CharNode (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), (int64_t)(c), err);
         if (err->exc) { m9ln = 1191; goto L_ret; };
         item = m9v;
       }
@@ -5116,7 +5116,7 @@ L_ret: ;
 
 static Regex_Node * Regex_Alt (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, Regex_Re * *re, m9_pool *re_pool, bool top, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5125,7 +5125,7 @@ static Regex_Node * Regex_Alt (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, 
   Regex_Node * m9ret = NULL;
   Regex_Node * first = NULL; (void) first;
   Regex_Node * alt = NULL; (void) alt;
-  { __typeof__(first) m9v = Regex_Seq (sp, ps, ps_pool, re, re_pool, top, err);
+  { __typeof__(first) m9v = Regex_Seq (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), top, err);
     if (err->exc) { m9ln = 1226; goto L_ret; };
     first = m9v;
   }
@@ -5149,7 +5149,7 @@ static Regex_Node * Regex_Alt (m9_pool *sp, Regex_Parser *ps, m9_pool *ps_pool, 
     M9_YCHK ();
     Regex_Advance (ps, ps_pool, err);
     if (err->exc) { m9ln = 1231; goto L_ret; };
-    { __typeof__(Regex_Seq (sp, ps, ps_pool, re, re_pool, false, err)) m9a37 = Regex_Seq (sp, ps, ps_pool, re, re_pool, false, err);
+    { __typeof__(Regex_Seq (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), false, err)) m9a37 = Regex_Seq (sp, ps, ps_pool, re, m9_pool_of ((const void *) ((*re)), re_pool), false, err);
       if (err->exc) { m9ln = 1232; goto L_ret; };
     Regex_AddKid (sp, &(alt), &((*sp)), m9a37, err);
     if (err->exc) { m9ln = 1232; goto L_ret; };
@@ -5170,7 +5170,7 @@ L_ret: ;
 
 static bool Regex_Nullable (Regex_Node * nd, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5256,7 +5256,7 @@ L_ret: ;
 
 static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5271,7 +5271,7 @@ static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_sta
     goto L_ret;
   }
   if ((nd->kind == Regex_NChar)) {
-    { __typeof__(j) m9v = Regex_Emit (re, re_pool, Regex_OChar, nd->v, INT64_C(0), err);
+    { __typeof__(j) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OChar, nd->v, INT64_C(0), err);
       if (err->exc) { m9ln = 1267; goto L_ret; };
       j = m9v;
     }
@@ -5279,12 +5279,12 @@ static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_sta
   }
   if ((nd->kind == Regex_NAny)) {
     if ((nd->v == INT64_C(1))) {
-      { __typeof__(j) m9v = Regex_Emit (re, re_pool, Regex_OAnyNl, INT64_C(0), INT64_C(0), err);
+      { __typeof__(j) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OAnyNl, INT64_C(0), INT64_C(0), err);
         if (err->exc) { m9ln = 1269; goto L_ret; };
         j = m9v;
       }
     } else {
-      { __typeof__(j) m9v = Regex_Emit (re, re_pool, Regex_OAny, INT64_C(0), INT64_C(0), err);
+      { __typeof__(j) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OAny, INT64_C(0), INT64_C(0), err);
         if (err->exc) { m9ln = 1269; goto L_ret; };
         j = m9v;
       }
@@ -5292,14 +5292,14 @@ static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_sta
     goto L_ret;
   }
   if ((nd->kind == Regex_NClass)) {
-    { __typeof__(j) m9v = Regex_Emit (re, re_pool, Regex_OClass, nd->v, INT64_C(0), err);
+    { __typeof__(j) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OClass, nd->v, INT64_C(0), err);
       if (err->exc) { m9ln = 1272; goto L_ret; };
       j = m9v;
     }
     goto L_ret;
   }
   if ((nd->kind == Regex_NAssert)) {
-    { __typeof__(j) m9v = Regex_Emit (re, re_pool, Regex_OAssert, nd->v, INT64_C(0), err);
+    { __typeof__(j) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OAssert, nd->v, INT64_C(0), err);
       if (err->exc) { m9ln = 1273; goto L_ret; };
       j = m9v;
     }
@@ -5314,7 +5314,7 @@ static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_sta
       M9_YCHK ();
       { __typeof__(({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, i, nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a42 = ({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, i, nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
         if (err->exc) { m9ln = 1275; goto L_ret; };
-      Regex_Gen (re, re_pool, m9a42, err);
+      Regex_Gen (re, m9_pool_of ((const void *) ((*re)), re_pool), m9a42, err);
       if (err->exc) { m9ln = 1275; goto L_ret; };
       }
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
@@ -5333,7 +5333,7 @@ static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_sta
     if (err->exc) { m9ln = 1282; goto L_ret; };
     if (i <= m9t2to) for (;;) {
       M9_YCHK ();
-      { __typeof__(sp) m9v = Regex_Emit (re, re_pool, Regex_OSplit, INT64_C(0), INT64_C(0), err);
+      { __typeof__(sp) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OSplit, INT64_C(0), INT64_C(0), err);
         if (err->exc) { m9ln = 1283; goto L_ret; };
         sp = m9v;
       }
@@ -5341,10 +5341,10 @@ static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_sta
       if (err->exc) { m9ln = 1284; goto L_ret; };
       { __typeof__(({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, i, nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a43 = ({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, i, nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
         if (err->exc) { m9ln = 1285; goto L_ret; };
-      Regex_Gen (re, re_pool, m9a43, err);
+      Regex_Gen (re, m9_pool_of ((const void *) ((*re)), re_pool), m9a43, err);
       if (err->exc) { m9ln = 1285; goto L_ret; };
       }
-      { __typeof__((*(int64_t *) m9_at (jumps.p, i, jumps.len, sizeof (int64_t), err))) m9v = Regex_Emit (re, re_pool, Regex_OJmp, INT64_C(0), INT64_C(0), err);
+      { __typeof__((*(int64_t *) m9_at (jumps.p, i, jumps.len, sizeof (int64_t), err))) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OJmp, INT64_C(0), INT64_C(0), err);
         if (err->exc) { m9ln = 1286; goto L_ret; };
         (*(int64_t *) m9_at (jumps.p, i, jumps.len, sizeof (int64_t), err)) = m9v;
         if (err->exc) { m9ln = 1286; goto L_ret; };
@@ -5356,7 +5356,7 @@ static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_sta
     } }
     { __typeof__(({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, m9_sub_i64 (nd->nk, INT64_C(1), err), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a44 = ({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, m9_sub_i64 (nd->nk, INT64_C(1), err), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 1289; goto L_ret; };
-    Regex_Gen (re, re_pool, m9a44, err);
+    Regex_Gen (re, m9_pool_of ((const void *) ((*re)), re_pool), m9a44, err);
     if (err->exc) { m9ln = 1289; goto L_ret; };
     }
     last = ({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n;
@@ -5376,7 +5376,7 @@ static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_sta
     if ((nd->v >= INT64_C(0))) {
       { __typeof__(m9_mul_i64 (INT64_C(2), nd->v, err)) m9a45 = m9_mul_i64 (INT64_C(2), nd->v, err);
         if (err->exc) { m9ln = 1295; goto L_ret; };
-      { __typeof__(j) m9v = Regex_Emit (re, re_pool, Regex_OSave, m9a45, INT64_C(0), err);
+      { __typeof__(j) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OSave, m9a45, INT64_C(0), err);
         if (err->exc) { m9ln = 1295; goto L_ret; };
         j = m9v;
       }
@@ -5384,13 +5384,13 @@ static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_sta
     }
     { __typeof__(({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, INT64_C(0), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a46 = ({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, INT64_C(0), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 1296; goto L_ret; };
-    Regex_Gen (re, re_pool, m9a46, err);
+    Regex_Gen (re, m9_pool_of ((const void *) ((*re)), re_pool), m9a46, err);
     if (err->exc) { m9ln = 1296; goto L_ret; };
     }
     if ((nd->v >= INT64_C(0))) {
       { __typeof__(m9_add_i64 (m9_mul_i64 (INT64_C(2), nd->v, err), INT64_C(1), err)) m9a47 = m9_add_i64 (m9_mul_i64 (INT64_C(2), nd->v, err), INT64_C(1), err);
         if (err->exc) { m9ln = 1297; goto L_ret; };
-      { __typeof__(j) m9v = Regex_Emit (re, re_pool, Regex_OSave, m9a47, INT64_C(0), err);
+      { __typeof__(j) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OSave, m9a47, INT64_C(0), err);
         if (err->exc) { m9ln = 1297; goto L_ret; };
         j = m9v;
       }
@@ -5398,7 +5398,7 @@ static void Regex_Gen (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_sta
     }
     goto L_ret;
   }
-  Regex_GenRep (re, re_pool, nd, err);
+  Regex_GenRep (re, m9_pool_of ((const void *) ((*re)), re_pool), nd, err);
   if (err->exc) { m9ln = 1300; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -5410,7 +5410,7 @@ L_ret: ;
 
 static void Regex_GenRep (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5435,7 +5435,7 @@ static void Regex_GenRep (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_
     M9_YCHK ();
     { __typeof__(({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, INT64_C(0), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a48 = ({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, INT64_C(0), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 1321; goto L_ret; };
-    Regex_Gen (re, re_pool, m9a48, err);
+    Regex_Gen (re, m9_pool_of ((const void *) ((*re)), re_pool), m9a48, err);
     if (err->exc) { m9ln = 1321; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
@@ -5498,25 +5498,25 @@ static void Regex_GenRep (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_
     }
     (*(int64_t *) m9_at (tops.p, i, tops.len, sizeof (int64_t), err)) = ({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n;
     if (err->exc) { m9ln = 1338; goto L_ret; };
-    { __typeof__((*(int64_t *) m9_at (splits.p, i, splits.len, sizeof (int64_t), err))) m9v = Regex_Emit (re, re_pool, Regex_OSplit, INT64_C(0), INT64_C(0), err);
+    { __typeof__((*(int64_t *) m9_at (splits.p, i, splits.len, sizeof (int64_t), err))) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OSplit, INT64_C(0), INT64_C(0), err);
       if (err->exc) { m9ln = 1339; goto L_ret; };
       (*(int64_t *) m9_at (splits.p, i, splits.len, sizeof (int64_t), err)) = m9v;
       if (err->exc) { m9ln = 1339; goto L_ret; };
     }
     body = ({ __auto_type m9g = ((*re)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n;
     if (null) {
-      { __typeof__(j) m9v = Regex_Emit (re, re_pool, Regex_OMark, slot, INT64_C(0), err);
+      { __typeof__(j) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OMark, slot, INT64_C(0), err);
         if (err->exc) { m9ln = 1341; goto L_ret; };
         j = m9v;
       }
     }
     { __typeof__(({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, INT64_C(0), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a50 = ({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, INT64_C(0), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 1342; goto L_ret; };
-    Regex_Gen (re, re_pool, m9a50, err);
+    Regex_Gen (re, m9_pool_of ((const void *) ((*re)), re_pool), m9a50, err);
     if (err->exc) { m9ln = 1342; goto L_ret; };
     }
     if (null) {
-      { __typeof__((*(int64_t *) m9_at (checks.p, i, checks.len, sizeof (int64_t), err))) m9v = Regex_Emit (re, re_pool, Regex_OCheck, slot, INT64_C(0), err);
+      { __typeof__((*(int64_t *) m9_at (checks.p, i, checks.len, sizeof (int64_t), err))) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OCheck, slot, INT64_C(0), err);
         if (err->exc) { m9ln = 1343; goto L_ret; };
         (*(int64_t *) m9_at (checks.p, i, checks.len, sizeof (int64_t), err)) = m9v;
         if (err->exc) { m9ln = 1343; goto L_ret; };
@@ -5527,7 +5527,7 @@ static void Regex_GenRep (Regex_Re * *re, m9_pool *re_pool, Regex_Node * nd, m9_
     if (m9t3) {
       { __typeof__((*(int64_t *) m9_at (tops.p, INT64_C(0), tops.len, sizeof (int64_t), err))) m9a51 = (*(int64_t *) m9_at (tops.p, INT64_C(0), tops.len, sizeof (int64_t), err));
         if (err->exc) { m9ln = 1345; goto L_ret; };
-      { __typeof__(j) m9v = Regex_Emit (re, re_pool, Regex_OJmp, m9a51, INT64_C(0), err);
+      { __typeof__(j) m9v = Regex_Emit (re, m9_pool_of ((const void *) ((*re)), re_pool), Regex_OJmp, m9a51, INT64_C(0), err);
         if (err->exc) { m9ln = 1345; goto L_ret; };
         j = m9v;
       }
@@ -5578,7 +5578,7 @@ L_ret: ;
 
 static bool Regex_Holds (Regex_Re * re, m9_sl_UTF8 s, int64_t pos, int64_t kind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5646,7 +5646,7 @@ L_ret: ;
 
 static void Regex_AddThread (Regex_Re * re, m9_sl_UTF8 s, Regex_Vm *vm, m9_pool *vm_pool, Regex_List *l, m9_pool *l_pool, int64_t pc0, int64_t pos, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5810,7 +5810,7 @@ L_ret: ;
 
 static bool Regex_Step (Regex_Re * re, int64_t pc, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5867,7 +5867,7 @@ L_ret: ;
 
 static Regex_Found * Regex_Run (Regex_Re * re, m9_sl_UTF8 s, int64_t from, bool anchored, bool full, bool advance, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -6124,7 +6124,7 @@ L_ret: ;
 
 static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Found * m, DynStr_DString * *d, m9_pool *d_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6167,7 +6167,7 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
     } else {
       { __typeof__(m9_utf_slice (repl, from, m9_sub_i64 (i, from, err), err)) m9a59 = m9_utf_slice (repl, from, m9_sub_i64 (i, from, err), err);
         if (err->exc) { m9ln = 1702; goto L_ret; };
-      DynStr_Append (d, d_pool, m9a59, err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a59, err);
       if (err->exc) { m9ln = 1702; goto L_ret; };
       }
       { __typeof__(at) m9v = m9_add_i64 (i, INT64_C(1), err);
@@ -6319,19 +6319,19 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
           }
       } else {
         if ((c == 110u)) {
-          DynStr_AppendChar (d, d_pool, 10u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
           if (err->exc) { m9ln = 1736; goto L_ret; };
       } else {
         if ((c == 116u)) {
-          DynStr_AppendChar (d, d_pool, 9u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 9u, err);
           if (err->exc) { m9ln = 1737; goto L_ret; };
       } else {
         if ((c == 114u)) {
-          DynStr_AppendChar (d, d_pool, 13u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 13u, err);
           if (err->exc) { m9ln = 1738; goto L_ret; };
       } else {
         if ((c == 92u)) {
-          DynStr_AppendChar (d, d_pool, 92u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
           if (err->exc) { m9ln = 1739; goto L_ret; };
       } else {
         bool m9t34 = (Regex_IsAsciiLetter (c, err) || (c == 48u));
@@ -6347,9 +6347,9 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
           m9_site (err, 1741, m9pn);
           goto L_ret;
       } else {
-        DynStr_AppendChar (d, d_pool, 92u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
         if (err->exc) { m9ln = 1743; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, c, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), c, err);
         if (err->exc) { m9ln = 1744; goto L_ret; };
       } } } } } } }
       if ((g >= INT64_C(0))) {
@@ -6369,7 +6369,7 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
         if (m9t41) {
           { __typeof__(m9_utf_slice (s, (*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), g, err), m->span.len, sizeof (int64_t), err)), m9_sub_i64 ((*(int64_t *) m9_at (m->span.p, m9_add_i64 (m9_mul_i64 (INT64_C(2), g, err), INT64_C(1), err), m->span.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), g, err), m->span.len, sizeof (int64_t), err)), err), err)) m9a63 = m9_utf_slice (s, (*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), g, err), m->span.len, sizeof (int64_t), err)), m9_sub_i64 ((*(int64_t *) m9_at (m->span.p, m9_add_i64 (m9_mul_i64 (INT64_C(2), g, err), INT64_C(1), err), m->span.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), g, err), m->span.len, sizeof (int64_t), err)), err), err);
             if (err->exc) { m9ln = 1749; goto L_ret; };
-          DynStr_Append (d, d_pool, m9a63, err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a63, err);
           if (err->exc) { m9ln = 1749; goto L_ret; };
           }
         }
@@ -6379,7 +6379,7 @@ static void Regex_Expand (Regex_Re * re, m9_sl_UTF8 s, m9_sl_UTF8 repl, Regex_Fo
   }
   { __typeof__(m9_utf_slice (repl, from, m9_sub_i64 (i, from, err), err)) m9a64 = m9_utf_slice (repl, from, m9_sub_i64 (i, from, err), err);
     if (err->exc) { m9ln = 1755; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a64, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a64, err);
   if (err->exc) { m9ln = 1755; goto L_ret; };
   }
 L_ret: ;

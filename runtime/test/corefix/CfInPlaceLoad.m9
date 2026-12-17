@@ -1,0 +1,54 @@
+MODULE CfInPlaceLoad ;
+(* RunCell keeps two days in an array held in its frame.  Each day
+   lives in a local pool and keeps a pointer to the caller's parameters.
+   Step stores storage of the local pool into the day's own rows, and
+   nothing into the parameters.  Until 2026-12-14 a pointer loaded from
+   the array was taken to refer to all the array reaches, the caller's
+   parameters included, and the store was found.  Now it refers to what
+   was stored in the array: the days. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Params = RECORD n : I64 ; names : SLICE OF STR END ;
+  Row = RECORD v : SLICE OF F64 END ;
+  Day = RECORD pp : PTR Params ; rows : SLICE OF Row END ;
+
+PROCEDURE Start (VAR cell: POOL ; VAR KEPT pp: PTR Params) : PTR Day IN cell =
+VAR d : PTR Day IN cell ;
+BEGIN
+  d := NEW (cell, Day) ;
+  d.pp := pp ;
+  d.rows := NEW (cell, Row, pp.n) ;
+  RETURN d
+END Start ;
+
+PROCEDURE Step (VAR cell: POOL ; VAR d: PTR Day) RAISES IndexError =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO LEN (d.rows) - 1 DO
+    d.rows[i].v := NEW (cell, F64, 2) ;
+    d.rows[i].v[0] := F64 (d.pp.n)
+  END
+END Step ;
+
+PROCEDURE RunCell (VAR KEPT pp: PTR Params) : F64 RAISES IndexError =
+VAR
+  cell : POOL ;
+  w : ARRAY 2 OF PTR Day IN cell ;
+  m : I64 ;
+BEGIN
+  FOR m := 0 TO 1 DO w[m] := Start (cell, pp) END ;
+  FOR m := 0 TO 1 DO Step (cell, w[m]) END ;
+  RETURN w[1].rows[0].v[0]
+END RunCell ;
+
+VAR
+  pool : POOL ;
+  pp : PTR Params IN pool ;
+  x : F64 ;
+BEGIN
+  pp := NEW (pool, Params) ;
+  pp.n := 3 ;
+  x := RunCell (pp) ;
+  IF x > 2.5 THEN Io.WriteLine ('ok ' + Fmt.I64Str (pp.n)) END
+END CfInPlaceLoad.

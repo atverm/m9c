@@ -1,0 +1,58 @@
+  proc R9KeptViaLocal.Push (<void>)
+23:    param VAR pool : POOL
+23:    param VAR list : SLICE OF PTR R9KeptViaLocal.Box
+23:    param  KEPT v : PTR R9KeptViaLocal.Box
+    local bigger : SLICE OF PTR R9KeptViaLocal.Box
+    local i : I64
+29:    calc list   ; LEN
+29:    t1 := alloc pool pool : SLICE OF PTR R9KeptViaLocal.Box   ; NEW
+29:    bigger := t1
+30:    calc list   ; LEN
+30:    i := calc # (#)   ; FOR
+30:    loop   ; FOR
+30:      if #
+30:        t2 := load list^[] : PTR R9KeptViaLocal.Box
+30:        store bigger^[] := t2 : PTR R9KeptViaLocal.Box
+30:      else
+30:        exit
+30:      end
+30:    endloop
+31:    calc list   ; LEN
+31:    store bigger^[] := v : PTR R9KeptViaLocal.Box
+32:    list := bigger
+  endproc
+  proc R9KeptViaLocal.TakeList (<void>)
+35:    param VAR pool : POOL
+35:    param val : PTR R9KeptViaLocal.Box
+35:    param VAR list : SLICE OF PTR R9KeptViaLocal.Box
+    local item : PTR R9KeptViaLocal.Box
+40:    item := val
+41:    call R9KeptViaLocal.Push (pool, list, item)   ; proc
+  endproc
+  proc R9KeptViaLocal.Fill (<void>)
+44:    param VAR pool : POOL
+44:    param n : I64
+44:    param VAR p : R9KeptViaLocal.Params   ; pool
+    local val : PTR R9KeptViaLocal.Box
+49:    t1 := alloc frame : PTR R9KeptViaLocal.Box   ; NEW
+49:    val := t1
+50:    store val^.n := n : I64   ; own
+51:    t2 := load p.specs : SLICE OF PTR R9KeptViaLocal.Box
+51:    call R9KeptViaLocal.TakeList (pool, val, t2)   ; proc
+51:    store p.specs := t2 : SLICE OF PTR R9KeptViaLocal.Box   ; VAR
+  endproc
+  proc R9KeptViaLocal body (<void>)
+57:    try
+      global module pool : POOL
+58:      t1 := alloc pool pool : SLICE OF PTR R9KeptViaLocal.Box   ; NEW
+      global module p : R9KeptViaLocal.Params
+58:      store p.specs := t1 : SLICE OF PTR R9KeptViaLocal.Box
+59:      call R9KeptViaLocal.Fill -,-,module (pool, #, p)   ; proc
+60:      t2 := load p^.specs[].n : I64
+60:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+60:      call Io.WriteLineUtf (t3)   ; proc
+62:    handler   ; IndexError
+62:      t4 := lit
+62:      call Io.WriteLineUtf (t4)   ; proc
+57:    endtry
+  endproc

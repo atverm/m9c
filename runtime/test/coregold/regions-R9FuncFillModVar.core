@@ -1,0 +1,52 @@
+  proc R9FuncFillModVar.Name (SLICE OF <u8>)
+16:    param n : I64
+18:    t1 := lit
+18:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+18:    t3 := alloc frame (t1, t2)   ; concat
+18:    t4 := lit
+18:    t5 := alloc frame (t3, t4)   ; concat
+18:    return t5
+  endproc
+  proc R9FuncFillModVar.Fields (I64)
+21:    param n : I64
+21:    param VAR om : SLICE OF <u8>
+    local name : SLICE OF <u8>
+24:    t1 := call R9FuncFillModVar.Name (n) : SLICE OF <u8>   ; proc
+24:    name := t1
+25:    t2 := view name : SLICE OF <u8>   ; SLICE
+25:    om := t2
+26:    return n
+  endproc
+  proc R9FuncFillModVar.Check (<void>)
+29:    param n : I64
+    local om : SLICE OF <u8>
+32:    t1 := lit
+32:    om := t1
+33:    t2 := call R9FuncFillModVar.Fields (n, om) : I64   ; proc
+33:    calc t2 (#)   ; >=
+33:    if #
+      global module ctx : SLICE OF <u8>
+34:      ctx := om
+33:    end
+  endproc
+  proc R9FuncFillModVar.Churn (<void>)
+    local i : I64
+    local s : SLICE OF <u8>
+41:    i := calc # (#)   ; FOR
+41:    loop   ; FOR
+41:      if #
+41:        t1 := lit
+41:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+41:        t3 := alloc frame (t1, t2)   ; concat
+41:        s := t3
+41:      else
+41:        exit
+41:      end
+41:    endloop
+  endproc
+  proc R9FuncFillModVar body (<void>)
+45:    call R9FuncFillModVar.Check (#)   ; proc
+46:    call R9FuncFillModVar.Churn   ; proc
+    global module ctx : SLICE OF <u8>
+47:    call Io.WriteLineUtf (ctx)   ; proc
+  endproc

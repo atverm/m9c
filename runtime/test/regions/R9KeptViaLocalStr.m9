@@ -1,0 +1,77 @@
+MODULE R9KeptViaLocalStr ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  This is R9KeptViaLocal with a string and one
+   more procedure between, the shape of the application it was found in. *)
+(* The interpreter missed this form until 2026-12-11.  It read Fill's
+   frame string, handed in as an argument and stored below p, as a new
+   value of the callee that the pool of p adopts. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Text ;
+
+TYPE
+  Params = RECORD
+    hashId : STR ;
+    specs : SLICE OF STR
+  END ;
+
+PROCEDURE Push (VAR pool: POOL ; VAR list: SLICE OF STR ; RO KEPT v: STR)
+  RAISES IndexError =
+VAR
+  bigger : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  bigger := NEW (pool, STR, LEN (list) + 1) ;
+  FOR i := 0 TO LEN (list) - 1 DO bigger[i] := list[i] END ;
+  bigger[LEN (list)] := v ;
+  list := bigger
+END Push ;
+
+PROCEDURE TakeList (VAR pool: POOL ; RO val: STR ; VAR list: SLICE OF STR)
+  RAISES IndexError =
+VAR
+  v, item, part : STR ;
+  parts : SLICE OF STR ;
+BEGIN
+  item := val ; Push (pool, list, item)
+END TakeList ;
+
+PROCEDURE TakeKey (VAR pool: POOL ; RO val: STR ; VAR p: Params)
+  RAISES IndexError =
+BEGIN
+  TakeList (pool, val, p.specs)
+END TakeKey ;
+
+PROCEDURE Fill (VAR pool: POOL ; n: I64 ; VAR p: Params)
+  RAISES IndexError =
+VAR
+  val : STR ;
+BEGIN
+  val := 'alpha' + Fmt.I64Str (n) + ', beta' + Fmt.I64Str (n + 1) ;
+  TakeKey (pool, val, p)
+END Fill ;
+
+PROCEDURE Noise (n: I64) : I64 =
+VAR
+  s : STR ;
+  i : I64 ;
+BEGIN
+  s := '' ;
+  FOR i := 0 TO n DO s := s + 'zzzzzzzzzzzzzzzz' END ;
+  RETURN Text.BLen (s)
+END Noise ;
+
+VAR
+  pool : POOL ;
+  p : Params ;
+BEGIN
+  p.hashId := '' ;
+  p.specs := NEW (pool, STR, 0) ;
+  Fill (pool, 7, p) ;
+  Io.WriteLine (Fmt.I64Str (Noise (2000))) ;
+  Io.WriteLine (p.hashId + ' | ' + p.specs[0])
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END R9KeptViaLocalStr.

@@ -1,4 +1,4 @@
-(* EXPECT: an allocation in pool scratch dies with this frame; it cannot be stored through v, which outlives it (par 4.3) *)
+(* EXPECT: storage of this activation (an allocation in pool scratch) stored into what v leads to *)
 MODULE m ;
 TYPE Buf = RECORD n : I64 END ;
 TYPE Var = RECORD b : OPT PTR Buf END ;

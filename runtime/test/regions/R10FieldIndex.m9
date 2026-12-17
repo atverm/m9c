@@ -1,0 +1,48 @@
+MODULE R10FieldIndex ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   a use after free.  Written on 2026-12-12. *)
+(* A callee fills one field of a VAR record with frame text and another
+   with a vector of the caller's pool.  The caller stores the frame text
+   into its own VAR record, which outlives the callee's caller. *)
+IMPORT Io, Text, Fmt ;
+
+TYPE
+  Arr = RECORD sv : SLICE OF STR ; dim0 : STR ; ok : BOOL END ;
+  Cols = RECORD qc : SLICE OF STR END ;
+
+PROCEDURE Dims (VAR a: Arr ; n: I64) =
+BEGIN
+  a.dim0 := 'dim' + Fmt.I64Str (n)
+END Dims ;
+
+PROCEDURE Read (VAR scratch: POOL ; VAR a: Arr ; n: I64) RAISES IndexError, ValueRange =
+VAR i : I64 ;
+BEGIN
+  a.sv := NEW (scratch, STR, n) ;
+  FOR i := 0 TO n - 1 DO a.sv[i] := Text.Cat (scratch, 'row', Fmt.I64Str (i)) END ;
+  Dims (a, n) ;
+  a.ok := TRUE
+END Read ;
+
+PROCEDURE Use (VAR pool: POOL ; VAR c: Cols) RAISES IndexError, ValueRange =
+VAR a : Arr ; i : I64 ;
+BEGIN
+  Read (pool, a, 20) ;
+  c.qc := NEW (pool, STR, 20) ;
+  FOR i := 0 TO 19 DO c.qc[i] := a.sv[i] END ;
+  c.qc[7] := a.dim0 ;
+  Io.WriteLine (a.dim0)
+END Use ;
+
+PROCEDURE Main () RAISES IndexError, ValueRange =
+VAR p : POOL ; c : Cols ;
+BEGIN
+  Use (p, c) ;
+  Io.WriteLine (c.qc[7] + c.qc[19])
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError, ValueRange : Io.WriteLine ('fault')
+END R10FieldIndex.

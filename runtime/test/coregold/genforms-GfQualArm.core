@@ -1,0 +1,56 @@
+  proc GfQualArm.Bare (F64)
+13:    param RO d : Frame.Data
+15:    case d
+16:    arm
+16:      v := load d.F64s.0 : SLICE OF F64   ; CASE
+16:      m := load d.F64s.1 : F64   ; CASE
+16:      t1 := load v^[] : F64
+16:      calc t1 (m)   ; +
+16:      return #
+17:    arm   ; ELSE
+17:      return #
+15:    endcase
+  endproc
+  proc GfQualArm.Qualified (F64)
+21:    param RO d : Frame.Data
+23:    case d
+24:    arm
+24:      v := load d.F64s.0 : SLICE OF F64   ; CASE
+24:      m := load d.F64s.1 : F64   ; CASE
+24:      t1 := load v^[] : F64
+24:      calc t1 (m)   ; +
+24:      return #
+25:    arm   ; ELSE
+25:      return #
+23:    endcase
+  endproc
+  proc GfQualArm body (<void>)
+33:    try
+      global module pool : POOL
+34:      t1 := alloc pool pool : SLICE OF F64   ; NEW
+      global module xs : SLICE OF F64
+34:      xs := t1
+35:      store xs^[] := # : F64
+36:      calc xs, #   ; Frame.Data.F64s
+      global module d : Frame.Data
+36:      d := #
+37:      t2 := lit
+37:      t3 := call GfQualArm.Bare (d) : F64   ; proc
+37:      t4 := call Fmt.FixedUtf (t3, #) : SLICE OF <u8>   ; proc
+37:      t5 := alloc frame (t2, t4)   ; concat
+37:      t6 := lit
+37:      t7 := alloc frame (t5, t6)   ; concat
+38:      t8 := call GfQualArm.Qualified (d) : F64   ; proc
+38:      t9 := call Fmt.FixedUtf (t8, #) : SLICE OF <u8>   ; proc
+38:      t10 := alloc frame (t7, t9)   ; concat
+38:      t11 := lit
+38:      t12 := alloc frame (t10, t11)   ; concat
+37:      call Io.WriteLineUtf (t12)   ; proc
+40:    handler   ; IndexError
+40:      t13 := lit
+40:      call Io.WriteLineUtf (t13)   ; proc
+41:    handler   ; ValueRange
+41:      t14 := lit
+41:      call Io.WriteLineUtf (t14)   ; proc
+33:    endtry
+  endproc

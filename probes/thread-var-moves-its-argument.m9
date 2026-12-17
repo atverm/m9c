@@ -1,0 +1,10 @@
+(* EXPECT: use of p after it was handed to a THREAD running Work at line 9 *)
+(* An owned value handed to a THREAD is moved whatever the target's
+   parameter mode.  Work takes it VAR, and the starter's write below
+   would race the thread's. *)
+MODULE m ;
+TYPE Rec = RECORD n : I64 END ;
+PROCEDURE Work (VAR r: PTR Rec) = BEGIN r.n := r.n + 1 END Work ;
+PROCEDURE F () = VAR p : PTR Rec ;
+BEGIN p := NEW (OWN, Rec) ; THREAD (Work, p) ; p.n := 8 END F ;
+END m.

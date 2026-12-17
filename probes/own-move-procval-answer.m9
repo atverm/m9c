@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Eat: cannot move p into an OWN parameter: nothing here gives it an owned pointer *)
+(* EXPECT: storage that p does not own moved into an OWN parameter *)
 (* This is dispose-procval-answer with an OWN argument for the DISPOSE:
    a procedure value answers h's field, and the answer is moved into
    Eat, which freed what h.c still held (2026-10-28).  Legal forms come

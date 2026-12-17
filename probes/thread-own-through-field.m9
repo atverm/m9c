@@ -1,4 +1,4 @@
-(* EXPECT: THREAD (Work): cannot move through a selector of b into its OWN parameter: a move takes a name that owns its pointer, and ownership is not followed into a field or an element (par 4.2) *)
+(* EXPECT: storage reached through a field or an element handed to a THREAD: ownership is not followed into one *)
 (* A THREAD whose target takes its argument OWN frees it.  Handed a
    field, `THREAD (Work, b.p)' was read as a LEND (only a bare owned
    name moved), and Work's DISPOSE freed what this thread still held

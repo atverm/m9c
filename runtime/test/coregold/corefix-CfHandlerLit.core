@@ -1,0 +1,30 @@
+  proc CfHandlerLit.Fetch (<void>)
+8:    param n : I64
+10:    calc n (#)   ; >
+10:    if #
+10:      store <exc>.0 := #
+10:      store <exc>.1 := n
+10:      raise   ; Status
+10:    end
+  endproc
+  proc CfHandlerLit body (<void>)
+14:    try
+      global module seen : I64
+15:      seen := #
+16:      call CfHandlerLit.Fetch (#)   ; proc
+18:    handler   ; Status
+18:      w := load <exc>.1 : I64   ; handler
+18:      seen := w
+18:      t1 := lit
+18:      t2 := call Fmt.I64Str (seen) : SLICE OF <u8>   ; proc
+18:      t3 := alloc frame (t1, t2)   ; concat
+18:      call Io.WriteLineUtf (t3)   ; proc
+19:    handler   ; Status
+19:      c := load <exc>.0 : I64   ; handler
+19:      w := load <exc>.1 : I64   ; handler
+19:      t4 := lit
+19:      t5 := call Fmt.I64Str (c) : SLICE OF <u8>   ; proc
+19:      t6 := alloc frame (t4, t5)   ; concat
+19:      call Io.WriteLineUtf (t6)   ; proc
+14:    endtry
+  endproc

@@ -889,11 +889,12 @@ TYPE
   END ;
 
 (* OpenConn makes a fresh connection to host:port.  The read buffer is
-   carved from `pool` the first time and kept across reconnections of
-   the same Conn, which is how a Client pays for it once. *)
+   made the first time, in the pool of the Conn's own object, and kept
+   across reconnections of the same Conn.  So a Client pays for it
+   once, and keeps it in its own pool. *)
 (* OpenConn's connectMs and readMs are a Client's limits, 0 for none
    (SetTimeout's contract). *)
-PROCEDURE OpenConn (VAR pool: POOL ; VAR c: Conn ; secure: BOOL ;
+PROCEDURE OpenConn (VAR c: Conn ; secure: BOOL ;
                     RO host: STR ; port: I64 ;
                     connectMs: I64 ; readMs: I64)
   RAISES TransportError, ValueRange =
@@ -905,7 +906,7 @@ BEGIN
   c.secure := secure ;
   c.at := 0 ; c.n := 0 ; c.eof := FALSE ; c.gotAny := FALSE ;
   c.timedOut := FALSE ;
-  IF LEN (c.buf) = 0 THEN c.buf := NEW (pool, BYTE, IoBlock) END ;
+  IF LEN (c.buf) = 0 THEN c.buf := NEW (c, BYTE, IoBlock) END ;
   IF secure THEN
     c.fd := I64 (TlsConnectMs (ADR (hz), C.Int (port), C.SSizeT (connectMs)))
   ELSE
@@ -1242,7 +1243,6 @@ PROCEDURE Follow (VAR pool: POOL ; RO url: STR ; RO accept: STR ;
                   cap: I64 ; VAR bytes: I64 ; VAR text: STR) : I64
   RAISES TransportError, Io.IOError, ValueRange, IndexError =
 VAR
-  scratch : POOL ;
   c : Conn ;
   rq : Req ;
   rs : Resp ;
@@ -1259,7 +1259,7 @@ BEGIN
   rq.cap := cap ;
   FOR hop := 0 TO MaxHop DO
     rq.host := host ; rq.port := port ; rq.path := path ; rq.cookie := ck ;
-    OpenConn (scratch, c, secure, host, port, 0, 0) ;
+    OpenConn (c, secure, host, port, 0, 0) ;
     Once (pool, c, rq, none, rs) ;
     bytes := rs.bytes ; text := rs.text ;
     IF rs.status < 300 OR rs.status > 399 OR Text.BLen (rs.loc) = 0 THEN
@@ -1309,7 +1309,7 @@ BEGIN
   rq.body := none ; rq.toFile := FALSE ; rq.toSink := TRUE ;
   rq.keepHdrs := FALSE ; rq.keep := FALSE ; rq.cap := 0 ;
   sink := body ;
-  OpenConn (scratch, c, secure, host, port, 0, 0) ;
+  OpenConn (c, secure, host, port, 0, 0) ;
   Once (scratch, c, rq, sink, rs) ;
   bodyLen := rs.bytes ;
   RETURN rs.status
@@ -1344,7 +1344,6 @@ PROCEDURE Request (VAR pool: POOL ; RO method: STR ; RO url: STR ;
   : SLICE OF BYTE
   RAISES TransportError, ValueRange =
 VAR
-  scratch : POOL ;
   c : Conn ;
   rq : Req ;
   rs : Resp ;
@@ -1360,7 +1359,7 @@ BEGIN
   rq.accept := '' ; rq.cookie := '' ; rq.dest := '' ;
   rq.toFile := FALSE ; rq.toSink := FALSE ; rq.keepHdrs := TRUE ;
   rq.keep := FALSE ; rq.cap := cap ;
-  OpenConn (scratch, c, secure, host, port, 0, 0) ;
+  OpenConn (c, secure, host, port, 0, 0) ;
   Once (pool, c, rq, none, rs) ;
   status := rs.status ; respHeaders := rs.hdrs ;
   (* the accumulator holds octets, one per scalar *)
@@ -1394,7 +1393,7 @@ BEGIN
   rq.keep := FALSE ; rq.cap := 0 ;
   s := NEW (pool, Stream) ;
   s.c.fd := -1 ;
-  OpenConn (pool, s.c, secure, host, port, 0, 0) ;
+  OpenConn (s.c, secure, host, port, 0, 0) ;
   ok := FALSE ;
   BEGIN
     Head (pool, s.c, rq, rs, fr) ;
@@ -1909,7 +1908,15 @@ END Grow ;
 
 (* Store puts one Set-Cookie line (after the header name) into the
    jar, RFC 6265 5.2 and 5.3 as the definition states them. *)
-PROCEDURE Store (VAR pool: POOL ; VAR cl: PTR Client ; RO line: STR ;
+(* Own answers a copy of s in the pool of the client cl.  What the
+   client keeps across requests lives there, never in the pool of one
+   request. *)
+PROCEDURE Own (VAR cl: PTR Client ; RO s: STR) : STR =
+BEGIN
+  RETURN UTF (cl, s)
+END Own ;
+
+PROCEDURE Store (VAR cl: PTR Client ; RO line: STR ;
                  RO host: STR ; RO reqPath: STR ; now: F64)
   RAISES ValueRange =
 VAR
@@ -1985,10 +1992,10 @@ BEGIN
     IF k >= 0 THEN Remove (cl, k) END ;
     RETURN
   END ;
-  ck.name := Cat1 (pool, name) ;
-  ck.value := Cat1 (pool, value) ;
-  ck.domain := Cat1 (pool, domain) ;
-  ck.path := Cat1 (pool, path) ;
+  ck.name := Own (cl, name) ;
+  ck.value := Own (cl, value) ;
+  ck.domain := Own (cl, domain) ;
+  ck.path := Own (cl, path) ;
   ck.hostOnly := hostOnly ; ck.secure := secure ; ck.expires := expires ;
   IF k >= 0 THEN
     cl.cookies[k] := ck ;
@@ -2117,9 +2124,9 @@ BEGIN
     IF NOT cl.open OR cl.c.fd < 0 OR cl.secure # secure OR cl.port # port OR
        NOT EqNoCase (cl.host, host) THEN
       IF cl.open THEN CloseConn (cl.c) ; cl.open := FALSE END ;
-      OpenConn (pool, cl.c, secure, host, port, cl.connectMs, cl.readMs) ;
+      OpenConn (cl.c, secure, host, port, cl.connectMs, cl.readMs) ;
       cl.open := TRUE ; cl.secure := secure ; cl.port := port ;
-      cl.host := Cat1 (pool, host) ;
+      cl.host := Own (cl, host) ;
       fresh := TRUE
     ELSE
       (* nothing of the last response may be left unread; anything
@@ -2140,7 +2147,7 @@ BEGIN
     i := k ;
     WHILE i < Text.BLen (rs.hdrs) AND I64 (Text.BAt (rs.hdrs, i)) # 10 DO i := i + 1 END ;
     IF HeaderIs (SLICE (rs.hdrs, k, i - k), 'set-cookie:') THEN
-      Store (pool, cl, HeaderVal (SLICE (rs.hdrs, k, i - k), 11), host,
+      Store (cl, HeaderVal (SLICE (rs.hdrs, k, i - k), 11), host,
              path, now)
     END ;
     k := i + 1
@@ -2264,13 +2271,12 @@ PROCEDURE Shot (VAR pool: POOL ; RO rq: Req ; secure: BOOL ; port: I64 ;
                 VAR why: STR) : BOOL
   RAISES Io.IOError, ValueRange, IndexError =
 VAR
-  scratch : POOL ;
   c : Conn ;
   none : SLICE OF BYTE ;
 BEGIN
   made := FALSE ;
   answered := FALSE ;
-  OpenConn (scratch, c, secure, rq.host, port, 0, 0) ;
+  OpenConn (c, secure, rq.host, port, 0, 0) ;
   made := TRUE ;
   Once (pool, c, rq, none, rs) ;
   RETURN TRUE

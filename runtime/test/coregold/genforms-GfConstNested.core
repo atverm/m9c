@@ -1,0 +1,38 @@
+  proc GfConstNested body (<void>)
+    global const K : 
+22:    t1 := load K.s.a : I64
+22:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+22:    t3 := lit
+22:    t4 := alloc frame (t2, t3)   ; concat
+22:    t5 := load K.b : I64
+22:    t6 := call Fmt.I64Str (t5) : SLICE OF <u8>   ; proc
+22:    t7 := alloc frame (t4, t6)   ; concat
+22:    t8 := lit
+22:    t9 := alloc frame (t7, t8)   ; concat
+22:    t10 := load K.s.t : SLICE OF <u8>
+22:    t11 := alloc frame (t9, t10)   ; concat
+22:    t12 := lit
+22:    t13 := alloc frame (t11, t12)   ; concat
+    global const Rows : 
+23:    t14 := load Rows[].s.a : I64
+23:    t15 := call Fmt.I64Str (t14) : SLICE OF <u8>   ; proc
+23:    t16 := alloc frame (t13, t15)   ; concat
+23:    t17 := lit
+23:    t18 := alloc frame (t16, t17)   ; concat
+23:    t19 := load K.u : SLICE OF <u8>
+23:    t20 := alloc frame (t18, t19)   ; concat
+23:    t21 := lit
+23:    t22 := alloc frame (t20, t21)   ; concat
+23:    t23 := load Rows[].s.t : SLICE OF <u8>
+23:    t24 := alloc frame (t22, t23)   ; concat
+23:    t25 := lit
+23:    t26 := alloc frame (t24, t25)   ; concat
+24:    t27 := load Rows[].b : I64
+24:    t28 := call Fmt.I64Str (t27) : SLICE OF <u8>   ; proc
+24:    t29 := alloc frame (t26, t28)   ; concat
+24:    t30 := lit
+24:    t31 := alloc frame (t29, t30)   ; concat
+24:    t32 := load Rows[].u : SLICE OF <u8>
+24:    t33 := alloc frame (t31, t32)   ; concat
+22:    call Io.WriteLineUtf (t33)   ; proc
+  endproc

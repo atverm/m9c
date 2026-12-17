@@ -1,0 +1,12 @@
+# regions.safe: review repros the generator made safe.  The checker
+# accepts each; regions.sh runs it under the sanitizers and holds its
+# last line to the text after the name.
+R9CtorRootGrow 200 1.5
+R7GrowCopy abcdefghijabcdefghijabcdefghij
+R9VarReseat 200 150
+R9BinderGrow 200 150
+R9FieldAdopt table 9 9 10 col 11
+R9SplitViews bc
+R9TreeText 844
+R9LocalNoInGrow 532
+R9BinderValueGrow 532

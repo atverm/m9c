@@ -1,0 +1,55 @@
+  proc GfDepthRow.Fill (I64)
+17:    param VAR pool : POOL
+17:    param n : I64
+17:    param m : I64
+    local rows : SLICE OF SLICE OF SLICE OF <u8>
+    local row : SLICE OF SLICE OF <u8>
+    local r : I64
+    local i : I64
+23:    t1 := alloc pool pool : SLICE OF SLICE OF SLICE OF <u8>   ; NEW
+23:    rows := t1
+24:    calc n (#)   ; -
+24:    r := calc # (#)   ; FOR
+24:    loop   ; FOR
+24:      if #
+25:        t2 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+25:        row := t2
+26:        calc m (#)   ; -
+26:        i := calc # (#)   ; FOR
+26:        loop   ; FOR
+26:          if #
+26:            t3 := lit
+26:            store row^[] := t3 : SLICE OF <u8>
+26:          else
+26:            exit
+26:          end
+26:        endloop
+27:        store rows^[] := row : SLICE OF SLICE OF <u8>
+24:      else
+24:        exit
+24:      end
+24:    endloop
+29:    t4 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+29:    calc n (#)   ; -
+29:    calc m (#)   ; -
+29:    store rows^[][] := t4 : SLICE OF <u8>
+30:    calc n (#)   ; -
+30:    calc m (#)   ; -
+30:    t5 := load rows^[][] : SLICE OF <u8>
+30:    t6 := call Text.BLen (t5) : I64   ; proc
+30:    t7 := load rows^[][] : SLICE OF <u8>
+30:    t8 := call Text.BLen (t7) : I64   ; proc
+30:    calc t6 (t8)   ; +
+30:    return #
+  endproc
+  proc GfDepthRow body (<void>)
+34:    try
+      global module pool : POOL
+35:      t1 := call GfDepthRow.Fill (pool, #, #) : I64   ; proc
+35:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+35:      call Io.WriteLineUtf (t2)   ; proc
+37:    handler   ; IndexError
+37:      t3 := lit
+37:      call Io.WriteLineUtf (t3)   ; proc
+34:    endtry
+  endproc

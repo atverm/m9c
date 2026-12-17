@@ -1,4 +1,4 @@
-(* EXPECT: argument 2 of Keep: a KEPT parameter cannot take an allocation in pool sp -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T) *)
+(* EXPECT: storage of this activation (an allocation in pool sp) stored into VAR parameter out, which the callee fills: m.Keep *)
 (* A KEPT argument holds a local pool's storage, and another argument
    is a frame value too, so the keeper exemption let it pass.  But the
    call also hands over the caller's VAR record, and the callee kept the

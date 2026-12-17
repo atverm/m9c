@@ -1,0 +1,123 @@
+MODULE CfHiddenPool ;
+(* The pool behind a VAR argument is named from the argument's root, and
+   DISPOSE needs an owner.  These shapes are safe, and the interpreter
+   finds nothing in them.  Each was a false finding while the two rules
+   were built (2026-12-10): Logger.Key, Parse.Bump, Xml.StartTagEv, and
+   GfShareRetMod for the handle. *)
+IMPORT Io, Fmt, DynStr ;
+TYPE
+  Tok = RECORD text : STR ; kind : I64 END ;
+  Attr = RECORD name : STR END ;
+  Reader = RECORD cur : Tok ; names : SLICE OF STR ; n : I64 END ;
+  Node = RECORD v : I64 END ;
+  Cell = RECORD v : I64 END [SHARABLE] ;
+VAR
+  mp : POOL ;
+  line : PTR DynStr.DString IN mp ;
+  rd : PTR Reader IN mp ;
+  gh : SHARED PTR Node ;
+
+(* A module variable declared IN a module pool is grown by a callee: the
+   pool the call names is the module's. *)
+PROCEDURE Key (RO k: STR) =
+BEGIN
+  DynStr.Append (line, k)
+END Key ;
+
+(* A component is filled through a VAR parameter.  The new value is
+   adopted into the pool that came with r. *)
+PROCEDURE Next (VAR t: Tok ; k: I64) =
+VAR n : Tok ;
+BEGIN
+  n.text := 'tok ' + Fmt.I64Str (k) ;
+  n.kind := k ;
+  t := n
+END Next ;
+
+PROCEDURE Bump (VAR r: PTR Reader) =
+BEGIN
+  Next (r.cur, 3)
+END Bump ;
+
+(* An allocation in the pool of a VAR parameter holds what the parameter
+   leads to: to the callee the two are one place. *)
+PROCEDURE Names (VAR r: PTR Reader) : I64 RAISES IndexError =
+VAR a : SLICE OF Attr ; i : I64 ;
+BEGIN
+  a := NEW (r, Attr, r.n + 1) ;
+  FOR i := 0 TO r.n - 1 DO a[i].name := r.names[i] END ;
+  RETURN LEN (a)
+END Names ;
+
+(* An owner disposes what it allocated, and an OWN parameter what it was
+   given. *)
+PROCEDURE Eat (OWN a: PTR Node) =
+BEGIN
+  DISPOSE (a)
+END Eat ;
+
+PROCEDURE Own () =
+VAR p, q : PTR Node ;
+BEGIN
+  p := NEW (OWN, Node) ;
+  p.v := 1 ;
+  DISPOSE (p) ;
+  q := NEW (OWN, Node) ;
+  Eat (q)
+END Own ;
+
+(* A SHARED handle answered carries a count of its own, and the caller
+   drops that count. *)
+PROCEDURE Get () : SHARED PTR Node =
+BEGIN
+  RETURN gh
+END Get ;
+
+PROCEDURE Drop () =
+VAR x : SHARED PTR Node ;
+BEGIN
+  x := Get () ;
+  DISPOSE (x)
+END Drop ;
+
+(* A handle a thread was handed is the thread's.  The name is the
+   starter's again once it holds a new handle. *)
+PROCEDURE Work (h : SHARED PTR Cell) =
+BEGIN
+  Io.WriteLine (Fmt.I64Str (h.v))
+END Work ;
+
+PROCEDURE Again () =
+VAR p, q : PTR Cell ; h : SHARED PTR Cell ;
+BEGIN
+  p := NEW (OWN, Cell) ;
+  p.v := 5 ;
+  h := SHARED (p) ;
+  THREAD (Work, h) ;
+  q := NEW (OWN, Cell) ;
+  h := SHARED (q) ;
+  DISPOSE (h)
+END Again ;
+
+PROCEDURE Start () =
+VAR o : PTR Node ;
+BEGIN
+  o := NEW (OWN, Node) ;
+  o.v := 41 ;
+  gh := SHARED (o)
+END Start ;
+
+BEGIN
+  line := DynStr.New (mp) ;
+  rd := NEW (mp, Reader) ;
+  rd.names := NEW (mp, STR, 2) ;
+  rd.n := 0 ;
+  Key ('a') ;
+  Bump (rd) ;
+  Own () ;
+  Start () ;
+  Drop () ;
+  Io.WriteLine (Fmt.I64Str (Names (rd)) + ' ' + rd.cur.text + ' ' + Fmt.I64Str (gh.v))
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfHiddenPool.

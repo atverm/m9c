@@ -1,0 +1,7 @@
+(* EXPECT: storage that p does not own moved into an OWN parameter *)
+MODULE m ;
+TYPE R = RECORD v : I64 END ;
+PROCEDURE Eat (OWN p: PTR R) = BEGIN DISPOSE (p) END Eat ;
+PROCEDURE F () = VAR p : PTR R ;
+BEGIN p := NEW (R) ; Eat (p) END F ;
+END m.

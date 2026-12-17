@@ -1,0 +1,58 @@
+MODULE R9VarReseat ;
+
+(* The checker accepts this, and it was unsafe up to m9c 0.30.1: ASan
+   reported heap-use-after-free.  Found by the core interpreter in an
+   application on 2026-12-11 (an Order.Coverage procedure). *)
+(* Make gives its VAR pointer parameter a new object in the module's
+   pool and grows it.  The caller's local was empty at the call, so the
+   hidden pool was the caller's frame, and the growth died with it.
+   The call asks the block map now where the object was carved. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Json ;
+IMPORT Text ;
+
+VAR
+  pool : POOL ;
+  keep : PTR Json.Node IN pool ;
+
+PROCEDURE Make (VAR KEPT g: PTR Json.Node)
+  RAISES Json.TypeMismatch, ValueRange =
+VAR i : I64 ; n : PTR Json.Node IN pool ;
+BEGIN
+  g := Json.NewArrIn (pool) ;
+  FOR i := 0 TO 199 DO n := Json.NewI64In (pool, i) ; Json.Add (g, n) END
+END Make ;
+
+PROCEDURE Build ()
+  RAISES Json.TypeMismatch, ValueRange =
+VAR g : PTR Json.Node ;
+BEGIN
+  Make (g) ;
+  Json.Set (keep, 'gaps', g)
+END Build ;
+
+PROCEDURE Noise (n: I64) : I64 =
+VAR
+  s : STR ;
+  i : I64 ;
+BEGIN
+  s := '' ;
+  FOR i := 0 TO n DO s := s + 'zzzzzzzzzzzzzzzz' END ;
+  RETURN Text.BLen (s)
+END Noise ;
+
+BEGIN
+  keep := Json.NewObjIn (pool) ;
+  Build () ;
+  Io.WriteLine (Fmt.I64Str (Noise (2000))) ;
+  IF Json.Field (keep, 'gaps') IS SOME a THEN
+    Io.WriteLine (Fmt.I64Str (Json.Count (a)) + ' ' +
+                  Fmt.I64Str (Json.AsI64 (Json.Item (a, 150))))
+  END
+EXCEPT
+| Json.TypeMismatch (m) : Io.WriteLine ('type')
+| ValueRange : Io.WriteLine ('range')
+| IndexError : Io.WriteLine ('index')
+END R9VarReseat.

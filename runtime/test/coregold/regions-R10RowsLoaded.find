@@ -1,0 +1,3 @@
+R10RowsLoaded.Gather: 32: frame: storage of this activation (an allocation in pool scratch) stored into what keys leads to
+R10RowsLoaded body: 42: unknown: storage nothing is known of stored into module variable keys, which the callee fills: R10RowsLoaded.Gather
+

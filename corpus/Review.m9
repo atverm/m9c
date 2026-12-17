@@ -163,7 +163,7 @@ END IsPool ;
    decide it (report par 10, item 6).  This page has the tree and no
    scopes, so the tree is asked: a predeclared type, a type one of
    the file's units declares, or a name qualified by a module the
-   file imports.  Like Sem.NewIsFrameIn it does not know a
+   file imports.  It does not know a
    procedure's own names, so a local that shadows a type of its
    module reads as the type.  Until 2026-10-02 every NEW with two
    arguments was counted as a pool's, and Frame's page said 0 in the

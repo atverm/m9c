@@ -1,0 +1,93 @@
+  proc CfLentOwnList.Count (I64)
+11:    param RO h : SLICE OF SLICE OF <u8>
+13:    calc h   ; LEN
+13:    return #
+  endproc
+  proc CfLentOwnList.Load (CfLentOwnList.Table)
+16:    param VAR pool : POOL
+16:    param n : I64
+    local scratch : POOL
+    local years : SLICE OF CfLentOwnList.Table
+    local t : CfLentOwnList.Table
+    local d : CfLentOwnList.Table
+    local y : I64
+    local k : I64
+    local header : SLICE OF SLICE OF <u8>
+    local lines : SLICE OF SLICE OF <u8>
+    local text : SLICE OF <u8>
+25:    t1 := alloc pool scratch : SLICE OF CfLentOwnList.Table   ; NEW
+25:    years := t1
+26:    calc n (#)   ; -
+26:    y := calc # (#)   ; FOR
+26:    loop   ; FOR
+26:      if #
+27:        t2 := lit
+27:        t3 := call Fmt.I64Str (y) : SLICE OF <u8>   ; proc
+27:        t4 := alloc frame (t2, t3)   ; concat
+27:        t5 := call Text.KeepUtf (scratch, t4) : SLICE OF <u8>   ; proc
+27:        text := t5
+28:        t6 := alloc pool scratch : SLICE OF SLICE OF <u8>   ; NEW
+28:        header := t6
+29:        t7 := alloc pool scratch : SLICE OF SLICE OF <u8>   ; NEW
+29:        lines := t7
+30:        store lines^[] := text : SLICE OF <u8>
+31:        t8 := load lines^[] : SLICE OF <u8>
+31:        store header^[] := t8 : SLICE OF <u8>
+32:        t9 := call CfLentOwnList.Count (header) : I64   ; proc
+32:        calc # (t9)   ; +
+32:        store t.n := # : I64
+33:        t10 := alloc pool pool : SLICE OF CfLentOwnList.Col   ; NEW
+33:        store t.c := t10 : SLICE OF CfLentOwnList.Col
+34:        t11 := alloc pool pool : SLICE OF F64   ; NEW
+34:        store t^.c[].v := t11 : SLICE OF F64
+35:        store t^.c[].v[] := # : F64
+36:        store years^[] := t : CfLentOwnList.Table
+26:      else
+26:        exit
+26:      end
+26:    endloop
+38:    store d.n := # : I64
+39:    t12 := alloc pool pool : SLICE OF CfLentOwnList.Col   ; NEW
+39:    store d.c := t12 : SLICE OF CfLentOwnList.Col
+40:    calc n (#)   ; -
+40:    y := calc # (#)   ; FOR
+40:    loop   ; FOR
+40:      if #
+41:        t13 := load years^[] : CfLentOwnList.Table
+41:        t := t13
+42:        t14 := load t.c : SLICE OF CfLentOwnList.Col
+42:        calc t14   ; LEN
+42:        k := calc # (#)   ; FOR
+42:        loop   ; FOR
+42:          if #
+43:            t15 := load t^.c[].v : SLICE OF F64
+43:            store d^.c[].v := t15 : SLICE OF F64
+42:          else
+42:            exit
+42:          end
+42:        endloop
+45:        t16 := load d.n : I64
+45:        t17 := load t.n : I64
+45:        calc t16 (t17)   ; +
+45:        store d.n := # : I64
+40:      else
+40:        exit
+40:      end
+40:    endloop
+47:    return d
+  endproc
+  proc CfLentOwnList body (<void>)
+    global module pool : POOL
+54:    t1 := call CfLentOwnList.Load (pool, #) : CfLentOwnList.Table   ; proc
+    global module d : CfLentOwnList.Table
+54:    d := t1
+55:    t2 := load d.n : I64
+55:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+55:    t4 := lit
+55:    t5 := alloc frame (t3, t4)   ; concat
+55:    t6 := load d^.c[].v : SLICE OF F64
+55:    calc t6   ; LEN
+55:    t7 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+55:    t8 := alloc frame (t5, t7)   ; concat
+55:    call Io.WriteLineUtf (t8)   ; proc
+  endproc

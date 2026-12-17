@@ -1,0 +1,54 @@
+  proc CfPlotCopy.Layer (<void>)
+    local xs : SLICE OF F64
+    local ys : SLICE OF F64
+    local err : SLICE OF F64
+    local i : I64
+12:    try
+13:      t1 := alloc frame : SLICE OF F64   ; NEW
+13:      xs := t1
+14:      t2 := alloc frame : SLICE OF F64   ; NEW
+14:      ys := t2
+15:      t3 := alloc frame : SLICE OF F64   ; NEW
+15:      err := t3
+16:      i := calc # (#)   ; FOR
+16:      loop   ; FOR
+16:        if #
+17:          calc i   ; F64
+17:          store xs^[] := # : F64
+18:          calc i (i)   ; *
+18:          store ys^[] := # : F64
+19:          store err^[] := # : F64
+16:        else
+16:          exit
+16:        end
+16:      endloop
+21:      call Plot.SetDots (xs, ys)   ; proc
+22:      t4 := lit
+22:      call Plot.AddBars (xs, ys, #, t4)   ; proc
+23:      call Plot.SetBarErrors (#, err)   ; proc
+25:    handler   ; ValueRange
+25:      t5 := lit
+25:      call Io.WriteLineUtf (t5)   ; proc
+12:    endtry
+  endproc
+  proc CfPlotCopy.Show (<void>)
+    local svg : SLICE OF <u8>
+30:    try
+31:      call Plot.ClearFigure   ; proc
+32:      call CfPlotCopy.Layer   ; proc
+33:      t1 := lit
+33:      t2 := lit
+33:      t3 := lit
+33:      t4 := call Plot.Render (t1, t2, t3) : SLICE OF <u8>   ; proc
+33:      svg := t4
+34:      t5 := call Text.BLen (svg) : I64   ; proc
+34:      t6 := call Fmt.I64Str (t5) : SLICE OF <u8>   ; proc
+34:      call Io.WriteLineUtf (t6)   ; proc
+36:    handler   ; ValueRange
+36:      t7 := lit
+36:      call Io.WriteLineUtf (t7)   ; proc
+30:    endtry
+  endproc
+  proc CfPlotCopy body (<void>)
+40:    call CfPlotCopy.Show   ; proc
+  endproc

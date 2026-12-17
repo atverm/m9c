@@ -1,0 +1,89 @@
+  proc CfOwnVector.Line (<void>)
+17:    param RO x : SLICE OF F64
+17:    param VAR slope : F64
+17:    param VAR icpt : F64
+19:    slope := #
+19:    icpt := #
+  endproc
+  proc CfOwnVector.Fits (SLICE OF CfOwnVector.Fit)
+22:    param VAR pool : POOL
+22:    param n : I64
+    local scratch : POOL
+    local out : SLICE OF CfOwnVector.Fit
+    local fits : SLICE OF CfOwnVector.Fit
+    local f : CfOwnVector.Fit
+    local names : SLICE OF SLICE OF <u8>
+    local k : I64
+31:    t1 := alloc pool scratch : SLICE OF CfOwnVector.Fit   ; NEW
+31:    out := t1
+32:    t2 := alloc pool scratch : SLICE OF SLICE OF <u8>   ; NEW
+32:    names := t2
+33:    calc n (#)   ; -
+33:    k := calc # (#)   ; FOR
+33:    loop   ; FOR
+33:      if #
+34:        t3 := lit
+34:        t4 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+34:        t5 := alloc frame (t3, t4)   ; concat
+34:        t6 := call Text.KeepUtf (scratch, t5) : SLICE OF <u8>   ; proc
+34:        store names^[] := t6 : SLICE OF <u8>
+35:        calc n (k)   ; -
+35:        t7 := load names^[] : SLICE OF <u8>
+35:        t8 := call Text.BLen (t7) : I64   ; proc
+35:        calc # (t8)   ; +
+35:        store f.when := # : I64
+36:        t9 := alloc pool pool : SLICE OF F64   ; NEW
+36:        store f.vals := t9 : SLICE OF F64
+37:        calc k   ; F64
+37:        store f^.vals[] := # : F64
+38:        t10 := load f.vals : SLICE OF F64
+38:        t11 := load f.slope : F64
+38:        t12 := load f.icpt : F64
+38:        call CfOwnVector.Line (t10, t11, t12)   ; proc
+39:        store out^[] := f : CfOwnVector.Fit
+33:      else
+33:        exit
+33:      end
+33:    endloop
+41:    t13 := alloc pool pool : SLICE OF CfOwnVector.Fit   ; NEW
+41:    fits := t13
+42:    calc n (#)   ; -
+42:    k := calc # (#)   ; FOR
+42:    loop   ; FOR
+42:      if #
+42:        calc n (#)   ; -
+42:        calc # (k)   ; -
+42:        t14 := load out^[] : CfOwnVector.Fit
+42:        store fits^[] := t14 : CfOwnVector.Fit
+42:      else
+42:        exit
+42:      end
+42:    endloop
+43:    return fits
+  endproc
+  proc CfOwnVector.Run (<void>)
+46:    param VAR pool : POOL
+    local fits : SLICE OF CfOwnVector.Fit
+49:    t1 := call CfOwnVector.Fits (pool, #) : SLICE OF CfOwnVector.Fit   ; proc
+49:    fits := t1
+50:    t2 := load fits^[].when : I64
+50:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+50:    t4 := lit
+50:    t5 := alloc frame (t3, t4)   ; concat
+50:    t6 := load fits^[].vals[] : F64
+50:    t7 := call Fmt.Short (t6) : SLICE OF <u8>   ; proc
+50:    t8 := alloc frame (t5, t7)   ; concat
+50:    call Io.WriteLineUtf (t8)   ; proc
+  endproc
+  proc CfOwnVector body (<void>)
+54:    try
+      global module pool : POOL
+55:      call CfOwnVector.Run (pool)   ; proc
+57:    handler   ; ValueRange
+57:      t1 := lit
+57:      call Io.WriteLineUtf (t1)   ; proc
+58:    handler   ; IndexError
+58:      t2 := lit
+58:      call Io.WriteLineUtf (t2)   ; proc
+54:    endtry
+  endproc

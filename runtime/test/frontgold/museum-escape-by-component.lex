@@ -127,7 +127,19 @@
 32:19 Comma ,
 32:21 IntLit 3
 32:22 RParen )
-33:1 END END
-33:5 Ident Canvas
-33:11 Dot .
-34:1 EOF 
+33:1 EXCEPT EXCEPT
+34:1 Bar |
+34:3 Ident ValueRange
+34:14 Colon :
+34:16 Ident out
+34:20 Assign :=
+34:23 NEW NEW
+34:27 LParen (
+34:28 Ident BYTE
+34:32 Comma ,
+34:34 IntLit 0
+34:35 RParen )
+35:1 END END
+35:5 Ident Canvas
+35:11 Dot .
+36:1 EOF 

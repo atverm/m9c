@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Eat: cannot move through a selector of b into an OWN parameter *)
+(* EXPECT: storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one *)
 (* This is own-move-through-field through a VAR parameter.  `Steal (VAR
    b: B)' moving b.p into Eat freed what the CALLER's record still held;
    no use in this procedure shows it (2026-10-28).  Legal forms first:

@@ -1,0 +1,21 @@
+MODULE CrFieldBelow ;
+
+(* The checker refuses this, and the interpreter must find it.  The
+   vector v lies in the caller's pool and holds a string built in this
+   frame.  It is left in a field of the VAR record.  The exit tests the
+   pointer in the field: it lies in the pool, so the frame is handed to
+   nobody.  The counterpart that is accepted is
+   corefix/CfFieldAdopt.m9, where the value in the field is itself
+   built in the frame. *)
+TYPE Tab = RECORD lines : SLICE OF STR END ;
+
+PROCEDURE Fill (VAR pool: POOL ; VAR t: Tab ; RO a: STR ; RO b: STR) RAISES IndexError =
+VAR v : SLICE OF STR ;
+BEGIN
+  v := NEW (pool, STR, 2) ;
+  v[0] := a + b ;
+  t.lines := v
+END Fill ;
+
+BEGIN
+END CrFieldBelow.

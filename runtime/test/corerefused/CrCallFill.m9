@@ -1,0 +1,53 @@
+MODULE CrCallFill ;
+
+(* The checker refuses this, and the core's interpreter must find it
+   (coregold): the finding in Run is the one that counts.  Fill
+   stores the vector v into the caller's record r.  Leak loads it
+   back as al, stores the borrowed string s through al, and the
+   string leaves through v into the module variable.  The vector
+   loaded is cut down to the storage holding references that r
+   reaches.  The summary of Fill must have added the vector to that
+   storage at the call, or al refers to nothing. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+
+TYPE
+  Rec = RECORD
+    v : SLICE OF STR ;
+  END ;
+
+VAR
+  kept : STR ;
+
+PROCEDURE Fill (VAR r: Rec ; KEPT v: SLICE OF STR) =
+BEGIN
+  r.v := v
+END Fill ;
+
+PROCEDURE Leak (RO s: STR) RAISES IndexError =
+VAR
+  p : POOL ;
+  v, al : SLICE OF STR ;
+  r : Rec ;
+BEGIN
+  v := NEW (p, STR, 2) ;
+  Fill (r, v) ;
+  al := r.v ;
+  al[0] := s ;
+  kept := v[0]
+END Leak ;
+
+PROCEDURE Run (n: I64) RAISES IndexError =
+VAR s : STR ;
+BEGIN
+  s := 'made in a frame ' + Fmt.I64Str (n) ;
+  Leak (s)
+END Run ;
+
+BEGIN
+  Run (1) ;
+  Io.WriteLine (kept)
+EXCEPT
+| IndexError : Io.WriteLine ('failed')
+END CrCallFill.

@@ -1,0 +1,56 @@
+  proc CfRowsHold.Fill (<void>)
+9:    param VAR pool : POOL
+9:    param VAR out : SLICE OF SLICE OF <u8>
+11:    t1 := lit
+11:    t2 := call Text.KeepUtf (pool, t1) : SLICE OF <u8>   ; proc
+11:    store out^[] := t2 : SLICE OF <u8>
+  endproc
+  proc CfRowsHold.Gather (I64)
+14:    param VAR pool : POOL
+14:    param VAR keys : SLICE OF SLICE OF <u8>
+    local scratch : POOL
+    local tk : SLICE OF SLICE OF SLICE OF <u8>
+    local k : I64
+20:    t1 := alloc pool scratch : SLICE OF SLICE OF SLICE OF <u8>   ; NEW
+20:    tk := t1
+21:    k := calc # (#)   ; FOR
+21:    loop   ; FOR
+21:      if #
+22:        t2 := alloc pool scratch : SLICE OF SLICE OF <u8>   ; NEW
+22:        store tk^[] := t2 : SLICE OF SLICE OF <u8>
+23:        t3 := load tk^[] : SLICE OF SLICE OF <u8>
+23:        call CfRowsHold.Fill (pool, t3)   ; proc
+23:        store tk^[] := t3 : SLICE OF SLICE OF <u8>   ; VAR
+21:      else
+21:        exit
+21:      end
+21:    endloop
+25:    t4 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+25:    keys := t4
+26:    k := calc # (#)   ; FOR
+26:    loop   ; FOR
+26:      if #
+27:        t5 := load tk^[][] : SLICE OF <u8>
+27:        store keys^[] := t5 : SLICE OF <u8>
+26:      else
+26:        exit
+26:      end
+26:    endloop
+29:    return #
+  endproc
+  proc CfRowsHold body (<void>)
+36:    try
+      global module pool : POOL
+      global module keys : SLICE OF SLICE OF <u8>
+37:      t1 := call CfRowsHold.Gather (pool, keys) : I64   ; proc
+      global module n : I64
+37:      n := t1
+38:      t2 := load keys^[] : SLICE OF <u8>
+38:      t3 := load keys^[] : SLICE OF <u8>
+38:      t4 := alloc frame (t2, t3)   ; concat
+38:      call Io.WriteLineUtf (t4)   ; proc
+40:    handler   ; IndexError
+40:      t5 := lit
+40:      call Io.WriteLineUtf (t5)   ; proc
+36:    endtry
+  endproc

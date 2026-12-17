@@ -1,0 +1,3 @@
+R8SharedThread.Run: 20: own: DISPOSE of h, which a thread or a task was handed
+R8SharedThread.Run: 20: own: h is disposed here, and storage derived from it was kept at line 19
+

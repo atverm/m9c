@@ -1,0 +1,15 @@
+  proc GfRaiseStr1.Fire (<void>)
+18:    t1 := lit
+18:    store <exc>.0 := t1
+18:    raise   ; Said
+  endproc
+  proc GfRaiseStr1 body (<void>)
+21:    try
+22:      call GfRaiseStr1.Fire   ; proc
+24:    handler   ; Said
+24:      s := load <exc>.0 : SLICE OF <u8>   ; handler
+24:      t1 := lit
+24:      t2 := alloc frame (t1, s)   ; concat
+24:      call Io.WriteLineUtf (t2)   ; proc
+21:    endtry
+  endproc

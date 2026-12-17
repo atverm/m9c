@@ -1,0 +1,65 @@
+  proc R9DeepStoreAlias.Get (SLICE OF I64)
+17:    param n : I64
+    local sc : POOL
+    local tk : SLICE OF SLICE OF SLICE OF I64
+    local row : SLICE OF SLICE OF I64
+    local c : SLICE OF I64
+24:    t1 := alloc pool sc : SLICE OF SLICE OF SLICE OF I64   ; NEW
+24:    tk := t1
+25:    t2 := alloc pool sc : SLICE OF SLICE OF I64   ; NEW
+25:    row := t2
+26:    store tk^[] := row : SLICE OF SLICE OF I64
+27:    t3 := alloc pool sc : SLICE OF I64   ; NEW
+27:    c := t3
+28:    store c^[] := n : I64
+29:    store tk^[][] := c : SLICE OF I64
+30:    t4 := load row^[] : SLICE OF I64
+30:    return t4
+  endproc
+  proc R9DeepStoreAlias.Churn (I64)
+33:    param n : I64
+    local s : SLICE OF <u8>
+    local i : I64
+36:    t1 := lit
+36:    s := t1
+37:    i := calc # (n)   ; FOR
+37:    loop   ; FOR
+37:      if #
+37:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+37:        t3 := alloc frame (s, t2)   ; concat
+37:        t4 := lit
+37:        t5 := alloc frame (t3, t4)   ; concat
+37:        s := t5
+37:      else
+37:        exit
+37:      end
+37:    endloop
+38:    t6 := call Text.BLen (s) : I64   ; proc
+38:    return t6
+  endproc
+  proc R9DeepStoreAlias.Run (<void>)
+    local s : SLICE OF I64
+    local k : I64
+44:    t1 := call R9DeepStoreAlias.Get (#) : SLICE OF I64   ; proc
+44:    s := t1
+45:    t2 := call R9DeepStoreAlias.Churn (#) : I64   ; proc
+45:    k := t2
+46:    t3 := load s^[] : I64
+46:    t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+46:    t5 := lit
+46:    t6 := alloc frame (t4, t5)   ; concat
+46:    t7 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+46:    t8 := alloc frame (t6, t7)   ; concat
+46:    call Io.WriteLineUtf (t8)   ; proc
+  endproc
+  proc R9DeepStoreAlias body (<void>)
+49:    try
+50:      call R9DeepStoreAlias.Run   ; proc
+52:    handler   ; ValueRange
+52:      t1 := lit
+52:      call Io.WriteLineUtf (t1)   ; proc
+53:    handler   ; IndexError
+53:      t2 := lit
+53:      call Io.WriteLineUtf (t2)   ; proc
+49:    endtry
+  endproc

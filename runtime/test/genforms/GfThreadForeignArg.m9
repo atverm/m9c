@@ -1,0 +1,37 @@
+MODULE GfThreadForeignArg ;
+
+(* WANT: 2 *)
+
+(* A worker hands a C field of its record to a FROM-imported C
+   procedure.  A C pointer carries no M9 pool, so nothing grows in the
+   pool both threads' records live in, and the THREAD is accepted.
+   The allocation walk took the bare C name for a procedure value and
+   refused it (Pg.Reconnect's `Finish (c.h)', 2026-12-17).  free of a
+   null pointer does nothing. *)
+IMPORT Io, Fmt ;
+FROM cf IMPORT Free ;
+TYPE
+  Worker = RECORD
+    h : C.MutPtr ;
+    n : I64 ;
+  END [SHARABLE] ;
+  WorkerP = PTR Worker ;
+VAR
+  mpool : POOL ;
+  ws : SLICE OF WorkerP ;
+  k : I64 ;
+PROCEDURE Work (VAR w: Worker) =
+BEGIN
+  Free (w.h) ;
+  w.n := 1
+END Work ;
+BEGIN
+  ws := NEW (mpool, WorkerP, 2) ;
+  FOR k := 0 TO 1 DO ws[k] := NEW (mpool, Worker) END ;
+  FOR k := 0 TO 1 DO THREAD (Work, ws[k]) END ;
+  Io.WriteLine (Fmt.I64Str (LEN (ws)))
+END GfThreadForeignArg.
+
+UNSAFE DEFINITION MODULE FOR "C" cf ;
+PROCEDURE Free = "free" (p: C.MutPtr) [REENTRANT] ;
+END cf.

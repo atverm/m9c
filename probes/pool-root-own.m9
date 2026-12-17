@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Grow: the pool of o is not known here, and the callee may allocate in it -- o is an OWN parameter (par 4.3) *)
+(* EXPECT: storage nothing is known of stored into what o leads to, which the callee fills: m.Grow *)
 MODULE m ;
 TYPE Node = RECORD v : I64 ; next : OPT PTR Node END ;
 PROCEDURE Grow (VAR n: PTR Node) =

@@ -1,4 +1,4 @@
-(* EXPECT: THREAD (Work): cannot hand a frame allocation to a thread *)
+(* EXPECT: storage that p does not own handed to a THREAD *)
 MODULE m ;
 TYPE Rec = RECORD n : I64 END ;
 PROCEDURE Work (OWN r: PTR Rec) = BEGIN r.n := 1 ; DISPOSE (r) END Work ;

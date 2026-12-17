@@ -74,7 +74,7 @@ static bool Delim_SplitLine (Delim_Reader * *r, m9_pool *r_pool, m9_state *err);
 
 Delim_Reader * Delim_Open (m9_pool *pool, m9_sl_UTF8 path, uint8_t delim, int64_t block, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -100,7 +100,7 @@ L_ret: ;
 
 Delim_Reader * Delim_OpenPush (m9_pool *pool, uint8_t delim, int64_t block, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -127,7 +127,7 @@ L_ret: ;
 
 int64_t Delim_Feed (Delim_Reader * *r, m9_pool *r_pool, m9_sl_BYTE src, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -143,7 +143,7 @@ int64_t Delim_Feed (Delim_Reader * *r, m9_pool *r_pool, m9_sl_BYTE src, m9_state
     m9_site (err, 270, m9pn);
     goto L_ret;
   }
-  Delim_Compact (r, r_pool, err);
+  Delim_Compact (r, m9_pool_of ((const void *) ((*r)), r_pool), err);
   if (err->exc) { m9ln = 272; goto L_ret; };
   { __typeof__(room) m9v = m9_sub_i64 ((({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf).len, ({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->len, err);
     if (err->exc) { m9ln = 273; goto L_ret; };
@@ -186,7 +186,7 @@ L_ret: ;
 
 void Delim_Finish (Delim_Reader * *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -204,7 +204,7 @@ L_ret: ;
 
 bool Delim_Hungry (Delim_Reader * r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -223,7 +223,7 @@ L_ret: ;
 
 bool Delim_Next (Delim_Reader * *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -264,7 +264,7 @@ bool Delim_Next (Delim_Reader * *r, m9_pool *r_pool, m9_state *err)
       }
       ({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->fsBase = ({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->pos;
       ({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->endl = e;
-      bool m9t3 = (!Delim_SplitLine (r, r_pool, err));
+      bool m9t3 = (!Delim_SplitLine (r, m9_pool_of ((const void *) ((*r)), r_pool), err));
       if (err->exc) { m9ln = 335; goto L_ret; };
       if (m9t3) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s1, 46 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s1, 46 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
@@ -297,7 +297,7 @@ bool Delim_Next (Delim_Reader * *r, m9_pool *r_pool, m9_state *err)
         }
         ({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->fsBase = ({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->pos;
         ({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->endl = e;
-        bool m9t6 = (!Delim_SplitLine (r, r_pool, err));
+        bool m9t6 = (!Delim_SplitLine (r, m9_pool_of ((const void *) ((*r)), r_pool), err));
         if (err->exc) { m9ln = 349; goto L_ret; };
         if (m9t6) {
           { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s2, 46 })) m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 46 }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
@@ -325,14 +325,14 @@ bool Delim_Next (Delim_Reader * *r, m9_pool *r_pool, m9_state *err)
       goto L_ret;
     }
     if (({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->push) {
-      Delim_Compact (r, r_pool, err);
+      Delim_Compact (r, m9_pool_of ((const void *) ((*r)), r_pool), err);
       if (err->exc) { m9ln = 363; goto L_ret; };
       ({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->hungry = true;
       err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
-    Delim_Refill (r, r_pool, err);
+    Delim_Refill (r, m9_pool_of ((const void *) ((*r)), r_pool), err);
     if (err->exc) { m9ln = 367; goto L_ret; };
   }
 L_ret: ;
@@ -345,7 +345,7 @@ L_ret: ;
 
 int64_t Delim_Count (Delim_Reader * r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -364,7 +364,7 @@ L_ret: ;
 
 m9_sl_BYTE Delim_Field (Delim_Reader * r, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -390,7 +390,7 @@ L_ret: ;
 
 m9_sl_BYTE Delim_Line (Delim_Reader * r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -411,7 +411,7 @@ L_ret: ;
 
 int64_t Delim_LineNo (Delim_Reader * r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -430,7 +430,7 @@ L_ret: ;
 
 int64_t Delim_Offset (Delim_Reader * r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -450,7 +450,7 @@ L_ret: ;
 
 bool Delim_Is (Delim_Reader * r, int64_t i, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -504,7 +504,7 @@ L_ret: ;
 
 m9_sl_UTF8 Delim_Text (m9_pool *pool, Delim_Reader * r, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -525,7 +525,7 @@ L_ret: ;
 
 float Delim_F32At (Delim_Reader * r, int64_t i, bool *ok, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -579,7 +579,7 @@ L_ret: ;
 
 double Delim_F64At (Delim_Reader * r, int64_t i, bool *ok, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -631,7 +631,7 @@ L_ret: ;
 
 int64_t Delim_I64At (Delim_Reader * r, int64_t i, bool *ok, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -706,7 +706,7 @@ L_ret: ;
 
 static Delim_Reader * Delim_New (m9_pool *pool, uint8_t delim, int64_t block, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -756,7 +756,7 @@ L_ret: ;
 
 static void Delim_Compact (Delim_Reader * *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -797,7 +797,7 @@ L_ret: ;
 
 static void Delim_Refill (Delim_Reader * *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -806,7 +806,7 @@ static void Delim_Refill (Delim_Reader * *r, m9_pool *r_pool, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   m9_sl_BYTE got = {0}; (void) got;
   int64_t i = 0; (void) i;
-  Delim_Compact (r, r_pool, err);
+  Delim_Compact (r, m9_pool_of ((const void *) ((*r)), r_pool), err);
   if (err->exc) { m9ln = 302; goto L_ret; };
   if (({ __auto_type m9g = ((*r)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->eof) {
     goto L_ret;
@@ -853,7 +853,7 @@ L_ret: ;
 
 static bool Delim_SplitLine (Delim_Reader * *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

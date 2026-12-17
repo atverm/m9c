@@ -1,0 +1,69 @@
+  proc R10FieldIndex.Dims (<void>)
+13:    param VAR a : R10FieldIndex.Arr   ; pool
+13:    param n : I64
+15:    t1 := lit
+15:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+15:    t3 := alloc frame (t1, t2)   ; concat
+15:    store a.dim0 := t3 : SLICE OF <u8>
+  endproc
+  proc R10FieldIndex.Read (<void>)
+18:    param VAR scratch : POOL
+18:    param VAR a : R10FieldIndex.Arr   ; pool
+18:    param n : I64
+    local i : I64
+21:    t1 := alloc pool scratch : SLICE OF SLICE OF <u8>   ; NEW
+21:    store a.sv := t1 : SLICE OF SLICE OF <u8>
+22:    calc n (#)   ; -
+22:    i := calc # (#)   ; FOR
+22:    loop   ; FOR
+22:      if #
+22:        t2 := lit
+22:        t3 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+22:        t4 := call Text.CatUtf (scratch, t2, t3) : SLICE OF <u8>   ; proc
+22:        store a^.sv[] := t4 : SLICE OF <u8>
+22:      else
+22:        exit
+22:      end
+22:    endloop
+23:    call R10FieldIndex.Dims of:a,- (a, n)   ; proc
+24:    store a.ok := # : BOOL
+  endproc
+  proc R10FieldIndex.Use (<void>)
+27:    param VAR pool : POOL
+27:    param VAR c : R10FieldIndex.Cols   ; pool
+    local a : R10FieldIndex.Arr
+    local i : I64
+30:    call R10FieldIndex.Read -,frame,- (pool, a, #)   ; proc
+31:    t1 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+31:    store c.qc := t1 : SLICE OF SLICE OF <u8>
+32:    i := calc # (#)   ; FOR
+32:    loop   ; FOR
+32:      if #
+32:        t2 := load a^.sv[] : SLICE OF <u8>
+32:        store c^.qc[] := t2 : SLICE OF <u8>
+32:      else
+32:        exit
+32:      end
+32:    endloop
+33:    t3 := load a.dim0 : SLICE OF <u8>
+33:    store c^.qc[] := t3 : SLICE OF <u8>
+34:    t4 := load a.dim0 : SLICE OF <u8>
+34:    call Io.WriteLineUtf (t4)   ; proc
+  endproc
+  proc R10FieldIndex.Main (<void>)
+    local p : POOL
+    local c : R10FieldIndex.Cols
+40:    call R10FieldIndex.Use -,frame (p, c)   ; proc
+41:    t1 := load c^.qc[] : SLICE OF <u8>
+41:    t2 := load c^.qc[] : SLICE OF <u8>
+41:    t3 := alloc frame (t1, t2)   ; concat
+41:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc R10FieldIndex body (<void>)
+44:    try
+45:      call R10FieldIndex.Main   ; proc
+47:    handler   ; IndexError, ValueRange
+47:      t1 := lit
+47:      call Io.WriteLineUtf (t1)   ; proc
+44:    endtry
+  endproc

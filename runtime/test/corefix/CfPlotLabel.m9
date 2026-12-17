@@ -1,0 +1,54 @@
+MODULE CfPlotLabel ;
+(* Name hands Plot a label and colours built in its own frame, through
+   RO parameters, and returns.  Plot copies the labels of AddLine and
+   AddBars and the colours of SetLineColor and SetBarColor, so its
+   module state holds nothing of that frame, and Name needs no KEPT.
+   Render runs after Name has returned and a churn has reused the
+   frame's storage.  The program prints whether each text is in the
+   picture. *)
+IMPORT Io, Fmt, Text, Plot ;
+
+PROCEDURE Draw (RO label, line, bar: STR) =
+VAR xs, ys : SLICE OF F64 ;
+BEGIN
+  xs := NEW (F64, 2) ;
+  ys := NEW (F64, 2) ;
+  xs[0] := 0.0 ; xs[1] := 1.0 ;
+  ys[0] := 1.0 ; ys[1] := 2.0 ;
+  Plot.AddLine (xs, ys, 0, label) ;
+  Plot.SetLineColor (0, line) ;
+  Plot.AddBars (xs, ys, 1, label + ' bars') ;
+  Plot.SetBarColor (0, bar)
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END Draw ;
+
+PROCEDURE Name (k: I64) =
+BEGIN
+  Draw ('series ' + Fmt.I64Str (k), '#12345' + Fmt.I64Str (k), '#abcde' + Fmt.I64Str (k))
+END Name ;
+
+PROCEDURE Churn () =
+VAR i : I64 ; s : STR ;
+BEGIN
+  FOR i := 1 TO 50 DO s := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  IF Text.BLen (s) = 0 THEN Io.WriteLine ('empty') END
+END Churn ;
+
+PROCEDURE Show () =
+VAR svg : STR ;
+BEGIN
+  Plot.ClearFigure () ;
+  Name (7) ;
+  Churn () ;
+  svg := Plot.Render ('labels', 'x', 'y') ;
+  IF Text.Contains (svg, 'series 7') THEN Io.WriteLine ('label kept') ELSE Io.WriteLine ('label lost') END ;
+  IF Text.Contains (svg, '#123457') THEN Io.WriteLine ('line colour kept') ELSE Io.WriteLine ('line colour lost') END ;
+  IF Text.Contains (svg, '#abcde7') THEN Io.WriteLine ('bar colour kept') ELSE Io.WriteLine ('bar colour lost') END
+EXCEPT
+| ValueRange : Io.WriteLine ('no picture')
+END Show ;
+
+BEGIN
+  Show ()
+END CfPlotLabel.

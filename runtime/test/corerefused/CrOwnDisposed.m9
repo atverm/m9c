@@ -1,0 +1,25 @@
+MODULE CrOwnDisposed ;
+(* The interpreter must find this.  One branch disposes the object, so
+   the read after the IF may be a read of freed storage.  The loop
+   disposes the object in its first turn and reads it in the next. *)
+IMPORT Io, Fmt ;
+
+TYPE R = RECORD v : I64 END ;
+
+PROCEDURE F (c: BOOL) : I64 =
+VAR s, u : PTR R ; n, i : I64 ;
+BEGIN
+  s := NEW (OWN, R) ; s.v := 4 ;
+  IF c THEN DISPOSE (s) END ;
+  n := s.v ;
+  u := NEW (OWN, R) ; u.v := 1 ;
+  FOR i := 0 TO 2 DO
+    n := n + u.v ;
+    DISPOSE (u)
+  END ;
+  RETURN n
+END F ;
+
+BEGIN
+  Io.WriteLine (Fmt.I64Str (F (TRUE)))
+END CrOwnDisposed.

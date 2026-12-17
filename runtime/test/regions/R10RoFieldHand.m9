@@ -1,0 +1,33 @@
+MODULE R10RoFieldHand ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: the program
+   dies of a write into read-only memory.  Written on 2026-12-13. *)
+(* Take makes a field of a VAR record refer to the vector its RO
+   parameter lends.  Run writes through that field after the call, and
+   the caller lent a CONST table. *)
+IMPORT Io, Fmt ;
+
+CONST Primes = [2, 3, 5, 7] ;
+
+TYPE Env = RECORD vals : SLICE OF I64 ; n : I64 END ;
+
+PROCEDURE Take (VAR env: Env ; RO KEPT v: SLICE OF I64) =
+BEGIN
+  env.vals := v
+END Take ;
+
+PROCEDURE Run (VAR env: Env ; RO KEPT v: SLICE OF I64) RAISES IndexError =
+BEGIN
+  Take (env, v) ;
+  env.vals[0] := 9
+END Run ;
+
+VAR mpool : POOL ; env : Env ;
+
+BEGIN
+  env.vals := NEW (mpool, I64, 4) ;
+  Run (env, Primes) ;
+  Io.WriteLine (Fmt.I64Str (env.vals[1]))
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END R10RoFieldHand.

@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 . ./lib/gen.sh
 gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label -Wno-unused-parameter \
     -iquote .. -iquote ../gen ../m9rt.c ../gen/DynStr.c ../gen/Lex.c ../gen/Ast.c \
-    ../gen/Parse.c ../gen/Text.c ../gen/Print.c ../gen/Sem.c ../gen/DynUtf.c ../gen/Gen.c \
+    ../gen/Parse.c ../gen/Text.c ../gen/Print.c ../gen/Core.c ../gen/Sem.c ../gen/DynUtf.c ../gen/Gen.c \
     gendump_m9.c -o "$TG/gendump_m9"
 mkdir -p gold/c
 n=0

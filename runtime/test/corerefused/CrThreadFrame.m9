@@ -1,0 +1,33 @@
+MODULE CrThreadFrame ;
+
+(* The checker refuses this, rightly, and the interpreter must find it.
+   Start hands a thread a node of its own frame, through a parameter
+   that only borrows it, and returns at once.  The thread reads the
+   node after the frame is freed.  Until 2026-12-15 the old checker's
+   frame taint refused it; the interpreter judged a thread's argument
+   only when the parameter was OWN. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+
+TYPE
+  Node = RECORD n : I64 END [SHARABLE] ;
+
+PROCEDURE Work (p: PTR Node) =
+BEGIN
+  Io.WriteLine (Fmt.I64Str (p.n))
+END Work ;
+
+PROCEDURE Start () =
+VAR
+  p : PTR Node ;
+BEGIN
+  p := NEW (Node) ;
+  p.n := 7 ;
+  THREAD (Work, p)
+END Start ;
+
+BEGIN
+  Start () ;
+  Io.WriteLine ('started')
+END CrThreadFrame.

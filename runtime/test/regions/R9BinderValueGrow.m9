@@ -1,0 +1,42 @@
+MODULE R9BinderValueGrow ;
+
+(* This is safe since the block map (2026-12-11).  The checker refused
+   it until 2026-12-16 as a binder of a value parameter's field lent to
+   a callee that grows it (the probe pool-root-binder).  The call now
+   asks the block map where u was carved: the module's pool. *)
+IMPORT Io, Fmt ;
+TYPE
+  Kid = OPT PTR Node ;
+  Node = RECORD name : SLICE OF BYTE ; next : Kid END ;
+VAR
+  pool : POOL ;
+  root : PTR Node ;
+PROCEDURE Grow (VAR n: PTR Node) =
+VAR c : SLICE OF BYTE ;
+BEGIN
+  c := NEW (n, BYTE, 5) ;
+  c[0] := 104 ; c[1] := 101 ; c[2] := 108 ; c[3] := 108 ; c[4] := 111 ;
+  n.name := c
+END Grow ;
+PROCEDURE ViaValue (h: PTR Node) =
+BEGIN
+  IF h.next IS SOME u THEN Grow (u) END
+END ViaValue ;
+PROCEDURE Churn () =
+VAR i : I64 ; t : SLICE OF BYTE ;
+BEGIN
+  FOR i := 0 TO 99 DO t := NEW (BYTE, 64) ; t[0] := 7 END
+END Churn ;
+VAR k, sum : I64 ; kid : PTR Node ;
+BEGIN
+  sum := 0 ;
+  root := NEW (pool, Node) ;
+  kid := NEW (pool, Node) ;
+  root.next := SOME (kid) ;
+  ViaValue (root) ;
+  Churn () ;
+  IF root.next IS SOME r THEN
+    FOR k := 0 TO LEN (r.name) - 1 DO sum := sum + I64 (r.name[k]) END
+  END ;
+  Io.WriteLine (Fmt.I64Str (sum))
+END R9BinderValueGrow.

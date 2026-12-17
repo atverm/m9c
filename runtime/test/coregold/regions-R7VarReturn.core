@@ -1,0 +1,23 @@
+  proc R7VarReturn.SetIt (<void>)
+13:    param VAR s : SLICE OF <u8>
+13:    param n : I64
+15:    t1 := lit
+15:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+15:    t3 := alloc frame (t1, t2)   ; concat
+15:    s := t3
+  endproc
+  proc R7VarReturn.F (SLICE OF <u8>)
+    local s : SLICE OF <u8>
+22:    call R7VarReturn.SetIt (s, #)   ; proc
+23:    return s
+  endproc
+  proc R7VarReturn.Go (<void>)
+28:    t1 := call R7VarReturn.F : SLICE OF <u8>   ; proc
+    global module last : SLICE OF <u8>
+28:    last := t1
+  endproc
+  proc R7VarReturn body (<void>)
+32:    call R7VarReturn.Go   ; proc
+    global module last : SLICE OF <u8>
+33:    call Io.WriteLineUtf (last)   ; proc
+  endproc

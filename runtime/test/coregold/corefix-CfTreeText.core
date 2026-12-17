@@ -1,0 +1,91 @@
+  proc CfTreeText.Prov (<void>)
+13:    param VAR pool : POOL
+13:    param VAR KEPT g : PTR Json.Node   ; pool
+13:    param RO file : SLICE OF <u8>
+    local sp : POOL
+    local prov : PTR Json.Node   ; IN sp
+    local hist : PTR Json.Node   ; IN sp
+    local ent : PTR Json.Node   ; IN sp
+    local n : PTR Json.Node   ; IN sp
+    local np : PTR Json.Node   ; IN pool
+    local txt : SLICE OF <u8>
+21:    t1 := call Json.NewObjIn (sp) : PTR Json.Node   ; proc
+21:    prov := t1
+22:    t2 := lit
+22:    t3 := call Json.Field (g, t2) : OPT PTR Json.Node   ; proc
+22:    calc t3   ; IS
+22:    if #
+22:      p := load t3 : PTR Json.Node   ; IS SOME
+23:      t4 := call Json.Text (p) : SLICE OF <u8>   ; proc
+23:      txt := t4
+24:      t5 := call Text.BLen (txt) : I64   ; proc
+24:      calc t5 (#)   ; >
+24:      if #
+24:        t6 := call Json.ParseIn (sp, txt) : PTR Json.Node   ; proc
+24:        prov := t6
+24:      end
+22:    end
+26:    t7 := lit
+26:    t8 := call Json.Field (prov, t7) : OPT PTR Json.Node   ; proc
+26:    calc t8   ; IS
+26:    if #
+26:      h := load t8 : PTR Json.Node   ; IS SOME
+26:      hist := h
+27:    else
+27:      t9 := call Json.NewArrIn (sp) : PTR Json.Node   ; proc
+27:      hist := t9
+26:    end
+28:    t10 := call Json.NewObjIn (sp) : PTR Json.Node   ; proc
+28:    ent := t10
+29:    t11 := call Json.NewStrIn (sp, file) : PTR Json.Node   ; proc
+29:    n := t11
+29:    t12 := lit
+29:    call Json.Set in:sp,-,in:sp (ent, t12, n)   ; proc
+30:    call Json.Add in:sp,in:sp (hist, ent)   ; proc
+31:    t13 := lit
+31:    call Json.Set in:sp,-,in:sp (prov, t13, hist)   ; proc
+32:    t14 := call Json.Compact (prov) : SLICE OF <u8>   ; proc
+32:    t15 := call Json.NewStrIn (pool, t14) : PTR Json.Node   ; proc
+32:    np := t15
+33:    t16 := lit
+33:    call Json.Set ato:g,-,in:pool (g, t16, np)   ; proc
+  endproc
+  proc CfTreeText.Run (<void>)
+36:    param VAR pool : POOL
+    local g : PTR Json.Node   ; IN pool
+    local i : I64
+40:    t1 := call Json.NewObjIn (pool) : PTR Json.Node   ; proc
+40:    g := t1
+41:    i := calc # (#)   ; FOR
+41:    loop   ; FOR
+41:      if #
+42:        t2 := lit
+42:        t3 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+42:        t4 := alloc frame (t2, t3)   ; concat
+42:        t5 := lit
+42:        t6 := alloc frame (t4, t5)   ; concat
+42:        call CfTreeText.Prov -,in:pool,- (pool, g, t6)   ; proc
+41:      else
+41:        exit
+41:      end
+41:    endloop
+44:    t7 := lit
+44:    t8 := call Json.Field (g, t7) : OPT PTR Json.Node   ; proc
+44:    calc t8   ; IS
+44:    if #
+44:      p := load t8 : PTR Json.Node   ; IS SOME
+45:      t9 := call Json.Text (p) : SLICE OF <u8>   ; proc
+45:      t10 := call Text.BLen (t9) : I64   ; proc
+45:      t11 := call Fmt.I64Str (t10) : SLICE OF <u8>   ; proc
+45:      call Io.WriteLineUtf (t11)   ; proc
+44:    end
+  endproc
+  proc CfTreeText body (<void>)
+50:    try
+      global module pool : POOL
+51:      call CfTreeText.Run (pool)   ; proc
+53:    handler   ; Json.ParseError, Json.TypeMismatch, ValueRange, IndexError, Io.IOError
+53:      t1 := lit
+53:      call Io.WriteLineUtf (t1)   ; proc
+50:    endtry
+  endproc

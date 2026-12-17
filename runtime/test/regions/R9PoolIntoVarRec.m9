@@ -1,0 +1,46 @@
+MODULE R9PoolIntoVarRec ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found by the core interpreter in the
+   application sources on 2026-12-11 (zarrm9 Zread.ReadDims and 39 more
+   lines of the same shape). *)
+(* a procedure takes a pool and a record, both by reference.  It
+   allocates in the pool, holds the result in a local and stores the
+   local into the record.  The checker refuses the call when the NEW is
+   stored directly; through the local it loses the fact.  Here the pool
+   is a local of the caller and the record a module variable. *)
+IMPORT Io, Fmt ;
+TYPE
+  Arr = RECORD sv : SLICE OF I64 ; n : I64 END ;
+VAR g : Arr ;
+
+PROCEDURE Read (VAR scratch: POOL ; VAR a: Arr) RAISES IndexError =
+VAR i : I64 ; t : SLICE OF I64 ;
+BEGIN
+  t := NEW (scratch, I64, 100) ;
+  FOR i := 0 TO 99 DO t[i] := i END ;
+  a.sv := t ;
+  a.n := 100
+END Read ;
+
+PROCEDURE Fill () RAISES IndexError =
+VAR sp : POOL ;
+BEGIN
+  Read (sp, g)
+END Fill ;
+
+PROCEDURE Churn () RAISES IndexError =
+VAR i : I64 ; t : STR ; xs : SLICE OF I64 ; cp : POOL ;
+BEGIN
+  xs := NEW (cp, I64, 4000) ;
+  FOR i := 0 TO 3999 DO xs[i] := 77777777 END ;
+  FOR i := 1 TO 50 DO t := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  Io.WriteLine (t)
+END Churn ;
+
+BEGIN
+  Fill () ;
+  Churn () ;
+  Io.WriteLine (Fmt.I64Str (g.sv[50]))
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END R9PoolIntoVarRec.

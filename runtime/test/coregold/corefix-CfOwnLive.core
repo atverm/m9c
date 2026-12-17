@@ -1,0 +1,49 @@
+  proc CfOwnLive.Eat (<void>)
+10:    param OWN r : PTR CfOwnLive.R
+12:    kill r   ; DISPOSE
+  endproc
+  proc CfOwnLive.F (I64)
+15:    param c : BOOL
+    local s : PTR CfOwnLive.R
+    local t : PTR CfOwnLive.R
+    local n : I64
+    local i : I64
+20:    t1 := alloc own : PTR CfOwnLive.R   ; NEW
+20:    s := t1
+20:    store s^.v := # : I64   ; own
+21:    t := s
+22:    t2 := load t^.v : I64
+22:    n := t2
+23:    if c
+23:      kill t   ; DISPOSE
+23:    else
+23:      call CfOwnLive.Eat (t)   ; proc
+23:    end
+24:    t3 := alloc own : PTR CfOwnLive.R   ; NEW
+24:    s := t3
+24:    store s^.v := # : I64   ; own
+25:    t4 := load s^.v : I64
+25:    calc n (t4)   ; +
+25:    n := #
+26:    kill s   ; DISPOSE
+27:    i := calc # (#)   ; FOR
+27:    loop   ; FOR
+27:      if #
+28:        t5 := alloc own : PTR CfOwnLive.R   ; NEW
+28:        s := t5
+28:        store s^.v := i : I64   ; own
+29:        t6 := load s^.v : I64
+29:        calc n (t6)   ; +
+29:        n := #
+30:        call CfOwnLive.Eat (s)   ; proc
+27:      else
+27:        exit
+27:      end
+27:    endloop
+32:    return n
+  endproc
+  proc CfOwnLive body (<void>)
+36:    t1 := call CfOwnLive.F (#) : I64   ; proc
+36:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+36:    call Io.WriteLineUtf (t2)   ; proc
+  endproc

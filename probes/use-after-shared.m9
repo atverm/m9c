@@ -1,4 +1,4 @@
-(* EXPECT: use of s after it was consumed by SHARED *)
+(* EXPECT: use of s after it was made SHARED at line 6 *)
 MODULE m ;
 TYPE R = RECORD v : I64 END ;
 VAR g : SHARED PTR R ; x : I64 ;

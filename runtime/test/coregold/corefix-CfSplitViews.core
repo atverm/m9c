@@ -1,0 +1,47 @@
+  proc CfSplitViews.Read (<void>)
+17:    param VAR pool : POOL
+17:    param RO text : SLICE OF <u8>
+17:    param VAR t : CfSplitViews.Table   ; pool
+    local names : SLICE OF SLICE OF <u8>
+    local line : SLICE OF <u8>
+    local j : I64
+23:    t1 := call Text.KeepUtf (pool, text) : SLICE OF <u8>   ; proc
+23:    line := t1
+24:    t2 := lit
+24:    t3 := call Text.SplitUtf (line, t2) : SLICE OF SLICE OF <u8>   ; proc
+24:    names := t3
+25:    calc names   ; LEN
+25:    store t.n := # : I64
+26:    t4 := load t.n : I64
+26:    t5 := alloc pool pool : SLICE OF CfSplitViews.Column   ; NEW
+26:    store t.cols := t5 : SLICE OF CfSplitViews.Column
+27:    t6 := load t.n : I64
+27:    calc t6 (#)   ; -
+27:    j := calc # (#)   ; FOR
+27:    loop   ; FOR
+27:      if #
+28:        t7 := load names^[] : SLICE OF <u8>
+28:        t8 := call Text.TrimUtf (t7) : SLICE OF <u8>   ; proc
+28:        store t^.cols[].name := t8 : SLICE OF <u8>
+29:        t9 := load names^[] : SLICE OF <u8>
+29:        store t^.cols[].group := t9 : SLICE OF <u8>
+27:      else
+27:        exit
+27:      end
+27:    endloop
+  endproc
+  proc CfSplitViews body (<void>)
+33:    try
+34:      t1 := lit
+      global module pool : POOL
+      global module tab : CfSplitViews.Table
+34:      call CfSplitViews.Read -,-,module (pool, t1, tab)   ; proc
+35:      t2 := load tab^.cols[].name : SLICE OF <u8>
+35:      t3 := load tab^.cols[].group : SLICE OF <u8>
+35:      t4 := alloc frame (t2, t3)   ; concat
+35:      call Io.WriteLineUtf (t4)   ; proc
+37:    handler   ; IndexError
+37:      t5 := lit
+37:      call Io.WriteLineUtf (t5)   ; proc
+33:    endtry
+  endproc

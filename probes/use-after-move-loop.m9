@@ -1,4 +1,4 @@
-(* EXPECT: use of p in the next turn of the loop, after it was moved into an OWN parameter of Eat at line 27 (par 4.2) *)
+(* EXPECT: use of p, which reaches storage of p after it was moved into an OWN parameter at line 19 *)
 (* A move inside a loop carries into the next turn (ownership pass 3,
    2026-10-10).  The body was walked once, as if the loop ran once, and
    `FOR i := 1 TO 3 DO Eat (p) END' handed on a pointer already moved

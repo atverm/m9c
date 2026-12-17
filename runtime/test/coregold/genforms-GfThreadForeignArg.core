@@ -1,0 +1,34 @@
+  proc GfThreadForeignArg.Work (<void>)
+23:    param VAR w : GfThreadForeignArg.Worker
+25:    t1 := load w.h : C.MutPtr
+25:    call cf.Free (t1)   ; foreign
+26:    store w.n := # : I64
+  endproc
+  proc GfThreadForeignArg body (<void>)
+29:    t1 := alloc pool mpool   ; NEW
+    global module mpool : POOL : SLICE OF PTR GfThreadForeignArg.Worker
+    global module ws : SLICE OF PTR GfThreadForeignArg.Worker
+29:    ws := t1
+    global module k : I64
+30:    k := calc # (#)   ; FOR
+30:    loop   ; FOR
+30:      if #
+30:        t2 := alloc pool mpool : PTR GfThreadForeignArg.Worker   ; NEW
+30:        store ws^[] := t2 : PTR GfThreadForeignArg.Worker
+30:      else
+30:        exit
+30:      end
+30:    endloop
+31:    k := calc # (#)   ; FOR
+31:    loop   ; FOR
+31:      if #
+31:        t3 := load ws^[] : PTR GfThreadForeignArg.Worker
+31:        call Work (t3)   ; THREAD
+31:      else
+31:        exit
+31:      end
+31:    endloop
+32:    calc ws   ; LEN
+32:    t4 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+32:    call Io.WriteLineUtf (t4)   ; proc
+  endproc

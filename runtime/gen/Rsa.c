@@ -74,7 +74,7 @@ static m9_sl_UTF8 Rsa_HexOf (m9_sl_BYTE b, m9_state *err);
 
 Rsa_Key * Rsa_PublicKey (m9_pool *pool, m9_sl_UTF8 pem, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -194,7 +194,7 @@ L_ret: ;
 
 Rsa_Key * Rsa_PublicKeyDer (m9_pool *pool, m9_sl_BYTE der, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -308,7 +308,7 @@ L_ret: ;
 
 int64_t Rsa_Bits (Rsa_Key * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -327,7 +327,7 @@ L_ret: ;
 
 m9_sl_UTF8 Rsa_ModulusHex (Rsa_Key * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -348,7 +348,7 @@ L_ret: ;
 
 m9_sl_UTF8 Rsa_ExponentHex (Rsa_Key * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -369,7 +369,7 @@ L_ret: ;
 
 bool Rsa_Verify (Rsa_Key * k, m9_sl_BYTE digest, m9_sl_BYTE signature, int64_t scheme, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -428,7 +428,7 @@ L_ret: ;
 
 bool Rsa_VerifyMessage (Rsa_Key * k, m9_sl_BYTE message, m9_sl_BYTE signature, int64_t scheme, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -451,7 +451,7 @@ L_ret: ;
 
 static void Rsa_Tlv (m9_sl_BYTE d, int64_t at, int64_t *tag, int64_t *len, int64_t *start, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -539,7 +539,7 @@ L_ret: ;
 
 static m9_sl_BYTE Rsa_Integer (m9_sl_BYTE d, int64_t at, int64_t *next, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -612,7 +612,7 @@ L_ret: ;
 
 static bool Rsa_RsaOid (m9_sl_BYTE d, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -675,7 +675,7 @@ L_ret: ;
 
 static Rsa_Key * Rsa_Build (m9_pool *pool, m9_sl_BYTE der, bool pkcs1, m9_sl_BYTE n, m9_sl_BYTE e, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -801,7 +801,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rsa_HexOf (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

@@ -1,0 +1,60 @@
+  proc GfArrRecField body (<void>)
+29:    t1 := lit
+    global module p : GfPw.Parser
+29:    call GfPw.Note module,-,- (p, #, t1)   ; proc
+30:    t2 := lit
+30:    call GfPw.Note module,-,- (p, #, t2)   ; proc
+31:    t3 := lit
+31:    call GfPw.Note module,-,- (p, #, t3)   ; proc
+32:    t4 := lit
+32:    call GfPw.Note module,-,- (p, #, t4)   ; proc
+33:    t5 := lit
+33:    call GfPw.Note module,-,- (p, #, t5)   ; proc
+34:    t6 := lit
+    global module out : SLICE OF <u8>
+34:    out := t6
+    global module k : I64
+35:    k := calc # (#)   ; FOR
+35:    loop   ; FOR
+35:      if #
+36:        t7 := lit
+36:        t8 := alloc frame (out, t7)   ; concat
+36:        t9 := load p.errs[].line : I64
+36:        t10 := call Fmt.I64Str (t9) : SLICE OF <u8>   ; proc
+36:        t11 := alloc frame (t8, t10)   ; concat
+36:        t12 := lit
+36:        t13 := alloc frame (t11, t12)   ; concat
+36:        t14 := load p.errs[].col : I64
+36:        t15 := call Fmt.I64Str (t14) : SLICE OF <u8>   ; proc
+36:        t16 := alloc frame (t13, t15)   ; concat
+37:        t17 := lit
+37:        t18 := alloc frame (t16, t17)   ; concat
+37:        t19 := load p.errs[].msg : SLICE OF <u8>
+37:        t20 := alloc frame (t18, t19)   ; concat
+36:        out := t20
+35:      else
+35:        exit
+35:      end
+35:    endloop
+39:    t21 := lit
+39:    t22 := alloc frame (out, t21)   ; concat
+39:    t23 := load p.nerr : I64
+39:    t24 := call Fmt.I64Str (t23) : SLICE OF <u8>   ; proc
+39:    t25 := alloc frame (t22, t24)   ; concat
+39:    t26 := lit
+39:    t27 := alloc frame (t25, t26)   ; concat
+39:    t28 := load p.errs : ARRAY 4 OF GfPw.Perr
+39:    calc t28   ; LEN
+39:    t29 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+39:    t30 := alloc frame (t27, t29)   ; concat
+39:    out := t30
+    global module q : GfArrRecField.Marks
+40:    store q.ms[].at := # : I64
+41:    store q.n := # : I64
+42:    t31 := lit
+42:    t32 := alloc frame (out, t31)   ; concat
+42:    t33 := load q.ms[].at : I64
+42:    t34 := call Fmt.I64Str (t33) : SLICE OF <u8>   ; proc
+42:    t35 := alloc frame (t32, t34)   ; concat
+42:    call Io.WriteLineUtf (t35)   ; proc
+  endproc

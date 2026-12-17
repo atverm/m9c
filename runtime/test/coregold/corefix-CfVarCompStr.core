@@ -1,0 +1,76 @@
+  proc CfVarCompStr.RStr (<void>)
+14:    param VAR pool : POOL
+14:    param RO s : SLICE OF <u8>
+14:    param VAR dst : SLICE OF <u8>
+    local i : I64
+    local n : I64
+18:    n := #
+19:    t1 := call Text.BLen (dst) : I64   ; proc
+19:    calc t1 (#)   ; -
+19:    i := calc # (#)   ; FOR
+19:    loop   ; FOR
+19:      if #
+19:        t2 := call Text.BAt (dst, i) : BYTE   ; proc
+19:        calc t2   ; I64
+19:        calc n (#)   ; +
+19:        n := #
+19:      else
+19:        exit
+19:      end
+19:    endloop
+20:    calc n (#)   ; <
+20:    if #
+20:      t3 := lit
+20:      call Io.WriteLineUtf (t3)   ; proc
+20:    end
+21:    t4 := lit
+21:    t5 := alloc frame (t4, s)   ; concat
+21:    dst := t5
+  endproc
+  proc CfVarCompStr.Retrieve (<void>)
+23:    param VAR pool : POOL
+23:    param VAR st : CfVarCompStr.Run   ; pool
+23:    param k : I64
+25:    t1 := lit
+25:    t2 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+25:    t3 := alloc frame (t1, t2)   ; concat
+25:    t4 := load st^.instr[].model : SLICE OF <u8>
+25:    call CfVarCompStr.RStr (pool, t3, t4)   ; proc
+25:    store st^.instr[].model := t4 : SLICE OF <u8>   ; VAR
+  endproc
+  proc CfVarCompStr.Period (<void>)
+27:    param k : I64
+    local ppool : POOL
+    local big : SLICE OF CHAR
+    global module pool : POOL
+32:    t1 := alloc pool ppool : SLICE OF CHAR   ; NEW
+32:    big := t1
+33:    t2 := lit
+33:    store big^[] := t2 : CHAR
+    global module st : CfVarCompStr.Run
+34:    call CfVarCompStr.Retrieve -,module,- (ppool, st, k)   ; proc
+  endproc
+  proc CfVarCompStr body (<void>)
+38:    try
+      global module pool : POOL
+39:      t1 := alloc pool pool : SLICE OF CfVarCompStr.Instr   ; NEW
+      global module st : CfVarCompStr.Run
+39:      store st.instr := t1 : SLICE OF CfVarCompStr.Instr
+40:      t2 := lit
+40:      store st^.instr[].model := t2 : SLICE OF <u8>
+      global module k : I64
+41:      k := calc # (#)   ; FOR
+41:      loop   ; FOR
+41:        if #
+41:          call CfVarCompStr.Period (k)   ; proc
+41:        else
+41:          exit
+41:        end
+41:      endloop
+42:      t3 := load st^.instr[].model : SLICE OF <u8>
+42:      call Io.WriteLineUtf (t3)   ; proc
+44:    handler   ; IndexError
+44:      t4 := lit
+44:      call Io.WriteLineUtf (t4)   ; proc
+38:    endtry
+  endproc

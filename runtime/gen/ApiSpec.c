@@ -90,7 +90,7 @@ static bool ApiSpec_PathSeen (ApiSpec_Spec * s, int64_t i, m9_state *err);
 
 ApiSpec_Spec * ApiSpec_NewSpec (m9_sl_UTF8 title, m9_sl_UTF8 version, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -120,7 +120,7 @@ L_ret: ;
 
 void ApiSpec_AddOp (ApiSpec_Spec * *s, m9_pool *s_pool, m9_sl_UTF8 method, m9_sl_UTF8 path, m9_sl_UTF8 summary, m9_sl_UTF8 description, int64_t status, m9_sl_UTF8 ctype, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -161,7 +161,7 @@ L_ret: ;
 
 void ApiSpec_AddParam (ApiSpec_Spec * *s, m9_pool *s_pool, m9_sl_UTF8 name, bool inPath, bool required, int64_t ty, bool nullable, m9_sl_UTF8 description, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -209,7 +209,7 @@ L_ret: ;
 
 m9_sl_UTF8 ApiSpec_Render (ApiSpec_Spec * s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -308,7 +308,7 @@ L_ret: ;
 
 static uint32_t ApiSpec_HexD (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -334,7 +334,7 @@ L_ret: ;
 
 static void ApiSpec_Str (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -342,62 +342,62 @@ static void ApiSpec_Str (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_
   int32_t m9ln = 0; (void) m9ln;
   int64_t v = 0; (void) v;
   uint32_t ch = 0; (void) ch;
-  DynStr_AppendChar (d, d_pool, 34u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
   if (err->exc) { m9ln = 184; goto L_ret; };
   { __typeof__(s) m9t1s = s;
   for (int64_t m9t1i = 0; m9t1i < m9t1s.len; ) { ch = m9_utf_next (m9t1s, &m9t1i);
     M9_YCHK ();
     v = (int64_t)(ch);
     if ((ch == 34u)) {
-      DynStr_AppendChar (d, d_pool, 92u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
       if (err->exc) { m9ln = 188; goto L_ret; };
-      DynStr_AppendChar (d, d_pool, 34u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
       if (err->exc) { m9ln = 189; goto L_ret; };
     } else {
       if ((v == INT64_C(92))) {
-        DynStr_AppendChar (d, d_pool, 92u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
         if (err->exc) { m9ln = 191; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 92u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
         if (err->exc) { m9ln = 192; goto L_ret; };
     } else {
       if ((v == INT64_C(8))) {
-        DynStr_AppendChar (d, d_pool, 92u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
         if (err->exc) { m9ln = 194; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 98u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 98u, err);
         if (err->exc) { m9ln = 195; goto L_ret; };
     } else {
       if ((v == INT64_C(9))) {
-        DynStr_AppendChar (d, d_pool, 92u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
         if (err->exc) { m9ln = 197; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 116u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 116u, err);
         if (err->exc) { m9ln = 198; goto L_ret; };
     } else {
       if ((v == INT64_C(10))) {
-        DynStr_AppendChar (d, d_pool, 92u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
         if (err->exc) { m9ln = 200; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 110u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 110u, err);
         if (err->exc) { m9ln = 201; goto L_ret; };
     } else {
       if ((v == INT64_C(12))) {
-        DynStr_AppendChar (d, d_pool, 92u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
         if (err->exc) { m9ln = 203; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 102u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 102u, err);
         if (err->exc) { m9ln = 204; goto L_ret; };
     } else {
       if ((v == INT64_C(13))) {
-        DynStr_AppendChar (d, d_pool, 92u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
         if (err->exc) { m9ln = 206; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 114u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 114u, err);
         if (err->exc) { m9ln = 207; goto L_ret; };
     } else {
       if ((v < INT64_C(32))) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s5, 4 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s5, 4 }), err);
         if (err->exc) { m9ln = 209; goto L_ret; };
         { __typeof__(m9_div_i64 (v, INT64_C(16), err)) m9a1 = m9_div_i64 (v, INT64_C(16), err);
           if (err->exc) { m9ln = 210; goto L_ret; };
         { __typeof__(ApiSpec_HexD (m9a1, err)) m9a2 = ApiSpec_HexD (m9a1, err);
           if (err->exc) { m9ln = 210; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, m9a2, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a2, err);
         if (err->exc) { m9ln = 210; goto L_ret; };
         }
         }
@@ -405,16 +405,16 @@ static void ApiSpec_Str (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_
           if (err->exc) { m9ln = 211; goto L_ret; };
         { __typeof__(ApiSpec_HexD (m9a3, err)) m9a4 = ApiSpec_HexD (m9a3, err);
           if (err->exc) { m9ln = 211; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, m9a4, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a4, err);
         if (err->exc) { m9ln = 211; goto L_ret; };
         }
         }
     } else {
-      DynStr_AppendChar (d, d_pool, ch, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), ch, err);
       if (err->exc) { m9ln = 213; goto L_ret; };
     } } } } } } } }
   } }
-  DynStr_AppendChar (d, d_pool, 34u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
   if (err->exc) { m9ln = 216; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -426,7 +426,7 @@ L_ret: ;
 
 static m9_sl_UTF8 ApiSpec_TypeName (int64_t ty, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -461,7 +461,7 @@ L_ret: ;
 
 static void ApiSpec_Method (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 m, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -470,34 +470,34 @@ static void ApiSpec_Method (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 m, 
   bool m9t1 = Text_EqUtf (m, ((m9_sl_UTF8){ (uint8_t *) m9s10, 3 }), err);
   if (err->exc) { m9ln = 237; goto L_ret; };
   if (m9t1) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s11, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s11, 3 }), err);
     if (err->exc) { m9ln = 237; goto L_ret; };
   } else {
     bool m9t2 = Text_EqUtf (m, ((m9_sl_UTF8){ (uint8_t *) m9s12, 4 }), err);
     if (err->exc) { m9ln = 237; goto L_ret; };
     if (m9t2) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s13, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s13, 4 }), err);
       if (err->exc) { m9ln = 238; goto L_ret; };
   } else {
     bool m9t3 = Text_EqUtf (m, ((m9_sl_UTF8){ (uint8_t *) m9s14, 3 }), err);
     if (err->exc) { m9ln = 238; goto L_ret; };
     if (m9t3) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s15, 3 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s15, 3 }), err);
       if (err->exc) { m9ln = 239; goto L_ret; };
   } else {
     bool m9t4 = Text_EqUtf (m, ((m9_sl_UTF8){ (uint8_t *) m9s16, 6 }), err);
     if (err->exc) { m9ln = 239; goto L_ret; };
     if (m9t4) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s17, 6 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s17, 6 }), err);
       if (err->exc) { m9ln = 240; goto L_ret; };
   } else {
     bool m9t5 = Text_EqUtf (m, ((m9_sl_UTF8){ (uint8_t *) m9s18, 4 }), err);
     if (err->exc) { m9ln = 240; goto L_ret; };
     if (m9t5) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s19, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s19, 4 }), err);
       if (err->exc) { m9ln = 241; goto L_ret; };
   } else {
-    DynStr_Append (d, d_pool, m, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m, err);
     if (err->exc) { m9ln = 242; goto L_ret; };
   } } } } }
 L_ret: ;
@@ -510,62 +510,62 @@ L_ret: ;
 
 static void ApiSpec_EmitParam (DynStr_DString * *d, m9_pool *d_pool, ApiSpec_Param * q, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "ApiSpec.EmitParam"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s20, 8 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s20, 8 }), err);
   if (err->exc) { m9ln = 250; goto L_ret; };
-  ApiSpec_Str (d, d_pool, q->name, err);
+  ApiSpec_Str (d, m9_pool_of ((const void *) ((*d)), d_pool), q->name, err);
   if (err->exc) { m9ln = 251; goto L_ret; };
   if (q->inPath) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s21, 28 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s21, 28 }), err);
     if (err->exc) { m9ln = 253; goto L_ret; };
   } else {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s22, 25 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s22, 25 }), err);
     if (err->exc) { m9ln = 255; goto L_ret; };
     if (q->required) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s23, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s23, 4 }), err);
       if (err->exc) { m9ln = 256; goto L_ret; };
     } else {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s24, 5 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s24, 5 }), err);
       if (err->exc) { m9ln = 257; goto L_ret; };
     }
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s25, 11 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s25, 11 }), err);
   if (err->exc) { m9ln = 259; goto L_ret; };
   if (q->nullable) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s26, 17 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s26, 17 }), err);
     if (err->exc) { m9ln = 261; goto L_ret; };
     { __typeof__(ApiSpec_TypeName (q->ty, err)) m9a5 = ApiSpec_TypeName (q->ty, err);
       if (err->exc) { m9ln = 262; goto L_ret; };
-    ApiSpec_Str (d, d_pool, m9a5, err);
+    ApiSpec_Str (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a5, err);
     if (err->exc) { m9ln = 262; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s27, 18 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s27, 18 }), err);
     if (err->exc) { m9ln = 263; goto L_ret; };
   } else {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s28, 7 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s28, 7 }), err);
     if (err->exc) { m9ln = 265; goto L_ret; };
     { __typeof__(ApiSpec_TypeName (q->ty, err)) m9a6 = ApiSpec_TypeName (q->ty, err);
       if (err->exc) { m9ln = 266; goto L_ret; };
-    ApiSpec_Str (d, d_pool, m9a6, err);
+    ApiSpec_Str (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a6, err);
     if (err->exc) { m9ln = 266; goto L_ret; };
     }
   }
-  DynStr_AppendChar (d, d_pool, 125u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 125u, err);
   if (err->exc) { m9ln = 268; goto L_ret; };
   bool m9t1 = (Text_BLen (q->description, err) > INT64_C(0));
   if (err->exc) { m9ln = 269; goto L_ret; };
   if (m9t1) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s29, 15 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s29, 15 }), err);
     if (err->exc) { m9ln = 270; goto L_ret; };
-    ApiSpec_Str (d, d_pool, q->description, err);
+    ApiSpec_Str (d, m9_pool_of ((const void *) ((*d)), d_pool), q->description, err);
     if (err->exc) { m9ln = 271; goto L_ret; };
   }
-  DynStr_AppendChar (d, d_pool, 125u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 125u, err);
   if (err->exc) { m9ln = 273; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -577,7 +577,7 @@ L_ret: ;
 
 static void ApiSpec_EmitOp (DynStr_DString * *d, m9_pool *d_pool, ApiSpec_Op * o, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -585,25 +585,25 @@ static void ApiSpec_EmitOp (DynStr_DString * *d, m9_pool *d_pool, ApiSpec_Op * o
   int32_t m9ln = 0; (void) m9ln;
   ApiSpec_Param * c = NULL; (void) c;
   bool firstQ = false; (void) firstQ;
-  DynStr_AppendChar (d, d_pool, 34u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
   if (err->exc) { m9ln = 280; goto L_ret; };
-  ApiSpec_Method (d, d_pool, o->method, err);
+  ApiSpec_Method (d, m9_pool_of ((const void *) ((*d)), d_pool), o->method, err);
   if (err->exc) { m9ln = 281; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s30, 13 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s30, 13 }), err);
   if (err->exc) { m9ln = 282; goto L_ret; };
-  ApiSpec_Str (d, d_pool, o->summary, err);
+  ApiSpec_Str (d, m9_pool_of ((const void *) ((*d)), d_pool), o->summary, err);
   if (err->exc) { m9ln = 283; goto L_ret; };
   bool m9t1 = (Text_BLen (o->description, err) > INT64_C(0));
   if (err->exc) { m9ln = 284; goto L_ret; };
   if (m9t1) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s31, 15 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s31, 15 }), err);
     if (err->exc) { m9ln = 285; goto L_ret; };
-    ApiSpec_Str (d, d_pool, o->description, err);
+    ApiSpec_Str (d, m9_pool_of ((const void *) ((*d)), d_pool), o->description, err);
     if (err->exc) { m9ln = 286; goto L_ret; };
   }
   { ApiSpec_Param * p0 = o->firstP;
   if (p0 != NULL) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s32, 15 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s32, 15 }), err);
     if (err->exc) { m9ln = 289; goto L_ret; };
     firstQ = true;
     c = p0;
@@ -612,30 +612,30 @@ static void ApiSpec_EmitOp (DynStr_DString * *d, m9_pool *d_pool, ApiSpec_Op * o
       if (!(q != NULL)) break;
       M9_YCHK ();
       if ((!firstQ)) {
-        DynStr_AppendChar (d, d_pool, 44u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 44u, err);
         if (err->exc) { m9ln = 293; goto L_ret; };
       }
       firstQ = false;
-      ApiSpec_EmitParam (d, d_pool, q, err);
+      ApiSpec_EmitParam (d, m9_pool_of ((const void *) ((*d)), d_pool), q, err);
       if (err->exc) { m9ln = 295; goto L_ret; };
       c = q->next;
     }
-    DynStr_AppendChar (d, d_pool, 93u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 93u, err);
     if (err->exc) { m9ln = 298; goto L_ret; };
   } }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s33, 15 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s33, 15 }), err);
   if (err->exc) { m9ln = 300; goto L_ret; };
-  DynStr_AppendI64 (d, d_pool, o->status, err);
+  DynStr_AppendI64 (d, m9_pool_of ((const void *) ((*d)), d_pool), o->status, err);
   if (err->exc) { m9ln = 301; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s34, 17 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s34, 17 }), err);
   if (err->exc) { m9ln = 302; goto L_ret; };
-  ApiSpec_Str (d, d_pool, o->summary, err);
+  ApiSpec_Str (d, m9_pool_of ((const void *) ((*d)), d_pool), o->summary, err);
   if (err->exc) { m9ln = 303; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s35, 12 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s35, 12 }), err);
   if (err->exc) { m9ln = 304; goto L_ret; };
-  ApiSpec_Str (d, d_pool, o->ctype, err);
+  ApiSpec_Str (d, m9_pool_of ((const void *) ((*d)), d_pool), o->ctype, err);
   if (err->exc) { m9ln = 305; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s36, 18 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s36, 18 }), err);
   if (err->exc) { m9ln = 306; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -647,7 +647,7 @@ L_ret: ;
 
 static ApiSpec_Op * ApiSpec_OpAt (ApiSpec_Spec * s, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -685,7 +685,7 @@ L_ret: ;
 
 static bool ApiSpec_PathSeen (ApiSpec_Spec * s, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

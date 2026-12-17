@@ -27,22 +27,21 @@ first one's lines.  One figure at a time is the price of the
 state, and the alternative is a figure handle nobody asked
 for.
 
-### AddLine (RO xs: SLICE OF F64 ; RO ys: SLICE OF F64 ; colorIdx: I64 ; RO KEPT label: STR)
+### AddLine (RO xs: SLICE OF F64 ; RO ys: SLICE OF F64 ; colorIdx: I64 ; RO label: STR)
 
 AddLine adds a line series: up to 4 series, up to 8192 points.
 colorIdx 0..3 = matplotlib C0..C3, and NaN values lift the pen,
-as mpl does.  The label slice is retained until Render: ledger
-material, like AddRoute.
+as mpl does.  AddLine copies the points and the label, so the
+caller's storage may die before Render.
 
-### SetDots (RO KEPT xs: SLICE OF F64 ; RO KEPT ys: SLICE OF F64)
+### SetDots (RO xs: SLICE OF F64 ; RO ys: SLICE OF F64)
 
 SetDots sets one scatter layer, drawn UNDER the lines: every
-point a small black circle, NaN points skipped, no per-series
-cap.  The layer is for raw observations behind their summary
-lines.  The
-slices are RETAINED until Render, not copied (the AddLine and
-AddRoute precedent), so the caller's arrays must outlive it.
-ClearFigure drops the layer with everything else.
+point a small black circle, NaN points skipped.  The layer is
+for raw observations behind their summary lines.  SetDots
+copies the points, so the caller's slices may die before
+Render.  ClearFigure drops the layer with everything
+else.
 
 ### CONST BarVertical
 
@@ -68,10 +67,11 @@ a bar is CENTRED on its position
 
 positions ignored: slots 0, 1, 2
 
-### AddBars (RO at: SLICE OF F64 ; RO v: SLICE OF F64 ; colorIdx: I64 ; RO KEPT label: STR)
+### AddBars (RO at: SLICE OF F64 ; RO v: SLICE OF F64 ; colorIdx: I64 ; RO label: STR)
 
 AddBars adds one bar series: up to 4 of them, up to 8192 bars
-each, drawn UNDER any lines and dots.
+each, drawn UNDER any lines and dots.  It copies the bars and the
+label, as AddLine does.
 
   at -- where each bar sits on the CATEGORY axis (x for vertical
         bars, y for horizontal ones).  With BarDiscrete the
@@ -104,20 +104,21 @@ value, filled, width 0.8.
   width -- the fraction of a slot the bars occupy, 0 < width
            <= 1.  Grouped series divide that between them.
 
-### SetBarErrors (series: I64 ; RO KEPT err: SLICE OF F64)
+### SetBarErrors (series: I64 ; RO err: SLICE OF F64)
 
 SetBarErrors sets symmetric error bars for one series: a whisker of
 +/- err[i] on the VALUE axis with a cap at each end, drawn over the
 bars.  A NaN or negative entry draws nothing for that bar, which is
-how "no uncertainty for this one" is said.  The slice is RETAINED
-until Render, like AddLine's label and SetDots's points.
+how "no uncertainty for this one" is said.  SetBarErrors copies the
+entries, up to 8192, like AddBars.
 
-### SetBarColor (series: I64 ; RO KEPT hex: STR)
+### SetBarColor (series: I64 ; RO hex: STR)
 
 SetBarColor overrides the palette for one series with an SVG
 colour: '#cc3311', 'darkgreen'.  It is written into the document
 verbatim, so it is the caller's business that it is a colour;
-an empty string restores the palette entry.
+an empty string restores the palette entry.  SetBarColor copies
+the colour, as SetLineColor does.
 
 ### CmapHex (cmap: Cmap ; t: F64) : STR RAISES ValueRange
 
@@ -126,7 +127,7 @@ CmapHex answers the colour at t in 0 .. 1 of a colour map, as
 figure drawn elsewhere (Map's colour grid, 2026-10-08); t is
 clamped to 0 .. 1.
 
-### SetLineColor (series: I64 ; RO KEPT hex: STR)
+### SetLineColor (series: I64 ; RO hex: STR)
 
 SetLineColor is the line twin of SetBarColor: it overrides one
 line series' palette entry with an SVG colour ('black',

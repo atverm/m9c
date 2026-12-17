@@ -207,7 +207,7 @@ static void Print_EUnit (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * u, m9_
 
 m9_sl_UTF8 Print_TreeUtf (m9_pool *pool, Ast_Node * root, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -255,7 +255,7 @@ L_ret: ;
 
 m9_sl_UTF8 Print_TypeTextUtf (m9_pool *pool, Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -283,7 +283,7 @@ L_ret: ;
 
 m9_sl_UTF8 Print_ParamsTextUtf (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -314,7 +314,7 @@ L_ret: ;
 
 m9_sl_UTF8 Print_ExprTextUtf (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -345,7 +345,7 @@ L_ret: ;
 
 static void Print_Sp (DynStr_DString * *d, m9_pool *d_pool, int64_t ind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -358,7 +358,7 @@ static void Print_Sp (DynStr_DString * *d, m9_pool *d_pool, int64_t ind, m9_stat
   if (err->exc) { m9ln = 53; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
-    DynStr_AppendChar (d, d_pool, 32u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 32u, err);
     if (err->exc) { m9ln = 53; goto L_ret; };
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
@@ -373,7 +373,7 @@ L_ret: ;
 
 static void Print_Quoted (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -387,11 +387,11 @@ static void Print_Quoted (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9
   } else {
     q = 39u;
   }
-  DynStr_AppendChar (d, d_pool, q, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), q, err);
   if (err->exc) { m9ln = 61; goto L_ret; };
-  DynStr_Append (d, d_pool, s, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), s, err);
   if (err->exc) { m9ln = 62; goto L_ret; };
-  DynStr_AppendChar (d, d_pool, q, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), q, err);
   if (err->exc) { m9ln = 63; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -403,20 +403,20 @@ L_ret: ;
 
 static void Print_Qual (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Print.Qual"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  DynStr_Append (d, d_pool, n->au, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
   if (err->exc) { m9ln = 69; goto L_ret; };
   bool m9t1 = (Text_BLen (n->bu, err) > INT64_C(0));
   if (err->exc) { m9ln = 70; goto L_ret; };
   if (m9t1) {
-    DynStr_AppendChar (d, d_pool, 46u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 46u, err);
     if (err->exc) { m9ln = 71; goto L_ret; };
-    DynStr_Append (d, d_pool, n->bu, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->bu, err);
     if (err->exc) { m9ln = 72; goto L_ret; };
   }
 L_ret: ;
@@ -429,7 +429,7 @@ L_ret: ;
 
 static void Print_Idents (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -443,13 +443,13 @@ static void Print_Idents (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, m9
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     if ((i > INT64_C(0))) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s0, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s0, 2 }), err);
       if (err->exc) { m9ln = 81; goto L_ret; };
     }
     { Ast_Node * id = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 82; goto L_ret; };
     if (id != NULL) {
-      DynStr_Append (d, d_pool, id->au, err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), id->au, err);
       if (err->exc) { m9ln = 82; goto L_ret; };
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
@@ -465,7 +465,7 @@ L_ret: ;
 
 static void Print_E (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -481,43 +481,43 @@ static void Print_E (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_stat
       bool m9t2 = Text_EqUtf (n->bu, ((m9_sl_UTF8){ (uint8_t *) m9s1, 1 }), err);
       if (err->exc) { m9ln = 169; goto L_ret; };
       if (m9t2) {
-        DynStr_AppendChar (d, d_pool, 36u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 36u, err);
         if (err->exc) { m9ln = 170; goto L_ret; };
         bool m9t3 = Print_InterpQuoted (k, err);
         if (err->exc) { m9ln = 171; goto L_ret; };
         if (m9t3) {
-          DynStr_AppendChar (d, d_pool, 34u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
           if (err->exc) { m9ln = 171; goto L_ret; };
         } else {
-          DynStr_AppendChar (d, d_pool, 39u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 39u, err);
           if (err->exc) { m9ln = 171; goto L_ret; };
         }
-        Print_InterpParts (d, d_pool, k, err);
+        Print_InterpParts (d, m9_pool_of ((const void *) ((*d)), d_pool), k, err);
         if (err->exc) { m9ln = 172; goto L_ret; };
         bool m9t4 = Print_InterpQuoted (k, err);
         if (err->exc) { m9ln = 173; goto L_ret; };
         if (m9t4) {
-          DynStr_AppendChar (d, d_pool, 34u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
           if (err->exc) { m9ln = 173; goto L_ret; };
         } else {
-          DynStr_AppendChar (d, d_pool, 39u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 39u, err);
           if (err->exc) { m9ln = 173; goto L_ret; };
         }
       } else {
         { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a1 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 175; goto L_ret; };
-        Print_E (d, d_pool, m9a1, err);
+        Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a1, err);
         if (err->exc) { m9ln = 175; goto L_ret; };
         }
-        DynStr_AppendChar (d, d_pool, 32u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 32u, err);
         if (err->exc) { m9ln = 176; goto L_ret; };
-        DynStr_Append (d, d_pool, n->au, err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
         if (err->exc) { m9ln = 177; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 32u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 32u, err);
         if (err->exc) { m9ln = 178; goto L_ret; };
         { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a2 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 179; goto L_ret; };
-        Print_E (d, d_pool, m9a2, err);
+        Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a2, err);
         if (err->exc) { m9ln = 179; goto L_ret; };
         }
       }
@@ -527,15 +527,15 @@ static void Print_E (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_stat
       bool m9t5 = Text_EqUtf (n->au, ((m9_sl_UTF8){ (uint8_t *) m9s2, 3 }), err);
       if (err->exc) { m9ln = 182; goto L_ret; };
       if (m9t5) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s3, 4 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s3, 4 }), err);
         if (err->exc) { m9ln = 183; goto L_ret; };
       } else {
-        DynStr_Append (d, d_pool, n->au, err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
         if (err->exc) { m9ln = 185; goto L_ret; };
       }
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a3 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 187; goto L_ret; };
-      Print_E (d, d_pool, m9a3, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a3, err);
       if (err->exc) { m9ln = 187; goto L_ret; };
       }
     } break;
@@ -543,121 +543,121 @@ static void Print_E (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_stat
     {
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a4 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 189; goto L_ret; };
-      Print_E (d, d_pool, m9a4, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a4, err);
       if (err->exc) { m9ln = 189; goto L_ret; };
       }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s4, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s4, 4 }), err);
       if (err->exc) { m9ln = 190; goto L_ret; };
       { Ast_Node * t = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 191; goto L_ret; };
       if (t != NULL) {
         if ((t->kind == Ast_NIsSome)) {
           if (t->f1) {
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s5, 4 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s5, 4 }), err);
             if (err->exc) { m9ln = 194; goto L_ret; };
           } else {
             bool m9t6 = (Text_BLen (t->au, err) == INT64_C(0));
             if (err->exc) { m9ln = 194; goto L_ret; };
             if (m9t6) {
-              DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s6, 4 }), err);
+              DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s6, 4 }), err);
               if (err->exc) { m9ln = 196; goto L_ret; };
           } else {
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s7, 5 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s7, 5 }), err);
             if (err->exc) { m9ln = 198; goto L_ret; };
-            DynStr_Append (d, d_pool, t->au, err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), t->au, err);
             if (err->exc) { m9ln = 199; goto L_ret; };
           } }
         } else {
-          Print_Qual (d, d_pool, t, err);
+          Print_Qual (d, m9_pool_of ((const void *) ((*d)), d_pool), t, err);
           if (err->exc) { m9ln = 202; goto L_ret; };
         }
       } }
     } break;
     case INT64_C(64):
     {
-      DynStr_AppendChar (d, d_pool, 40u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 40u, err);
       if (err->exc) { m9ln = 206; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a5 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 207; goto L_ret; };
-      Print_E (d, d_pool, m9a5, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a5, err);
       if (err->exc) { m9ln = 207; goto L_ret; };
       }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 208; goto L_ret; };
     } break;
     case INT64_C(65):
     case INT64_C(66):
     case INT64_C(67):
     {
-      DynStr_Append (d, d_pool, n->au, err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
       if (err->exc) { m9ln = 210; goto L_ret; };
     } break;
     case INT64_C(68):
     {
-      Print_Quoted (d, d_pool, n->au, err);
+      Print_Quoted (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
       if (err->exc) { m9ln = 212; goto L_ret; };
     } break;
     case INT64_C(69):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s8, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s8, 4 }), err);
       if (err->exc) { m9ln = 213; goto L_ret; };
     } break;
     case INT64_C(70):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s9, 5 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s9, 5 }), err);
       if (err->exc) { m9ln = 214; goto L_ret; };
     } break;
     case INT64_C(71):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s10, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s10, 4 }), err);
       if (err->exc) { m9ln = 215; goto L_ret; };
     } break;
     case INT64_C(72):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s11, 6 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s11, 6 }), err);
       if (err->exc) { m9ln = 217; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a6 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 218; goto L_ret; };
-      Print_E (d, d_pool, m9a6, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a6, err);
       if (err->exc) { m9ln = 218; goto L_ret; };
       }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 219; goto L_ret; };
     } break;
     case INT64_C(73):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s12, 8 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s12, 8 }), err);
       if (err->exc) { m9ln = 221; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a7 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 222; goto L_ret; };
-      Print_E (d, d_pool, m9a7, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a7, err);
       if (err->exc) { m9ln = 222; goto L_ret; };
       }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 223; goto L_ret; };
     } break;
     case INT64_C(74):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s13, 5 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s13, 5 }), err);
       if (err->exc) { m9ln = 225; goto L_ret; };
       { Ast_Node * p = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 226; goto L_ret; };
       if (p != NULL) {
-        Print_Desig (d, d_pool, p, err);
+        Print_Desig (d, m9_pool_of ((const void *) ((*d)), d_pool), p, err);
         if (err->exc) { m9ln = 227; goto L_ret; };
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s14, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s14, 2 }), err);
         if (err->exc) { m9ln = 228; goto L_ret; };
       } }
       { Ast_Node * q = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 233; goto L_ret; };
       if (q != NULL) {
         if ((q->kind == Ast_NQualident)) {
-          Print_Qual (d, d_pool, q, err);
+          Print_Qual (d, m9_pool_of ((const void *) ((*d)), d_pool), q, err);
           if (err->exc) { m9ln = 234; goto L_ret; };
         } else {
           { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a8 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
             if (err->exc) { m9ln = 235; goto L_ret; };
-          Print_E (d, d_pool, m9a8, err);
+          Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a8, err);
           if (err->exc) { m9ln = 235; goto L_ret; };
           }
         }
@@ -671,23 +671,23 @@ static void Print_E (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_stat
         { Ast_Node * c = (*(Ast_Node * *) m9_at (n->kids.p, j, n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 239; goto L_ret; };
         if (c != NULL) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s15, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s15, 2 }), err);
           if (err->exc) { m9ln = 240; goto L_ret; };
           { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, j, n->kids.len, sizeof (Ast_Node *), err))) m9a9 = (*(Ast_Node * *) m9_at (n->kids.p, j, n->kids.len, sizeof (Ast_Node *), err));
             if (err->exc) { m9ln = 241; goto L_ret; };
-          Print_E (d, d_pool, m9a9, err);
+          Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a9, err);
           if (err->exc) { m9ln = 241; goto L_ret; };
           }
         } }
         if ((uint64_t) m9t7to - (uint64_t) j < (uint64_t) 1) break;
         j += 1;
       } }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 244; goto L_ret; };
     } break;
     case INT64_C(85):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s16, 6 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s16, 6 }), err);
       if (err->exc) { m9ln = 246; goto L_ret; };
       { __typeof__(j) m9t8to;
       j = INT64_C(0);
@@ -696,44 +696,44 @@ static void Print_E (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_stat
       if (j <= m9t8to) for (;;) {
         M9_YCHK ();
         if ((j > INT64_C(0))) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s17, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s17, 2 }), err);
           if (err->exc) { m9ln = 248; goto L_ret; };
         }
         { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, j, n->kids.len, sizeof (Ast_Node *), err))) m9a10 = (*(Ast_Node * *) m9_at (n->kids.p, j, n->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 249; goto L_ret; };
-        Print_E (d, d_pool, m9a10, err);
+        Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a10, err);
         if (err->exc) { m9ln = 249; goto L_ret; };
         }
         if ((uint64_t) m9t8to - (uint64_t) j < (uint64_t) 1) break;
         j += 1;
       } }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 251; goto L_ret; };
     } break;
     case INT64_C(75):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s18, 7 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s18, 7 }), err);
       if (err->exc) { m9ln = 253; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a11 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 254; goto L_ret; };
-      Print_E (d, d_pool, m9a11, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a11, err);
       if (err->exc) { m9ln = 254; goto L_ret; };
       }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s19, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s19, 2 }), err);
       if (err->exc) { m9ln = 255; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a12 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 256; goto L_ret; };
-      Print_E (d, d_pool, m9a12, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a12, err);
       if (err->exc) { m9ln = 256; goto L_ret; };
       }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s20, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s20, 2 }), err);
       if (err->exc) { m9ln = 257; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(2), n->kids.len, sizeof (Ast_Node *), err))) m9a13 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(2), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 258; goto L_ret; };
-      Print_E (d, d_pool, m9a13, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a13, err);
       if (err->exc) { m9ln = 258; goto L_ret; };
       }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 259; goto L_ret; };
     } break;
     case INT64_C(76):
@@ -741,47 +741,47 @@ static void Print_E (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_stat
       { Ast_Node * f = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 261; goto L_ret; };
       if (f != NULL) {
-        Print_Desig (d, d_pool, f, err);
+        Print_Desig (d, m9_pool_of ((const void *) ((*d)), d_pool), f, err);
         if (err->exc) { m9ln = 261; goto L_ret; };
       } }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s21, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s21, 2 }), err);
       if (err->exc) { m9ln = 262; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a14 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 263; goto L_ret; };
-      Print_Args (d, d_pool, m9a14, err);
+      Print_Args (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a14, err);
       if (err->exc) { m9ln = 263; goto L_ret; };
       }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 264; goto L_ret; };
     } break;
     case INT64_C(87):
     {
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a15 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 268; goto L_ret; };
-      Print_E (d, d_pool, m9a15, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a15, err);
       if (err->exc) { m9ln = 268; goto L_ret; };
       }
-      Print_Desig (d, d_pool, n, err);
+      Print_Desig (d, m9_pool_of ((const void *) ((*d)), d_pool), n, err);
       if (err->exc) { m9ln = 269; goto L_ret; };
     } break;
     case INT64_C(77):
     {
-      Print_Desig (d, d_pool, n, err);
+      Print_Desig (d, m9_pool_of ((const void *) ((*d)), d_pool), n, err);
       if (err->exc) { m9ln = 271; goto L_ret; };
     } break;
     case INT64_C(26):
     {
-      Print_Qual (d, d_pool, n, err);
+      Print_Qual (d, m9_pool_of ((const void *) ((*d)), d_pool), n, err);
       if (err->exc) { m9ln = 273; goto L_ret; };
     } break;
     case INT64_C(25):
     {
-      DynStr_Append (d, d_pool, n->au, err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
       if (err->exc) { m9ln = 275; goto L_ret; };
     } break;
     case INT64_C(84):
     {
-      DynStr_AppendChar (d, d_pool, 91u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 91u, err);
       if (err->exc) { m9ln = 280; goto L_ret; };
       { __typeof__(j) m9t9to;
       j = INT64_C(0);
@@ -790,22 +790,22 @@ static void Print_E (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_stat
       if (j <= m9t9to) for (;;) {
         M9_YCHK ();
         if ((j > INT64_C(0))) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s22, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s22, 2 }), err);
           if (err->exc) { m9ln = 282; goto L_ret; };
         }
         { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, j, n->kids.len, sizeof (Ast_Node *), err))) m9a16 = (*(Ast_Node * *) m9_at (n->kids.p, j, n->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 283; goto L_ret; };
-        Print_E (d, d_pool, m9a16, err);
+        Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a16, err);
         if (err->exc) { m9ln = 283; goto L_ret; };
         }
         if ((uint64_t) m9t9to - (uint64_t) j < (uint64_t) 1) break;
         j += 1;
       } }
-      DynStr_AppendChar (d, d_pool, 93u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 93u, err);
       if (err->exc) { m9ln = 285; goto L_ret; };
     } break;
     default: {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s23, 6 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s23, 6 }), err);
       if (err->exc) { m9ln = 287; goto L_ret; };
     } break;
     } }
@@ -820,7 +820,7 @@ L_ret: ;
 
 static void Print_Args (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -836,12 +836,12 @@ static void Print_Args (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_s
     if (i <= m9t1to) for (;;) {
       M9_YCHK ();
       if ((i > INT64_C(0))) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s24, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s24, 2 }), err);
         if (err->exc) { m9ln = 95; goto L_ret; };
       }
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err))) m9a17 = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 96; goto L_ret; };
-      Print_E (d, d_pool, m9a17, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a17, err);
       if (err->exc) { m9ln = 96; goto L_ret; };
       }
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
@@ -858,7 +858,7 @@ L_ret: ;
 
 static void Print_Desig (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -866,7 +866,7 @@ static void Print_Desig (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, m9_
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
   int64_t j = 0; (void) j;
-  DynStr_Append (d, d_pool, n->au, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
   if (err->exc) { m9ln = 105; goto L_ret; };
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
@@ -878,13 +878,13 @@ static void Print_Desig (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, m9_
     if (err->exc) { m9ln = 107; goto L_ret; };
     if (sel != NULL) {
       if ((sel->kind == Ast_NSelField)) {
-        DynStr_AppendChar (d, d_pool, 46u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 46u, err);
         if (err->exc) { m9ln = 109; goto L_ret; };
-        DynStr_Append (d, d_pool, sel->au, err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), sel->au, err);
         if (err->exc) { m9ln = 110; goto L_ret; };
       } else {
         if ((sel->kind == Ast_NSelIndex)) {
-          DynStr_AppendChar (d, d_pool, 91u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 91u, err);
           if (err->exc) { m9ln = 112; goto L_ret; };
           { __typeof__(j) m9t2to;
           j = INT64_C(0);
@@ -893,18 +893,18 @@ static void Print_Desig (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, m9_
           if (j <= m9t2to) for (;;) {
             M9_YCHK ();
             if ((j > INT64_C(0))) {
-              DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s25, 2 }), err);
+              DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s25, 2 }), err);
               if (err->exc) { m9ln = 114; goto L_ret; };
             }
             { __typeof__((*(Ast_Node * *) m9_at (sel->kids.p, j, sel->kids.len, sizeof (Ast_Node *), err))) m9a18 = (*(Ast_Node * *) m9_at (sel->kids.p, j, sel->kids.len, sizeof (Ast_Node *), err));
               if (err->exc) { m9ln = 115; goto L_ret; };
-            Print_E (d, d_pool, m9a18, err);
+            Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a18, err);
             if (err->exc) { m9ln = 115; goto L_ret; };
             }
             if ((uint64_t) m9t2to - (uint64_t) j < (uint64_t) 1) break;
             j += 1;
           } }
-          DynStr_AppendChar (d, d_pool, 93u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 93u, err);
           if (err->exc) { m9ln = 117; goto L_ret; };
       } }
     } }
@@ -921,7 +921,7 @@ L_ret: ;
 
 static bool Print_InterpQuoted (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -960,7 +960,7 @@ L_ret: ;
 
 static void Print_InterpParts (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -973,39 +973,39 @@ static void Print_InterpParts (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * 
     if (m9t1) {
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a21 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 144; goto L_ret; };
-      Print_InterpParts (d, d_pool, m9a21, err);
+      Print_InterpParts (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a21, err);
       if (err->exc) { m9ln = 144; goto L_ret; };
       }
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a22 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 145; goto L_ret; };
-      Print_InterpParts (d, d_pool, m9a22, err);
+      Print_InterpParts (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a22, err);
       if (err->exc) { m9ln = 145; goto L_ret; };
       }
     } else {
       if ((n->kind == Ast_NString)) {
-        DynStr_Append (d, d_pool, n->au, err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
         if (err->exc) { m9ln = 147; goto L_ret; };
     } else {
       if ((n->kind == Ast_NHole)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s28, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s28, 2 }), err);
         if (err->exc) { m9ln = 149; goto L_ret; };
         if ((n->nkids > INT64_C(0))) {
           { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a23 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
             if (err->exc) { m9ln = 150; goto L_ret; };
-          Print_E (d, d_pool, m9a23, err);
+          Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a23, err);
           if (err->exc) { m9ln = 150; goto L_ret; };
           }
         }
         if (n->f1) {
-          DynStr_AppendChar (d, d_pool, 58u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 58u, err);
           if (err->exc) { m9ln = 152; goto L_ret; };
-          DynStr_Append (d, d_pool, n->au, err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
           if (err->exc) { m9ln = 153; goto L_ret; };
         }
-        DynStr_AppendChar (d, d_pool, 125u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 125u, err);
         if (err->exc) { m9ln = 155; goto L_ret; };
     } else {
-      Print_E (d, d_pool, k, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), k, err);
       if (err->exc) { m9ln = 157; goto L_ret; };
     } } }
   } }
@@ -1019,7 +1019,7 @@ L_ret: ;
 
 static void Print_EType (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, int64_t ind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1032,137 +1032,137 @@ static void Print_EType (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, int
     switch (m9t1) {
     case INT64_C(26):
     {
-      Print_Qual (d, d_pool, n, err);
+      Print_Qual (d, m9_pool_of ((const void *) ((*d)), d_pool), n, err);
       if (err->exc) { m9ln = 345; goto L_ret; };
     } break;
     case INT64_C(27):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s29, 6 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s29, 6 }), err);
       if (err->exc) { m9ln = 347; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a24 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 348; goto L_ret; };
-      Print_E (d, d_pool, m9a24, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a24, err);
       if (err->exc) { m9ln = 348; goto L_ret; };
       }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s30, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s30, 4 }), err);
       if (err->exc) { m9ln = 349; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a25 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 350; goto L_ret; };
-      Print_EType (d, d_pool, m9a25, ind, err);
+      Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a25, ind, err);
       if (err->exc) { m9ln = 350; goto L_ret; };
       }
     } break;
     case INT64_C(81):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s31, 5 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s31, 5 }), err);
       if (err->exc) { m9ln = 352; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a26 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 353; goto L_ret; };
-      Print_E (d, d_pool, m9a26, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a26, err);
       if (err->exc) { m9ln = 353; goto L_ret; };
       }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s32, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s32, 4 }), err);
       if (err->exc) { m9ln = 354; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a27 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 355; goto L_ret; };
-      Print_EType (d, d_pool, m9a27, ind, err);
+      Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a27, ind, err);
       if (err->exc) { m9ln = 355; goto L_ret; };
       }
     } break;
     case INT64_C(28):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s33, 9 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s33, 9 }), err);
       if (err->exc) { m9ln = 357; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a28 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 358; goto L_ret; };
-      Print_EType (d, d_pool, m9a28, ind, err);
+      Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a28, ind, err);
       if (err->exc) { m9ln = 358; goto L_ret; };
       }
     } break;
     case INT64_C(35):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s34, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s34, 4 }), err);
       if (err->exc) { m9ln = 360; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a29 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 361; goto L_ret; };
-      Print_EType (d, d_pool, m9a29, ind, err);
+      Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a29, ind, err);
       if (err->exc) { m9ln = 361; goto L_ret; };
       }
       { Ast_Node * pd = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 362; goto L_ret; };
       if (pd != NULL) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s35, 4 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s35, 4 }), err);
         if (err->exc) { m9ln = 363; goto L_ret; };
-        Print_Desig (d, d_pool, pd, err);
+        Print_Desig (d, m9_pool_of ((const void *) ((*d)), d_pool), pd, err);
         if (err->exc) { m9ln = 364; goto L_ret; };
       } }
     } break;
     case INT64_C(36):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s36, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s36, 4 }), err);
       if (err->exc) { m9ln = 367; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a30 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 368; goto L_ret; };
-      Print_EType (d, d_pool, m9a30, ind, err);
+      Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a30, ind, err);
       if (err->exc) { m9ln = 368; goto L_ret; };
       }
     } break;
     case INT64_C(37):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s37, 11 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s37, 11 }), err);
       if (err->exc) { m9ln = 370; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a31 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 371; goto L_ret; };
-      Print_EType (d, d_pool, m9a31, ind, err);
+      Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a31, ind, err);
       if (err->exc) { m9ln = 371; goto L_ret; };
       }
     } break;
     case INT64_C(29):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s38, 6 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s38, 6 }), err);
       if (err->exc) { m9ln = 373; goto L_ret; };
       { Ast_Node * b = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 374; goto L_ret; };
       if (b != NULL) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s39, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s39, 2 }), err);
         if (err->exc) { m9ln = 375; goto L_ret; };
-        Print_Qual (d, d_pool, b, err);
+        Print_Qual (d, m9_pool_of ((const void *) ((*d)), d_pool), b, err);
         if (err->exc) { m9ln = 376; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 41u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
         if (err->exc) { m9ln = 377; goto L_ret; };
       } }
-      DynStr_AppendChar (d, d_pool, 10u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
       if (err->exc) { m9ln = 379; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a32 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 380; goto L_ret; };
       { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a33 = m9_add_i64 (ind, INT64_C(1), err);
         if (err->exc) { m9ln = 380; goto L_ret; };
-      Print_FieldsLines (d, d_pool, m9a32, m9a33, err);
+      Print_FieldsLines (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a32, m9a33, err);
       if (err->exc) { m9ln = 380; goto L_ret; };
       }
       }
-      Print_Sp (d, d_pool, ind, err);
+      Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
       if (err->exc) { m9ln = 381; goto L_ret; };
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s40, 3 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s40, 3 }), err);
       if (err->exc) { m9ln = 382; goto L_ret; };
       if ((n->nkids > INT64_C(2))) {
         { Ast_Node * at = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(2), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 384; goto L_ret; };
         if (at != NULL) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s41, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s41, 2 }), err);
           if (err->exc) { m9ln = 385; goto L_ret; };
-          DynStr_Append (d, d_pool, at->au, err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), at->au, err);
           if (err->exc) { m9ln = 386; goto L_ret; };
-          DynStr_AppendChar (d, d_pool, 93u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 93u, err);
           if (err->exc) { m9ln = 387; goto L_ret; };
         } }
       }
     } break;
     case INT64_C(30):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s42, 11 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s42, 11 }), err);
       if (err->exc) { m9ln = 391; goto L_ret; };
-      DynStr_AppendChar (d, d_pool, 10u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
       if (err->exc) { m9ln = 392; goto L_ret; };
       { __typeof__(i) m9t2to;
       i = INT64_C(0);
@@ -1173,56 +1173,56 @@ static void Print_EType (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, int
         { Ast_Node * v = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 394; goto L_ret; };
         if (v != NULL) {
-          Print_Sp (d, d_pool, ind, err);
+          Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
           if (err->exc) { m9ln = 395; goto L_ret; };
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s43, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s43, 2 }), err);
           if (err->exc) { m9ln = 396; goto L_ret; };
-          DynStr_Append (d, d_pool, v->au, err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), v->au, err);
           if (err->exc) { m9ln = 397; goto L_ret; };
           { Ast_Node * vf = (*(Ast_Node * *) m9_at (v->kids.p, INT64_C(0), v->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 398; goto L_ret; };
           if (vf != NULL) {
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s44, 3 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s44, 3 }), err);
             if (err->exc) { m9ln = 399; goto L_ret; };
             { __typeof__((*(Ast_Node * *) m9_at (v->kids.p, INT64_C(0), v->kids.len, sizeof (Ast_Node *), err))) m9a34 = (*(Ast_Node * *) m9_at (v->kids.p, INT64_C(0), v->kids.len, sizeof (Ast_Node *), err));
               if (err->exc) { m9ln = 400; goto L_ret; };
-            Print_FieldsInline (d, d_pool, m9a34, err);
+            Print_FieldsInline (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a34, err);
             if (err->exc) { m9ln = 400; goto L_ret; };
             }
           } }
-          DynStr_AppendChar (d, d_pool, 10u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
           if (err->exc) { m9ln = 402; goto L_ret; };
         } }
         if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
-      Print_Sp (d, d_pool, ind, err);
+      Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
       if (err->exc) { m9ln = 405; goto L_ret; };
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s45, 3 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s45, 3 }), err);
       if (err->exc) { m9ln = 406; goto L_ret; };
     } break;
     case INT64_C(32):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s46, 14 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s46, 14 }), err);
       if (err->exc) { m9ln = 408; goto L_ret; };
-      DynStr_AppendChar (d, d_pool, 10u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
       if (err->exc) { m9ln = 409; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a35 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 410; goto L_ret; };
       { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a36 = m9_add_i64 (ind, INT64_C(1), err);
         if (err->exc) { m9ln = 410; goto L_ret; };
-      Print_FieldsLines (d, d_pool, m9a35, m9a36, err);
+      Print_FieldsLines (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a35, m9a36, err);
       if (err->exc) { m9ln = 410; goto L_ret; };
       }
       }
-      Print_Sp (d, d_pool, ind, err);
+      Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
       if (err->exc) { m9ln = 411; goto L_ret; };
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s47, 3 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s47, 3 }), err);
       if (err->exc) { m9ln = 412; goto L_ret; };
     } break;
     case INT64_C(82):
     {
-      DynStr_AppendChar (d, d_pool, 40u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 40u, err);
       if (err->exc) { m9ln = 414; goto L_ret; };
       { __typeof__(i) m9t3to;
       i = INT64_C(0);
@@ -1234,48 +1234,48 @@ static void Print_EType (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, int
         if (err->exc) { m9ln = 416; goto L_ret; };
         if (m != NULL) {
           if ((i > INT64_C(0))) {
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s48, 2 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s48, 2 }), err);
             if (err->exc) { m9ln = 417; goto L_ret; };
           }
-          DynStr_Append (d, d_pool, m->au, err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m->au, err);
           if (err->exc) { m9ln = 418; goto L_ret; };
         } }
         if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 421; goto L_ret; };
     } break;
     case INT64_C(83):
     {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s49, 11 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s49, 11 }), err);
       if (err->exc) { m9ln = 426; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a37 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 427; goto L_ret; };
-      Print_EParams (d, d_pool, m9a37, err);
+      Print_EParams (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a37, err);
       if (err->exc) { m9ln = 427; goto L_ret; };
       }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 428; goto L_ret; };
       { Ast_Node * rt = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 429; goto L_ret; };
       if (rt != NULL) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s50, 3 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s50, 3 }), err);
         if (err->exc) { m9ln = 430; goto L_ret; };
         if (n->f3) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s51, 3 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s51, 3 }), err);
           if (err->exc) { m9ln = 431; goto L_ret; };
         }
         { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a38 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 432; goto L_ret; };
-        Print_EType (d, d_pool, m9a38, ind, err);
+        Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a38, ind, err);
         if (err->exc) { m9ln = 432; goto L_ret; };
         }
       } }
       { Ast_Node * rs = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(2), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 434; goto L_ret; };
       if (rs != NULL) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s52, 8 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s52, 8 }), err);
         if (err->exc) { m9ln = 435; goto L_ret; };
         { __typeof__(i) m9t4to;
         i = INT64_C(0);
@@ -1284,13 +1284,13 @@ static void Print_EType (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, int
         if (i <= m9t4to) for (;;) {
           M9_YCHK ();
           if ((i > INT64_C(0))) {
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s53, 2 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s53, 2 }), err);
             if (err->exc) { m9ln = 437; goto L_ret; };
           }
           { Ast_Node * q = (*(Ast_Node * *) m9_at (rs->kids.p, i, rs->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 438; goto L_ret; };
           if (q != NULL) {
-            Print_Qual (d, d_pool, q, err);
+            Print_Qual (d, m9_pool_of ((const void *) ((*d)), d_pool), q, err);
             if (err->exc) { m9ln = 438; goto L_ret; };
           } }
           if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
@@ -1299,7 +1299,7 @@ static void Print_EType (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, int
       } }
     } break;
     default: {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s54, 6 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s54, 6 }), err);
       if (err->exc) { m9ln = 442; goto L_ret; };
     } break;
     } }
@@ -1314,27 +1314,27 @@ L_ret: ;
 
 static void Print_Group (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Print.Group"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if (g->f3) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s55, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s55, 3 }), err);
     if (err->exc) { m9ln = 298; goto L_ret; };
   }
   { Ast_Node * ids = (*(Ast_Node * *) m9_at (g->kids.p, INT64_C(0), g->kids.len, sizeof (Ast_Node *), err));
   if (err->exc) { m9ln = 299; goto L_ret; };
   if (ids != NULL) {
-    Print_Idents (d, d_pool, ids, err);
+    Print_Idents (d, m9_pool_of ((const void *) ((*d)), d_pool), ids, err);
     if (err->exc) { m9ln = 299; goto L_ret; };
   } }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s56, 2 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s56, 2 }), err);
   if (err->exc) { m9ln = 300; goto L_ret; };
   { __typeof__((*(Ast_Node * *) m9_at (g->kids.p, INT64_C(1), g->kids.len, sizeof (Ast_Node *), err))) m9a39 = (*(Ast_Node * *) m9_at (g->kids.p, INT64_C(1), g->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 301; goto L_ret; };
-  Print_EType (d, d_pool, m9a39, INT64_C(0), err);
+  Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a39, INT64_C(0), err);
   if (err->exc) { m9ln = 301; goto L_ret; };
   }
 L_ret: ;
@@ -1347,7 +1347,7 @@ L_ret: ;
 
 static void Print_FieldsInline (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1363,20 +1363,20 @@ static void Print_FieldsInline (DynStr_DString * *d, m9_pool *d_pool, Ast_Node *
     if (i <= m9t1to) for (;;) {
       M9_YCHK ();
       if ((i > INT64_C(0))) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s57, 3 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s57, 3 }), err);
         if (err->exc) { m9ln = 310; goto L_ret; };
       }
       { Ast_Node * g = (*(Ast_Node * *) m9_at (fs->kids.p, i, fs->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 311; goto L_ret; };
       if (g != NULL) {
-        Print_Group (d, d_pool, g, err);
+        Print_Group (d, m9_pool_of ((const void *) ((*d)), d_pool), g, err);
         if (err->exc) { m9ln = 311; goto L_ret; };
       } }
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     if (fs->f1) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s58, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s58, 2 }), err);
       if (err->exc) { m9ln = 313; goto L_ret; };
     }
   } }
@@ -1390,7 +1390,7 @@ L_ret: ;
 
 static void Print_FieldsLines (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, int64_t ind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1408,32 +1408,32 @@ static void Print_FieldsLines (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * 
       { Ast_Node * g = (*(Ast_Node * *) m9_at (fs->kids.p, i, fs->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 323; goto L_ret; };
       if (g != NULL) {
-        Print_Sp (d, d_pool, ind, err);
+        Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
         if (err->exc) { m9ln = 324; goto L_ret; };
         if (g->f3) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s59, 3 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s59, 3 }), err);
           if (err->exc) { m9ln = 325; goto L_ret; };
         }
         { Ast_Node * ids = (*(Ast_Node * *) m9_at (g->kids.p, INT64_C(0), g->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 326; goto L_ret; };
         if (ids != NULL) {
-          Print_Idents (d, d_pool, ids, err);
+          Print_Idents (d, m9_pool_of ((const void *) ((*d)), d_pool), ids, err);
           if (err->exc) { m9ln = 326; goto L_ret; };
         } }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s60, 3 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s60, 3 }), err);
         if (err->exc) { m9ln = 327; goto L_ret; };
         { __typeof__((*(Ast_Node * *) m9_at (g->kids.p, INT64_C(1), g->kids.len, sizeof (Ast_Node *), err))) m9a40 = (*(Ast_Node * *) m9_at (g->kids.p, INT64_C(1), g->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 328; goto L_ret; };
-        Print_EType (d, d_pool, m9a40, ind, err);
+        Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a40, ind, err);
         if (err->exc) { m9ln = 328; goto L_ret; };
         }
         bool m9t2 = (((i < m9_sub_i64 (fs->nkids, INT64_C(1), err))) || fs->f1);
         if (err->exc) { m9ln = 329; goto L_ret; };
         if (m9t2) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s61, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s61, 2 }), err);
           if (err->exc) { m9ln = 330; goto L_ret; };
         }
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 332; goto L_ret; };
       } }
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
@@ -1450,7 +1450,7 @@ L_ret: ;
 
 static void Print_ELabel (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1460,37 +1460,37 @@ static void Print_ELabel (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, m9
     bool m9t1 = (Text_BLen (n->bu, err) > INT64_C(0));
     if (err->exc) { m9ln = 451; goto L_ret; };
     if (m9t1) {
-      DynStr_Append (d, d_pool, n->bu, err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->bu, err);
       if (err->exc) { m9ln = 452; goto L_ret; };
-      DynStr_AppendChar (d, d_pool, 46u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 46u, err);
       if (err->exc) { m9ln = 453; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, n->au, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
     if (err->exc) { m9ln = 455; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s62, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s62, 2 }), err);
     if (err->exc) { m9ln = 456; goto L_ret; };
     { Ast_Node * ids = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 457; goto L_ret; };
     if (ids != NULL) {
-      Print_Idents (d, d_pool, ids, err);
+      Print_Idents (d, m9_pool_of ((const void *) ((*d)), d_pool), ids, err);
       if (err->exc) { m9ln = 457; goto L_ret; };
     } }
-    DynStr_AppendChar (d, d_pool, 41u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
     if (err->exc) { m9ln = 458; goto L_ret; };
   } else {
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a41 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 460; goto L_ret; };
-    Print_E (d, d_pool, m9a41, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a41, err);
     if (err->exc) { m9ln = 460; goto L_ret; };
     }
     { Ast_Node * hi = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 461; goto L_ret; };
     if (hi != NULL) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s63, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s63, 4 }), err);
       if (err->exc) { m9ln = 462; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a42 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 463; goto L_ret; };
-      Print_E (d, d_pool, m9a42, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a42, err);
       if (err->exc) { m9ln = 463; goto L_ret; };
       }
     } }
@@ -1505,7 +1505,7 @@ L_ret: ;
 
 static void Print_EBlock (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int64_t ind, bool withEnd, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1514,17 +1514,17 @@ static void Print_EBlock (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, in
   int64_t i = 0; (void) i;
   int64_t j = 0; (void) j;
   bool more = false; (void) more;
-  Print_Sp (d, d_pool, ind, err);
+  Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
   if (err->exc) { m9ln = 681; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s64, 5 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s64, 5 }), err);
   if (err->exc) { m9ln = 682; goto L_ret; };
-  DynStr_AppendChar (d, d_pool, 10u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
   if (err->exc) { m9ln = 683; goto L_ret; };
   { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a43 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 684; goto L_ret; };
   { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a44 = m9_add_i64 (ind, INT64_C(1), err);
     if (err->exc) { m9ln = 684; goto L_ret; };
-  Print_ESeq (d, d_pool, m9a43, m9a44, err);
+  Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a43, m9a44, err);
   if (err->exc) { m9ln = 684; goto L_ret; };
   }
   }
@@ -1540,11 +1540,11 @@ static void Print_EBlock (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, in
     } }
   }
   if (more) {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 693; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s65, 6 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s65, 6 }), err);
     if (err->exc) { m9ln = 694; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 695; goto L_ret; };
     for (;;) {
       M9_YCHK ();
@@ -1557,14 +1557,14 @@ static void Print_EBlock (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, in
         if ((h->kind != Ast_NHandler)) {
           break;
         }
-        Print_Sp (d, d_pool, ind, err);
+        Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
         if (err->exc) { m9ln = 700; goto L_ret; };
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s66, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s66, 2 }), err);
         if (err->exc) { m9ln = 701; goto L_ret; };
         { Ast_Node * q = (*(Ast_Node * *) m9_at (h->kids.p, INT64_C(0), h->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 702; goto L_ret; };
         if (q != NULL) {
-          Print_Qual (d, d_pool, q, err);
+          Print_Qual (d, m9_pool_of ((const void *) ((*d)), d_pool), q, err);
           if (err->exc) { m9ln = 702; goto L_ret; };
         } }
         { __typeof__(j) m9t1to;
@@ -1576,9 +1576,9 @@ static void Print_EBlock (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, in
           { Ast_Node * qm = (*(Ast_Node * *) m9_at (h->kids.p, j, h->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 704; goto L_ret; };
           if (qm != NULL) {
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s67, 2 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s67, 2 }), err);
             if (err->exc) { m9ln = 705; goto L_ret; };
-            Print_Qual (d, d_pool, qm, err);
+            Print_Qual (d, m9_pool_of ((const void *) ((*d)), d_pool), qm, err);
             if (err->exc) { m9ln = 706; goto L_ret; };
           } }
           if ((uint64_t) m9t1to - (uint64_t) j < (uint64_t) 1) break;
@@ -1587,7 +1587,7 @@ static void Print_EBlock (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, in
         { Ast_Node * ar = (*(Ast_Node * *) m9_at (h->kids.p, INT64_C(1), h->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 709; goto L_ret; };
         if (ar != NULL) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s68, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s68, 2 }), err);
           if (err->exc) { m9ln = 710; goto L_ret; };
           { __typeof__(j) m9t2to;
           j = INT64_C(0);
@@ -1596,29 +1596,29 @@ static void Print_EBlock (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, in
           if (j <= m9t2to) for (;;) {
             M9_YCHK ();
             if ((j > INT64_C(0))) {
-              DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s69, 2 }), err);
+              DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s69, 2 }), err);
               if (err->exc) { m9ln = 712; goto L_ret; };
             }
             { __typeof__((*(Ast_Node * *) m9_at (ar->kids.p, j, ar->kids.len, sizeof (Ast_Node *), err))) m9a45 = (*(Ast_Node * *) m9_at (ar->kids.p, j, ar->kids.len, sizeof (Ast_Node *), err));
               if (err->exc) { m9ln = 713; goto L_ret; };
-            Print_E (d, d_pool, m9a45, err);
+            Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a45, err);
             if (err->exc) { m9ln = 713; goto L_ret; };
             }
             if ((uint64_t) m9t2to - (uint64_t) j < (uint64_t) 1) break;
             j += 1;
           } }
-          DynStr_AppendChar (d, d_pool, 41u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
           if (err->exc) { m9ln = 715; goto L_ret; };
         } }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s70, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s70, 2 }), err);
         if (err->exc) { m9ln = 717; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 718; goto L_ret; };
         { __typeof__((*(Ast_Node * *) m9_at (h->kids.p, INT64_C(2), h->kids.len, sizeof (Ast_Node *), err))) m9a46 = (*(Ast_Node * *) m9_at (h->kids.p, INT64_C(2), h->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 719; goto L_ret; };
         { __typeof__(m9_add_i64 (ind, INT64_C(2), err)) m9a47 = m9_add_i64 (ind, INT64_C(2), err);
           if (err->exc) { m9ln = 719; goto L_ret; };
-        Print_ESeq (d, d_pool, m9a46, m9a47, err);
+        Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a46, m9a47, err);
         if (err->exc) { m9ln = 719; goto L_ret; };
         }
         }
@@ -1636,17 +1636,17 @@ static void Print_EBlock (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, in
     if (err->exc) { m9ln = 727; goto L_ret; };
     if (f != NULL) {
       if ((f->kind == Ast_NFinally)) {
-        Print_Sp (d, d_pool, ind, err);
+        Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
         if (err->exc) { m9ln = 729; goto L_ret; };
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s71, 7 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s71, 7 }), err);
         if (err->exc) { m9ln = 730; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 731; goto L_ret; };
         { __typeof__((*(Ast_Node * *) m9_at (f->kids.p, INT64_C(0), f->kids.len, sizeof (Ast_Node *), err))) m9a48 = (*(Ast_Node * *) m9_at (f->kids.p, INT64_C(0), f->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 732; goto L_ret; };
         { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a49 = m9_add_i64 (ind, INT64_C(1), err);
           if (err->exc) { m9ln = 732; goto L_ret; };
-        Print_ESeq (d, d_pool, m9a48, m9a49, err);
+        Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a48, m9a49, err);
         if (err->exc) { m9ln = 732; goto L_ret; };
         }
         }
@@ -1658,9 +1658,9 @@ static void Print_EBlock (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, in
     } }
   }
   if (withEnd) {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 738; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s72, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s72, 3 }), err);
     if (err->exc) { m9ln = 739; goto L_ret; };
   }
 L_ret: ;
@@ -1673,7 +1673,7 @@ L_ret: ;
 
 static void Print_ESeq (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, int64_t ind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1691,15 +1691,15 @@ static void Print_ESeq (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, int6
       { Ast_Node * st = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 664; goto L_ret; };
       if (st != NULL) {
-        Print_EStmt (d, d_pool, st, ind, err);
+        Print_EStmt (d, m9_pool_of ((const void *) ((*d)), d_pool), st, ind, err);
         if (err->exc) { m9ln = 665; goto L_ret; };
         bool m9t2 = (((i < m9_sub_i64 (n->nkids, INT64_C(1), err))) || n->f1);
         if (err->exc) { m9ln = 666; goto L_ret; };
         if (m9t2) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s73, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s73, 2 }), err);
           if (err->exc) { m9ln = 667; goto L_ret; };
         }
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 669; goto L_ret; };
       } }
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
@@ -1716,7 +1716,7 @@ L_ret: ;
 
 static void Print_EStmt (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int64_t ind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1728,64 +1728,64 @@ static void Print_EStmt (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
   switch (m9t1) {
   case INT64_C(39):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 480; goto L_ret; };
     { Ast_Node * ds = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 481; goto L_ret; };
     if (ds != NULL) {
-      Print_Desig (d, d_pool, ds, err);
+      Print_Desig (d, m9_pool_of ((const void *) ((*d)), d_pool), ds, err);
       if (err->exc) { m9ln = 481; goto L_ret; };
     } }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s74, 4 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s74, 4 }), err);
     if (err->exc) { m9ln = 482; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a50 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 483; goto L_ret; };
-    Print_E (d, d_pool, m9a50, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a50, err);
     if (err->exc) { m9ln = 483; goto L_ret; };
     }
   } break;
   case INT64_C(40):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 485; goto L_ret; };
     { Ast_Node * ds = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 486; goto L_ret; };
     if (ds != NULL) {
-      Print_Desig (d, d_pool, ds, err);
+      Print_Desig (d, m9_pool_of ((const void *) ((*d)), d_pool), ds, err);
       if (err->exc) { m9ln = 486; goto L_ret; };
     } }
     if (n->f1) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s75, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s75, 2 }), err);
       if (err->exc) { m9ln = 488; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a51 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 489; goto L_ret; };
-      Print_Args (d, d_pool, m9a51, err);
+      Print_Args (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a51, err);
       if (err->exc) { m9ln = 489; goto L_ret; };
       }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 490; goto L_ret; };
     }
   } break;
   case INT64_C(41):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 493; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s76, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s76, 3 }), err);
     if (err->exc) { m9ln = 494; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a52 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 495; goto L_ret; };
-    Print_E (d, d_pool, m9a52, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a52, err);
     if (err->exc) { m9ln = 495; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s77, 5 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s77, 5 }), err);
     if (err->exc) { m9ln = 496; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 497; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a53 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 498; goto L_ret; };
     { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a54 = m9_add_i64 (ind, INT64_C(1), err);
       if (err->exc) { m9ln = 498; goto L_ret; };
-    Print_ESeq (d, d_pool, m9a53, m9a54, err);
+    Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a53, m9a54, err);
     if (err->exc) { m9ln = 498; goto L_ret; };
     }
     }
@@ -1799,40 +1799,40 @@ static void Print_EStmt (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
       if (err->exc) { m9ln = 500; goto L_ret; };
       if (e != NULL) {
         if ((e->kind == Ast_NElsif)) {
-          Print_Sp (d, d_pool, ind, err);
+          Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
           if (err->exc) { m9ln = 502; goto L_ret; };
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s78, 6 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s78, 6 }), err);
           if (err->exc) { m9ln = 503; goto L_ret; };
           { __typeof__((*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err))) m9a55 = (*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err));
             if (err->exc) { m9ln = 504; goto L_ret; };
-          Print_E (d, d_pool, m9a55, err);
+          Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a55, err);
           if (err->exc) { m9ln = 504; goto L_ret; };
           }
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s79, 5 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s79, 5 }), err);
           if (err->exc) { m9ln = 505; goto L_ret; };
-          DynStr_AppendChar (d, d_pool, 10u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
           if (err->exc) { m9ln = 506; goto L_ret; };
           { __typeof__((*(Ast_Node * *) m9_at (e->kids.p, INT64_C(1), e->kids.len, sizeof (Ast_Node *), err))) m9a56 = (*(Ast_Node * *) m9_at (e->kids.p, INT64_C(1), e->kids.len, sizeof (Ast_Node *), err));
             if (err->exc) { m9ln = 507; goto L_ret; };
           { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a57 = m9_add_i64 (ind, INT64_C(1), err);
             if (err->exc) { m9ln = 507; goto L_ret; };
-          Print_ESeq (d, d_pool, m9a56, m9a57, err);
+          Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a56, m9a57, err);
           if (err->exc) { m9ln = 507; goto L_ret; };
           }
           }
         } else {
           if ((e->kind == Ast_NElse)) {
-            Print_Sp (d, d_pool, ind, err);
+            Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
             if (err->exc) { m9ln = 509; goto L_ret; };
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s80, 4 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s80, 4 }), err);
             if (err->exc) { m9ln = 510; goto L_ret; };
-            DynStr_AppendChar (d, d_pool, 10u, err);
+            DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
             if (err->exc) { m9ln = 511; goto L_ret; };
             { __typeof__((*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err))) m9a58 = (*(Ast_Node * *) m9_at (e->kids.p, INT64_C(0), e->kids.len, sizeof (Ast_Node *), err));
               if (err->exc) { m9ln = 512; goto L_ret; };
             { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a59 = m9_add_i64 (ind, INT64_C(1), err);
               if (err->exc) { m9ln = 512; goto L_ret; };
-            Print_ESeq (d, d_pool, m9a58, m9a59, err);
+            Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a58, m9a59, err);
             if (err->exc) { m9ln = 512; goto L_ret; };
             }
             }
@@ -1841,174 +1841,174 @@ static void Print_EStmt (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
       if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 516; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s81, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s81, 3 }), err);
     if (err->exc) { m9ln = 517; goto L_ret; };
   } break;
   case INT64_C(43):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 519; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s82, 6 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s82, 6 }), err);
     if (err->exc) { m9ln = 520; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a60 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 521; goto L_ret; };
-    Print_E (d, d_pool, m9a60, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a60, err);
     if (err->exc) { m9ln = 521; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s83, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s83, 3 }), err);
     if (err->exc) { m9ln = 522; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 523; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a61 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 524; goto L_ret; };
     { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a62 = m9_add_i64 (ind, INT64_C(1), err);
       if (err->exc) { m9ln = 524; goto L_ret; };
-    Print_ESeq (d, d_pool, m9a61, m9a62, err);
+    Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a61, m9a62, err);
     if (err->exc) { m9ln = 524; goto L_ret; };
     }
     }
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 525; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s84, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s84, 3 }), err);
     if (err->exc) { m9ln = 526; goto L_ret; };
   } break;
   case INT64_C(45):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 528; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s85, 4 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s85, 4 }), err);
     if (err->exc) { m9ln = 529; goto L_ret; };
     if ((n->nkids > INT64_C(4))) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s86, 9 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s86, 9 }), err);
       if (err->exc) { m9ln = 531; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(4), n->kids.len, sizeof (Ast_Node *), err))) m9a63 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(4), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 532; goto L_ret; };
-      Print_E (d, d_pool, m9a63, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a63, err);
       if (err->exc) { m9ln = 532; goto L_ret; };
       }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s87, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s87, 2 }), err);
       if (err->exc) { m9ln = 533; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, n->au, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
     if (err->exc) { m9ln = 535; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s88, 4 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s88, 4 }), err);
     if (err->exc) { m9ln = 536; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a64 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 537; goto L_ret; };
-    Print_E (d, d_pool, m9a64, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a64, err);
     if (err->exc) { m9ln = 537; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s89, 4 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s89, 4 }), err);
     if (err->exc) { m9ln = 538; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a65 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 539; goto L_ret; };
-    Print_E (d, d_pool, m9a65, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a65, err);
     if (err->exc) { m9ln = 539; goto L_ret; };
     }
     { Ast_Node * by = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(2), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 540; goto L_ret; };
     if (by != NULL) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s90, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s90, 4 }), err);
       if (err->exc) { m9ln = 541; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(2), n->kids.len, sizeof (Ast_Node *), err))) m9a66 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(2), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 542; goto L_ret; };
-      Print_E (d, d_pool, m9a66, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a66, err);
       if (err->exc) { m9ln = 542; goto L_ret; };
       }
     } }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s91, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s91, 3 }), err);
     if (err->exc) { m9ln = 544; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 545; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(3), n->kids.len, sizeof (Ast_Node *), err))) m9a67 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(3), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 546; goto L_ret; };
     { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a68 = m9_add_i64 (ind, INT64_C(1), err);
       if (err->exc) { m9ln = 546; goto L_ret; };
-    Print_ESeq (d, d_pool, m9a67, m9a68, err);
+    Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a67, m9a68, err);
     if (err->exc) { m9ln = 546; goto L_ret; };
     }
     }
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 547; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s92, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s92, 3 }), err);
     if (err->exc) { m9ln = 548; goto L_ret; };
   } break;
   case INT64_C(88):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 550; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s93, 4 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s93, 4 }), err);
     if (err->exc) { m9ln = 551; goto L_ret; };
-    DynStr_Append (d, d_pool, n->au, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
     if (err->exc) { m9ln = 552; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s94, 4 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s94, 4 }), err);
     if (err->exc) { m9ln = 553; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a69 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 554; goto L_ret; };
-    Print_E (d, d_pool, m9a69, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a69, err);
     if (err->exc) { m9ln = 554; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s95, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s95, 3 }), err);
     if (err->exc) { m9ln = 555; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 556; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a70 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 557; goto L_ret; };
     { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a71 = m9_add_i64 (ind, INT64_C(1), err);
       if (err->exc) { m9ln = 557; goto L_ret; };
-    Print_ESeq (d, d_pool, m9a70, m9a71, err);
+    Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a70, m9a71, err);
     if (err->exc) { m9ln = 557; goto L_ret; };
     }
     }
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 558; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s96, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s96, 3 }), err);
     if (err->exc) { m9ln = 559; goto L_ret; };
   } break;
   case INT64_C(46):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 561; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s97, 4 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s97, 4 }), err);
     if (err->exc) { m9ln = 562; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 563; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a72 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 564; goto L_ret; };
     { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a73 = m9_add_i64 (ind, INT64_C(1), err);
       if (err->exc) { m9ln = 564; goto L_ret; };
-    Print_ESeq (d, d_pool, m9a72, m9a73, err);
+    Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a72, m9a73, err);
     if (err->exc) { m9ln = 564; goto L_ret; };
     }
     }
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 565; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s98, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s98, 3 }), err);
     if (err->exc) { m9ln = 566; goto L_ret; };
   } break;
   case INT64_C(47):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 568; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s99, 4 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s99, 4 }), err);
     if (err->exc) { m9ln = 569; goto L_ret; };
   } break;
   case INT64_C(48):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 571; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s100, 5 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s100, 5 }), err);
     if (err->exc) { m9ln = 572; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a74 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 573; goto L_ret; };
-    Print_E (d, d_pool, m9a74, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a74, err);
     if (err->exc) { m9ln = 573; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s101, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s101, 3 }), err);
     if (err->exc) { m9ln = 574; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 575; goto L_ret; };
     { __typeof__(i) m9t3to;
     i = INT64_C(1);
@@ -2020,9 +2020,9 @@ static void Print_EStmt (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
       if (err->exc) { m9ln = 577; goto L_ret; };
       if (arm != NULL) {
         if ((arm->kind == Ast_NCaseArm)) {
-          Print_Sp (d, d_pool, ind, err);
+          Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
           if (err->exc) { m9ln = 579; goto L_ret; };
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s102, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s102, 2 }), err);
           if (err->exc) { m9ln = 580; goto L_ret; };
           { Ast_Node * lbls = (*(Ast_Node * *) m9_at (arm->kids.p, INT64_C(0), arm->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 581; goto L_ret; };
@@ -2034,44 +2034,44 @@ static void Print_EStmt (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
             if (j <= m9t4to) for (;;) {
               M9_YCHK ();
               if ((j > INT64_C(0))) {
-                DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s103, 2 }), err);
+                DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s103, 2 }), err);
                 if (err->exc) { m9ln = 583; goto L_ret; };
               }
               { Ast_Node * lb = (*(Ast_Node * *) m9_at (lbls->kids.p, j, lbls->kids.len, sizeof (Ast_Node *), err));
               if (err->exc) { m9ln = 584; goto L_ret; };
               if (lb != NULL) {
-                Print_ELabel (d, d_pool, lb, err);
+                Print_ELabel (d, m9_pool_of ((const void *) ((*d)), d_pool), lb, err);
                 if (err->exc) { m9ln = 585; goto L_ret; };
               } }
               if ((uint64_t) m9t4to - (uint64_t) j < (uint64_t) 1) break;
               j += 1;
             } }
           } }
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s104, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s104, 2 }), err);
           if (err->exc) { m9ln = 589; goto L_ret; };
-          DynStr_AppendChar (d, d_pool, 10u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
           if (err->exc) { m9ln = 590; goto L_ret; };
           { __typeof__((*(Ast_Node * *) m9_at (arm->kids.p, INT64_C(1), arm->kids.len, sizeof (Ast_Node *), err))) m9a75 = (*(Ast_Node * *) m9_at (arm->kids.p, INT64_C(1), arm->kids.len, sizeof (Ast_Node *), err));
             if (err->exc) { m9ln = 591; goto L_ret; };
           { __typeof__(m9_add_i64 (ind, INT64_C(2), err)) m9a76 = m9_add_i64 (ind, INT64_C(2), err);
             if (err->exc) { m9ln = 591; goto L_ret; };
-          Print_ESeq (d, d_pool, m9a75, m9a76, err);
+          Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a75, m9a76, err);
           if (err->exc) { m9ln = 591; goto L_ret; };
           }
           }
         } else {
           if ((arm->kind == Ast_NElse)) {
-            Print_Sp (d, d_pool, ind, err);
+            Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
             if (err->exc) { m9ln = 593; goto L_ret; };
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s105, 4 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s105, 4 }), err);
             if (err->exc) { m9ln = 594; goto L_ret; };
-            DynStr_AppendChar (d, d_pool, 10u, err);
+            DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
             if (err->exc) { m9ln = 595; goto L_ret; };
             { __typeof__((*(Ast_Node * *) m9_at (arm->kids.p, INT64_C(0), arm->kids.len, sizeof (Ast_Node *), err))) m9a77 = (*(Ast_Node * *) m9_at (arm->kids.p, INT64_C(0), arm->kids.len, sizeof (Ast_Node *), err));
               if (err->exc) { m9ln = 596; goto L_ret; };
             { __typeof__(m9_add_i64 (ind, INT64_C(2), err)) m9a78 = m9_add_i64 (ind, INT64_C(2), err);
               if (err->exc) { m9ln = 596; goto L_ret; };
-            Print_ESeq (d, d_pool, m9a77, m9a78, err);
+            Print_ESeq (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a77, m9a78, err);
             if (err->exc) { m9ln = 596; goto L_ret; };
             }
             }
@@ -2080,161 +2080,161 @@ static void Print_EStmt (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
       if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 600; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s106, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s106, 3 }), err);
     if (err->exc) { m9ln = 601; goto L_ret; };
   } break;
   case INT64_C(53):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 603; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s107, 6 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s107, 6 }), err);
     if (err->exc) { m9ln = 604; goto L_ret; };
     { Ast_Node * e = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 605; goto L_ret; };
     if (e != NULL) {
-      DynStr_AppendChar (d, d_pool, 32u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 32u, err);
       if (err->exc) { m9ln = 606; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a79 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 607; goto L_ret; };
-      Print_E (d, d_pool, m9a79, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a79, err);
       if (err->exc) { m9ln = 607; goto L_ret; };
       }
     } }
   } break;
   case INT64_C(54):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 610; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s108, 6 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s108, 6 }), err);
     if (err->exc) { m9ln = 611; goto L_ret; };
     { Ast_Node * q = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 612; goto L_ret; };
     if (q != NULL) {
-      Print_Qual (d, d_pool, q, err);
+      Print_Qual (d, m9_pool_of ((const void *) ((*d)), d_pool), q, err);
       if (err->exc) { m9ln = 612; goto L_ret; };
     } }
     { Ast_Node * ar = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 613; goto L_ret; };
     if (ar != NULL) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s109, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s109, 2 }), err);
       if (err->exc) { m9ln = 614; goto L_ret; };
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a80 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 615; goto L_ret; };
-      Print_Args (d, d_pool, m9a80, err);
+      Print_Args (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a80, err);
       if (err->exc) { m9ln = 615; goto L_ret; };
       }
-      DynStr_AppendChar (d, d_pool, 41u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
       if (err->exc) { m9ln = 616; goto L_ret; };
     } }
   } break;
   case INT64_C(55):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 619; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s110, 9 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s110, 9 }), err);
     if (err->exc) { m9ln = 620; goto L_ret; };
     { Ast_Node * ds = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 621; goto L_ret; };
     if (ds != NULL) {
-      Print_Desig (d, d_pool, ds, err);
+      Print_Desig (d, m9_pool_of ((const void *) ((*d)), d_pool), ds, err);
       if (err->exc) { m9ln = 621; goto L_ret; };
     } }
-    DynStr_AppendChar (d, d_pool, 41u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
     if (err->exc) { m9ln = 622; goto L_ret; };
   } break;
   case INT64_C(56):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 624; goto L_ret; };
     bool m9t5 = Text_EqUtf (n->au, ((m9_sl_UTF8){ (uint8_t *) m9s111, 4 }), err);
     if (err->exc) { m9ln = 625; goto L_ret; };
     if (m9t5) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s112, 6 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s112, 6 }), err);
       if (err->exc) { m9ln = 625; goto L_ret; };
     } else {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s113, 8 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s113, 8 }), err);
       if (err->exc) { m9ln = 626; goto L_ret; };
     }
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a81 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 627; goto L_ret; };
-    Print_E (d, d_pool, m9a81, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a81, err);
     if (err->exc) { m9ln = 627; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s114, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s114, 2 }), err);
     if (err->exc) { m9ln = 628; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a82 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 629; goto L_ret; };
-    Print_E (d, d_pool, m9a82, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a82, err);
     if (err->exc) { m9ln = 629; goto L_ret; };
     }
-    DynStr_AppendChar (d, d_pool, 41u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
     if (err->exc) { m9ln = 630; goto L_ret; };
   } break;
   case INT64_C(57):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 632; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s115, 10 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s115, 10 }), err);
     if (err->exc) { m9ln = 633; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a83 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 634; goto L_ret; };
-    Print_E (d, d_pool, m9a83, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a83, err);
     if (err->exc) { m9ln = 634; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s116, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s116, 2 }), err);
     if (err->exc) { m9ln = 635; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a84 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 636; goto L_ret; };
-    Print_E (d, d_pool, m9a84, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a84, err);
     if (err->exc) { m9ln = 636; goto L_ret; };
     }
-    DynStr_AppendChar (d, d_pool, 41u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
     if (err->exc) { m9ln = 637; goto L_ret; };
   } break;
   case INT64_C(58):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 639; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s117, 6 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s117, 6 }), err);
     if (err->exc) { m9ln = 640; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a85 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 641; goto L_ret; };
-    Print_E (d, d_pool, m9a85, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a85, err);
     if (err->exc) { m9ln = 641; goto L_ret; };
     }
-    DynStr_AppendChar (d, d_pool, 41u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
     if (err->exc) { m9ln = 642; goto L_ret; };
   } break;
   case INT64_C(59):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 644; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s118, 8 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s118, 8 }), err);
     if (err->exc) { m9ln = 645; goto L_ret; };
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a86 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 646; goto L_ret; };
-    Print_E (d, d_pool, m9a86, err);
+    Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a86, err);
     if (err->exc) { m9ln = 646; goto L_ret; };
     }
-    DynStr_AppendChar (d, d_pool, 41u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
     if (err->exc) { m9ln = 647; goto L_ret; };
   } break;
   case INT64_C(21):
   {
-    Print_EBlock (d, d_pool, n, ind, true, err);
+    Print_EBlock (d, m9_pool_of ((const void *) ((*d)), d_pool), n, ind, true, err);
     if (err->exc) { m9ln = 649; goto L_ret; };
   } break;
   case INT64_C(38):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 651; goto L_ret; };
   } break;
   default: {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 653; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s119, 6 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s119, 6 }), err);
     if (err->exc) { m9ln = 654; goto L_ret; };
   } break;
   } }
@@ -2248,7 +2248,7 @@ L_ret: ;
 
 static void Print_EParams (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2267,36 +2267,36 @@ static void Print_EParams (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m
       if (err->exc) { m9ln = 749; goto L_ret; };
       if (p != NULL) {
         if ((i > INT64_C(0))) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s120, 3 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s120, 3 }), err);
           if (err->exc) { m9ln = 750; goto L_ret; };
         }
         if (p->f1) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s121, 4 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s121, 4 }), err);
           if (err->exc) { m9ln = 751; goto L_ret; };
         }
         if (p->f2) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s122, 4 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s122, 4 }), err);
           if (err->exc) { m9ln = 752; goto L_ret; };
         }
         if (p->f3) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s123, 3 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s123, 3 }), err);
           if (err->exc) { m9ln = 753; goto L_ret; };
         }
         if (p->f4) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s124, 5 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s124, 5 }), err);
           if (err->exc) { m9ln = 754; goto L_ret; };
         }
         { Ast_Node * ids = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(0), p->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 755; goto L_ret; };
         if (ids != NULL) {
-          Print_Idents (d, d_pool, ids, err);
+          Print_Idents (d, m9_pool_of ((const void *) ((*d)), d_pool), ids, err);
           if (err->exc) { m9ln = 755; goto L_ret; };
         } }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s125, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s125, 2 }), err);
         if (err->exc) { m9ln = 756; goto L_ret; };
         { __typeof__((*(Ast_Node * *) m9_at (p->kids.p, INT64_C(1), p->kids.len, sizeof (Ast_Node *), err))) m9a87 = (*(Ast_Node * *) m9_at (p->kids.p, INT64_C(1), p->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 757; goto L_ret; };
-        Print_EType (d, d_pool, m9a87, INT64_C(0), err);
+        Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a87, INT64_C(0), err);
         if (err->exc) { m9ln = 757; goto L_ret; };
         }
       } }
@@ -2314,7 +2314,7 @@ L_ret: ;
 
 static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int64_t ind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2325,11 +2325,11 @@ static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
   switch (m9t1) {
   case INT64_C(7):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 867; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s126, 5 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s126, 5 }), err);
     if (err->exc) { m9ln = 868; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 869; goto L_ret; };
     { __typeof__(i) m9t2to;
     i = INT64_C(0);
@@ -2342,19 +2342,19 @@ static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
       if (c != NULL) {
         { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a88 = m9_add_i64 (ind, INT64_C(1), err);
           if (err->exc) { m9ln = 872; goto L_ret; };
-        Print_Sp (d, d_pool, m9a88, err);
+        Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a88, err);
         if (err->exc) { m9ln = 872; goto L_ret; };
         }
-        DynStr_Append (d, d_pool, c->au, err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), c->au, err);
         if (err->exc) { m9ln = 873; goto L_ret; };
         if ((c->nkids > INT64_C(1))) {
           { __typeof__((*(Ast_Node * *) m9_at (c->kids.p, INT64_C(1), c->kids.len, sizeof (Ast_Node *), err))) m9a89 = (*(Ast_Node * *) m9_at (c->kids.p, INT64_C(1), c->kids.len, sizeof (Ast_Node *), err));
             if (err->exc) { m9ln = 874; goto L_ret; };
-          Print_Attrib (d, d_pool, m9a89, err);
+          Print_Attrib (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a89, err);
           if (err->exc) { m9ln = 874; goto L_ret; };
           }
         }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s127, 3 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s127, 3 }), err);
         if (err->exc) { m9ln = 875; goto L_ret; };
         { __typeof__((*(Ast_Node * *) m9_at (c->kids.p, INT64_C(0), c->kids.len, sizeof (Ast_Node *), err))) m9a90 = (*(Ast_Node * *) m9_at (c->kids.p, INT64_C(0), c->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 876; goto L_ret; };
@@ -2365,20 +2365,20 @@ static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
             if (err->exc) { m9ln = 877; goto L_ret; };
           { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a92 = m9_add_i64 (ind, INT64_C(1), err);
             if (err->exc) { m9ln = 877; goto L_ret; };
-          Print_EAggregate (d, d_pool, m9a91, m9a92, err);
+          Print_EAggregate (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a91, m9a92, err);
           if (err->exc) { m9ln = 877; goto L_ret; };
           }
           }
         } else {
           { __typeof__((*(Ast_Node * *) m9_at (c->kids.p, INT64_C(0), c->kids.len, sizeof (Ast_Node *), err))) m9a93 = (*(Ast_Node * *) m9_at (c->kids.p, INT64_C(0), c->kids.len, sizeof (Ast_Node *), err));
             if (err->exc) { m9ln = 879; goto L_ret; };
-          Print_E (d, d_pool, m9a93, err);
+          Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a93, err);
           if (err->exc) { m9ln = 879; goto L_ret; };
           }
         } }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s128, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s128, 2 }), err);
         if (err->exc) { m9ln = 881; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 882; goto L_ret; };
       } }
       if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
@@ -2387,11 +2387,11 @@ static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
   } break;
   case INT64_C(8):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 886; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s129, 4 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s129, 4 }), err);
     if (err->exc) { m9ln = 887; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 888; goto L_ret; };
     { __typeof__(i) m9t4to;
     i = INT64_C(0);
@@ -2404,28 +2404,28 @@ static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
       if (td != NULL) {
         { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a94 = m9_add_i64 (ind, INT64_C(1), err);
           if (err->exc) { m9ln = 891; goto L_ret; };
-        Print_Sp (d, d_pool, m9a94, err);
+        Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a94, err);
         if (err->exc) { m9ln = 891; goto L_ret; };
         }
-        DynStr_Append (d, d_pool, td->au, err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), td->au, err);
         if (err->exc) { m9ln = 892; goto L_ret; };
         { Ast_Node * ty = (*(Ast_Node * *) m9_at (td->kids.p, INT64_C(0), td->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 893; goto L_ret; };
         if (ty != NULL) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s130, 3 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s130, 3 }), err);
           if (err->exc) { m9ln = 894; goto L_ret; };
           { __typeof__((*(Ast_Node * *) m9_at (td->kids.p, INT64_C(0), td->kids.len, sizeof (Ast_Node *), err))) m9a95 = (*(Ast_Node * *) m9_at (td->kids.p, INT64_C(0), td->kids.len, sizeof (Ast_Node *), err));
             if (err->exc) { m9ln = 895; goto L_ret; };
           { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a96 = m9_add_i64 (ind, INT64_C(1), err);
             if (err->exc) { m9ln = 895; goto L_ret; };
-          Print_EType (d, d_pool, m9a95, m9a96, err);
+          Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a95, m9a96, err);
           if (err->exc) { m9ln = 895; goto L_ret; };
           }
           }
         } }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s131, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s131, 2 }), err);
         if (err->exc) { m9ln = 897; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 898; goto L_ret; };
       } }
       if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
@@ -2434,11 +2434,11 @@ static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
   } break;
   case INT64_C(9):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 902; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s132, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s132, 3 }), err);
     if (err->exc) { m9ln = 903; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 904; goto L_ret; };
     { __typeof__(i) m9t5to;
     i = INT64_C(0);
@@ -2451,32 +2451,32 @@ static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
       if (vd != NULL) {
         { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a97 = m9_add_i64 (ind, INT64_C(1), err);
           if (err->exc) { m9ln = 907; goto L_ret; };
-        Print_Sp (d, d_pool, m9a97, err);
+        Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a97, err);
         if (err->exc) { m9ln = 907; goto L_ret; };
         }
         if (vd->f3) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s133, 3 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s133, 3 }), err);
           if (err->exc) { m9ln = 908; goto L_ret; };
         }
         { Ast_Node * ids = (*(Ast_Node * *) m9_at (vd->kids.p, INT64_C(0), vd->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 909; goto L_ret; };
         if (ids != NULL) {
-          Print_Idents (d, d_pool, ids, err);
+          Print_Idents (d, m9_pool_of ((const void *) ((*d)), d_pool), ids, err);
           if (err->exc) { m9ln = 909; goto L_ret; };
         } }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s134, 3 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s134, 3 }), err);
         if (err->exc) { m9ln = 910; goto L_ret; };
         { __typeof__((*(Ast_Node * *) m9_at (vd->kids.p, INT64_C(1), vd->kids.len, sizeof (Ast_Node *), err))) m9a98 = (*(Ast_Node * *) m9_at (vd->kids.p, INT64_C(1), vd->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 911; goto L_ret; };
         { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a99 = m9_add_i64 (ind, INT64_C(1), err);
           if (err->exc) { m9ln = 911; goto L_ret; };
-        Print_EType (d, d_pool, m9a98, m9a99, err);
+        Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a98, m9a99, err);
         if (err->exc) { m9ln = 911; goto L_ret; };
         }
         }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s135, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s135, 2 }), err);
         if (err->exc) { m9ln = 912; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 913; goto L_ret; };
       } }
       if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
@@ -2485,11 +2485,11 @@ static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
   } break;
   case INT64_C(10):
   {
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 917; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s136, 9 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s136, 9 }), err);
     if (err->exc) { m9ln = 918; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 919; goto L_ret; };
     { __typeof__(i) m9t6to;
     i = INT64_C(0);
@@ -2502,27 +2502,27 @@ static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
       if (xd != NULL) {
         { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a100 = m9_add_i64 (ind, INT64_C(1), err);
           if (err->exc) { m9ln = 922; goto L_ret; };
-        Print_Sp (d, d_pool, m9a100, err);
+        Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a100, err);
         if (err->exc) { m9ln = 922; goto L_ret; };
         }
-        DynStr_Append (d, d_pool, xd->au, err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), xd->au, err);
         if (err->exc) { m9ln = 923; goto L_ret; };
         { Ast_Node * xf = (*(Ast_Node * *) m9_at (xd->kids.p, INT64_C(0), xd->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 924; goto L_ret; };
         if (xf != NULL) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s137, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s137, 2 }), err);
           if (err->exc) { m9ln = 925; goto L_ret; };
           { __typeof__((*(Ast_Node * *) m9_at (xd->kids.p, INT64_C(0), xd->kids.len, sizeof (Ast_Node *), err))) m9a101 = (*(Ast_Node * *) m9_at (xd->kids.p, INT64_C(0), xd->kids.len, sizeof (Ast_Node *), err));
             if (err->exc) { m9ln = 926; goto L_ret; };
-          Print_FieldsInline (d, d_pool, m9a101, err);
+          Print_FieldsInline (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a101, err);
           if (err->exc) { m9ln = 926; goto L_ret; };
           }
-          DynStr_AppendChar (d, d_pool, 41u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
           if (err->exc) { m9ln = 927; goto L_ret; };
         } }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s138, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s138, 2 }), err);
         if (err->exc) { m9ln = 929; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 930; goto L_ret; };
       } }
       if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
@@ -2531,7 +2531,7 @@ static void Print_EDecl (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
   } break;
   case INT64_C(15):
   {
-    Print_EProc (d, d_pool, n, ind, err);
+    Print_EProc (d, m9_pool_of ((const void *) ((*d)), d_pool), n, ind, err);
     if (err->exc) { m9ln = 934; goto L_ret; };
   } break;
   default: {
@@ -2547,7 +2547,7 @@ L_ret: ;
 
 static void Print_Attrib (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2555,19 +2555,19 @@ static void Print_Attrib (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, m9
   int32_t m9ln = 0; (void) m9ln;
   { Ast_Node * at = k;
   if (at != NULL) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s139, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s139, 2 }), err);
     if (err->exc) { m9ln = 770; goto L_ret; };
-    DynStr_Append (d, d_pool, at->au, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), at->au, err);
     if (err->exc) { m9ln = 771; goto L_ret; };
     bool m9t1 = (Text_BLen (at->bu, err) > INT64_C(0));
     if (err->exc) { m9ln = 772; goto L_ret; };
     if (m9t1) {
-      DynStr_AppendChar (d, d_pool, 32u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 32u, err);
       if (err->exc) { m9ln = 773; goto L_ret; };
-      Print_Quoted (d, d_pool, at->bu, err);
+      Print_Quoted (d, m9_pool_of ((const void *) ((*d)), d_pool), at->bu, err);
       if (err->exc) { m9ln = 774; goto L_ret; };
     }
-    DynStr_AppendChar (d, d_pool, 93u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 93u, err);
     if (err->exc) { m9ln = 776; goto L_ret; };
   } }
 L_ret: ;
@@ -2580,62 +2580,62 @@ L_ret: ;
 
 static void Print_EProc (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int64_t ind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Print.EProc"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
-  Print_Sp (d, d_pool, ind, err);
+  Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
   if (err->exc) { m9ln = 784; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s140, 10 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s140, 10 }), err);
   if (err->exc) { m9ln = 785; goto L_ret; };
-  DynStr_Append (d, d_pool, n->au, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
   if (err->exc) { m9ln = 786; goto L_ret; };
   bool m9t1 = (Text_BLen (n->bu, err) > INT64_C(0));
   if (err->exc) { m9ln = 787; goto L_ret; };
   if (m9t1) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s141, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s141, 3 }), err);
     if (err->exc) { m9ln = 788; goto L_ret; };
-    Print_Quoted (d, d_pool, n->bu, err);
+    Print_Quoted (d, m9_pool_of ((const void *) ((*d)), d_pool), n->bu, err);
     if (err->exc) { m9ln = 789; goto L_ret; };
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s142, 2 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s142, 2 }), err);
   if (err->exc) { m9ln = 791; goto L_ret; };
   { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a102 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 792; goto L_ret; };
-  Print_EParams (d, d_pool, m9a102, err);
+  Print_EParams (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a102, err);
   if (err->exc) { m9ln = 792; goto L_ret; };
   }
-  DynStr_AppendChar (d, d_pool, 41u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 41u, err);
   if (err->exc) { m9ln = 793; goto L_ret; };
   { Ast_Node * rt = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
   if (err->exc) { m9ln = 794; goto L_ret; };
   if (rt != NULL) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s143, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s143, 3 }), err);
     if (err->exc) { m9ln = 795; goto L_ret; };
     if (n->f3) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s144, 3 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s144, 3 }), err);
       if (err->exc) { m9ln = 796; goto L_ret; };
     }
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a103 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 797; goto L_ret; };
-    Print_EType (d, d_pool, m9a103, ind, err);
+    Print_EType (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a103, ind, err);
     if (err->exc) { m9ln = 797; goto L_ret; };
     }
   } }
   { Ast_Node * rs = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(2), n->kids.len, sizeof (Ast_Node *), err));
   if (err->exc) { m9ln = 799; goto L_ret; };
   if (rs != NULL) {
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 800; goto L_ret; };
     { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a104 = m9_add_i64 (ind, INT64_C(1), err);
       if (err->exc) { m9ln = 801; goto L_ret; };
-    Print_Sp (d, d_pool, m9a104, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a104, err);
     if (err->exc) { m9ln = 801; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s145, 7 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s145, 7 }), err);
     if (err->exc) { m9ln = 802; goto L_ret; };
     { __typeof__(i) m9t2to;
     i = INT64_C(0);
@@ -2644,13 +2644,13 @@ static void Print_EProc (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
     if (i <= m9t2to) for (;;) {
       M9_YCHK ();
       if ((i > INT64_C(0))) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s146, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s146, 2 }), err);
         if (err->exc) { m9ln = 804; goto L_ret; };
       }
       { Ast_Node * q = (*(Ast_Node * *) m9_at (rs->kids.p, i, rs->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 805; goto L_ret; };
       if (q != NULL) {
-        Print_Qual (d, d_pool, q, err);
+        Print_Qual (d, m9_pool_of ((const void *) ((*d)), d_pool), q, err);
         if (err->exc) { m9ln = 805; goto L_ret; };
       } }
       if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
@@ -2659,15 +2659,15 @@ static void Print_EProc (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
   } }
   { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(3), n->kids.len, sizeof (Ast_Node *), err))) m9a105 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(3), n->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 808; goto L_ret; };
-  Print_Attrib (d, d_pool, m9a105, err);
+  Print_Attrib (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a105, err);
   if (err->exc) { m9ln = 808; goto L_ret; };
   }
   { Ast_Node * body = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(4), n->kids.len, sizeof (Ast_Node *), err));
   if (err->exc) { m9ln = 809; goto L_ret; };
   if (body != NULL) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s147, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s147, 2 }), err);
     if (err->exc) { m9ln = 810; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 811; goto L_ret; };
     { __typeof__(i) m9t3to;
     i = INT64_C(0);
@@ -2678,7 +2678,7 @@ static void Print_EProc (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
       { Ast_Node * dc = (*(Ast_Node * *) m9_at (body->kids.p, i, body->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 813; goto L_ret; };
       if (dc != NULL) {
-        Print_EDecl (d, d_pool, dc, ind, err);
+        Print_EDecl (d, m9_pool_of ((const void *) ((*d)), d_pool), dc, ind, err);
         if (err->exc) { m9ln = 813; goto L_ret; };
       } }
       if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
@@ -2687,21 +2687,21 @@ static void Print_EProc (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * n, int
     { Ast_Node * blk = (*(Ast_Node * *) m9_at (body->kids.p, m9_sub_i64 (body->nkids, INT64_C(1), err), body->kids.len, sizeof (Ast_Node *), err));
     if (err->exc) { m9ln = 815; goto L_ret; };
     if (blk != NULL) {
-      Print_EBlock (d, d_pool, blk, ind, true, err);
+      Print_EBlock (d, m9_pool_of ((const void *) ((*d)), d_pool), blk, ind, true, err);
       if (err->exc) { m9ln = 816; goto L_ret; };
     } }
-    DynStr_AppendChar (d, d_pool, 32u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 32u, err);
     if (err->exc) { m9ln = 818; goto L_ret; };
-    DynStr_Append (d, d_pool, n->au, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), n->au, err);
     if (err->exc) { m9ln = 819; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s148, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s148, 2 }), err);
     if (err->exc) { m9ln = 820; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 821; goto L_ret; };
   } else {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s149, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s149, 2 }), err);
     if (err->exc) { m9ln = 823; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 824; goto L_ret; };
   } }
 L_ret: ;
@@ -2714,7 +2714,7 @@ L_ret: ;
 
 static bool Print_IsAggregate (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2739,7 +2739,7 @@ L_ret: ;
 
 static void Print_EAggregate (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k, int64_t ind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2748,9 +2748,9 @@ static void Print_EAggregate (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k
   int64_t i = 0; (void) i;
   { Ast_Node * n = k;
   if (n != NULL) {
-    DynStr_AppendChar (d, d_pool, 91u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 91u, err);
     if (err->exc) { m9ln = 848; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 10u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
     if (err->exc) { m9ln = 849; goto L_ret; };
     { __typeof__(i) m9t1to;
     i = INT64_C(0);
@@ -2760,28 +2760,28 @@ static void Print_EAggregate (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * k
       M9_YCHK ();
       { __typeof__(m9_add_i64 (ind, INT64_C(1), err)) m9a106 = m9_add_i64 (ind, INT64_C(1), err);
         if (err->exc) { m9ln = 851; goto L_ret; };
-      Print_Sp (d, d_pool, m9a106, err);
+      Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a106, err);
       if (err->exc) { m9ln = 851; goto L_ret; };
       }
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err))) m9a107 = (*(Ast_Node * *) m9_at (n->kids.p, i, n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 852; goto L_ret; };
-      Print_E (d, d_pool, m9a107, err);
+      Print_E (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a107, err);
       if (err->exc) { m9ln = 852; goto L_ret; };
       }
       bool m9t2 = (i < m9_sub_i64 (n->nkids, INT64_C(1), err));
       if (err->exc) { m9ln = 853; goto L_ret; };
       if (m9t2) {
-        DynStr_AppendChar (d, d_pool, 44u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 44u, err);
         if (err->exc) { m9ln = 853; goto L_ret; };
       }
-      DynStr_AppendChar (d, d_pool, 10u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
       if (err->exc) { m9ln = 854; goto L_ret; };
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    Print_Sp (d, d_pool, ind, err);
+    Print_Sp (d, m9_pool_of ((const void *) ((*d)), d_pool), ind, err);
     if (err->exc) { m9ln = 856; goto L_ret; };
-    DynStr_AppendChar (d, d_pool, 93u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 93u, err);
     if (err->exc) { m9ln = 857; goto L_ret; };
   } }
 L_ret: ;
@@ -2794,7 +2794,7 @@ L_ret: ;
 
 static void Print_EUnit (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * u, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2804,26 +2804,26 @@ static void Print_EUnit (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * u, m9_
   int64_t j = 0; (void) j;
   if ((u->kind == Ast_NDefinition)) {
     if (u->f1) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s150, 7 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s150, 7 }), err);
       if (err->exc) { m9ln = 944; goto L_ret; };
     }
     if (u->f2) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s151, 9 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s151, 9 }), err);
       if (err->exc) { m9ln = 945; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s152, 18 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s152, 18 }), err);
     if (err->exc) { m9ln = 946; goto L_ret; };
     bool m9t1 = (Text_BLen (u->bu, err) > INT64_C(0));
     if (err->exc) { m9ln = 947; goto L_ret; };
     if (m9t1) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s153, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s153, 4 }), err);
       if (err->exc) { m9ln = 948; goto L_ret; };
-      Print_Quoted (d, d_pool, u->bu, err);
+      Print_Quoted (d, m9_pool_of ((const void *) ((*d)), d_pool), u->bu, err);
       if (err->exc) { m9ln = 949; goto L_ret; };
-      DynStr_AppendChar (d, d_pool, 32u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 32u, err);
       if (err->exc) { m9ln = 950; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, u->au, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), u->au, err);
     if (err->exc) { m9ln = 952; goto L_ret; };
     { __typeof__(i) m9t2to;
     i = INT64_C(0);
@@ -2835,7 +2835,7 @@ static void Print_EUnit (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * u, m9_
       if (err->exc) { m9ln = 955; goto L_ret; };
       if (lk != NULL) {
         if ((lk->kind == Ast_NLinkList)) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s154, 6 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s154, 6 }), err);
           if (err->exc) { m9ln = 957; goto L_ret; };
           { __typeof__(j) m9t3to;
           j = INT64_C(0);
@@ -2847,10 +2847,10 @@ static void Print_EUnit (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * u, m9_
             if (err->exc) { m9ln = 959; goto L_ret; };
             if (ws != NULL) {
               if ((j > INT64_C(0))) {
-                DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s155, 2 }), err);
+                DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s155, 2 }), err);
                 if (err->exc) { m9ln = 960; goto L_ret; };
               }
-              Print_Quoted (d, d_pool, ws->au, err);
+              Print_Quoted (d, m9_pool_of ((const void *) ((*d)), d_pool), ws->au, err);
               if (err->exc) { m9ln = 961; goto L_ret; };
             } }
             if ((uint64_t) m9t3to - (uint64_t) j < (uint64_t) 1) break;
@@ -2861,31 +2861,31 @@ static void Print_EUnit (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * u, m9_
       if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s156, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s156, 2 }), err);
     if (err->exc) { m9ln = 967; goto L_ret; };
   } else {
     if ((u->kind == Ast_NImplementation)) {
       if (u->f1) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s157, 7 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s157, 7 }), err);
         if (err->exc) { m9ln = 969; goto L_ret; };
       }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s158, 22 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s158, 22 }), err);
       if (err->exc) { m9ln = 970; goto L_ret; };
-      DynStr_Append (d, d_pool, u->au, err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), u->au, err);
       if (err->exc) { m9ln = 971; goto L_ret; };
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s159, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s159, 2 }), err);
       if (err->exc) { m9ln = 972; goto L_ret; };
   } else {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s160, 7 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s160, 7 }), err);
     if (err->exc) { m9ln = 974; goto L_ret; };
-    DynStr_Append (d, d_pool, u->au, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), u->au, err);
     if (err->exc) { m9ln = 975; goto L_ret; };
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s161, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s161, 2 }), err);
     if (err->exc) { m9ln = 976; goto L_ret; };
   } }
-  DynStr_AppendChar (d, d_pool, 10u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
   if (err->exc) { m9ln = 978; goto L_ret; };
-  DynStr_AppendChar (d, d_pool, 10u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
   if (err->exc) { m9ln = 979; goto L_ret; };
   { __typeof__(i) m9t4to;
   i = INT64_C(0);
@@ -2897,67 +2897,67 @@ static void Print_EUnit (DynStr_DString * *d, m9_pool *d_pool, Ast_Node * u, m9_
     if (err->exc) { m9ln = 981; goto L_ret; };
     if (kd != NULL) {
       if ((kd->kind == Ast_NFromImport)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s162, 5 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s162, 5 }), err);
         if (err->exc) { m9ln = 983; goto L_ret; };
-        DynStr_Append (d, d_pool, kd->au, err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), kd->au, err);
         if (err->exc) { m9ln = 984; goto L_ret; };
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s163, 8 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s163, 8 }), err);
         if (err->exc) { m9ln = 985; goto L_ret; };
         { Ast_Node * ids = (*(Ast_Node * *) m9_at (kd->kids.p, INT64_C(0), kd->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 986; goto L_ret; };
         if (ids != NULL) {
-          Print_Idents (d, d_pool, ids, err);
+          Print_Idents (d, m9_pool_of ((const void *) ((*d)), d_pool), ids, err);
           if (err->exc) { m9ln = 986; goto L_ret; };
         } }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s164, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s164, 2 }), err);
         if (err->exc) { m9ln = 987; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 988; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 989; goto L_ret; };
       } else {
         if ((kd->kind == Ast_NImportList)) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s165, 7 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s165, 7 }), err);
           if (err->exc) { m9ln = 991; goto L_ret; };
           { Ast_Node * ids = (*(Ast_Node * *) m9_at (kd->kids.p, INT64_C(0), kd->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 992; goto L_ret; };
           if (ids != NULL) {
-            Print_Idents (d, d_pool, ids, err);
+            Print_Idents (d, m9_pool_of ((const void *) ((*d)), d_pool), ids, err);
             if (err->exc) { m9ln = 992; goto L_ret; };
           } }
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s166, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s166, 2 }), err);
           if (err->exc) { m9ln = 993; goto L_ret; };
-          DynStr_AppendChar (d, d_pool, 10u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
           if (err->exc) { m9ln = 994; goto L_ret; };
-          DynStr_AppendChar (d, d_pool, 10u, err);
+          DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
           if (err->exc) { m9ln = 995; goto L_ret; };
       } else {
         if ((kd->kind == Ast_NModBody)) {
           { Ast_Node * blk2 = (*(Ast_Node * *) m9_at (kd->kids.p, INT64_C(0), kd->kids.len, sizeof (Ast_Node *), err));
           if (err->exc) { m9ln = 998; goto L_ret; };
           if (blk2 != NULL) {
-            Print_EBlock (d, d_pool, blk2, INT64_C(0), false, err);
+            Print_EBlock (d, m9_pool_of ((const void *) ((*d)), d_pool), blk2, INT64_C(0), false, err);
             if (err->exc) { m9ln = 999; goto L_ret; };
           } }
       } else {
         if ((kd->kind == Ast_NLinkList)) {
       } else {
-        Print_EDecl (d, d_pool, kd, INT64_C(0), err);
+        Print_EDecl (d, m9_pool_of ((const void *) ((*d)), d_pool), kd, INT64_C(0), err);
         if (err->exc) { m9ln = 1004; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, 10u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
         if (err->exc) { m9ln = 1005; goto L_ret; };
       } } } }
     } }
     if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s167, 4 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s167, 4 }), err);
   if (err->exc) { m9ln = 1009; goto L_ret; };
-  DynStr_Append (d, d_pool, u->au, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), u->au, err);
   if (err->exc) { m9ln = 1010; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s168, 1 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s168, 1 }), err);
   if (err->exc) { m9ln = 1011; goto L_ret; };
-  DynStr_AppendChar (d, d_pool, 10u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
   if (err->exc) { m9ln = 1012; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);

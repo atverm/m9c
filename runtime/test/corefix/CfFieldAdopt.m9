@@ -1,0 +1,66 @@
+MODULE CfFieldAdopt ;
+
+(* A value built in the frame is left in a field of a VAR record: a
+   string, a pointer, an optional pointer, and an element of an array
+   held in place.  The exit hands the frame to the caller, so the
+   interpreter finds nothing (regions/R9FieldAdopt.m9 runs it). *)
+IMPORT Io, Fmt, Text ;
+
+TYPE
+  Node = RECORD v : I64 ; next : OPT PTR Node END ;
+  Tab = RECORD
+    name : STR ;
+    head : PTR Node ;
+    tail : OPT PTR Node ;
+    cols : ARRAY 3 OF STR ;
+  END ;
+
+PROCEDURE Fill (VAR t: Tab ; n: I64) RAISES ValueRange, IndexError =
+BEGIN
+  t.name := 'table ' + Fmt.I64Str (n) ;
+  t.head := NEW (Node) ;
+  t.head.v := n ;
+  t.tail := SOME (NEW (Node)) ;
+  IF t.tail IS SOME p THEN p.v := n + 1 END ;
+  t.cols[1] := 'col ' + Fmt.I64Str (n + 2)
+END Fill ;
+
+PROCEDURE Churn (n: I64) : I64 RAISES ValueRange, IndexError =
+VAR s : STR ; i : I64 ;
+BEGIN
+  s := '' ;
+  FOR i := 0 TO n DO s := s + Fmt.I64Str (i) + ' filler text ' END ;
+  RETURN Text.BLen (s)
+END Churn ;
+
+PROCEDURE Show (RO t: Tab) RAISES ValueRange, IndexError =
+VAR k : I64 ;
+BEGIN
+  k := -1 ;
+  IF t.tail IS SOME p THEN k := p.v END ;
+  Io.WriteLine (t.name + ' ' + Fmt.I64Str (t.head.v) + ' ' + Fmt.I64Str (k) + ' ' + t.cols[1])
+END Show ;
+
+PROCEDURE Run () RAISES ValueRange, IndexError =
+VAR t : Tab ; k : I64 ;
+BEGIN
+  t.head := NEW (Node) ;
+  Fill (t, 7) ;
+  k := Churn (2000) ;
+  Show (t)
+END Run ;
+
+VAR
+  mp : POOL ;
+  keep : Tab ;
+  k : I64 ;
+BEGIN
+  keep.head := NEW (mp, Node) ;
+  Run () ;
+  Fill (keep, 9) ;
+  k := Churn (2000) ;
+  Show (keep)
+EXCEPT
+| ValueRange : Io.WriteLine ('range')
+| IndexError : Io.WriteLine ('index')
+END CfFieldAdopt.

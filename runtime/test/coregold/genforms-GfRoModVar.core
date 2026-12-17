@@ -1,0 +1,104 @@
+  proc GfRoModVar.Pure (I64)
+22:    param RO a : GfRoModVar.R
+24:    t1 := load a.n : I64
+24:    return t1
+  endproc
+  proc GfRoModVar.Direct (I64)
+27:    param RO a : GfRoModVar.R
+    global module g : GfRoModVar.R
+29:    store g.n := # : I64
+30:    t1 := load a.n : I64
+30:    return t1
+  endproc
+  proc GfRoModVar.Bump (<void>)
+    global module g : GfRoModVar.R
+35:    t1 := load g.n : I64
+35:    calc t1 (#)   ; +
+35:    store g.n := # : I64
+  endproc
+  proc GfRoModVar.Helper (I64)
+38:    param RO a : GfRoModVar.R
+40:    call GfRoModVar.Bump   ; proc
+41:    t1 := load a.n : I64
+41:    return t1
+  endproc
+  proc GfRoModVar.ByValue (I64)
+44:    param RO a : GfRoModVar.R
+44:    param f : PROCEDURE ()
+46:    call f   ; value
+47:    t1 := load a.n : I64
+47:    return t1
+  endproc
+  proc GfRoModVar.Inner (I64)
+50:    param RO a : GfRoModVar.R
+52:    t1 := load a.n : I64
+52:    t2 := load a.pad[] : I64
+52:    calc t1 (t2)   ; +
+52:    return #
+  endproc
+  proc GfRoModVar.Deep (I64)
+55:    param RO a : GfRoModVar.R
+57:    t1 := call GfRoModVar.Inner (a) : I64   ; proc
+57:    return t1
+  endproc
+  proc GfRoModVar.Total (I64)
+60:    param RO a : GfRoModVar.R
+    local i : I64
+    local s : I64
+63:    s := #
+64:    i := calc # (#)   ; FOR
+64:    loop   ; FOR
+64:      if #
+64:        t1 := load a.pad[] : I64
+64:        calc s (t1)   ; +
+64:        s := #
+64:      else
+64:        exit
+64:      end
+64:    endloop
+65:    return s
+  endproc
+  proc GfRoModVar body (<void>)
+    global module g : GfRoModVar.R
+69:    store g.n := # : I64
+70:    t1 := lit
+70:    t2 := call GfRoModVar.Pure (g) : I64   ; proc
+70:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+70:    t4 := alloc frame (t1, t3)   ; concat
+70:    call Io.WriteUtf (t4)   ; proc
+71:    store g.n := # : I64
+72:    t5 := lit
+72:    t6 := call GfRoModVar.Direct (g) : I64   ; proc
+72:    t7 := call Fmt.I64Str (t6) : SLICE OF <u8>   ; proc
+72:    t8 := alloc frame (t5, t7)   ; concat
+72:    call Io.WriteUtf (t8)   ; proc
+73:    store g.n := # : I64
+74:    t9 := lit
+74:    t10 := call GfRoModVar.Helper (g) : I64   ; proc
+74:    t11 := call Fmt.I64Str (t10) : SLICE OF <u8>   ; proc
+74:    t12 := alloc frame (t9, t11)   ; concat
+74:    call Io.WriteUtf (t12)   ; proc
+75:    store g.n := # : I64
+76:    t13 := lit
+76:    t14 := call GfRoModVar.ByValue (g, Bump) : I64   ; proc
+76:    t15 := call Fmt.I64Str (t14) : SLICE OF <u8>   ; proc
+76:    t16 := alloc frame (t13, t15)   ; concat
+76:    call Io.WriteUtf (t16)   ; proc
+77:    store g.n := # : I64
+78:    store g.pad[] := # : I64
+79:    t17 := lit
+79:    t18 := call GfRoModVar.Deep (g) : I64   ; proc
+79:    t19 := call Fmt.I64Str (t18) : SLICE OF <u8>   ; proc
+79:    t20 := alloc frame (t17, t19)   ; concat
+79:    call Io.WriteUtf (t20)   ; proc
+80:    store g.pad[] := # : I64
+80:    store g.pad[] := # : I64
+80:    store g.pad[] := # : I64
+80:    store g.pad[] := # : I64
+80:    store g.pad[] := # : I64
+81:    t21 := lit
+81:    t22 := call GfRoModVar.Total (g) : I64   ; proc
+81:    t23 := call Fmt.I64Str (t22) : SLICE OF <u8>   ; proc
+81:    t24 := alloc frame (t21, t23)   ; concat
+81:    call Io.WriteLineUtf (t24)   ; proc
+  endproc

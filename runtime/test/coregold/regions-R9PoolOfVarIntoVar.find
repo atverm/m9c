@@ -1,0 +1,5 @@
+R9PoolOfVarIntoVar.Short: 32: frame: storage of this activation (an allocation in pool sp) stored into what c leads to, which the callee fills: R9PoolOfVarIntoVar.Link
+R9PoolOfVarIntoVar.Short: 32: frame: storage of this activation (an allocation in pool sp) stored into VAR parameter c, which the callee fills: R9PoolOfVarIntoVar.Link
+R9PoolOfVarIntoVar body: 38: unknown: storage nothing is known of stored into what keep leads to, which the callee fills: R9PoolOfVarIntoVar.Short
+R9PoolOfVarIntoVar body: 38: unknown: storage nothing is known of stored into module variable keep, which the callee fills: R9PoolOfVarIntoVar.Short
+

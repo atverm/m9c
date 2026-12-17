@@ -1,0 +1,76 @@
+== CrArrayVar
+CrArrayVar.ByWhole: 35: frame: storage of this activation stored into module variable keep
+== CrCallFill
+CrCallFill.Leak: 38: kept: undeclared retention: borrowed s stored into module variable kept -- declare KEPT s
+CrCallFill.Run: 45: frame: storage of this activation (a concatenation) stored into the parameter 1 of CrCallFill.Leak, which keeps it
+== CrEmptyVec
+CrEmptyVec.Circle: 35: frame: storage of this activation (the answer of Blank) stored into what d leads to, which the callee fills: CrEmptyVec.Add
+CrEmptyVec.Circle: 35: frame: storage of this activation (the answer of Blank) stored into VAR parameter d, which the callee fills: CrEmptyVec.Add
+== CrEscAlias
+CrEscAlias.Leak: 31: frame: storage of this activation (the answer of Same) stored into module variable kept
+CrEscAlias.Leak: 31: kept: undeclared retention: borrowed v stored into module variable kept -- declare KEPT v
+CrEscAlias.Run: 38: frame: storage of this activation (a concatenation) stored into the parameter 1 of CrEscAlias.Leak, which keeps it
+== CrExactCall
+CrExactCall.Run: 29: return: storage of this activation answered to the caller
+CrExactCall body: 37: unknown: storage nothing is known of stored into module variable got
+== CrFieldBelow
+CrFieldBelow.Fill: 17: frame: storage of this activation stored into what t leads to
+== CrIdxDeref
+CrIdxDeref.Take: 24: frame: storage of this activation (a concatenation) stored into what w leads to
+== CrInAnswer
+CrInAnswer.Vocab: 23: frame: a frame allocation answered, where the result is declared IN pool p
+CrInAnswer.Holder: 29: frame: storage of this activation (the answer of Vocab) stored into what keep leads to
+CrInAnswer.Holder: 29: kept: undeclared retention: borrowed text stored into what keep leads to -- declare KEPT text
+== CrInParse
+CrInParse.Fill: 25: frame: storage of this activation (the answer of Parse) held by doc, which is declared IN pool p
+CrInParse.Fill: 26: frame: storage of this activation (the answer of Parse) stored into what b leads to
+CrInParse.Fill: 26: kept: undeclared retention: borrowed text stored into what b leads to -- declare KEPT text
+== CrInPlaceParam
+CrInPlaceParam.Take: 27: frame: storage of this activation (a concatenation) stored into what t leads to
+== CrLentKeptList
+CrLentKeptList.Hold: 13: kept: undeclared retention: borrowed h stored into what box leads to -- declare KEPT h
+CrLentKeptList.Fill: 25: frame: storage of this activation (a view of the answer of KeepUtf) stored into what header leads to
+== CrLoadAlias
+CrLoadAlias.Leak: 31: kept: undeclared retention: borrowed s stored into module variable kept -- declare KEPT s
+CrLoadAlias.Run: 38: frame: storage of this activation (a concatenation) stored into the parameter 1 of CrLoadAlias.Leak, which keeps it
+== CrOwnBorrowMove
+CrOwnBorrowMove.Go: 32: own: storage that r does not own moved into an OWN parameter
+== CrOwnDisposed
+CrOwnDisposed.F: 14: dead: use of s after it was DISPOSEd at line 13
+CrOwnDisposed.F: 14: own: use of s, which reaches storage of s after it was disposed at line 13
+CrOwnDisposed.F: 17: dead: use of u after it was DISPOSEd at line 18
+CrOwnDisposed.F: 17: own: use of u, which reaches storage of u after it was disposed at line 18
+CrOwnDisposed.F: 18: dead: use of u after it was DISPOSEd at line 18
+== CrOwnGiven
+CrOwnGiven.F: 20: dead: use of p after it was moved into an OWN parameter of CrOwnGiven.Eat at line 19
+CrOwnGiven.F: 20: own: use of p, which reaches storage of p after it was moved into an OWN parameter at line 19
+CrOwnGiven.F: 23: dead: use of q after it was made SHARED at line 22
+== CrOwnMoved
+CrOwnMoved.F: 15: dead: use of s after it was moved to t at line 13
+CrOwnMoved.F: 15: own: use of s, which reaches storage of t after it was disposed at line 14
+== CrPrivHolder
+CrPrivHolder.Keep: 17: frame: storage of this activation stored into module variable kept
+CrPrivHolder.Late: 28: frame: storage of this activation (a concatenation) stored into what names leads to
+== CrRoCopy
+CrRoCopy.ViaRecord: 14: readonly: a write into what an RO parameter lends, through t
+CrRoCopy.ViaGrid: 21: readonly: a write into what an RO parameter lends, through g
+CrRoCopy.ViaView: 28: readonly: a write into what an RO parameter lends, through row
+== CrRoRowWrite
+CrRoRowWrite.Bad: 18: readonly: a write into what an RO parameter lends, through rows
+CrRoRowWrite.Back: 27: readonly: a write into what an RO parameter lends, through rows
+== CrSeenSpread
+CrSeenSpread.Run: 26: frame: storage of this activation (an allocation in pool lp) stored through w, which is declared IN pool pool
+CrSeenSpread.Run: 27: return: storage of this activation answered to the caller
+CrSeenSpread body: 35: unknown: storage nothing is known of stored into module variable got
+== CrSpreadAlias
+CrSpreadAlias.Leak: 36: kept: undeclared retention: borrowed s stored into module variable kept -- declare KEPT s
+CrSpreadAlias.Run: 43: frame: storage of this activation (a concatenation) stored into the parameter 1 of CrSpreadAlias.Leak, which keeps it
+== CrThreadFrame
+CrThreadFrame.Start: 27: frame: storage of this activation (a frame allocation) handed to a thread: p
+== CrTwoVec
+CrTwoVec.Build: 23: return: storage of this activation answered to the caller
+== CrValKept
+CrValKept.Run: 22: frame: storage of this activation (a concatenation) stored into the KEPT parameter 2 of a procedure value
+== CrViewWhole
+CrViewWhole.Build: 19: caller: the caller's arena stored into module variable kept
+CrViewWhole.Build: 20: frame: storage of this activation (a concatenation) stored into what v leads to

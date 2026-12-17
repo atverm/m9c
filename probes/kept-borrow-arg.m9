@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Note: borrowed msg is kept by the callee -- declare KEPT msg (par 4.1) *)
+(* EXPECT: undeclared retention: borrowed msg stored into the parameter 1 of m.Note, which keeps it -- declare KEPT msg *)
 MODULE m ;
 VAR last : STR ;
 PROCEDURE Note (RO KEPT msg: STR) =

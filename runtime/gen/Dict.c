@@ -29,7 +29,7 @@ static void Dict_Regrow (Dict_Dict * *d, m9_pool *d_pool, m9_state *err);
 
 Dict_Dict * Dict_New (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -41,7 +41,7 @@ Dict_Dict * Dict_New (m9_state *err)
     if (err->exc) { m9ln = 169; goto L_ret; };
     d = m9v;
   }
-  Dict_Init (&(d), err->res, err);
+  Dict_Init (&(d), m9_pool_of ((const void *) (d), err->res), err);
   if (err->exc) { m9ln = 170; goto L_ret; };
   err->res = m9res;
   m9ret = d;
@@ -56,7 +56,7 @@ L_ret: ;
 
 Dict_Dict * Dict_NewIn (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -83,7 +83,7 @@ L_ret: ;
 
 void Dict_Put (Dict_Dict * *d, m9_pool *d_pool, m9_sl_UTF8 key, Dict_Value val, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -142,7 +142,7 @@ void Dict_Put (Dict_Dict * *d, m9_pool *d_pool, m9_sl_UTF8 key, Dict_Value val, 
   bool m9t2 = (m9_mul_i64 (INT64_C(2), ({ __auto_type m9g = ((*d)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n, err) >= (({ __auto_type m9g = ((*d)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->idx).len);
   if (err->exc) { m9ln = 244; goto L_ret; };
   if (m9t2) {
-    Dict_Regrow (d, d_pool, err);
+    Dict_Regrow (d, m9_pool_of ((const void *) ((*d)), d_pool), err);
     if (err->exc) { m9ln = 244; goto L_ret; };
   }
 L_ret: ;
@@ -155,7 +155,7 @@ L_ret: ;
 
 bool Dict_Find (Dict_Dict * d, m9_sl_UTF8 key, Dict_Value *val, m9_pool *val_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -189,7 +189,7 @@ L_ret: ;
 
 Dict_Value Dict_Get (Dict_Dict * d, m9_sl_UTF8 key, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -221,7 +221,7 @@ L_ret: ;
 
 bool Dict_Has (Dict_Dict * d, m9_sl_UTF8 key, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -241,7 +241,7 @@ L_ret: ;
 
 int64_t Dict_Count (Dict_Dict * d, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -260,7 +260,7 @@ L_ret: ;
 
 m9_sl_UTF8 Dict_KeyAt (Dict_Dict * d, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -292,7 +292,7 @@ L_ret: ;
 
 Dict_Value Dict_ValAt (Dict_Dict * d, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -324,7 +324,7 @@ L_ret: ;
 
 int64_t Dict_Hash (m9_sl_UTF8 key, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -358,7 +358,7 @@ L_ret: ;
 
 static bool Dict_Eq (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -400,7 +400,7 @@ L_ret: ;
 
 static void Dict_Init (Dict_Dict * *d, m9_pool *d_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -436,7 +436,7 @@ L_ret: ;
 
 static int64_t Dict_Slot (Dict_Dict * d, m9_sl_UTF8 key, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -488,7 +488,7 @@ L_ret: ;
 
 static void Dict_Regrow (Dict_Dict * *d, m9_pool *d_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

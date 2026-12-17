@@ -1,0 +1,59 @@
+  proc CfRoCopy.Sum (F64)
+10:    param RO v : SLICE OF F64
+    local g : GRID 2 OF F64
+    local h : GRID 2 OF F64
+    local mine : SLICE OF F64
+15:    t1 := view v : GRID 2 OF F64   ; GRID
+15:    g := t1
+16:    t2 := alloc frame : SLICE OF F64   ; NEW
+16:    mine := t2
+17:    t3 := view mine : GRID 2 OF F64   ; GRID
+17:    h := t3
+18:    t4 := load g^[] : F64
+18:    t5 := load g^[] : F64
+18:    calc t4 (t5)   ; +
+18:    store h^[] := # : F64
+19:    t6 := load h^[] : F64
+19:    return t6
+  endproc
+  proc CfRoCopy.Fresh (F64)
+22:    param RO r : CfRoCopy.Rec
+    local t : CfRoCopy.Rec
+25:    t := r
+26:    store t.n := # : I64
+27:    t1 := alloc frame : SLICE OF F64   ; NEW
+27:    store t.s := t1 : SLICE OF F64
+28:    t2 := load r^.s[] : F64
+28:    store t^.s[] := t2 : F64
+29:    t3 := load t^.s[] : F64
+29:    return t3
+  endproc
+  proc CfRoCopy.Main (<void>)
+    local r : CfRoCopy.Rec
+    local i : I64
+35:    t1 := alloc frame : SLICE OF F64   ; NEW
+35:    store r.s := t1 : SLICE OF F64
+35:    store r.n := # : I64
+36:    i := calc # (#)   ; FOR
+36:    loop   ; FOR
+36:      if #
+36:        store r^.s[] := # : F64
+36:      else
+36:        exit
+36:      end
+36:    endloop
+37:    t2 := load r.s : SLICE OF F64
+37:    t3 := call CfRoCopy.Sum (t2) : F64   ; proc
+37:    t4 := call CfRoCopy.Fresh (r) : F64   ; proc
+37:    calc t3 (t4)   ; +
+37:    t5 := call Fmt.Short (#) : SLICE OF <u8>   ; proc
+37:    call Io.WriteLineUtf (t5)   ; proc
+  endproc
+  proc CfRoCopy body (<void>)
+40:    try
+41:      call CfRoCopy.Main   ; proc
+43:    handler   ; IndexError
+43:      t1 := lit
+43:      call Io.WriteLineUtf (t1)   ; proc
+40:    endtry
+  endproc

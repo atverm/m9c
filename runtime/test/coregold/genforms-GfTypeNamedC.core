@@ -1,0 +1,68 @@
+  proc GfTypeNamedC.Sum (F64)
+21:    param RO v : ARRAY 4 OF F64
+    local k : I64
+    local s : F64
+24:    s := #
+25:    k := calc # (#)   ; FOR
+25:    loop   ; FOR
+25:      if #
+25:        t1 := load v[] : F64
+25:        calc s (t1)   ; +
+25:        s := #
+25:      else
+25:        exit
+25:      end
+25:    endloop
+26:    return s
+  endproc
+  proc GfTypeNamedC body (<void>)
+    global module k : I64
+37:    k := calc # (#)   ; FOR
+37:    loop   ; FOR
+37:      if #
+37:        calc k   ; F64
+        global module c : ARRAY 4 OF F64
+37:        store c[] := # : F64
+37:      else
+37:        exit
+37:      end
+37:    endloop
+    global module a : ARRAY 4 OF F64
+38:    a := c
+    global module g : ARRAY 4 OF F64
+39:    g := c
+40:    store g[] := # : F64
+    global module r : GfTypeNamedC.R
+41:    store r.c := g : ARRAY 4 OF F64
+42:    store r.c[] := # : F64
+43:    t1 := load a[] : F64
+43:    t2 := call Fmt.Short (t1) : SLICE OF <u8>   ; proc
+43:    t3 := lit
+43:    t4 := alloc frame (t2, t3)   ; concat
+43:    t5 := load c[] : F64
+43:    t6 := call Fmt.Short (t5) : SLICE OF <u8>   ; proc
+43:    t7 := alloc frame (t4, t6)   ; concat
+43:    t8 := lit
+43:    t9 := alloc frame (t7, t8)   ; concat
+43:    t10 := load g[] : F64
+43:    t11 := call Fmt.Short (t10) : SLICE OF <u8>   ; proc
+43:    t12 := alloc frame (t9, t11)   ; concat
+43:    t13 := lit
+43:    t14 := alloc frame (t12, t13)   ; concat
+44:    t15 := load r.c[] : F64
+44:    t16 := call Fmt.Short (t15) : SLICE OF <u8>   ; proc
+43:    t17 := alloc frame (t14, t16)   ; concat
+44:    t18 := lit
+44:    t19 := alloc frame (t17, t18)   ; concat
+44:    calc c   ; LEN
+44:    t20 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+44:    t21 := alloc frame (t19, t20)   ; concat
+44:    t22 := lit
+44:    t23 := alloc frame (t21, t22)   ; concat
+44:    t24 := load r.c : ARRAY 4 OF F64
+44:    t25 := call GfTypeNamedC.Sum (t24) : F64   ; proc
+44:    calc t25 (#)   ; -
+44:    t26 := call Fmt.Short (#) : SLICE OF <u8>   ; proc
+44:    t27 := alloc frame (t23, t26)   ; concat
+43:    call Io.WriteLineUtf (t27)   ; proc
+  endproc

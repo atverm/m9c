@@ -1,0 +1,21 @@
+  proc GfPw.Note (<void>)
+27:    param VAR p : GfPw.Parser   ; pool
+27:    param ln : I64
+27:    param RO KEPT msg : SLICE OF <u8>
+29:    t1 := load p.nerr : I64
+    global const MaxErr : 
+29:    calc t1 (MaxErr)   ; <
+29:    if #
+30:      t2 := load p.nerr : I64
+30:      store p.errs[].line := ln : I64
+31:      t3 := load p.nerr : I64
+31:      calc t3 (#)   ; +
+31:      t4 := load p.nerr : I64
+31:      store p.errs[].col := # : I64
+32:      t5 := load p.nerr : I64
+32:      store p.errs[].msg := msg : SLICE OF <u8>
+29:    end
+34:    t6 := load p.nerr : I64
+34:    calc t6 (#)   ; +
+34:    store p.nerr := # : I64
+  endproc

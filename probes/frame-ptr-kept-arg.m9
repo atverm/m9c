@@ -1,4 +1,4 @@
-(* EXPECT: a KEPT parameter cannot take a frame allocation *)
+(* EXPECT: storage of this activation (a frame allocation) stored into the parameter 1 of m.Keep, which keeps it *)
 MODULE m ;
 TYPE R = RECORD v : I64 END ;
 VAR saved : OPT PTR R ;

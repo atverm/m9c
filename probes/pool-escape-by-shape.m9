@@ -1,4 +1,4 @@
-(* EXPECT: an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3) *)
+(* EXPECT: storage of this activation (an allocation in pool scratch) answered to the caller *)
 MODULE m ;
 TYPE R = RECORD v : I64 END ;
 PROCEDURE F () : PTR R =

@@ -1,0 +1,61 @@
+  proc R9AnsObjBorrow.Make (PTR R9AnsObjBorrow.File)   ; IN pool
+21:    param VAR pool : POOL
+21:    param RO path : SLICE OF <u8>
+21:    param id : I64
+    local f : PTR R9AnsObjBorrow.File   ; IN pool
+24:    t1 := alloc pool pool : PTR R9AnsObjBorrow.File   ; NEW
+24:    f := t1
+25:    store f^.id := id : I64   ; own
+26:    store f^.path := path : SLICE OF <u8>   ; own
+27:    return f
+  endproc
+  proc R9AnsObjBorrow.Open (<void>)
+30:    param VAR pool : POOL
+30:    param VAR o : R9AnsObjBorrow.Out   ; pool
+30:    param n : I64
+    local path : SLICE OF <u8>
+34:    t1 := lit
+34:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+34:    t3 := alloc frame (t1, t2)   ; concat
+34:    t4 := lit
+34:    t5 := alloc frame (t3, t4)   ; concat
+34:    path := t5
+35:    t6 := call R9AnsObjBorrow.Make (pool, path, n) : PTR R9AnsObjBorrow.File   ; proc
+35:    store o^.files[] := t6 : PTR R9AnsObjBorrow.File
+  endproc
+  proc R9AnsObjBorrow.Noise (I64)
+38:    param n : I64
+    local s : SLICE OF <u8>
+    local i : I64
+43:    t1 := lit
+43:    s := t1
+44:    i := calc # (n)   ; FOR
+44:    loop   ; FOR
+44:      if #
+44:        t2 := lit
+44:        t3 := alloc frame (s, t2)   ; concat
+44:        s := t3
+44:      else
+44:        exit
+44:      end
+44:    endloop
+45:    t4 := call Text.BLen (s) : I64   ; proc
+45:    return t4
+  endproc
+  proc R9AnsObjBorrow body (<void>)
+51:    try
+      global module pool : POOL
+52:      t1 := alloc pool pool : SLICE OF PTR R9AnsObjBorrow.File   ; NEW
+      global module o : R9AnsObjBorrow.Out
+52:      store o.files := t1 : SLICE OF PTR R9AnsObjBorrow.File
+53:      call R9AnsObjBorrow.Open -,module,- (pool, o, #)   ; proc
+54:      t2 := call R9AnsObjBorrow.Noise (#) : I64   ; proc
+54:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+54:      call Io.WriteLineUtf (t3)   ; proc
+55:      t4 := load o^.files[].path : SLICE OF <u8>
+55:      call Io.WriteLineUtf (t4)   ; proc
+57:    handler   ; IndexError
+57:      t5 := lit
+57:      call Io.WriteLineUtf (t5)   ; proc
+51:    endtry
+  endproc

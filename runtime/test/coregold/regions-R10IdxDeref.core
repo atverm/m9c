@@ -1,0 +1,44 @@
+  proc R10IdxDeref.Fill (<void>)
+15:    param n : I64
+    local w : ARRAY 2 OF PTR R10IdxDeref.Node
+18:    t1 := alloc pool mp   ; NEW
+    global module mp : POOL : PTR R10IdxDeref.Node
+18:    store w[] := t1 : PTR R10IdxDeref.Node
+19:    t2 := load w[] : PTR R10IdxDeref.Node
+19:    store w[] := t2 : PTR R10IdxDeref.Node
+20:    t3 := load w[] : PTR R10IdxDeref.Node
+    global module keep : PTR R10IdxDeref.Node
+20:    keep := t3
+21:    t4 := lit
+21:    t5 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+21:    t6 := alloc frame (t4, t5)   ; concat
+21:    store w^[].s := t6 : SLICE OF <u8>
+  endproc
+  proc R10IdxDeref.Churn (<void>)
+    local i : I64
+    local t : SLICE OF <u8>
+27:    i := calc # (#)   ; FOR
+27:    loop   ; FOR
+27:      if #
+27:        t1 := lit
+27:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+27:        t3 := alloc frame (t1, t2)   ; concat
+27:        t := t3
+27:      else
+27:        exit
+27:      end
+27:    endloop
+28:    call Io.WriteLineUtf (t)   ; proc
+  endproc
+  proc R10IdxDeref body (<void>)
+31:    try
+32:      call R10IdxDeref.Fill (#)   ; proc
+33:      call R10IdxDeref.Churn   ; proc
+      global module keep : PTR R10IdxDeref.Node
+34:      t1 := load keep^.s : SLICE OF <u8>
+34:      call Io.WriteLineUtf (t1)   ; proc
+36:    handler   ; IndexError
+36:      t2 := lit
+36:      call Io.WriteLineUtf (t2)   ; proc
+31:    endtry
+  endproc

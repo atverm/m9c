@@ -1,0 +1,25 @@
+MODULE R8AnswerModVar ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found by the checker review of 2026-12-08, step 2
+   (docs/soundness-map-2026-12-08.md, section 4). *)
+(* a function with no parameters answers a module variable; its answer is disposed *)
+IMPORT Io, Fmt ;
+TYPE Node = RECORD v : I64 END ;
+VAR g : PTR Node ;
+PROCEDURE Get () : PTR Node =
+BEGIN
+  RETURN g
+END Get ;
+PROCEDURE Drop () =
+VAR r : PTR Node ;
+BEGIN
+  r := Get () ;
+  DISPOSE (r)
+END Drop ;
+BEGIN
+  g := NEW (OWN, Node) ;
+  g.v := 5 ;
+  Drop () ;
+  Io.WriteLine (Fmt.I64Str (g.v)) ;
+  DISPOSE (g)
+END R8AnswerModVar.

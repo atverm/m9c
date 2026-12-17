@@ -1,0 +1,62 @@
+  proc CfPrivHolder.Count (I64)
+13:    param n : I64
+    local names : SLICE OF SLICE OF <u8>
+    local i : I64
+    local total : I64
+18:    t1 := lit
+18:    t2 := call Io.EnvUtf (HEAP, t1) : SLICE OF <u8>   ; proc
+    global module dir : SLICE OF <u8>
+18:    dir := t2
+19:    calc n (#)   ; >
+19:    if #
+20:      t3 := alloc pool HEAP : SLICE OF SLICE OF <u8>   ; NEW
+20:      names := t3
+21:      calc n (#)   ; -
+21:      i := calc # (#)   ; FOR
+21:      loop   ; FOR
+21:        if #
+21:          t4 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+21:          t5 := lit
+21:          t6 := alloc frame (t4, t5)   ; concat
+21:          store names^[] := t6 : SLICE OF <u8>
+21:        else
+21:          exit
+21:        end
+21:      endloop
+22:    else
+23:      t7 := lit
+23:      t8 := call Io.ListDirUtf (HEAP, t7) : SLICE OF SLICE OF <u8>   ; proc
+23:      names := t8
+24:      call Sort.Strs (names)   ; proc
+19:    end
+26:    total := #
+27:    calc names   ; LEN
+27:    i := calc # (#)   ; FOR
+27:    loop   ; FOR
+27:      if #
+27:        t9 := load names^[] : SLICE OF <u8>
+27:        t10 := call Text.BLen (t9) : I64   ; proc
+27:        calc total (t10)   ; +
+27:        total := #
+27:      else
+27:        exit
+27:      end
+27:    endloop
+28:    return total
+  endproc
+  proc CfPrivHolder body (<void>)
+31:    try
+32:      t1 := call CfPrivHolder.Count (#) : I64   ; proc
+32:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+32:      call Io.WriteLineUtf (t2)   ; proc
+34:    handler   ; IndexError
+34:      t3 := lit
+34:      call Io.WriteLineUtf (t3)   ; proc
+35:    handler   ; IOError
+35:      t4 := lit
+35:      call Io.WriteLineUtf (t4)   ; proc
+36:    handler   ; ValueRange
+36:      t5 := lit
+36:      call Io.WriteLineUtf (t5)   ; proc
+31:    endtry
+  endproc

@@ -1,0 +1,46 @@
+MODULE R10PoolModRec ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Written on 2026-12-12. *)
+(* Define allocates in its pool parameter and stores the vector in a
+   VAR record.  Front hands it a record of the module and its own pool
+   parameter.  Period hands Front a local pool, and its exit frees the
+   vector.  The body then reads it. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Row = RECORD v : SLICE OF I64 END ;
+  Run = RECORD row : Row ; n : I64 END ;
+
+VAR st : Run ;
+
+PROCEDURE Define (VAR pool: POOL ; VAR s: Run ; n: I64) RAISES IndexError =
+VAR i : I64 ;
+BEGIN
+  s.row.v := NEW (pool, I64, n) ;
+  FOR i := 0 TO n - 1 DO s.row.v[i] := 800 + i END ;
+  s.n := n
+END Define ;
+
+PROCEDURE Front (VAR ppool: POOL) RAISES IndexError =
+BEGIN
+  Define (ppool, st, 40)
+END Front ;
+
+PROCEDURE Period () RAISES IndexError =
+VAR p : POOL ;
+BEGIN
+  Front (p)
+END Period ;
+
+PROCEDURE Noise () RAISES IndexError =
+VAR q : POOL ; x : SLICE OF I64 ; i : I64 ;
+BEGIN
+  x := NEW (q, I64, 40) ;
+  FOR i := 0 TO 39 DO x[i] := -1 END
+END Noise ;
+
+BEGIN
+  Period () ;
+  Noise () ;
+  Io.WriteLine (Fmt.I64Str (st.row.v[4]))
+END R10PoolModRec.

@@ -1,0 +1,62 @@
+  proc CfHeapBranch.Note (<void>)
+14:    param line : I64
+14:    param RO text : SLICE OF <u8>
+    local nc : SLICE OF CfHeapBranch.Comment
+    local i : I64
+    global module coms : SLICE OF CfHeapBranch.Comment
+19:    calc coms   ; LEN
+    global module ncom : I64
+19:    calc ncom (#)   ; =
+19:    if #
+20:      calc coms   ; LEN
+20:      if #
+21:        t1 := alloc pool HEAP : SLICE OF CfHeapBranch.Comment   ; NEW
+21:        nc := t1
+22:      else
+23:        calc coms   ; LEN
+23:        t2 := alloc pool HEAP : SLICE OF CfHeapBranch.Comment   ; NEW
+23:        nc := t2
+20:      end
+25:      calc ncom (#)   ; -
+25:      i := calc # (#)   ; FOR
+25:      loop   ; FOR
+25:        if #
+25:          t3 := load coms^[] : CfHeapBranch.Comment
+25:          store nc^[] := t3 : CfHeapBranch.Comment
+25:        else
+25:          exit
+25:        end
+25:      endloop
+26:      coms := nc
+19:    end
+28:    store coms^[].line := line : I64
+    global module mp : POOL
+29:    t4 := call Text.KeepUtf (mp, text) : SLICE OF <u8>   ; proc
+29:    store coms^[].text := t4 : SLICE OF <u8>
+30:    calc ncom (#)   ; +
+30:    ncom := #
+  endproc
+  proc CfHeapBranch body (<void>)
+34:    try
+      global module ncom : I64
+35:      ncom := #
+      global module i : I64
+36:      i := calc # (#)   ; FOR
+36:      loop   ; FOR
+36:        if #
+36:          t1 := lit
+36:          t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+36:          t3 := alloc frame (t1, t2)   ; concat
+36:          call CfHeapBranch.Note (i, t3)   ; proc
+36:        else
+36:          exit
+36:        end
+36:      endloop
+      global module coms : SLICE OF CfHeapBranch.Comment
+37:      t4 := load coms^[].text : SLICE OF <u8>
+37:      call Io.WriteLineUtf (t4)   ; proc
+39:    handler   ; IndexError
+39:      t5 := lit
+39:      call Io.WriteLineUtf (t5)   ; proc
+34:    endtry
+  endproc

@@ -1,0 +1,37 @@
+MODULE CfOwnLive ;
+(* The core's interpreter finds nothing here (coregold).  Every owned
+   object is used only while its name is alive.  A name that was moved
+   or disposed is given a new object before it is used again.  The
+   object is used through the name it was moved to. *)
+IMPORT Io, Fmt ;
+
+TYPE R = RECORD v : I64 END ;
+
+PROCEDURE Eat (OWN r: PTR R) =
+BEGIN
+  DISPOSE (r)
+END Eat ;
+
+PROCEDURE F (c: BOOL) : I64 =
+VAR
+  s, t : PTR R ;
+  n, i : I64 ;
+BEGIN
+  s := NEW (OWN, R) ; s.v := 4 ;
+  t := s ;
+  n := t.v ;
+  IF c THEN DISPOSE (t) ELSE Eat (t) END ;
+  s := NEW (OWN, R) ; s.v := 5 ;
+  n := n + s.v ;
+  DISPOSE (s) ;
+  FOR i := 0 TO 2 DO
+    s := NEW (OWN, R) ; s.v := i ;
+    n := n + s.v ;
+    Eat (s)
+  END ;
+  RETURN n
+END F ;
+
+BEGIN
+  Io.WriteLine (Fmt.I64Str (F (TRUE)))
+END CfOwnLive.

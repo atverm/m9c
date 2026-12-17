@@ -1,0 +1,124 @@
+  proc GfOwnerLife.ViewThenDispose (I64)
+    local o : PTR GfOwnerLife.Store
+    local s : SLICE OF I64
+    local v : I64
+24:    t1 := alloc own : PTR GfOwnerLife.Store   ; NEW
+24:    o := t1
+25:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+25:    store o^.data := t2 : SLICE OF I64   ; own
+26:    store o^.data[] := # : I64
+27:    t3 := load o^.data : SLICE OF I64
+27:    s := t3
+28:    t4 := load s^[] : I64
+28:    v := t4
+29:    kill o   ; DISPOSE
+30:    return v
+  endproc
+  proc GfOwnerLife.SelfStore (I64)
+    local o : PTR GfOwnerLife.Store
+    local v : I64
+36:    t1 := alloc own : PTR GfOwnerLife.Store   ; NEW
+36:    o := t1
+37:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+37:    store o^.data := t2 : SLICE OF I64   ; own
+38:    store o^.data[] := # : I64
+39:    t3 := load o^.data : SLICE OF I64
+39:    store o^.copy := t3 : SLICE OF I64   ; own
+40:    t4 := load o^.copy[] : I64
+40:    v := t4
+41:    kill o   ; DISPOSE
+42:    return v
+  endproc
+  proc GfOwnerLife.Leaked (<void>)
+    local o : PTR GfOwnerLife.Store
+48:    t1 := alloc own : PTR GfOwnerLife.Store   ; NEW
+48:    o := t1
+49:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+49:    store o^.data := t2 : SLICE OF I64   ; own
+50:    store o^.data[] := # : I64
+51:    t3 := load o^.data : SLICE OF I64
+    global module kept : SLICE OF I64
+51:    kept := t3
+  endproc
+  proc GfOwnerLife.Survivor (I64)
+    local o : PTR GfOwnerLife.Store
+    local s : SHARED PTR GfOwnerLife.Store
+    local t : SHARED PTR GfOwnerLife.Store
+    local v : SLICE OF I64
+    local r : I64
+57:    t1 := alloc own : PTR GfOwnerLife.Store   ; NEW
+57:    o := t1
+58:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+58:    store o^.data := t2 : SLICE OF I64   ; own
+59:    store o^.data[] := # : I64
+60:    t3 := kill o   ; SHARED
+60:    s := t3
+61:    t := s
+62:    kill s   ; DISPOSE
+63:    t4 := load t^.data : SLICE OF I64
+63:    v := t4
+64:    t5 := load v^[] : I64
+64:    r := t5
+65:    kill t   ; DISPOSE
+66:    return r
+  endproc
+  proc GfOwnerLife.Moved (I64)
+    local o : PTR GfOwnerLife.Store
+    local p : PTR GfOwnerLife.Store
+    local s : SLICE OF I64
+    local v : I64
+72:    t1 := alloc own : PTR GfOwnerLife.Store   ; NEW
+72:    o := t1
+73:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+73:    store o^.data := t2 : SLICE OF I64   ; own
+74:    store o^.data[] := # : I64
+75:    t3 := load o^.data : SLICE OF I64
+75:    s := t3
+76:    p := o
+77:    t4 := load s^[] : I64
+77:    v := t4
+78:    kill p   ; DISPOSE
+79:    return v
+  endproc
+  proc GfOwnerLife body (<void>)
+83:    try
+84:      t1 := call GfOwnerLife.ViewThenDispose : I64   ; proc
+      global module a : I64
+84:      a := t1
+85:      t2 := call GfOwnerLife.SelfStore : I64   ; proc
+      global module b : I64
+85:      b := t2
+86:      call GfOwnerLife.Leaked   ; proc
+87:      t3 := call GfOwnerLife.Survivor : I64   ; proc
+      global module c : I64
+87:      c := t3
+88:      t4 := call GfOwnerLife.Moved : I64   ; proc
+      global module d : I64
+88:      d := t4
+89:      t5 := call Fmt.I64Str (a) : SLICE OF <u8>   ; proc
+89:      t6 := lit
+89:      t7 := alloc frame (t5, t6)   ; concat
+89:      t8 := call Fmt.I64Str (b) : SLICE OF <u8>   ; proc
+89:      t9 := alloc frame (t7, t8)   ; concat
+89:      t10 := lit
+89:      t11 := alloc frame (t9, t10)   ; concat
+      global module kept : SLICE OF I64
+89:      t12 := load kept^[] : I64
+89:      t13 := call Fmt.I64Str (t12) : SLICE OF <u8>   ; proc
+89:      t14 := alloc frame (t11, t13)   ; concat
+89:      t15 := lit
+89:      t16 := alloc frame (t14, t15)   ; concat
+90:      t17 := call Fmt.I64Str (c) : SLICE OF <u8>   ; proc
+89:      t18 := alloc frame (t16, t17)   ; concat
+90:      t19 := lit
+90:      t20 := alloc frame (t18, t19)   ; concat
+90:      t21 := call Fmt.I64Str (d) : SLICE OF <u8>   ; proc
+90:      t22 := alloc frame (t20, t21)   ; concat
+89:      call Io.WriteLineUtf (t22)   ; proc
+92:    handler   ; IndexError
+92:      i := load <exc>.0 : I64   ; handler
+92:      n := load <exc>.1 : I64   ; handler
+92:      t23 := lit
+92:      call Io.WriteLineUtf (t23)   ; proc
+83:    endtry
+  endproc

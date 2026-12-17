@@ -1,0 +1,20 @@
+MODULE CfHandlerLit ;
+(* A literal in a handler's pattern selects the arm.  It binds nothing,
+   so the core has no load for it (coregold).  The name beside it is
+   bound, and its load has the field's type. *)
+IMPORT Io, Fmt ;
+EXCEPTION Status (code: I64 ; what: I64) ;
+
+PROCEDURE Fetch (n: I64) RAISES Status =
+BEGIN
+  IF n > 0 THEN RAISE Status (404, n) END
+END Fetch ;
+
+VAR seen : I64 ;
+BEGIN
+  seen := 0 ;
+  Fetch (7)
+EXCEPT
+| Status (404, w) : seen := w ; Io.WriteLine ('missing ' + Fmt.I64Str (seen))
+| Status (c, w) : Io.WriteLine ('status ' + Fmt.I64Str (c))
+END CfHandlerLit.

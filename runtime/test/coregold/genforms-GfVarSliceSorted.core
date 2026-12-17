@@ -1,0 +1,17 @@
+  proc GfVarSliceSorted.Open (<void>)
+    local entries : SLICE OF SLICE OF <u8>
+    global module pool : POOL
+12:    t1 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+    global module names : SLICE OF SLICE OF <u8>
+12:    names := t1
+13:    t2 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+13:    entries := t2
+14:    call Sort.Strs (entries)   ; proc
+15:    t3 := load entries^[] : SLICE OF <u8>
+15:    store names^[] := t3 : SLICE OF <u8>
+  endproc
+  proc GfVarSliceSorted body (<void>)
+18:    call GfVarSliceSorted.Open   ; proc
+19:    t1 := lit
+19:    call Io.WriteLineUtf (t1)   ; proc
+  endproc

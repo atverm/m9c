@@ -1,4 +1,4 @@
-(* EXPECT: a frame allocation dies with this frame; it cannot be stored in module variable Lib.box *)
+(* EXPECT: storage of this activation (a frame allocation) stored into module variable Lib.box *)
 (* Another module's variable is a module variable.  A FRAME value from a
    procedure may not reach it (decision 18): it would dangle in Lib once
    the procedure returned.  The forms that must NOT be refused come

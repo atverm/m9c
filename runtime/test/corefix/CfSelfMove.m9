@@ -1,0 +1,38 @@
+MODULE CfSelfMove ;
+(* The core's interpreter finds nothing here (coregold).  Drop moves
+   the kids of a node one place down.  A kid stored back into the
+   node that held it is nothing new there, also when the node holds
+   kids of the module's pool. *)
+IMPORT Io, Fmt ;
+TYPE
+  Kid = OPT PTR Node ;
+  Node = RECORD n : I64 ; kids : SLICE OF Kid END ;
+VAR mp : POOL ;
+
+PROCEDURE Grow (VAR t: PTR Node) RAISES IndexError =
+VAR k : PTR Node IN mp ;
+BEGIN
+  k := NEW (mp, Node) ;
+  k.n := t.n ;
+  t.kids[t.n] := SOME (k) ;
+  t.n := t.n + 1
+END Grow ;
+
+PROCEDURE Drop (VAR t: PTR Node) RAISES IndexError =
+VAR i : I64 ;
+BEGIN
+  Grow (t) ;
+  FOR i := 0 TO t.n - 2 DO t.kids[i] := t.kids[i + 1] END ;
+  t.n := t.n - 1
+END Drop ;
+
+VAR root : PTR Node IN mp ;
+BEGIN
+  root := NEW (mp, Node) ;
+  root.kids := NEW (mp, Kid, 8) ;
+  Grow (root) ;
+  Drop (root) ;
+  Io.WriteLine (Fmt.I64Str (root.n))
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfSelfMove.

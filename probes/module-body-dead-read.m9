@@ -1,0 +1,15 @@
+(* EXPECT: Show may read module variable g, which reaches storage of g after it was disposed at line 13 *)
+MODULE m ;
+TYPE Node = RECORD v : I64 END ;
+VAR g : PTR Node ; n : I64 ;
+PROCEDURE Show () =
+BEGIN
+  n := g.v
+END Show ;
+BEGIN
+  g := NEW (OWN, Node) ;
+  g.v := 5 ;
+  n := 0 ;
+  DISPOSE (g) ;
+  Show ()
+END m.

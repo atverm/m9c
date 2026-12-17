@@ -1,0 +1,50 @@
+  proc CfStrHandBack.Line (I64)
+10:    param n : I64
+10:    param VAR out : SLICE OF <u8>
+    local scratch : POOL
+13:    t1 := lit
+13:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+13:    t3 := alloc frame (t1, t2)   ; concat
+13:    t4 := call Text.KeepUtf (scratch, t3) : SLICE OF <u8>   ; proc
+13:    out := t4
+14:    t5 := call Text.BLen (out) : I64   ; proc
+14:    return t5
+  endproc
+  proc CfStrHandBack.Need (<void>)
+17:    param n : I64
+17:    param VAR text : SLICE OF <u8>
+    local got : I64
+20:    t1 := call CfStrHandBack.Line (n, text) : I64   ; proc
+20:    got := t1
+21:    calc got (#)   ; =
+21:    if #
+21:      t2 := lit
+21:      text := t2
+21:    end
+  endproc
+  proc CfStrHandBack.Churn (<void>)
+    local i : I64
+    local s : SLICE OF <u8>
+27:    i := calc # (#)   ; FOR
+27:    loop   ; FOR
+27:      if #
+27:        t1 := lit
+27:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+27:        t3 := alloc frame (t1, t2)   ; concat
+27:        s := t3
+27:      else
+27:        exit
+27:      end
+27:    endloop
+  endproc
+  proc CfStrHandBack.Go (<void>)
+    local t : SLICE OF <u8>
+33:    t1 := lit
+33:    t := t1
+34:    call CfStrHandBack.Need (#, t)   ; proc
+35:    call CfStrHandBack.Churn   ; proc
+36:    call Io.WriteLineUtf (t)   ; proc
+  endproc
+  proc CfStrHandBack body (<void>)
+40:    call CfStrHandBack.Go   ; proc
+  endproc

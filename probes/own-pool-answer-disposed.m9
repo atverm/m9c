@@ -1,0 +1,15 @@
+(* EXPECT: o is disposed here, and storage derived from it was kept at line 12 *)
+MODULE m ;
+TYPE Box = RECORD p : POOL ; n : I64 END ;
+VAR gs : SLICE OF I64 ;
+PROCEDURE Alloc (VAR o: PTR Box) : SLICE OF I64 =
+BEGIN
+  RETURN NEW (o.p, I64, 4)
+END Alloc ;
+PROCEDURE Fill () = VAR o : PTR Box ;
+BEGIN
+  o := NEW (OWN, Box) ;
+  gs := Alloc (o) ;
+  DISPOSE (o)
+END Fill ;
+END m.

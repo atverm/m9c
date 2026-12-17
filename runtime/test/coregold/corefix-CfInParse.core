@@ -1,0 +1,48 @@
+  proc CfInParse.Vocab (PTR Json.Node)   ; IN p
+14:    param VAR p : POOL
+14:    param RO text : SLICE OF <u8>
+17:    t1 := call Json.ParseIn (p, text) : PTR Json.Node   ; proc
+17:    return t1
+  endproc
+  proc CfInParse.Count (I64)
+20:    param VAR p : POOL
+20:    param RO name : SLICE OF <u8>
+    local doc : PTR Json.Node   ; IN p
+    local voc : PTR Json.Node   ; IN p
+    local text : SLICE OF <u8>
+26:    t1 := lit
+26:    t2 := alloc frame (t1, name)   ; concat
+26:    t3 := lit
+26:    t4 := alloc frame (t2, t3)   ; concat
+26:    text := t4
+27:    t5 := call Json.ParseIn (p, text) : PTR Json.Node   ; proc
+27:    doc := t5
+28:    t6 := lit
+28:    t7 := call CfInParse.Vocab (p, t6) : PTR Json.Node   ; proc
+28:    voc := t7
+29:    t8 := call Json.Count (doc) : I64   ; proc
+29:    t9 := call Json.Count (voc) : I64   ; proc
+29:    calc t8 (t9)   ; +
+29:    return #
+  endproc
+  proc CfInParse body (<void>)
+35:    try
+36:      t1 := lit
+      global module mp : POOL
+36:      t2 := call CfInParse.Count (mp, t1) : I64   ; proc
+36:      calc t2 (#)   ; =
+36:      if #
+36:        t3 := lit
+36:        call Io.WriteLineUtf (t3)   ; proc
+36:      else
+36:        t4 := lit
+36:        call Io.WriteLineUtf (t4)   ; proc
+36:      end
+38:    handler   ; Json.ParseError
+38:      t5 := lit
+38:      call Io.WriteLineUtf (t5)   ; proc
+39:    handler   ; Json.TypeMismatch
+39:      t6 := lit
+39:      call Io.WriteLineUtf (t6)   ; proc
+35:    endtry
+  endproc

@@ -119,7 +119,7 @@ static uint32_t Fmt_Cc (m9_sl_BYTE o, int64_t i, m9_state *err);
 
 m9_sl_UTF8 Fmt_I64Str (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -171,7 +171,7 @@ L_ret: ;
 
 m9_sl_UTF8 Fmt_Hex (int64_t v, int64_t width, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -252,7 +252,7 @@ L_ret: ;
 
 m9_sl_UTF8 Fmt_I64PadUtf (int64_t v, int64_t width, bool zero, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -340,7 +340,7 @@ L_ret: ;
 
 m9_sl_UTF8 Fmt_FixedUtf (double v, int64_t decimals, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -398,7 +398,7 @@ L_ret: ;
 
 m9_sl_UTF8 Fmt_FixedPadUtf (double v, int64_t width, int64_t decimals, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -422,7 +422,7 @@ L_ret: ;
 
 m9_sl_UTF8 Fmt_Sci (double v, int64_t decimals, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -569,7 +569,7 @@ L_ret: ;
 
 m9_sl_UTF8 Fmt_SciPad (double v, int64_t width, int64_t decimals, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -593,7 +593,7 @@ L_ret: ;
 
 m9_sl_UTF8 Fmt_General (double v, int64_t digits, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -770,7 +770,7 @@ L_ret: ;
 
 double Fmt_Round (double v, int64_t decimals, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -821,7 +821,7 @@ L_ret: ;
 
 m9_sl_UTF8 Fmt_Short (double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1234,7 +1234,7 @@ L_ret: ;
 
 m9_sl_UTF8 Fmt_Bits (double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1283,7 +1283,7 @@ L_ret: ;
 
 double Fmt_ParseF64Utf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1658,7 +1658,7 @@ L_ret: ;
 
 double Fmt_ParseBitsUtf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1717,7 +1717,7 @@ L_ret: ;
 
 static double Fmt_Pow10 (int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1747,7 +1747,7 @@ L_ret: ;
 
 static int64_t Fmt_Pow10I (int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1780,7 +1780,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Fmt_PadLeftUtf (m9_sl_UTF8 body, int64_t width, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1823,7 +1823,7 @@ L_ret: ;
 
 static int64_t Fmt_HexVal (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1860,7 +1860,7 @@ L_ret: ;
 
 static void Fmt_BigSmall (Fmt_Big *a, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1892,7 +1892,7 @@ L_ret: ;
 
 static void Fmt_BigMul (Fmt_Big *a, int64_t m, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1948,7 +1948,7 @@ L_ret: ;
 
 static void Fmt_BigShl (Fmt_Big *a, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1990,7 +1990,7 @@ L_ret: ;
 
 static void Fmt_BigTen (Fmt_Big *a, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2032,7 +2032,7 @@ L_ret: ;
 
 static int64_t Fmt_BigCmp (Fmt_Big *a, Fmt_Big *b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2086,7 +2086,7 @@ L_ret: ;
 
 static void Fmt_BigAdd (Fmt_Big *a, Fmt_Big *b, Fmt_Big *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2149,7 +2149,7 @@ L_ret: ;
 
 static void Fmt_BigSub (Fmt_Big *a, Fmt_Big *b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2206,7 +2206,7 @@ L_ret: ;
 
 static bool Fmt_High (Fmt_Big *r, Fmt_Big *mp, Fmt_Big *s, bool even, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2233,7 +2233,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Fmt_Zeros (int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2266,7 +2266,7 @@ L_ret: ;
 
 static bool Fmt_RtShort (double v, m9_sl_UTF8 *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2309,7 +2309,7 @@ L_ret: ;
 
 static void Fmt_BigPlus (Fmt_Big *a, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2355,7 +2355,7 @@ L_ret: ;
 
 static int64_t Fmt_BitLen (Fmt_Big *a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2400,7 +2400,7 @@ L_ret: ;
 
 static double Fmt_TopF (Fmt_Big *a, int64_t *k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2440,7 +2440,7 @@ L_ret: ;
 
 static void Fmt_BigMulWide (Fmt_Big *a, int64_t m, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2485,7 +2485,7 @@ L_ret: ;
 
 static int64_t Fmt_Quot (Fmt_Big *a, Fmt_Big *b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2585,7 +2585,7 @@ L_ret: ;
 
 static double Fmt_Make (bool neg, int64_t be, int64_t fr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2650,7 +2650,7 @@ L_ret: ;
 
 static int64_t Fmt_Pow2 (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2682,7 +2682,7 @@ L_ret: ;
 
 static void Fmt_BigShr (Fmt_Big *a, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2757,7 +2757,7 @@ L_ret: ;
 
 static bool Fmt_BigBit (Fmt_Big *a, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2787,7 +2787,7 @@ L_ret: ;
 
 static bool Fmt_BigAnyBelow (Fmt_Big *a, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2834,7 +2834,7 @@ L_ret: ;
 
 static int64_t Fmt_BigDivSmall (Fmt_Big *a, int64_t m, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2887,7 +2887,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Fmt_BigDec (Fmt_Big *a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2953,7 +2953,7 @@ L_ret: ;
 
 static bool Fmt_Parts (double v, int64_t *f, int64_t *e, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3022,7 +3022,7 @@ L_ret: ;
 
 static bool Fmt_SignBit (double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3051,7 +3051,7 @@ L_ret: ;
 
 static void Fmt_FixedParts (double v, int64_t decimals, m9_sl_UTF8 *ds, m9_sl_UTF8 *special, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3089,7 +3089,7 @@ L_ret: ;
 
 static void Fmt_FixedDigits (double v, int64_t decimals, m9_sl_UTF8 *ds, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3163,7 +3163,7 @@ L_ret: ;
 
 static int64_t Fmt_Scaled (int64_t f, int64_t e, int64_t p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3254,7 +3254,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Fmt_TrimZeros (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3316,7 +3316,7 @@ L_ret: ;
 
 static int64_t Fmt_ExpOf (m9_sl_BYTE o, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3382,7 +3382,7 @@ L_ret: ;
 
 static uint32_t Fmt_Cc (m9_sl_BYTE o, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

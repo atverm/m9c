@@ -896,7 +896,7 @@ static int64_t Rdf_LocalStart (m9_sl_UTF8 iri, m9_state *err);
 
 Rdf_Graph * Rdf_ParseNTriples (m9_pool *pool, m9_sl_UTF8 text, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -985,7 +985,7 @@ L_ret: ;
 
 Rdf_Graph * Rdf_ParseTurtle (m9_pool *pool, m9_sl_UTF8 text, m9_sl_UTF8 base, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1045,7 +1045,7 @@ L_ret: ;
 
 Rdf_Graph * Rdf_ParseRdfXml (m9_pool *pool, m9_sl_BYTE doc, m9_sl_UTF8 base, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1193,7 +1193,7 @@ L_ret: ;
 
 Rdf_Graph * Rdf_ParseJsonLd (m9_pool *pool, m9_sl_UTF8 text, m9_sl_UTF8 base, Json_Node * context, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1508,7 +1508,7 @@ L_ret: ;
 
 m9_sl_UTF8 Rdf_JsonLd (Rdf_Graph * g, Json_Node * context, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1942,7 +1942,7 @@ L_ret: ;
 
 m9_sl_UTF8 Rdf_RdfXml (Rdf_Graph * g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2214,7 +2214,7 @@ L_ret: ;
 
 int64_t Rdf_Count (Rdf_Graph * g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2233,7 +2233,7 @@ L_ret: ;
 
 Rdf_Triple Rdf_Get (Rdf_Graph * g, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2273,7 +2273,7 @@ L_ret: ;
 
 m9_sl_UTF8 Rdf_NTriples (Rdf_Graph * g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2335,7 +2335,7 @@ L_ret: ;
 
 m9_sl_UTF8 Rdf_Turtle (Rdf_Graph * g, m9_sl_m9_sl_UTF8 names, m9_sl_m9_sl_UTF8 iris, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2550,7 +2550,7 @@ L_ret: ;
 
 static Rdf_Graph * Rdf_NewGraph (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2580,7 +2580,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_Hold (m9_pool *pool, Rdf_Term *tm, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2616,7 +2616,7 @@ L_ret: ;
 
 static void Rdf_Add (m9_pool *pool, Rdf_Graph * *g, m9_pool *g_pool, Rdf_Term *s, Rdf_Term *p, Rdf_Term *o, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2673,7 +2673,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_IriT (m9_sl_UTF8 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2700,7 +2700,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_BlankT (m9_sl_UTF8 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2727,7 +2727,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_LitT (m9_sl_UTF8 v, m9_sl_UTF8 lang, m9_sl_UTF8 dt, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2754,7 +2754,7 @@ L_ret: ;
 
 static void Rdf_Fail (Rdf_Reader *r, m9_pool *r_pool, m9_sl_UTF8 msg, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2786,7 +2786,7 @@ L_ret: ;
 
 static bool Rdf_AtEnd (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2812,7 +2812,7 @@ L_ret: ;
 
 static uint32_t Rdf_PeekAt (Rdf_Reader *r, m9_pool *r_pool, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2872,7 +2872,7 @@ L_ret: ;
 
 static void Rdf_Advance (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2917,7 +2917,7 @@ L_ret: ;
 
 static void Rdf_SkipWs (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2965,7 +2965,7 @@ L_ret: ;
 
 static void Rdf_Expect (Rdf_Reader *r, m9_pool *r_pool, uint32_t c, m9_sl_UTF8 what, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2997,7 +2997,7 @@ L_ret: ;
 
 static bool Rdf_IsHex (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3016,7 +3016,7 @@ L_ret: ;
 
 static int64_t Rdf_HexVal (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3048,7 +3048,7 @@ L_ret: ;
 
 static bool Rdf_IsPnCharsBase (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3069,7 +3069,7 @@ L_ret: ;
 
 static bool Rdf_IsPnCharsU (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3089,7 +3089,7 @@ L_ret: ;
 
 static bool Rdf_IsPnChars (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3111,7 +3111,7 @@ L_ret: ;
 
 static bool Rdf_IsLocalEsc (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3148,7 +3148,7 @@ L_ret: ;
 
 static uint32_t Rdf_Uchar (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3227,7 +3227,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_IriRef (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3293,7 +3293,7 @@ L_ret: ;
 
 static int64_t Rdf_SchemeEnd (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3356,7 +3356,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_RemoveDots (m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3476,7 +3476,7 @@ L_ret: ;
 
 static void Rdf_Split (m9_sl_UTF8 s, m9_sl_UTF8 *scheme, m9_sl_UTF8 *auth, m9_sl_UTF8 *path, m9_sl_UTF8 *query, m9_sl_UTF8 *frag, bool *hasAuth, bool *hasQuery, bool *hasFrag, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3592,7 +3592,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_Resolve (m9_sl_UTF8 base, m9_sl_UTF8 ref, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3753,7 +3753,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_Absolute (Rdf_Reader *r, m9_pool *r_pool, m9_sl_UTF8 iri, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3797,7 +3797,7 @@ L_ret: ;
 
 static int64_t Rdf_PrefixOf (Rdf_Reader *r, m9_pool *r_pool, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3845,7 +3845,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_PnPrefix (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3933,7 +3933,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_PnLocal (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4038,7 +4038,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_PrefixedName (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4087,7 +4087,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_Fresh (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4127,7 +4127,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_Labelled (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, m9_sl_UTF8 lab, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4220,7 +4220,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_BlankLabel (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4306,7 +4306,7 @@ L_ret: ;
 
 static uint32_t Rdf_Echar (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4378,7 +4378,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_StringLit (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4481,7 +4481,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_LangTag (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4577,7 +4577,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_Iri (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4615,7 +4615,7 @@ L_ret: ;
 
 static bool Rdf_StartsIri (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4646,7 +4646,7 @@ L_ret: ;
 
 static bool Rdf_Word (Rdf_Reader *r, m9_pool *r_pool, m9_sl_UTF8 w, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4695,7 +4695,7 @@ L_ret: ;
 
 static bool Rdf_WordCi (Rdf_Reader *r, m9_pool *r_pool, m9_sl_UTF8 w, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4755,7 +4755,7 @@ L_ret: ;
 
 static void Rdf_Skip (Rdf_Reader *r, m9_pool *r_pool, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4787,7 +4787,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_Numeric (Rdf_Reader *r, m9_pool *r_pool, m9_sl_UTF8 *dt, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4940,7 +4940,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_Literal (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5063,7 +5063,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_Collection (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, Rdf_Graph * *g, m9_pool *g_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5115,7 +5115,7 @@ static Rdf_Term Rdf_Collection (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, R
         if (err->exc) { m9ln = 976; goto L_ret; };
       { __typeof__(Rdf_IriT (m9a132, err)) m9a133 = Rdf_IriT (m9a132, err);
         if (err->exc) { m9ln = 976; goto L_ret; };
-      Rdf_Add (pool, g, g_pool, &(prev), &m9a133, &(cell), err);
+      Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(prev), &m9a133, &(cell), err);
       if (err->exc) { m9ln = 976; goto L_ret; };
       }
       }
@@ -5123,7 +5123,7 @@ static Rdf_Term Rdf_Collection (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, R
       head = cell;
       any = true;
     }
-    { __typeof__(o) m9v = Rdf_ObjectTerm (pool, r, r_pool, g, g_pool, err);
+    { __typeof__(o) m9v = Rdf_ObjectTerm (pool, r, r_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), err);
       if (err->exc) { m9ln = 981; goto L_ret; };
       o = m9v;
     }
@@ -5131,7 +5131,7 @@ static Rdf_Term Rdf_Collection (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, R
       if (err->exc) { m9ln = 982; goto L_ret; };
     { __typeof__(Rdf_IriT (m9a134, err)) m9a135 = Rdf_IriT (m9a134, err);
       if (err->exc) { m9ln = 982; goto L_ret; };
-    Rdf_Add (pool, g, g_pool, &(cell), &m9a135, &(o), err);
+    Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(cell), &m9a135, &(o), err);
     if (err->exc) { m9ln = 982; goto L_ret; };
     }
     }
@@ -5146,7 +5146,7 @@ static Rdf_Term Rdf_Collection (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, R
       if (err->exc) { m9ln = 985; goto L_ret; };
     { __typeof__(Rdf_IriT (m9a138, err)) m9a139 = Rdf_IriT (m9a138, err);
       if (err->exc) { m9ln = 985; goto L_ret; };
-    Rdf_Add (pool, g, g_pool, &(prev), &m9a137, &m9a139, err);
+    Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(prev), &m9a137, &m9a139, err);
     if (err->exc) { m9ln = 985; goto L_ret; };
     }
     }
@@ -5175,7 +5175,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_PropertyList (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, Rdf_Graph * *g, m9_pool *g_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5203,7 +5203,7 @@ static Rdf_Term Rdf_PropertyList (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool,
     m9ret = b;
     goto L_ret;
   }
-  Rdf_PredObjList (pool, r, r_pool, g, g_pool, &(b), err);
+  Rdf_PredObjList (pool, r, r_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(b), err);
   if (err->exc) { m9ln = 998; goto L_ret; };
   Rdf_SkipWs (r, r_pool, err);
   if (err->exc) { m9ln = 999; goto L_ret; };
@@ -5231,7 +5231,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_ObjectTerm (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, Rdf_Graph * *g, m9_pool *g_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5258,13 +5258,13 @@ static Rdf_Term Rdf_ObjectTerm (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, R
   }
   if ((c == 40u)) {
     err->res = m9res;
-    m9ret = Rdf_Collection (pool, r, r_pool, g, g_pool, err);
+    m9ret = Rdf_Collection (pool, r, r_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), err);
     if (err->exc) { m9ln = 1011; goto L_ret; };
     goto L_ret;
   }
   if ((c == 91u)) {
     err->res = m9res;
-    m9ret = Rdf_PropertyList (pool, r, r_pool, g, g_pool, err);
+    m9ret = Rdf_PropertyList (pool, r, r_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), err);
     if (err->exc) { m9ln = 1012; goto L_ret; };
     goto L_ret;
   }
@@ -5327,7 +5327,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_Verb (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5380,7 +5380,7 @@ L_ret: ;
 
 static void Rdf_PredObjList (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, Rdf_Graph * *g, m9_pool *g_pool, Rdf_Term *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5396,11 +5396,11 @@ static void Rdf_PredObjList (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, Rdf_
     }
     for (;;) {
       M9_YCHK ();
-      { __typeof__(o) m9v = Rdf_ObjectTerm (pool, r, r_pool, g, g_pool, err);
+      { __typeof__(o) m9v = Rdf_ObjectTerm (pool, r, r_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), err);
         if (err->exc) { m9ln = 1043; goto L_ret; };
         o = m9v;
       }
-      Rdf_Add (pool, g, g_pool, s, &(p), &(o), err);
+      Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), s, &(p), &(o), err);
       if (err->exc) { m9ln = 1044; goto L_ret; };
       Rdf_SkipWs (r, r_pool, err);
       if (err->exc) { m9ln = 1045; goto L_ret; };
@@ -5451,7 +5451,7 @@ L_ret: ;
 
 static bool Rdf_Directive (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5611,7 +5611,7 @@ L_ret: ;
 
 static void Rdf_Triples (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, Rdf_Graph * *g, m9_pool *g_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5624,7 +5624,7 @@ static void Rdf_Triples (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, Rdf_Grap
     c = m9v;
   }
   if ((c == 91u)) {
-    { __typeof__(s) m9v = Rdf_PropertyList (pool, r, r_pool, g, g_pool, err);
+    { __typeof__(s) m9v = Rdf_PropertyList (pool, r, r_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), err);
       if (err->exc) { m9ln = 1116; goto L_ret; };
       s = m9v;
     }
@@ -5633,7 +5633,7 @@ static void Rdf_Triples (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, Rdf_Grap
     bool m9t1 = (Rdf_PeekAt (r, r_pool, INT64_C(0), err) != 46u);
     if (err->exc) { m9ln = 1118; goto L_ret; };
     if (m9t1) {
-      Rdf_PredObjList (pool, r, r_pool, g, g_pool, &(s), err);
+      Rdf_PredObjList (pool, r, r_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(s), err);
       if (err->exc) { m9ln = 1118; goto L_ret; };
     }
     goto L_ret;
@@ -5650,7 +5650,7 @@ static void Rdf_Triples (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, Rdf_Grap
     }
   } else {
     if ((c == 40u)) {
-      { __typeof__(s) m9v = Rdf_Collection (pool, r, r_pool, g, g_pool, err);
+      { __typeof__(s) m9v = Rdf_Collection (pool, r, r_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), err);
         if (err->exc) { m9ln = 1124; goto L_ret; };
         s = m9v;
       }
@@ -5669,7 +5669,7 @@ static void Rdf_Triples (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, Rdf_Grap
     Rdf_Fail (r, r_pool, ((m9_sl_UTF8){ (uint8_t *) m9s160, 18 }), err);
     if (err->exc) { m9ln = 1128; goto L_ret; };
   } } }
-  Rdf_PredObjList (pool, r, r_pool, g, g_pool, &(s), err);
+  Rdf_PredObjList (pool, r, r_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(s), err);
   if (err->exc) { m9ln = 1130; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -5687,7 +5687,7 @@ L_ret: ;
 
 static void Rdf_NewReader (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, m9_sl_UTF8 text, m9_sl_UTF8 base, bool turtle, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5739,7 +5739,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_NtTerm (m9_pool *pool, Rdf_Reader *r, m9_pool *r_pool, bool obj, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5804,7 +5804,7 @@ L_ret: ;
 
 static void Rdf_SkipBlanks (Rdf_Reader *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5833,7 +5833,7 @@ L_ret: ;
 
 static void Rdf_Hex2 (DynStr_DString * *d, m9_pool *d_pool, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5845,7 +5845,7 @@ static void Rdf_Hex2 (DynStr_DString * *d, m9_pool *d_pool, int64_t v, m9_state 
     if (err->exc) { m9ln = 1241; goto L_hdl_m9t1; };
   { __typeof__(Text_BChar (h, m9a158, err)) m9a159 = Text_BChar (h, m9a158, err);
     if (err->exc) { m9ln = 1241; goto L_hdl_m9t1; };
-  DynStr_AppendChar (d, d_pool, m9a159, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a159, err);
   if (err->exc) { m9ln = 1241; goto L_hdl_m9t1; };
   }
   }
@@ -5853,7 +5853,7 @@ static void Rdf_Hex2 (DynStr_DString * *d, m9_pool *d_pool, int64_t v, m9_state 
     if (err->exc) { m9ln = 1242; goto L_hdl_m9t1; };
   { __typeof__(Text_BChar (h, m9a160, err)) m9a161 = Text_BChar (h, m9a160, err);
     if (err->exc) { m9ln = 1242; goto L_hdl_m9t1; };
-  DynStr_AppendChar (d, d_pool, m9a161, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a161, err);
   if (err->exc) { m9ln = 1242; goto L_hdl_m9t1; };
   }
   }
@@ -5876,29 +5876,29 @@ L_ret: ;
 
 static void Rdf_PutIri (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Rdf.PutIri"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   uint32_t c = 0; (void) c;
-  DynStr_AppendChar (d, d_pool, 60u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 60u, err);
   if (err->exc) { m9ln = 1251; goto L_ret; };
   { __typeof__(s) m9t1s = s;
   for (int64_t m9t1i = 0; m9t1i < m9t1s.len; ) { c = m9_utf_next (m9t1s, &m9t1i);
     M9_YCHK ();
     if ((((((((((((int64_t)(c) <= INT64_C(0x20)) || (c == 60u)) || (c == 62u)) || (c == 34u)) || (c == 123u)) || (c == 125u)) || (c == 124u)) || (c == 94u)) || (c == 96u)) || (c == 92u))) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s163, 4 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s163, 4 }), err);
       if (err->exc) { m9ln = 1255; goto L_ret; };
-      Rdf_Hex2 (d, d_pool, (int64_t)(c), err);
+      Rdf_Hex2 (d, m9_pool_of ((const void *) ((*d)), d_pool), (int64_t)(c), err);
       if (err->exc) { m9ln = 1256; goto L_ret; };
     } else {
-      DynStr_AppendChar (d, d_pool, c, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), c, err);
       if (err->exc) { m9ln = 1258; goto L_ret; };
     }
   } }
-  DynStr_AppendChar (d, d_pool, 62u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 62u, err);
   if (err->exc) { m9ln = 1261; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -5910,7 +5910,7 @@ L_ret: ;
 
 static void Rdf_PutTerm (DynStr_DString * *d, m9_pool *d_pool, Rdf_Term *t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5922,69 +5922,69 @@ static void Rdf_PutTerm (DynStr_DString * *d, m9_pool *d_pool, Rdf_Term *t, m9_s
   switch (m9t1.tag) {
   case Rdf_Kind_Iri:
   {
-    Rdf_PutIri (d, d_pool, (*t).value, err);
+    Rdf_PutIri (d, m9_pool_of ((const void *) ((*d)), d_pool), (*t).value, err);
     if (err->exc) { m9ln = 1268; goto L_ret; };
   } break;
   case Rdf_Kind_Blank:
   {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s164, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s164, 2 }), err);
     if (err->exc) { m9ln = 1270; goto L_ret; };
-    DynStr_Append (d, d_pool, (*t).value, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), (*t).value, err);
     if (err->exc) { m9ln = 1271; goto L_ret; };
   } break;
   case Rdf_Kind_Literal:
   {
-    DynStr_AppendChar (d, d_pool, 34u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
     if (err->exc) { m9ln = 1273; goto L_ret; };
     { __typeof__((*t).value) m9t2s = (*t).value;
     for (int64_t m9t2i = 0; m9t2i < m9t2s.len; ) { c = m9_utf_next (m9t2s, &m9t2i);
       M9_YCHK ();
       if ((c == 34u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s165, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s165, 2 }), err);
         if (err->exc) { m9ln = 1275; goto L_ret; };
       } else {
         if ((c == 92u)) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s166, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s166, 2 }), err);
           if (err->exc) { m9ln = 1276; goto L_ret; };
       } else {
         if ((c == 10u)) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s167, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s167, 2 }), err);
           if (err->exc) { m9ln = 1277; goto L_ret; };
       } else {
         if ((c == 13u)) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s168, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s168, 2 }), err);
           if (err->exc) { m9ln = 1278; goto L_ret; };
       } else {
         if ((c == 9u)) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s169, 2 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s169, 2 }), err);
           if (err->exc) { m9ln = 1279; goto L_ret; };
       } else {
         if ((((int64_t)(c) < INT64_C(0x20)) || ((int64_t)(c) == INT64_C(0x7F)))) {
-          DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s170, 4 }), err);
+          DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s170, 4 }), err);
           if (err->exc) { m9ln = 1281; goto L_ret; };
-          Rdf_Hex2 (d, d_pool, (int64_t)(c), err);
+          Rdf_Hex2 (d, m9_pool_of ((const void *) ((*d)), d_pool), (int64_t)(c), err);
           if (err->exc) { m9ln = 1282; goto L_ret; };
       } else {
-        DynStr_AppendChar (d, d_pool, c, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), c, err);
         if (err->exc) { m9ln = 1284; goto L_ret; };
       } } } } } }
     } }
-    DynStr_AppendChar (d, d_pool, 34u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
     if (err->exc) { m9ln = 1287; goto L_ret; };
     bool m9t3 = (Text_BLen ((*t).lang, err) > INT64_C(0));
     if (err->exc) { m9ln = 1288; goto L_ret; };
     if (m9t3) {
-      DynStr_AppendChar (d, d_pool, 64u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 64u, err);
       if (err->exc) { m9ln = 1289; goto L_ret; };
-      DynStr_Append (d, d_pool, (*t).lang, err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), (*t).lang, err);
       if (err->exc) { m9ln = 1290; goto L_ret; };
     } else {
       bool m9t4 = ((Text_BLen ((*t).datatype, err) > INT64_C(0)) && (!Text_EqUtf ((*t).datatype, ((m9_sl_UTF8){ (uint8_t *) m9s171, 39 }), err)));
       if (err->exc) { m9ln = 1290; goto L_ret; };
       if (m9t4) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s172, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s172, 2 }), err);
         if (err->exc) { m9ln = 1292; goto L_ret; };
-        Rdf_PutIri (d, d_pool, (*t).datatype, err);
+        Rdf_PutIri (d, m9_pool_of ((const void *) ((*d)), d_pool), (*t).datatype, err);
         if (err->exc) { m9ln = 1293; goto L_ret; };
     } }
   } break;
@@ -6000,7 +6000,7 @@ L_ret: ;
 
 static bool Rdf_LocalOk (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6045,7 +6045,7 @@ L_ret: ;
 
 static int64_t Rdf_PrefixFor (Rdf_Prefixes *p, m9_pool *p_pool, m9_sl_UTF8 iri, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6101,7 +6101,7 @@ L_ret: ;
 
 static void Rdf_TtlIri (DynStr_DString * *d, m9_pool *d_pool, Rdf_Prefixes *p, m9_pool *p_pool, m9_sl_UTF8 iri, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6117,10 +6117,10 @@ static void Rdf_TtlIri (DynStr_DString * *d, m9_pool *d_pool, Rdf_Prefixes *p, m
     if (err->exc) { m9ln = 1382; goto L_ret; };
     { __typeof__((*(m9_sl_UTF8 *) m9_at ((*p).names.p, k, (*p).names.len, sizeof (m9_sl_UTF8), err))) m9a169 = (*(m9_sl_UTF8 *) m9_at ((*p).names.p, k, (*p).names.len, sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 1383; goto L_ret; };
-    DynStr_Append (d, d_pool, m9a169, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a169, err);
     if (err->exc) { m9ln = 1383; goto L_ret; };
     }
-    DynStr_AppendChar (d, d_pool, 58u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 58u, err);
     if (err->exc) { m9ln = 1384; goto L_ret; };
     { __typeof__((*(m9_sl_UTF8 *) m9_at ((*p).iris.p, k, (*p).iris.len, sizeof (m9_sl_UTF8), err))) m9a170 = (*(m9_sl_UTF8 *) m9_at ((*p).iris.p, k, (*p).iris.len, sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 1385; goto L_ret; };
@@ -6128,13 +6128,13 @@ static void Rdf_TtlIri (DynStr_DString * *d, m9_pool *d_pool, Rdf_Prefixes *p, m
       if (err->exc) { m9ln = 1385; goto L_ret; };
     { __typeof__(m9_utf_slice (iri, Text_BLen (m9a170, err), m9_sub_i64 (Text_BLen (iri, err), Text_BLen (m9a171, err), err), err)) m9a172 = m9_utf_slice (iri, Text_BLen (m9a170, err), m9_sub_i64 (Text_BLen (iri, err), Text_BLen (m9a171, err), err), err);
       if (err->exc) { m9ln = 1385; goto L_ret; };
-    DynStr_Append (d, d_pool, m9a172, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a172, err);
     if (err->exc) { m9ln = 1385; goto L_ret; };
     }
     }
     }
   } else {
-    Rdf_PutIri (d, d_pool, iri, err);
+    Rdf_PutIri (d, m9_pool_of ((const void *) ((*d)), d_pool), iri, err);
     if (err->exc) { m9ln = 1387; goto L_ret; };
   }
 L_ret: ;
@@ -6150,7 +6150,7 @@ L_ret: ;
 
 static bool Rdf_Digits (m9_sl_UTF8 s, int64_t from, int64_t to, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6190,7 +6190,7 @@ L_ret: ;
 
 static bool Rdf_ShortForm (Rdf_Term *t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6346,7 +6346,7 @@ L_ret: ;
 
 static void Rdf_TtlLiteral (DynStr_DString * *d, m9_pool *d_pool, Rdf_Prefixes *p, m9_pool *p_pool, Rdf_Term *t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6358,7 +6358,7 @@ static void Rdf_TtlLiteral (DynStr_DString * *d, m9_pool *d_pool, Rdf_Prefixes *
   bool m9t1 = Rdf_ShortForm (t, err);
   if (err->exc) { m9ln = 1450; goto L_ret; };
   if (m9t1) {
-    DynStr_Append (d, d_pool, (*t).value, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), (*t).value, err);
     if (err->exc) { m9ln = 1451; goto L_ret; };
     goto L_ret;
   }
@@ -6367,58 +6367,58 @@ static void Rdf_TtlLiteral (DynStr_DString * *d, m9_pool *d_pool, Rdf_Prefixes *
     long_ = m9v;
   }
   if (long_) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s183, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s183, 3 }), err);
     if (err->exc) { m9ln = 1457; goto L_ret; };
   } else {
-    DynStr_AppendChar (d, d_pool, 34u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
     if (err->exc) { m9ln = 1457; goto L_ret; };
   }
   { __typeof__((*t).value) m9t2s = (*t).value;
   for (int64_t m9t2i = 0; m9t2i < m9t2s.len; ) { c = m9_utf_next (m9t2s, &m9t2i);
     M9_YCHK ();
     if ((c == 34u)) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s184, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s184, 2 }), err);
       if (err->exc) { m9ln = 1459; goto L_ret; };
     } else {
       if ((c == 92u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s185, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s185, 2 }), err);
         if (err->exc) { m9ln = 1460; goto L_ret; };
     } else {
       if ((c == 9u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s186, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s186, 2 }), err);
         if (err->exc) { m9ln = 1461; goto L_ret; };
     } else {
       if (((((((int64_t)(c) < INT64_C(0x20)) && (c != 10u)) && (c != 13u))) || ((int64_t)(c) == INT64_C(0x7F)))) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s187, 4 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s187, 4 }), err);
         if (err->exc) { m9ln = 1463; goto L_ret; };
-        Rdf_Hex2 (d, d_pool, (int64_t)(c), err);
+        Rdf_Hex2 (d, m9_pool_of ((const void *) ((*d)), d_pool), (int64_t)(c), err);
         if (err->exc) { m9ln = 1464; goto L_ret; };
     } else {
-      DynStr_AppendChar (d, d_pool, c, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), c, err);
       if (err->exc) { m9ln = 1466; goto L_ret; };
     } } } }
   } }
   if (long_) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s188, 3 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s188, 3 }), err);
     if (err->exc) { m9ln = 1469; goto L_ret; };
   } else {
-    DynStr_AppendChar (d, d_pool, 34u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
     if (err->exc) { m9ln = 1469; goto L_ret; };
   }
   bool m9t3 = (Text_BLen ((*t).lang, err) > INT64_C(0));
   if (err->exc) { m9ln = 1470; goto L_ret; };
   if (m9t3) {
-    DynStr_AppendChar (d, d_pool, 64u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 64u, err);
     if (err->exc) { m9ln = 1471; goto L_ret; };
-    DynStr_Append (d, d_pool, (*t).lang, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), (*t).lang, err);
     if (err->exc) { m9ln = 1472; goto L_ret; };
   } else {
     bool m9t4 = ((Text_BLen ((*t).datatype, err) > INT64_C(0)) && (!Text_EqUtf ((*t).datatype, ((m9_sl_UTF8){ (uint8_t *) m9s189, 39 }), err)));
     if (err->exc) { m9ln = 1472; goto L_ret; };
     if (m9t4) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s190, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s190, 2 }), err);
       if (err->exc) { m9ln = 1474; goto L_ret; };
-      Rdf_TtlIri (d, d_pool, p, p_pool, (*t).datatype, err);
+      Rdf_TtlIri (d, m9_pool_of ((const void *) ((*d)), d_pool), p, p_pool, (*t).datatype, err);
       if (err->exc) { m9ln = 1475; goto L_ret; };
   } }
 L_ret: ;
@@ -6434,7 +6434,7 @@ L_ret: ;
 
 static void Rdf_TtlTerm (DynStr_DString * *d, m9_pool *d_pool, Rdf_Prefixes *p, m9_pool *p_pool, Rdf_Term *t, bool predicate, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6447,23 +6447,23 @@ static void Rdf_TtlTerm (DynStr_DString * *d, m9_pool *d_pool, Rdf_Prefixes *p, 
     bool m9t3 = ({ bool m9t2 = predicate; if (m9t2) { { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s191, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s192, 4 }), err)) m9a184 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s191, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s192, 4 }), err);   if (err->exc) { m9ln = 1484; goto L_ret; }; m9t2 = (Text_EqUtf ((*t).value, m9a184, err)); } } m9t2; });
     if (err->exc) { m9ln = 1484; goto L_ret; };
     if (m9t3) {
-      DynStr_AppendChar (d, d_pool, 97u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 97u, err);
       if (err->exc) { m9ln = 1484; goto L_ret; };
     } else {
-      Rdf_TtlIri (d, d_pool, p, p_pool, (*t).value, err);
+      Rdf_TtlIri (d, m9_pool_of ((const void *) ((*d)), d_pool), p, p_pool, (*t).value, err);
       if (err->exc) { m9ln = 1485; goto L_ret; };
     }
   } break;
   case Rdf_Kind_Blank:
   {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s193, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s193, 2 }), err);
     if (err->exc) { m9ln = 1488; goto L_ret; };
-    DynStr_Append (d, d_pool, (*t).value, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), (*t).value, err);
     if (err->exc) { m9ln = 1489; goto L_ret; };
   } break;
   case Rdf_Kind_Literal:
   {
-    Rdf_TtlLiteral (d, d_pool, p, p_pool, t, err);
+    Rdf_TtlLiteral (d, m9_pool_of ((const void *) ((*d)), d_pool), p, p_pool, t, err);
     if (err->exc) { m9ln = 1491; goto L_ret; };
   } break;
   default: m9_trap_tag ();
@@ -6481,7 +6481,7 @@ L_ret: ;
 
 static bool Rdf_SameTerm (Rdf_Term *a, Rdf_Term *b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6501,7 +6501,7 @@ L_ret: ;
 
 static void Rdf_AddDefault (Rdf_Prefixes *p, m9_pool *p_pool, m9_sl_UTF8 name, m9_sl_UTF8 iri, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6546,7 +6546,7 @@ L_ret: ;
 
 static void Rdf_XFail (m9_sl_UTF8 msg, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6572,7 +6572,7 @@ L_ret: ;
 
 static bool Rdf_IsWs (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6607,7 +6607,7 @@ L_ret: ;
 
 static bool Rdf_NcName (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6649,7 +6649,7 @@ L_ret: ;
 
 static bool Rdf_IsCoreSyntax (m9_sl_UTF8 local, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6669,7 +6669,7 @@ L_ret: ;
 
 static bool Rdf_IsOldTerm (m9_sl_UTF8 local, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6689,7 +6689,7 @@ L_ret: ;
 
 static void Rdf_Scoped (Xml_Element * e, Rdf_XState *st, m9_pool *st_pool, m9_sl_UTF8 *base, m9_sl_UTF8 *lang, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6746,7 +6746,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_XIri (Rdf_XState *st, m9_pool *st_pool, m9_sl_UTF8 base, m9_sl_UTF8 ref, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6790,7 +6790,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_NoFragment (m9_sl_UTF8 iri, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6821,7 +6821,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_IdIri (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, m9_sl_UTF8 base, m9_sl_UTF8 id, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6919,7 +6919,7 @@ L_ret: ;
 
 static bool Rdf_IsRdf (Xml_Element * e, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6939,7 +6939,7 @@ L_ret: ;
 
 static bool Rdf_ContentIsElements (Xml_Element * e, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6984,7 +6984,7 @@ L_ret: ;
 
 static void Rdf_PropertyAttr (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Rdf_Graph * *g, m9_pool *g_pool, Rdf_Term *subj, m9_sl_UTF8 ns, m9_sl_UTF8 local, m9_sl_UTF8 value, m9_sl_UTF8 base, m9_sl_UTF8 lang, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -7004,7 +7004,7 @@ static void Rdf_PropertyAttr (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, R
         if (err->exc) { m9ln = 1739; goto L_ret; };
       { __typeof__(Rdf_IriT (m9a193, err)) m9a194 = Rdf_IriT (m9a193, err);
         if (err->exc) { m9ln = 1739; goto L_ret; };
-      Rdf_Add (pool, g, g_pool, subj, &m9a192, &m9a194, err);
+      Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), subj, &m9a192, &m9a194, err);
       if (err->exc) { m9ln = 1739; goto L_ret; };
       }
       }
@@ -7028,7 +7028,7 @@ static void Rdf_PropertyAttr (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, R
     if (err->exc) { m9ln = 1747; goto L_ret; };
   { __typeof__(Rdf_LitT (value, lang, ((m9_sl_UTF8){ NULL, 0 }), err)) m9a198 = Rdf_LitT (value, lang, ((m9_sl_UTF8){ NULL, 0 }), err);
     if (err->exc) { m9ln = 1747; goto L_ret; };
-  Rdf_Add (pool, g, g_pool, subj, &m9a197, &m9a198, err);
+  Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), subj, &m9a197, &m9a198, err);
   if (err->exc) { m9ln = 1747; goto L_ret; };
   }
   }
@@ -7050,7 +7050,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xml_Element * e, Rdf_Graph * *g, m9_pool *g_pool, m9_sl_UTF8 base0, m9_sl_UTF8 lang0, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -7181,7 +7181,7 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
       if (err->exc) { m9ln = 1786; goto L_ret; };
     { __typeof__(Rdf_IriT (m9a211, err)) m9a212 = Rdf_IriT (m9a211, err);
       if (err->exc) { m9ln = 1786; goto L_ret; };
-    Rdf_Add (pool, g, g_pool, &(subj), &m9a210, &m9a212, err);
+    Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(subj), &m9a210, &m9a212, err);
     if (err->exc) { m9ln = 1786; goto L_ret; };
     }
     }
@@ -7229,7 +7229,7 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
         if (err->exc) { m9ln = 1802; goto L_ret; };
       { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).value) m9a224 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).value;
         if (err->exc) { m9ln = 1802; goto L_ret; };
-      Rdf_PropertyAttr (pool, st, st_pool, g, g_pool, &(subj), m9a222, m9a223, m9a224, base, lang, err);
+      Rdf_PropertyAttr (pool, st, st_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(subj), m9a222, m9a223, m9a224, base, lang, err);
       if (err->exc) { m9ln = 1802; goto L_ret; };
       }
       }
@@ -7238,7 +7238,7 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
     if ((uint64_t) m9t9to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  Rdf_PropertyElts (pool, st, st_pool, e, g, g_pool, &(subj), base, lang, err);
+  Rdf_PropertyElts (pool, st, st_pool, e, g, m9_pool_of ((const void *) ((*g)), g_pool), &(subj), base, lang, err);
   if (err->exc) { m9ln = 1805; goto L_ret; };
   err->res = m9res;
   m9ret = subj;
@@ -7263,7 +7263,7 @@ L_ret: ;
 
 static void Rdf_PropertyElts (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xml_Element * e, Rdf_Graph * *g, m9_pool *g_pool, Rdf_Term *subj, m9_sl_UTF8 base, m9_sl_UTF8 lang, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -7289,7 +7289,7 @@ static void Rdf_PropertyElts (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, X
     M9_YCHK ();
     { __typeof__(({ __auto_type m9n = ((*(Xml_Element * *) m9_at (e->kids.p, i, e->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a226 = ({ __auto_type m9n = ((*(Xml_Element * *) m9_at (e->kids.p, i, e->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 1819; goto L_ret; };
-    Rdf_PropertyElt (pool, st, st_pool, m9a226, g, g_pool, subj, base, lang, &(li), err);
+    Rdf_PropertyElt (pool, st, st_pool, m9a226, g, m9_pool_of ((const void *) ((*g)), g_pool), subj, base, lang, &(li), err);
     if (err->exc) { m9ln = 1819; goto L_ret; };
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
@@ -7312,7 +7312,7 @@ L_ret: ;
 
 static void Rdf_Reify (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Rdf_Graph * *g, m9_pool *g_pool, m9_sl_UTF8 base, m9_sl_UTF8 id, Rdf_Term *s, Rdf_Term *p, Rdf_Term *o, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -7334,7 +7334,7 @@ static void Rdf_Reify (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Rdf_Grap
     if (err->exc) { m9ln = 1830; goto L_ret; };
   { __typeof__(Rdf_IriT (m9a230, err)) m9a231 = Rdf_IriT (m9a230, err);
     if (err->exc) { m9ln = 1830; goto L_ret; };
-  Rdf_Add (pool, g, g_pool, &(r), &m9a229, &m9a231, err);
+  Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(r), &m9a229, &m9a231, err);
   if (err->exc) { m9ln = 1830; goto L_ret; };
   }
   }
@@ -7344,7 +7344,7 @@ static void Rdf_Reify (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Rdf_Grap
     if (err->exc) { m9ln = 1831; goto L_ret; };
   { __typeof__(Rdf_IriT (m9a232, err)) m9a233 = Rdf_IriT (m9a232, err);
     if (err->exc) { m9ln = 1831; goto L_ret; };
-  Rdf_Add (pool, g, g_pool, &(r), &m9a233, s, err);
+  Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(r), &m9a233, s, err);
   if (err->exc) { m9ln = 1831; goto L_ret; };
   }
   }
@@ -7352,7 +7352,7 @@ static void Rdf_Reify (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Rdf_Grap
     if (err->exc) { m9ln = 1832; goto L_ret; };
   { __typeof__(Rdf_IriT (m9a234, err)) m9a235 = Rdf_IriT (m9a234, err);
     if (err->exc) { m9ln = 1832; goto L_ret; };
-  Rdf_Add (pool, g, g_pool, &(r), &m9a235, p, err);
+  Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(r), &m9a235, p, err);
   if (err->exc) { m9ln = 1832; goto L_ret; };
   }
   }
@@ -7360,7 +7360,7 @@ static void Rdf_Reify (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Rdf_Grap
     if (err->exc) { m9ln = 1833; goto L_ret; };
   { __typeof__(Rdf_IriT (m9a236, err)) m9a237 = Rdf_IriT (m9a236, err);
     if (err->exc) { m9ln = 1833; goto L_ret; };
-  Rdf_Add (pool, g, g_pool, &(r), &m9a237, o, err);
+  Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(r), &m9a237, o, err);
   if (err->exc) { m9ln = 1833; goto L_ret; };
   }
   }
@@ -7381,7 +7381,7 @@ L_ret: ;
 
 static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xml_Element * pe, Rdf_Graph * *g, m9_pool *g_pool, Rdf_Term *subj, m9_sl_UTF8 base0, m9_sl_UTF8 lang0, int64_t *li, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -7589,13 +7589,13 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
         obj = m9v;
       }
       }
-      Rdf_Add (pool, g, g_pool, subj, &(pred), &(obj), err);
+      Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), subj, &(pred), &(obj), err);
       if (err->exc) { m9ln = 1896; goto L_ret; };
       if (hasId) {
-        Rdf_Reify (pool, st, st_pool, g, g_pool, base, id, subj, &(pred), &(obj), err);
+        Rdf_Reify (pool, st, st_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), base, id, subj, &(pred), &(obj), err);
         if (err->exc) { m9ln = 1897; goto L_ret; };
       }
-      Rdf_PropertyElts (pool, st, st_pool, pe, g, g_pool, &(obj), base, lang, err);
+      Rdf_PropertyElts (pool, st, st_pool, pe, g, m9_pool_of ((const void *) ((*g)), g_pool), &(obj), base, lang, err);
       if (err->exc) { m9ln = 1898; goto L_ret; };
     } else {
       bool m9t19 = Text_EqUtf (parseType, ((m9_sl_UTF8){ (uint8_t *) m9s293, 10 }), err);
@@ -7642,7 +7642,7 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
                 if (err->exc) { m9ln = 1909; goto L_ret; };
               { __typeof__(Rdf_IriT (m9a256, err)) m9a257 = Rdf_IriT (m9a256, err);
                 if (err->exc) { m9ln = 1909; goto L_ret; };
-              Rdf_Add (pool, g, g_pool, &(prev), &m9a257, &(cell), err);
+              Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(prev), &m9a257, &(cell), err);
               if (err->exc) { m9ln = 1909; goto L_ret; };
               }
               }
@@ -7654,9 +7654,9 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
               if (err->exc) { m9ln = 1912; goto L_ret; };
             { __typeof__(({ __auto_type m9n = ((*(Xml_Element * *) m9_at (pe->kids.p, i, pe->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a260 = ({ __auto_type m9n = ((*(Xml_Element * *) m9_at (pe->kids.p, i, pe->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
               if (err->exc) { m9ln = 1912; goto L_ret; };
-            { __typeof__(Rdf_NodeElement (pool, st, st_pool, m9a260, g, g_pool, base, lang, err)) m9a261 = Rdf_NodeElement (pool, st, st_pool, m9a260, g, g_pool, base, lang, err);
+            { __typeof__(Rdf_NodeElement (pool, st, st_pool, m9a260, g, m9_pool_of ((const void *) ((*g)), g_pool), base, lang, err)) m9a261 = Rdf_NodeElement (pool, st, st_pool, m9a260, g, m9_pool_of ((const void *) ((*g)), g_pool), base, lang, err);
               if (err->exc) { m9ln = 1912; goto L_ret; };
-            Rdf_Add (pool, g, g_pool, &(prev), &m9a259, &m9a261, err);
+            Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(prev), &m9a259, &m9a261, err);
             if (err->exc) { m9ln = 1912; goto L_ret; };
             }
             }
@@ -7673,17 +7673,17 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
             if (err->exc) { m9ln = 1914; goto L_ret; };
           { __typeof__(Rdf_IriT (m9a264, err)) m9a265 = Rdf_IriT (m9a264, err);
             if (err->exc) { m9ln = 1914; goto L_ret; };
-          Rdf_Add (pool, g, g_pool, &(prev), &m9a263, &m9a265, err);
+          Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(prev), &m9a263, &m9a265, err);
           if (err->exc) { m9ln = 1914; goto L_ret; };
           }
           }
           }
           }
         }
-        Rdf_Add (pool, g, g_pool, subj, &(pred), &(obj), err);
+        Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), subj, &(pred), &(obj), err);
         if (err->exc) { m9ln = 1916; goto L_ret; };
         if (hasId) {
-          Rdf_Reify (pool, st, st_pool, g, g_pool, base, id, subj, &(pred), &(obj), err);
+          Rdf_Reify (pool, st, st_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), base, id, subj, &(pred), &(obj), err);
           if (err->exc) { m9ln = 1917; goto L_ret; };
         }
     } else {
@@ -7697,10 +7697,10 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
       }
       }
       }
-      Rdf_Add (pool, g, g_pool, subj, &(pred), &(obj), err);
+      Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), subj, &(pred), &(obj), err);
       if (err->exc) { m9ln = 1921; goto L_ret; };
       if (hasId) {
-        Rdf_Reify (pool, st, st_pool, g, g_pool, base, id, subj, &(pred), &(obj), err);
+        Rdf_Reify (pool, st, st_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), base, id, subj, &(pred), &(obj), err);
         if (err->exc) { m9ln = 1922; goto L_ret; };
       }
     } }
@@ -7731,15 +7731,15 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
       }
       { __typeof__(({ __auto_type m9n = ((*(Xml_Element * *) m9_at (pe->kids.p, INT64_C(0), pe->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a271 = ({ __auto_type m9n = ((*(Xml_Element * *) m9_at (pe->kids.p, INT64_C(0), pe->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
         if (err->exc) { m9ln = 1930; goto L_ret; };
-      { __typeof__(obj) m9v = Rdf_NodeElement (pool, st, st_pool, m9a271, g, g_pool, base, lang, err);
+      { __typeof__(obj) m9v = Rdf_NodeElement (pool, st, st_pool, m9a271, g, m9_pool_of ((const void *) ((*g)), g_pool), base, lang, err);
         if (err->exc) { m9ln = 1930; goto L_ret; };
         obj = m9v;
       }
       }
-      Rdf_Add (pool, g, g_pool, subj, &(pred), &(obj), err);
+      Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), subj, &(pred), &(obj), err);
       if (err->exc) { m9ln = 1931; goto L_ret; };
       if (hasId) {
-        Rdf_Reify (pool, st, st_pool, g, g_pool, base, id, subj, &(pred), &(obj), err);
+        Rdf_Reify (pool, st, st_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), base, id, subj, &(pred), &(obj), err);
         if (err->exc) { m9ln = 1932; goto L_ret; };
       }
   } else {
@@ -7767,10 +7767,10 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
           obj = m9v;
         }
       }
-      Rdf_Add (pool, g, g_pool, subj, &(pred), &(obj), err);
+      Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), subj, &(pred), &(obj), err);
       if (err->exc) { m9ln = 1940; goto L_ret; };
       if (hasId) {
-        Rdf_Reify (pool, st, st_pool, g, g_pool, base, id, subj, &(pred), &(obj), err);
+        Rdf_Reify (pool, st, st_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), base, id, subj, &(pred), &(obj), err);
         if (err->exc) { m9ln = 1941; goto L_ret; };
       }
   } else {
@@ -7843,10 +7843,10 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
         obj = m9v;
       }
     } } } }
-    Rdf_Add (pool, g, g_pool, subj, &(pred), &(obj), err);
+    Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), subj, &(pred), &(obj), err);
     if (err->exc) { m9ln = 1961; goto L_ret; };
     if (hasId) {
-      Rdf_Reify (pool, st, st_pool, g, g_pool, base, id, subj, &(pred), &(obj), err);
+      Rdf_Reify (pool, st, st_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), base, id, subj, &(pred), &(obj), err);
       if (err->exc) { m9ln = 1962; goto L_ret; };
     }
     if (props) {
@@ -7874,7 +7874,7 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
             if (err->exc) { m9ln = 1971; goto L_ret; };
           { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).value) m9a289 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).value;
             if (err->exc) { m9ln = 1971; goto L_ret; };
-          Rdf_PropertyAttr (pool, st, st_pool, g, g_pool, &(obj), m9a287, m9a288, m9a289, base, lang, err);
+          Rdf_PropertyAttr (pool, st, st_pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(obj), m9a287, m9a288, m9a289, base, lang, err);
           if (err->exc) { m9ln = 1971; goto L_ret; };
           }
           }
@@ -7902,7 +7902,7 @@ L_ret: ;
 
 static void Rdf_EscText (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -7913,22 +7913,22 @@ static void Rdf_EscText (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_
   for (int64_t m9t1i = 0; m9t1i < m9t1s.len; ) { c = m9_utf_next (m9t1s, &m9t1i);
     M9_YCHK ();
     if ((c == 38u)) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s325, 5 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s325, 5 }), err);
       if (err->exc) { m9ln = 1984; goto L_ret; };
     } else {
       if ((c == 60u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s326, 4 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s326, 4 }), err);
         if (err->exc) { m9ln = 1985; goto L_ret; };
     } else {
       if ((c == 62u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s327, 4 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s327, 4 }), err);
         if (err->exc) { m9ln = 1986; goto L_ret; };
     } else {
       if ((c == 13u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s328, 5 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s328, 5 }), err);
         if (err->exc) { m9ln = 1987; goto L_ret; };
     } else {
-      DynStr_AppendChar (d, d_pool, c, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), c, err);
       if (err->exc) { m9ln = 1988; goto L_ret; };
     } } } }
   } }
@@ -7942,7 +7942,7 @@ L_ret: ;
 
 static void Rdf_EscAttr (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -7953,30 +7953,30 @@ static void Rdf_EscAttr (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_
   for (int64_t m9t1i = 0; m9t1i < m9t1s.len; ) { c = m9_utf_next (m9t1s, &m9t1i);
     M9_YCHK ();
     if ((c == 38u)) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s329, 5 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s329, 5 }), err);
       if (err->exc) { m9ln = 1997; goto L_ret; };
     } else {
       if ((c == 60u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s330, 4 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s330, 4 }), err);
         if (err->exc) { m9ln = 1998; goto L_ret; };
     } else {
       if ((c == 34u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s331, 6 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s331, 6 }), err);
         if (err->exc) { m9ln = 1999; goto L_ret; };
     } else {
       if ((c == 9u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s332, 5 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s332, 5 }), err);
         if (err->exc) { m9ln = 2000; goto L_ret; };
     } else {
       if ((c == 10u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s333, 5 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s333, 5 }), err);
         if (err->exc) { m9ln = 2001; goto L_ret; };
     } else {
       if ((c == 13u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s334, 5 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s334, 5 }), err);
         if (err->exc) { m9ln = 2002; goto L_ret; };
     } else {
-      DynStr_AppendChar (d, d_pool, c, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), c, err);
       if (err->exc) { m9ln = 2003; goto L_ret; };
     } } } } } }
   } }
@@ -7990,7 +7990,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_Prefix (m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8021,7 +8021,7 @@ L_ret: ;
 
 static bool Rdf_StrLess (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8066,7 +8066,7 @@ L_ret: ;
 
 static bool Rdf_Declared (m9_sl_m9_sl_UTF8 dn, m9_sl_m9_sl_UTF8 du, int64_t n, m9_sl_UTF8 prefix, m9_sl_UTF8 uri, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8104,7 +8104,7 @@ L_ret: ;
 
 static void Rdf_Serialize (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, Xml_Element * e, m9_sl_m9_sl_UTF8 *dn, m9_sl_m9_sl_UTF8 *du, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8119,9 +8119,9 @@ static void Rdf_Serialize (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, 
   m9_sl_m9_sl_UTF8 uris = {0}; (void) uris;
   m9_sl_I64 ai = {0}; (void) ai;
   int64_t t = 0; (void) t;
-  DynStr_AppendChar (d, d_pool, 60u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 60u, err);
   if (err->exc) { m9ln = 2051; goto L_ret; };
-  DynStr_Append (d, d_pool, e->name, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), e->name, err);
   if (err->exc) { m9ln = 2052; goto L_ret; };
   { __typeof__(names) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, err->res, m9_add_i64 ((e->attrs).len, INT64_C(1), err), err);
     if (err->exc) { m9ln = 2055; goto L_ret; };
@@ -8255,25 +8255,25 @@ static void Rdf_Serialize (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, 
       bool m9t13 = (Text_BLen (m9a301, err) == INT64_C(0));
       if (err->exc) { m9ln = 2081; goto L_ret; };
       if (m9t13) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s337, 8 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s337, 8 }), err);
         if (err->exc) { m9ln = 2081; goto L_ret; };
       } else {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s338, 7 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s338, 7 }), err);
         if (err->exc) { m9ln = 2082; goto L_ret; };
         { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, i, names.len, sizeof (m9_sl_UTF8), err))) m9a302 = (*(m9_sl_UTF8 *) m9_at (names.p, i, names.len, sizeof (m9_sl_UTF8), err));
           if (err->exc) { m9ln = 2082; goto L_ret; };
-        DynStr_Append (d, d_pool, m9a302, err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a302, err);
         if (err->exc) { m9ln = 2082; goto L_ret; };
         }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s339, 2 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s339, 2 }), err);
         if (err->exc) { m9ln = 2082; goto L_ret; };
       } }
       { __typeof__((*(m9_sl_UTF8 *) m9_at (uris.p, i, uris.len, sizeof (m9_sl_UTF8), err))) m9a303 = (*(m9_sl_UTF8 *) m9_at (uris.p, i, uris.len, sizeof (m9_sl_UTF8), err));
         if (err->exc) { m9ln = 2084; goto L_ret; };
-      Rdf_EscAttr (d, d_pool, m9a303, err);
+      Rdf_EscAttr (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a303, err);
       if (err->exc) { m9ln = 2084; goto L_ret; };
       }
-      DynStr_AppendChar (d, d_pool, 34u, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
       if (err->exc) { m9ln = 2085; goto L_ret; };
       if ((n < ((*dn)).len)) {
         { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, i, names.len, sizeof (m9_sl_UTF8), err))) m9a304 = (*(m9_sl_UTF8 *) m9_at (names.p, i, names.len, sizeof (m9_sl_UTF8), err));
@@ -8370,28 +8370,28 @@ static void Rdf_Serialize (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, 
   if (err->exc) { m9ln = 2107; goto L_ret; };
   if (i <= m9t21to) for (;;) {
     M9_YCHK ();
-    DynStr_AppendChar (d, d_pool, 32u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 32u, err);
     if (err->exc) { m9ln = 2108; goto L_ret; };
     { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, (*(int64_t *) m9_at (ai.p, i, ai.len, sizeof (int64_t), err)), e->attrs.len, sizeof (Xml_Attr), err)).name) m9a313 = (*(Xml_Attr *) m9_at (e->attrs.p, (*(int64_t *) m9_at (ai.p, i, ai.len, sizeof (int64_t), err)), e->attrs.len, sizeof (Xml_Attr), err)).name;
       if (err->exc) { m9ln = 2109; goto L_ret; };
-    DynStr_Append (d, d_pool, m9a313, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a313, err);
     if (err->exc) { m9ln = 2109; goto L_ret; };
     }
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s341, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s341, 2 }), err);
     if (err->exc) { m9ln = 2110; goto L_ret; };
     { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, (*(int64_t *) m9_at (ai.p, i, ai.len, sizeof (int64_t), err)), e->attrs.len, sizeof (Xml_Attr), err)).value) m9a314 = (*(Xml_Attr *) m9_at (e->attrs.p, (*(int64_t *) m9_at (ai.p, i, ai.len, sizeof (int64_t), err)), e->attrs.len, sizeof (Xml_Attr), err)).value;
       if (err->exc) { m9ln = 2111; goto L_ret; };
-    Rdf_EscAttr (d, d_pool, m9a314, err);
+    Rdf_EscAttr (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a314, err);
     if (err->exc) { m9ln = 2111; goto L_ret; };
     }
-    DynStr_AppendChar (d, d_pool, 34u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
     if (err->exc) { m9ln = 2112; goto L_ret; };
     if ((uint64_t) m9t21to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  DynStr_AppendChar (d, d_pool, 62u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 62u, err);
   if (err->exc) { m9ln = 2114; goto L_ret; };
-  Rdf_EscText (d, d_pool, e->text, err);
+  Rdf_EscText (d, m9_pool_of ((const void *) ((*d)), d_pool), e->text, err);
   if (err->exc) { m9ln = 2115; goto L_ret; };
   { __typeof__(i) m9t22to;
   i = INT64_C(0);
@@ -8401,22 +8401,22 @@ static void Rdf_Serialize (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool, 
     M9_YCHK ();
     { __typeof__(({ __auto_type m9n = ((*(Xml_Element * *) m9_at (e->kids.p, i, e->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a315 = ({ __auto_type m9n = ((*(Xml_Element * *) m9_at (e->kids.p, i, e->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 2117; goto L_ret; };
-    Rdf_Serialize (pool, d, d_pool, m9a315, dn, du, n, err);
+    Rdf_Serialize (pool, d, m9_pool_of ((const void *) ((*d)), d_pool), m9a315, dn, du, n, err);
     if (err->exc) { m9ln = 2117; goto L_ret; };
     }
     { __typeof__(({ __auto_type m9g = ((*(Xml_Element * *) m9_at (e->kids.p, i, e->kids.len, sizeof (Xml_Element *), err))); if (err->exc) { m9ln = 2118; goto L_ret; }; if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->tail) m9a316 = ({ __auto_type m9g = ((*(Xml_Element * *) m9_at (e->kids.p, i, e->kids.len, sizeof (Xml_Element *), err))); if (err->exc) { m9ln = 2118; goto L_ret; }; if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->tail;
       if (err->exc) { m9ln = 2118; goto L_ret; };
-    Rdf_EscText (d, d_pool, m9a316, err);
+    Rdf_EscText (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a316, err);
     if (err->exc) { m9ln = 2118; goto L_ret; };
     }
     if ((uint64_t) m9t22to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s342, 2 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s342, 2 }), err);
   if (err->exc) { m9ln = 2120; goto L_ret; };
-  DynStr_Append (d, d_pool, e->name, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), e->name, err);
   if (err->exc) { m9ln = 2121; goto L_ret; };
-  DynStr_AppendChar (d, d_pool, 62u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 62u, err);
   if (err->exc) { m9ln = 2122; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -8430,7 +8430,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_XmlLiteral (Xml_Element * pe, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8491,7 +8491,7 @@ L_ret: ;
 
 static void Rdf_JFail (m9_sl_UTF8 code, m9_sl_UTF8 what, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8532,7 +8532,7 @@ L_ret: ;
 
 static bool Rdf_IsKeyword (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8552,7 +8552,7 @@ L_ret: ;
 
 static bool Rdf_IsAbsolute (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8572,7 +8572,7 @@ L_ret: ;
 
 static bool Rdf_IsBlankId (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8592,7 +8592,7 @@ L_ret: ;
 
 static Rdf_Ctx Rdf_NewCtx (m9_pool *pool, m9_sl_UTF8 base, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -8629,7 +8629,7 @@ L_ret: ;
 
 static Rdf_Ctx Rdf_CopyCtx (m9_pool *pool, Rdf_Ctx *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -8672,7 +8672,7 @@ L_ret: ;
 
 static int64_t Rdf_FindTerm (Rdf_Ctx *c, m9_sl_UTF8 term, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8711,7 +8711,7 @@ L_ret: ;
 
 static void Rdf_RemoveTerm (Rdf_Ctx *c, m9_pool *c_pool, m9_sl_UTF8 term, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8756,7 +8756,7 @@ L_ret: ;
 
 static void Rdf_DefineTerm (m9_pool *pool, Rdf_Ctx *c, m9_pool *c_pool, Rdf_TermDef *d, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8805,7 +8805,7 @@ L_ret: ;
 
 static int64_t Rdf_DefState (Rdf_Defining *df, m9_sl_UTF8 term, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8845,7 +8845,7 @@ L_ret: ;
 
 static void Rdf_SetDefState (m9_pool *pool, Rdf_Defining *df, m9_pool *df_pool, m9_sl_UTF8 term, int64_t st, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8924,7 +8924,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_JStr (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8957,7 +8957,7 @@ L_ret: ;
 
 static bool Rdf_IsStr (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8993,7 +8993,7 @@ L_ret: ;
 
 static bool Rdf_IsObj (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -9029,7 +9029,7 @@ L_ret: ;
 
 static bool Rdf_IsArr (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -9065,7 +9065,7 @@ L_ret: ;
 
 static bool Rdf_IsNum (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -9101,7 +9101,7 @@ L_ret: ;
 
 static bool Rdf_IsBool (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -9137,7 +9137,7 @@ L_ret: ;
 
 static bool Rdf_IsScalar (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -9157,7 +9157,7 @@ L_ret: ;
 
 static bool Rdf_Has (Json_Node * obj, m9_sl_UTF8 key, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -9183,7 +9183,7 @@ L_ret: ;
 
 static Json_Node * Rdf_JGet (Json_Node * obj, m9_sl_UTF8 key, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -9210,7 +9210,7 @@ L_ret: ;
 
 static int64_t Rdf_Members (Json_Node * obj, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -9242,7 +9242,7 @@ L_ret: ;
 
 static int64_t Rdf_Items (Json_Node * arr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -9274,7 +9274,7 @@ L_ret: ;
 
 static m9_sl_m9_sl_UTF8 Rdf_SortedNames (Json_Node * obj, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -9370,7 +9370,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_ExpandIri (m9_pool *pool, Rdf_Ctx *c, m9_pool *c_pool, m9_sl_UTF8 value, bool docRel, bool vocab, Json_Node * local, Rdf_Defining *df, m9_pool *df_pool, bool *nul, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -9503,7 +9503,7 @@ L_ret: ;
 
 static void Rdf_CreateTerm (m9_pool *pool, Rdf_Ctx *c, m9_pool *c_pool, Json_Node * local, m9_sl_UTF8 term, Rdf_Defining *df, m9_pool *df_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -9586,7 +9586,7 @@ static void Rdf_CreateTerm (m9_pool *pool, Rdf_Ctx *c, m9_pool *c_pool, Json_Nod
       if (err->exc) { m9ln = 2554; goto L_hdl_m9t1; };
       idv = m9v;
     }
-    Json_Set (&(value), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s370, 3 }), &(idv), err->res, err);
+    Json_Set (&(value), m9_pool_of ((const void *) (value), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s370, 3 }), &(idv), m9_pool_of ((const void *) (idv), err->res), err);
     if (err->exc) { m9ln = 2555; goto L_hdl_m9t1; };
   }
   bool m9t9 = (!Rdf_IsObj (value, err));
@@ -9881,7 +9881,7 @@ L_ret: ;
 
 static Rdf_Ctx Rdf_ProcessContext (m9_pool *pool, Rdf_JState *st, m9_pool *st_pool, Rdf_Ctx *active, Json_Node * local, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -10150,7 +10150,7 @@ L_ret: ;
 
 static Json_Node * Rdf_Arrayified (m9_pool *pool, Json_Node * v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -10227,7 +10227,7 @@ L_ret: ;
 
 static void Rdf_AddTo (m9_pool *pool, Json_Node * *obj, m9_pool *obj_pool, m9_sl_UTF8 key, Json_Node * v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10252,7 +10252,7 @@ static void Rdf_AddTo (m9_pool *pool, Json_Node * *obj, m9_pool *obj_pool, m9_sl
       if (err->exc) { m9ln = 2746; goto L_hdl_m9t1; };
       a = m9v;
     }
-    Json_Set (obj, obj_pool, k, &(a), &((*pool)), err);
+    Json_Set (obj, m9_pool_of ((const void *) ((*obj)), obj_pool), k, &(a), &((*pool)), err);
     if (err->exc) { m9ln = 2747; goto L_hdl_m9t1; };
   } }
   }
@@ -10310,7 +10310,7 @@ L_ret: ;
 
 static void Rdf_SetKey (m9_pool *pool, Json_Node * *obj, m9_pool *obj_pool, m9_sl_UTF8 key, Json_Node * v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10326,7 +10326,7 @@ static void Rdf_SetKey (m9_pool *pool, Json_Node * *obj, m9_pool *obj_pool, m9_s
     if (err->exc) { m9ln = 2770; goto L_hdl_m9t1; };
     c = m9v;
   }
-  Json_Set (obj, obj_pool, k, &(c), &((*pool)), err);
+  Json_Set (obj, m9_pool_of ((const void *) ((*obj)), obj_pool), k, &(c), &((*pool)), err);
   if (err->exc) { m9ln = 2771; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -10348,7 +10348,7 @@ L_ret: ;
 
 static bool Rdf_IsListObj (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10368,7 +10368,7 @@ L_ret: ;
 
 static bool Rdf_IsValueObj (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10388,7 +10388,7 @@ L_ret: ;
 
 static Json_Node * Rdf_ExpandValue (m9_pool *pool, Rdf_Ctx *c, m9_pool *c_pool, m9_sl_UTF8 activeProp, Json_Node * value, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -10525,7 +10525,7 @@ L_ret: ;
 
 static Json_Node * Rdf_Expand (m9_pool *pool, Rdf_JState *st, m9_pool *st_pool, Rdf_Ctx *c0, m9_sl_UTF8 activeProp, bool hasProp, Json_Node * element, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -11465,7 +11465,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_BlankFor (m9_pool *pool, Rdf_JState *st, m9_pool *st_pool, m9_sl_UTF8 id, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11496,7 +11496,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_FreshBlank (m9_pool *pool, Rdf_JState *st, m9_pool *st_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11524,7 +11524,7 @@ L_ret: ;
 
 static Json_Node * Rdf_NodeFor (m9_pool *pool, Rdf_NodeMap *nm, m9_pool *nm_pool, m9_sl_UTF8 id, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -11634,7 +11634,7 @@ L_ret: ;
 
 static bool Rdf_SameNode (Json_Node * a, Json_Node * b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11686,7 +11686,7 @@ L_ret: ;
 
 static void Rdf_AddUnique (m9_pool *pool, Json_Node * *node, m9_pool *node_pool, m9_sl_UTF8 prop, Json_Node * v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11711,7 +11711,7 @@ static void Rdf_AddUnique (m9_pool *pool, Json_Node * *node, m9_pool *node_pool,
       if (err->exc) { m9ln = 3160; goto L_hdl_m9t1; };
       a = m9v;
     }
-    Json_Set (node, node_pool, k, &(a), &((*pool)), err);
+    Json_Set (node, m9_pool_of ((const void *) ((*node)), node_pool), k, &(a), &((*pool)), err);
     if (err->exc) { m9ln = 3161; goto L_hdl_m9t1; };
   } }
   }
@@ -11762,7 +11762,7 @@ L_ret: ;
 
 static Json_Node * Rdf_RefTo (m9_pool *pool, m9_sl_UTF8 id, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -11807,7 +11807,7 @@ L_ret: ;
 
 static void Rdf_MapElement (m9_pool *pool, Rdf_JState *st, m9_pool *st_pool, Rdf_NodeMap *dflt, m9_pool *dflt_pool, bool inDefault, Json_Node * element, m9_sl_UTF8 subject, m9_sl_UTF8 prop, bool reverse, Json_Node * list, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12166,7 +12166,7 @@ L_ret: ;
 
 static int64_t Rdf_IntOf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12222,7 +12222,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_CanonDouble (double r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12376,7 +12376,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_ObjectToTerm (m9_pool *pool, Rdf_JState *st, m9_pool *st_pool, Json_Node * item, bool *ok, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -12588,7 +12588,7 @@ L_ret: ;
 
 static Rdf_Term Rdf_ListToTerm (m9_pool *pool, Rdf_JState *st, m9_pool *st_pool, Rdf_Graph * *g, m9_pool *g_pool, Json_Node * items, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -12641,7 +12641,7 @@ static Rdf_Term Rdf_ListToTerm (m9_pool *pool, Rdf_JState *st, m9_pool *st_pool,
         if (err->exc) { m9ln = 3427; goto L_hdl_m9t1; };
       { __typeof__(Rdf_IriT (m9a426, err)) m9a427 = Rdf_IriT (m9a426, err);
         if (err->exc) { m9ln = 3427; goto L_hdl_m9t1; };
-      Rdf_Add (pool, g, g_pool, &(prev), &m9a427, &(cell), err);
+      Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(prev), &m9a427, &(cell), err);
       if (err->exc) { m9ln = 3427; goto L_hdl_m9t1; };
       }
       }
@@ -12659,7 +12659,7 @@ static Rdf_Term Rdf_ListToTerm (m9_pool *pool, Rdf_JState *st, m9_pool *st_pool,
         if (err->exc) { m9ln = 3431; goto L_hdl_m9t1; };
       { __typeof__(Rdf_IriT (m9a429, err)) m9a430 = Rdf_IriT (m9a429, err);
         if (err->exc) { m9ln = 3431; goto L_hdl_m9t1; };
-      Rdf_Add (pool, g, g_pool, &(prev), &m9a430, &(o), err);
+      Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(prev), &m9a430, &(o), err);
       if (err->exc) { m9ln = 3431; goto L_hdl_m9t1; };
       }
       }
@@ -12675,7 +12675,7 @@ static Rdf_Term Rdf_ListToTerm (m9_pool *pool, Rdf_JState *st, m9_pool *st_pool,
     if (err->exc) { m9ln = 3433; goto L_hdl_m9t1; };
   { __typeof__(Rdf_IriT (m9a433, err)) m9a434 = Rdf_IriT (m9a433, err);
     if (err->exc) { m9ln = 3433; goto L_hdl_m9t1; };
-  Rdf_Add (pool, g, g_pool, &(prev), &m9a432, &m9a434, err);
+  Rdf_Add (pool, g, m9_pool_of ((const void *) ((*g)), g_pool), &(prev), &m9a432, &m9a434, err);
   if (err->exc) { m9ln = 3433; goto L_hdl_m9t1; };
   }
   }
@@ -12739,7 +12739,7 @@ L_ret: ;
 
 static int64_t Rdf_RefCount (Rdf_Graph * g, m9_sl_UTF8 id, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12778,7 +12778,7 @@ L_ret: ;
 
 static bool Rdf_IsCell (Rdf_Graph * g, m9_sl_UTF8 id, int64_t *first, int64_t *rest, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12865,7 +12865,7 @@ L_ret: ;
 
 static Json_Node * Rdf_TermObj (m9_pool *pool, Rdf_Term *t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -12958,7 +12958,7 @@ L_ret: ;
 
 static Json_Node * Rdf_ListObj (m9_pool *pool, Rdf_Graph * g, m9_sl_UTF8 head, m9_sl_BOOL *consumed, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -13082,7 +13082,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Rdf_CompactIri (Rdf_Ctx *c, m9_sl_UTF8 iri, bool vocab, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13164,7 +13164,7 @@ L_ret: ;
 
 static Json_Node * Rdf_CompactValue (m9_pool *pool, Rdf_Ctx *c, int64_t k, Json_Node * v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -13445,7 +13445,7 @@ L_ret: ;
 
 static int64_t Rdf_PropTerm (Rdf_Ctx *c, m9_sl_UTF8 iri, bool isList, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13495,7 +13495,7 @@ L_ret: ;
 
 static bool Rdf_NcStart (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13514,7 +13514,7 @@ L_ret: ;
 
 static bool Rdf_NcChar (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -13534,7 +13534,7 @@ L_ret: ;
 
 static int64_t Rdf_LocalStart (m9_sl_UTF8 iri, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

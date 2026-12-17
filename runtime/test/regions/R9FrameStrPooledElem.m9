@@ -1,0 +1,52 @@
+MODULE R9FrameStrPooledElem ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-09 by reading what the core's
+   interpreter finds in the corpus (docs/checker-core-plan.md, step 3;
+   docs/soundness-map-2026-12-08.md, section 4). *)
+(* Fill stores a concatenation into an element of a slice of the
+   module's pool, and answers the slice.  The concatenation lives in
+   the arena of Fill's caller.  Outer is that caller: it stores the
+   slice into a pooled object and returns.  The strings die with
+   Outer's frame, and the body reads them.  A module variable as the
+   destination is refused; an element of a pooled slice is not. *)
+IMPORT Io, Fmt ;
+TYPE Box = RECORD names : SLICE OF STR END ;
+VAR
+  mp : POOL ;
+  got : I64 ;
+
+PROCEDURE Fill (n: I64) : SLICE OF STR RAISES IndexError, ValueRange =
+VAR
+  i : I64 ;
+  r : SLICE OF STR ;
+BEGIN
+  r := NEW (mp, STR, n) ;
+  FOR i := 0 TO n - 1 DO
+    r[i] := Fmt.I64Str (1000000 + i) + ' kept in a pooled slice'
+  END ;
+  RETURN r
+END Fill ;
+
+PROCEDURE Outer (VAR b: PTR Box) RAISES IndexError, ValueRange =
+BEGIN
+  b.names := Fill (4)
+END Outer ;
+
+(* Churn uses the freed arena again *)
+PROCEDURE Churn () RAISES IndexError, ValueRange =
+VAR s : SLICE OF STR ;
+BEGIN
+  s := Fill (3) ;
+  got := LEN (s)
+END Churn ;
+
+VAR bx : PTR Box IN mp ;
+BEGIN
+  bx := NEW (mp, Box) ;
+  Outer (bx) ;
+  Churn () ;
+  Io.WriteLine (bx.names[0]) ;
+  Io.WriteLine (bx.names[3])
+EXCEPT
+| ValueRange, IndexError : Io.WriteLine ('error')
+END R9FrameStrPooledElem.

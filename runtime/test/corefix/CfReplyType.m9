@@ -1,0 +1,40 @@
+MODULE CfReplyType ;
+(* Answer takes the Content-Type of its response from text in a pool
+   of its own, as a proxy takes it from the upstream's header read into
+   a scratch pool, and answers HttpServer.Reply and ReplyBytes.  Both
+   copy the type with the body, so the responses hold nothing of that
+   pool.  The caller reads them after a churn has reused the storage.
+   The program prints both types.  Before the copy the checker refused
+   it. *)
+IMPORT Io, Fmt, Text, HttpServer ;
+
+PROCEDURE Answer (k: I64) : HttpServer.Response =
+VAR ct : STR ; scratch : POOL ;
+BEGIN
+  ct := Text.Keep (scratch, 'application/x-' + Fmt.I64Str (k)) ;
+  RETURN HttpServer.Reply (200, ct, 'body')
+END Answer ;
+
+PROCEDURE AnswerBytes (k: I64) : HttpServer.Response =
+VAR ct : STR ; b : SLICE OF BYTE ; scratch : POOL ;
+BEGIN
+  ct := Text.Keep (scratch, 'image/x-' + Fmt.I64Str (k)) ;
+  b := NEW (BYTE, 2) ;
+  RETURN HttpServer.ReplyBytes (200, ct, b)
+END AnswerBytes ;
+
+PROCEDURE Churn () =
+VAR i : I64 ; s : STR ;
+BEGIN
+  FOR i := 1 TO 50 DO s := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  IF Text.BLen (s) = 0 THEN Io.WriteLine ('empty') END
+END Churn ;
+
+VAR r, rb : HttpServer.Response ;
+BEGIN
+  r := Answer (7) ;
+  rb := AnswerBytes (8) ;
+  Churn () ;
+  Io.WriteLine (r.ctype) ;
+  Io.WriteLine (rb.ctype)
+END CfReplyType.

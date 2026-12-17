@@ -1,0 +1,39 @@
+  proc GfEnumPayload.Fire (<void>)
+23:    t1 := load Colour.Green : GfEnumPayload.Colour
+23:    store <exc>.0 := t1
+23:    t2 := load GfJv.Kind.Arr : GfJv.Kind
+23:    store <exc>.1 := t2
+23:    store <exc>.2 := #
+23:    raise   ; Hit
+  endproc
+  proc GfEnumPayload body (<void>)
+26:    try
+27:      t1 := lit
+      global module out : SLICE OF <u8>
+27:      out := t1
+28:      call GfEnumPayload.Fire   ; proc
+30:    handler   ; Hit
+30:      c := load <exc>.0 : GfEnumPayload.Colour   ; handler
+30:      k := load <exc>.1 : GfJv.Kind   ; handler
+30:      n := load <exc>.2 : I64   ; handler
+31:      t2 := load Colour.Green : GfEnumPayload.Colour
+31:      calc c (t2)   ; =
+31:      if #
+31:        t3 := lit
+31:        t4 := alloc frame (out, t3)   ; concat
+31:        out := t4
+31:      end
+32:      t5 := load GfJv.Kind.Arr : GfJv.Kind
+32:      calc k (t5)   ; =
+32:      if #
+32:        t6 := lit
+32:        t7 := alloc frame (out, t6)   ; concat
+32:        out := t7
+32:      end
+33:      t8 := lit
+33:      t9 := alloc frame (out, t8)   ; concat
+33:      t10 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+33:      t11 := alloc frame (t9, t10)   ; concat
+33:      call Io.WriteLineUtf (t11)   ; proc
+26:    endtry
+  endproc

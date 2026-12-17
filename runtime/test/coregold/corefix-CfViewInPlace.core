@@ -1,0 +1,30 @@
+  proc CfViewInPlace.Fill (<void>)
+11:    param n : I64
+    local w : ARRAY 2 OF SLICE OF <u8>
+    local v : SLICE OF SLICE OF <u8>
+16:    t1 := lit
+16:    store w[] := t1 : SLICE OF <u8>
+17:    t2 := lit
+17:    store w[] := t2 : SLICE OF <u8>
+18:    t3 := view w : SLICE OF SLICE OF <u8>   ; SLICE
+18:    v := t3
+19:    t4 := lit
+19:    t5 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+19:    t6 := alloc frame (t4, t5)   ; concat
+    global module mp : POOL
+19:    t7 := call Text.KeepUtf (mp, t6) : SLICE OF <u8>   ; proc
+19:    store v^[] := t7 : SLICE OF <u8>
+20:    t8 := load w[] : SLICE OF <u8>
+    global module keep : SLICE OF <u8>
+20:    keep := t8
+  endproc
+  proc CfViewInPlace body (<void>)
+23:    try
+24:      call CfViewInPlace.Fill (#)   ; proc
+      global module keep : SLICE OF <u8>
+25:      call Io.WriteLineUtf (keep)   ; proc
+27:    handler   ; IndexError
+27:      t1 := lit
+27:      call Io.WriteLineUtf (t1)   ; proc
+23:    endtry
+  endproc

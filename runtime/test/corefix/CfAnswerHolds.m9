@@ -1,0 +1,42 @@
+MODULE CfAnswerHolds ;
+(* The core's interpreter finds nothing here (coregold).  An object
+   answered fresh holds a string of the module.  Where
+   the object is and what it holds are two facts.  A pointer of the
+   same pool stored into the object is stored into the pool.  It is
+   not stored into the module's state. *)
+IMPORT Io ;
+TYPE
+  Kid = OPT PTR Node ;
+  Node = RECORD name : STR ; kids : SLICE OF Kid END ;
+VAR title : STR ;
+
+PROCEDURE Titled (VAR pool: POOL) : PTR Node IN pool =
+VAR n : PTR Node IN pool ;
+BEGIN
+  n := NEW (pool, Node) ;
+  n.name := title ;
+  n.kids := NEW (pool, Kid, 4) ;
+  RETURN n
+END Titled ;
+
+(* the summary of Titled says the object is in the pool and holds a
+   string of the module *)
+PROCEDURE Flat (VAR pool: POOL) : PTR Node IN pool RAISES IndexError =
+VAR a, b : PTR Node IN pool ;
+BEGIN
+  a := Titled (pool) ;
+  b := Titled (pool) ;
+  a.kids[0] := SOME (b) ;
+  RETURN a
+END Flat ;
+
+VAR
+  mp : POOL ;
+  f : PTR Node IN mp ;
+BEGIN
+  title := 'module' ;
+  f := Flat (mp) ;
+  Io.WriteLine (f.name)
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfAnswerHolds.

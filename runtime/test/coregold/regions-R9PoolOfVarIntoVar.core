@@ -1,0 +1,33 @@
+  proc R9PoolOfVarIntoVar.Link (<void>)
+18:    param VAR root : PTR R9PoolOfVarIntoVar.Node   ; pool
+18:    param VAR c : PTR R9PoolOfVarIntoVar.Node   ; pool
+    local cc : PTR R9PoolOfVarIntoVar.Node
+21:    t1 := alloc pool root : PTR R9PoolOfVarIntoVar.Node   ; NEW
+21:    cc := t1
+22:    store cc^.n := # : I64   ; own
+23:    store c^.kid := cc : OPT PTR R9PoolOfVarIntoVar.Node   ; own
+  endproc
+  proc R9PoolOfVarIntoVar.Short (<void>)
+26:    param VAR c : PTR R9PoolOfVarIntoVar.Node   ; pool
+    local sp : POOL
+    local r : PTR R9PoolOfVarIntoVar.Node   ; IN sp
+31:    t1 := alloc pool sp : PTR R9PoolOfVarIntoVar.Node   ; NEW
+31:    r := t1
+32:    call R9PoolOfVarIntoVar.Link in:sp,ato:c (r, c)   ; proc
+  endproc
+  proc R9PoolOfVarIntoVar body (<void>)
+37:    t1 := alloc pool mp   ; NEW
+    global module mp : POOL : PTR R9PoolOfVarIntoVar.Node
+    global module keep : PTR R9PoolOfVarIntoVar.Node
+37:    keep := t1
+38:    call R9PoolOfVarIntoVar.Short in:mp (keep)   ; proc
+39:    t2 := load keep^.kid : OPT PTR R9PoolOfVarIntoVar.Node
+39:    calc t2   ; IS
+39:    if #
+39:      k := load t2 : PTR R9PoolOfVarIntoVar.Node   ; IS SOME
+39:      t3 := load k^.n : I64
+39:      calc t3 (#)   ; +
+39:      t4 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+39:      call Io.WriteLineUtf (t4)   ; proc
+39:    end
+  endproc

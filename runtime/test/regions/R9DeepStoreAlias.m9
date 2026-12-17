@@ -1,0 +1,54 @@
+MODULE R9DeepStoreAlias ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-11 by a sabotage of the core
+   interpreter's rule for a vector held by one root. *)
+(* The row is stored in the table tk, so tk[0] and row name one
+   vector.  The cell c lies in the local pool.  It is stored through
+   tk, two references deep, and answered through row.  The checker
+   does not carry a store through one name of a vector to the other. *)
+
+IMPORT Io, Fmt, Text ;
+
+TYPE
+  Cell = SLICE OF I64 ;
+  Row = SLICE OF Cell ;
+
+PROCEDURE Get (n: I64) : Cell RAISES ValueRange, IndexError =
+VAR
+  sc : POOL ;
+  tk : SLICE OF Row ;
+  row : Row ;
+  c : Cell ;
+BEGIN
+  tk := NEW (sc, Row, 2) ;
+  row := NEW (sc, Cell, 2) ;
+  tk[0] := row ;
+  c := NEW (sc, I64, 3) ;
+  c[0] := n ;
+  tk[0][0] := c ;
+  RETURN row[0]
+END Get ;
+
+PROCEDURE Churn (n: I64) : I64 RAISES ValueRange, IndexError =
+VAR s : STR ; i : I64 ;
+BEGIN
+  s := '' ;
+  FOR i := 0 TO n DO s := s + Fmt.I64Str (i) + ' filler text ' END ;
+  RETURN Text.BLen (s)
+END Churn ;
+
+PROCEDURE Run () RAISES ValueRange, IndexError =
+VAR s : Cell ; k : I64 ;
+BEGIN
+  s := Get (7) ;
+  k := Churn (2000) ;
+  Io.WriteLine (Fmt.I64Str (s[0]) + ' ' + Fmt.I64Str (k))
+END Run ;
+
+BEGIN
+  Run ()
+EXCEPT
+| ValueRange : Io.WriteLine ('range')
+| IndexError : Io.WriteLine ('index')
+END R9DeepStoreAlias.

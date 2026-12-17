@@ -1,0 +1,30 @@
+MODULE R7Octets ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe.  It is the
+   second review's S6 (docs/review-2026-10-26/checker/new/N26.m9).  Get
+   hands back the octets of a literal through a VAR slice.  The caller
+   writes into them: a write into read-only storage, a BUS error under
+   ASan and plain.  Within one procedure the same write is refused
+   (N26b); through the VAR slice the read-only mark is lost, because
+   the marks follow literals and CONSTs only. *)
+IMPORT Io ;
+
+PROCEDURE Get (VAR o: SLICE OF BYTE) =
+VAR
+  u : UTF ;
+BEGIN
+  u := 'abc' ;
+  o := OCTETS (u)
+END Get ;
+
+PROCEDURE Up () =
+VAR
+  o : SLICE OF BYTE ;
+BEGIN
+  Get (o) ;
+  o[0] := 0x58 ;
+  Io.WriteLine ('done')
+END Up ;
+
+BEGIN
+  Up ()
+END R7Octets.

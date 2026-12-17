@@ -398,14 +398,15 @@ PROCEDURE Run (RO cfg: Config ; KEPT r: PTR Router ; VAR st: Stats)
 PROCEDURE Reply (status: I64 ; RO ctype: STR ; RO text: STR)
   : Response ;
   (* Reply answers a response carrying text, sent as UTF-8.  It keeps
-     a copy of text, not text itself, so a handler may build the body
-     in a pool that dies with its frame (2026-12-06, after a handler's
-     page sent freed memory).                                         *)
+     a copy of text and of ctype, not the caller's own, so a handler
+     may build the body in a pool that dies with its frame (2026-12-06,
+     after a handler's page sent freed memory), and may take the type
+     from a request's header (2026-12-15, a proxy's answer).          *)
 
 PROCEDURE ReplyBytes (status: I64 ; RO ctype: STR ;
                       RO data: SLICE OF BYTE) : Response ;
   (* ReplyBytes answers a response carrying octets as they are.  It
-     keeps a copy of data, as Reply keeps a copy of its text.        *)
+     keeps a copy of data and of ctype, as Reply keeps its copies.   *)
 
 PROCEDURE ReplyFile (RO path: STR ; RO ctype: STR) : Response ;
   (* ReplyFile answers 200 and the file at path, read as it is sent.
@@ -815,8 +816,8 @@ PROCEDURE Reply (status: I64 ; RO ctype: STR ; RO text: STR)
 VAR r : Response ;
 BEGIN
   r.status := status ;
-  r.ctype := ctype ;
-  r.text := '' + text ;           (* a copy: the definition says why *)
+  r.ctype := '' + ctype ;         (* copies: the definition says why *)
+  r.text := '' + text ;
   r.binary := FALSE ;
   r.headers := '' ;
   r.close := FALSE ;
@@ -835,7 +836,7 @@ BEGIN
   copy := NEW (BYTE, LEN (data)) ;   (* a copy: the definition says why *)
   FOR i := 0 TO LEN (data) - 1 DO copy[i] := data[i] END ;
   r.status := status ;
-  r.ctype := ctype ;
+  r.ctype := '' + ctype ;         (* a copy, as Reply's *)
   r.text := '' ;
   r.data := copy ;
   r.binary := TRUE ;

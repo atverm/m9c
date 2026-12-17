@@ -164,7 +164,7 @@ static void Tiff_Add (m9_arr_4096_int64_t *prefix, m9_arr_4096_int64_t *suffix, 
 
 Tiff_Raster Tiff_Open (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -191,7 +191,7 @@ L_ret: ;
 
 Tiff_Raster Tiff_OpenBytes (m9_pool *pool, m9_sl_BYTE data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -689,7 +689,7 @@ L_ret: ;
 
 double Tiff_Pixel (Tiff_Raster *r, m9_pool *r_pool, m9_pool *pool, int64_t band, int64_t col, int64_t row, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -797,7 +797,7 @@ L_ret: ;
 
 double Tiff_Sample (Tiff_Raster *r, m9_pool *r_pool, m9_pool *pool, int64_t band, double x, double y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -862,7 +862,7 @@ L_ret: ;
 
 static int64_t Tiff_Get16 (Tiff_Raster *r, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -888,7 +888,7 @@ L_ret: ;
 
 static int64_t Tiff_Get32 (Tiff_Raster *r, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -920,7 +920,7 @@ L_ret: ;
 
 static double Tiff_GetF64 (Tiff_Raster *r, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -962,7 +962,7 @@ L_ret: ;
 
 static m9_sl_I64 Tiff_Ints (m9_pool *pool, Tiff_Raster *r, int64_t entry, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1082,7 +1082,7 @@ L_ret: ;
 
 static m9_sl_F64 Tiff_Doubles (m9_pool *pool, Tiff_Raster *r, int64_t entry, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1151,7 +1151,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Tiff_Ascii (Tiff_Raster *r, int64_t entry, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1222,7 +1222,7 @@ L_ret: ;
 
 static double Tiff_NodataOf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1286,7 +1286,7 @@ L_ret: ;
 
 static double Tiff_ValueAt (Tiff_Raster *r, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1359,7 +1359,7 @@ L_ret: ;
 
 static double Tiff_Outside (Tiff_Raster *r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1383,7 +1383,7 @@ L_ret: ;
 
 static void Tiff_Decode (Tiff_Raster *r, m9_pool *r_pool, m9_pool *pool, int64_t t, int64_t rowsHere, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1499,7 +1499,7 @@ L_ret: ;
 
 static void Tiff_Swap (m9_sl_BYTE *b, int64_t size, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1548,7 +1548,7 @@ L_ret: ;
 
 static void Tiff_HorPredictor (m9_sl_BYTE *b, int64_t rows, int64_t wc, int64_t size, int64_t stride, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1635,7 +1635,7 @@ L_ret: ;
 
 static void Tiff_FloatPredictor (m9_sl_BYTE *b, int64_t rows, int64_t wc, int64_t size, int64_t stride, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1738,7 +1738,7 @@ L_ret: ;
 
 static void Tiff_Inflate (m9_pool *pool, m9_sl_BYTE src, int64_t off, int64_t n, m9_sl_BYTE *out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1803,7 +1803,7 @@ L_ret: ;
 
 static void Tiff_PackBits (m9_sl_BYTE src, int64_t off, int64_t n, m9_sl_BYTE *out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1909,7 +1909,7 @@ L_ret: ;
 
 static void Tiff_Lzw (m9_sl_BYTE src, int64_t off, int64_t n, m9_sl_BYTE *out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2093,7 +2093,7 @@ L_ret: ;
 
 static void Tiff_Add (m9_arr_4096_int64_t *prefix, m9_arr_4096_int64_t *suffix, m9_arr_4096_int64_t *first, m9_arr_4096_int64_t *length, int64_t *next, int64_t old, int64_t ch, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

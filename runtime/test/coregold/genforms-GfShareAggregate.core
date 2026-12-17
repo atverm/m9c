@@ -1,0 +1,41 @@
+  proc GfShareAggregate.Hold (<void>)
+10:    param  KEPT p : SHARED PTR GfShareAggregate.Store
+12:    t1 := alloc value (p, #)   ; ctor Box
+    global module keep : GfShareAggregate.Box
+12:    keep := t1
+  endproc
+  proc GfShareAggregate.Churn (<void>)
+    local i : I64
+    local xs : SLICE OF I64
+17:    t1 := alloc frame : SLICE OF I64   ; NEW
+17:    xs := t1
+18:    i := calc # (#)   ; FOR
+18:    loop   ; FOR
+18:      if #
+18:        store xs^[] := # : I64
+18:      else
+18:        exit
+18:      end
+18:    endloop
+  endproc
+  proc GfShareAggregate.Go (<void>)
+    local o : PTR GfShareAggregate.Store
+    local h : SHARED PTR GfShareAggregate.Store
+23:    t1 := alloc own : PTR GfShareAggregate.Store   ; NEW
+23:    o := t1
+23:    store o^.n := # : I64   ; own
+23:    t2 := kill o   ; SHARED
+23:    h := t2
+24:    call GfShareAggregate.Hold (h)   ; proc
+24:    kill h   ; DISPOSE
+  endproc
+  proc GfShareAggregate body (<void>)
+27:    call GfShareAggregate.Go   ; proc
+27:    call GfShareAggregate.Churn   ; proc
+28:    t1 := lit
+    global module keep : GfShareAggregate.Box
+28:    t2 := load keep^.h.n : I64
+28:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+28:    t4 := alloc frame (t1, t3)   ; concat
+28:    call Io.WriteLineUtf (t4)   ; proc
+  endproc

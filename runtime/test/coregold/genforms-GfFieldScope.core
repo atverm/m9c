@@ -1,0 +1,9 @@
+  proc GfFieldScope body (<void>)
+    global module p : GfFsA.Params
+19:    call GfFsB.Set module (p)   ; proc
+20:    t1 := call GfFsA.IsCf (p) : BOOL   ; proc
+20:    if t1
+20:      t2 := lit
+20:      call Io.WriteLineUtf (t2)   ; proc
+20:    end
+  endproc

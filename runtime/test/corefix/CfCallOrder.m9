@@ -1,0 +1,41 @@
+(* The core's interpreter finds nothing here (coregold).  Parse calls
+   Decode, which the file declares after it, and takes a view of its
+   answer.  The interpreter reads a callee before its callers.  Read in
+   the order of the file, Parse met an empty summary of Decode in the
+   first round: the view of an answer that referred to nothing yet was
+   taken for the variable's own place, the stack, and that stayed in
+   the summary of Parse. *)
+MODULE CfCallOrder ;
+IMPORT Io, Text ;
+
+TYPE Params = RECORD unit : STR ; n : I64 END ;
+
+VAR
+  pool : POOL ;
+  p : Params ;
+
+PROCEDURE Decode (VAR pool: POOL ; RO s: STR) : STR RAISES ValueRange ;
+
+PROCEDURE Parse (VAR pool: POOL ; RO qs: STR ; VAR p: Params) RAISES ValueRange =
+VAR key : STR ;
+BEGIN
+  key := Decode (pool, qs) ;
+  IF Text.BLen (key) > 2 AND Text.BIs (key, Text.BLen (key) - 1, ']') THEN
+    key := SLICE (key, 0, Text.BLen (key) - 2)
+  END ;
+  p.unit := key ;
+  p.n := p.n + 1
+END Parse ;
+
+PROCEDURE Decode (VAR pool: POOL ; RO s: STR) : STR RAISES ValueRange =
+BEGIN
+  RETURN Text.Keep (pool, Text.Replace (s, '+', ' '))
+END Decode ;
+
+BEGIN
+  p.n := 0 ;
+  Parse (pool, 'a+b[]', p) ;
+  Io.WriteLine (p.unit)
+EXCEPT
+| ValueRange : Io.WriteLine ('fault')
+END CfCallOrder.

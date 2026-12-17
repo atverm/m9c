@@ -1,0 +1,59 @@
+MODULE CfBytesDest ;
+
+(* Nothing is found here.  A tree parsed from a document holds views
+   of the document beside its nodes.  A store into a node lands in no
+   character of the document, so the parameter doc is no destination
+   (an application's Api.WithParameters, 2026-12-11). *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Json ;
+IMPORT Text ;
+
+PROCEDURE FirstOfEach (VAR pool: POOL ; ops: PTR Json.Node) : PTR Json.Node IN pool
+  RAISES Json.TypeMismatch, IndexError, ValueRange =
+VAR
+  fresh, m : PTR Json.Node IN pool ;
+  j : I64 ;
+  n : STR ;
+BEGIN
+  fresh := Json.NewObjIn (pool) ;
+  FOR j := 0 TO Json.MemberCount (ops) - 1 DO
+    n := Text.Keep (pool, Text.Lower (Json.NameAt (ops, j))) ;
+    IF Json.Field (fresh, n) IS NONE THEN
+      m := Json.CloneIn (pool, Json.MemberAt (ops, j)) ;
+      Json.Set (fresh, n, m)
+    END
+  END ;
+  RETURN fresh
+END FirstOfEach ;
+
+PROCEDURE Count (RO doc: STR) : I64
+  RAISES Json.TypeMismatch, Json.ParseError, ValueRange, IndexError =
+VAR
+  scratch : POOL ;
+  root, paths, ops : PTR Json.Node IN scratch ;
+  i : I64 ;
+  p : STR ;
+BEGIN
+  root := Json.ParseIn (scratch, doc) ;
+  IF Json.Field (root, 'paths') IS SOME ps THEN
+    paths := ps ;
+    FOR i := 0 TO Json.MemberCount (paths) - 1 DO
+      p := Json.NameAt (paths, i) ;
+      ops := FirstOfEach (scratch, Json.MemberAt (paths, i)) ;
+      Json.Set (paths, p, ops)
+    END ;
+    RETURN Json.MemberCount (paths)
+  END ;
+  RETURN 0
+END Count ;
+
+BEGIN
+  Io.WriteLine (Fmt.I64Str (Count ('{"paths":{"/a":{"GET":1,"get":2},"/b":{"post":3}}}')))
+EXCEPT
+| Json.TypeMismatch (m) : Io.WriteLine ('type')
+| Json.ParseError (m, l, c) : Io.WriteLine ('parse')
+| ValueRange : Io.WriteLine ('range')
+| IndexError : Io.WriteLine ('index')
+END CfBytesDest.

@@ -1,0 +1,29 @@
+MODULE CfFieldContent ;
+(* The core's interpreter finds nothing here (coregold).  A record of
+   a scratch pool holds a scratch buffer and a slice of the caller's
+   pool.  The answer is the field, not all the record holds. *)
+IMPORT Io, Fmt ;
+TYPE Job = RECORD t : SLICE OF F64 ; p : SLICE OF F64 END ;
+
+PROCEDURE Inverse (VAR pool: POOL ; n: I64) : SLICE OF F64 RAISES IndexError =
+VAR
+  scratch : POOL ;
+  j : PTR Job IN scratch ;
+BEGIN
+  j := NEW (scratch, Job) ;
+  j.t := NEW (scratch, F64, n) ;
+  j.p := NEW (pool, F64, n) ;
+  j.t[0] := 2.0 ;
+  j.p[0] := j.t[0] ;
+  RETURN j.p
+END Inverse ;
+
+VAR
+  mp : POOL ;
+  inv : SLICE OF F64 ;
+BEGIN
+  inv := Inverse (mp, 3) ;
+  Io.WriteLine (Fmt.I64Str (LEN (inv)))
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfFieldContent.

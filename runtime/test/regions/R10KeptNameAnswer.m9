@@ -1,0 +1,42 @@
+MODULE R10KeptNameAnswer ;
+(* Merge copies every member of src into dst, and hands the member's
+   NAME to Json.Set as it stands.  Json.Set keeps the name.  The name
+   lives in src's tree.  Here that tree lives in a pool that ends with
+   Fill, and dst lives on. *)
+IMPORT Io, Json, Text ;
+
+PROCEDURE Merge (VAR pool: POOL ; VAR KEPT dst: PTR Json.Node ; src: PTR Json.Node)
+  RAISES Json.TypeMismatch, ValueRange, IndexError =
+VAR
+  i : I64 ;
+  c : PTR Json.Node IN pool ;
+BEGIN
+  FOR i := 0 TO Json.MemberCount (src) - 1 DO
+    c := Json.CloneIn (pool, Json.MemberAt (src, i)) ;
+    Json.Set (dst, Json.NameAt (src, i), c)
+  END
+END Merge ;
+
+PROCEDURE Fill (VAR pool: POOL ; VAR KEPT dst: PTR Json.Node)
+  RAISES Json.TypeMismatch, Json.ParseError, ValueRange, IndexError =
+VAR
+  scratch : POOL ;
+  src : PTR Json.Node IN scratch ;
+BEGIN
+  src := Json.ParseIn (scratch, Text.Keep (scratch, '{"alpha":1,"beta":2}')) ;
+  Merge (pool, dst, src)
+END Fill ;
+
+VAR
+  pool : POOL ;
+  dst : PTR Json.Node IN pool ;
+BEGIN
+  dst := Json.NewObjIn (pool) ;
+  Fill (pool, dst) ;
+  Io.WriteLine (Json.Compact (dst))
+EXCEPT
+| Json.TypeMismatch (m) : Io.WriteLine (m)
+| Json.ParseError (m) : Io.WriteLine (m)
+| ValueRange : Io.WriteLine ('range')
+| IndexError : Io.WriteLine ('index')
+END R10KeptNameAnswer.

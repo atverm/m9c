@@ -1,0 +1,88 @@
+  proc CfEmptyVec.Blank (CfEmptyVec.Item)
+    local it : CfEmptyVec.Item
+15:    t1 := lit
+15:    store it.name := t1 : SLICE OF <u8>
+15:    t2 := alloc frame : SLICE OF F64   ; NEW empty
+15:    store it.pts := t2 : SLICE OF F64
+15:    t3 := alloc frame : SLICE OF I64   ; NEW empty
+15:    store it.starts := t3 : SLICE OF I64
+16:    return it
+  endproc
+  proc CfEmptyVec.Add (<void>)
+19:    param VAR pool : POOL
+19:    param VAR d : CfEmptyVec.Doc   ; pool
+19:    param RO KEPT it : CfEmptyVec.Item
+    local grown : SLICE OF CfEmptyVec.Item
+    local i : I64
+22:    t1 := load d.n : I64
+22:    t2 := load d.items : SLICE OF CfEmptyVec.Item
+22:    calc t2   ; LEN
+22:    calc t1 (#)   ; =
+22:    if #
+23:      t3 := load d.n : I64
+23:      calc # (t3)   ; *
+23:      t4 := alloc pool pool : SLICE OF CfEmptyVec.Item   ; NEW
+23:      grown := t4
+24:      t5 := load d.n : I64
+24:      calc t5 (#)   ; -
+24:      i := calc # (#)   ; FOR
+24:      loop   ; FOR
+24:        if #
+24:          t6 := load d^.items[] : CfEmptyVec.Item
+24:          store grown^[] := t6 : CfEmptyVec.Item
+24:        else
+24:          exit
+24:        end
+24:      endloop
+25:      store d.items := grown : SLICE OF CfEmptyVec.Item
+22:    end
+27:    t7 := load d.n : I64
+27:    store d^.items[] := it : CfEmptyVec.Item
+27:    t8 := load d.n : I64
+27:    calc t8 (#)   ; +
+27:    store d.n := # : I64
+  endproc
+  proc CfEmptyVec.Circle (<void>)
+30:    param VAR pool : POOL
+30:    param VAR d : CfEmptyVec.Doc   ; pool
+30:    param RO name : SLICE OF <u8>
+    local it : CfEmptyVec.Item
+33:    t1 := call CfEmptyVec.Blank : CfEmptyVec.Item   ; proc
+33:    it := t1
+34:    t2 := call Text.KeepUtf (pool, name) : SLICE OF <u8>   ; proc
+34:    store it.name := t2 : SLICE OF <u8>
+35:    call CfEmptyVec.Add -,of:d,- (pool, d, it)   ; proc
+  endproc
+  proc CfEmptyVec.Main (<void>)
+    local p : POOL
+    local d : CfEmptyVec.Doc
+    local i : I64
+41:    store d.n := # : I64
+42:    i := calc # (#)   ; FOR
+42:    loop   ; FOR
+42:      if #
+42:        t1 := lit
+42:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+42:        t3 := alloc frame (t1, t2)   ; concat
+42:        call CfEmptyVec.Circle -,frame,- (p, d, t3)   ; proc
+42:      else
+42:        exit
+42:      end
+42:    endloop
+43:    t4 := load d^.items[].name : SLICE OF <u8>
+43:    t5 := lit
+43:    t6 := alloc frame (t4, t5)   ; concat
+43:    t7 := load d^.items[].pts : SLICE OF F64
+43:    calc t7   ; LEN
+43:    t8 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+43:    t9 := alloc frame (t6, t8)   ; concat
+43:    call Io.WriteLineUtf (t9)   ; proc
+  endproc
+  proc CfEmptyVec body (<void>)
+46:    try
+47:      call CfEmptyVec.Main   ; proc
+49:    handler   ; IndexError, ValueRange
+49:      t1 := lit
+49:      call Io.WriteLineUtf (t1)   ; proc
+46:    endtry
+  endproc

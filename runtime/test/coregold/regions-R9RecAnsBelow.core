@@ -1,0 +1,60 @@
+  proc R9RecAnsBelow.Mk (R9RecAnsBelow.Inner)
+18:    param VAR pool : POOL
+18:    param RO a : SLICE OF <u8>
+18:    param RO b : SLICE OF <u8>
+    local x : R9RecAnsBelow.Inner
+21:    t1 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+21:    store x.lines := t1 : SLICE OF SLICE OF <u8>
+22:    t2 := alloc frame (b, a)   ; concat
+22:    store x^.lines[] := t2 : SLICE OF <u8>
+23:    return x
+  endproc
+  proc R9RecAnsBelow.Fill (<void>)
+26:    param VAR pool : POOL
+26:    param VAR t : R9RecAnsBelow.Tab   ; pool
+26:    param RO a : SLICE OF <u8>
+26:    param RO b : SLICE OF <u8>
+28:    t1 := call R9RecAnsBelow.Mk (pool, a, b) : R9RecAnsBelow.Inner   ; proc
+28:    store t.inner := t1 : R9RecAnsBelow.Inner
+  endproc
+  proc R9RecAnsBelow.Churn (I64)
+31:    param n : I64
+    local s : SLICE OF <u8>
+    local i : I64
+34:    t1 := lit
+34:    s := t1
+35:    i := calc # (n)   ; FOR
+35:    loop   ; FOR
+35:      if #
+35:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+35:        t3 := alloc frame (s, t2)   ; concat
+35:        t4 := lit
+35:        t5 := alloc frame (t3, t4)   ; concat
+35:        s := t5
+35:      else
+35:        exit
+35:      end
+35:    endloop
+36:    t6 := call Text.BLen (s) : I64   ; proc
+36:    return t6
+  endproc
+  proc R9RecAnsBelow body (<void>)
+43:    try
+44:      t1 := lit
+44:      t2 := lit
+      global module pool : POOL
+      global module keep : R9RecAnsBelow.Tab
+44:      call R9RecAnsBelow.Fill -,module,-,- (pool, keep, t1, t2)   ; proc
+45:      t3 := call R9RecAnsBelow.Churn (#) : I64   ; proc
+      global module k : I64
+45:      k := t3
+46:      t4 := load keep^.inner.lines[] : SLICE OF <u8>
+46:      call Io.WriteLineUtf (t4)   ; proc
+48:    handler   ; ValueRange
+48:      t5 := lit
+48:      call Io.WriteLineUtf (t5)   ; proc
+49:    handler   ; IndexError
+49:      t6 := lit
+49:      call Io.WriteLineUtf (t6)   ; proc
+43:    endtry
+  endproc

@@ -1,0 +1,44 @@
+  proc GfSharedSome.Keep (<void>)
+17:    param  KEPT p : SHARED PTR GfSharedSome.Store
+    global module g : OPT SHARED PTR GfSharedSome.Store
+19:    g := p
+  endproc
+  proc GfSharedSome.Go (<void>)
+    local o : PTR GfSharedSome.Store
+    local h : SHARED PTR GfSharedSome.Store
+25:    t1 := alloc own : PTR GfSharedSome.Store   ; NEW
+25:    o := t1
+26:    store o^.n := # : I64   ; own
+27:    t2 := kill o   ; SHARED
+27:    h := t2
+28:    call GfSharedSome.Keep (h)   ; proc
+29:    kill h   ; DISPOSE
+  endproc
+  proc GfSharedSome.Churn (<void>)
+    local i : I64
+    local xs : SLICE OF I64
+35:    t1 := alloc frame : SLICE OF I64   ; NEW
+35:    xs := t1
+36:    i := calc # (#)   ; FOR
+36:    loop   ; FOR
+36:      if #
+36:        store xs^[] := # : I64
+36:      else
+36:        exit
+36:      end
+36:    endloop
+  endproc
+  proc GfSharedSome body (<void>)
+40:    call GfSharedSome.Go   ; proc
+41:    call GfSharedSome.Churn   ; proc
+    global module g : OPT SHARED PTR GfSharedSome.Store
+42:    calc g   ; IS
+42:    if #
+42:      r := load g : SHARED PTR GfSharedSome.Store   ; IS SOME
+42:      t1 := lit
+42:      t2 := load r^.n : I64
+42:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+42:      t4 := alloc frame (t1, t3)   ; concat
+42:      call Io.WriteLineUtf (t4)   ; proc
+42:    end
+  endproc

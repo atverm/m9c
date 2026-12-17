@@ -1,0 +1,80 @@
+  proc GfAliasView.Adopt (<void>)
+27:    param VAR f : GfAliasView.Fields   ; pool
+27:    param RO g : GfAliasView.Grid
+    local i : I64
+30:    t1 := load g.n : I64
+30:    calc t1 (#)   ; -
+30:    i := calc # (#)   ; FOR
+30:    loop   ; FOR
+30:      if #
+30:        t2 := load g^.akz[] : F32
+30:        store f^.akz[] := t2 : F32
+30:      else
+30:        exit
+30:      end
+30:    endloop
+  endproc
+  proc GfAliasView.Init (<void>)
+33:    param VAR m : GfAliasView.Manager   ; pool
+33:    param RO g : GfAliasView.Grid
+35:    t1 := load m.now : GfAliasView.Fields
+35:    call GfAliasView.Adopt of:m,- (t1, g)   ; proc
+35:    store m.now := t1 : GfAliasView.Fields   ; VAR
+  endproc
+  proc GfAliasView.Keep (<void>)
+38:    param VAR s : GfAliasView.Store   ; pool
+38:    param RO draws : SLICE OF F64
+    local i : I64
+42:    calc draws   ; LEN
+42:    i := calc # (#)   ; FOR
+42:    loop   ; FOR
+42:      if #
+42:        t1 := load draws^[] : F64
+42:        store s^.draws[] := t1 : F64
+42:      else
+42:        exit
+42:      end
+42:    endloop
+  endproc
+  proc GfAliasView body (<void>)
+51:    try
+      global module g : GfAliasView.Grid
+52:      store g.n := # : I64
+      global module pool : POOL
+53:      t1 := alloc pool pool : SLICE OF F32   ; NEW
+53:      store g.akz := t1 : SLICE OF F32
+54:      store g^.akz[] := # : F32
+54:      store g^.akz[] := # : F32
+54:      store g^.akz[] := # : F32
+55:      t2 := alloc pool pool : SLICE OF F32   ; NEW
+      global module m : GfAliasView.Manager
+55:      store m.now.akz := t2 : SLICE OF F32
+56:      call GfAliasView.Init module,- (m, g)   ; proc
+57:      t3 := alloc pool pool : SLICE OF F64   ; NEW
+      global module d : SLICE OF F64
+57:      d := t3
+58:      store d^[] := # : F64
+58:      store d^[] := # : F64
+59:      t4 := alloc pool pool : SLICE OF F64   ; NEW
+      global module s : GfAliasView.Store
+59:      store s.draws := t4 : SLICE OF F64
+60:      call GfAliasView.Keep module,- (s, d)   ; proc
+61:      t5 := lit
+61:      t6 := load m^.now.akz[] : F32
+61:      calc t6   ; F64
+61:      t7 := call Fmt.FixedUtf (#, #) : SLICE OF <u8>   ; proc
+61:      t8 := alloc frame (t5, t7)   ; concat
+62:      t9 := lit
+62:      t10 := alloc frame (t8, t9)   ; concat
+62:      t11 := load s^.draws[] : F64
+62:      t12 := call Fmt.FixedUtf (t11, #) : SLICE OF <u8>   ; proc
+62:      t13 := alloc frame (t10, t12)   ; concat
+61:      call Io.WriteLineUtf (t13)   ; proc
+64:    handler   ; IndexError
+64:      t14 := lit
+64:      call Io.WriteLineUtf (t14)   ; proc
+65:    handler   ; ValueRange
+65:      t15 := lit
+65:      call Io.WriteLineUtf (t15)   ; proc
+51:    endtry
+  endproc

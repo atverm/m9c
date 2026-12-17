@@ -1,0 +1,35 @@
+MODULE R10TryMid ;
+(* A handler sees the state at any point of its block.  Here t holds
+   frame storage when Fail raises, the body ends in RETURN, and the
+   handler keeps t in a module variable. *)
+IMPORT Io, Fmt ;
+VAR keep : STR ;
+
+PROCEDURE Fail (n: I64) RAISES ValueRange =
+BEGIN
+  IF n > 0 THEN RAISE ValueRange END
+END Fail ;
+
+PROCEDURE Run (n: I64) =
+VAR t : STR ;
+BEGIN
+  t := 'frame text ' + Fmt.I64Str (n) ;
+  Fail (n) ;
+  t := 'static' ;
+  RETURN
+EXCEPT
+| ValueRange : keep := t
+END Run ;
+
+PROCEDURE Churn () =
+VAR i : I64 ; s : STR ;
+BEGIN
+  FOR i := 1 TO 50 DO s := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  Io.WriteLine (s)
+END Churn ;
+
+BEGIN
+  Run (7) ;
+  Churn () ;
+  Io.WriteLine (keep)
+END R10TryMid.

@@ -1,0 +1,38 @@
+  proc CfAnswerHolds.Titled (PTR CfAnswerHolds.Node)   ; IN pool
+13:    param VAR pool : POOL
+    local n : PTR CfAnswerHolds.Node   ; IN pool
+16:    t1 := alloc pool pool : PTR CfAnswerHolds.Node   ; NEW
+16:    n := t1
+    global module title : SLICE OF <u8>
+17:    store n^.name := title : SLICE OF <u8>   ; own
+18:    t2 := alloc pool pool : SLICE OF OPT PTR CfAnswerHolds.Node   ; NEW
+18:    store n^.kids := t2 : SLICE OF OPT PTR CfAnswerHolds.Node   ; own
+19:    return n
+  endproc
+  proc CfAnswerHolds.Flat (PTR CfAnswerHolds.Node)   ; IN pool
+24:    param VAR pool : POOL
+    local a : PTR CfAnswerHolds.Node   ; IN pool
+    local b : PTR CfAnswerHolds.Node   ; IN pool
+27:    t1 := call CfAnswerHolds.Titled (pool) : PTR CfAnswerHolds.Node   ; proc
+27:    a := t1
+28:    t2 := call CfAnswerHolds.Titled (pool) : PTR CfAnswerHolds.Node   ; proc
+28:    b := t2
+29:    store a^.kids[] := b : OPT PTR CfAnswerHolds.Node
+30:    return a
+  endproc
+  proc CfAnswerHolds body (<void>)
+36:    try
+37:      t1 := lit
+      global module title : SLICE OF <u8>
+37:      title := t1
+      global module mp : POOL
+38:      t2 := call CfAnswerHolds.Flat (mp) : PTR CfAnswerHolds.Node   ; proc
+      global module f : PTR CfAnswerHolds.Node
+38:      f := t2
+39:      t3 := load f^.name : SLICE OF <u8>
+39:      call Io.WriteLineUtf (t3)   ; proc
+41:    handler   ; IndexError
+41:      t4 := lit
+41:      call Io.WriteLineUtf (t4)   ; proc
+36:    endtry
+  endproc

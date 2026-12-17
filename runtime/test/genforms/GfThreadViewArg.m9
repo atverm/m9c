@@ -1,0 +1,34 @@
+MODULE GfThreadViewArg ;
+
+(* WANT: 2 *)
+
+(* A worker takes a VIEW of a grid in its record.  A view allocates
+   nothing, so nothing grows in the pool the threads' records live in,
+   and the THREAD is accepted.  The allocation walk took the builtin
+   VIEW for a procedure value and refused it (tm5's Zoom, 2026-12-17). *)
+IMPORT Io, Fmt ;
+TYPE
+  Worker = RECORD
+    g : GRID 2 OF F64 ;
+    n : I64 ;
+  END [SHARABLE] ;
+  WorkerP = PTR Worker ;
+VAR
+  mpool : POOL ;
+  ws : SLICE OF WorkerP ;
+  k : I64 ;
+PROCEDURE Work (VAR w: Worker) =
+VAR row : GRID 1 OF F64 ;
+BEGIN
+  row := VIEW (w.g, 0, ALL) ;
+  w.n := LEN (row, 0)
+END Work ;
+BEGIN
+  ws := NEW (mpool, WorkerP, 2) ;
+  FOR k := 0 TO 1 DO
+    ws[k] := NEW (mpool, Worker) ;
+    ws[k].g := NEW (mpool, F64, 2, 3)
+  END ;
+  FOR k := 0 TO 1 DO THREAD (Work, ws[k]) END ;
+  Io.WriteLine (Fmt.I64Str (LEN (ws)))
+END GfThreadViewArg.

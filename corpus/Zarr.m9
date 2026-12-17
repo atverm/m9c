@@ -1802,8 +1802,9 @@ CONST
   SlimValue = 'shallow-root' ;
 
 (* RootAttrs answers the root attributes as a tree, or an empty object
-   when there are none yet. *)
-PROCEDURE RootAttrs (VAR pool: POOL ; RO store: STR) : PTR Json.Node IN pool
+   when there are none yet.  The tree is built in the caller's frame:
+   Json.Parse and Json.NewObj answer there, not in pool. *)
+PROCEDURE RootAttrs (VAR pool: POOL ; RO store: STR) : PTR Json.Node
   RAISES ValueRange =
 VAR path : STR ;
 BEGIN

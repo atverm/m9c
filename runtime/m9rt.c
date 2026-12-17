@@ -172,6 +172,8 @@ static void m9_unlock (m9_lock_t *l) { pthread_mutex_unlock (l); }
 /* the block registry, defined with System at the end of this file */
 static void m9_reg_add (m9_pool_block *b, m9_pool *owner);
 static void m9_reg_remove (m9_pool_block *b);
+static m9_pool_block *m9_blk_new (size_t cap);
+static void m9_blk_free (m9_pool_block *b);
 
 void m9_trap_tag (void)
 {
@@ -180,7 +182,11 @@ void m9_trap_tag (void)
 }
 
 #define M9_ALIGN(n) (((n) + 15u) & ~ (size_t) 15u)
-#define M9_POOL_BLOCK_MIN 65536
+/* A block is carved at a 64 KiB boundary and takes whole 64 KiB pages
+   (2026-12-11, the block map below).  So the smallest block's room is
+   one page less its header. */
+#define M9_BLK_PAGE ((size_t) 65536)
+#define M9_POOL_BLOCK_MIN (M9_BLK_PAGE - sizeof (m9_pool_block))
 #define M9_POOL_SLACK_MAX (4u * 1024u * 1024u)   /* see m9_pool_alloc */
 #define M9_POOL_REQ_MAX (SIZE_MAX >> 2)          /* see m9_pool_alloc */
 #define M9_THREAD_STACK ((size_t) 8 * 1024 * 1024) /* see m9_pthread */
@@ -298,7 +304,7 @@ M9_TLSFN void m9_big_drop (void)
   for (i = 0; i < M9_BIG_SLOTS; i++)
     if (m9_big[i] != NULL) {
       m9_reg_remove (m9_big[i]);
-      free (m9_big[i]);
+      m9_blk_free (m9_big[i]);
       m9_big[i] = NULL;
     }
   m9_big_held = 0;
@@ -310,7 +316,7 @@ M9_TLSFN void m9_big_drop (void)
     m9_pool_block *b = m9_block_cache;
     m9_block_cache = b->next;
     m9_reg_remove (b);
-    free (b);
+    m9_blk_free (b);
   }
   m9_block_cached = 0;
   free (m9_big_cell);
@@ -331,7 +337,7 @@ M9_TLSFN void m9_keep_at_most (int64_t bytes)
     if (m9_big[i] != NULL) {
       m9_big_held -= m9_big[i]->cap;
       m9_reg_remove (m9_big[i]);
-      free (m9_big[i]);
+      m9_blk_free (m9_big[i]);
       m9_big[i] = NULL;
     }
 }
@@ -502,7 +508,7 @@ M9_TLSFN void *m9_pool_alloc (m9_pool *pool, size_t elem, int64_t n, m9_state *e
     cap = need > M9_POOL_BLOCK_MIN ? need : M9_POOL_BLOCK_MIN;
     if (cap > M9_POOL_BLOCK_MIN)
       cap += cap < M9_POOL_SLACK_MAX ? cap : M9_POOL_SLACK_MAX;
-    b = malloc (sizeof (m9_pool_block) + cap);
+    b = m9_blk_new (cap);
     if (b == NULL) { m9_raise (err, &m9_exc_OutOfMemory); return NULL; }
     b->next = pool->head;
     b->used = 0;
@@ -541,7 +547,7 @@ M9_TLSFN static void m9_block_back (m9_pool_block *b)
   }
   else {
     m9_reg_remove (b);
-    free (b);
+    m9_blk_free (b);
   }
 }
 
@@ -669,7 +675,8 @@ static uint8_t *m9_cat_extend_octets (m9_pool *pool, const uint8_t *a,
 static m9_grow *m9_grow_find (m9_pool *pool, const void *p, size_t len)
 {
   int i;
-  if (p == NULL || len == 0) return NULL;
+  /* a pool whose clock never ran has no slots: they are not zeroed */
+  if (p == NULL || len == 0 || pool->grow_tick == 0) return NULL;
   for (i = 0; i < M9_GROW_SLOTS; i++)
     if (pool->grow[i].p == (const uint8_t *) p && pool->grow[i].len == len) {
       pool->grow[i].tick = ++pool->grow_tick;
@@ -685,6 +692,9 @@ static void m9_grow_take (m9_pool *pool, void *p, size_t len)
 {
   m9_grow *g = &pool->grow[0];
   int i;
+  /* the first slot a pool takes zeroes them all: a frame pool is not
+     zeroed at entry, only its head and its clock (Gen, 2026-12-15) */
+  if (pool->grow_tick == 0) memset (pool->grow, 0, sizeof pool->grow);
   for (i = 0; i < M9_GROW_SLOTS; i++) {
     if (pool->grow[i].p == NULL) { g = &pool->grow[i]; break; }
     if (pool->grow[i].tick < g->tick) g = &pool->grow[i];
@@ -1746,22 +1756,38 @@ static void m9_end (int code)
 /* m9_unhandled prints an exception nothing handled: its name, the
    first procedure and line it passed, and a runtime raise's reason
    with its numbers.  Under -g the raising statement's file and line
-   come first, as before. */
+   come first, as before.  The line is built first and written with
+   one fwrite.  Written in pieces, another thread's output cut into
+   it, and a second thread's stop could abort the program halfway
+   through the line (soundfuzz on Linux, 2026-12-17). */
 void m9_unhandled (const m9_state *err, const char *where)
 {
+  char line[1024];
+  size_t n = 0;
+  int k;
   if (err->file && err->line > 0)
-    fprintf (stderr, "%s:%d: ", err->file, err->line);
+    k = snprintf (line, sizeof line, "%s:%d: ", err->file, err->line);
   else
-    fprintf (stderr, "m9: ");
-  fprintf (stderr, "unhandled %s%s", err->exc->name, where);
-  if (err->sproc)
-    fprintf (stderr, " in %s, line %d", err->sproc, (int) err->sline);
-  if (err->why) {
-    fprintf (stderr, ": ");
-    fprintf (stderr, err->why, (long long) err->i[0], (long long) err->i[1],
-             (long long) err->i[2]);
+    k = snprintf (line, sizeof line, "m9: ");
+  if (k > 0) n += (size_t) k;
+  if (n < sizeof line) {
+    k = snprintf (line + n, sizeof line - n, "unhandled %s%s", err->exc->name, where);
+    if (k > 0) n += (size_t) k;
   }
-  fprintf (stderr, "\n");
+  if (err->sproc && n < sizeof line) {
+    k = snprintf (line + n, sizeof line - n, " in %s, line %d", err->sproc, (int) err->sline);
+    if (k > 0) n += (size_t) k;
+  }
+  if (err->why && n + 2 < sizeof line) {
+    line[n++] = ':';
+    line[n++] = ' ';
+    k = snprintf (line + n, sizeof line - n, err->why, (long long) err->i[0],
+                  (long long) err->i[1], (long long) err->i[2]);
+    if (k > 0) n += (size_t) k;
+  }
+  if (n >= sizeof line) n = sizeof line - 2;
+  line[n++] = '\n';
+  fwrite (line, 1, n, stderr);
 }
 
 int m9_exit (m9_state *err)
@@ -5579,6 +5605,81 @@ void m9_meminfo (void *buf)
    700% CPU in lll_lock_wait under m9_pool_alloc and m9_pool_free.
    The registry lock was the only shared thing on the path.  A cached
    block carries owner NULL, and the listing skips it. */
+/* ---- the block map: from an address to the block it lies in ----
+
+   m9_pool_of (m9rt.h) answers the pool an object was carved in.  A
+   call that hands a callee the pool of a pointer argument asks it
+   where the argument's root names no pool: a local declared without
+   IN.  Before this the callee grew such an object in the frame's
+   arena, and a pool object kept a table that died with the frame
+   (R9CtorRootGrow, 2026-12-11: heap-use-after-free in Json.Item).
+
+   Every block starts at a 64 KiB boundary and takes whole pages, so a
+   page belongs to one block or to none.  The map has two levels of
+   2^16 entries over the address bits 47..16: the root holds leaves,
+   a leaf holds the block of each page.  A leaf is made once and never
+   freed.  Readers take no lock: every entry is read and written
+   atomically, and the block of a live object cannot go while its
+   object is in use.  An address above 2^48 is not mapped, and its
+   lookup answers the fallback.
+
+   Measured on the compiler checking Sem.m9 (4.97 million allocations,
+   838 blocks live at most): aligned blocks and a lookup at EVERY
+   allocation ran within the noise of the build without them (1.43 s
+   against 1.46 s, best of 9).  Walking the registry instead cost 1 us
+   at 256 live blocks and 39 us at 2048. */
+void *m9_map_root[65536];
+
+static void m9_map_set (m9_pool_block *b, size_t total, m9_pool_block *v)
+{
+  uintptr_t pg = (uintptr_t) b >> 16;
+  uintptr_t end = ((uintptr_t) b + total - 1) >> 16;
+  for (; pg <= end; pg++) {
+    void **leaf;
+    if ((pg >> 16) >= 65536) return;
+    leaf = __atomic_load_n ((void ***) &m9_map_root[pg >> 16], __ATOMIC_ACQUIRE);
+    if (leaf == NULL) {
+      void **fresh = calloc (65536, sizeof (void *)), **seen = NULL;
+      if (fresh == NULL) return;
+      if (__atomic_compare_exchange_n ((void ***) &m9_map_root[pg >> 16], &seen, fresh,
+                                       0, __ATOMIC_RELEASE, __ATOMIC_ACQUIRE))
+        leaf = fresh;
+      else { free (fresh); leaf = seen; }
+    }
+    __atomic_store_n ((m9_pool_block **) &leaf[pg & 65535], v, __ATOMIC_RELEASE);
+  }
+}
+
+/* m9_blk_new answers a block with room for cap octets, mapped.
+   m9_blk_free takes it out of the map and gives it back. */
+static size_t m9_blk_total (size_t cap)
+{
+  return (sizeof (m9_pool_block) + cap + M9_BLK_PAGE - 1) & ~(M9_BLK_PAGE - 1);
+}
+
+static m9_pool_block *m9_blk_new (size_t cap)
+{
+  size_t total = m9_blk_total (cap);
+  void *p = NULL;
+#ifdef _WIN32
+  p = _aligned_malloc (total, M9_BLK_PAGE);
+#else
+  if (posix_memalign (&p, M9_BLK_PAGE, total) != 0) p = NULL;
+#endif
+  if (p != NULL) m9_map_set (p, total, p);
+  return p;
+}
+
+static void m9_blk_free (m9_pool_block *b)
+{
+  m9_map_set (b, m9_blk_total (b->cap), NULL);
+#ifdef _WIN32
+  _aligned_free (b);
+#else
+  free (b);
+#endif
+}
+
 static m9_lock_t m9_reg_lock = M9_LOCK_INIT;
 static m9_pool_block *m9_reg_head = NULL;
 

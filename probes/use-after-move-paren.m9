@@ -1,4 +1,4 @@
-(* EXPECT: use of s after it was moved at line 18 (par 4.2) *)
+(* EXPECT: use of s after it was moved to t at line 18 *)
 (* A move is a move in parentheses too (2026-10-11).  `t := (s)' left s
    usable on the M9 side, so two names owned one object, while the
    Pascal twin stripped the parentheses and refused the next use (found

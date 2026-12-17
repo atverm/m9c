@@ -1,0 +1,93 @@
+  proc GfConstOverConst.Label (SLICE OF <u8>)
+34:    param n : I64
+36:    case n
+37:    arm
+37:      t1 := lit
+37:      return t1
+38:    arm
+38:      t2 := lit
+38:      return t2
+39:    arm
+39:      t3 := lit
+39:      return t3
+40:    arm   ; ELSE
+40:      t4 := lit
+40:      return t4
+36:    endcase
+  endproc
+  proc GfConstOverConst.Local (I64)
+    global const More : 
+49:    return More
+  endproc
+  proc GfConstOverConst.Run (<void>)
+    local out : SLICE OF <u8>
+55:    t1 := lit
+    global const Cells : 
+55:    t2 := call Fmt.I64Str (Cells) : SLICE OF <u8>   ; proc
+55:    t3 := alloc frame (t1, t2)   ; concat
+55:    t4 := lit
+55:    t5 := alloc frame (t3, t4)   ; concat
+    global const Half : 
+55:    t6 := call Fmt.I64Str (Half) : SLICE OF <u8>   ; proc
+55:    t7 := alloc frame (t5, t6)   ; concat
+55:    out := t7
+56:    t8 := lit
+56:    t9 := alloc frame (out, t8)   ; concat
+    global const Neg : 
+56:    t10 := call Fmt.I64Str (Neg) : SLICE OF <u8>   ; proc
+56:    t11 := alloc frame (t9, t10)   ; concat
+56:    t12 := lit
+56:    t13 := alloc frame (t11, t12)   ; concat
+    global const Back : 
+56:    t14 := call Fmt.I64Str (Back) : SLICE OF <u8>   ; proc
+56:    t15 := alloc frame (t13, t14)   ; concat
+56:    out := t15
+57:    t16 := lit
+57:    t17 := alloc frame (out, t16)   ; concat
+    global const Deep : 
+57:    t18 := call Fmt.I64Str (Deep) : SLICE OF <u8>   ; proc
+57:    t19 := alloc frame (t17, t18)   ; concat
+57:    t20 := lit
+57:    t21 := alloc frame (t19, t20)   ; concat
+    global const Area : 
+57:    t22 := call Fmt.Short (Area) : SLICE OF <u8>   ; proc
+57:    t23 := alloc frame (t21, t22)   ; concat
+57:    out := t23
+58:    t24 := lit
+58:    t25 := alloc frame (out, t24)   ; concat
+    global const Text2 : 
+58:    t26 := alloc frame (t25, Text2)   ; concat
+58:    t27 := lit
+58:    t28 := alloc frame (t26, t27)   ; concat
+    global module board : ARRAY 576 OF I64
+58:    calc board   ; LEN
+58:    t29 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+58:    t30 := alloc frame (t28, t29)   ; concat
+58:    out := t30
+59:    t31 := lit
+59:    t32 := alloc frame (out, t31)   ; concat
+59:    t33 := call GfConstOverConst.Label (#) : SLICE OF <u8>   ; proc
+59:    t34 := alloc frame (t32, t33)   ; concat
+59:    t35 := lit
+59:    t36 := alloc frame (t34, t35)   ; concat
+59:    t37 := call GfConstOverConst.Local : I64   ; proc
+59:    t38 := call Fmt.I64Str (t37) : SLICE OF <u8>   ; proc
+59:    t39 := alloc frame (t36, t38)   ; concat
+59:    out := t39
+60:    t40 := lit
+60:    t41 := alloc frame (out, t40)   ; concat
+    global const Rows : 
+60:    t42 := call Fmt.I64Str (Rows) : SLICE OF <u8>   ; proc
+60:    t43 := alloc frame (t41, t42)   ; concat
+60:    out := t43
+    global const Dflt : 
+61:    if Dflt
+61:      t44 := lit
+61:      t45 := alloc frame (out, t44)   ; concat
+61:      out := t45
+61:    end
+62:    call Io.WriteLineUtf (out)   ; proc
+  endproc
+  proc GfConstOverConst body (<void>)
+66:    call GfConstOverConst.Run   ; proc
+  endproc

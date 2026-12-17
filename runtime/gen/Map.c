@@ -10578,7 +10578,7 @@ static void Map_Markers (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, M
 
 void Map_NaturalEarth (double lon, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10603,7 +10603,7 @@ L_ret: ;
 
 void Map_NaturalEarthInverse (double x, double y, double *lon, double *lat, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10647,7 +10647,7 @@ L_ret: ;
 
 void Map_PlateCarree (double lon, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10664,7 +10664,7 @@ L_ret: ;
 
 void Map_PlateCarreeInverse (double x, double y, double *lon, double *lat, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10681,7 +10681,7 @@ L_ret: ;
 
 Map_Window Map_Globe (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10705,7 +10705,7 @@ L_ret: ;
 
 Map_Spec Map_Default (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -10748,7 +10748,7 @@ L_ret: ;
 
 bool Map_Range (Map_Scale *scale, m9_gd2_double values, double *lo, double *hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -10840,7 +10840,7 @@ L_ret: ;
 
 m9_sl_UTF8 Map_Render (Map_Spec *spec, m9_sl_F64 lons, m9_sl_F64 lats, m9_gd2_double values, m9_sl_Map_Marker markers, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11115,7 +11115,7 @@ L_ret: ;
 
 m9_sl_BYTE Map_Warp (m9_pool *pool, m9_sl_BYTE rgb, int64_t w, int64_t h, Map_Unprojection unproj, double lon0, double x0, double x1, double y0_, double y1_, int64_t outW, int64_t outH, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -11269,7 +11269,7 @@ L_ret: ;
 
 int64_t Map_CoastLines (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11289,7 +11289,7 @@ L_ret: ;
 
 int64_t Map_CoastPoints (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11309,7 +11309,7 @@ L_ret: ;
 
 void Map_CoastPoint (int64_t i, double *lon, double *lat, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11332,7 +11332,7 @@ L_ret: ;
 
 static double Map_Px (double phi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11359,7 +11359,7 @@ L_ret: ;
 
 static double Map_Py (double phi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11388,7 +11388,7 @@ L_ret: ;
 
 static double Map_Dy (double phi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11415,7 +11415,7 @@ L_ret: ;
 
 static bool Map_Finite (double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11442,7 +11442,7 @@ L_ret: ;
 
 static double Map_Shift (Map_Spec *spec, double lon, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11471,7 +11471,7 @@ L_ret: ;
 
 static void Map_ProjectRel (Map_Spec *spec, double rel, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11496,7 +11496,7 @@ L_ret: ;
 
 static void Map_Project (Map_Spec *spec, double lon, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11516,7 +11516,7 @@ L_ret: ;
 
 static void Map_Place (Map_Spec *spec, Map_Geo *g, double lon, double lat, double *px, double *py, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11537,7 +11537,7 @@ L_ret: ;
 
 static bool Map_InLon (Map_Window *win, double lon, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11571,7 +11571,7 @@ L_ret: ;
 
 static bool Map_Inside (Map_Window *win, double lon, double lat, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11596,7 +11596,7 @@ L_ret: ;
 
 static double Map_LonSpan (Map_Window *win, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11620,7 +11620,7 @@ L_ret: ;
 
 static void Map_Edge (Map_Spec *spec, bool whole, double lon, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11642,7 +11642,7 @@ L_ret: ;
 
 static int64_t Map_Outline (Map_Spec *spec, m9_sl_F64 *xs, m9_sl_F64 *ys, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11790,7 +11790,7 @@ L_ret: ;
 
 static void Map_Esc (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11801,26 +11801,26 @@ static void Map_Esc (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 t, m9_stat
   for (int64_t m9t1i = 0; m9t1i < m9t1s.len; ) { c = m9_utf_next (m9t1s, &m9t1i);
     M9_YCHK ();
     if ((c == 38u)) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s23, 5 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s23, 5 }), err);
       if (err->exc) { m9ln = 2200; goto L_ret; };
     } else {
       if ((c == 60u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s24, 4 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s24, 4 }), err);
         if (err->exc) { m9ln = 2201; goto L_ret; };
     } else {
       if ((c == 62u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s25, 4 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s25, 4 }), err);
         if (err->exc) { m9ln = 2202; goto L_ret; };
     } else {
       if ((c == 34u)) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s26, 6 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s26, 6 }), err);
         if (err->exc) { m9ln = 2203; goto L_ret; };
     } else {
       if (((int64_t)(c) < INT64_C(32))) {
-        DynStr_AppendChar (d, d_pool, 32u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 32u, err);
         if (err->exc) { m9ln = 2204; goto L_ret; };
     } else {
-      DynStr_AppendChar (d, d_pool, c, err);
+      DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), c, err);
       if (err->exc) { m9ln = 2205; goto L_ret; };
     } } } } }
   } }
@@ -11834,7 +11834,7 @@ L_ret: ;
 
 static void Map_Num (DynStr_DString * *d, m9_pool *d_pool, double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11845,7 +11845,7 @@ static void Map_Num (DynStr_DString * *d, m9_pool *d_pool, double v, m9_state *e
   }
   { __typeof__(Fmt_FixedUtf (v, INT64_C(1), err)) m9a5 = Fmt_FixedUtf (v, INT64_C(1), err);
     if (err->exc) { m9ln = 2214; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a5, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a5, err);
   if (err->exc) { m9ln = 2214; goto L_ret; };
   }
 L_ret: ;
@@ -11858,7 +11858,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Map_Pretty (double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11906,24 +11906,24 @@ L_ret: ;
 
 static void Map_Pt (DynStr_DString * *d, m9_pool *d_pool, bool first, double px, double py, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Map.Pt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if (first) {
-    DynStr_AppendChar (d, d_pool, 77u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 77u, err);
     if (err->exc) { m9ln = 2235; goto L_ret; };
   } else {
-    DynStr_AppendChar (d, d_pool, 76u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 76u, err);
     if (err->exc) { m9ln = 2235; goto L_ret; };
   }
-  Map_Num (d, d_pool, px, err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), px, err);
   if (err->exc) { m9ln = 2236; goto L_ret; };
-  DynStr_AppendChar (d, d_pool, 32u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 32u, err);
   if (err->exc) { m9ln = 2237; goto L_ret; };
-  Map_Num (d, d_pool, py, err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), py, err);
   if (err->exc) { m9ln = 2238; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -11935,33 +11935,33 @@ L_ret: ;
 
 static void Map_Rect (DynStr_DString * *d, m9_pool *d_pool, double x, double y, double w, double h, m9_sl_UTF8 fill, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Map.Rect"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s28, 9 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s28, 9 }), err);
   if (err->exc) { m9ln = 2244; goto L_ret; };
-  Map_Num (d, d_pool, x, err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), x, err);
   if (err->exc) { m9ln = 2244; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s29, 5 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s29, 5 }), err);
   if (err->exc) { m9ln = 2245; goto L_ret; };
-  Map_Num (d, d_pool, y, err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), y, err);
   if (err->exc) { m9ln = 2245; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s30, 9 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s30, 9 }), err);
   if (err->exc) { m9ln = 2246; goto L_ret; };
-  Map_Num (d, d_pool, w, err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), w, err);
   if (err->exc) { m9ln = 2246; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s31, 10 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s31, 10 }), err);
   if (err->exc) { m9ln = 2247; goto L_ret; };
-  Map_Num (d, d_pool, h, err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), h, err);
   if (err->exc) { m9ln = 2247; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s32, 8 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s32, 8 }), err);
   if (err->exc) { m9ln = 2248; goto L_ret; };
-  DynStr_Append (d, d_pool, fill, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), fill, err);
   if (err->exc) { m9ln = 2248; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s33, 3 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s33, 3 }), err);
   if (err->exc) { m9ln = 2249; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -11973,7 +11973,7 @@ L_ret: ;
 
 static void Map_OutlinePath (DynStr_DString * *d, m9_pool *d_pool, Map_Geo *g, m9_sl_F64 xs, m9_sl_F64 ys, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -11996,12 +11996,12 @@ static void Map_OutlinePath (DynStr_DString * *d, m9_pool *d_pool, Map_Geo *g, m
       if (err->exc) { m9ln = 2263; goto L_ret; };
       py = m9v;
     }
-    Map_Pt (d, d_pool, (k == INT64_C(0)), px, py, err);
+    Map_Pt (d, m9_pool_of ((const void *) ((*d)), d_pool), (k == INT64_C(0)), px, py, err);
     if (err->exc) { m9ln = 2264; goto L_ret; };
     if ((uint64_t) m9t1to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
-  DynStr_AppendChar (d, d_pool, 90u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 90u, err);
   if (err->exc) { m9ln = 2266; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -12013,7 +12013,7 @@ L_ret: ;
 
 static void Map_Image (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_Geo *g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12032,27 +12032,27 @@ static void Map_Image (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map
   px1 = (((((*spec).backdrop.x1 - (*g).x0)) / (((*g).x1 - (*g).x0))) * (*g).w);
   py0 = ((*g).top + (((((*g).y1_ - (*spec).backdrop.y1_)) / (((*g).y1_ - (*g).y0_))) * (*g).h));
   py1 = ((*g).top + (((((*g).y1_ - (*spec).backdrop.y0_)) / (((*g).y1_ - (*g).y0_))) * (*g).h));
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s34, 13 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s34, 13 }), err);
   if (err->exc) { m9ln = 2279; goto L_ret; };
-  Map_Esc (d, d_pool, (*spec).backdrop.href, err);
+  Map_Esc (d, m9_pool_of ((const void *) ((*d)), d_pool), (*spec).backdrop.href, err);
   if (err->exc) { m9ln = 2280; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s35, 5 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s35, 5 }), err);
   if (err->exc) { m9ln = 2281; goto L_ret; };
-  Map_Num (d, d_pool, px0, err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), px0, err);
   if (err->exc) { m9ln = 2281; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s36, 5 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s36, 5 }), err);
   if (err->exc) { m9ln = 2282; goto L_ret; };
-  Map_Num (d, d_pool, py0, err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), py0, err);
   if (err->exc) { m9ln = 2282; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s37, 9 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s37, 9 }), err);
   if (err->exc) { m9ln = 2283; goto L_ret; };
-  Map_Num (d, d_pool, (px1 - px0), err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), (px1 - px0), err);
   if (err->exc) { m9ln = 2283; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s38, 10 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s38, 10 }), err);
   if (err->exc) { m9ln = 2284; goto L_ret; };
-  Map_Num (d, d_pool, (py1 - py0), err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), (py1 - py0), err);
   if (err->exc) { m9ln = 2284; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s39, 30 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s39, 30 }), err);
   if (err->exc) { m9ln = 2285; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -12064,7 +12064,7 @@ L_ret: ;
 
 static void Map_Line (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_Geo *g, m9_sl_F64 lons, m9_sl_F64 lats, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12118,7 +12118,7 @@ static void Map_Line (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_
       if (err->exc) { m9ln = 2306; goto L_ret; };
       }
       }
-      Map_Pt (d, d_pool, (!open), px, py, err);
+      Map_Pt (d, m9_pool_of ((const void *) ((*d)), d_pool), (!open), px, py, err);
       if (err->exc) { m9ln = 2307; goto L_ret; };
       open = true;
     } else {
@@ -12139,7 +12139,7 @@ L_ret: ;
 
 static void Map_Coast (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_Geo *g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12152,7 +12152,7 @@ static void Map_Coast (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map
   int64_t n = 0; (void) n;
   m9_sl_F64 lons = {0}; (void) lons;
   m9_sl_F64 lats = {0}; (void) lats;
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s40, 100 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s40, 100 }), err);
   if (err->exc) { m9ln = 2323; goto L_ret; };
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
@@ -12198,12 +12198,12 @@ static void Map_Coast (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map
       if ((uint64_t) m9t2to - (uint64_t) k < (uint64_t) 1) break;
       k += 1;
     } }
-    Map_Line (d, d_pool, spec, g, lons, lats, n, err);
+    Map_Line (d, m9_pool_of ((const void *) ((*d)), d_pool), spec, g, lons, lats, n, err);
     if (err->exc) { m9ln = 2334; goto L_ret; };
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s41, 3 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s41, 3 }), err);
   if (err->exc) { m9ln = 2336; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -12215,7 +12215,7 @@ L_ret: ;
 
 static void Map_Graticule (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_Geo *g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12230,7 +12230,7 @@ static void Map_Graticule (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec,
   if (((*spec).graticule <= 0.0)) {
     goto L_ret;
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s42, 76 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s42, 76 }), err);
   if (err->exc) { m9ln = 2350; goto L_ret; };
   n = INT64_C(91);
   { __typeof__(lons) m9v = M9_POOL_SL (m9_sl_F64, double, err->res, n, err);
@@ -12260,7 +12260,7 @@ static void Map_Graticule (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec,
         if ((uint64_t) m9t2to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
       } }
-      Map_Line (d, d_pool, spec, g, lons, lats, n, err);
+      Map_Line (d, m9_pool_of ((const void *) ((*d)), d_pool), spec, g, lons, lats, n, err);
       if (err->exc) { m9ln = 2361; goto L_ret; };
     }
     lon = (lon + (*spec).graticule);
@@ -12291,12 +12291,12 @@ static void Map_Graticule (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec,
         if ((uint64_t) m9t3to - (uint64_t) k < (uint64_t) 1) break;
         k += 1;
       } }
-      Map_Line (d, d_pool, spec, g, lons, lats, n, err);
+      Map_Line (d, m9_pool_of ((const void *) ((*d)), d_pool), spec, g, lons, lats, n, err);
       if (err->exc) { m9ln = 2375; goto L_ret; };
     }
     lat = (lat + (*spec).graticule);
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s43, 3 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s43, 3 }), err);
   if (err->exc) { m9ln = 2379; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -12308,7 +12308,7 @@ L_ret: ;
 
 static int64_t Map_Level (Map_Scale *scale, double lo, double hi, double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12378,7 +12378,7 @@ L_ret: ;
 
 static m9_sl_F64 Map_Edges (m9_sl_F64 centres, m9_sl_UTF8 what, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -12452,7 +12452,7 @@ L_ret: ;
 
 static void Map_Cell (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_Geo *g, m9_sl_F64 lonE, m9_sl_F64 latE, int64_t r, int64_t c0, int64_t c1, m9_sl_UTF8 fill, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12461,29 +12461,29 @@ static void Map_Cell (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_
   int64_t c = 0; (void) c;
   double px = 0; (void) px;
   double py = 0; (void) py;
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s46, 12 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s46, 12 }), err);
   if (err->exc) { m9ln = 2467; goto L_ret; };
-  DynStr_Append (d, d_pool, fill, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), fill, err);
   if (err->exc) { m9ln = 2468; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s47, 16 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s47, 16 }), err);
   if (err->exc) { m9ln = 2469; goto L_ret; };
   { __typeof__(Fmt_FixedUtf ((*spec).scale.alpha, INT64_C(2), err)) m9a13 = Fmt_FixedUtf ((*spec).scale.alpha, INT64_C(2), err);
     if (err->exc) { m9ln = 2470; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a13, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a13, err);
   if (err->exc) { m9ln = 2470; goto L_ret; };
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s48, 10 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s48, 10 }), err);
   if (err->exc) { m9ln = 2471; goto L_ret; };
-  DynStr_Append (d, d_pool, fill, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), fill, err);
   if (err->exc) { m9ln = 2472; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s49, 18 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s49, 18 }), err);
   if (err->exc) { m9ln = 2473; goto L_ret; };
   { __typeof__(Fmt_FixedUtf ((*spec).scale.alpha, INT64_C(2), err)) m9a14 = Fmt_FixedUtf ((*spec).scale.alpha, INT64_C(2), err);
     if (err->exc) { m9ln = 2474; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a14, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a14, err);
   if (err->exc) { m9ln = 2474; goto L_ret; };
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s50, 24 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s50, 24 }), err);
   if (err->exc) { m9ln = 2475; goto L_ret; };
   { __typeof__(c) m9t1to;
   c = c0;
@@ -12499,7 +12499,7 @@ static void Map_Cell (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_
     if (err->exc) { m9ln = 2477; goto L_ret; };
     }
     }
-    Map_Pt (d, d_pool, (c == c0), px, py, err);
+    Map_Pt (d, m9_pool_of ((const void *) ((*d)), d_pool), (c == c0), px, py, err);
     if (err->exc) { m9ln = 2478; goto L_ret; };
     if ((uint64_t) m9t1to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
@@ -12518,12 +12518,12 @@ static void Map_Cell (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_
     if (err->exc) { m9ln = 2481; goto L_ret; };
     }
     }
-    Map_Pt (d, d_pool, false, px, py, err);
+    Map_Pt (d, m9_pool_of ((const void *) ((*d)), d_pool), false, px, py, err);
     if (err->exc) { m9ln = 2482; goto L_ret; };
     if ((uint64_t) c - (uint64_t) m9t2to < (uint64_t) 1) break;
     c += -1;
   } }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s51, 4 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s51, 4 }), err);
   if (err->exc) { m9ln = 2484; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -12535,7 +12535,7 @@ L_ret: ;
 
 static bool Map_CellShown (Map_Spec *spec, double lon0, double lon1, double lat0, double lat1, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12575,7 +12575,7 @@ L_ret: ;
 
 static void Map_Heat (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_Geo *g, m9_sl_F64 lons, m9_sl_F64 lats, m9_gd2_double values, double lo, double hi, m9_sl_m9_sl_UTF8 fills, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12596,7 +12596,7 @@ static void Map_Heat (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_
     if (err->exc) { m9ln = 2510; goto L_ret; };
     latE = m9v;
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s54, 13 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s54, 13 }), err);
   if (err->exc) { m9ln = 2511; goto L_ret; };
   { __typeof__(r) m9t1to;
   r = INT64_C(0);
@@ -12636,7 +12636,7 @@ static void Map_Heat (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_
             if (err->exc) { m9ln = 2521; goto L_ret; };
           { __typeof__((*(m9_sl_UTF8 *) m9_at (fills.p, run, fills.len, sizeof (m9_sl_UTF8), err))) m9a25 = (*(m9_sl_UTF8 *) m9_at (fills.p, run, fills.len, sizeof (m9_sl_UTF8), err));
             if (err->exc) { m9ln = 2521; goto L_ret; };
-          Map_Cell (d, d_pool, spec, g, lonE, latE, r, c0, m9a24, m9a25, err);
+          Map_Cell (d, m9_pool_of ((const void *) ((*d)), d_pool), spec, g, lonE, latE, r, c0, m9a24, m9a25, err);
           if (err->exc) { m9ln = 2521; goto L_ret; };
           }
           }
@@ -12652,7 +12652,7 @@ static void Map_Heat (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_
         if (err->exc) { m9ln = 2526; goto L_ret; };
       { __typeof__((*(m9_sl_UTF8 *) m9_at (fills.p, run, fills.len, sizeof (m9_sl_UTF8), err))) m9a27 = (*(m9_sl_UTF8 *) m9_at (fills.p, run, fills.len, sizeof (m9_sl_UTF8), err));
         if (err->exc) { m9ln = 2526; goto L_ret; };
-      Map_Cell (d, d_pool, spec, g, lonE, latE, r, c0, m9a26, m9a27, err);
+      Map_Cell (d, m9_pool_of ((const void *) ((*d)), d_pool), spec, g, lonE, latE, r, c0, m9a26, m9a27, err);
       if (err->exc) { m9ln = 2526; goto L_ret; };
       }
       }
@@ -12660,7 +12660,7 @@ static void Map_Heat (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_
     if ((uint64_t) m9t1to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s55, 4 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s55, 4 }), err);
   if (err->exc) { m9ln = 2528; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -12672,7 +12672,7 @@ L_ret: ;
 
 static void Map_Legend (DynStr_DString * *d, m9_pool *d_pool, Map_Geo *g, double lo, double hi, m9_sl_m9_sl_UTF8 fills, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12693,43 +12693,43 @@ static void Map_Legend (DynStr_DString * *d, m9_pool *d_pool, Map_Geo *g, double
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at (fills.p, k, fills.len, sizeof (m9_sl_UTF8), err))) m9a28 = (*(m9_sl_UTF8 *) m9_at (fills.p, k, fills.len, sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 2544; goto L_ret; };
-    Map_Rect (d, d_pool, (x + ((double)(k) * w)), y, (w + 0.3), 7.0, m9a28, err);
+    Map_Rect (d, m9_pool_of ((const void *) ((*d)), d_pool), (x + ((double)(k) * w)), y, (w + 0.3), 7.0, m9a28, err);
     if (err->exc) { m9ln = 2544; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s56, 9 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s56, 9 }), err);
   if (err->exc) { m9ln = 2546; goto L_ret; };
-  Map_Num (d, d_pool, x, err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), x, err);
   if (err->exc) { m9ln = 2546; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s57, 5 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s57, 5 }), err);
   if (err->exc) { m9ln = 2547; goto L_ret; };
-  Map_Num (d, d_pool, (y + 17.0), err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), (y + 17.0), err);
   if (err->exc) { m9ln = 2547; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s58, 28 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s58, 28 }), err);
   if (err->exc) { m9ln = 2548; goto L_ret; };
   { __typeof__(Map_Pretty (lo, err)) m9a29 = Map_Pretty (lo, err);
     if (err->exc) { m9ln = 2549; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a29, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a29, err);
   if (err->exc) { m9ln = 2549; goto L_ret; };
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s59, 16 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s59, 16 }), err);
   if (err->exc) { m9ln = 2550; goto L_ret; };
-  Map_Num (d, d_pool, (x + 160.0), err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), (x + 160.0), err);
   if (err->exc) { m9ln = 2550; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s60, 5 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s60, 5 }), err);
   if (err->exc) { m9ln = 2551; goto L_ret; };
-  Map_Num (d, d_pool, (y + 17.0), err);
+  Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), (y + 17.0), err);
   if (err->exc) { m9ln = 2551; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s61, 46 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s61, 46 }), err);
   if (err->exc) { m9ln = 2552; goto L_ret; };
   { __typeof__(Map_Pretty (hi, err)) m9a30 = Map_Pretty (hi, err);
     if (err->exc) { m9ln = 2553; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a30, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a30, err);
   if (err->exc) { m9ln = 2553; goto L_ret; };
   }
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s62, 7 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s62, 7 }), err);
   if (err->exc) { m9ln = 2554; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -12741,7 +12741,7 @@ L_ret: ;
 
 static void Map_Markers (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, Map_Geo *g, m9_sl_Map_Marker markers, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -12771,15 +12771,15 @@ static void Map_Markers (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, M
       if (err->exc) { m9ln = 2566; goto L_ret; };
       }
       }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s63, 12 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s63, 12 }), err);
       if (err->exc) { m9ln = 2567; goto L_ret; };
-      Map_Num (d, d_pool, px, err);
+      Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), px, err);
       if (err->exc) { m9ln = 2567; goto L_ret; };
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s64, 6 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s64, 6 }), err);
       if (err->exc) { m9ln = 2568; goto L_ret; };
-      Map_Num (d, d_pool, py, err);
+      Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), py, err);
       if (err->exc) { m9ln = 2568; goto L_ret; };
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s65, 14 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s65, 14 }), err);
       if (err->exc) { m9ln = 2569; goto L_ret; };
       { __typeof__((*(Map_Marker *) m9_at (markers.p, i, markers.len, sizeof (Map_Marker), err)).colour) m9a35 = (*(Map_Marker *) m9_at (markers.p, i, markers.len, sizeof (Map_Marker), err)).colour;
         if (err->exc) { m9ln = 2570; goto L_ret; };
@@ -12788,43 +12788,43 @@ static void Map_Markers (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, M
       if (m9t3) {
         { __typeof__((*(Map_Marker *) m9_at (markers.p, i, markers.len, sizeof (Map_Marker), err)).colour) m9a36 = (*(Map_Marker *) m9_at (markers.p, i, markers.len, sizeof (Map_Marker), err)).colour;
           if (err->exc) { m9ln = 2570; goto L_ret; };
-        Map_Esc (d, d_pool, m9a36, err);
+        Map_Esc (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a36, err);
         if (err->exc) { m9ln = 2570; goto L_ret; };
         }
       } else {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s66, 7 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s66, 7 }), err);
         if (err->exc) { m9ln = 2571; goto L_ret; };
       } }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s67, 42 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s67, 42 }), err);
       if (err->exc) { m9ln = 2572; goto L_ret; };
       { __typeof__((*(Map_Marker *) m9_at (markers.p, i, markers.len, sizeof (Map_Marker), err)).label) m9a37 = (*(Map_Marker *) m9_at (markers.p, i, markers.len, sizeof (Map_Marker), err)).label;
         if (err->exc) { m9ln = 2573; goto L_ret; };
-      Map_Esc (d, d_pool, m9a37, err);
+      Map_Esc (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a37, err);
       if (err->exc) { m9ln = 2573; goto L_ret; };
       }
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s68, 17 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s68, 17 }), err);
       if (err->exc) { m9ln = 2574; goto L_ret; };
       { __typeof__((*(Map_Marker *) m9_at (markers.p, i, markers.len, sizeof (Map_Marker), err)).label) m9a38 = (*(Map_Marker *) m9_at (markers.p, i, markers.len, sizeof (Map_Marker), err)).label;
         if (err->exc) { m9ln = 2575; goto L_ret; };
       bool m9t4 = (Text_BLen (m9a38, err) > INT64_C(0));
       if (err->exc) { m9ln = 2575; goto L_ret; };
       if (m9t4) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s69, 9 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s69, 9 }), err);
         if (err->exc) { m9ln = 2576; goto L_ret; };
-        Map_Num (d, d_pool, (px + 9.0), err);
+        Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), (px + 9.0), err);
         if (err->exc) { m9ln = 2576; goto L_ret; };
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s70, 5 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s70, 5 }), err);
         if (err->exc) { m9ln = 2577; goto L_ret; };
-        Map_Num (d, d_pool, (py + 4.0), err);
+        Map_Num (d, m9_pool_of ((const void *) ((*d)), d_pool), (py + 4.0), err);
         if (err->exc) { m9ln = 2577; goto L_ret; };
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s71, 123 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s71, 123 }), err);
         if (err->exc) { m9ln = 2578; goto L_ret; };
         { __typeof__((*(Map_Marker *) m9_at (markers.p, i, markers.len, sizeof (Map_Marker), err)).label) m9a39 = (*(Map_Marker *) m9_at (markers.p, i, markers.len, sizeof (Map_Marker), err)).label;
           if (err->exc) { m9ln = 2579; goto L_ret; };
-        Map_Esc (d, d_pool, m9a39, err);
+        Map_Esc (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a39, err);
         if (err->exc) { m9ln = 2579; goto L_ret; };
         }
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s72, 7 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s72, 7 }), err);
         if (err->exc) { m9ln = 2580; goto L_ret; };
       } }
     } } }

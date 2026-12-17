@@ -1,0 +1,64 @@
+  proc R9PoolIntoVarRec.Read (<void>)
+16:    param VAR scratch : POOL
+16:    param VAR a : R9PoolIntoVarRec.Arr   ; pool
+    local i : I64
+    local t : SLICE OF I64
+19:    t1 := alloc pool scratch : SLICE OF I64   ; NEW
+19:    t := t1
+20:    i := calc # (#)   ; FOR
+20:    loop   ; FOR
+20:      if #
+20:        store t^[] := i : I64
+20:      else
+20:        exit
+20:      end
+20:    endloop
+21:    store a.sv := t : SLICE OF I64
+22:    store a.n := # : I64
+  endproc
+  proc R9PoolIntoVarRec.Fill (<void>)
+    local sp : POOL
+    global module g : R9PoolIntoVarRec.Arr
+28:    call R9PoolIntoVarRec.Read -,module (sp, g)   ; proc
+  endproc
+  proc R9PoolIntoVarRec.Churn (<void>)
+    local i : I64
+    local t : SLICE OF <u8>
+    local xs : SLICE OF I64
+    local cp : POOL
+34:    t1 := alloc pool cp : SLICE OF I64   ; NEW
+34:    xs := t1
+35:    i := calc # (#)   ; FOR
+35:    loop   ; FOR
+35:      if #
+35:        store xs^[] := # : I64
+35:      else
+35:        exit
+35:      end
+35:    endloop
+36:    i := calc # (#)   ; FOR
+36:    loop   ; FOR
+36:      if #
+36:        t2 := lit
+36:        t3 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+36:        t4 := alloc frame (t2, t3)   ; concat
+36:        t := t4
+36:      else
+36:        exit
+36:      end
+36:    endloop
+37:    call Io.WriteLineUtf (t)   ; proc
+  endproc
+  proc R9PoolIntoVarRec body (<void>)
+40:    try
+41:      call R9PoolIntoVarRec.Fill   ; proc
+42:      call R9PoolIntoVarRec.Churn   ; proc
+      global module g : R9PoolIntoVarRec.Arr
+43:      t1 := load g^.sv[] : I64
+43:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+43:      call Io.WriteLineUtf (t2)   ; proc
+45:    handler   ; IndexError
+45:      t3 := lit
+45:      call Io.WriteLineUtf (t3)   ; proc
+40:    endtry
+  endproc

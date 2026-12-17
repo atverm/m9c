@@ -1,0 +1,35 @@
+MODULE CfRoVarCopy ;
+(* The core's interpreter finds nothing here (coregold).  A record is
+   copied whole into a VAR parameter from a read-only one.  Each slice
+   field is then given new storage before its elements are written:
+   the writes land in the new storage. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Col = RECORD name : STR ; at : I64 END ;
+  Run = RECORD cols : SLICE OF Col ; vals : SLICE OF F64 ; n : I64 END ;
+
+PROCEDURE Copy (VAR pool: POOL ; VAR dst: Run ; RO KEPT src: Run) RAISES IndexError =
+VAR i : I64 ;
+BEGIN
+  dst := src ;
+  dst.cols := NEW (pool, Col, LEN (src.cols)) ;
+  FOR i := 0 TO LEN (src.cols) - 1 DO dst.cols[i] := src.cols[i] END ;
+  dst.vals := NEW (pool, F64, LEN (src.vals)) ;
+  FOR i := 0 TO LEN (src.vals) - 1 DO dst.vals[i] := src.vals[i] + 1.0 END
+END Copy ;
+
+PROCEDURE Main () RAISES IndexError =
+VAR pool : POOL ; a, b : Run ;
+BEGIN
+  a.cols := NEW (pool, Col, 2) ; a.vals := NEW (pool, F64, 2) ; a.n := 2 ;
+  a.cols[0].name := 'x' ; a.cols[1].name := 'y' ;
+  Copy (pool, b, a) ;
+  Io.WriteLine (b.cols[1].name + ' ' + Fmt.Short (b.vals[0]))
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CfRoVarCopy.

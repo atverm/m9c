@@ -191,7 +191,7 @@ static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
 
 void Parse_InitUtf (Parse_Parser *p, m9_pool *p_pool, m9_sl_UTF8 src, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -216,7 +216,7 @@ L_ret: ;
 
 Ast_Node * Parse_File (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -238,7 +238,7 @@ Ast_Node * Parse_File (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state
       if (err->exc) { m9ln = 1985; goto L_ret; };
       u = m9v;
     }
-    Ast_Add (pool, &(n), err->res, u, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), u, err);
     if (err->exc) { m9ln = 1986; goto L_ret; };
     if (((u->kind == Ast_NProgram) && ((*p).cur.kind == Parse_TkMODULE))) {
       Parse_Rerr (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s0, 49 }), err);
@@ -276,7 +276,7 @@ L_ret: ;
 
 static bool Parse_InStops (int64_t sid, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -347,7 +347,7 @@ L_ret: ;
 
 static bool Parse_IsDeclStart (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -366,7 +366,7 @@ L_ret: ;
 
 static bool Parse_IsRelOp (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -385,7 +385,7 @@ L_ret: ;
 
 static bool Parse_IsAddOp (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -404,7 +404,7 @@ L_ret: ;
 
 static bool Parse_IsMulOp (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -423,7 +423,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Parse_OpText (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -550,7 +550,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Parse_Spell (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -654,7 +654,7 @@ L_ret: ;
 
 static void Parse_ErrAt (Parse_Parser *p, m9_pool *p_pool, int64_t ln, int64_t cl, m9_sl_UTF8 msg, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -697,7 +697,7 @@ L_ret: ;
 
 static void Parse_Rerr (Parse_Parser *p, m9_pool *p_pool, m9_sl_UTF8 msg, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -720,7 +720,7 @@ L_ret: ;
 
 static void Parse_Bump (Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -763,7 +763,7 @@ L_ret: ;
 
 static int64_t Parse_NxtKind (Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -809,7 +809,7 @@ L_ret: ;
 
 static void Parse_Expect (Parse_Parser *p, m9_pool *p_pool, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -840,7 +840,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Parse_TakeIdent (Parse_Parser *p, m9_pool *p_pool, m9_sl_UTF8 what, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -880,7 +880,7 @@ L_ret: ;
 
 static void Parse_Deeper (Parse_Parser *p, m9_pool *p_pool, int64_t by, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -911,7 +911,7 @@ L_ret: ;
 
 static Ast_Node * Parse_Nn (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, int64_t kind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -938,7 +938,7 @@ L_ret: ;
 
 static void Parse_Started (Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -966,7 +966,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PExpr (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -987,7 +987,7 @@ static Ast_Node * Parse_PExpr (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
     }
     Parse_Bump (p, p_pool, err);
     if (err->exc) { m9ln = 905; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, e, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), e, err);
     if (err->exc) { m9ln = 906; goto L_ret; };
     if (((*p).cur.kind == Parse_TkSOME)) {
       { __typeof__(t) m9v = Parse_Nn (pool, p, p_pool, Ast_NIsSome, err);
@@ -999,11 +999,11 @@ static Ast_Node * Parse_PExpr (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
       if (((*p).cur.kind == Parse_TkIdent)) {
         { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s39, 12 }), err)) m9a5 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s39, 12 }), err);
           if (err->exc) { m9ln = 913; goto L_ret; };
-        Ast_SetAUtf (pool, &(t), err->res, m9a5, err);
+        Ast_SetAUtf (pool, &(t), m9_pool_of ((const void *) (t), err->res), m9a5, err);
         if (err->exc) { m9ln = 913; goto L_ret; };
         }
       }
-      Ast_Add (pool, &(n), err->res, t, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), t, err);
       if (err->exc) { m9ln = 914; goto L_ret; };
     } else {
       if (((*p).cur.kind == Parse_TkNONE)) {
@@ -1014,12 +1014,12 @@ static Ast_Node * Parse_PExpr (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
         t->f1 = true;
         Parse_Bump (p, p_pool, err);
         if (err->exc) { m9ln = 918; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, t, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), t, err);
         if (err->exc) { m9ln = 919; goto L_ret; };
     } else {
       { __typeof__(Parse_PQualident (pool, p, p_pool, err)) m9a6 = Parse_PQualident (pool, p, p_pool, err);
         if (err->exc) { m9ln = 921; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a6, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a6, err);
       if (err->exc) { m9ln = 921; goto L_ret; };
       }
     } }
@@ -1046,7 +1046,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PType (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1097,7 +1097,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PStmtSeq (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, int64_t sid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1116,7 +1116,7 @@ static Ast_Node * Parse_PStmtSeq (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
     M9_YCHK ();
     { __typeof__(Parse_PStatement (pool, p, p_pool, err)) m9a7 = Parse_PStatement (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1514; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a7, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a7, err);
     if (err->exc) { m9ln = 1514; goto L_ret; };
     }
     if (((*p).cur.kind == Parse_TkSemi)) {
@@ -1181,7 +1181,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PDeclaration (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1207,7 +1207,7 @@ static Ast_Node * Parse_PDeclaration (m9_pool *pool, Parse_Parser *p, m9_pool *p
       }
       { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s42, 13 }), err)) m9a9 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s42, 13 }), err);
         if (err->exc) { m9ln = 1760; goto L_ret; };
-      Ast_SetAUtf (pool, &(d), err->res, m9a9, err);
+      Ast_SetAUtf (pool, &(d), m9_pool_of ((const void *) (d), err->res), m9a9, err);
       if (err->exc) { m9ln = 1760; goto L_ret; };
       }
       { __typeof__(at) m9v = Parse_PAttribOpt (pool, p, p_pool, err);
@@ -1219,23 +1219,23 @@ static Ast_Node * Parse_PDeclaration (m9_pool *pool, Parse_Parser *p, m9_pool *p
       if (((*p).cur.kind == Parse_TkLBrack)) {
         { __typeof__(Parse_PAggregate (pool, p, p_pool, err)) m9a10 = Parse_PAggregate (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1766; goto L_ret; };
-        Ast_Add (pool, &(d), err->res, m9a10, err);
+        Ast_Add (pool, &(d), m9_pool_of ((const void *) (d), err->res), m9a10, err);
         if (err->exc) { m9ln = 1766; goto L_ret; };
         }
       } else {
         { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a11 = Parse_PExpr (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1768; goto L_ret; };
-        Ast_Add (pool, &(d), err->res, m9a11, err);
+        Ast_Add (pool, &(d), m9_pool_of ((const void *) (d), err->res), m9a11, err);
         if (err->exc) { m9ln = 1768; goto L_ret; };
         }
       }
       if ((at != NULL)) {
-        Ast_Add (pool, &(d), err->res, at, err);
+        Ast_Add (pool, &(d), m9_pool_of ((const void *) (d), err->res), at, err);
         if (err->exc) { m9ln = 1770; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkSemi, err);
       if (err->exc) { m9ln = 1771; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, d, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), d, err);
       if (err->exc) { m9ln = 1772; goto L_ret; };
     }
     err->res = m9res;
@@ -1258,7 +1258,7 @@ static Ast_Node * Parse_PDeclaration (m9_pool *pool, Parse_Parser *p, m9_pool *p
         }
         { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s43, 9 }), err)) m9a12 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s43, 9 }), err);
           if (err->exc) { m9ln = 1780; goto L_ret; };
-        Ast_SetAUtf (pool, &(d), err->res, m9a12, err);
+        Ast_SetAUtf (pool, &(d), m9_pool_of ((const void *) (d), err->res), m9a12, err);
         if (err->exc) { m9ln = 1780; goto L_ret; };
         }
         if (((*p).cur.kind == Parse_TkEq)) {
@@ -1266,16 +1266,16 @@ static Ast_Node * Parse_PDeclaration (m9_pool *pool, Parse_Parser *p, m9_pool *p
           if (err->exc) { m9ln = 1782; goto L_ret; };
           { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a13 = Parse_PType (pool, p, p_pool, err);
             if (err->exc) { m9ln = 1783; goto L_ret; };
-          Ast_Add (pool, &(d), err->res, m9a13, err);
+          Ast_Add (pool, &(d), m9_pool_of ((const void *) (d), err->res), m9a13, err);
           if (err->exc) { m9ln = 1783; goto L_ret; };
           }
         } else {
-          Ast_Add (pool, &(d), err->res, NULL, err);
+          Ast_Add (pool, &(d), m9_pool_of ((const void *) (d), err->res), NULL, err);
           if (err->exc) { m9ln = 1785; goto L_ret; };
         }
         Parse_Expect (p, p_pool, Parse_TkSemi, err);
         if (err->exc) { m9ln = 1787; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, d, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), d, err);
         if (err->exc) { m9ln = 1788; goto L_ret; };
       }
       err->res = m9res;
@@ -1303,19 +1303,19 @@ static Ast_Node * Parse_PDeclaration (m9_pool *pool, Parse_Parser *p, m9_pool *p
         }
         { __typeof__(Parse_PIdentList (pool, p, p_pool, err)) m9a14 = Parse_PIdentList (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1800; goto L_ret; };
-        Ast_Add (pool, &(d), err->res, m9a14, err);
+        Ast_Add (pool, &(d), m9_pool_of ((const void *) (d), err->res), m9a14, err);
         if (err->exc) { m9ln = 1800; goto L_ret; };
         }
         Parse_Expect (p, p_pool, Parse_TkColon, err);
         if (err->exc) { m9ln = 1801; goto L_ret; };
         { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a15 = Parse_PType (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1802; goto L_ret; };
-        Ast_Add (pool, &(d), err->res, m9a15, err);
+        Ast_Add (pool, &(d), m9_pool_of ((const void *) (d), err->res), m9a15, err);
         if (err->exc) { m9ln = 1802; goto L_ret; };
         }
         Parse_Expect (p, p_pool, Parse_TkSemi, err);
         if (err->exc) { m9ln = 1803; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, d, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), d, err);
         if (err->exc) { m9ln = 1804; goto L_ret; };
       }
       err->res = m9res;
@@ -1338,7 +1338,7 @@ static Ast_Node * Parse_PDeclaration (m9_pool *pool, Parse_Parser *p, m9_pool *p
         }
         { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s44, 14 }), err)) m9a16 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s44, 14 }), err);
           if (err->exc) { m9ln = 1812; goto L_ret; };
-        Ast_SetAUtf (pool, &(d), err->res, m9a16, err);
+        Ast_SetAUtf (pool, &(d), m9_pool_of ((const void *) (d), err->res), m9a16, err);
         if (err->exc) { m9ln = 1812; goto L_ret; };
         }
         if (((*p).cur.kind == Parse_TkLParen)) {
@@ -1346,18 +1346,18 @@ static Ast_Node * Parse_PDeclaration (m9_pool *pool, Parse_Parser *p, m9_pool *p
           if (err->exc) { m9ln = 1814; goto L_ret; };
           { __typeof__(Parse_PFieldSeq (pool, p, p_pool, Parse_SRParen, err)) m9a17 = Parse_PFieldSeq (pool, p, p_pool, Parse_SRParen, err);
             if (err->exc) { m9ln = 1815; goto L_ret; };
-          Ast_Add (pool, &(d), err->res, m9a17, err);
+          Ast_Add (pool, &(d), m9_pool_of ((const void *) (d), err->res), m9a17, err);
           if (err->exc) { m9ln = 1815; goto L_ret; };
           }
           Parse_Expect (p, p_pool, Parse_TkRParen, err);
           if (err->exc) { m9ln = 1816; goto L_ret; };
         } else {
-          Ast_Add (pool, &(d), err->res, NULL, err);
+          Ast_Add (pool, &(d), m9_pool_of ((const void *) (d), err->res), NULL, err);
           if (err->exc) { m9ln = 1818; goto L_ret; };
         }
         Parse_Expect (p, p_pool, Parse_TkSemi, err);
         if (err->exc) { m9ln = 1820; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, d, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), d, err);
         if (err->exc) { m9ln = 1821; goto L_ret; };
       }
       err->res = m9res;
@@ -1397,7 +1397,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PBlock (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1414,7 +1414,7 @@ static Ast_Node * Parse_PBlock (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
   if (err->exc) { m9ln = 1595; goto L_ret; };
   { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SBlock, err)) m9a18 = Parse_PStmtSeq (pool, p, p_pool, Parse_SBlock, err);
     if (err->exc) { m9ln = 1596; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a18, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a18, err);
   if (err->exc) { m9ln = 1596; goto L_ret; };
   }
   if (((*p).cur.kind == Parse_TkEXCEPT)) {
@@ -1429,7 +1429,7 @@ static Ast_Node * Parse_PBlock (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
       M9_YCHK ();
       { __typeof__(Parse_PHandler (pool, p, p_pool, err)) m9a19 = Parse_PHandler (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1601; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a19, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a19, err);
       if (err->exc) { m9ln = 1601; goto L_ret; };
       }
     }
@@ -1443,10 +1443,10 @@ static Ast_Node * Parse_PBlock (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
     }
     { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err)) m9a20 = Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err);
       if (err->exc) { m9ln = 1607; goto L_ret; };
-    Ast_Add (pool, &(fin), err->res, m9a20, err);
+    Ast_Add (pool, &(fin), m9_pool_of ((const void *) (fin), err->res), m9a20, err);
     if (err->exc) { m9ln = 1607; goto L_ret; };
     }
-    Ast_Add (pool, &(n), err->res, fin, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), fin, err);
     if (err->exc) { m9ln = 1608; goto L_ret; };
   }
   Parse_Expect (p, p_pool, Parse_TkEND, err);
@@ -1470,7 +1470,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PDesignator (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1484,10 +1484,10 @@ static Ast_Node * Parse_PDesignator (m9_pool *pool, Parse_Parser *p, m9_pool *p_
   }
   { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s47, 4 }), err)) m9a21 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s47, 4 }), err);
     if (err->exc) { m9ln = 933; goto L_ret; };
-  Ast_SetAUtf (pool, &(n), err->res, m9a21, err);
+  Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a21, err);
   if (err->exc) { m9ln = 933; goto L_ret; };
   }
-  Parse_PSels (pool, p, p_pool, &(n), err->res, err);
+  Parse_PSels (pool, p, p_pool, &(n), m9_pool_of ((const void *) (n), err->res), err);
   if (err->exc) { m9ln = 934; goto L_ret; };
   err->res = m9res;
   m9ret = n;
@@ -1508,7 +1508,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PQualident (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1522,7 +1522,7 @@ static Ast_Node * Parse_PQualident (m9_pool *pool, Parse_Parser *p, m9_pool *p_p
   }
   { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s48, 4 }), err)) m9a22 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s48, 4 }), err);
     if (err->exc) { m9ln = 393; goto L_ret; };
-  Ast_SetAUtf (pool, &(n), err->res, m9a22, err);
+  Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a22, err);
   if (err->exc) { m9ln = 393; goto L_ret; };
   }
   if (((*p).cur.kind == Parse_TkDot)) {
@@ -1530,7 +1530,7 @@ static Ast_Node * Parse_PQualident (m9_pool *pool, Parse_Parser *p, m9_pool *p_p
     if (err->exc) { m9ln = 395; goto L_ret; };
     { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s49, 12 }), err)) m9a23 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s49, 12 }), err);
       if (err->exc) { m9ln = 396; goto L_ret; };
-    Ast_SetBUtf (pool, &(n), err->res, m9a23, err);
+    Ast_SetBUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a23, err);
     if (err->exc) { m9ln = 396; goto L_ret; };
     }
   }
@@ -1553,7 +1553,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PIdentList (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1572,10 +1572,10 @@ static Ast_Node * Parse_PIdentList (m9_pool *pool, Parse_Parser *p, m9_pool *p_p
   }
   { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s50, 4 }), err)) m9a24 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s50, 4 }), err);
     if (err->exc) { m9ln = 406; goto L_ret; };
-  Ast_SetAUtf (pool, &(id), err->res, m9a24, err);
+  Ast_SetAUtf (pool, &(id), m9_pool_of ((const void *) (id), err->res), m9a24, err);
   if (err->exc) { m9ln = 406; goto L_ret; };
   }
-  Ast_Add (pool, &(n), err->res, id, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), id, err);
   if (err->exc) { m9ln = 407; goto L_ret; };
   for (;;) {
     if (!(((*p).cur.kind == Parse_TkComma))) break;
@@ -1588,10 +1588,10 @@ static Ast_Node * Parse_PIdentList (m9_pool *pool, Parse_Parser *p, m9_pool *p_p
     }
     { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s51, 4 }), err)) m9a25 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s51, 4 }), err);
       if (err->exc) { m9ln = 411; goto L_ret; };
-    Ast_SetAUtf (pool, &(id), err->res, m9a25, err);
+    Ast_SetAUtf (pool, &(id), m9_pool_of ((const void *) (id), err->res), m9a25, err);
     if (err->exc) { m9ln = 411; goto L_ret; };
     }
-    Ast_Add (pool, &(n), err->res, id, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), id, err);
     if (err->exc) { m9ln = 412; goto L_ret; };
   }
   err->res = m9res;
@@ -1613,7 +1613,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PAggregate (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1638,7 +1638,7 @@ static Ast_Node * Parse_PAggregate (m9_pool *pool, Parse_Parser *p, m9_pool *p_p
   }
   { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a26 = Parse_PExpr (pool, p, p_pool, err);
     if (err->exc) { m9ln = 1740; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a26, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a26, err);
   if (err->exc) { m9ln = 1740; goto L_ret; };
   }
   for (;;) {
@@ -1648,7 +1648,7 @@ static Ast_Node * Parse_PAggregate (m9_pool *pool, Parse_Parser *p, m9_pool *p_p
     if (err->exc) { m9ln = 1742; goto L_ret; };
     { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a27 = Parse_PExpr (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1743; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a27, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a27, err);
     if (err->exc) { m9ln = 1743; goto L_ret; };
     }
   }
@@ -1673,7 +1673,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PArg (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1706,7 +1706,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PExprList (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1720,7 +1720,7 @@ static Ast_Node * Parse_PExprList (m9_pool *pool, Parse_Parser *p, m9_pool *p_po
   }
   { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a28 = Parse_PExpr (pool, p, p_pool, err);
     if (err->exc) { m9ln = 436; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a28, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a28, err);
   if (err->exc) { m9ln = 436; goto L_ret; };
   }
   for (;;) {
@@ -1730,7 +1730,7 @@ static Ast_Node * Parse_PExprList (m9_pool *pool, Parse_Parser *p, m9_pool *p_po
     if (err->exc) { m9ln = 438; goto L_ret; };
     { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a29 = Parse_PExpr (pool, p, p_pool, err);
       if (err->exc) { m9ln = 439; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a29, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a29, err);
     if (err->exc) { m9ln = 439; goto L_ret; };
     }
   }
@@ -1753,7 +1753,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PArgList (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1767,7 +1767,7 @@ static Ast_Node * Parse_PArgList (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
   }
   { __typeof__(Parse_PArg (pool, p, p_pool, err)) m9a30 = Parse_PArg (pool, p, p_pool, err);
     if (err->exc) { m9ln = 448; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a30, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a30, err);
   if (err->exc) { m9ln = 448; goto L_ret; };
   }
   for (;;) {
@@ -1777,7 +1777,7 @@ static Ast_Node * Parse_PArgList (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
     if (err->exc) { m9ln = 450; goto L_ret; };
     { __typeof__(Parse_PArg (pool, p, p_pool, err)) m9a31 = Parse_PArg (pool, p, p_pool, err);
       if (err->exc) { m9ln = 451; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a31, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a31, err);
     if (err->exc) { m9ln = 451; goto L_ret; };
     }
   }
@@ -1800,7 +1800,7 @@ L_ret: ;
 
 static Ast_Node * Parse_DesigToQual (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast_Node * d, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1812,7 +1812,7 @@ static Ast_Node * Parse_DesigToQual (m9_pool *pool, Parse_Parser *p, m9_pool *p_
     if (err->exc) { m9ln = 460; goto L_ret; };
     n = m9v;
   }
-  Ast_SetAUtf (pool, &(n), err->res, d->au, err);
+  Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), d->au, err);
   if (err->exc) { m9ln = 461; goto L_ret; };
   if ((d->nkids == INT64_C(0))) {
     err->res = m9res;
@@ -1824,7 +1824,7 @@ static Ast_Node * Parse_DesigToQual (m9_pool *pool, Parse_Parser *p, m9_pool *p_
     if (err->exc) { m9ln = 464; goto L_ret; };
     if (sel != NULL) {
       if ((sel->kind == Ast_NSelField)) {
-        Ast_SetBUtf (pool, &(n), err->res, sel->au, err);
+        Ast_SetBUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), sel->au, err);
         if (err->exc) { m9ln = 466; goto L_ret; };
         err->res = m9res;
         m9ret = n;
@@ -1853,7 +1853,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PNew (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1876,7 +1876,7 @@ static Ast_Node * Parse_PNew (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m
       if (err->exc) { m9ln = 493; goto L_ret; };
       d1 = m9v;
     }
-    Ast_SetAUtf (pool, &(d1), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s54, 3 }), err);
+    Ast_SetAUtf (pool, &(d1), m9_pool_of ((const void *) (d1), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s54, 3 }), err);
     if (err->exc) { m9ln = 494; goto L_ret; };
     Parse_Bump (p, p_pool, err);
     if (err->exc) { m9ln = 495; goto L_ret; };
@@ -1886,14 +1886,14 @@ static Ast_Node * Parse_PNew (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m
       if (err->exc) { m9ln = 497; goto L_ret; };
       d2 = m9v;
     }
-    Ast_Add (pool, &(n), err->res, d1, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), d1, err);
     if (err->exc) { m9ln = 498; goto L_ret; };
     { __typeof__(Parse_DesigToQual (pool, p, p_pool, d2, err)) m9a32 = Parse_DesigToQual (pool, p, p_pool, d2, err);
       if (err->exc) { m9ln = 499; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a32, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a32, err);
     if (err->exc) { m9ln = 499; goto L_ret; };
     }
-    Ast_Add (pool, &(n), err->res, NULL, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
     if (err->exc) { m9ln = 500; goto L_ret; };
   } else {
     { __typeof__(d1) m9v = Parse_PDesignator (pool, p, p_pool, err);
@@ -1903,11 +1903,11 @@ static Ast_Node * Parse_PNew (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m
     if (((*p).cur.kind == Parse_TkComma)) {
       Parse_Bump (p, p_pool, err);
       if (err->exc) { m9ln = 504; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, d1, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), d1, err);
       if (err->exc) { m9ln = 505; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a33 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 506; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a33, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a33, err);
       if (err->exc) { m9ln = 506; goto L_ret; };
       }
       if (((*p).cur.kind == Parse_TkComma)) {
@@ -1915,7 +1915,7 @@ static Ast_Node * Parse_PNew (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m
         if (err->exc) { m9ln = 508; goto L_ret; };
         { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a34 = Parse_PExpr (pool, p, p_pool, err);
           if (err->exc) { m9ln = 509; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a34, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a34, err);
         if (err->exc) { m9ln = 509; goto L_ret; };
         }
         for (;;) {
@@ -1925,23 +1925,23 @@ static Ast_Node * Parse_PNew (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m
           if (err->exc) { m9ln = 513; goto L_ret; };
           { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a35 = Parse_PExpr (pool, p, p_pool, err);
             if (err->exc) { m9ln = 514; goto L_ret; };
-          Ast_Add (pool, &(n), err->res, m9a35, err);
+          Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a35, err);
           if (err->exc) { m9ln = 514; goto L_ret; };
           }
         }
       } else {
-        Ast_Add (pool, &(n), err->res, NULL, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
         if (err->exc) { m9ln = 517; goto L_ret; };
       }
     } else {
-      Ast_Add (pool, &(n), err->res, NULL, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
       if (err->exc) { m9ln = 520; goto L_ret; };
       { __typeof__(Parse_DesigToQual (pool, p, p_pool, d1, err)) m9a36 = Parse_DesigToQual (pool, p, p_pool, d1, err);
         if (err->exc) { m9ln = 521; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a36, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a36, err);
       if (err->exc) { m9ln = 521; goto L_ret; };
       }
-      Ast_Add (pool, &(n), err->res, NULL, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
       if (err->exc) { m9ln = 522; goto L_ret; };
     }
   }
@@ -1966,7 +1966,7 @@ L_ret: ;
 
 static bool Parse_Closes (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1985,7 +1985,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PHoleExpr (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_sl_UTF8 text, int64_t line, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2042,7 +2042,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PInterp (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2102,7 +2102,7 @@ static Ast_Node * Parse_PInterp (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
         }
         { __typeof__(m9_utf_slice (body, from, m9_sub_i64 (i, from, err), err)) m9a38 = m9_utf_slice (body, from, m9_sub_i64 (i, from, err), err);
           if (err->exc) { m9ln = 613; goto L_hdl_m9t1; };
-        Ast_SetAUtf (pool, &(part), err->res, m9a38, err);
+        Ast_SetAUtf (pool, &(part), m9_pool_of ((const void *) (part), err->res), m9a38, err);
         if (err->exc) { m9ln = 613; goto L_hdl_m9t1; };
         }
         if (have) {
@@ -2110,13 +2110,13 @@ static Ast_Node * Parse_PInterp (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
             if (err->exc) { m9ln = 615; goto L_hdl_m9t1; };
             plus = m9v;
           }
-          Ast_SetAUtf (pool, &(plus), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s57, 1 }), err);
+          Ast_SetAUtf (pool, &(plus), m9_pool_of ((const void *) (plus), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s57, 1 }), err);
           if (err->exc) { m9ln = 616; goto L_hdl_m9t1; };
-          Ast_SetBUtf (pool, &(plus), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s58, 1 }), err);
+          Ast_SetBUtf (pool, &(plus), m9_pool_of ((const void *) (plus), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s58, 1 }), err);
           if (err->exc) { m9ln = 617; goto L_hdl_m9t1; };
-          Ast_Add (pool, &(plus), err->res, chain, err);
+          Ast_Add (pool, &(plus), m9_pool_of ((const void *) (plus), err->res), chain, err);
           if (err->exc) { m9ln = 618; goto L_hdl_m9t1; };
-          Ast_Add (pool, &(plus), err->res, part, err);
+          Ast_Add (pool, &(plus), m9_pool_of ((const void *) (plus), err->res), part, err);
           if (err->exc) { m9ln = 619; goto L_hdl_m9t1; };
           chain = plus;
         } else {
@@ -2196,13 +2196,13 @@ static Ast_Node * Parse_PInterp (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
       } else {
         { __typeof__(Parse_PHoleExpr (pool, p, p_pool, expr, line, hcol, err)) m9a40 = Parse_PHoleExpr (pool, p, p_pool, expr, line, hcol, err);
           if (err->exc) { m9ln = 647; goto L_hdl_m9t1; };
-        Ast_Add (pool, &(hole), err->res, m9a40, err);
+        Ast_Add (pool, &(hole), m9_pool_of ((const void *) (hole), err->res), m9a40, err);
         if (err->exc) { m9ln = 647; goto L_hdl_m9t1; };
         }
       }
       if ((colon >= INT64_C(0))) {
         hole->f1 = true;
-        Ast_SetAUtf (pool, &(hole), err->res, fmt, err);
+        Ast_SetAUtf (pool, &(hole), m9_pool_of ((const void *) (hole), err->res), fmt, err);
         if (err->exc) { m9ln = 651; goto L_hdl_m9t1; };
         bool m9t13 = (Text_BLen (fmt, err) == INT64_C(0));
         if (err->exc) { m9ln = 652; goto L_hdl_m9t1; };
@@ -2236,13 +2236,13 @@ static Ast_Node * Parse_PInterp (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
         if (err->exc) { m9ln = 660; goto L_hdl_m9t1; };
         plus = m9v;
       }
-      Ast_SetAUtf (pool, &(plus), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s63, 1 }), err);
+      Ast_SetAUtf (pool, &(plus), m9_pool_of ((const void *) (plus), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s63, 1 }), err);
       if (err->exc) { m9ln = 661; goto L_hdl_m9t1; };
-      Ast_SetBUtf (pool, &(plus), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s64, 1 }), err);
+      Ast_SetBUtf (pool, &(plus), m9_pool_of ((const void *) (plus), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s64, 1 }), err);
       if (err->exc) { m9ln = 662; goto L_hdl_m9t1; };
-      Ast_Add (pool, &(plus), err->res, chain, err);
+      Ast_Add (pool, &(plus), m9_pool_of ((const void *) (plus), err->res), chain, err);
       if (err->exc) { m9ln = 663; goto L_hdl_m9t1; };
-      Ast_Add (pool, &(plus), err->res, hole, err);
+      Ast_Add (pool, &(plus), m9_pool_of ((const void *) (plus), err->res), hole, err);
       if (err->exc) { m9ln = 664; goto L_hdl_m9t1; };
       chain = plus;
       have = true;
@@ -2298,7 +2298,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2315,7 +2315,7 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
       if (err->exc) { m9ln = 691; goto L_ret; };
       n = m9v;
     }
-    Ast_SetAUtf (pool, &(n), err->res, (*p).cur.text, err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), (*p).cur.text, err);
     if (err->exc) { m9ln = 691; goto L_ret; };
     Parse_Bump (p, p_pool, err);
     if (err->exc) { m9ln = 691; goto L_ret; };
@@ -2325,7 +2325,7 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
         if (err->exc) { m9ln = 693; goto L_ret; };
         n = m9v;
       }
-      Ast_SetAUtf (pool, &(n), err->res, (*p).cur.text, err);
+      Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), (*p).cur.text, err);
       if (err->exc) { m9ln = 693; goto L_ret; };
       Parse_Bump (p, p_pool, err);
       if (err->exc) { m9ln = 693; goto L_ret; };
@@ -2335,7 +2335,7 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
         if (err->exc) { m9ln = 695; goto L_ret; };
         n = m9v;
       }
-      Ast_SetAUtf (pool, &(n), err->res, (*p).cur.text, err);
+      Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), (*p).cur.text, err);
       if (err->exc) { m9ln = 695; goto L_ret; };
       Parse_Bump (p, p_pool, err);
       if (err->exc) { m9ln = 695; goto L_ret; };
@@ -2345,7 +2345,7 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
         if (err->exc) { m9ln = 697; goto L_ret; };
         n = m9v;
       }
-      Ast_SetAUtf (pool, &(n), err->res, (*p).cur.text, err);
+      Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), (*p).cur.text, err);
       if (err->exc) { m9ln = 697; goto L_ret; };
       Parse_Bump (p, p_pool, err);
       if (err->exc) { m9ln = 697; goto L_ret; };
@@ -2391,7 +2391,7 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
       if (err->exc) { m9ln = 709; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a46 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 710; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a46, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a46, err);
       if (err->exc) { m9ln = 710; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -2408,7 +2408,7 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
       if (err->exc) { m9ln = 715; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a47 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 716; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a47, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a47, err);
       if (err->exc) { m9ln = 716; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -2431,7 +2431,7 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
       if (err->exc) { m9ln = 724; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a48 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 725; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a48, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a48, err);
       if (err->exc) { m9ln = 725; goto L_ret; };
       }
       for (;;) {
@@ -2441,7 +2441,7 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
         if (err->exc) { m9ln = 727; goto L_ret; };
         { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a49 = Parse_PExpr (pool, p, p_pool, err);
           if (err->exc) { m9ln = 728; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a49, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a49, err);
         if (err->exc) { m9ln = 728; goto L_ret; };
         }
       }
@@ -2459,21 +2459,21 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
       if (err->exc) { m9ln = 734; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a50 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 735; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a50, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a50, err);
       if (err->exc) { m9ln = 735; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkComma, err);
       if (err->exc) { m9ln = 736; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a51 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 737; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a51, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a51, err);
       if (err->exc) { m9ln = 737; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkComma, err);
       if (err->exc) { m9ln = 738; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a52 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 739; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a52, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a52, err);
       if (err->exc) { m9ln = 739; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -2484,13 +2484,13 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
         if (err->exc) { m9ln = 742; goto L_ret; };
         n = m9v;
       }
-      Ast_SetAUtf (pool, &(n), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s67, 3 }), err);
+      Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s67, 3 }), err);
       if (err->exc) { m9ln = 743; goto L_ret; };
       Parse_Bump (p, p_pool, err);
       if (err->exc) { m9ln = 744; goto L_ret; };
       { __typeof__(Parse_PFactor (pool, p, p_pool, err)) m9a53 = Parse_PFactor (pool, p, p_pool, err);
         if (err->exc) { m9ln = 745; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a53, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a53, err);
       if (err->exc) { m9ln = 745; goto L_ret; };
       }
   } else {
@@ -2503,7 +2503,7 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
       if (err->exc) { m9ln = 748; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a54 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 749; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a54, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a54, err);
       if (err->exc) { m9ln = 749; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -2519,20 +2519,20 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
           if (err->exc) { m9ln = 754; goto L_ret; };
           n = m9v;
         }
-        Ast_Add (pool, &(n), err->res, d, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), d, err);
         if (err->exc) { m9ln = 755; goto L_ret; };
         Parse_Bump (p, p_pool, err);
         if (err->exc) { m9ln = 756; goto L_ret; };
         if (((*p).cur.kind == Parse_TkRParen)) {
           { __typeof__(Parse_Nn (pool, p, p_pool, Ast_NArgList, err)) m9a55 = Parse_Nn (pool, p, p_pool, Ast_NArgList, err);
             if (err->exc) { m9ln = 758; goto L_ret; };
-          Ast_Add (pool, &(n), err->res, m9a55, err);
+          Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a55, err);
           if (err->exc) { m9ln = 758; goto L_ret; };
           }
         } else {
           { __typeof__(Parse_PArgList (pool, p, p_pool, err)) m9a56 = Parse_PArgList (pool, p, p_pool, err);
             if (err->exc) { m9ln = 760; goto L_ret; };
-          Ast_Add (pool, &(n), err->res, m9a56, err);
+          Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a56, err);
           if (err->exc) { m9ln = 760; goto L_ret; };
           }
         }
@@ -2543,9 +2543,9 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
             if (err->exc) { m9ln = 765; goto L_ret; };
             cs = m9v;
           }
-          Ast_Add (pool, &(cs), err->res, n, err);
+          Ast_Add (pool, &(cs), m9_pool_of ((const void *) (cs), err->res), n, err);
           if (err->exc) { m9ln = 766; goto L_ret; };
-          Parse_PSels (pool, p, p_pool, &(cs), err->res, err);
+          Parse_PSels (pool, p, p_pool, &(cs), m9_pool_of ((const void *) (cs), err->res), err);
           if (err->exc) { m9ln = 767; goto L_ret; };
           n = cs;
         }
@@ -2567,7 +2567,7 @@ static Ast_Node * Parse_PFactor (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
       if (err->exc) { m9ln = 779; goto L_ret; };
       n = m9v;
     }
-    Ast_SetAUtf (pool, &(n), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s70, 1 }), err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s70, 1 }), err);
     if (err->exc) { m9ln = 780; goto L_ret; };
     bool m9t2 = (!Parse_Closes ((*p).cur.kind, err));
     if (err->exc) { m9ln = 786; goto L_ret; };
@@ -2599,7 +2599,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PTerm (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2631,16 +2631,16 @@ static Ast_Node * Parse_PTerm (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
     }
     { __typeof__(Parse_OpText ((*p).cur.kind, err)) m9a58 = Parse_OpText ((*p).cur.kind, err);
       if (err->exc) { m9ln = 802; goto L_ret; };
-    Ast_SetAUtf (pool, &(n), err->res, m9a58, err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a58, err);
     if (err->exc) { m9ln = 802; goto L_ret; };
     }
     Parse_Bump (p, p_pool, err);
     if (err->exc) { m9ln = 803; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, r, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), r, err);
     if (err->exc) { m9ln = 804; goto L_ret; };
     { __typeof__(Parse_PFactor (pool, p, p_pool, err)) m9a59 = Parse_PFactor (pool, p, p_pool, err);
       if (err->exc) { m9ln = 805; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a59, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a59, err);
     if (err->exc) { m9ln = 805; goto L_ret; };
     }
     r = n;
@@ -2668,7 +2668,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PSimple (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2686,7 +2686,7 @@ static Ast_Node * Parse_PSimple (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
     }
     { __typeof__(Parse_OpText ((*p).cur.kind, err)) m9a60 = Parse_OpText ((*p).cur.kind, err);
       if (err->exc) { m9ln = 821; goto L_ret; };
-    Ast_SetAUtf (pool, &(sgn), err->res, m9a60, err);
+    Ast_SetAUtf (pool, &(sgn), m9_pool_of ((const void *) (sgn), err->res), m9a60, err);
     if (err->exc) { m9ln = 821; goto L_ret; };
     }
     Parse_Bump (p, p_pool, err);
@@ -2695,7 +2695,7 @@ static Ast_Node * Parse_PSimple (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
       if (err->exc) { m9ln = 823; goto L_ret; };
       r = m9v;
     }
-    Ast_Add (pool, &(sgn), err->res, r, err);
+    Ast_Add (pool, &(sgn), m9_pool_of ((const void *) (sgn), err->res), r, err);
     if (err->exc) { m9ln = 824; goto L_ret; };
     r = sgn;
   } else {
@@ -2722,16 +2722,16 @@ static Ast_Node * Parse_PSimple (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
     }
     { __typeof__(Parse_OpText ((*p).cur.kind, err)) m9a61 = Parse_OpText ((*p).cur.kind, err);
       if (err->exc) { m9ln = 834; goto L_ret; };
-    Ast_SetAUtf (pool, &(n), err->res, m9a61, err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a61, err);
     if (err->exc) { m9ln = 834; goto L_ret; };
     }
     Parse_Bump (p, p_pool, err);
     if (err->exc) { m9ln = 835; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, r, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), r, err);
     if (err->exc) { m9ln = 836; goto L_ret; };
     { __typeof__(Parse_PTerm (pool, p, p_pool, err)) m9a62 = Parse_PTerm (pool, p, p_pool, err);
       if (err->exc) { m9ln = 837; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a62, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a62, err);
     if (err->exc) { m9ln = 837; goto L_ret; };
     }
     r = n;
@@ -2759,7 +2759,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PRel (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2781,16 +2781,16 @@ static Ast_Node * Parse_PRel (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m
     }
     { __typeof__(Parse_OpText ((*p).cur.kind, err)) m9a63 = Parse_OpText ((*p).cur.kind, err);
       if (err->exc) { m9ln = 850; goto L_ret; };
-    Ast_SetAUtf (pool, &(n), err->res, m9a63, err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a63, err);
     if (err->exc) { m9ln = 850; goto L_ret; };
     }
     Parse_Bump (p, p_pool, err);
     if (err->exc) { m9ln = 851; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, r, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), r, err);
     if (err->exc) { m9ln = 852; goto L_ret; };
     { __typeof__(Parse_PSimple (pool, p, p_pool, err)) m9a64 = Parse_PSimple (pool, p, p_pool, err);
       if (err->exc) { m9ln = 853; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a64, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a64, err);
     if (err->exc) { m9ln = 853; goto L_ret; };
     }
     r = n;
@@ -2814,7 +2814,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PConj (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2842,15 +2842,15 @@ static Ast_Node * Parse_PConj (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
       if (err->exc) { m9ln = 868; goto L_ret; };
       n = m9v;
     }
-    Ast_SetAUtf (pool, &(n), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s71, 3 }), err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s71, 3 }), err);
     if (err->exc) { m9ln = 869; goto L_ret; };
     Parse_Bump (p, p_pool, err);
     if (err->exc) { m9ln = 870; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, r, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), r, err);
     if (err->exc) { m9ln = 871; goto L_ret; };
     { __typeof__(Parse_PRel (pool, p, p_pool, err)) m9a65 = Parse_PRel (pool, p, p_pool, err);
       if (err->exc) { m9ln = 872; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a65, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a65, err);
     if (err->exc) { m9ln = 872; goto L_ret; };
     }
     r = n;
@@ -2878,7 +2878,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PDisj (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2906,15 +2906,15 @@ static Ast_Node * Parse_PDisj (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
       if (err->exc) { m9ln = 888; goto L_ret; };
       n = m9v;
     }
-    Ast_SetAUtf (pool, &(n), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s72, 2 }), err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s72, 2 }), err);
     if (err->exc) { m9ln = 889; goto L_ret; };
     Parse_Bump (p, p_pool, err);
     if (err->exc) { m9ln = 890; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, r, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), r, err);
     if (err->exc) { m9ln = 891; goto L_ret; };
     { __typeof__(Parse_PConj (pool, p, p_pool, err)) m9a66 = Parse_PConj (pool, p, p_pool, err);
       if (err->exc) { m9ln = 892; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a66, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a66, err);
     if (err->exc) { m9ln = 892; goto L_ret; };
     }
     r = n;
@@ -2942,7 +2942,7 @@ L_ret: ;
 
 static void Parse_PSels (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast_Node * *n, m9_pool *n_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2961,10 +2961,10 @@ static void Parse_PSels (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast_No
       }
       { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s73, 10 }), err)) m9a67 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s73, 10 }), err);
         if (err->exc) { m9ln = 947; goto L_ret; };
-      Ast_SetAUtf (pool, &(sel), err->res, m9a67, err);
+      Ast_SetAUtf (pool, &(sel), m9_pool_of ((const void *) (sel), err->res), m9a67, err);
       if (err->exc) { m9ln = 947; goto L_ret; };
       }
-      Ast_Add (pool, n, n_pool, sel, err);
+      Ast_Add (pool, n, m9_pool_of ((const void *) ((*n)), n_pool), sel, err);
       if (err->exc) { m9ln = 948; goto L_ret; };
     } else {
       Parse_Bump (p, p_pool, err);
@@ -2975,7 +2975,7 @@ static void Parse_PSels (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast_No
       }
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a68 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 954; goto L_ret; };
-      Ast_Add (pool, &(sel), err->res, m9a68, err);
+      Ast_Add (pool, &(sel), m9_pool_of ((const void *) (sel), err->res), m9a68, err);
       if (err->exc) { m9ln = 954; goto L_ret; };
       }
       for (;;) {
@@ -2985,13 +2985,13 @@ static void Parse_PSels (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast_No
         if (err->exc) { m9ln = 956; goto L_ret; };
         { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a69 = Parse_PExpr (pool, p, p_pool, err);
           if (err->exc) { m9ln = 957; goto L_ret; };
-        Ast_Add (pool, &(sel), err->res, m9a69, err);
+        Ast_Add (pool, &(sel), m9_pool_of ((const void *) (sel), err->res), m9a69, err);
         if (err->exc) { m9ln = 957; goto L_ret; };
         }
       }
       Parse_Expect (p, p_pool, Parse_TkRBrack, err);
       if (err->exc) { m9ln = 959; goto L_ret; };
-      Ast_Add (pool, n, n_pool, sel, err);
+      Ast_Add (pool, n, m9_pool_of ((const void *) ((*n)), n_pool), sel, err);
       if (err->exc) { m9ln = 960; goto L_ret; };
     }
   }
@@ -3011,7 +3011,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PAttribOpt (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3028,11 +3028,11 @@ static Ast_Node * Parse_PAttribOpt (m9_pool *pool, Parse_Parser *p, m9_pool *p_p
     if (err->exc) { m9ln = 970; goto L_ret; };
     { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s74, 14 }), err)) m9a70 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s74, 14 }), err);
       if (err->exc) { m9ln = 971; goto L_ret; };
-    Ast_SetAUtf (pool, &(n), err->res, m9a70, err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a70, err);
     if (err->exc) { m9ln = 971; goto L_ret; };
     }
     if (((*p).cur.kind == Parse_TkStr)) {
-      Ast_SetBUtf (pool, &(n), err->res, (*p).cur.text, err);
+      Ast_SetBUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), (*p).cur.text, err);
       if (err->exc) { m9ln = 974; goto L_ret; };
       Parse_Bump (p, p_pool, err);
       if (err->exc) { m9ln = 975; goto L_ret; };
@@ -3062,7 +3062,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PFieldSeq (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, int64_t sid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3095,17 +3095,17 @@ static Ast_Node * Parse_PFieldSeq (m9_pool *pool, Parse_Parser *p, m9_pool *p_po
     }
     { __typeof__(Parse_PIdentList (pool, p, p_pool, err)) m9a71 = Parse_PIdentList (pool, p, p_pool, err);
       if (err->exc) { m9ln = 995; goto L_ret; };
-    Ast_Add (pool, &(g), err->res, m9a71, err);
+    Ast_Add (pool, &(g), m9_pool_of ((const void *) (g), err->res), m9a71, err);
     if (err->exc) { m9ln = 995; goto L_ret; };
     }
     Parse_Expect (p, p_pool, Parse_TkColon, err);
     if (err->exc) { m9ln = 996; goto L_ret; };
     { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a72 = Parse_PType (pool, p, p_pool, err);
       if (err->exc) { m9ln = 997; goto L_ret; };
-    Ast_Add (pool, &(g), err->res, m9a72, err);
+    Ast_Add (pool, &(g), m9_pool_of ((const void *) (g), err->res), m9a72, err);
     if (err->exc) { m9ln = 997; goto L_ret; };
     }
-    Ast_Add (pool, &(n), err->res, g, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), g, err);
     if (err->exc) { m9ln = 998; goto L_ret; };
     if (((*p).cur.kind == Parse_TkSemi)) {
       Parse_Bump (p, p_pool, err);
@@ -3145,7 +3145,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PVariant (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3161,7 +3161,7 @@ static Ast_Node * Parse_PVariant (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
   if (err->exc) { m9ln = 1019; goto L_ret; };
   { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s76, 12 }), err)) m9a73 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s76, 12 }), err);
     if (err->exc) { m9ln = 1020; goto L_ret; };
-  Ast_SetAUtf (pool, &(n), err->res, m9a73, err);
+  Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a73, err);
   if (err->exc) { m9ln = 1020; goto L_ret; };
   }
   if (((*p).cur.kind == Parse_TkColon)) {
@@ -3169,11 +3169,11 @@ static Ast_Node * Parse_PVariant (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
     if (err->exc) { m9ln = 1022; goto L_ret; };
     { __typeof__(Parse_PFieldSeq (pool, p, p_pool, Parse_SVariantF, err)) m9a74 = Parse_PFieldSeq (pool, p, p_pool, Parse_SVariantF, err);
       if (err->exc) { m9ln = 1023; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a74, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a74, err);
     if (err->exc) { m9ln = 1023; goto L_ret; };
     }
   } else {
-    Ast_Add (pool, &(n), err->res, NULL, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
     if (err->exc) { m9ln = 1025; goto L_ret; };
   }
   err->res = m9res;
@@ -3195,7 +3195,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3215,7 +3215,7 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
         if (err->exc) { m9ln = 1037; goto L_ret; };
         n = m9v;
       }
-      Ast_SetAUtf (pool, &(n), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s77, 4 }), err);
+      Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s77, 4 }), err);
       if (err->exc) { m9ln = 1038; goto L_ret; };
       Parse_Bump (p, p_pool, err);
       if (err->exc) { m9ln = 1039; goto L_ret; };
@@ -3232,14 +3232,14 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
       if (err->exc) { m9ln = 1043; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a75 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1044; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a75, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a75, err);
       if (err->exc) { m9ln = 1044; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkOF, err);
       if (err->exc) { m9ln = 1045; goto L_ret; };
       { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a76 = Parse_PType (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1046; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a76, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a76, err);
       if (err->exc) { m9ln = 1046; goto L_ret; };
       }
       err->res = m9res;
@@ -3255,14 +3255,14 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
       if (err->exc) { m9ln = 1052; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a77 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1053; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a77, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a77, err);
       if (err->exc) { m9ln = 1053; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkOF, err);
       if (err->exc) { m9ln = 1054; goto L_ret; };
       { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a78 = Parse_PType (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1055; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a78, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a78, err);
       if (err->exc) { m9ln = 1055; goto L_ret; };
       }
       err->res = m9res;
@@ -3280,10 +3280,10 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
       if (err->exc) { m9ln = 1060; goto L_ret; };
       { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a79 = Parse_PType (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1061; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a79, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a79, err);
       if (err->exc) { m9ln = 1061; goto L_ret; };
       }
-      Ast_Add (pool, &(n), err->res, NULL, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
       if (err->exc) { m9ln = 1062; goto L_ret; };
       err->res = m9res;
       m9ret = n;
@@ -3301,25 +3301,25 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
         if (err->exc) { m9ln = 1068; goto L_ret; };
         { __typeof__(Parse_PQualident (pool, p, p_pool, err)) m9a80 = Parse_PQualident (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1069; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a80, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a80, err);
         if (err->exc) { m9ln = 1069; goto L_ret; };
         }
         Parse_Expect (p, p_pool, Parse_TkRParen, err);
         if (err->exc) { m9ln = 1070; goto L_ret; };
       } else {
-        Ast_Add (pool, &(n), err->res, NULL, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
         if (err->exc) { m9ln = 1072; goto L_ret; };
       }
       { __typeof__(Parse_PFieldSeq (pool, p, p_pool, Parse_SEnd, err)) m9a81 = Parse_PFieldSeq (pool, p, p_pool, Parse_SEnd, err);
         if (err->exc) { m9ln = 1074; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a81, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a81, err);
       if (err->exc) { m9ln = 1074; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkEND, err);
       if (err->exc) { m9ln = 1075; goto L_ret; };
       { __typeof__(Parse_PAttribOpt (pool, p, p_pool, err)) m9a82 = Parse_PAttribOpt (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1078; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a82, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a82, err);
       if (err->exc) { m9ln = 1078; goto L_ret; };
       }
       err->res = m9res;
@@ -3344,7 +3344,7 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
         M9_YCHK ();
         { __typeof__(Parse_PVariant (pool, p, p_pool, err)) m9a83 = Parse_PVariant (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1086; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a83, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a83, err);
         if (err->exc) { m9ln = 1086; goto L_ret; };
         }
       }
@@ -3365,7 +3365,7 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
       if (err->exc) { m9ln = 1093; goto L_ret; };
       { __typeof__(Parse_PFieldSeq (pool, p, p_pool, Parse_SEnd, err)) m9a84 = Parse_PFieldSeq (pool, p, p_pool, Parse_SEnd, err);
         if (err->exc) { m9ln = 1094; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a84, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a84, err);
       if (err->exc) { m9ln = 1094; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkEND, err);
@@ -3383,7 +3383,7 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
       if (err->exc) { m9ln = 1099; goto L_ret; };
       { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a85 = Parse_PType (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1100; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a85, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a85, err);
       if (err->exc) { m9ln = 1100; goto L_ret; };
       }
       if (((*p).cur.kind == Parse_TkIN)) {
@@ -3391,11 +3391,11 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
         if (err->exc) { m9ln = 1102; goto L_ret; };
         { __typeof__(Parse_PDesignator (pool, p, p_pool, err)) m9a86 = Parse_PDesignator (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1103; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a86, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a86, err);
         if (err->exc) { m9ln = 1103; goto L_ret; };
         }
       } else {
-        Ast_Add (pool, &(n), err->res, NULL, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
         if (err->exc) { m9ln = 1105; goto L_ret; };
       }
       err->res = m9res;
@@ -3411,7 +3411,7 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
       if (err->exc) { m9ln = 1110; goto L_ret; };
       { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a87 = Parse_PType (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1111; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a87, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a87, err);
       if (err->exc) { m9ln = 1111; goto L_ret; };
       }
       err->res = m9res;
@@ -3429,7 +3429,7 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
       if (err->exc) { m9ln = 1116; goto L_ret; };
       { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a88 = Parse_PType (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1117; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a88, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a88, err);
       if (err->exc) { m9ln = 1117; goto L_ret; };
       }
       err->res = m9res;
@@ -3449,10 +3449,10 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
       }
       { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s79, 18 }), err)) m9a89 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s79, 18 }), err);
         if (err->exc) { m9ln = 1127; goto L_ret; };
-      Ast_SetAUtf (pool, &(n2), err->res, m9a89, err);
+      Ast_SetAUtf (pool, &(n2), m9_pool_of ((const void *) (n2), err->res), m9a89, err);
       if (err->exc) { m9ln = 1127; goto L_ret; };
       }
-      Ast_Add (pool, &(n), err->res, n2, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), n2, err);
       if (err->exc) { m9ln = 1128; goto L_ret; };
       for (;;) {
         if (!(((*p).cur.kind == Parse_TkComma))) break;
@@ -3465,10 +3465,10 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
         }
         { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s80, 18 }), err)) m9a90 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s80, 18 }), err);
           if (err->exc) { m9ln = 1132; goto L_ret; };
-        Ast_SetAUtf (pool, &(n2), err->res, m9a90, err);
+        Ast_SetAUtf (pool, &(n2), m9_pool_of ((const void *) (n2), err->res), m9a90, err);
         if (err->exc) { m9ln = 1132; goto L_ret; };
         }
-        Ast_Add (pool, &(n), err->res, n2, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), n2, err);
         if (err->exc) { m9ln = 1133; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -3488,7 +3488,7 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
       if (err->exc) { m9ln = 1144; goto L_ret; };
       { __typeof__(Parse_PParamList (pool, p, p_pool, err)) m9a91 = Parse_PParamList (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1145; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a91, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a91, err);
       if (err->exc) { m9ln = 1145; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -3503,21 +3503,21 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
         }
         { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a92 = Parse_PType (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1153; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a92, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a92, err);
         if (err->exc) { m9ln = 1153; goto L_ret; };
         }
       } else {
-        Ast_Add (pool, &(n), err->res, NULL, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
         if (err->exc) { m9ln = 1155; goto L_ret; };
       }
       if (((*p).cur.kind == Parse_TkRAISES)) {
         { __typeof__(Parse_PRaises (pool, p, p_pool, err)) m9a93 = Parse_PRaises (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1158; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a93, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a93, err);
         if (err->exc) { m9ln = 1158; goto L_ret; };
         }
       } else {
-        Ast_Add (pool, &(n), err->res, NULL, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
         if (err->exc) { m9ln = 1160; goto L_ret; };
       }
       err->res = m9res;
@@ -3533,7 +3533,7 @@ static Ast_Node * Parse_PType0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool,
     if (err->exc) { m9ln = 1165; goto L_ret; };
     n = m9v;
   }
-  Ast_SetAUtf (pool, &(n), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s82, 1 }), err);
+  Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s82, 1 }), err);
   if (err->exc) { m9ln = 1166; goto L_ret; };
   Parse_Bump (p, p_pool, err);
   if (err->exc) { m9ln = 1167; goto L_ret; };
@@ -3556,7 +3556,7 @@ L_ret: ;
 
 static Ast_Node * Parse_QualPattern (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast_Node * e, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3640,7 +3640,7 @@ static Ast_Node * Parse_QualPattern (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       { Ast_Node * last = (*(Ast_Node * *) m9_at (d->kids.p, m9_sub_i64 (d->nkids, INT64_C(1), err), d->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 1228; goto L_ret; };
       if (last != NULL) {
-        Ast_SetAUtf (pool, &(n), err->res, last->au, err);
+        Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), last->au, err);
         if (err->exc) { m9ln = 1228; goto L_ret; };
       } }
       pre = d->au;
@@ -3660,7 +3660,7 @@ static Ast_Node * Parse_QualPattern (m9_pool *pool, Parse_Parser *p, m9_pool *p_
         if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
-      Ast_SetBUtf (pool, &(n), err->res, pre, err);
+      Ast_SetBUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), pre, err);
       if (err->exc) { m9ln = 1236; goto L_ret; };
       { __typeof__(ids) m9v = Parse_Nn (pool, p, p_pool, Ast_NIdentList, err);
         if (err->exc) { m9ln = 1237; goto L_ret; };
@@ -3683,15 +3683,15 @@ static Ast_Node * Parse_QualPattern (m9_pool *pool, Parse_Parser *p, m9_pool *p_
           }
           id->line = a2->line;
           id->col = a2->col;
-          Ast_SetAUtf (pool, &(id), err->res, a2->au, err);
+          Ast_SetAUtf (pool, &(id), m9_pool_of ((const void *) (id), err->res), a2->au, err);
           if (err->exc) { m9ln = 1245; goto L_ret; };
-          Ast_Add (pool, &(ids), err->res, id, err);
+          Ast_Add (pool, &(ids), m9_pool_of ((const void *) (ids), err->res), id, err);
           if (err->exc) { m9ln = 1246; goto L_ret; };
         } }
         if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
-      Ast_Add (pool, &(n), err->res, ids, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), ids, err);
       if (err->exc) { m9ln = 1249; goto L_ret; };
       err->res = m9res;
       m9ret = n;
@@ -3717,7 +3717,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PCaseLabel (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3736,14 +3736,14 @@ static Ast_Node * Parse_PCaseLabel (m9_pool *pool, Parse_Parser *p, m9_pool *p_p
       }
       { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s84, 12 }), err)) m9a95 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s84, 12 }), err);
         if (err->exc) { m9ln = 1263; goto L_ret; };
-      Ast_SetAUtf (pool, &(n), err->res, m9a95, err);
+      Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a95, err);
       if (err->exc) { m9ln = 1263; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkLParen, err);
       if (err->exc) { m9ln = 1264; goto L_ret; };
       { __typeof__(Parse_PIdentList (pool, p, p_pool, err)) m9a96 = Parse_PIdentList (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1265; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a96, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a96, err);
       if (err->exc) { m9ln = 1265; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -3770,18 +3770,18 @@ static Ast_Node * Parse_PCaseLabel (m9_pool *pool, Parse_Parser *p, m9_pool *p_p
       goto L_ret;
     } }
   }
-  Ast_Add (pool, &(n), err->res, e, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), e, err);
   if (err->exc) { m9ln = 1275; goto L_ret; };
   if (((*p).cur.kind == Parse_TkDotDot)) {
     Parse_Bump (p, p_pool, err);
     if (err->exc) { m9ln = 1277; goto L_ret; };
     { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a97 = Parse_PExpr (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1278; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a97, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a97, err);
     if (err->exc) { m9ln = 1278; goto L_ret; };
     }
   } else {
-    Ast_Add (pool, &(n), err->res, NULL, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
     if (err->exc) { m9ln = 1280; goto L_ret; };
   }
   err->res = m9res;
@@ -3803,7 +3803,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PCaseArm (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3824,7 +3824,7 @@ static Ast_Node * Parse_PCaseArm (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
   }
   { __typeof__(Parse_PCaseLabel (pool, p, p_pool, err)) m9a98 = Parse_PCaseLabel (pool, p, p_pool, err);
     if (err->exc) { m9ln = 1291; goto L_ret; };
-  Ast_Add (pool, &(lbls), err->res, m9a98, err);
+  Ast_Add (pool, &(lbls), m9_pool_of ((const void *) (lbls), err->res), m9a98, err);
   if (err->exc) { m9ln = 1291; goto L_ret; };
   }
   for (;;) {
@@ -3834,17 +3834,17 @@ static Ast_Node * Parse_PCaseArm (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
     if (err->exc) { m9ln = 1293; goto L_ret; };
     { __typeof__(Parse_PCaseLabel (pool, p, p_pool, err)) m9a99 = Parse_PCaseLabel (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1294; goto L_ret; };
-    Ast_Add (pool, &(lbls), err->res, m9a99, err);
+    Ast_Add (pool, &(lbls), m9_pool_of ((const void *) (lbls), err->res), m9a99, err);
     if (err->exc) { m9ln = 1294; goto L_ret; };
     }
   }
-  Ast_Add (pool, &(n), err->res, lbls, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), lbls, err);
   if (err->exc) { m9ln = 1296; goto L_ret; };
   Parse_Expect (p, p_pool, Parse_TkColon, err);
   if (err->exc) { m9ln = 1297; goto L_ret; };
   { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SArm, err)) m9a100 = Parse_PStmtSeq (pool, p, p_pool, Parse_SArm, err);
     if (err->exc) { m9ln = 1298; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a100, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a100, err);
   if (err->exc) { m9ln = 1298; goto L_ret; };
   }
   err->res = m9res;
@@ -3866,7 +3866,7 @@ L_ret: ;
 
 static bool Parse_IsStmtEndK (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3885,7 +3885,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3908,11 +3908,11 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       }
       Parse_Bump (p, p_pool, err);
       if (err->exc) { m9ln = 1316; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, d, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), d, err);
       if (err->exc) { m9ln = 1317; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a101 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1318; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a101, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a101, err);
       if (err->exc) { m9ln = 1318; goto L_ret; };
       }
     } else {
@@ -3920,7 +3920,7 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
         if (err->exc) { m9ln = 1320; goto L_ret; };
         n = m9v;
       }
-      Ast_Add (pool, &(n), err->res, d, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), d, err);
       if (err->exc) { m9ln = 1321; goto L_ret; };
       if (((*p).cur.kind == Parse_TkLParen)) {
         n->f1 = true;
@@ -3929,20 +3929,20 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
         if (((*p).cur.kind == Parse_TkRParen)) {
           { __typeof__(Parse_Nn (pool, p, p_pool, Ast_NArgList, err)) m9a102 = Parse_Nn (pool, p, p_pool, Ast_NArgList, err);
             if (err->exc) { m9ln = 1326; goto L_ret; };
-          Ast_Add (pool, &(n), err->res, m9a102, err);
+          Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a102, err);
           if (err->exc) { m9ln = 1326; goto L_ret; };
           }
         } else {
           { __typeof__(Parse_PArgList (pool, p, p_pool, err)) m9a103 = Parse_PArgList (pool, p, p_pool, err);
             if (err->exc) { m9ln = 1328; goto L_ret; };
-          Ast_Add (pool, &(n), err->res, m9a103, err);
+          Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a103, err);
           if (err->exc) { m9ln = 1328; goto L_ret; };
           }
         }
         Parse_Expect (p, p_pool, Parse_TkRParen, err);
         if (err->exc) { m9ln = 1330; goto L_ret; };
       } else {
-        Ast_Add (pool, &(n), err->res, NULL, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
         if (err->exc) { m9ln = 1332; goto L_ret; };
       }
     }
@@ -3959,14 +3959,14 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       if (err->exc) { m9ln = 1338; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a104 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1339; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a104, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a104, err);
       if (err->exc) { m9ln = 1339; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkTHEN, err);
       if (err->exc) { m9ln = 1340; goto L_ret; };
       { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SIf, err)) m9a105 = Parse_PStmtSeq (pool, p, p_pool, Parse_SIf, err);
         if (err->exc) { m9ln = 1341; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a105, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a105, err);
       if (err->exc) { m9ln = 1341; goto L_ret; };
       }
       for (;;) {
@@ -3980,17 +3980,17 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
         if (err->exc) { m9ln = 1344; goto L_ret; };
         { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a106 = Parse_PExpr (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1345; goto L_ret; };
-        Ast_Add (pool, &(e), err->res, m9a106, err);
+        Ast_Add (pool, &(e), m9_pool_of ((const void *) (e), err->res), m9a106, err);
         if (err->exc) { m9ln = 1345; goto L_ret; };
         }
         Parse_Expect (p, p_pool, Parse_TkTHEN, err);
         if (err->exc) { m9ln = 1346; goto L_ret; };
         { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SIf, err)) m9a107 = Parse_PStmtSeq (pool, p, p_pool, Parse_SIf, err);
           if (err->exc) { m9ln = 1347; goto L_ret; };
-        Ast_Add (pool, &(e), err->res, m9a107, err);
+        Ast_Add (pool, &(e), m9_pool_of ((const void *) (e), err->res), m9a107, err);
         if (err->exc) { m9ln = 1347; goto L_ret; };
         }
-        Ast_Add (pool, &(n), err->res, e, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), e, err);
         if (err->exc) { m9ln = 1348; goto L_ret; };
       }
       if (((*p).cur.kind == Parse_TkELSE)) {
@@ -4002,10 +4002,10 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
         if (err->exc) { m9ln = 1352; goto L_ret; };
         { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err)) m9a108 = Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err);
           if (err->exc) { m9ln = 1353; goto L_ret; };
-        Ast_Add (pool, &(e), err->res, m9a108, err);
+        Ast_Add (pool, &(e), m9_pool_of ((const void *) (e), err->res), m9a108, err);
         if (err->exc) { m9ln = 1353; goto L_ret; };
         }
-        Ast_Add (pool, &(n), err->res, e, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), e, err);
         if (err->exc) { m9ln = 1354; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkEND, err);
@@ -4023,14 +4023,14 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       if (err->exc) { m9ln = 1360; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a109 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1361; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a109, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a109, err);
       if (err->exc) { m9ln = 1361; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkDO, err);
       if (err->exc) { m9ln = 1362; goto L_ret; };
       { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err)) m9a110 = Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err);
         if (err->exc) { m9ln = 1363; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a110, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a110, err);
       if (err->exc) { m9ln = 1363; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkEND, err);
@@ -4067,7 +4067,7 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       }
       { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s88, 13 }), err)) m9a112 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s88, 13 }), err);
         if (err->exc) { m9ln = 1382; goto L_ret; };
-      Ast_SetAUtf (pool, &(n), err->res, m9a112, err);
+      Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a112, err);
       if (err->exc) { m9ln = 1382; goto L_ret; };
       }
       if (((*p).cur.kind == Parse_TkIN)) {
@@ -4081,14 +4081,14 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
         if (err->exc) { m9ln = 1390; goto L_ret; };
         { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a113 = Parse_PExpr (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1391; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a113, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a113, err);
         if (err->exc) { m9ln = 1391; goto L_ret; };
         }
         Parse_Expect (p, p_pool, Parse_TkDO, err);
         if (err->exc) { m9ln = 1392; goto L_ret; };
         { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err)) m9a114 = Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err);
           if (err->exc) { m9ln = 1393; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a114, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a114, err);
         if (err->exc) { m9ln = 1393; goto L_ret; };
         }
         Parse_Expect (p, p_pool, Parse_TkEND, err);
@@ -4101,14 +4101,14 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       if (err->exc) { m9ln = 1397; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a115 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1398; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a115, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a115, err);
       if (err->exc) { m9ln = 1398; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkTO, err);
       if (err->exc) { m9ln = 1399; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a116 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1400; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a116, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a116, err);
       if (err->exc) { m9ln = 1400; goto L_ret; };
       }
       if (((*p).cur.kind == Parse_TkBY)) {
@@ -4116,25 +4116,25 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
         if (err->exc) { m9ln = 1402; goto L_ret; };
         { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a117 = Parse_PExpr (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1403; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a117, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a117, err);
         if (err->exc) { m9ln = 1403; goto L_ret; };
         }
       } else {
-        Ast_Add (pool, &(n), err->res, NULL, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
         if (err->exc) { m9ln = 1405; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkDO, err);
       if (err->exc) { m9ln = 1407; goto L_ret; };
       { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err)) m9a118 = Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err);
         if (err->exc) { m9ln = 1408; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a118, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a118, err);
       if (err->exc) { m9ln = 1408; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkEND, err);
       if (err->exc) { m9ln = 1409; goto L_ret; };
       { Ast_Node * cl2 = claim;
       if (cl2 != NULL) {
-        Ast_Add (pool, &(n), err->res, claim, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), claim, err);
         if (err->exc) { m9ln = 1410; goto L_ret; };
       } }
       err->res = m9res;
@@ -4150,7 +4150,7 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       if (err->exc) { m9ln = 1414; goto L_ret; };
       { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err)) m9a119 = Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err);
         if (err->exc) { m9ln = 1415; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a119, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a119, err);
       if (err->exc) { m9ln = 1415; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkEND, err);
@@ -4179,7 +4179,7 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       if (err->exc) { m9ln = 1424; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a120 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1425; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a120, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a120, err);
       if (err->exc) { m9ln = 1425; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkOF, err);
@@ -4193,7 +4193,7 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
         M9_YCHK ();
         { __typeof__(Parse_PCaseArm (pool, p, p_pool, err)) m9a121 = Parse_PCaseArm (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1429; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a121, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a121, err);
         if (err->exc) { m9ln = 1429; goto L_ret; };
         }
       }
@@ -4206,10 +4206,10 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
         if (err->exc) { m9ln = 1433; goto L_ret; };
         { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err)) m9a122 = Parse_PStmtSeq (pool, p, p_pool, Parse_SEnd, err);
           if (err->exc) { m9ln = 1434; goto L_ret; };
-        Ast_Add (pool, &(e), err->res, m9a122, err);
+        Ast_Add (pool, &(e), m9_pool_of ((const void *) (e), err->res), m9a122, err);
         if (err->exc) { m9ln = 1434; goto L_ret; };
         }
-        Ast_Add (pool, &(n), err->res, e, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), e, err);
         if (err->exc) { m9ln = 1435; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkEND, err);
@@ -4228,12 +4228,12 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       bool m9t2 = Parse_IsStmtEndK ((*p).cur.kind, err);
       if (err->exc) { m9ln = 1442; goto L_ret; };
       if (m9t2) {
-        Ast_Add (pool, &(n), err->res, NULL, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
         if (err->exc) { m9ln = 1443; goto L_ret; };
       } else {
         { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a123 = Parse_PExpr (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1445; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a123, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a123, err);
         if (err->exc) { m9ln = 1445; goto L_ret; };
         }
       }
@@ -4250,7 +4250,7 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       if (err->exc) { m9ln = 1450; goto L_ret; };
       { __typeof__(Parse_PQualident (pool, p, p_pool, err)) m9a124 = Parse_PQualident (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1451; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a124, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a124, err);
       if (err->exc) { m9ln = 1451; goto L_ret; };
       }
       if (((*p).cur.kind == Parse_TkLParen)) {
@@ -4258,13 +4258,13 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
         if (err->exc) { m9ln = 1453; goto L_ret; };
         { __typeof__(Parse_PExprList (pool, p, p_pool, err)) m9a125 = Parse_PExprList (pool, p, p_pool, err);
           if (err->exc) { m9ln = 1454; goto L_ret; };
-        Ast_Add (pool, &(n), err->res, m9a125, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a125, err);
         if (err->exc) { m9ln = 1454; goto L_ret; };
         }
         Parse_Expect (p, p_pool, Parse_TkRParen, err);
         if (err->exc) { m9ln = 1455; goto L_ret; };
       } else {
-        Ast_Add (pool, &(n), err->res, NULL, err);
+        Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
         if (err->exc) { m9ln = 1457; goto L_ret; };
       }
       err->res = m9res;
@@ -4282,7 +4282,7 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       if (err->exc) { m9ln = 1463; goto L_ret; };
       { __typeof__(Parse_PDesignator (pool, p, p_pool, err)) m9a126 = Parse_PDesignator (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1464; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a126, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a126, err);
       if (err->exc) { m9ln = 1464; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -4309,7 +4309,7 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
             if (err->exc) { m9ln = 1474; goto L_ret; };
             n = m9v;
           }
-          Ast_SetAUtf (pool, &(n), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s91, 4 }), err);
+          Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s91, 4 }), err);
           if (err->exc) { m9ln = 1475; goto L_ret; };
       } else {
         { __typeof__(n) m9v = Parse_Nn (pool, p, p_pool, Ast_NTransfer, err);
@@ -4323,14 +4323,14 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       if (err->exc) { m9ln = 1478; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a127 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1479; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a127, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a127, err);
       if (err->exc) { m9ln = 1479; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkComma, err);
       if (err->exc) { m9ln = 1480; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a128 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1481; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a128, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a128, err);
       if (err->exc) { m9ln = 1481; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -4357,7 +4357,7 @@ static Ast_Node * Parse_PStatement0 (m9_pool *pool, Parse_Parser *p, m9_pool *p_
       if (err->exc) { m9ln = 1488; goto L_ret; };
       { __typeof__(Parse_PExpr (pool, p, p_pool, err)) m9a129 = Parse_PExpr (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1489; goto L_ret; };
-      Ast_Add (pool, &(n), err->res, m9a129, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a129, err);
       if (err->exc) { m9ln = 1489; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -4396,7 +4396,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PStatement (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4433,7 +4433,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PHandler (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4455,7 +4455,7 @@ static Ast_Node * Parse_PHandler (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
   if (err->exc) { m9ln = 1544; goto L_ret; };
   { __typeof__(Parse_PQualident (pool, p, p_pool, err)) m9a131 = Parse_PQualident (pool, p, p_pool, err);
     if (err->exc) { m9ln = 1545; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a131, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a131, err);
   if (err->exc) { m9ln = 1545; goto L_ret; };
   }
   nmore = INT64_C(0);
@@ -4498,7 +4498,7 @@ static Ast_Node * Parse_PHandler (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
           if (err->exc) { m9ln = 1563; goto L_ret; };
           h = m9v;
         }
-        Ast_SetAUtf (pool, &(h), err->res, (*p).cur.text, err);
+        Ast_SetAUtf (pool, &(h), m9_pool_of ((const void *) (h), err->res), (*p).cur.text, err);
         if (err->exc) { m9ln = 1563; goto L_ret; };
         Parse_Bump (p, p_pool, err);
         if (err->exc) { m9ln = 1563; goto L_ret; };
@@ -4508,7 +4508,7 @@ static Ast_Node * Parse_PHandler (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
             if (err->exc) { m9ln = 1565; goto L_ret; };
             h = m9v;
           }
-          Ast_SetAUtf (pool, &(h), err->res, (*p).cur.text, err);
+          Ast_SetAUtf (pool, &(h), m9_pool_of ((const void *) (h), err->res), (*p).cur.text, err);
           if (err->exc) { m9ln = 1565; goto L_ret; };
           Parse_Bump (p, p_pool, err);
           if (err->exc) { m9ln = 1565; goto L_ret; };
@@ -4518,7 +4518,7 @@ static Ast_Node * Parse_PHandler (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
             if (err->exc) { m9ln = 1567; goto L_ret; };
             h = m9v;
           }
-          Ast_SetAUtf (pool, &(h), err->res, (*p).cur.text, err);
+          Ast_SetAUtf (pool, &(h), m9_pool_of ((const void *) (h), err->res), (*p).cur.text, err);
           if (err->exc) { m9ln = 1567; goto L_ret; };
           Parse_Bump (p, p_pool, err);
           if (err->exc) { m9ln = 1567; goto L_ret; };
@@ -4528,7 +4528,7 @@ static Ast_Node * Parse_PHandler (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
             if (err->exc) { m9ln = 1569; goto L_ret; };
             h = m9v;
           }
-          Ast_SetAUtf (pool, &(h), err->res, (*p).cur.text, err);
+          Ast_SetAUtf (pool, &(h), m9_pool_of ((const void *) (h), err->res), (*p).cur.text, err);
           if (err->exc) { m9ln = 1569; goto L_ret; };
           Parse_Bump (p, p_pool, err);
           if (err->exc) { m9ln = 1569; goto L_ret; };
@@ -4538,7 +4538,7 @@ static Ast_Node * Parse_PHandler (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
             if (err->exc) { m9ln = 1571; goto L_ret; };
             h = m9v;
           }
-          Ast_SetAUtf (pool, &(h), err->res, (*p).cur.text, err);
+          Ast_SetAUtf (pool, &(h), m9_pool_of ((const void *) (h), err->res), (*p).cur.text, err);
           if (err->exc) { m9ln = 1571; goto L_ret; };
           Parse_Bump (p, p_pool, err);
           if (err->exc) { m9ln = 1571; goto L_ret; };
@@ -4552,12 +4552,12 @@ static Ast_Node * Parse_PHandler (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
           if (err->exc) { m9ln = 1574; goto L_ret; };
           h = m9v;
         }
-        Ast_SetAUtf (pool, &(h), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s95, 1 }), err);
+        Ast_SetAUtf (pool, &(h), m9_pool_of ((const void *) (h), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s95, 1 }), err);
         if (err->exc) { m9ln = 1575; goto L_ret; };
         Parse_Bump (p, p_pool, err);
         if (err->exc) { m9ln = 1576; goto L_ret; };
       } } } } }
-      Ast_Add (pool, &(args), err->res, h, err);
+      Ast_Add (pool, &(args), m9_pool_of ((const void *) (args), err->res), h, err);
       if (err->exc) { m9ln = 1578; goto L_ret; };
       if (((*p).cur.kind == Parse_TkComma)) {
         Parse_Bump (p, p_pool, err);
@@ -4568,18 +4568,18 @@ static Ast_Node * Parse_PHandler (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
     }
     Parse_Expect (p, p_pool, Parse_TkRParen, err);
     if (err->exc) { m9ln = 1581; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, args, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), args, err);
     if (err->exc) { m9ln = 1582; goto L_ret; };
   }
   if ((!had)) {
-    Ast_Add (pool, &(n), err->res, NULL, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
     if (err->exc) { m9ln = 1584; goto L_ret; };
   }
   Parse_Expect (p, p_pool, Parse_TkColon, err);
   if (err->exc) { m9ln = 1585; goto L_ret; };
   { __typeof__(Parse_PStmtSeq (pool, p, p_pool, Parse_SHandler, err)) m9a133 = Parse_PStmtSeq (pool, p, p_pool, Parse_SHandler, err);
     if (err->exc) { m9ln = 1586; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a133, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a133, err);
   if (err->exc) { m9ln = 1586; goto L_ret; };
   }
   { __typeof__(i) m9t2to;
@@ -4590,7 +4590,7 @@ static Ast_Node * Parse_PHandler (m9_pool *pool, Parse_Parser *p, m9_pool *p_poo
     M9_YCHK ();
     { __typeof__((*(Ast_Node * *) m9_at (more.p, i, more.len, sizeof (Ast_Node *), err))) m9a134 = (*(Ast_Node * *) m9_at (more.p, i, more.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 1587; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a134, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a134, err);
     if (err->exc) { m9ln = 1587; goto L_ret; };
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
@@ -4615,7 +4615,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PParamList (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4661,17 +4661,17 @@ static Ast_Node * Parse_PParamList (m9_pool *pool, Parse_Parser *p, m9_pool *p_p
     }
     { __typeof__(Parse_PIdentList (pool, p, p_pool, err)) m9a135 = Parse_PIdentList (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1638; goto L_ret; };
-    Ast_Add (pool, &(pr), err->res, m9a135, err);
+    Ast_Add (pool, &(pr), m9_pool_of ((const void *) (pr), err->res), m9a135, err);
     if (err->exc) { m9ln = 1638; goto L_ret; };
     }
     Parse_Expect (p, p_pool, Parse_TkColon, err);
     if (err->exc) { m9ln = 1639; goto L_ret; };
     { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a136 = Parse_PType (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1640; goto L_ret; };
-    Ast_Add (pool, &(pr), err->res, m9a136, err);
+    Ast_Add (pool, &(pr), m9_pool_of ((const void *) (pr), err->res), m9a136, err);
     if (err->exc) { m9ln = 1640; goto L_ret; };
     }
-    Ast_Add (pool, &(n), err->res, pr, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), pr, err);
     if (err->exc) { m9ln = 1641; goto L_ret; };
     if (((*p).cur.kind == Parse_TkSemi)) {
       Parse_Bump (p, p_pool, err);
@@ -4702,7 +4702,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PRaises (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4718,7 +4718,7 @@ static Ast_Node * Parse_PRaises (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
   if (err->exc) { m9ln = 1652; goto L_ret; };
   { __typeof__(Parse_PQualident (pool, p, p_pool, err)) m9a137 = Parse_PQualident (pool, p, p_pool, err);
     if (err->exc) { m9ln = 1653; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a137, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a137, err);
   if (err->exc) { m9ln = 1653; goto L_ret; };
   }
   for (;;) {
@@ -4728,7 +4728,7 @@ static Ast_Node * Parse_PRaises (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool
     if (err->exc) { m9ln = 1655; goto L_ret; };
     { __typeof__(Parse_PQualident (pool, p, p_pool, err)) m9a138 = Parse_PQualident (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1656; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a138, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a138, err);
     if (err->exc) { m9ln = 1656; goto L_ret; };
     }
   }
@@ -4751,7 +4751,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PProcBody (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4770,13 +4770,13 @@ static Ast_Node * Parse_PProcBody (m9_pool *pool, Parse_Parser *p, m9_pool *p_po
     M9_YCHK ();
     { __typeof__(Parse_PDeclaration (pool, p, p_pool, err)) m9a139 = Parse_PDeclaration (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1667; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a139, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a139, err);
     if (err->exc) { m9ln = 1667; goto L_ret; };
     }
   }
   { __typeof__(Parse_PBlock (pool, p, p_pool, err)) m9a140 = Parse_PBlock (pool, p, p_pool, err);
     if (err->exc) { m9ln = 1669; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a140, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a140, err);
   if (err->exc) { m9ln = 1669; goto L_ret; };
   }
   if (((*p).cur.kind == Parse_TkIdent)) {
@@ -4814,7 +4814,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PProcDecl (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4830,14 +4830,14 @@ static Ast_Node * Parse_PProcDecl (m9_pool *pool, Parse_Parser *p, m9_pool *p_po
   if (err->exc) { m9ln = 1683; goto L_ret; };
   { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s99, 14 }), err)) m9a142 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s99, 14 }), err);
     if (err->exc) { m9ln = 1684; goto L_ret; };
-  Ast_SetAUtf (pool, &(n), err->res, m9a142, err);
+  Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a142, err);
   if (err->exc) { m9ln = 1684; goto L_ret; };
   }
   if (((*p).cur.kind == Parse_TkEq)) {
     Parse_Bump (p, p_pool, err);
     if (err->exc) { m9ln = 1686; goto L_ret; };
     if (((*p).cur.kind == Parse_TkStr)) {
-      Ast_SetBUtf (pool, &(n), err->res, (*p).cur.text, err);
+      Ast_SetBUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), (*p).cur.text, err);
       if (err->exc) { m9ln = 1688; goto L_ret; };
       Parse_Bump (p, p_pool, err);
       if (err->exc) { m9ln = 1689; goto L_ret; };
@@ -4850,7 +4850,7 @@ static Ast_Node * Parse_PProcDecl (m9_pool *pool, Parse_Parser *p, m9_pool *p_po
   if (err->exc) { m9ln = 1694; goto L_ret; };
   { __typeof__(Parse_PParamList (pool, p, p_pool, err)) m9a143 = Parse_PParamList (pool, p, p_pool, err);
     if (err->exc) { m9ln = 1695; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a143, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a143, err);
   if (err->exc) { m9ln = 1695; goto L_ret; };
   }
   Parse_Expect (p, p_pool, Parse_TkRParen, err);
@@ -4865,26 +4865,26 @@ static Ast_Node * Parse_PProcDecl (m9_pool *pool, Parse_Parser *p, m9_pool *p_po
     }
     { __typeof__(Parse_PType (pool, p, p_pool, err)) m9a144 = Parse_PType (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1704; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a144, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a144, err);
     if (err->exc) { m9ln = 1704; goto L_ret; };
     }
   } else {
-    Ast_Add (pool, &(n), err->res, NULL, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
     if (err->exc) { m9ln = 1706; goto L_ret; };
   }
   if (((*p).cur.kind == Parse_TkRAISES)) {
     { __typeof__(Parse_PRaises (pool, p, p_pool, err)) m9a145 = Parse_PRaises (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1709; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a145, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a145, err);
     if (err->exc) { m9ln = 1709; goto L_ret; };
     }
   } else {
-    Ast_Add (pool, &(n), err->res, NULL, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
     if (err->exc) { m9ln = 1711; goto L_ret; };
   }
   { __typeof__(Parse_PAttribOpt (pool, p, p_pool, err)) m9a146 = Parse_PAttribOpt (pool, p, p_pool, err);
     if (err->exc) { m9ln = 1713; goto L_ret; };
-  Ast_Add (pool, &(n), err->res, m9a146, err);
+  Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a146, err);
   if (err->exc) { m9ln = 1713; goto L_ret; };
   }
   if (((*p).cur.kind == Parse_TkEq)) {
@@ -4892,11 +4892,11 @@ static Ast_Node * Parse_PProcDecl (m9_pool *pool, Parse_Parser *p, m9_pool *p_po
     if (err->exc) { m9ln = 1715; goto L_ret; };
     { __typeof__(Parse_PProcBody (pool, p, p_pool, n->au, err)) m9a147 = Parse_PProcBody (pool, p, p_pool, n->au, err);
       if (err->exc) { m9ln = 1716; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a147, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a147, err);
     if (err->exc) { m9ln = 1716; goto L_ret; };
     }
   } else {
-    Ast_Add (pool, &(n), err->res, NULL, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), NULL, err);
     if (err->exc) { m9ln = 1718; goto L_ret; };
   }
   Parse_Expect (p, p_pool, Parse_TkSemi, err);
@@ -4920,7 +4920,7 @@ L_ret: ;
 
 static void Parse_PImports (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast_Node * *parent, m9_pool *parent_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4939,7 +4939,7 @@ static void Parse_PImports (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast
       if (err->exc) { m9ln = 1840; goto L_ret; };
       { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s101, 11 }), err)) m9a148 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s101, 11 }), err);
         if (err->exc) { m9ln = 1841; goto L_ret; };
-      Ast_SetAUtf (pool, &(n), err->res, m9a148, err);
+      Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a148, err);
       if (err->exc) { m9ln = 1841; goto L_ret; };
       }
       Parse_Expect (p, p_pool, Parse_TkIMPORT, err);
@@ -4954,12 +4954,12 @@ static void Parse_PImports (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast
     }
     { __typeof__(Parse_PIdentList (pool, p, p_pool, err)) m9a149 = Parse_PIdentList (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1847; goto L_ret; };
-    Ast_Add (pool, &(n), err->res, m9a149, err);
+    Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a149, err);
     if (err->exc) { m9ln = 1847; goto L_ret; };
     }
     Parse_Expect (p, p_pool, Parse_TkSemi, err);
     if (err->exc) { m9ln = 1848; goto L_ret; };
-    Ast_Add (pool, parent, parent_pool, n, err);
+    Ast_Add (pool, parent, m9_pool_of ((const void *) ((*parent)), parent_pool), n, err);
     if (err->exc) { m9ln = 1849; goto L_ret; };
   }
 L_ret: ;
@@ -4978,7 +4978,7 @@ L_ret: ;
 
 static void Parse_PDecls (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast_Node * *parent, m9_pool *parent_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4991,7 +4991,7 @@ static void Parse_PDecls (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, Ast_N
     M9_YCHK ();
     { __typeof__(Parse_PDeclaration (pool, p, p_pool, err)) m9a150 = Parse_PDeclaration (pool, p, p_pool, err);
       if (err->exc) { m9ln = 1857; goto L_ret; };
-    Ast_Add (pool, parent, parent_pool, m9a150, err);
+    Ast_Add (pool, parent, m9_pool_of ((const void *) ((*parent)), parent_pool), m9a150, err);
     if (err->exc) { m9ln = 1857; goto L_ret; };
     }
   }
@@ -5011,7 +5011,7 @@ L_ret: ;
 
 static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5053,7 +5053,7 @@ static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
       Parse_Bump (p, p_pool, err);
       if (err->exc) { m9ln = 1879; goto L_ret; };
       if (((*p).cur.kind == Parse_TkStr)) {
-        Ast_SetBUtf (pool, &(n), err->res, (*p).cur.text, err);
+        Ast_SetBUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), (*p).cur.text, err);
         if (err->exc) { m9ln = 1881; goto L_ret; };
         Parse_Bump (p, p_pool, err);
         if (err->exc) { m9ln = 1882; goto L_ret; };
@@ -5064,7 +5064,7 @@ static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
     }
     { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s103, 11 }), err)) m9a151 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s103, 11 }), err);
       if (err->exc) { m9ln = 1887; goto L_ret; };
-    Ast_SetAUtf (pool, &(n), err->res, m9a151, err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a151, err);
     if (err->exc) { m9ln = 1887; goto L_ret; };
     }
     { __typeof__(links) m9v = Parse_Nn (pool, p, p_pool, Ast_NLinkList, err);
@@ -5092,9 +5092,9 @@ static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
             if (err->exc) { m9ln = 1903; goto L_ret; };
             ws = m9v;
           }
-          Ast_SetAUtf (pool, &(ws), err->res, (*p).cur.text, err);
+          Ast_SetAUtf (pool, &(ws), m9_pool_of ((const void *) (ws), err->res), (*p).cur.text, err);
           if (err->exc) { m9ln = 1904; goto L_ret; };
-          Ast_Add (pool, &(links), err->res, ws, err);
+          Ast_Add (pool, &(links), m9_pool_of ((const void *) (links), err->res), ws, err);
           if (err->exc) { m9ln = 1905; goto L_ret; };
           Parse_Bump (p, p_pool, err);
           if (err->exc) { m9ln = 1906; goto L_ret; };
@@ -5112,12 +5112,12 @@ static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
     }
     Parse_Expect (p, p_pool, Parse_TkSemi, err);
     if (err->exc) { m9ln = 1913; goto L_ret; };
-    Parse_PImports (pool, p, p_pool, &(n), err->res, err);
+    Parse_PImports (pool, p, p_pool, &(n), m9_pool_of ((const void *) (n), err->res), err);
     if (err->exc) { m9ln = 1914; goto L_ret; };
-    Parse_PDecls (pool, p, p_pool, &(n), err->res, err);
+    Parse_PDecls (pool, p, p_pool, &(n), m9_pool_of ((const void *) (n), err->res), err);
     if (err->exc) { m9ln = 1915; goto L_ret; };
     if (hasLinks) {
-      Ast_Add (pool, &(n), err->res, links, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), links, err);
       if (err->exc) { m9ln = 1916; goto L_ret; };
     }
     Parse_Expect (p, p_pool, Parse_TkEND, err);
@@ -5155,14 +5155,14 @@ static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
     if (err->exc) { m9ln = 1928; goto L_ret; };
     { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s109, 11 }), err)) m9a154 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s109, 11 }), err);
       if (err->exc) { m9ln = 1929; goto L_ret; };
-    Ast_SetAUtf (pool, &(n), err->res, m9a154, err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a154, err);
     if (err->exc) { m9ln = 1929; goto L_ret; };
     }
     Parse_Expect (p, p_pool, Parse_TkSemi, err);
     if (err->exc) { m9ln = 1930; goto L_ret; };
-    Parse_PImports (pool, p, p_pool, &(n), err->res, err);
+    Parse_PImports (pool, p, p_pool, &(n), m9_pool_of ((const void *) (n), err->res), err);
     if (err->exc) { m9ln = 1931; goto L_ret; };
-    Parse_PDecls (pool, p, p_pool, &(n), err->res, err);
+    Parse_PDecls (pool, p, p_pool, &(n), m9_pool_of ((const void *) (n), err->res), err);
     if (err->exc) { m9ln = 1932; goto L_ret; };
     if (((*p).cur.kind == Parse_TkBEGIN)) {
       { __typeof__(body) m9v = Parse_Nn (pool, p, p_pool, Ast_NModBody, err);
@@ -5171,10 +5171,10 @@ static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
       }
       { __typeof__(Parse_PBlock (pool, p, p_pool, err)) m9a155 = Parse_PBlock (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1937; goto L_ret; };
-      Ast_Add (pool, &(body), err->res, m9a155, err);
+      Ast_Add (pool, &(body), m9_pool_of ((const void *) (body), err->res), m9a155, err);
       if (err->exc) { m9ln = 1937; goto L_ret; };
       }
-      Ast_Add (pool, &(n), err->res, body, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), body, err);
       if (err->exc) { m9ln = 1938; goto L_ret; };
     } else {
       Parse_Expect (p, p_pool, Parse_TkEND, err);
@@ -5214,14 +5214,14 @@ static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
     if (err->exc) { m9ln = 1951; goto L_ret; };
     { __typeof__(Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s114, 11 }), err)) m9a158 = Parse_TakeIdent (p, p_pool, ((m9_sl_UTF8){ (uint8_t *) m9s114, 11 }), err);
       if (err->exc) { m9ln = 1952; goto L_ret; };
-    Ast_SetAUtf (pool, &(n), err->res, m9a158, err);
+    Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), m9a158, err);
     if (err->exc) { m9ln = 1952; goto L_ret; };
     }
     Parse_Expect (p, p_pool, Parse_TkSemi, err);
     if (err->exc) { m9ln = 1953; goto L_ret; };
-    Parse_PImports (pool, p, p_pool, &(n), err->res, err);
+    Parse_PImports (pool, p, p_pool, &(n), m9_pool_of ((const void *) (n), err->res), err);
     if (err->exc) { m9ln = 1954; goto L_ret; };
-    Parse_PDecls (pool, p, p_pool, &(n), err->res, err);
+    Parse_PDecls (pool, p, p_pool, &(n), m9_pool_of ((const void *) (n), err->res), err);
     if (err->exc) { m9ln = 1955; goto L_ret; };
     if (((*p).cur.kind == Parse_TkBEGIN)) {
       { __typeof__(body) m9v = Parse_Nn (pool, p, p_pool, Ast_NModBody, err);
@@ -5230,10 +5230,10 @@ static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
       }
       { __typeof__(Parse_PBlock (pool, p, p_pool, err)) m9a159 = Parse_PBlock (pool, p, p_pool, err);
         if (err->exc) { m9ln = 1960; goto L_ret; };
-      Ast_Add (pool, &(body), err->res, m9a159, err);
+      Ast_Add (pool, &(body), m9_pool_of ((const void *) (body), err->res), m9a159, err);
       if (err->exc) { m9ln = 1960; goto L_ret; };
       }
-      Ast_Add (pool, &(n), err->res, body, err);
+      Ast_Add (pool, &(n), m9_pool_of ((const void *) (n), err->res), body, err);
       if (err->exc) { m9ln = 1961; goto L_ret; };
     } else {
       Parse_Expect (p, p_pool, Parse_TkEND, err);
@@ -5265,7 +5265,7 @@ static Ast_Node * Parse_PUnit (m9_pool *pool, Parse_Parser *p, m9_pool *p_pool, 
     if (err->exc) { m9ln = 1971; goto L_ret; };
     n = m9v;
   }
-  Ast_SetAUtf (pool, &(n), err->res, ((m9_sl_UTF8){ (uint8_t *) m9s118, 1 }), err);
+  Ast_SetAUtf (pool, &(n), m9_pool_of ((const void *) (n), err->res), ((m9_sl_UTF8){ (uint8_t *) m9s118, 1 }), err);
   if (err->exc) { m9ln = 1972; goto L_ret; };
   Parse_Bump (p, p_pool, err);
   if (err->exc) { m9ln = 1973; goto L_ret; };

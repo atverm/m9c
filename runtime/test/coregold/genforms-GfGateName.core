@@ -1,0 +1,18 @@
+  proc GfGateName.F (C.Double)
+12:    param m9gm : C.Double
+13:    t1 := call ca.AbsA (m9gm) : C.Double   ; foreign
+13:    return t1
+  endproc
+  proc GfGateName body (<void>)
+15:    t1 := call GfGateName.F (#) : C.Double   ; proc
+    global module v : C.Double
+15:    v := t1
+16:    calc v (#)   ; =
+16:    if #
+16:      t2 := lit
+16:      call Io.WriteLineUtf (t2)   ; proc
+16:    else
+16:      t3 := lit
+16:      call Io.WriteLineUtf (t3)   ; proc
+16:    end
+  endproc

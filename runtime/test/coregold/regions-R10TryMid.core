@@ -1,0 +1,46 @@
+  proc R10TryMid.Fail (<void>)
+8:    param n : I64
+10:    calc n (#)   ; >
+10:    if #
+10:      raise   ; ValueRange
+10:    end
+  endproc
+  proc R10TryMid.Run (<void>)
+13:    param n : I64
+    local t : SLICE OF <u8>
+15:    try
+16:      t1 := lit
+16:      t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+16:      t3 := alloc frame (t1, t2)   ; concat
+16:      t := t3
+17:      call R10TryMid.Fail (n)   ; proc
+18:      t4 := lit
+18:      t := t4
+19:      return
+21:    handler   ; ValueRange
+      global module keep : SLICE OF <u8>
+21:      keep := t
+15:    endtry
+  endproc
+  proc R10TryMid.Churn (<void>)
+    local i : I64
+    local s : SLICE OF <u8>
+27:    i := calc # (#)   ; FOR
+27:    loop   ; FOR
+27:      if #
+27:        t1 := lit
+27:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+27:        t3 := alloc frame (t1, t2)   ; concat
+27:        s := t3
+27:      else
+27:        exit
+27:      end
+27:    endloop
+28:    call Io.WriteLineUtf (s)   ; proc
+  endproc
+  proc R10TryMid body (<void>)
+32:    call R10TryMid.Run (#)   ; proc
+33:    call R10TryMid.Churn   ; proc
+    global module keep : SLICE OF <u8>
+34:    call Io.WriteLineUtf (keep)   ; proc
+  endproc

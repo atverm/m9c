@@ -24510,7 +24510,7 @@ static void Png_Transform (m9_sl_UTF8 s, Png_Canvas *c, m9_pool *c_pool, m9_stat
 
 m9_sl_BYTE Png_Encode (m9_pool *pool, m9_sl_BYTE rgb, int64_t width, int64_t height, double dpi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -24686,7 +24686,7 @@ L_ret: ;
 
 m9_sl_BYTE Png_FromSvg (m9_pool *pool, m9_sl_UTF8 svg, double dpi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -24718,7 +24718,7 @@ L_ret: ;
 
 m9_sl_BYTE Png_Raster (m9_pool *pool, m9_sl_UTF8 svg, double dpi, int64_t *width, int64_t *height, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -25406,7 +25406,7 @@ L_ret: ;
 
 m9_sl_BYTE Png_Decode (m9_pool *pool, m9_sl_BYTE file, int64_t *width, int64_t *height, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -25749,7 +25749,7 @@ L_ret: ;
 
 static void Png_Put4 (m9_sl_BYTE *b, int64_t at, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -25782,7 +25782,7 @@ L_ret: ;
 
 static int64_t Png_Chunk (m9_sl_BYTE *out, int64_t at, m9_sl_UTF8 kind, m9_sl_BYTE data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -25846,7 +25846,7 @@ L_ret: ;
 
 static int64_t Png_Weight (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -25871,7 +25871,7 @@ L_ret: ;
 
 static m9_sl_BYTE Png_Filtered (m9_pool *pool, m9_sl_BYTE rgb, int64_t width, int64_t height, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -26017,7 +26017,7 @@ L_ret: ;
 
 static int64_t Png_Get4 (m9_sl_BYTE b, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -26037,7 +26037,7 @@ L_ret: ;
 
 static bool Png_IsKind (m9_sl_BYTE b, int64_t at, m9_sl_UTF8 kind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -26071,7 +26071,7 @@ L_ret: ;
 
 static int64_t Png_Paeth (int64_t a, int64_t b, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -26138,7 +26138,7 @@ L_ret: ;
 
 static void Png_NewCanvas (m9_pool *pool, m9_pool *scratch, int64_t w, int64_t h, double sc, Png_Canvas *c, m9_pool *c_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -26301,7 +26301,7 @@ L_ret: ;
 
 static double Png_PX (Png_Canvas *c, double x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -26320,7 +26320,7 @@ L_ret: ;
 
 static double Png_PY (Png_Canvas *c, double y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -26339,7 +26339,7 @@ L_ret: ;
 
 static void Png_Pt (Png_Canvas *c, m9_pool *c_pool, double x, double y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -26390,7 +26390,7 @@ L_ret: ;
 
 static void Png_CloseContour (Png_Canvas *c, m9_pool *c_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -26443,7 +26443,7 @@ L_ret: ;
 
 static void Png_Span (Png_Canvas *c, m9_pool *c_pool, double xa, double xb, double w, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -26554,7 +26554,7 @@ L_ret: ;
 
 static void Png_Flush (Png_Canvas *c, m9_pool *c_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -27049,7 +27049,7 @@ L_ret: ;
 
 static void Png_Paint (Png_Canvas *c, m9_pool *c_pool, int64_t r, int64_t g, int64_t b, double alpha, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -27165,7 +27165,7 @@ L_ret: ;
 
 static void Png_RectFill (Png_Canvas *c, m9_pool *c_pool, double x0, double y0_, double x1, double y1_, int64_t r, int64_t g, int64_t b, double alpha, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -27333,7 +27333,7 @@ L_ret: ;
 
 static void Png_Disc (Png_Canvas *c, m9_pool *c_pool, double cx, double cy, double r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -27407,7 +27407,7 @@ L_ret: ;
 
 static void Png_Outline (Png_Canvas *c, m9_pool *c_pool, m9_sl_F64 xs, m9_sl_F64 ys, int64_t n, double hw, bool closed, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -27657,7 +27657,7 @@ L_ret: ;
 
 static void Png_StrokeLine (Png_Canvas *c, m9_pool *c_pool, double wid, m9_sl_F64 dash, bool closed, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -27839,7 +27839,7 @@ L_ret: ;
 
 static void Png_FillLine (Png_Canvas *c, m9_pool *c_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -27898,7 +27898,7 @@ L_ret: ;
 
 static void Png_LinePt (Png_Canvas *c, m9_pool *c_pool, double x, double y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -27949,7 +27949,7 @@ L_ret: ;
 
 static void Png_ArcTo (Png_Canvas *c, m9_pool *c_pool, double rx, double ry, double rotDeg, bool large, bool sweep, double x2, double y2, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28161,7 +28161,7 @@ L_ret: ;
 
 static int64_t Png_Glyph (int64_t code, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28219,7 +28219,7 @@ L_ret: ;
 
 static int64_t Png_GlyphOrAsk (int64_t code, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28249,7 +28249,7 @@ L_ret: ;
 
 static int64_t Png_TextWidth (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28279,7 +28279,7 @@ L_ret: ;
 
 static void Png_DrawText (Png_Canvas *c, m9_pool *c_pool, m9_sl_UTF8 s, double x, double y, double size, double anchor, double deg, double rx, double ry, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28414,7 +28414,7 @@ L_ret: ;
 
 static bool Png_IsBlank (uint32_t ch, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28433,7 +28433,7 @@ L_ret: ;
 
 static bool Png_IsNameCh (uint32_t ch, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28452,7 +28452,7 @@ L_ret: ;
 
 static bool Png_Same (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28494,7 +28494,7 @@ L_ret: ;
 
 static bool Png_NextTag (m9_sl_UTF8 s, int64_t *i, Png_Tag *tg, m9_pool *tg_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28753,7 +28753,7 @@ L_ret: ;
 
 static bool Png_Has (Png_Tag *tg, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28791,7 +28791,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Png_Attr (Png_Tag *tg, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -28831,7 +28831,7 @@ L_ret: ;
 
 static bool Png_Num (m9_sl_UTF8 s, int64_t *i, double *v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -29009,7 +29009,7 @@ L_ret: ;
 
 static double Png_NumAttr (Png_Tag *tg, m9_sl_UTF8 name, double dflt, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -29052,7 +29052,7 @@ L_ret: ;
 
 static int64_t Png_HexDigit (uint32_t ch, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -29090,7 +29090,7 @@ L_ret: ;
 
 static bool Png_Colour (m9_sl_UTF8 s, int64_t *r, int64_t *g, int64_t *b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -29226,7 +29226,7 @@ L_ret: ;
 
 static m9_sl_F64 Png_Dashes (m9_pool *pool, m9_sl_UTF8 s, double sc, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -29303,7 +29303,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Png_Content (m9_pool *pool, m9_sl_UTF8 s, int64_t from, int64_t *after, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -29481,7 +29481,7 @@ L_ret: ;
 
 static bool Png_Hidden (Png_Tag *tg, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -29504,7 +29504,7 @@ L_ret: ;
 
 static void Png_ReadStyle (m9_pool *pool, Png_Tag *tg, double sc, bool fillByDefault, Png_Style *st, m9_pool *st_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -29589,7 +29589,7 @@ L_ret: ;
 
 static void Png_PaintFill (Png_Canvas *c, m9_pool *c_pool, Png_Style *st, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -29645,7 +29645,7 @@ L_ret: ;
 
 static void Png_Rotation (m9_sl_UTF8 s, double x0, double y0_, double *deg, double *rx, double *ry, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -29711,7 +29711,7 @@ L_ret: ;
 
 static void Png_DrawPath (Png_Canvas *c, m9_pool *c_pool, m9_sl_UTF8 d, Png_Style *st, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -29996,7 +29996,7 @@ L_ret: ;
 
 static void Png_DrawPoints (Png_Canvas *c, m9_pool *c_pool, m9_sl_UTF8 pts, Png_Style *st, bool closed, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -30071,7 +30071,7 @@ L_ret: ;
 
 static void Png_PaintStroke (Png_Canvas *c, m9_pool *c_pool, Png_Style *st, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -30115,7 +30115,7 @@ L_ret: ;
 
 static void Png_Transform (m9_sl_UTF8 s, Png_Canvas *c, m9_pool *c_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

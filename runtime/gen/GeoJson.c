@@ -185,7 +185,7 @@ static m9_sl_UTF8 GeoJson_Rings (Geom_Shape *s, int64_t from, int64_t n, int64_t
 
 m9_sl_GeoJson_Feature GeoJson_Read (m9_pool *pool, m9_sl_UTF8 path, m9_sl_m9_sl_UTF8 names, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -224,7 +224,7 @@ L_ret: ;
 
 m9_sl_GeoJson_Feature GeoJson_ReadText (m9_pool *pool, m9_sl_UTF8 text, m9_sl_m9_sl_UTF8 names, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -404,7 +404,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_Head (m9_sl_UTF8 name, int64_t precision, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -449,7 +449,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_Document (m9_sl_UTF8 name, int64_t precision, m9_sl_m9_sl_UTF8 features, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -505,7 +505,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_FeatureLine (m9_sl_m9_sl_UTF8 props, Geom_Shape *s, int64_t precision, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -578,7 +578,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_PropStr (m9_sl_UTF8 name, m9_sl_UTF8 value, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -599,7 +599,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_PropNull (m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -620,7 +620,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_PropInt (m9_sl_UTF8 name, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -641,7 +641,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_PropBool (m9_sl_UTF8 name, bool b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -668,7 +668,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_PropReal (m9_sl_UTF8 name, double x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -696,7 +696,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_Geometry (Geom_Shape *s, int64_t precision, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -814,7 +814,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_Coord (double x, int64_t precision, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -861,7 +861,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_Real (double x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -935,7 +935,7 @@ L_ret: ;
 
 m9_sl_UTF8 GeoJson_Str (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1038,7 +1038,7 @@ L_ret: ;
 
 static m9_sl_UTF8 GeoJson_TextOf (Json_Node * v, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1071,7 +1071,7 @@ L_ret: ;
 
 static m9_sl_UTF8 GeoJson_NumOrBool (Json_Node * v, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1104,7 +1104,7 @@ L_ret: ;
 
 static m9_sl_UTF8 GeoJson_BoolText (Json_Node * v, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1143,7 +1143,7 @@ L_ret: ;
 
 static Geom_Shape GeoJson_Shape (m9_pool *pool, Json_Node * g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1318,7 +1318,7 @@ L_ret: ;
 
 static void GeoJson_Append (m9_pool *pool, m9_sl_m9_sl_F64 *paths, int64_t *k, Json_Node * poly, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1357,7 +1357,7 @@ L_ret: ;
 
 static m9_sl_m9_sl_F64 GeoJson_PathsOf (m9_pool *pool, Json_Node * arr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1407,7 +1407,7 @@ L_ret: ;
 
 static m9_sl_F64 GeoJson_PathOf (m9_pool *pool, Json_Node * arr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1468,7 +1468,7 @@ L_ret: ;
 
 static m9_sl_UTF8 GeoJson_RoundUp (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1562,7 +1562,7 @@ L_ret: ;
 
 static uint32_t GeoJson_At (m9_sl_UTF8 s, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1589,7 +1589,7 @@ L_ret: ;
 
 static m9_sl_UTF8 GeoJson_Intelliround (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1700,7 +1700,7 @@ L_ret: ;
 
 static m9_sl_UTF8 GeoJson_TrailingZeros (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1755,7 +1755,7 @@ L_ret: ;
 
 static bool GeoJson_Odd (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1790,7 +1790,7 @@ L_ret: ;
 
 static m9_sl_UTF8 GeoJson_Pt (double x, double y, int64_t precision, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1811,7 +1811,7 @@ L_ret: ;
 
 static m9_sl_UTF8 GeoJson_PathText (m9_sl_F64 p, int64_t precision, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1860,7 +1860,7 @@ L_ret: ;
 
 static m9_sl_UTF8 GeoJson_Rings (Geom_Shape *s, int64_t from, int64_t n, int64_t precision, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

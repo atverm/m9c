@@ -1,0 +1,106 @@
+  proc CfPlotLabel.Draw (<void>)
+11:    param RO label : SLICE OF <u8>
+11:    param RO line : SLICE OF <u8>
+11:    param RO bar : SLICE OF <u8>
+    local xs : SLICE OF F64
+    local ys : SLICE OF F64
+13:    try
+14:      t1 := alloc frame : SLICE OF F64   ; NEW
+14:      xs := t1
+15:      t2 := alloc frame : SLICE OF F64   ; NEW
+15:      ys := t2
+16:      store xs^[] := # : F64
+16:      store xs^[] := # : F64
+17:      store ys^[] := # : F64
+17:      store ys^[] := # : F64
+18:      call Plot.AddLine (xs, ys, #, label)   ; proc
+19:      call Plot.SetLineColor (#, line)   ; proc
+20:      t3 := lit
+20:      t4 := alloc frame (label, t3)   ; concat
+20:      call Plot.AddBars (xs, ys, #, t4)   ; proc
+21:      call Plot.SetBarColor (#, bar)   ; proc
+23:    handler   ; IndexError
+23:      t5 := lit
+23:      call Io.WriteLineUtf (t5)   ; proc
+13:    endtry
+  endproc
+  proc CfPlotLabel.Name (<void>)
+26:    param k : I64
+28:    t1 := lit
+28:    t2 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+28:    t3 := alloc frame (t1, t2)   ; concat
+28:    t4 := lit
+28:    t5 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+28:    t6 := alloc frame (t4, t5)   ; concat
+28:    t7 := lit
+28:    t8 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+28:    t9 := alloc frame (t7, t8)   ; concat
+28:    call CfPlotLabel.Draw (t3, t6, t9)   ; proc
+  endproc
+  proc CfPlotLabel.Churn (<void>)
+    local i : I64
+    local s : SLICE OF <u8>
+34:    i := calc # (#)   ; FOR
+34:    loop   ; FOR
+34:      if #
+34:        t1 := lit
+34:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+34:        t3 := alloc frame (t1, t2)   ; concat
+34:        s := t3
+34:      else
+34:        exit
+34:      end
+34:    endloop
+35:    t4 := call Text.BLen (s) : I64   ; proc
+35:    calc t4 (#)   ; =
+35:    if #
+35:      t5 := lit
+35:      call Io.WriteLineUtf (t5)   ; proc
+35:    end
+  endproc
+  proc CfPlotLabel.Show (<void>)
+    local svg : SLICE OF <u8>
+40:    try
+41:      call Plot.ClearFigure   ; proc
+42:      call CfPlotLabel.Name (#)   ; proc
+43:      call CfPlotLabel.Churn   ; proc
+44:      t1 := lit
+44:      t2 := lit
+44:      t3 := lit
+44:      t4 := call Plot.Render (t1, t2, t3) : SLICE OF <u8>   ; proc
+44:      svg := t4
+45:      t5 := lit
+45:      t6 := call Text.ContainsUtf (svg, t5) : BOOL   ; proc
+45:      if t6
+45:        t7 := lit
+45:        call Io.WriteLineUtf (t7)   ; proc
+45:      else
+45:        t8 := lit
+45:        call Io.WriteLineUtf (t8)   ; proc
+45:      end
+46:      t9 := lit
+46:      t10 := call Text.ContainsUtf (svg, t9) : BOOL   ; proc
+46:      if t10
+46:        t11 := lit
+46:        call Io.WriteLineUtf (t11)   ; proc
+46:      else
+46:        t12 := lit
+46:        call Io.WriteLineUtf (t12)   ; proc
+46:      end
+47:      t13 := lit
+47:      t14 := call Text.ContainsUtf (svg, t13) : BOOL   ; proc
+47:      if t14
+47:        t15 := lit
+47:        call Io.WriteLineUtf (t15)   ; proc
+47:      else
+47:        t16 := lit
+47:        call Io.WriteLineUtf (t16)   ; proc
+47:      end
+49:    handler   ; ValueRange
+49:      t17 := lit
+49:      call Io.WriteLineUtf (t17)   ; proc
+40:    endtry
+  endproc
+  proc CfPlotLabel body (<void>)
+53:    call CfPlotLabel.Show   ; proc
+  endproc

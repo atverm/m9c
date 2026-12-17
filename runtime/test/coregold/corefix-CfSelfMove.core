@@ -1,0 +1,52 @@
+  proc CfSelfMove.Grow (<void>)
+12:    param VAR t : PTR CfSelfMove.Node   ; pool
+    local k : PTR CfSelfMove.Node   ; IN mp
+15:    t1 := alloc pool mp   ; NEW
+    global module mp : POOL : PTR CfSelfMove.Node
+15:    k := t1
+16:    t2 := load t^.n : I64
+16:    store k^.n := t2 : I64   ; own
+17:    t3 := load t^.n : I64
+17:    store t^.kids[] := k : OPT PTR CfSelfMove.Node
+18:    t4 := load t^.n : I64
+18:    calc t4 (#)   ; +
+18:    store t^.n := # : I64   ; own
+  endproc
+  proc CfSelfMove.Drop (<void>)
+21:    param VAR t : PTR CfSelfMove.Node   ; pool
+    local i : I64
+24:    call CfSelfMove.Grow ato:t (t)   ; proc
+25:    t1 := load t^.n : I64
+25:    calc t1 (#)   ; -
+25:    i := calc # (#)   ; FOR
+25:    loop   ; FOR
+25:      if #
+25:        calc i (#)   ; +
+25:        t2 := load t^.kids[] : OPT PTR CfSelfMove.Node
+25:        store t^.kids[] := t2 : OPT PTR CfSelfMove.Node
+25:      else
+25:        exit
+25:      end
+25:    endloop
+26:    t3 := load t^.n : I64
+26:    calc t3 (#)   ; -
+26:    store t^.n := # : I64   ; own
+  endproc
+  proc CfSelfMove body (<void>)
+30:    try
+31:      t1 := alloc pool mp   ; NEW
+      global module mp : POOL : PTR CfSelfMove.Node
+      global module root : PTR CfSelfMove.Node
+31:      root := t1
+32:      t2 := alloc pool mp : SLICE OF OPT PTR CfSelfMove.Node   ; NEW
+32:      store root^.kids := t2 : SLICE OF OPT PTR CfSelfMove.Node   ; own
+33:      call CfSelfMove.Grow in:mp (root)   ; proc
+34:      call CfSelfMove.Drop in:mp (root)   ; proc
+35:      t3 := load root^.n : I64
+35:      t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+35:      call Io.WriteLineUtf (t4)   ; proc
+37:    handler   ; IndexError
+37:      t5 := lit
+37:      call Io.WriteLineUtf (t5)   ; proc
+30:    endtry
+  endproc

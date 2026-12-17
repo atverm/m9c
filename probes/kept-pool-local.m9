@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Grow: a KEPT parameter cannot take the pool scratch -- it dies with this frame (par 4.1); give it a pool that outlives the call: HEAP, a module's pool, or a POOL parameter declared KEPT *)
+(* EXPECT: the pool scratch dies with this frame, and m.Grow may keep it (KEPT) *)
 (* `VAR KEPT p: POOL' is the callee's word that it keeps what it
    allocates there past the call.  The region walk reads such a pool as
    the module's.  The caller's side of that word was never read.  0.25.1

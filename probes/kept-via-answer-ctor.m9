@@ -1,4 +1,4 @@
-(* EXPECT: undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1) *)
+(* EXPECT: undeclared retention: borrowed name stored into what h leads to -- declare KEPT name *)
 (* This probe is kept-via-answer-record with the record CONSTRUCTED in
    the RETURN: `RETURN Entry (name, 0)'.  The constructor's argument
    lands in a string field, so the answer carries `name', and Add's

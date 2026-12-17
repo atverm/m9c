@@ -1,0 +1,69 @@
+  proc GfThreadOwn.Note (<void>)
+30:    param VAR gg : GfThreadOwn.Gate
+30:    param v : I64
+32:    t1 := load gg.sum : I64
+32:    calc t1 (#)   ; *
+32:    calc # (v)   ; +
+32:    store gg.sum := # : I64
+33:    t2 := load gg.done : I64
+33:    calc t2 (#)   ; +
+33:    store gg.done := # : I64
+  endproc
+  proc GfThreadOwn.Await (I64)
+37:    param VAR gg : GfThreadOwn.Gate
+37:    param n : I64
+39:    loop   ; WHILE
+39:      t1 := load gg.done : I64
+39:      calc t1 (n)   ; <
+39:      if #
+39:      else
+39:        exit
+39:      end
+39:    endloop
+40:    t2 := load gg.sum : I64
+40:    return t2
+  endproc
+  proc GfThreadOwn.Owned (<void>)
+43:    param OWN j : PTR GfThreadOwn.Job
+    local v : I64
+46:    t1 := load j^.n : I64
+46:    v := t1
+47:    kill j   ; DISPOSE
+    global module g : GfThreadOwn.Gate
+48:    call GfThreadOwn.Note (g, v)   ; proc
+  endproc
+  proc GfThreadOwn.Lent (<void>)
+51:    param VAR j : PTR GfThreadOwn.Job   ; pool
+53:    t1 := load j^.m : I64
+    global module g : GfThreadOwn.Gate
+53:    call GfThreadOwn.Note (g, t1)   ; proc
+  endproc
+  proc GfThreadOwn body (<void>)
+59:    t1 := alloc own : PTR GfThreadOwn.Job   ; NEW
+    global module a : PTR GfThreadOwn.Job
+59:    a := t1
+60:    store a^.n := # : I64   ; own
+61:    call Owned (a)   ; THREAD
+    global module g : GfThreadOwn.Gate
+62:    t2 := call GfThreadOwn.Await (g, #) : I64   ; proc
+    global module s : I64
+62:    s := t2
+63:    t3 := alloc own : PTR GfThreadOwn.Job   ; NEW
+    global module b : PTR GfThreadOwn.Job
+63:    b := t3
+64:    store b^.n := # : I64   ; own
+65:    store b^.m := # : I64   ; own
+66:    call Lent (b)   ; THREAD
+67:    t4 := call GfThreadOwn.Await (g, #) : I64   ; proc
+67:    s := t4
+68:    t5 := lit
+68:    calc s (#)   ; DIV
+68:    t6 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+68:    t7 := alloc frame (t5, t6)   ; concat
+68:    t8 := lit
+68:    t9 := alloc frame (t7, t8)   ; concat
+68:    calc s (#)   ; MOD
+68:    t10 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+68:    t11 := alloc frame (t9, t10)   ; concat
+68:    call Io.WriteLineUtf (t11)   ; proc
+  endproc

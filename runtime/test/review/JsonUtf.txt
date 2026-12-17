@@ -1,10 +1,10 @@
-REVIEW JsonUtf -- 72 procedures with a body, 56 of them functions; 44 headings in a DEFINITION
+REVIEW JsonUtf -- 72 procedures with a body, 57 of them functions; 44 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              56
-  assignments                                   292
-  arguments                                     484
-  RETURN values                                  84
+  functions answering on every path              57
+  assignments                                   301
+  arguments                                     480
+  RETURN values                                  85
   operands of a comparison or an operator       200
   CASE labels                                     3
   THREAD arguments                                0
@@ -47,7 +47,7 @@ COUNTED -- how much there was to check
   RAISE statements                               26
   handlers                                        7
   NEW in the frame                               10
-  NEW in a named pool                            34
+  NEW in a named pool                            33
   calls of a STR form with a UTF twin             0
   STR subscripts, writes and LEN                  0
   uses of a deprecated name                       0

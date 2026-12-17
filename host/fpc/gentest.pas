@@ -153,7 +153,8 @@ begin
   GenModule ('ExportDef', ['Io', 'Fmt']);
   GenModule ('ExportUse', ['ExportDef', 'Io', 'Fmt']);
   GenModule ('ShareUse', ['Io']);
-  GenModule ('Sem', ['Ast', 'DynStr', 'Print', 'Text']);
+  GenModule ('Core', ['DynStr', 'Text']);
+  GenModule ('Sem', ['Ast', 'Core', 'DynStr', 'Print', 'Text']);
   GenModule ('Doc', ['Ast', 'DynStr', 'Text', 'Print', 'Lex']);
   GenModule ('Review', ['Ast', 'DynStr', 'Text']);
   GenModule ('ExplainTab', []);

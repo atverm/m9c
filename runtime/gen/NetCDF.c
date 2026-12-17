@@ -140,7 +140,7 @@ static m9_sl_I64 NetCDF_Zeros (int64_t n, m9_state *err);
 
 NetCDF_File * NetCDF_Open (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -168,7 +168,10 @@ NetCDF_File * NetCDF_Open (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
     if (err->exc) { m9ln = 735; goto L_ret; };
     f->ncid = m9v;
   }
-  f->path = path;
+  { __typeof__(f->path) m9v = Text_KeepUtf (pool, path, err);
+    if (err->exc) { m9ln = 736; goto L_ret; };
+    f->path = m9v;
+  }
   f->open = true;
   err->res = m9res;
   m9ret = f;
@@ -184,7 +187,7 @@ L_ret: ;
 
 NetCDF_File * NetCDF_OpenRW (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -212,7 +215,10 @@ NetCDF_File * NetCDF_OpenRW (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
     if (err->exc) { m9ln = 753; goto L_ret; };
     f->ncid = m9v;
   }
-  f->path = path;
+  { __typeof__(f->path) m9v = Text_KeepUtf (pool, path, err);
+    if (err->exc) { m9ln = 754; goto L_ret; };
+    f->path = m9v;
+  }
   f->open = true;
   err->res = m9res;
   m9ret = f;
@@ -228,7 +234,7 @@ L_ret: ;
 
 NetCDF_File * NetCDF_Create (m9_pool *pool, m9_sl_UTF8 path, bool clobber, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -262,7 +268,10 @@ NetCDF_File * NetCDF_Create (m9_pool *pool, m9_sl_UTF8 path, bool clobber, m9_st
     if (err->exc) { m9ln = 773; goto L_ret; };
     f->ncid = m9v;
   }
-  f->path = path;
+  { __typeof__(f->path) m9v = Text_KeepUtf (pool, path, err);
+    if (err->exc) { m9ln = 774; goto L_ret; };
+    f->path = m9v;
+  }
   f->open = true;
   err->res = m9res;
   m9ret = f;
@@ -278,7 +287,7 @@ L_ret: ;
 
 NetCDF_File * NetCDF_Create4 (m9_pool *pool, m9_sl_UTF8 path, bool clobber, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -316,7 +325,10 @@ NetCDF_File * NetCDF_Create4 (m9_pool *pool, m9_sl_UTF8 path, bool clobber, m9_s
     if (err->exc) { m9ln = 794; goto L_ret; };
     f->ncid = m9v;
   }
-  f->path = path;
+  { __typeof__(f->path) m9v = Text_KeepUtf (pool, path, err);
+    if (err->exc) { m9ln = 795; goto L_ret; };
+    f->path = m9v;
+  }
   f->open = true;
   err->res = m9res;
   m9ret = f;
@@ -332,7 +344,7 @@ L_ret: ;
 
 void NetCDF_Close (NetCDF_File * *f, m9_pool *f_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -357,7 +369,7 @@ L_ret: ;
 
 int64_t NetCDF_VarId (NetCDF_File * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -390,7 +402,7 @@ L_ret: ;
 
 int64_t NetCDF_DimId (NetCDF_File * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -423,7 +435,7 @@ L_ret: ;
 
 int64_t NetCDF_DimLen (NetCDF_File * f, int64_t dimid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -449,7 +461,7 @@ L_ret: ;
 
 int64_t NetCDF_DimCount (NetCDF_File * f, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -475,7 +487,7 @@ L_ret: ;
 
 m9_sl_UTF8 NetCDF_DimName (m9_pool *pool, NetCDF_File * f, int64_t dimid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -520,7 +532,7 @@ L_ret: ;
 
 int64_t NetCDF_DimLenOf (NetCDF_File * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -543,7 +555,7 @@ L_ret: ;
 
 int64_t NetCDF_VarRank (NetCDF_File * f, int64_t varid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -569,7 +581,7 @@ L_ret: ;
 
 m9_sl_I64 NetCDF_VarShape (NetCDF_File * f, int64_t varid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -627,7 +639,7 @@ L_ret: ;
 
 void NetCDF_GetF64 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_F64 out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -661,7 +673,7 @@ L_ret: ;
 
 void NetCDF_GetF32 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_F32 out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -695,7 +707,7 @@ L_ret: ;
 
 void NetCDF_GetI64 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_I64 out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -729,7 +741,7 @@ L_ret: ;
 
 m9_gd2_double NetCDF_ReadGrid2 (NetCDF_File * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -811,7 +823,7 @@ L_ret: ;
 
 m9_gd3_double NetCDF_ReadGrid3 (NetCDF_File * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -902,7 +914,7 @@ L_ret: ;
 
 double NetCDF_GetAttF64 (NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -935,7 +947,7 @@ L_ret: ;
 
 m9_sl_UTF8 NetCDF_GetAttStr (m9_pool *pool, NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1002,7 +1014,7 @@ L_ret: ;
 
 m9_sl_UTF8 NetCDF_GetAttText (m9_pool *pool, NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1097,7 +1109,7 @@ L_ret: ;
 
 bool NetCDF_HasVar (NetCDF_File * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1125,7 +1137,7 @@ L_ret: ;
 
 bool NetCDF_HasAtt (NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1154,7 +1166,7 @@ L_ret: ;
 
 int64_t NetCDF_AttType (NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1188,7 +1200,7 @@ L_ret: ;
 
 int64_t NetCDF_AttCount (NetCDF_File * f, int64_t varid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1214,7 +1226,7 @@ L_ret: ;
 
 m9_sl_UTF8 NetCDF_AttName (m9_pool *pool, NetCDF_File * f, int64_t varid, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1262,7 +1274,7 @@ L_ret: ;
 
 int64_t NetCDF_VarCount (NetCDF_File * f, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1288,7 +1300,7 @@ L_ret: ;
 
 m9_sl_UTF8 NetCDF_VarName (m9_pool *pool, NetCDF_File * f, int64_t varid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1333,7 +1345,7 @@ L_ret: ;
 
 int64_t NetCDF_VarType (NetCDF_File * f, int64_t varid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1359,7 +1371,7 @@ L_ret: ;
 
 m9_sl_I64 NetCDF_VarDims (NetCDF_File * f, int64_t varid, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1413,7 +1425,7 @@ L_ret: ;
 
 void NetCDF_GetI32 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_I32 out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1447,7 +1459,7 @@ L_ret: ;
 
 void NetCDF_GetI16 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_I16 out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1481,7 +1493,7 @@ L_ret: ;
 
 void NetCDF_GetBytes (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_BYTE out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1515,7 +1527,7 @@ L_ret: ;
 
 int64_t NetCDF_DefDim (NetCDF_File * f, m9_sl_UTF8 name, int64_t extent, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1553,7 +1565,7 @@ L_ret: ;
 
 int64_t NetCDF_DefVar (NetCDF_File * f, m9_sl_UTF8 name, int64_t nctype, m9_sl_I64 dims, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1605,7 +1617,7 @@ L_ret: ;
 
 void NetCDF_PutAttStr (NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, m9_sl_UTF8 value, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1634,7 +1646,7 @@ L_ret: ;
 
 void NetCDF_PutAttF64 (NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, double value, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1664,7 +1676,7 @@ L_ret: ;
 
 void NetCDF_PutAttText (NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, m9_sl_UTF8 value, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1693,7 +1705,7 @@ L_ret: ;
 
 void NetCDF_EndDef (NetCDF_File * f, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1713,7 +1725,7 @@ L_ret: ;
 
 void NetCDF_PutF64 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_F64 data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1747,7 +1759,7 @@ L_ret: ;
 
 void NetCDF_FillF32 (NetCDF_File * f, int64_t varid, float fill, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1776,7 +1788,7 @@ L_ret: ;
 
 void NetCDF_Deflate (NetCDF_File * f, int64_t varid, int64_t level, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1796,7 +1808,7 @@ L_ret: ;
 
 void NetCDF_Chunking (NetCDF_File * f, int64_t varid, m9_sl_I64 sizes, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1823,7 +1835,7 @@ L_ret: ;
 
 void NetCDF_PutChars (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_UTF8 text, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1901,7 +1913,7 @@ L_ret: ;
 
 void NetCDF_PutI64 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_I64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1935,7 +1947,7 @@ L_ret: ;
 
 void NetCDF_PutI32 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_I32 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1969,7 +1981,7 @@ L_ret: ;
 
 void NetCDF_PutI16 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_I16 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2003,7 +2015,7 @@ L_ret: ;
 
 void NetCDF_PutBytes (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_BYTE v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2037,7 +2049,7 @@ L_ret: ;
 
 void NetCDF_FillF64 (NetCDF_File * f, int64_t varid, double fill, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2066,7 +2078,7 @@ L_ret: ;
 
 void NetCDF_FillI64 (NetCDF_File * f, int64_t varid, int64_t fill, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2095,7 +2107,7 @@ L_ret: ;
 
 void NetCDF_FillI32 (NetCDF_File * f, int64_t varid, int32_t fill, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2124,7 +2136,7 @@ L_ret: ;
 
 void NetCDF_FillI16 (NetCDF_File * f, int64_t varid, int16_t fill, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2153,7 +2165,7 @@ L_ret: ;
 
 void NetCDF_FillByte (NetCDF_File * f, int64_t varid, uint8_t fill, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2182,7 +2194,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 NetCDF_GetChars (m9_pool *pool, NetCDF_File * f, int64_t varid, int64_t n, int64_t width, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2245,7 +2257,7 @@ L_ret: ;
 
 void NetCDF_GetText (NetCDF_File * f, int64_t varid, int64_t row, int64_t n, int64_t width, m9_sl_BYTE out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2468,7 +2480,7 @@ L_ret: ;
 
 void NetCDF_PutF32 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 count, m9_sl_F32 data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2502,7 +2514,7 @@ L_ret: ;
 
 static m9_sl_UTF8 NetCDF_Message (m9_pool *pool, int64_t status, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2546,7 +2558,7 @@ L_ret: ;
 
 static void NetCDF_Fail (m9_sl_UTF8 op, int64_t status, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2589,7 +2601,7 @@ L_ret: ;
 
 static void NetCDF_Check (m9_sl_UTF8 op, int64_t status, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2608,7 +2620,7 @@ L_ret: ;
 
 static m9_sl_BYTE NetCDF_CStr (m9_pool *pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2649,7 +2661,7 @@ L_ret: ;
 
 static int NetCDF_NcId (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2688,7 +2700,7 @@ L_ret: ;
 
 static m9_sl_U64 NetCDF_Extents (m9_sl_I64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2734,7 +2746,7 @@ L_ret: ;
 
 static int64_t NetCDF_Product (m9_sl_I64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2768,7 +2780,7 @@ L_ret: ;
 
 static void NetCDF_Want (int64_t have, m9_sl_I64 count, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2799,7 +2811,7 @@ L_ret: ;
 
 static m9_sl_I64 NetCDF_Zeros (int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;

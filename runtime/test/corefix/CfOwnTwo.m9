@@ -1,0 +1,40 @@
+MODULE CfOwnTwo ;
+(* Two owned objects, each with data in its own pool, made by one
+   constructor.  The first is handed to an OWN parameter that frees it;
+   the second's data is read after that, then the second is freed.
+   What a constructor's answer holds is that object's own, not the
+   other's (the shape of a reader that opens several arrays of one
+   store and closes them one by one). *)
+IMPORT Io, Fmt ;
+TYPE Store = RECORD pool : POOL ; data : SLICE OF I64 END ;
+
+PROCEDURE Mk (n: I64) : PTR Store RAISES IndexError =
+VAR o : PTR Store ;
+BEGIN
+  o := NEW (OWN, Store) ;
+  o.data := NEW (o.pool, I64, 4) ;
+  o.data[0] := n ;
+  RETURN o
+END Mk ;
+
+PROCEDURE Close (OWN o: PTR Store) =
+BEGIN
+  DISPOSE (o)
+END Close ;
+
+PROCEDURE Go () RAISES IndexError =
+VAR a, b : PTR Store ; s : SLICE OF I64 ;
+BEGIN
+  a := Mk (1) ;
+  b := Mk (2) ;
+  s := b.data ;
+  Close (a) ;
+  Io.WriteLine (Fmt.I64Str (s[0])) ;
+  Close (b)
+END Go ;
+
+BEGIN
+  Go ()
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfOwnTwo.

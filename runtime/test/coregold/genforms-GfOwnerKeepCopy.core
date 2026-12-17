@@ -1,0 +1,47 @@
+  proc GfOwnerKeepCopy.Churn (<void>)
+    local i : I64
+    local xs : SLICE OF I64
+13:    t1 := alloc frame : SLICE OF I64   ; NEW
+13:    xs := t1
+14:    i := calc # (#)   ; FOR
+14:    loop   ; FOR
+14:      if #
+14:        store xs^[] := # : I64
+14:      else
+14:        exit
+14:      end
+14:    endloop
+15:    t2 := load xs^[] : I64
+15:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+15:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc GfOwnerKeepCopy.Mk (PTR GfOwnerKeepCopy.Store)
+    local o : PTR GfOwnerKeepCopy.Store
+20:    t1 := alloc own : PTR GfOwnerKeepCopy.Store   ; NEW
+20:    o := t1
+21:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+21:    store o^.data := t2 : SLICE OF I64   ; own
+22:    store o^.data[] := # : I64
+23:    return o
+  endproc
+  proc GfOwnerKeepCopy.Go (<void>)
+26:    param VAR r : GfOwnerKeepCopy.Out   ; pool
+    local o : PTR GfOwnerKeepCopy.Store
+29:    t1 := call GfOwnerKeepCopy.Mk : PTR GfOwnerKeepCopy.Store   ; proc
+29:    o := t1
+30:    t2 := load o^.pool : POOL
+30:    t3 := lit
+30:    t4 := call Text.KeepUtf (t2, t3) : SLICE OF <u8>   ; proc
+30:    store o^.name := t4 : SLICE OF <u8>   ; own
+31:    t5 := load r.pool : POOL
+31:    t6 := load o^.name : SLICE OF <u8>
+31:    t7 := call Text.KeepUtf (t5, t6) : SLICE OF <u8>   ; proc
+31:    store r.name := t7 : SLICE OF <u8>
+32:    kill o   ; DISPOSE
+  endproc
+  proc GfOwnerKeepCopy body (<void>)
+    global module r : GfOwnerKeepCopy.Out
+36:    call GfOwnerKeepCopy.Go module (r)   ; proc
+37:    t1 := load r.name : SLICE OF <u8>
+37:    call Io.WriteLineUtf (t1)   ; proc
+  endproc

@@ -1,0 +1,12 @@
+  proc GfConstNegLabel body (<void>)
+    global module i : I64
+14:    i := #
+15:    case i
+16:    arm
+16:      t1 := lit
+16:      call Io.WriteLineUtf (t1)   ; proc
+17:    arm   ; ELSE
+17:      t2 := lit
+17:      call Io.WriteLineUtf (t2)   ; proc
+15:    endcase
+  endproc

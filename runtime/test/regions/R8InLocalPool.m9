@@ -1,0 +1,34 @@
+MODULE R8InLocalPool ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found by the checker review of 2026-12-08, step 2
+   (docs/soundness-map-2026-12-08.md, section 4). *)
+(* a local declared IN a local pool holds a module object; a callee grows the module object in the local pool *)
+IMPORT Io, Fmt ;
+TYPE
+  Node = RECORD n : I64 ; xs : SLICE OF I64 END ;
+VAR mp : POOL ; g : PTR Node IN mp ;
+PROCEDURE Grow (VAR n: PTR Node) =
+VAR i : I64 ;
+BEGIN
+  n.xs := NEW (n, I64, 4) ;
+  FOR i := 0 TO 3 DO n.xs[i] := 41 END
+END Grow ;
+PROCEDURE Fill () =
+VAR sp : POOL ; h : PTR Node IN sp ;
+BEGIN
+  h := g ;
+  Grow (h)
+END Fill ;
+PROCEDURE Churn () =
+VAR sp : POOL ; s : SLICE OF I64 ; i : I64 ;
+BEGIN
+  s := NEW (sp, I64, 100) ;
+  FOR i := 0 TO 99 DO s[i] := 77777777 END ;
+  Io.WriteLine (Fmt.I64Str (s[3]))
+END Churn ;
+BEGIN
+  g := NEW (mp, Node) ;
+  Fill () ;
+  Churn () ;
+  Io.WriteLine (Fmt.I64Str (g.xs[0]))
+END R8InLocalPool.

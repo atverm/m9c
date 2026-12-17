@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Grow: borrowed o is kept by the callee -- declare KEPT o (par 4.1) *)
+(* EXPECT: undeclared retention: the pool o.pool handed to m.Grow, which may keep it -- declare KEPT o *)
 (* This is kept-pool-forward with the pool a field of a VAR parameter.
    The caller's record may be a local whose pool dies with the caller's
    frame.  So o.pool handed to a KEPT parameter is a retention of o

@@ -1,4 +1,4 @@
-(* EXPECT: a view into pool scratch dies with this frame; it cannot be stored through v, which outlives it (par 4.3) *)
+(* EXPECT: storage of this activation (the answer of View) stored into what v leads to *)
 MODULE m ;
 TYPE Buf = RECORD n : I64 ; s : STR END ;
 TYPE Var = RECORD id : STR END ;

@@ -1,0 +1,67 @@
+  proc GfFieldRows.Fill (GfFieldRows.Table)
+15:    param VAR pool : POOL
+15:    param RO stamps : SLICE OF SLICE OF <u8>
+15:    param m : I64
+    local fl : GfFieldRows.Table
+    local row : SLICE OF SLICE OF <u8>
+    local r : I64
+    local i : I64
+21:    t1 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+21:    store fl.head := t1 : SLICE OF SLICE OF <u8>
+22:    t2 := lit
+22:    store fl^.head[] := t2 : SLICE OF <u8>
+23:    calc stamps   ; LEN
+23:    t3 := alloc pool pool : SLICE OF SLICE OF SLICE OF <u8>   ; NEW
+23:    store fl.rows := t3 : SLICE OF SLICE OF SLICE OF <u8>
+24:    calc stamps   ; LEN
+24:    r := calc # (#)   ; FOR
+24:    loop   ; FOR
+24:      if #
+25:        t4 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+25:        row := t4
+26:        calc m (#)   ; -
+26:        i := calc # (#)   ; FOR
+26:        loop   ; FOR
+26:          if #
+26:            t5 := load stamps^[] : SLICE OF <u8>
+26:            store row^[] := t5 : SLICE OF <u8>
+26:          else
+26:            exit
+26:          end
+26:        endloop
+27:        store fl^.rows[] := row : SLICE OF SLICE OF <u8>
+24:      else
+24:        exit
+24:      end
+24:    endloop
+29:    t6 := call Fmt.I64Str (m) : SLICE OF <u8>   ; proc
+29:    calc m (#)   ; -
+29:    store fl^.rows[][] := t6 : SLICE OF <u8>
+30:    return fl
+  endproc
+  proc GfFieldRows body (<void>)
+36:    try
+      global module pool : POOL
+37:      t1 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+      global module s : SLICE OF SLICE OF <u8>
+37:      s := t1
+38:      t2 := lit
+38:      store s^[] := t2 : SLICE OF <u8>
+38:      t3 := lit
+38:      store s^[] := t3 : SLICE OF <u8>
+39:      t4 := call GfFieldRows.Fill (pool, s, #) : GfFieldRows.Table   ; proc
+      global module t : GfFieldRows.Table
+39:      t := t4
+40:      t5 := load t^.rows[][] : SLICE OF <u8>
+40:      t6 := load t^.rows[][] : SLICE OF <u8>
+40:      t7 := alloc frame (t5, t6)   ; concat
+40:      t8 := lit
+40:      t9 := alloc frame (t7, t8)   ; concat
+40:      t10 := load t^.head[] : SLICE OF <u8>
+40:      t11 := alloc frame (t9, t10)   ; concat
+40:      call Io.WriteLineUtf (t11)   ; proc
+42:    handler   ; IndexError
+42:      t12 := lit
+42:      call Io.WriteLineUtf (t12)   ; proc
+36:    endtry
+  endproc

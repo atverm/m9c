@@ -1,7 +1,10 @@
 # regions.sh: the review's checker repros the checker ACCEPTS today and
 # that fail under ASan+UBSan -- the one region judgement of
-# docs/region-plan.md is to refuse each (2026-10-21).  A line here must
-# still be accepted and still fail; a program not here must be refused.
+# docs/region-plan.md is to refuse each (2026-10-21).  Since the core
+# refuses by default (2026-12-14) a line here names a hole of the old
+# checker that the core closes: the core alone refuses it, and under
+# --no-core-refuse it is accepted and still fails.  A program not here
+# must be refused by the checker.
 # (the families -- C1 to C4 -- are the review's; which repro is which is
 #  in docs/compiler-review-2026-10-21.md, Part 2)
 # 2026-10-21: the FRAME family switched over (plan, step 5) -- A1, A1b,
@@ -58,3 +61,79 @@
 # REFUSED 2026-10-30 (off the list): Sem.PoolInto, the caller judges a
 # callee that stores what it allocates in a POOL parameter into a VAR one
 # (decision 83).  The list is empty again.
+# 2026-12-08: the checker review's step 1 (docs/soundness-map-2026-12-08.md)
+# found four of the two reviews' repros still accepted by 0.30.1 and still
+# unsafe; no gate ran their folder, docs/review-2026-10-26/checker/.  Under
+# this gate's build R7Octets traps with a BUS error and the other three with
+# a heap-use-after-free.
+R7Octets         S6 (N26): a literal's OCTETS handed back through a VAR slice and written
+R7HandlerBinder  X3: a handler's binder kept in a module variable
+R7VarReturn      X6: a local filled through a VAR parameter, RETURNed, kept
+# 2026-12-08, step 2 of the checker review: three reviewers wrote programs
+# against report par 4 and Sem.m9.  38 are accepted by 0.30.1 and unsafe under
+# ASan, from 19 causes beside R7GrowCopy's.  One program a cause is owed here;
+# the cause and the Sem.m9 procedure each reviewer names are in
+# docs/soundness-map-2026-12-08.md, section 4.
+R8ArrNested         a SLICE of a row of a local ARRAY OF ARRAY is not seen as stack storage
+R8ArrBehindPtr      a SLICE of an ARRAY field behind a pointer loses the pointer's region
+R8ArrCaseBinder     a CASE binder that holds an ARRAY is not seen as stack storage
+R8ArrRoRecord       a function answers a view of an ARRAY in its RO record parameter
+R8VarStrRoot        a STR VAR argument rooted at a VAR slice is built in the wrong pool
+R8InLocalPool       a local declared IN a local pool is given a module object, then grown
+R8PoolViaBinder     a callee stores its POOL parameter's allocation through a binder
+R8RoRecordAnswer    a record answer carries a literal, which is then written
+R8HandBackVarParam  a callee hands local-pool storage back into the caller's own VAR parameter
+R8PoolViaLocal      a callee keeps its POOL parameter's allocation through a local
+R8ProcValFill       a call through a procedure value skips the judgement of its VAR arguments
+R8AnswerModVar      a call answering a module variable is taken as an owner and DISPOSEd
+R8SharedThread      a SHARED handle lent to a THREAD is not counted; the starter DISPOSEs it
+R8OwnFedLater       a local once given NEW (OWN) may DISPOSE a borrow assigned to it later
+R8OwnOverwritten    an OWN parameter overwritten with a borrow, then DISPOSEd
+R9BinderKeptArg     a component of a borrowed parameter, reached through an IS SOME binder, handed to a KEPT parameter
+R9FrameStrPooledElem  a concatenation stored into an element of a pooled slice that a function answers, kept past the caller's frame
+R9PoolOfVarIntoVar   an object allocated in the pool of one VAR parameter, stored into the object of another
+R9FieldViaAlias      a field of a pooled record overwritten through an alias with scratch storage, then answered
+R9AccessorViaVar     a borrow answered by an accessor of a parameter, stored into a structure handed back through a VAR parameter
+R9ScratchViaCalleeField  a slice of a local scratch pool, put into a field of a local record by a callee, then answered
+R9FuncFillModVar     a local filled through a VAR parameter by a function called in a condition, stored into a module variable
+R9LocalAnswerKept    a local holding a string function's answer, handed to a KEPT parameter
+# REFUSED 2026-12-08 (off the list): R8ModBodyRo, the region judgement walks
+# the module body too (Sem.RgProc with rgInBody); R8OwnPoolAnswer, a NEW in a
+# POOL field of a name is derived from the name (Sem.OlMentions) -- permute
+# had found it accepted in five declaration orders of six.
+# REFUSED 2026-12-08, the second batch (off the list): R8ModBodyDispose, a
+# call from the body asks about the dead owner itself, not only a view of
+# one (Sem.OlArgs); R8HandBackLocal, a local a callee fills through a VAR
+# parameter holds what the source argument reaches (Sem.RgHandBack).
+R9RecordRootGrow     a local record's pooled table grown by a callee in the frame, kept by the answer
+R9PoolIntoVarRec     what a callee allocates in a pool parameter, held in a local, stored through a VAR record parameter
+R9KeptViaLocal       a borrowed parameter copied into a local, the local handed to a KEPT parameter
+R9AnsObjBorrow       a pooled object answered by pointer holds a view of a string parameter; the caller hands a frame string and keeps the object
+R9KeptViaLocalStr    R9KeptViaLocal with a string, through a second procedure that fills a field of its VAR record
+R9AnsIntoModVar      a call's answer, a vector built in the caller's frame, stored into a module variable inside a procedure
+R9DeepStoreAlias     a row stored in a table; a cell of the local pool stored through the table, two references deep, answered through the row
+R9FieldStoreAlias    a vector stored in a local record; a row of the local pool stored through the field, answered through the vector
+R9RecBelowVar        a record held by value, its vector in the caller's pool and a frame string in an element, copied to a VAR parameter
+R9RecAnsBelow        a record answered by value, its vector in the caller's pool and a frame string in an element, stored in a field of a VAR record
+R9SplitFrame         a view of a frame concatenation, taken through the answers of Text.Split and Text.Trim, stored into a table of the caller's pool
+R9FrameVecAns        a frame vector of frame strings answered by a callee, its strings copied into a vector of the caller's pool
+R9PoolAnsFrame       a function whose heading answers IN pool answers the tree of Json.Parse, which lies in the frame of its caller; the caller links it into a tree of the pool
+R9BoxLaunder         a parameter stored into a field of a frame record, loaded back and stored into a record of the caller; an object of a local pool handed to it
+R10PoolModRec        a callee allocates in its pool parameter and stores the vector in a VAR record; a caller hands it a record of the module and a pool parameter that a third procedure filled with a local pool
+R10FieldIndex        a callee fills one field of a VAR record with frame text; the caller stores that field into its own VAR record beside the strings of another field
+R10RoHandBack        a procedure hands the storage its RO parameter lends back through a VAR parameter; the caller lent a CONST table and writes through the slice it got back
+R10RoViaAlias        a field of a pooled box is given a vector of its own, then a callee puts RO-lent storage into the field through a second name of the box; a write through the field after the call lands in a CONST table
+R10RoVarAlias        a procedure gives a field of one VAR record a vector of its own and stores RO-lent storage into the same field of a second VAR record; the caller named one record for both, and the write lands in a CONST table
+R10RoFieldHand       a callee makes a field of a VAR record refer to the vector its RO parameter lends; the caller writes through the field after the call, and the vector is a CONST table
+R10ValKeepsModule    a procedure behind a procedure value keeps its KEPT parameter in a module variable; the caller handed it a name in a pool of its own, the pool of the same call
+R10VarCompView       a callee assigns a view of its RO parameter to a VAR string; the caller hands it a text of its own frame and a component of its VAR parameter, and the view is read after the frame is gone
+R10KeptNameAnswer    a procedure hands the member name a callee answers from its borrowed tree to a KEPT parameter; the name is a view into the tree, the tree lives in a pool of the caller that ends, and the kept name is read after it
+R10LentKeptList      a procedure makes a list in its caller's pool, a callee keeps the list in the caller's box, and the procedure then stores a view of text in its local pool into the list; the box is read after the pool ended
+R10RoElemField       a procedure stores what its RO parameter lends into a field of an element of a vector of its own, around the field, as a whole element or at the field, and writes through two indexes; the caller lent a CONST table
+R10ViewInPlace       a procedure writes a frame string into an array held in its frame through a view of it, then stores the element in a module variable
+R10IdxDeref          a procedure writes a frame string through an array of pointers held in its frame into a node of the module pool: w[0].s, a path the core read as inside w
+R10TryMid            a handler keeps a local that held frame storage when the guarded block raised; the block ends in RETURN, so its end was dead and the core joined only its start
+R10RowsScratch       a procedure fills rows of its local pool with strings of that pool through a callee and copies a string of a row into its caller's vector; the core read every string of a row as the caller's or none
+R10RowsBefore        the same, with the row filled before it is stored into the vector: what a row holds when it is stored
+R10RowsAlias         the same, with the row written through a name loaded from the vector after it was stored
+R10RowsLoaded        the same, with the string read through a name the row was loaded into

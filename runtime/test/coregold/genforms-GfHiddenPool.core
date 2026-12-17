@@ -1,0 +1,29 @@
+  proc GfHiddenPool.Run (<void>)
+    local work : POOL
+    local v : GfHpA.V
+    local q : GfHpB.V
+22:    call GfHpB.Zero (q)   ; proc
+23:    call GfHpA.Fill -,-,frame (work, #, v)   ; proc
+24:    t1 := load v.r : BOOL
+24:    if t1
+25:      t2 := lit
+25:      t3 := load v.a : SLICE OF F64
+25:      calc t3   ; LEN
+25:      t4 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+25:      t5 := alloc frame (t2, t4)   ; concat
+25:      t6 := lit
+25:      t7 := alloc frame (t5, t6)   ; concat
+26:      t8 := load q.n : I64
+26:      t9 := call Fmt.I64Str (t8) : SLICE OF <u8>   ; proc
+26:      t10 := alloc frame (t7, t9)   ; concat
+25:      call Io.WriteLineUtf (t10)   ; proc
+24:    end
+  endproc
+  proc GfHiddenPool body (<void>)
+30:    try
+31:      call GfHiddenPool.Run   ; proc
+33:    handler   ; ValueRange
+33:      t1 := lit
+33:      call Io.WriteLineUtf (t1)   ; proc
+30:    endtry
+  endproc

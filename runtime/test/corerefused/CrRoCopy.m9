@@ -1,0 +1,46 @@
+MODULE CrRoCopy ;
+(* The interpreter must find this.  Each procedure writes into what a
+   read-only parameter lends, through a copy or a view: a record
+   copied whole, a GRID laid over the slice, a VIEW of a row.  The
+   caller lent the storage to be read. *)
+IMPORT Io, Fmt ;
+
+TYPE Rec = RECORD s : SLICE OF F64 ; n : I64 END ;
+
+PROCEDURE ViaRecord (RO r: Rec) RAISES IndexError =
+VAR t : Rec ;
+BEGIN
+  t := r ;
+  t.s[0] := 9.0
+END ViaRecord ;
+
+PROCEDURE ViaGrid (RO v: SLICE OF F64) RAISES IndexError =
+VAR g : GRID 2 OF F64 ;
+BEGIN
+  g := GRID (v, 3, 2) ;
+  g[0, 0] := 9.0
+END ViaGrid ;
+
+PROCEDURE ViaView (RO a: GRID 2 OF F64) RAISES IndexError =
+VAR row : GRID 1 OF F64 ;
+BEGIN
+  row := VIEW (a, 0, ALL) ;
+  row[0] := 9.0
+END ViaView ;
+
+PROCEDURE Main () RAISES IndexError =
+VAR r : Rec ; m : GRID 2 OF F64 ;
+BEGIN
+  r.s := NEW (F64, 6) ; r.n := 6 ;
+  m := NEW (F64, 2, 3) ;
+  ViaRecord (r) ;
+  ViaGrid (r.s) ;
+  ViaView (m) ;
+  Io.WriteLine (Fmt.Short (r.s[0] + m[0, 0]))
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CrRoCopy.

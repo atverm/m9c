@@ -88,7 +88,7 @@ static int64_t Pg_Num (m9_sl_UTF8 s, int64_t at, int64_t n, m9_state *err);
 
 Pg_Conn * Pg_Connect (m9_pool *pool, m9_sl_UTF8 conninfo, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -134,7 +134,7 @@ L_ret: ;
 
 void Pg_Reconnect (Pg_Conn * *c, m9_pool *c_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -183,7 +183,7 @@ L_ret: ;
 
 bool Pg_Alive (Pg_Conn * c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -220,7 +220,7 @@ L_ret: ;
 
 void Pg_Ensure (Pg_Conn * *c, m9_pool *c_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -231,7 +231,7 @@ void Pg_Ensure (Pg_Conn * *c, m9_pool *c_pool, m9_state *err)
   bool m9t1 = (!Pg_Alive (m9a3, err));
   if (err->exc) { m9ln = 453; goto L_ret; };
   if (m9t1) {
-    Pg_Reconnect (c, c_pool, err);
+    Pg_Reconnect (c, m9_pool_of ((const void *) ((*c)), c_pool), err);
     if (err->exc) { m9ln = 453; goto L_ret; };
   } }
 L_ret: ;
@@ -244,7 +244,7 @@ L_ret: ;
 
 void Pg_Close (Pg_Conn * *c, m9_pool *c_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -265,7 +265,7 @@ L_ret: ;
 
 void Pg_SetTimeout (Pg_Conn * *c, m9_pool *c_pool, int64_t ms, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -298,7 +298,7 @@ L_ret: ;
 
 Pg_Result * Pg_Query (m9_pool *pool, Pg_Conn * c, m9_sl_UTF8 sql, m9_sl_m9_sl_UTF8 params, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -445,7 +445,7 @@ L_ret: ;
 
 int64_t Pg_Exec (Pg_Conn * c, m9_sl_UTF8 sql, m9_sl_m9_sl_UTF8 params, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -486,7 +486,7 @@ L_ret: ;
 
 m9_sl_UTF8 Pg_ArrayLiteral (m9_sl_m9_sl_UTF8 items, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -549,7 +549,7 @@ L_ret: ;
 
 void Pg_Script (Pg_Conn * c, m9_sl_UTF8 sql, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -638,7 +638,7 @@ L_ret: ;
 
 void Pg_Begin (Pg_Conn * c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -655,7 +655,7 @@ L_ret: ;
 
 void Pg_Commit (Pg_Conn * c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -672,7 +672,7 @@ L_ret: ;
 
 void Pg_Rollback (Pg_Conn * c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -689,7 +689,7 @@ L_ret: ;
 
 int64_t Pg_Rows (Pg_Result * r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -708,7 +708,7 @@ L_ret: ;
 
 int64_t Pg_Cols (Pg_Result * r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -727,7 +727,7 @@ L_ret: ;
 
 m9_sl_UTF8 Pg_Cell (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -748,7 +748,7 @@ L_ret: ;
 
 bool Pg_IsNull (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -768,7 +768,7 @@ L_ret: ;
 
 m9_sl_UTF8 Pg_Name (Pg_Result * r, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -800,7 +800,7 @@ L_ret: ;
 
 int64_t Pg_Column (Pg_Result * r, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -839,7 +839,7 @@ L_ret: ;
 
 int64_t Pg_I64Cell (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -925,7 +925,7 @@ L_ret: ;
 
 double Pg_F64Cell (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -971,7 +971,7 @@ L_ret: ;
 
 bool Pg_BoolCell (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1009,7 +1009,7 @@ L_ret: ;
 
 Time_Instant Pg_TimeCell (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1199,7 +1199,7 @@ L_ret: ;
 
 static void * Pg_Null (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1218,7 +1218,7 @@ L_ret: ;
 
 static bool Pg_IsNil (void * p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1238,7 +1238,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Pg_CText (m9_pool *pool, const void * p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1319,7 +1319,7 @@ L_ret: ;
 
 static m9_sl_BYTE Pg_CStr (m9_pool *pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1360,7 +1360,7 @@ L_ret: ;
 
 static void * Pg_Open (m9_pool *scratch, m9_sl_UTF8 info, m9_sl_UTF8 *msg, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1420,7 +1420,7 @@ L_ret: ;
 
 static m9_sl_BYTE Pg_ParamBlock (m9_pool *pool, m9_sl_m9_sl_UTF8 params, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1502,7 +1502,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Pg_Silent (int64_t ms, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1526,7 +1526,7 @@ L_ret: ;
 
 static void * Pg_Run (m9_pool *scratch, Pg_Conn * c, m9_sl_UTF8 sql, m9_sl_m9_sl_UTF8 params, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1618,7 +1618,7 @@ L_ret: ;
 
 static int64_t Pg_Count (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1656,7 +1656,7 @@ L_ret: ;
 
 static int64_t Pg_At (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1698,7 +1698,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Pg_Present (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1731,7 +1731,7 @@ L_ret: ;
 
 static int64_t Pg_Num (m9_sl_UTF8 s, int64_t at, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

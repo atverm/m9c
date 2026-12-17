@@ -1,0 +1,39 @@
+  proc CfTryView.Fail (<void>)
+11:    param n : I64
+13:    calc n (#)   ; >
+13:    if #
+13:      raise   ; ValueRange
+13:    end
+  endproc
+  proc CfTryView.Fetch (SLICE OF I64)
+16:    param VAR pool : POOL
+16:    param n : I64
+    local t : SLICE OF I64
+18:    try
+19:      t1 := alloc pool pool : SLICE OF I64   ; NEW
+19:      t := t1
+20:      store t^[] := n : I64
+21:      call CfTryView.Fail (n)   ; proc
+22:      t2 := view t : SLICE OF I64   ; SLICE
+22:      return t2
+24:    handler   ; ValueRange
+24:      t3 := view t : SLICE OF I64   ; SLICE
+24:      return t3
+25:    handler   ; IndexError
+25:      t4 := view t : SLICE OF I64   ; SLICE
+25:      return t4
+18:    endtry
+  endproc
+  proc CfTryView body (<void>)
+31:    try
+      global module pool : POOL
+32:      t1 := call CfTryView.Fetch (pool, #) : SLICE OF I64   ; proc
+      global module a : SLICE OF I64
+32:      a := t1
+33:      t2 := lit
+33:      call Io.WriteLineUtf (t2)   ; proc
+35:    handler   ; IndexError
+35:      t3 := lit
+35:      call Io.WriteLineUtf (t3)   ; proc
+31:    endtry
+  endproc

@@ -1,0 +1,23 @@
+  proc GfUtfPayload.Shout (<void>)
+17:    param RO w : SLICE OF <u8>
+19:    store <exc>.0 := w
+19:    store <exc>.1 := #
+19:    raise   ; Said
+  endproc
+  proc GfUtfPayload body (<void>)
+23:    try
+24:      t1 := lit
+24:      call GfUtfPayload.Shout (t1)   ; proc
+26:    handler   ; Said
+26:      w := load <exc>.0 : SLICE OF <u8>   ; handler
+26:      k := load <exc>.1 : I64   ; handler
+27:      calc k (#)   ; =
+27:      if #
+27:        t2 := lit
+27:        t3 := alloc frame (t2, w)   ; concat
+27:        t4 := lit
+27:        t5 := alloc frame (t3, t4)   ; concat
+27:        call Io.WriteLineUtf (t5)   ; proc
+27:      end
+23:    endtry
+  endproc

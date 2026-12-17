@@ -1,0 +1,44 @@
+MODULE CfRoCopy ;
+(* The core's interpreter finds nothing here (coregold).  Copies and
+   views of what a read-only parameter lends are read, never written.
+   A field of a copied record is given storage of the frame before it
+   is written: the write lands in the new storage. *)
+IMPORT Io, Fmt ;
+
+TYPE Rec = RECORD s : SLICE OF F64 ; n : I64 END ;
+
+PROCEDURE Sum (RO v: SLICE OF F64) : F64 RAISES IndexError =
+VAR
+  g, h : GRID 2 OF F64 ;
+  mine : SLICE OF F64 ;
+BEGIN
+  g := GRID (v, 2, 3) ;
+  mine := NEW (F64, 6) ;
+  h := GRID (mine, 2, 3) ;
+  h[0, 0] := g[1, 2] + g[0, 0] ;
+  RETURN h[0, 0]
+END Sum ;
+
+PROCEDURE Fresh (RO r: Rec) : F64 RAISES IndexError =
+VAR t : Rec ;
+BEGIN
+  t := r ;
+  t.n := 5 ;
+  t.s := NEW (F64, 2) ;
+  t.s[0] := r.s[0] ;
+  RETURN t.s[0]
+END Fresh ;
+
+PROCEDURE Main () RAISES IndexError =
+VAR r : Rec ; i : I64 ;
+BEGIN
+  r.s := NEW (F64, 6) ; r.n := 6 ;
+  FOR i := 0 TO 5 DO r.s[i] := 1.5 END ;
+  Io.WriteLine (Fmt.Short (Sum (r.s) + Fresh (r)))
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CfRoCopy.

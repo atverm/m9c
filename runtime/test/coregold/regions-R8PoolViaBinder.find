@@ -1,0 +1,3 @@
+R8PoolViaBinder.Fill: 22: frame: storage of this activation stored into what g leads to, which the callee fills: R8PoolViaBinder.Put
+R8PoolViaBinder.Fill: 22: frame: storage of this activation stored into module variable g, which the callee fills: R8PoolViaBinder.Put
+

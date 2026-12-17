@@ -72,6 +72,16 @@ if ! diff reviewcalib.want "$OUT/calib.got" > "$OUT/calib.diff"; then
   exit 1
 fi
 echo "reviewdiff: the counters reproduce the hand count of reviewcalib.m9 (8 rows, one site passed over)"
+# The core types every import and the file again.  Those walks count
+# nothing (they once made 4 assignments 122).
+"$M9C" --review --core-refuse reviewcalib.m9 2> "$OUT/calibc.err" | sed -n '3,11p' > "$OUT/calibc.got"
+if ! diff reviewcalib.want "$OUT/calibc.got" > "$OUT/calibc.diff"; then
+  echo "reviewdiff: under the core the counters do not reproduce the hand count of reviewcalib.m9"
+  echo "            (< counted by hand, > this checker):"
+  sed 's/^/    /' "$OUT/calibc.diff"; cat "$OUT/calibc.err"
+  exit 1
+fi
+echo "reviewdiff: under the core too"
 
 # WHO FREES THE STORAGE, held to a hand count the same way.
 # reviewnew.m9 spells NEW every way there is: one argument, a
@@ -146,6 +156,12 @@ if "$M9C" --check reviewstr.m9 > "$OUT/str.txt" 2>&1 || ! grep -q '6 errors in r
   echo "reviewdiff: reviewstr.m9 is not refused at its six STR sites:"; cat "$OUT/str.txt"; exit 1
 fi
 echo "reviewdiff: reviewstr.m9's six STR sites are six refusals"
+# The core's lowering types the body again and says nothing: a refusal
+# is printed once.
+if "$M9C" --check --core-refuse reviewstr.m9 > "$OUT/strc.txt" 2>&1 || ! grep -q '6 errors in reviewstr.m9' "$OUT/strc.txt"; then
+  echo "reviewdiff: under the core reviewstr.m9 is not refused once at each of its six STR sites:"; cat "$OUT/strc.txt"; exit 1
+fi
+echo "reviewdiff: under the core too"
 
 n=0; bad=0
 funcs=0; mpools=0; lpools=0; ppar=0; kept=0; heap=0; own=0; thr=0; mvars=0; unsafe=0; foreign=0

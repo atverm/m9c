@@ -1,4 +1,4 @@
-(* EXPECT: an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3) *)
+(* EXPECT: storage of this activation (the answer of Octets) answered to the caller *)
 MODULE m ;
 PROCEDURE Octets (VAR pool: POOL ; RO s: STR) : SLICE OF BYTE RAISES ValueRange =
 VAR b : SLICE OF BYTE ; o : SLICE OF BYTE ; i : I64 ;

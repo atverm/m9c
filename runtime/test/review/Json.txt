@@ -1,10 +1,10 @@
-REVIEW Json -- 94 procedures with a body, 77 of them functions; 49 headings in a DEFINITION
+REVIEW Json -- 94 procedures with a body, 78 of them functions; 49 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              77
-  assignments                                   389
-  arguments                                     740
-  RETURN values                                 146
+  functions answering on every path              78
+  assignments                                   398
+  arguments                                     736
+  RETURN values                                 147
   operands of a comparison or an operator       384
   CASE labels                                     3
   THREAD arguments                                0
@@ -16,7 +16,7 @@ CAN TRAP AT RUN TIME -- a byte cut a character can straddle
 STYLE -- docs/style.md; slow to review, read each
   IF chains testing one value (a CASE)            5   DecodeStr, EscapeBody, PString, PClose, PWalk
   ORs testing one value (a label list)            3   Skip, PSkip, PCompare
-  procedures over 60 lines                        7   ParseNumber, CopyInto, DecodeStr, EmitSorted, Same, PString, +1 more
+  procedures over 60 lines                        7   ParseNumber, CopyOf, DecodeStr, EmitSorted, Same, PString, +1 more
 
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
@@ -47,7 +47,7 @@ COUNTED -- how much there was to check
   RAISE statements                               60
   handlers                                       12
   NEW in the frame                               10
-  NEW in a named pool                            33
+  NEW in a named pool                            32
   calls of a STR form with a UTF twin             0
   STR subscripts, writes and LEN                  0
   uses of a deprecated name                       0

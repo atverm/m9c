@@ -15,7 +15,7 @@
 COMPILERC=$(sed -n 's/^COMPILER="\(.*\)"/\1/p' ../../build.sh | tr ' ' '\n' | sed '/^$/d; s#^#../gen/#; s#$#.c#' | tr '\n' ' ')
 [ -n "$COMPILERC" ] || { echo "lib/mods.sh: no COMPILER line in build.sh" >&2; exit 1; }
 
-MODS="DynStr Faults Mat Stats System Frame Parquet NbCells NbShow Json JsonUtf Chars DynUtf Tsk Chan Jobs Sup Http HttpServer OpenApi ApiSpec Arrow ZarrStore Zarr Plot Lex M9f Ast Print Parse Dict Fmt Io Time Text Math Bits Sort Seq Llm Check Arrays Numeric NumpyExact Csv Delim Zip Png Pg Sparql Regex Xml Rdf Hash Smtp Tcp Rsa Map Geom GeoJson Proj Tiff NetCDF Grib Syslog Logger Hello Concat Narrow ProcUse AggUse ShareUse ExportDef ExportUse Gen Sem Doc Review ExplainTab Explain M9c Diag"
+MODS="DynStr Faults Mat Stats System Frame Parquet NbCells NbShow Json JsonUtf Chars DynUtf Tsk Chan Jobs Sup Http HttpServer OpenApi ApiSpec Arrow ZarrStore Zarr Plot Lex M9f Ast Print Parse Dict Fmt Io Time Text Math Bits Sort Seq Llm Check Arrays Numeric NumpyExact Csv Delim Zip Png Pg Sparql Regex Xml Rdf Hash Smtp Tcp Rsa Map Geom GeoJson Proj Tiff NetCDF Grib Syslog Logger Hello Concat Narrow ProcUse AggUse ShareUse ExportDef ExportUse Gen Core Sem Doc Review ExplainTab Explain M9c Diag"
 deps_of () {
   case $1 in
     Json)          echo DynStr Text ;;
@@ -86,7 +86,8 @@ deps_of () {
     Explain)       echo Text ExplainTab ;;
     ExplainTab)    echo ;;
     Review)        echo Ast DynStr Text ;;
-    Sem)           echo Ast DynStr Print Text ;;
+    Sem)           echo Ast Core DynStr Print Text ;;
+    Core)          echo DynStr Text ;;
     Doc)           echo Ast DynStr Text Print Lex ;;
     Parse)         echo Ast Lex Text ;;
     Diag)          echo DynStr Io Lex Text ;;
@@ -107,13 +108,16 @@ gcc --version 2>/dev/null | grep -qi clang &&
 CFLAGS="-std=c11 -Wall -Wextra -Werror -Wno-unused-label -Wno-unused-parameter $CLANGWARN"
 # DynUtf stays in the list: the first generator gen.sh builds is the
 # checked-in C, and before the switch its toolchain used DynUtf.
-TOOLC="DynStr DynUtf Lex Ast Parse Text Print Sem Gen"
+TOOLC="DynStr DynUtf Lex Ast Parse Text Print Core Sem Gen"
 
 # build_stage builds a gendump from one stage's sources.
 build_stage () {                       # build_stage <srcdir> <out>
   src=$1; out=$2
   objs=""
-  for m in $TOOLC; do objs="$objs $src/$m.c"; done
+  # A stage is built from the C it holds.  A module the toolchain
+  # gained since that C was made is not in it, and its Sem does not
+  # ask for it (Core, 2026-12-09).
+  for m in $TOOLC; do [ -f "$src/$m.c" ] && objs="$objs $src/$m.c"; done
   gcc $CFLAGS -I.. -iquote "$src" ../m9rt.c $objs gendump_m9.c -o "$out"
 }
 

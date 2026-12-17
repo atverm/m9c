@@ -1,0 +1,15 @@
+  proc GfForeignRaiseArg.P (C.ConstPtr)
+    local z : C.ConstPtr
+14:    raise   ; Bad
+  endproc
+  proc GfForeignRaiseArg body (<void>)
+16:    try
+17:      t1 := call GfForeignRaiseArg.P : C.ConstPtr   ; proc
+17:      t2 := call cs.StrLen (t1) : C.SSizeT   ; foreign
+      global module n : C.SSizeT
+17:      n := t2
+19:    handler   ; Bad
+19:      t3 := lit
+19:      call Io.WriteLineUtf (t3)   ; proc
+16:    endtry
+  endproc

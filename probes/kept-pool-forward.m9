@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Grow: borrowed p is kept by the callee -- declare KEPT p (par 4.1) *)
+(* EXPECT: undeclared retention: the pool p handed to m.Grow, which may keep it -- declare KEPT p *)
 (* This is kept-pool-local one call away.  A POOL parameter handed on to
    a KEPT one is a retention its own caller must hear of, or `Fwd
    (scratch)' reaches Grow's module variable through it.  KEPT composes

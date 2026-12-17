@@ -1,0 +1,61 @@
+  proc GfRegionInline.Default (GfRegionInline.Spec)
+    local s : GfRegionInline.Spec
+25:    t1 := lit
+25:    store s.title := t1 : SLICE OF <u8>
+26:    t2 := lit
+26:    store s.scale.cmap := t2 : SLICE OF <u8>
+27:    return s
+  endproc
+  proc GfRegionInline.Title (SLICE OF <u8>)
+30:    param RO o : GfRegionInline.Opts
+    local spec : GfRegionInline.Spec
+33:    t1 := call GfRegionInline.Default : GfRegionInline.Spec   ; proc
+33:    spec := t1
+34:    t2 := load o.cmap : SLICE OF <u8>
+34:    store spec.title := t2 : SLICE OF <u8>
+35:    t3 := lit
+35:    t4 := load spec.title : SLICE OF <u8>
+35:    t5 := alloc frame (t3, t4)   ; concat
+35:    return t5
+  endproc
+  proc GfRegionInline.ScaleMap (SLICE OF <u8>)
+38:    param RO o : GfRegionInline.Opts
+    local spec : GfRegionInline.Spec
+41:    t1 := call GfRegionInline.Default : GfRegionInline.Spec   ; proc
+41:    spec := t1
+42:    t2 := load o.cmap : SLICE OF <u8>
+42:    store spec.scale.cmap := t2 : SLICE OF <u8>
+43:    t3 := lit
+43:    t4 := load spec.scale.cmap : SLICE OF <u8>
+43:    t5 := alloc frame (t3, t4)   ; concat
+43:    return t5
+  endproc
+  proc GfRegionInline.Kept (SLICE OF <u8>)
+46:    param RO o : GfRegionInline.Opts
+    local scratch : POOL
+    local spec : GfRegionInline.Spec
+51:    t1 := call GfRegionInline.Default : GfRegionInline.Spec   ; proc
+51:    spec := t1
+52:    t2 := load o.cmap : SLICE OF <u8>
+52:    t3 := call Text.KeepUtf (scratch, t2) : SLICE OF <u8>   ; proc
+52:    store spec.scale.cmap := t3 : SLICE OF <u8>
+53:    t4 := lit
+53:    t5 := load spec.scale.cmap : SLICE OF <u8>
+53:    t6 := alloc frame (t4, t5)   ; concat
+53:    return t6
+  endproc
+  proc GfRegionInline body (<void>)
+59:    t1 := lit
+    global module o : GfRegionInline.Opts
+59:    store o.cmap := t1 : SLICE OF <u8>
+60:    t2 := call GfRegionInline.Title (o) : SLICE OF <u8>   ; proc
+60:    t3 := lit
+60:    t4 := alloc frame (t2, t3)   ; concat
+60:    t5 := call GfRegionInline.ScaleMap (o) : SLICE OF <u8>   ; proc
+60:    t6 := alloc frame (t4, t5)   ; concat
+60:    t7 := lit
+60:    t8 := alloc frame (t6, t7)   ; concat
+60:    t9 := call GfRegionInline.Kept (o) : SLICE OF <u8>   ; proc
+60:    t10 := alloc frame (t8, t9)   ; concat
+60:    call Io.WriteLineUtf (t10)   ; proc
+  endproc

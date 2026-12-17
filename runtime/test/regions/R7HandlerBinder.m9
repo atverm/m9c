@@ -1,0 +1,29 @@
+MODULE R7HandlerBinder ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   a heap-use-after-free, and a plain build prints a newline and 15 NULs
+   for "failure number 3".  It is the first review's X3
+   (docs/review-2026-10-26/checker/old/X3.m9), a C2 shape: a handler's
+   binder is not followed.  Fail raises Bad with a concatenation; Go's
+   handler binds it as m and keeps it in the module variable last. *)
+IMPORT Io, Fmt ;
+
+EXCEPTION Bad (msg : STR) ;
+
+VAR last : STR ;
+
+PROCEDURE Fail (n: I64) RAISES Bad =
+BEGIN
+  RAISE Bad ('failure number ' + Fmt.I64Str (n))
+END Fail ;
+
+PROCEDURE Go () =
+BEGIN
+  Fail (3)
+EXCEPT
+| Bad (m) : last := m
+END Go ;
+
+BEGIN
+  Go () ;
+  Io.WriteLine (last)
+END R7HandlerBinder.

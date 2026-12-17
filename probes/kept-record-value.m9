@@ -1,4 +1,4 @@
-(* EXPECT: undeclared retention: borrowed p reaches module state -- declare KEPT p (par 4.1) *)
+(* EXPECT: undeclared retention: borrowed p stored into what procs leads to -- declare KEPT p *)
 (* This probe hands a pointer-bearing RECORD by VALUE and keeps it.
    `procs[n] := p' stores the caller's strings (the record's fields view
    them) in module state.  Until 2026-10-08 only a slice or pointer

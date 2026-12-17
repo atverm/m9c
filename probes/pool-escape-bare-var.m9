@@ -1,4 +1,4 @@
-(* EXPECT: an allocation in pool scratch dies with this frame; it cannot be stored through r, which outlives it (par 4.3) *)
+(* EXPECT: storage of this activation stored into VAR parameter r *)
 (* A record holding a local pool's storage is assigned whole to a bare
    VAR parameter.  The generator re-homes a bare VAR parameter's frame
    storage at exit, but a local pool's storage is freed and never

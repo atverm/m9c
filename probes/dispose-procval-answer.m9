@@ -1,4 +1,4 @@
-(* EXPECT: cannot DISPOSE p: nothing here gives it an owned pointer *)
+(* EXPECT: DISPOSE of p, which a procedure value answered: it may be what the value was lent *)
 (* A call through a procedure value was taken at its word, and its
    answer was held owned.  `p := fn (h) ; DISPOSE (p)' with fn answering
    h's field freed what the field still held: a heap-use-after-free at

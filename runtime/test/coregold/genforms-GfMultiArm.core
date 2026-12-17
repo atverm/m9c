@@ -1,0 +1,70 @@
+  proc GfMultiArm.Fire (<void>)
+20:    param k : I64
+22:    calc k (#)   ; =
+22:    if #
+22:      store <exc>.0 := #
+22:      raise   ; Bad
+22:    end
+23:    calc k (#)   ; =
+23:    if #
+23:      store <exc>.0 := #
+23:      raise   ; Worse
+23:    end
+24:    calc k (#)   ; =
+24:    if #
+24:      raise   ; ValueRange
+24:    end
+25:    t1 := lit
+25:    store <exc>.0 := t1
+25:    raise   ; Other
+  endproc
+  proc GfMultiArm.Inner (SLICE OF <u8>)
+28:    param k : I64
+29:    try
+30:      call GfMultiArm.Fire (k)   ; proc
+31:      t1 := lit
+31:      return t1
+33:    handler   ; Bad, Worse
+33:      n := load <exc>.0 : I64   ; handler
+34:      calc k (#)   ; =
+34:      if #
+34:        t2 := lit
+34:        t3 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+34:        t4 := alloc frame (t2, t3)   ; concat
+34:        return t4
+34:      end
+35:      t5 := lit
+35:      t6 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+35:      t7 := alloc frame (t5, t6)   ; concat
+35:      return t7
+29:    endtry
+  endproc
+  proc GfMultiArm.Try (SLICE OF <u8>)
+38:    param k : I64
+39:    try
+40:      t1 := call GfMultiArm.Inner (k) : SLICE OF <u8>   ; proc
+40:      return t1
+42:    handler   ; ValueRange, Other
+43:      calc k (#)   ; =
+43:      if #
+43:        t2 := lit
+43:        return t2
+43:      end
+44:      t3 := lit
+44:      return t3
+39:    endtry
+  endproc
+  proc GfMultiArm body (<void>)
+48:    t1 := lit
+48:    t2 := call GfMultiArm.Try (#) : SLICE OF <u8>   ; proc
+48:    t3 := alloc frame (t1, t2)   ; concat
+48:    t4 := call GfMultiArm.Try (#) : SLICE OF <u8>   ; proc
+48:    t5 := alloc frame (t3, t4)   ; concat
+48:    t6 := call GfMultiArm.Try (#) : SLICE OF <u8>   ; proc
+48:    t7 := alloc frame (t5, t6)   ; concat
+48:    t8 := call GfMultiArm.Try (#) : SLICE OF <u8>   ; proc
+48:    t9 := alloc frame (t7, t8)   ; concat
+    global module out : SLICE OF <u8>
+48:    out := t9
+49:    call Io.WriteLineUtf (out)   ; proc
+  endproc

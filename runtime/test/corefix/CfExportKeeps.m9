@@ -1,0 +1,40 @@
+STATEFUL DEFINITION MODULE CfExportKeeps ;
+(* The core's interpreter finds nothing here (coregold).  Load is
+   exported and keeps what its parameter leads to, through Inner and
+   Put.  No heading but Put's says KEPT.  The summary of Load carries
+   the keeping to every call, also to a call in another file, and the
+   call is judged there.  Until 2026-12-12 the interpreter asked KEPT
+   of Load, for it is exported. *)
+TYPE
+  Kid = OPT PTR Node ;
+  Node = RECORD name : STR ; kid : Kid END ;
+PROCEDURE Load (VAR root: PTR Node) ;
+PROCEDURE Saved () : STR ;
+END CfExportKeeps.
+
+IMPLEMENTATION MODULE CfExportKeeps ;
+VAR saved : STR ;
+
+PROCEDURE Put (RO KEPT s: STR) =
+BEGIN
+  saved := s
+END Put ;
+
+PROCEDURE Inner (VAR n: PTR Node) =
+BEGIN
+  IF n.kid IS SOME k THEN Put (k.name) END
+END Inner ;
+
+PROCEDURE Load (VAR root: PTR Node) =
+BEGIN
+  IF root.kid IS SOME k THEN Inner (k) END
+END Load ;
+
+PROCEDURE Saved () : STR =
+BEGIN
+  RETURN saved
+END Saved ;
+
+BEGIN
+  saved := ''
+END CfExportKeeps.

@@ -1,0 +1,71 @@
+  proc GfShareOptRet.Wrap (OPT SHARED PTR GfShareOptRet.Store)
+12:    param  KEPT p : SHARED PTR GfShareOptRet.Store
+13:    return p
+  endproc
+  proc GfShareOptRet.Keep (<void>)
+14:    param  KEPT p : SHARED PTR GfShareOptRet.Store
+15:    t1 := call GfShareOptRet.Wrap (p) : OPT SHARED PTR GfShareOptRet.Store   ; proc
+    global module g : OPT SHARED PTR GfShareOptRet.Store
+15:    g := t1
+  endproc
+  proc GfShareOptRet.Go (<void>)
+    local o : PTR GfShareOptRet.Store
+    local h : SHARED PTR GfShareOptRet.Store
+19:    t1 := alloc own : PTR GfShareOptRet.Store   ; NEW
+19:    o := t1
+19:    store o^.n := # : I64   ; own
+19:    t2 := kill o   ; SHARED
+19:    h := t2
+20:    call GfShareOptRet.Keep (h)   ; proc
+21:    kill h   ; DISPOSE
+  endproc
+  proc GfShareOptRet.Churn (<void>)
+    local i : I64
+    local xs : SLICE OF I64
+25:    t1 := alloc frame : SLICE OF I64   ; NEW
+25:    xs := t1
+25:    i := calc # (#)   ; FOR
+25:    loop   ; FOR
+25:      if #
+25:        store xs^[] := # : I64
+25:      else
+25:        exit
+25:      end
+25:    endloop
+  endproc
+  proc GfShareOptRet body (<void>)
+27:    call GfShareOptRet.Go   ; proc
+27:    call GfShareOptRet.Churn   ; proc
+    global module g : OPT SHARED PTR GfShareOptRet.Store
+28:    calc g   ; IS
+28:    if #
+28:      r := load g : SHARED PTR GfShareOptRet.Store   ; IS SOME
+28:      t1 := lit
+28:      t2 := load r^.n : I64
+28:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+28:      t4 := alloc frame (t1, t3)   ; concat
+28:      call Io.WriteLineUtf (t4)   ; proc
+28:    end
+    global module hold : GfShareOptRet.Holder
+29:    t5 := load hold.g : OPT SHARED PTR GfShareOptRet.Store
+29:    calc t5   ; IS
+29:    if #
+29:      r2 := load t5 : SHARED PTR GfShareOptRet.Store   ; IS SOME
+29:      t6 := lit
+29:      t7 := load r2^.n : I64
+29:      t8 := call Fmt.I64Str (t7) : SLICE OF <u8>   ; proc
+29:      t9 := alloc frame (t6, t8)   ; concat
+29:      call Io.WriteLineUtf (t9)   ; proc
+29:    end
+    global module arr : ARRAY 2 OF OPT SHARED PTR GfShareOptRet.Store
+30:    t10 := load arr[] : OPT SHARED PTR GfShareOptRet.Store
+30:    calc t10   ; IS
+30:    if #
+30:      r3 := load t10 : SHARED PTR GfShareOptRet.Store   ; IS SOME
+30:      t11 := lit
+30:      t12 := load r3^.n : I64
+30:      t13 := call Fmt.I64Str (t12) : SLICE OF <u8>   ; proc
+30:      t14 := alloc frame (t11, t13)   ; concat
+30:      call Io.WriteLineUtf (t14)   ; proc
+30:    end
+  endproc

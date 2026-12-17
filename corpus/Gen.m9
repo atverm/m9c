@@ -225,9 +225,6 @@ VAR
   mvBase : I64 ;           (* where the module variables start in
                               scope, so a designator's root can be
                               told a module variable from a local *)
-  bpool : Map ;            (* binder -> the C expression of the pool
-                              its origin lives in (rule 2); the most
-                              recent entry of a name is the live one *)
   isProgram : BOOL ;       (* MODULE m -- emit a main () *)
   mainBody : Ast.Kid ;     (* its block *)
   inMain : BOOL ;          (* emitting it: err->res is &m9mframe there *)
@@ -912,7 +909,6 @@ BEGIN
   MInit (yUnits) ;
   MInit (yFProcs) ;
   MInit (yMemo) ;
-  MInit (bpool) ;
   MInit (arrSeen) ;
   MInit (thrSeen) ;
   MInit (gateSeen) ;
@@ -2547,6 +2543,19 @@ BEGIN
   RETURN FALSE
 END PoolParamTy ;
 
+(* BarePtrTy is TRUE for a pointer and an optional pointer, by name or
+   written out: the types whose value is itself an address in a block. *)
+PROCEDURE BarePtrTy (t: Ast.Kid) : BOOL =
+BEGIN
+  IF Resolve (t) IS SOME r THEN
+    IF r.kind = Ast.NPtrType THEN RETURN TRUE END ;
+    IF r.kind = Ast.NOptType THEN
+      IF Resolve (r.kids[0]) IS SOME inner THEN RETURN inner.kind = Ast.NPtrType END
+    END
+  END ;
+  RETURN FALSE
+END BarePtrTy ;
+
 (* AdoptEmit emits the exit test, one line per pointer component of
    EXPR of type T, each adopting the frame into DST.  DST is the
    caller's arena for a result, the object's own pool for a VAR
@@ -3932,14 +3941,6 @@ BEGIN
   RETURN S3 ('&(', DES (pd, tg), ')')
 END PoolAddrC ;
 
-(* ObjPoolC answers the pool of the object a designator names, from
-   its ROOT (rule 2 of docs/pool-elision-plan.md): a VAR parameter's
-   hidden pool; a binder's origin's; a local's IN clause, else this
-   frame's arena (the result slot, which is the caller's in a
-   pointer-answering function); a module variable's IN clause, else
-   the module frame.  The checker refused every root this cannot name
-   (Sem.ObjPoolIssue), so the arena answered for the rest is never
-   reached. *)
 (* Exported asks whether the name is another module's exported
    variable, `Mod.v'.  Decision 28 puts it in scope in VAR-parameter
    mode under its dotted name. *)
@@ -3948,54 +3949,44 @@ BEGIN
   RETURN Text.Eq (ScopeMode (nm), 'v') AND Text.FindChar (nm, '.') > 0
 END Exported ;
 
-PROCEDURE ObjPoolC (a: PTR Ast.Node) : UTF =
+(* WordPoolC answers the C pool the core's word names (Ast.PoolWordAt,
+   Sem.ClRootPool): the pool of the object behind a VAR argument, a STR
+   or slice argument's, a THREAD argument's.  It replaced ObjPoolC, which
+   named it from declarations (step 5 of docs/checker-core-plan.md).  `?', a root that names no pool, is this frame's
+   arena, which the call then asks the block map about.  It answers
+   NOWORD where the lowering recorded none. *)
+PROCEDURE WordPoolC (RO w: UTF) : UTF RAISES IndexError =
 VAR
-  m : UTF ;
-  ix, i : I64 ;
-  t : Ast.Kid ;
+  nm : UTF ;
+  pd, sel : PTR Ast.Node ;
+  parts : SLICE OF UTF ;
+  i : I64 ;
 BEGIN
-  m := ScopeMode (a.au) ;
-  IF Text.Eq (m, 'v') THEN
-    IF PoolParamTy (ScopeNode (a.au)) THEN RETURN S2 (CN (a.au), '_pool') END ;
-    (* Another module's exported variable takes the pool its exporter
-       publishes for it (ExportVars). *)
-    IF Exported (a.au) AND HasPtr (ScopeNode (a.au), 0) THEN RETURN S2 (CN (a.au), '_pool') END ;
-    RETURN 'err->res'
+  IF Text.BLen (w) = 0 THEN RETURN 'NOWORD' END ;
+  IF Text.Eq (w, '?') THEN RETURN 'err->res' END ;
+  IF Text.Eq (w, 'frame') THEN RETURN 'err->res' END ;
+  IF Text.Eq (w, 'module') THEN RETURN '&m9mframe' END ;
+  nm := '' ;
+  IF Text.FindChar (w, ':') > 0 THEN
+    nm := SLICE (w, Text.FindChar (w, ':') + 1, Text.BLen (w) - Text.FindChar (w, ':') - 1)
   END ;
-  IF Text.Eq (m, 'b') THEN
-    i := bpool.n - 1 ;
-    WHILE i >= 0 DO
-      IF Text.Eq (bpool.es[i].k, a.au) THEN RETURN bpool.es[i].t END ;
-      i := i - 1
+  IF Text.StartsWith (w, 'of:') OR Text.StartsWith (w, 'ato:') THEN RETURN S2 (CN (nm), '_pool') END ;
+  IF Text.StartsWith (w, 'at:') THEN RETURN 'err->res' END ;
+  IF Text.StartsWith (w, 'in:') THEN
+    (* the pool is named as a NEW names it: a designator of the name and
+       its fields, `a.cache' *)
+    parts := Text.SplitUtf (nm, '.') ;
+    pd := Ast.NewNode (gpool, Ast.NDesignator, 0, 0) ;
+    Ast.SetAUtf (gpool, pd, parts[0]) ;
+    FOR i := 1 TO LEN (parts) - 1 DO
+      sel := Ast.NewNode (gpool, Ast.NSelField, 0, 0) ;
+      Ast.SetAUtf (gpool, sel, parts[i]) ;
+      Ast.Add (gpool, pd, SOME (sel))
     END ;
-    RETURN 'err->res'
+    RETURN PoolAddrC (pd)
   END ;
-  IF Text.Eq (m, 'l') THEN
-    t := ScopeNode (a.au) ;
-    IF t IS SOME tn THEN
-      IF tn.kind = Ast.NOptType THEN t := tn.kids[0] END
-    END ;
-    IF Resolve (t) IS SOME r THEN
-      IF r.kind = Ast.NPtrType THEN
-        IF r.kids[1] IS SOME pn THEN RETURN PoolAddrC (pn) END
-      END
-    END ;
-    ix := ScopeFind (a.au) ;
-    IF ix >= mvBase AND ix < mvBase + nmv THEN RETURN '&m9mframe' END ;
-    RETURN 'err->res'
-  END ;
-  RETURN 'err->res'
-END ObjPoolC ;
-
-(* a binder's pool is its origin's when the origin is a designator,
-   else the arena a call's answer lands in *)
-PROCEDURE OriginPool (k: Ast.Kid) : UTF =
-BEGIN
-  IF k IS SOME o THEN
-    IF o.kind = Ast.NDesignator THEN RETURN ObjPoolC (o) END
-  END ;
-  RETURN 'err->res'
-END OriginPool ;
+  RETURN S2 ('?word ', w)
+END WordPoolC ;
 
 (* DESSel applies the selectors of d from kid FROM on to the C
    expression RES of type TND.  For a designator RES is its name
@@ -6755,7 +6746,35 @@ BEGIN
                          named from the root of the designator *)
                       IF grp.f1 AND arg.kind = Ast.NDesignator AND
                          PoolParamTy (pty) THEN
-                        args := S3 (args, ', ', ObjPoolC (arg))
+                        (* A bare pointer whose root names no pool, a
+                           local declared without IN, is asked where
+                           it was carved (m9_pool_of, the block map).
+                           The frame's arena was handed over before,
+                           and a pool object grown by the callee kept
+                           storage that died with the frame
+                           (R9CtorRootGrow, 2026-12-11). *)
+                        (* The core's lowering names the pool (step 5 of
+                           docs/checker-core-plan.md).  Its word agreed
+                           with the old ObjPoolC at every such call of the
+                           corpus and the applications before the switch
+                           (2026-12-17). *)
+                        rp := WordPoolC (Ast.PoolWordAt (arg.id)) ;
+                        IF Text.Eq (rp, 'NOWORD') THEN
+                          Err2 (eln, S3 ('the core named no pool for ', arg.au,
+                                         ': the lowering did not run (a compiler fault)'))
+                        END ;
+                        (* A VAR pointer parameter is asked too, with
+                           its hidden pool for the empty one.  The
+                           caller named that pool at the call.  A
+                           callee that gives the parameter a new
+                           object in another pool grew it in the
+                           caller's (R9VarReseat, 2026-12-11). *)
+                        IF arg.nkids = 0 AND BarePtrTy (pty) AND
+                           (Text.Eq (rp, 'err->res') OR Text.Eq (ScopeMode (arg.au), 'v')) THEN
+                          rp := S5 ('m9_pool_of ((const void *) (', DES (arg, at),
+                                    '), ', rp, ')')
+                        END ;
+                        args := S3 (args, ', ', rp)
                       END ;
                       (* A STR, slice or grid takes no pool: the callee
                          adopts a new value into the arena it was called
@@ -6775,7 +6794,11 @@ BEGIN
                            parameter's pool too (oneflux's PpV1: the
                            string read back freed under ASan,
                            2026-10-26). *)
-                        rp := ObjPoolC (arg) ;
+                        rp := WordPoolC (Ast.PoolWordAt (arg.id)) ;
+                        IF Text.Eq (rp, 'NOWORD') THEN
+                          Err2 (eln, S3 ('the core named no pool for ', arg.au,
+                                         ': the lowering did not run (a compiler fault)'))
+                        END ;
                         IF NOT Text.Eq (rp, 'err->res') AND
                            (NOT Text.Eq (ScopeMode (arg.au), 'v') OR Exported (arg.au) OR
                             arg.nkids > 0) THEN
@@ -7029,7 +7052,6 @@ BEGIN
                       nbl := nbl + 1 ;
                       (* the maps keep their keys: a copy, not a view
                          of the tree (par 4.1, 2026-10-18) *)
-                      MAdd (bpool, Text.Keep (gpool, arg.au), NONE, 'err->res') ;
                       MAdd (scope, Text.Keep (gpool, arg.au), fg.kids[1], 'b')
                     ELSIF arg.kind = Ast.NInt THEN
                       cond := S5 (cond, ' && ', slot, ' == INT64_C(',
@@ -7485,7 +7507,6 @@ BEGIN
                 Line (KPbuf, ind, S3 ('if (err->exc) ', ExcGo (raiseLbl), ';'))
               END ;
               savedScope := scope.n ;
-              MAdd (bpool, bname, NONE, Text.Keep (gpool, OriginPool (isn.kids[0]))) ;
               MAdd (scope, bname, vtN, 'b') ;
               Line (KPbuf, ind, S3 ('if (', CN (bname), ' != NULL) {')) ;
               EmitSeq (st.kids[1], ind + 1) ;
@@ -7596,7 +7617,6 @@ BEGIN
               Line (KPbuf, ind + 1,
                 S3 ('if (!(', CN (bname), ' != NULL)) break;')) ;
               savedScope := scope.n ;
-              MAdd (bpool, bname, NONE, Text.Keep (gpool, OriginPool (isn.kids[0]))) ;
               MAdd (scope, bname, vtN, 'b') ;
               sv := inSwitch ; inSwitch := 0 ;
               sf := finDepth ; finDepth := 0 ;
@@ -7946,7 +7966,11 @@ BEGIN
               vtN := Resolve (vd) ;
               (* rule 2: the pool the argument lives in crosses with
                  it, since the target's first parameter carries one *)
-              thrPool := ObjPoolC (az)
+              thrPool := WordPoolC (Ast.PoolWordAt (az.id)) ;
+              IF Text.Eq (thrPool, 'NOWORD') THEN
+                ErrAt (st, S3 ('the core named no pool for ', az.au,
+                               ': the lowering did not run (a compiler fault)'))
+              END
             END ;
             IF vtN IS SOME an THEN
               IF an.kind = Ast.NMonitorType THEN
@@ -8257,8 +8281,6 @@ BEGIN
                                         ' = ', w, '.u.', lbl.au, '.',
                                         S5 (fldn, '; (void) ', bname,
                                             ';', ''))) ;
-                                    MAdd (bpool, Text.Keep (gpool, bid.au), NONE,
-                                          Text.Keep (gpool, OriginPool (st.kids[0]))) ;
                                     MAdd (scope, Text.Keep (gpool, bid.au), vg.kids[1], 'b')
                                   END
                                 END
@@ -8729,7 +8751,7 @@ BEGIN
                   IF StrCIs (cty) THEN
                     OutReg (Text.Keep (gpool, CN (pid.au)), RehomeFn (cty))
                   ELSIF HasPtr (grpn.kids[1], 0) THEN
-                    AdoptReg (Text.Keep (gpool, CN (pid.au)), grpn.kids[1], dst)
+                    AdoptReg (Text.Keep (gpool, CN (pid.au)), grpn.kids[1], Text.Keep (gpool, dst))
                   END
                 END
               END
@@ -8756,7 +8778,10 @@ BEGIN
     Line (KPbuf, 0, '{') ;
     (* THE FRAME ARENA costs nothing when empty: m9_pool is one NULL
        pointer and the first block is created lazily.  So a procedure
-       that never concatenates pays for a zeroed word.  It is
+       that never concatenates pays for two words: the head and the
+       clock of the grow slots, which are zeroed at their first use
+       (m9_grow_take).  Zeroing all 272 octets at every entry was the
+       largest cost of a call (profile of 2026-12-15).  It is
        registered like any local POOL, which frees it on EVERY exit:
        par 11 routes return, raise and FINALLY through L_ret alike.
 
@@ -8767,7 +8792,7 @@ BEGIN
        caller sets it once rather than around every call.  NULL means a
        caller that does not play (a hand-written C driver) and HEAP is
        the fallback, which is what `+` did before this. *)
-    Line (KPbuf, 1, 'm9_pool m9frame = {0};') ;
+    Line (KPbuf, 1, 'm9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;') ;
     PoolReg ('m9frame') ;
     Line (KPbuf, 1,
       'm9_pool *m9res = err->res ? err->res : &m9_heap;') ;

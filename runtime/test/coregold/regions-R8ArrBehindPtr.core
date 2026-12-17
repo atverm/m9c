@@ -1,0 +1,44 @@
+  proc R8ArrBehindPtr.Fill (<void>)
+    local sp : POOL
+    local p : PTR R8ArrBehindPtr.Rec   ; IN sp
+    local i : I64
+12:    t1 := alloc pool sp : PTR R8ArrBehindPtr.Rec   ; NEW
+12:    p := t1
+13:    i := calc # (#)   ; FOR
+13:    loop   ; FOR
+13:      if #
+13:        store p^.a[] := # : I64   ; own
+13:      else
+13:        exit
+13:      end
+13:    endloop
+14:    t2 := view p^.a : SLICE OF I64   ; SLICE
+    global module gs : SLICE OF I64
+14:    gs := t2
+  endproc
+  proc R8ArrBehindPtr.Churn (<void>)
+    local sp : POOL
+    local s : SLICE OF I64
+    local i : I64
+19:    t1 := alloc pool sp : SLICE OF I64   ; NEW
+19:    s := t1
+20:    i := calc # (#)   ; FOR
+20:    loop   ; FOR
+20:      if #
+20:        store s^[] := # : I64
+20:      else
+20:        exit
+20:      end
+20:    endloop
+21:    t2 := load s^[] : I64
+21:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+21:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc R8ArrBehindPtr body (<void>)
+24:    call R8ArrBehindPtr.Fill   ; proc
+25:    call R8ArrBehindPtr.Churn   ; proc
+    global module gs : SLICE OF I64
+26:    t1 := load gs^[] : I64
+26:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+26:    call Io.WriteLineUtf (t2)   ; proc
+  endproc

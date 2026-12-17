@@ -1,0 +1,7 @@
+  proc GfFsA.IsCf (BOOL)
+19:    param RO p : GfFsA.Params
+21:    t1 := load p.input : GfFsA.Input
+21:    t2 := load Input.Cf : GfFsA.Input
+21:    calc t1 (t2)   ; =
+21:    return #
+  endproc

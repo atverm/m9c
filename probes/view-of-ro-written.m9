@@ -1,4 +1,4 @@
-(* EXPECT: a write through r, which holds read-only storage *)
+(* EXPECT: a write into what an RO parameter lends, through r *)
 (* A VIEW is its grid's storage.  The legal forms come first: a row of
    a VAR grid, and of a value grid, written through a local.  Until
    0.28.0 both were refused as this probe's last procedure is. *)

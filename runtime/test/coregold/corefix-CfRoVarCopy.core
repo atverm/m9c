@@ -1,0 +1,68 @@
+  proc CfRoVarCopy.Copy (<void>)
+12:    param VAR pool : POOL
+12:    param VAR dst : CfRoVarCopy.Run   ; pool
+12:    param RO KEPT src : CfRoVarCopy.Run
+    local i : I64
+15:    dst := src
+16:    t1 := load src.cols : SLICE OF CfRoVarCopy.Col
+16:    calc t1   ; LEN
+16:    t2 := alloc pool pool : SLICE OF CfRoVarCopy.Col   ; NEW
+16:    store dst.cols := t2 : SLICE OF CfRoVarCopy.Col
+17:    t3 := load src.cols : SLICE OF CfRoVarCopy.Col
+17:    calc t3   ; LEN
+17:    i := calc # (#)   ; FOR
+17:    loop   ; FOR
+17:      if #
+17:        t4 := load src^.cols[] : CfRoVarCopy.Col
+17:        store dst^.cols[] := t4 : CfRoVarCopy.Col
+17:      else
+17:        exit
+17:      end
+17:    endloop
+18:    t5 := load src.vals : SLICE OF F64
+18:    calc t5   ; LEN
+18:    t6 := alloc pool pool : SLICE OF F64   ; NEW
+18:    store dst.vals := t6 : SLICE OF F64
+19:    t7 := load src.vals : SLICE OF F64
+19:    calc t7   ; LEN
+19:    i := calc # (#)   ; FOR
+19:    loop   ; FOR
+19:      if #
+19:        t8 := load src^.vals[] : F64
+19:        calc t8 (#)   ; +
+19:        store dst^.vals[] := # : F64
+19:      else
+19:        exit
+19:      end
+19:    endloop
+  endproc
+  proc CfRoVarCopy.Main (<void>)
+    local pool : POOL
+    local a : CfRoVarCopy.Run
+    local b : CfRoVarCopy.Run
+25:    t1 := alloc pool pool : SLICE OF CfRoVarCopy.Col   ; NEW
+25:    store a.cols := t1 : SLICE OF CfRoVarCopy.Col
+25:    t2 := alloc pool pool : SLICE OF F64   ; NEW
+25:    store a.vals := t2 : SLICE OF F64
+25:    store a.n := # : I64
+26:    t3 := lit
+26:    store a^.cols[].name := t3 : SLICE OF <u8>
+26:    t4 := lit
+26:    store a^.cols[].name := t4 : SLICE OF <u8>
+27:    call CfRoVarCopy.Copy -,frame,- (pool, b, a)   ; proc
+28:    t5 := load b^.cols[].name : SLICE OF <u8>
+28:    t6 := lit
+28:    t7 := alloc frame (t5, t6)   ; concat
+28:    t8 := load b^.vals[] : F64
+28:    t9 := call Fmt.Short (t8) : SLICE OF <u8>   ; proc
+28:    t10 := alloc frame (t7, t9)   ; concat
+28:    call Io.WriteLineUtf (t10)   ; proc
+  endproc
+  proc CfRoVarCopy body (<void>)
+31:    try
+32:      call CfRoVarCopy.Main   ; proc
+34:    handler   ; IndexError
+34:      t1 := lit
+34:      call Io.WriteLineUtf (t1)   ; proc
+31:    endtry
+  endproc

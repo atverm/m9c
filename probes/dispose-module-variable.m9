@@ -1,4 +1,4 @@
-(* EXPECT: cannot DISPOSE the module variable g in a procedure *)
+(* EXPECT: DISPOSE of g, which holds storage of the module *)
 MODULE m ;
 (* In a procedure a module variable is no owner.  Nothing there shows
    that no other name still holds what it points to, and the module body

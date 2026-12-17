@@ -1,0 +1,7 @@
+R10KeptNameAnswer.Merge: 16: kept: undeclared retention: borrowed src stored into what dst leads to, which the callee fills: Json.Set -- declare KEPT src
+R10KeptNameAnswer.Merge: 16: kept: undeclared retention: borrowed src stored into what c leads to, which the callee fills: Json.Set -- declare KEPT src
+R10KeptNameAnswer.Fill: 27: frame: storage of this activation (the answer of ParseIn) stored into what dst leads to, which the callee fills: R10KeptNameAnswer.Merge
+R10KeptNameAnswer.Fill: 27: frame: storage of this activation (the answer of ParseIn) stored into VAR parameter dst, which the callee fills: R10KeptNameAnswer.Merge
+R10KeptNameAnswer body: 35: unknown: storage nothing is known of stored into what dst leads to, which the callee fills: R10KeptNameAnswer.Fill
+R10KeptNameAnswer body: 35: unknown: storage nothing is known of stored into module variable dst, which the callee fills: R10KeptNameAnswer.Fill
+

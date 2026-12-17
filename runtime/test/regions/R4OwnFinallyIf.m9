@@ -1,0 +1,40 @@
+MODULE R4OwnFinallyIf ;
+(* RETURN of a view of an owner inside an IF, the owner disposed in
+   FINALLY: the end of the block joins only the path that did not
+   return, so the FINALLY must also start from the state at the RETURN *)
+IMPORT Io, Fmt ;
+TYPE Store = RECORD n : I64 ; pool : POOL ; data : SLICE OF I64 END ;
+PROCEDURE Churn () =
+VAR i : I64 ; xs : SLICE OF I64 ;
+BEGIN
+  xs := NEW (I64, 100) ;
+  FOR i := 0 TO 99 DO xs[i] := 77777777 END ;
+  Io.WriteLine (Fmt.I64Str (xs[3]))
+END Churn ;
+PROCEDURE Mk () : PTR Store =
+VAR o : PTR Store ;
+BEGIN
+  o := NEW (OWN, Store) ;
+  o.data := NEW (o.pool, I64, 4) ;
+  o.data[0] := 41 ;
+  RETURN o
+END Mk ;
+PROCEDURE Get (n: I64) : SLICE OF I64 =
+VAR o : PTR Store ;
+BEGIN
+  o := Mk () ;
+  BEGIN
+    IF n > 0 THEN RETURN o.data END
+  FINALLY
+    DISPOSE (o)
+  END ;
+  RETURN NEW (I64, 1)
+END Get ;
+VAR s : SLICE OF I64 ;
+BEGIN
+  s := Get (1) ;
+  Churn () ;
+  Io.WriteLine (Fmt.I64Str (s[0]))
+EXCEPT
+| IndexError (i, n) : Io.WriteLine ('IndexError')
+END R4OwnFinallyIf.

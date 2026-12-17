@@ -1,0 +1,35 @@
+  proc GfViewOfCall.Mk (GRID 2 OF F64)
+20:    t1 := alloc frame : GRID 2 OF F64   ; NEW
+20:    return t1
+  endproc
+  proc GfViewOfCall.Fails (GRID 2 OF F64)
+25:    raise   ; Bad
+  endproc
+  proc GfViewOfCall body (<void>)
+33:    t1 := call GfViewOfCall.Mk : GRID 2 OF F64   ; proc
+33:    t2 := view t1 : GRID 1 OF F64   ; VIEW
+    global module g : GRID 1 OF F64
+33:    g := t2
+34:    t3 := lit
+    global module kept : SLICE OF <u8>
+34:    kept := t3
+37:    try
+38:      t4 := call GfViewOfCall.Fails : GRID 2 OF F64   ; proc
+38:      t5 := view t4 : GRID 1 OF F64   ; VIEW
+38:      g := t5
+40:    handler   ; Bad
+40:      t6 := lit
+40:      kept := t6
+41:    handler   ; IndexError
+41:      t7 := lit
+41:      kept := t7
+37:    endtry
+43:    t8 := lit
+43:    calc g, #   ; LEN
+43:    t9 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+43:    t10 := alloc frame (t8, t9)   ; concat
+43:    t11 := lit
+43:    t12 := alloc frame (t10, t11)   ; concat
+43:    t13 := alloc frame (t12, kept)   ; concat
+43:    call Io.WriteLineUtf (t13)   ; proc
+  endproc

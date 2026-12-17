@@ -1,0 +1,82 @@
+  proc GfHoistForCase.Len (I64)
+19:    param RO s : SLICE OF <u8>
+    global module ran : BOOL
+21:    ran := #
+22:    t1 := call Text.BLen (s) : I64   ; proc
+22:    return t1
+  endproc
+  proc GfHoistForCase.Said (SLICE OF <u8>)
+    global module ran : BOOL
+27:    if ran
+27:      t1 := lit
+27:      return t1
+27:    end
+28:    t2 := lit
+28:    return t2
+  endproc
+  proc GfHoistForCase.ForBound (SLICE OF <u8>)
+31:    param RO s : SLICE OF <u8>
+    local i : I64
+    local n : I64
+33:    try
+34:      n := #
+35:      t1 := view s : SLICE OF <u8>   ; SLICE
+35:      t2 := call GfHoistForCase.Len (t1) : I64   ; proc
+35:      i := calc # (t2)   ; FOR
+35:      loop   ; FOR
+35:        if #
+35:          calc n (#)   ; +
+35:          n := #
+35:        else
+35:          exit
+35:        end
+35:      endloop
+36:      t3 := lit
+36:      return t3
+38:    handler   ; IndexError
+38:      a := load <exc>.0 : I64   ; handler
+38:      b := load <exc>.1 : I64   ; handler
+38:      t4 := lit
+38:      t5 := call GfHoistForCase.Said : SLICE OF <u8>   ; proc
+38:      t6 := alloc frame (t4, t5)   ; concat
+38:      return t6
+33:    endtry
+  endproc
+  proc GfHoistForCase.CaseSel (SLICE OF <u8>)
+41:    param RO s : SLICE OF <u8>
+42:    try
+43:      t1 := view s : SLICE OF <u8>   ; SLICE
+43:      t2 := call GfHoistForCase.Len (t1) : I64   ; proc
+43:      case t2
+44:      arm
+44:        t3 := lit
+44:        return t3
+45:      arm   ; ELSE
+45:        t4 := lit
+45:        return t4
+43:      endcase
+48:    handler   ; IndexError
+48:      a := load <exc>.0 : I64   ; handler
+48:      b := load <exc>.1 : I64   ; handler
+48:      t5 := lit
+48:      t6 := call GfHoistForCase.Said : SLICE OF <u8>   ; proc
+48:      t7 := alloc frame (t5, t6)   ; concat
+48:      return t7
+42:    endtry
+  endproc
+  proc GfHoistForCase body (<void>)
+    global module ran : BOOL
+52:    ran := #
+53:    t1 := lit
+53:    t2 := call GfHoistForCase.ForBound (t1) : SLICE OF <u8>   ; proc
+    global module out : SLICE OF <u8>
+53:    out := t2
+54:    ran := #
+55:    t3 := lit
+55:    t4 := alloc frame (out, t3)   ; concat
+55:    t5 := lit
+55:    t6 := call GfHoistForCase.CaseSel (t5) : SLICE OF <u8>   ; proc
+55:    t7 := alloc frame (t4, t6)   ; concat
+55:    out := t7
+56:    call Io.WriteLineUtf (out)   ; proc
+  endproc

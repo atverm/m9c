@@ -27,4 +27,7 @@ END Raster ;
 
 BEGIN
   out := Raster (4, 3)
+EXCEPT
+| ValueRange :
+    out := NEW (BYTE, 0)
 END Canvas.

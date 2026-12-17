@@ -1,0 +1,75 @@
+  proc R10VarCompView.RStr (<void>)
+16:    param VAR pool : POOL
+16:    param RO s : SLICE OF <u8>
+16:    param VAR dst : SLICE OF <u8>
+    local i : I64
+    local n : I64
+20:    n := #
+21:    t1 := call Text.BLen (dst) : I64   ; proc
+21:    calc t1 (#)   ; -
+21:    i := calc # (#)   ; FOR
+21:    loop   ; FOR
+21:      if #
+21:        t2 := call Text.BAt (dst, i) : BYTE   ; proc
+21:        calc t2   ; I64
+21:        calc n (#)   ; +
+21:        n := #
+21:      else
+21:        exit
+21:      end
+21:    endloop
+22:    calc n (#)   ; <
+22:    if #
+22:      t3 := lit
+22:      call Io.WriteLineUtf (t3)   ; proc
+22:    end
+23:    t4 := view s : SLICE OF <u8>   ; SLICE
+23:    dst := t4
+  endproc
+  proc R10VarCompView.Retrieve (<void>)
+25:    param VAR pool : POOL
+25:    param VAR st : R10VarCompView.Run   ; pool
+25:    param k : I64
+27:    t1 := lit
+27:    t2 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+27:    t3 := alloc frame (t1, t2)   ; concat
+27:    t4 := load st^.instr[].model : SLICE OF <u8>
+27:    call R10VarCompView.RStr (pool, t3, t4)   ; proc
+27:    store st^.instr[].model := t4 : SLICE OF <u8>   ; VAR
+  endproc
+  proc R10VarCompView.Period (<void>)
+29:    param k : I64
+    local ppool : POOL
+    local big : SLICE OF CHAR
+    global module pool : POOL
+34:    t1 := alloc pool ppool : SLICE OF CHAR   ; NEW
+34:    big := t1
+35:    t2 := lit
+35:    store big^[] := t2 : CHAR
+    global module st : R10VarCompView.Run
+36:    call R10VarCompView.Retrieve -,module,- (ppool, st, k)   ; proc
+  endproc
+  proc R10VarCompView body (<void>)
+40:    try
+      global module pool : POOL
+41:      t1 := alloc pool pool : SLICE OF R10VarCompView.Instr   ; NEW
+      global module st : R10VarCompView.Run
+41:      store st.instr := t1 : SLICE OF R10VarCompView.Instr
+42:      t2 := lit
+42:      store st^.instr[].model := t2 : SLICE OF <u8>
+      global module k : I64
+43:      k := calc # (#)   ; FOR
+43:      loop   ; FOR
+43:        if #
+43:          call R10VarCompView.Period (k)   ; proc
+43:        else
+43:          exit
+43:        end
+43:      endloop
+44:      t3 := load st^.instr[].model : SLICE OF <u8>
+44:      call Io.WriteLineUtf (t3)   ; proc
+46:    handler   ; IndexError
+46:      t4 := lit
+46:      call Io.WriteLineUtf (t4)   ; proc
+40:    endtry
+  endproc

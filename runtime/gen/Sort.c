@@ -77,7 +77,7 @@ static void Sort_SortBy (m9_sl_I64 *a, m9_sl_I64 *tmp, Sort_Less less, int64_t l
 
 void Sort_F64s (m9_sl_F64 *a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -124,7 +124,7 @@ L_ret: ;
 
 void Sort_I64s (m9_sl_I64 *a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -152,7 +152,7 @@ L_ret: ;
 
 void Sort_Strs (m9_sl_m9_sl_UTF8 *a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -225,7 +225,7 @@ L_ret: ;
 
 void Sort_ArgF64 (m9_sl_F64 v, m9_sl_I64 *idx, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -285,7 +285,7 @@ L_ret: ;
 
 void Sort_ArgI64 (m9_sl_I64 v, m9_sl_I64 *idx, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -335,7 +335,7 @@ L_ret: ;
 
 void Sort_ArgStr (m9_sl_m9_sl_UTF8 v, m9_sl_I64 *idx, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -364,7 +364,7 @@ L_ret: ;
 
 void Sort_By (m9_sl_I64 *keys, Sort_Less less, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -389,7 +389,7 @@ L_ret: ;
 
 m9_sl_F64 Sort_UniqueF64 (m9_sl_F64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -474,7 +474,7 @@ L_ret: ;
 
 m9_sl_I64 Sort_UniqueI64 (m9_sl_I64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -559,7 +559,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 Sort_UniqueStrs (m9_sl_m9_sl_UTF8 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -661,7 +661,7 @@ L_ret: ;
 
 int64_t Sort_LowerF64 (m9_sl_F64 a, double x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -709,7 +709,7 @@ L_ret: ;
 
 int64_t Sort_UpperF64 (m9_sl_F64 a, double x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -757,7 +757,7 @@ L_ret: ;
 
 int64_t Sort_FindF64 (m9_sl_F64 a, double x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -791,7 +791,7 @@ L_ret: ;
 
 int64_t Sort_LowerI64 (m9_sl_I64 a, int64_t x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -832,7 +832,7 @@ L_ret: ;
 
 int64_t Sort_UpperI64 (m9_sl_I64 a, int64_t x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -873,7 +873,7 @@ L_ret: ;
 
 int64_t Sort_FindI64 (m9_sl_I64 a, int64_t x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -907,7 +907,7 @@ L_ret: ;
 
 int64_t Sort_FindStr (m9_sl_m9_sl_UTF8 a, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -963,7 +963,7 @@ L_ret: ;
 
 static void Sort_MergeF64 (m9_sl_F64 *a, m9_sl_F64 *tmp, int64_t lo, int64_t mid, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1061,7 +1061,7 @@ L_ret: ;
 
 static void Sort_SortF64 (m9_sl_F64 *a, m9_sl_F64 *tmp, int64_t lo, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1094,7 +1094,7 @@ L_ret: ;
 
 static void Sort_MergeI64 (m9_sl_I64 *a, m9_sl_I64 *tmp, int64_t lo, int64_t mid, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1192,7 +1192,7 @@ L_ret: ;
 
 static void Sort_SortI64 (m9_sl_I64 *a, m9_sl_I64 *tmp, int64_t lo, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1225,7 +1225,7 @@ L_ret: ;
 
 static bool Sort_StrLess (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1264,7 +1264,7 @@ L_ret: ;
 
 static void Sort_MergeArgStrs (m9_sl_m9_sl_UTF8 v, m9_sl_I64 *idx, m9_sl_I64 *tmp, int64_t lo, int64_t mid, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1367,7 +1367,7 @@ L_ret: ;
 
 static void Sort_SortArgStrs (m9_sl_m9_sl_UTF8 v, m9_sl_I64 *idx, m9_sl_I64 *tmp, int64_t lo, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1400,7 +1400,7 @@ L_ret: ;
 
 static void Sort_OrderStrs (m9_sl_m9_sl_UTF8 v, m9_sl_I64 *idx, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1439,7 +1439,7 @@ L_ret: ;
 
 static void Sort_MergeArg (m9_sl_F64 v, m9_sl_I64 *a, m9_sl_I64 *tmp, int64_t lo, int64_t mid, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1537,7 +1537,7 @@ L_ret: ;
 
 static void Sort_SortArg (m9_sl_F64 v, m9_sl_I64 *a, m9_sl_I64 *tmp, int64_t lo, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1570,7 +1570,7 @@ L_ret: ;
 
 static void Sort_MergeArgI64 (m9_sl_I64 v, m9_sl_I64 *a, m9_sl_I64 *tmp, int64_t lo, int64_t mid, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1668,7 +1668,7 @@ L_ret: ;
 
 static void Sort_SortArgI64 (m9_sl_I64 v, m9_sl_I64 *a, m9_sl_I64 *tmp, int64_t lo, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1701,7 +1701,7 @@ L_ret: ;
 
 static void Sort_MergeBy (m9_sl_I64 *a, m9_sl_I64 *tmp, Sort_Less less, int64_t lo, int64_t mid, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1804,7 +1804,7 @@ L_ret: ;
 
 static void Sort_SortBy (m9_sl_I64 *a, m9_sl_I64 *tmp, Sort_Less less, int64_t lo, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

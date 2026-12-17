@@ -295,6 +295,42 @@ static void str (void)
   m9_pool_free (&pool);
 }
 
+/* stale holds a frame pool as the generator sets it up since
+   2026-12-15: only its head and its clock are written at entry, and
+   the grow slots hold whatever the stack held, here a pattern and one
+   slot naming a string of this pool with room to spare.  The clock at
+   0 says no slot was taken, so that slot answers nothing: an append
+   to the string copies it, rather than writing past its end into room
+   it never had.  And the first slot taken clears the others. */
+static void stale (void)
+{
+  m9_state err;
+  m9_pool pool;
+  m9_sl_UTF8 s, r;
+  uint8_t *p;
+  int i, used;
+  memset (&pool, 0xA5, sizeof pool);
+  pool.head = NULL;
+  pool.grow_tick = 0;
+  memset (&err, 0, sizeof err);
+  p = (uint8_t *) m9_pool_alloc (&pool, 1, 8, &err);
+  memcpy (p, "abcdefgh", 8);
+  (void) m9_pool_alloc (&pool, 1, 8, &err);      /* s is not the top */
+  s.p = p;
+  s.len = 8;
+  pool.grow[3].p = p;
+  pool.grow[3].len = 8;
+  pool.grow[3].cap = 4096;
+  pool.grow[3].tick = 7;
+  r = m9_utf_cat (&pool, s, lit ("ij"), &err);
+  ok ("stale: a slot left by the stack answers no string", r.p != p);
+  ok ("stale: the copy holds both", r.len == 10 && memcmp (r.p, "abcdefghij", 10) == 0);
+  used = 0;
+  for (i = 0; i < M9_GROW_SLOTS; i++) if (pool.grow[i].p != NULL) used++;
+  ok ("stale: the first slot taken clears the others", used == 1);
+  m9_pool_free (&pool);
+}
+
 int main (void)
 {
   linear ();
@@ -303,6 +339,7 @@ int main (void)
   released ();
   freed ();
   str ();
+  stale ();
   if (failed == 0) timed ();
   if (failed == 0)
     printf ("PASS (%d checks) -- + stays linear with a carve between appends, aliases keep their ends, a release clears the room\n", checks);

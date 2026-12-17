@@ -1,4 +1,4 @@
-(* EXPECT: use of p in the next turn of the loop, after it was moved into an OWN parameter of Eat at line 35 (par 4.2) *)
+(* EXPECT: use of p after it was moved into an OWN parameter of m.Eat at line 35 *)
 (* The module body tracks ownership as a procedure does (2026-10-10).
    Its variables were no owned candidates there, so `FOR i := 1 TO 3 DO
    Eat (p) END' in a program's body handed on a pointer already freed.

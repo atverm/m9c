@@ -1,0 +1,9 @@
+  proc GfBnA.Get (OPT PTR GfBnA.Node)
+19:    param VAR pool : POOL
+19:    param v : I64
+    local n : PTR GfBnA.Node   ; IN pool
+22:    t1 := alloc pool pool : PTR GfBnA.Node   ; NEW
+22:    n := t1
+23:    store n^.v := v : I64   ; own
+24:    return n
+  endproc

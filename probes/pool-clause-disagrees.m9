@@ -1,4 +1,4 @@
-(* EXPECT: d is declared IN scratch but allocated in p (par 4.3) *)
+(* EXPECT: d is declared IN scratch but allocated in p *)
 MODULE m ;
 TYPE Node = RECORD v : I64 END ;
 PROCEDURE F (VAR p: POOL) =
@@ -9,5 +9,21 @@ BEGIN
   d := NEW (p, Node) ;
   d.v := 1
 END F ;
+PROCEDURE Bad2 (VAR p: POOL) =
+VAR scratch : POOL ; d : PTR Node IN scratch ;
+BEGIN
+  d := Make2 (scratch, 1) ;
+  d := Make2 (p, 1) ;
+  d.v := 1
+END Bad2 ;
+(* Make2 answers in its first POOL argument (docs/pools.md).  So
+   `Make2 (p, 1)' makes its answer in p, and line 16 is the call form
+   of line 9: acc := DynUtf.New (pool) into a local IN scratch grew
+   its buffer in the wrong arena (stage 5, Http.Once).  Line 15 is
+   the legal form. *)
+PROCEDURE Make2 (VAR q: POOL ; k: I64) : PTR Node =
+BEGIN
+  RETURN NEW (q, Node)
+END Make2 ;
 BEGIN
 END m.

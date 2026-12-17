@@ -1,0 +1,62 @@
+  proc R8PoolViaBinder.Put (<void>)
+11:    param VAR p : POOL
+11:    param VAR n : PTR R8PoolViaBinder.Node   ; pool
+    local i : I64
+14:    t1 := load n^.next : OPT PTR R8PoolViaBinder.Node
+14:    calc t1   ; IS
+14:    if #
+14:      u := load t1 : PTR R8PoolViaBinder.Node   ; IS SOME
+15:      t2 := alloc pool p : SLICE OF I64   ; NEW
+15:      store u^.xs := t2 : SLICE OF I64   ; own
+16:      i := calc # (#)   ; FOR
+16:      loop   ; FOR
+16:        if #
+16:          store u^.xs[] := # : I64
+16:        else
+16:          exit
+16:        end
+16:      endloop
+14:    end
+  endproc
+  proc R8PoolViaBinder.Fill (<void>)
+    local sp : POOL
+    global module mp : POOL
+    global module g : PTR R8PoolViaBinder.Node
+22:    call R8PoolViaBinder.Put -,in:mp (sp, g)   ; proc
+  endproc
+  proc R8PoolViaBinder.Churn (<void>)
+    local sp : POOL
+    local s : SLICE OF I64
+    local i : I64
+27:    t1 := alloc pool sp : SLICE OF I64   ; NEW
+27:    s := t1
+28:    i := calc # (#)   ; FOR
+28:    loop   ; FOR
+28:      if #
+28:        store s^[] := # : I64
+28:      else
+28:        exit
+28:      end
+28:    endloop
+29:    t2 := load s^[] : I64
+29:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+29:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc R8PoolViaBinder body (<void>)
+32:    t1 := alloc pool mp   ; NEW
+    global module mp : POOL : PTR R8PoolViaBinder.Node
+    global module g : PTR R8PoolViaBinder.Node
+32:    g := t1
+33:    t2 := alloc pool mp : PTR R8PoolViaBinder.Node   ; NEW
+33:    store g^.next := t2 : OPT PTR R8PoolViaBinder.Node   ; own
+34:    call R8PoolViaBinder.Fill   ; proc
+35:    call R8PoolViaBinder.Churn   ; proc
+36:    t3 := load g^.next : OPT PTR R8PoolViaBinder.Node
+36:    calc t3   ; IS
+36:    if #
+36:      w := load t3 : PTR R8PoolViaBinder.Node   ; IS SOME
+36:      t4 := load w^.xs[] : I64
+36:      t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+36:      call Io.WriteLineUtf (t5)   ; proc
+36:    end
+  endproc

@@ -1,0 +1,43 @@
+  proc R8ArrRoRecord.Row (SLICE OF I64)
+9:    param RO r : R8ArrRoRecord.Rec
+11:    t1 := view r.a : SLICE OF I64   ; SLICE
+11:    return t1
+  endproc
+  proc R8ArrRoRecord.Fill (<void>)
+    local r : R8ArrRoRecord.Rec
+    local i : I64
+16:    i := calc # (#)   ; FOR
+16:    loop   ; FOR
+16:      if #
+16:        store r.a[] := # : I64
+16:      else
+16:        exit
+16:      end
+16:    endloop
+17:    t1 := call R8ArrRoRecord.Row (r) : SLICE OF I64   ; proc
+    global module gs : SLICE OF I64
+17:    gs := t1
+  endproc
+  proc R8ArrRoRecord.Churn (<void>)
+    local b : ARRAY 64 OF I64
+    local i : I64
+22:    i := calc # (#)   ; FOR
+22:    loop   ; FOR
+22:      if #
+22:        store b[] := # : I64
+22:      else
+22:        exit
+22:      end
+22:    endloop
+23:    t1 := load b[] : I64
+23:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+23:    call Io.WriteLineUtf (t2)   ; proc
+  endproc
+  proc R8ArrRoRecord body (<void>)
+26:    call R8ArrRoRecord.Fill   ; proc
+27:    call R8ArrRoRecord.Churn   ; proc
+    global module gs : SLICE OF I64
+28:    t1 := load gs^[] : I64
+28:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+28:    call Io.WriteLineUtf (t2)   ; proc
+  endproc

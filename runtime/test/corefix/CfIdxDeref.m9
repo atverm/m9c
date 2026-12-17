@@ -1,0 +1,28 @@
+MODULE CfIdxDeref ;
+(* Fill keeps a node of the module's pool in a pair held in its frame
+   and in a module variable, then writes a string of the module's pool
+   into the node through the pair.  Nothing is found.  The counterpart
+   regions/R10IdxDeref writes a frame string instead. *)
+IMPORT Io, Fmt, Text ;
+TYPE
+  Node = RECORD s : STR END ;
+  Pair = ARRAY 2 OF PTR Node ;
+VAR
+  mp : POOL ;
+  keep : PTR Node IN mp ;
+
+PROCEDURE Fill (n: I64) RAISES IndexError =
+VAR w : Pair ;
+BEGIN
+  w[0] := NEW (mp, Node) ;
+  w[1] := w[0] ;
+  keep := w[0] ;
+  w[0].s := Text.Keep (mp, 'kept in the module ' + Fmt.I64Str (n))
+END Fill ;
+
+BEGIN
+  Fill (1) ;
+  Io.WriteLine (keep.s)
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfIdxDeref.

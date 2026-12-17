@@ -371,8 +371,14 @@ def crash_case(bus, model):
         b = {"fields": ["time", "v"], "rows": [[1795969093000 + i * 1000, i]]}
         for n in os.listdir(folder):
             if n.endswith(".seg"):
-                with open(os.path.join(folder, n), "rb") as f:
-                    saved[n] = f.read()
+                # Retention may remove a segment between the listing and
+                # the open; one so removed has nothing left to save (CI
+                # on 659ac548, 2026-12-17).
+                try:
+                    with open(os.path.join(folder, n), "rb") as f:
+                        saved[n] = f.read()
+                except FileNotFoundError:
+                    pass
         compare("crash", "batch %d" % i, call("POST", "/api/v1/topics/crash/b/records", b),
                 model.produce(t, b))
     bus.kill()

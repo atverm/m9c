@@ -1,0 +1,46 @@
+MODULE R9LocalAnswerKept ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-10 by reading what the core's
+   interpreter finds in the corpus (docs/checker-core-plan.md, step 3;
+   docs/soundness-map-2026-12-08.md, section 4). *)
+(* Gen gives a local the answer of a string function, which lives in
+   Gen's frame, and hands the local to a KEPT parameter.  Reg stores it
+   into a module variable.  A concatenation as the argument itself is
+   refused; a local that holds a function's answer is not.
+   Gen.GenProc has the shape with AdoptReg. *)
+
+IMPORT Io, Fmt ;
+VAR saved : STR ;
+
+PROCEDURE S2 (RO a, b: STR) : STR =
+BEGIN
+  RETURN a + b
+END S2 ;
+
+PROCEDURE Reg (RO KEPT dst: STR) =
+BEGIN
+  saved := dst
+END Reg ;
+
+PROCEDURE Gen (n: I64) =
+VAR dst : STR ;
+BEGIN
+  IF n > 0 THEN
+    dst := S2 ('name number ' + Fmt.I64Str (n), '_pool')
+  ELSE
+    dst := 'm9res'
+  END ;
+  Reg (dst)
+END Gen ;
+
+PROCEDURE Churn () =
+VAR i : I64 ; s : STR ;
+BEGIN
+  FOR i := 0 TO 50 DO s := 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' + Fmt.I64Str (i) END
+END Churn ;
+
+BEGIN
+  Gen (4242) ;
+  Churn () ;
+  Io.WriteLine (saved)
+END R9LocalAnswerKept.

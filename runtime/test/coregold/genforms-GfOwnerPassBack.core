@@ -1,0 +1,55 @@
+  proc GfOwnerPassBack.Churn (<void>)
+    local i : I64
+    local xs : SLICE OF I64
+13:    t1 := alloc frame : SLICE OF I64   ; NEW
+13:    xs := t1
+14:    i := calc # (#)   ; FOR
+14:    loop   ; FOR
+14:      if #
+14:        store xs^[] := # : I64
+14:      else
+14:        exit
+14:      end
+14:    endloop
+15:    t2 := load xs^[] : I64
+15:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+15:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc GfOwnerPassBack.Mk (PTR GfOwnerPassBack.Store)
+    local o : PTR GfOwnerPassBack.Store
+20:    t1 := alloc own : PTR GfOwnerPassBack.Store   ; NEW
+20:    o := t1
+21:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+21:    store o^.data := t2 : SLICE OF I64   ; own
+22:    store o^.data[] := # : I64
+23:    return o
+  endproc
+  proc GfOwnerPassBack.Pass (PTR GfOwnerPassBack.Store)
+25:    param OWN p : PTR GfOwnerPassBack.Store
+27:    return p
+  endproc
+  proc GfOwnerPassBack.Go (<void>)
+    local o : PTR GfOwnerPassBack.Store
+    local q : PTR GfOwnerPassBack.Store
+    local s : SLICE OF I64
+32:    t1 := call GfOwnerPassBack.Mk : PTR GfOwnerPassBack.Store   ; proc
+32:    o := t1
+33:    t2 := load o^.data : SLICE OF I64
+33:    s := t2
+34:    t3 := call GfOwnerPassBack.Pass (o) : PTR GfOwnerPassBack.Store   ; proc
+34:    q := t3
+35:    t4 := load s^[] : I64
+35:    t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+35:    call Io.WriteLineUtf (t5)   ; proc
+36:    kill q   ; DISPOSE
+  endproc
+  proc GfOwnerPassBack body (<void>)
+38:    try
+39:      call GfOwnerPassBack.Go   ; proc
+41:    handler   ; IndexError
+41:      i := load <exc>.0 : I64   ; handler
+41:      n := load <exc>.1 : I64   ; handler
+41:      t1 := lit
+41:      call Io.WriteLineUtf (t1)   ; proc
+38:    endtry
+  endproc

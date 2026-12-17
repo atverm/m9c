@@ -18,7 +18,7 @@ static int64_t Seq_Room (int64_t n, m9_state *err);
 
 void Seq_AddStr (m9_pool *pool, Seq_Strs *s, m9_pool *s_pool, m9_sl_UTF8 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -65,7 +65,7 @@ L_ret: ;
 
 void Seq_AddI64 (m9_pool *pool, Seq_I64s *s, m9_pool *s_pool, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -109,7 +109,7 @@ L_ret: ;
 
 void Seq_AddF64 (m9_pool *pool, Seq_F64s *s, m9_pool *s_pool, double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -153,7 +153,7 @@ L_ret: ;
 
 int64_t Seq_LenStrs (Seq_Strs *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -172,7 +172,7 @@ L_ret: ;
 
 int64_t Seq_LenI64s (Seq_I64s *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -191,7 +191,7 @@ L_ret: ;
 
 int64_t Seq_LenF64s (Seq_F64s *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -210,7 +210,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 Seq_StrsOf (m9_pool *pool, Seq_Strs *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -253,7 +253,7 @@ L_ret: ;
 
 m9_sl_I64 Seq_I64sOf (m9_pool *pool, Seq_I64s *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -292,7 +292,7 @@ L_ret: ;
 
 m9_sl_F64 Seq_F64sOf (m9_pool *pool, Seq_F64s *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -331,7 +331,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 Seq_Copy (m9_pool *pool, m9_sl_m9_sl_UTF8 xs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -374,7 +374,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 Seq_Concat (m9_pool *pool, m9_sl_m9_sl_UTF8 a, m9_sl_m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -434,7 +434,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 Seq_Distinct (m9_pool *pool, m9_sl_m9_sl_UTF8 xs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -534,7 +534,7 @@ L_ret: ;
 
 static int64_t Seq_Room (int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

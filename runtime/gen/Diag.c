@@ -78,7 +78,7 @@ static m9_sl_UTF8 Diag_OutText (m9_pool *pool, m9_sl_UTF8 path, m9_state *err);
 
 bool Diag_Parse (m9_sl_UTF8 line, Diag_Finding *f, m9_pool *f_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -196,7 +196,7 @@ L_ret: ;
 
 m9_sl_Diag_Finding Diag_OneUtf (m9_pool *pool, int64_t line, int64_t col, m9_sl_UTF8 msg, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -230,7 +230,7 @@ L_ret: ;
 
 m9_sl_Diag_Finding Diag_Check (m9_pool *pool, m9_sl_UTF8 m9c, m9_sl_UTF8 flags, m9_sl_UTF8 dir, m9_sl_UTF8 file, m9_sl_UTF8 outFile, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -448,7 +448,7 @@ L_ret: ;
 
 m9_sl_UTF8 Diag_DocJson (m9_pool *pool, m9_sl_UTF8 m9c, m9_sl_UTF8 flags, m9_sl_UTF8 workDir, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -565,7 +565,7 @@ L_ret: ;
 
 m9_sl_UTF8 Diag_Json (m9_pool *pool, m9_sl_Diag_Finding fs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -637,7 +637,7 @@ L_ret: ;
 
 m9_sl_UTF8 Diag_LexJson (m9_sl_UTF8 src, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -749,7 +749,7 @@ L_ret: ;
 
 void Diag_JStrUtf (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -758,7 +758,7 @@ void Diag_JStrUtf (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state 
   int64_t i = 0; (void) i;
   int64_t c = 0; (void) c;
   int64_t start = 0; (void) start;
-  DynStr_AppendChar (d, d_pool, 34u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
   if (err->exc) { m9ln = 153; goto L_ret; };
   start = INT64_C(0);
   { __typeof__(i) m9t1to;
@@ -774,17 +774,17 @@ void Diag_JStrUtf (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state 
     if ((((c == INT64_C(0x22)) || (c == INT64_C(0x5C))) || (c < INT64_C(0x20)))) {
       { __typeof__(m9_utf_slice (s, start, m9_sub_i64 (i, start, err), err)) m9a22 = m9_utf_slice (s, start, m9_sub_i64 (i, start, err), err);
         if (err->exc) { m9ln = 160; goto L_ret; };
-      DynStr_Append (d, d_pool, m9a22, err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a22, err);
       if (err->exc) { m9ln = 160; goto L_ret; };
       }
       if ((c < INT64_C(0x20))) {
-        DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s28, 4 }), err);
+        DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s28, 4 }), err);
         if (err->exc) { m9ln = 162; goto L_ret; };
         { __typeof__(m9_div_i64 (c, INT64_C(16), err)) m9a23 = m9_div_i64 (c, INT64_C(16), err);
           if (err->exc) { m9ln = 163; goto L_ret; };
         { __typeof__(Diag_HexDigit (m9a23, err)) m9a24 = Diag_HexDigit (m9a23, err);
           if (err->exc) { m9ln = 163; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, m9a24, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a24, err);
         if (err->exc) { m9ln = 163; goto L_ret; };
         }
         }
@@ -792,16 +792,16 @@ void Diag_JStrUtf (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state 
           if (err->exc) { m9ln = 164; goto L_ret; };
         { __typeof__(Diag_HexDigit (m9a25, err)) m9a26 = Diag_HexDigit (m9a25, err);
           if (err->exc) { m9ln = 164; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, m9a26, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a26, err);
         if (err->exc) { m9ln = 164; goto L_ret; };
         }
         }
       } else {
-        DynStr_AppendChar (d, d_pool, 92u, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 92u, err);
         if (err->exc) { m9ln = 166; goto L_ret; };
         { __typeof__(m9_chr (c, err)) m9a27 = m9_chr (c, err);
           if (err->exc) { m9ln = 167; goto L_ret; };
-        DynStr_AppendChar (d, d_pool, m9a27, err);
+        DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a27, err);
         if (err->exc) { m9ln = 167; goto L_ret; };
         }
       }
@@ -815,10 +815,10 @@ void Diag_JStrUtf (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state 
   } }
   { __typeof__(m9_utf_slice (s, start, m9_sub_i64 (Text_BLen (s, err), start, err), err)) m9a28 = m9_utf_slice (s, start, m9_sub_i64 (Text_BLen (s, err), start, err), err);
     if (err->exc) { m9ln = 172; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a28, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a28, err);
   if (err->exc) { m9ln = 172; goto L_ret; };
   }
-  DynStr_AppendChar (d, d_pool, 34u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
   if (err->exc) { m9ln = 173; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -830,7 +830,7 @@ L_ret: ;
 
 static uint32_t Diag_HexDigit (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -856,7 +856,7 @@ L_ret: ;
 
 static int64_t Diag_B (m9_sl_UTF8 u, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -876,7 +876,7 @@ L_ret: ;
 
 static bool Diag_TakeI64 (m9_sl_UTF8 s, int64_t *i, int64_t *v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -912,7 +912,7 @@ L_ret: ;
 
 static bool Diag_HasQuote (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -932,17 +932,17 @@ L_ret: ;
 
 static void Diag_Quoted (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Diag.Quoted"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  DynStr_AppendChar (d, d_pool, 39u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 39u, err);
   if (err->exc) { m9ln = 292; goto L_ret; };
-  DynStr_Append (d, d_pool, s, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), s, err);
   if (err->exc) { m9ln = 293; goto L_ret; };
-  DynStr_AppendChar (d, d_pool, 39u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 39u, err);
   if (err->exc) { m9ln = 294; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -954,7 +954,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Diag_OutText (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

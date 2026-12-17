@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Grow: a KEPT parameter cannot take the pool h.pool -- it dies when h is disposed *)
+(* EXPECT: the pool h^.pool dies when its owner is disposed, and m.Grow may keep it (KEPT) *)
 (* This is kept-pool-local with the pool a field of an OWNED object.
    Its DISPOSE frees the pool (par 4.3), and the module variable Grow
    keeps points into it (2026-10-28).  Legal forms come first: the owned

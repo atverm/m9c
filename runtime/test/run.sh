@@ -318,7 +318,7 @@ export M9CACHE="$RW/cache"
   if "$M9C" --check src/CcUse.m9 > ccuse.txt 2>&1; then
     echo "FAIL: CcUse accepted: CcDef.Mk's answer holds a frame string"; exit 1
   fi
-  grep -q 'storage of this activation stored into module variable g' ccuse.txt ||
+  grep -q 'storage of this activation (the answer of Mk) stored into module variable g' ccuse.txt ||
     { echo "FAIL: CcUse refused for another reason:"; head -3 ccuse.txt; exit 1; }
   # A module-pool answer from another module, kept in a module variable
   # (zarrm9's Serve.Run, 2026-10-26), is accepted.  011e837b refused it,

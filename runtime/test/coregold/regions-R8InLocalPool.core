@@ -1,0 +1,50 @@
+  proc R8InLocalPool.Grow (<void>)
+10:    param VAR n : PTR R8InLocalPool.Node   ; pool
+    local i : I64
+13:    t1 := alloc pool n : SLICE OF I64   ; NEW
+13:    store n^.xs := t1 : SLICE OF I64   ; own
+14:    i := calc # (#)   ; FOR
+14:    loop   ; FOR
+14:      if #
+14:        store n^.xs[] := # : I64
+14:      else
+14:        exit
+14:      end
+14:    endloop
+  endproc
+  proc R8InLocalPool.Fill (<void>)
+    local sp : POOL
+    local h : PTR R8InLocalPool.Node   ; IN sp
+    global module g : PTR R8InLocalPool.Node
+19:    h := g
+20:    call R8InLocalPool.Grow in:sp (h)   ; proc
+  endproc
+  proc R8InLocalPool.Churn (<void>)
+    local sp : POOL
+    local s : SLICE OF I64
+    local i : I64
+25:    t1 := alloc pool sp : SLICE OF I64   ; NEW
+25:    s := t1
+26:    i := calc # (#)   ; FOR
+26:    loop   ; FOR
+26:      if #
+26:        store s^[] := # : I64
+26:      else
+26:        exit
+26:      end
+26:    endloop
+27:    t2 := load s^[] : I64
+27:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+27:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc R8InLocalPool body (<void>)
+30:    t1 := alloc pool mp   ; NEW
+    global module mp : POOL : PTR R8InLocalPool.Node
+    global module g : PTR R8InLocalPool.Node
+30:    g := t1
+31:    call R8InLocalPool.Fill   ; proc
+32:    call R8InLocalPool.Churn   ; proc
+33:    t2 := load g^.xs[] : I64
+33:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+33:    call Io.WriteLineUtf (t3)   ; proc
+  endproc

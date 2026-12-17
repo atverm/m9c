@@ -1,0 +1,13 @@
+  proc GfConstStrLabel body (<void>)
+14:    t1 := lit
+    global module c : CHAR
+14:    c := t1
+15:    case c
+16:    arm
+16:      t2 := lit
+16:      call Io.WriteLineUtf (t2)   ; proc
+17:    arm   ; ELSE
+17:      t3 := lit
+17:      call Io.WriteLineUtf (t3)   ; proc
+15:    endcase
+  endproc

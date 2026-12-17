@@ -1,0 +1,33 @@
+  proc CfArrayVar.PutAll (<void>)
+17:    param VAR a : ARRAY 2 OF PTR CfArrayVar.Node   ; pool
+17:    param VAR p : PTR CfArrayVar.Node   ; pool
+19:    store a[] := p : PTR CfArrayVar.Node
+20:    store a[] := p : PTR CfArrayVar.Node
+  endproc
+  proc CfArrayVar.ByWhole (<void>)
+23:    param n : I64
+    local w : ARRAY 2 OF PTR CfArrayVar.Node
+    local f : PTR CfArrayVar.Node   ; IN mp
+28:    t1 := alloc pool mp   ; NEW
+    global module mp : POOL : PTR CfArrayVar.Node
+28:    f := t1
+29:    t2 := lit
+29:    store f^.s := t2 : SLICE OF <u8>   ; own
+30:    call CfArrayVar.PutAll frame,in:mp (w, f)   ; proc
+31:    t3 := load w[] : PTR CfArrayVar.Node
+    global module keep : PTR CfArrayVar.Node
+31:    keep := t3
+32:    t4 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+32:    call Io.WriteLineUtf (t4)   ; proc
+  endproc
+  proc CfArrayVar body (<void>)
+35:    try
+36:      call CfArrayVar.ByWhole (#)   ; proc
+      global module keep : PTR CfArrayVar.Node
+37:      t1 := load keep^.s : SLICE OF <u8>
+37:      call Io.WriteLineUtf (t1)   ; proc
+39:    handler   ; IndexError
+39:      t2 := lit
+39:      call Io.WriteLineUtf (t2)   ; proc
+35:    endtry
+  endproc

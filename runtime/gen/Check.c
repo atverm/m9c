@@ -184,7 +184,7 @@ static m9_sl_m9_sl_UTF8 Check_GoldLine (Check_T *t, m9_pool *scratch, m9_sl_UTF8
 
 void Check_That (Check_T *t, m9_sl_UTF8 label, bool ok, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -207,7 +207,7 @@ L_ret: ;
 
 void Check_EqI64 (Check_T *t, m9_sl_UTF8 label, int64_t got, int64_t want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -233,7 +233,7 @@ L_ret: ;
 
 void Check_EqBool (Check_T *t, m9_sl_UTF8 label, bool got, bool want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -259,7 +259,7 @@ L_ret: ;
 
 void Check_EqStr (Check_T *t, m9_sl_UTF8 label, m9_sl_UTF8 got, m9_sl_UTF8 want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -287,7 +287,7 @@ L_ret: ;
 
 void Check_EqF64 (Check_T *t, m9_sl_UTF8 label, double got, double want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -315,7 +315,7 @@ L_ret: ;
 
 void Check_Near (Check_T *t, m9_sl_UTF8 label, double got, double want, double absTol, double relTol, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -343,7 +343,7 @@ L_ret: ;
 
 void Check_EqI64s (Check_T *t, m9_sl_UTF8 label, m9_sl_I64 got, m9_sl_I64 want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -409,7 +409,7 @@ L_ret: ;
 
 void Check_EqStrs (Check_T *t, m9_sl_UTF8 label, m9_sl_m9_sl_UTF8 got, m9_sl_m9_sl_UTF8 want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -480,7 +480,7 @@ L_ret: ;
 
 void Check_EqBools (Check_T *t, m9_sl_UTF8 label, m9_sl_BOOL got, m9_sl_BOOL want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -546,7 +546,7 @@ L_ret: ;
 
 void Check_NearF64s (Check_T *t, m9_sl_UTF8 label, m9_sl_F64 got, m9_sl_F64 want, double absTol, double relTol, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -622,7 +622,7 @@ L_ret: ;
 
 void Check_Raises (Check_T *t, m9_sl_UTF8 label, Check_Action act, m9_sl_UTF8 want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -658,7 +658,7 @@ L_ret: ;
 
 void Check_RaisesValueRange (Check_T *t, m9_sl_UTF8 label, Check_Action act, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -675,7 +675,7 @@ L_ret: ;
 
 m9_sl_UTF8 Check_GoldPath (m9_sl_UTF8 file, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -719,7 +719,7 @@ L_ret: ;
 
 m9_sl_F64 Check_GoldF64s (Check_T *t, m9_sl_UTF8 path, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -792,7 +792,7 @@ L_ret: ;
 
 m9_sl_I64 Check_GoldI64s (Check_T *t, m9_sl_UTF8 path, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -860,7 +860,7 @@ L_ret: ;
 
 m9_sl_BOOL Check_GoldBools (Check_T *t, m9_sl_UTF8 path, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -934,7 +934,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 Check_GoldStrs (Check_T *t, m9_sl_UTF8 path, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -996,7 +996,7 @@ L_ret: ;
 
 double Check_GoldF64 (Check_T *t, m9_sl_UTF8 path, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1026,7 +1026,7 @@ L_ret: ;
 
 int64_t Check_GoldI64 (Check_T *t, m9_sl_UTF8 path, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1056,7 +1056,7 @@ L_ret: ;
 
 int64_t Check_Done (Check_T *t, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1100,7 +1100,7 @@ L_ret: ;
 
 static void Check_Bad (Check_T *t, m9_sl_UTF8 label, m9_sl_UTF8 detail, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1134,7 +1134,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Check_Num (double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1185,7 +1185,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Check_Shown (double v, double other, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1218,7 +1218,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Check_Quote (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1239,7 +1239,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Check_BoolStr (bool b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1264,7 +1264,7 @@ L_ret: ;
 
 static bool Check_SameF64 (double a, double b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1291,7 +1291,7 @@ L_ret: ;
 
 static bool Check_IsNear (double a, double b, double absTol, double relTol, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1326,7 +1326,7 @@ L_ret: ;
 
 static void Check_Differ (Check_T *t, m9_sl_UTF8 label, int64_t n, int64_t total, int64_t first, m9_sl_UTF8 got, m9_sl_UTF8 want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1346,7 +1346,7 @@ L_ret: ;
 
 static bool Check_Lengths (Check_T *t, m9_sl_UTF8 label, int64_t got, int64_t want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1375,7 +1375,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Check_Outcome (Check_Action act, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1422,7 +1422,7 @@ L_ret: ;
 
 static void Check_Raised (Check_T *t, m9_sl_UTF8 label, m9_sl_UTF8 did, m9_sl_UTF8 want, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1456,7 +1456,7 @@ L_ret: ;
 
 static void Check_Fault (Check_T *t, m9_sl_UTF8 name, m9_sl_UTF8 detail, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1477,7 +1477,7 @@ L_ret: ;
 
 static int64_t Check_Int (m9_sl_UTF8 s, bool *ok, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1518,7 +1518,7 @@ L_ret: ;
 
 static m9_sl_m9_sl_UTF8 Check_GoldLine (Check_T *t, m9_pool *scratch, m9_sl_UTF8 path, m9_sl_UTF8 name, m9_sl_UTF8 kind, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;

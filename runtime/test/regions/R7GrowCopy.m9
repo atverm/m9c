@@ -1,0 +1,42 @@
+MODULE R7GrowCopy ;
+(* This was accepted and unsafe up to m9c 0.30.1: ASan reported
+   a heap-use-after-free, and a plain build printed garbage for
+   abcdefghij.  It is safe since the block map (m9_pool_of,
+   2026-12-11): the call asks where x's object was carved, and the
+   buffer grows in the module's pool.  It is held in regions.safe.  It is the first review's P1 (docs/review-2026-10-26/
+   checker/old/P1.m9), which report par 4.3 calls "lent, not proven".
+   Grow copies the module's DString g into a local x and appends through
+   x.  Rule 2 lent x's root, the frame, as the pool to grow in, so the
+   module's buffer grew in Grow's frame and dangled once Grow returned. *)
+IMPORT Io, Fmt, DynStr ;
+
+VAR mp : POOL ;
+VAR g : PTR DynStr.DString IN mp ;
+
+PROCEDURE Grow (n: I64) =
+VAR
+  x : PTR DynStr.DString ;
+  i : I64 ;
+BEGIN
+  x := g ;
+  FOR i := 1 TO n DO DynStr.Append (x, 'abcdefghij') END
+END Grow ;
+
+PROCEDURE Churn () =
+VAR
+  i : I64 ;
+  t : STR ;
+  xs : SLICE OF I64 ;
+BEGIN
+  xs := NEW (I64, 100) ;
+  FOR i := 0 TO 99 DO xs[i] := 77777777 END ;
+  FOR i := 1 TO 50 DO t := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  Io.WriteLine (t)
+END Churn ;
+
+BEGIN
+  g := DynStr.New (mp) ;
+  Grow (20) ;
+  Churn () ;
+  Io.WriteLine (SLICE (DynStr.View (g), 0, 30))
+END R7GrowCopy.

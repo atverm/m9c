@@ -1,0 +1,53 @@
+  proc GfDepthConst.Fill (I64)
+19:    param n : I64
+19:    param m : I64
+    local scratch : POOL
+    local vut : SLICE OF SLICE OF SLICE OF <u8>
+    local y : I64
+    local i : I64
+25:    t1 := alloc pool scratch : SLICE OF SLICE OF SLICE OF <u8>   ; NEW
+25:    vut := t1
+26:    calc n (#)   ; -
+26:    y := calc # (#)   ; FOR
+26:    loop   ; FOR
+26:      if #
+26:        t2 := alloc pool scratch : SLICE OF SLICE OF <u8>   ; NEW
+26:        store vut^[] := t2 : SLICE OF SLICE OF <u8>
+26:      else
+26:        exit
+26:      end
+26:    endloop
+27:    calc n (#)   ; -
+27:    y := calc # (#)   ; FOR
+27:    loop   ; FOR
+27:      if #
+27:        calc m (#)   ; -
+27:        i := calc # (#)   ; FOR
+27:        loop   ; FOR
+27:          if #
+            global const Nan : 
+27:            store vut^[][] := Nan : SLICE OF <u8>
+27:          else
+27:            exit
+27:          end
+27:        endloop
+27:      else
+27:        exit
+27:      end
+27:    endloop
+28:    calc n (#)   ; -
+28:    calc m (#)   ; -
+28:    t3 := load vut^[][] : SLICE OF <u8>
+28:    t4 := call Text.BLen (t3) : I64   ; proc
+28:    return t4
+  endproc
+  proc GfDepthConst body (<void>)
+30:    try
+31:      t1 := call GfDepthConst.Fill (#, #) : I64   ; proc
+31:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+31:      call Io.WriteLineUtf (t2)   ; proc
+33:    handler   ; IndexError
+33:      t3 := lit
+33:      call Io.WriteLineUtf (t3)   ; proc
+30:    endtry
+  endproc

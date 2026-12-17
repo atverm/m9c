@@ -1,0 +1,317 @@
+DEFINITION MODULE Core ;
+
+(* Core is the lowered form the memory checker is to read
+   (docs/checker-core-plan.md, step 1).  A procedure is a list of
+   operations.  Each operation does one thing to one place, and the
+   order of the list is the order of evaluation.  The checker lowers a
+   procedure into it (Sem.ClProc), because the lowering needs what the
+   checker knows: which `+' builds a string, which call is a
+   constructor.  This module holds the operations and prints them.
+
+   An operand is a ROOT and a PATH.  The root is a name as the source
+   writes it (`x', `Mod.v'), a temporary (`t3'), `<exc>' for the
+   exception being raised, `#' for a value that holds no reference, or
+   `NONE'.  The path is the selectors after it, `.f' for a field and
+   `[]' for an index, or nothing.  An alloc in a pool names the pool's
+   place the same way (p, ppath).  ty is the type of the value an
+   operation gives, as the checker's canonical text, or nothing where
+   the lowering did not record one.
+
+   A source form the lowering does not know becomes ONot.  Step 1
+   counts them.  From step 4 a procedure that holds one is refused. *)
+
+CONST
+  (* the operations on places *)
+  OLit = 0 ;        (* dst := lit            a literal: static, read-only *)
+  OAlloc = 1 ;      (* dst := alloc a (b)    a = frame, own, value, or pool P *)
+  OCopy = 2 ;       (* dst := a              a copy; of an owner, a move *)
+  OLoad = 3 ;       (* dst := load a         a field, an element, a binder *)
+  OStore = 4 ;      (* store dst := a        through a path *)
+  OView = 5 ;       (* dst := view a         SLICE, GRID, VIEW, OCTETS *)
+  OCall = 6 ;       (* dst := call a (b)     note says what kind of callee *)
+  OReturn = 7 ;     (* return a *)
+  OKill = 8 ;       (* kill a                DISPOSE; SHARED gives dst *)
+  OCalc = 9 ;       (* dst := calc (a, b)    a value that holds no reference *)
+  ORaise = 10 ;     (* raise note            after the stores into <exc> *)
+  (* the frame of a procedure *)
+  OProc = 11 ; OParam = 12 ; OLocal = 13 ; OEndProc = 14 ;
+  (* control: every one of these opens or closes a level *)
+  OIf = 15 ; OElse = 16 ; OEnd = 17 ;
+  OLoop = 18 ; OEndLoop = 19 ; OExit = 20 ;
+  OCase = 21 ; OArm = 22 ; OEndCase = 23 ;
+  OTry = 24 ; OHandler = 25 ; OFinally = 26 ; OEndTry = 27 ;
+  (* a source form the lowering does not know: note names it *)
+  ONot = 28 ;
+  (* a name of the module that the procedure uses: global a dst : b.
+     It stands where the name is met first, and holds for the whole
+     procedure. *)
+  OGlobal = 29 ;
+  NOps = 30 ;
+
+TYPE
+  Op = RECORD
+    code, line : I64 ;
+    dst, dpath : UTF ;     (* the place written *)
+    a, apath : UTF ;       (* the first operand; for OAlloc, the region's word *)
+    b : UTF ;              (* further operands, roots, `, ' between them *)
+    p, ppath : UTF ;       (* OAlloc in a pool: the pool's place *)
+    note : UTF ;
+    ty : UTF ;
+    aty : UTF ;            (* OView: the type of the place viewed *)
+  END ;
+
+  Unit = RECORD
+    ops : SLICE OF Op ;
+    n : I64 ;            (* operations held *)
+    ntemp : I64 ;        (* temporaries named in the procedure so far *)
+    nnot : I64 ;         (* ONot among them *)
+  END ;
+
+PROCEDURE Emit (VAR pool: POOL ; VAR u: Unit ; code, line: I64 ;
+                RO dst, a, b, note: UTF) ;
+  (* Emit adds one operation whose operands have no path.  Its texts
+     are copied into pool, where the unit's operations live. *)
+
+PROCEDURE Paths (VAR pool: POOL ; VAR u: Unit ; RO dpath, apath: UTF) ;
+PROCEDURE InPool (VAR pool: POOL ; VAR u: Unit ; RO p, ppath: UTF) ;
+PROCEDURE Viewed (VAR pool: POOL ; VAR u: Unit ; RO aty: UTF) ;
+PROCEDURE Typed (VAR pool: POOL ; VAR u: Unit ; RO ty: UTF) ;
+  (* These four complete the operation Emit added last: its operands'
+     paths, the pool of an alloc, the type of its value. *)
+
+PROCEDURE Temp (VAR u: Unit) : UTF ;
+  (* Temp answers the name of a new temporary: t1, t2, ...  OProc
+     starts the count again. *)
+
+PROCEDURE OpName (code: I64) : UTF ;
+
+PROCEDURE Text (RO u: Unit) : UTF ;
+  (* Text prints the unit, one operation a line, a level indented for
+     each open control operation, the source line first. *)
+
+PROCEDURE Unknown (RO u: Unit) : UTF ;
+  (* Unknown lists the forms not lowered, one `line: note' a line. *)
+
+END Core.
+
+IMPLEMENTATION MODULE Core ;
+
+IMPORT DynStr, Text ;
+
+CONST
+  Names = ['lit', 'alloc', 'copy', 'load', 'store', 'view', 'call', 'return',
+           'kill', 'calc', 'raise', 'proc', 'param', 'local', 'endproc',
+           'if', 'else', 'end', 'loop', 'endloop', 'exit',
+           'case', 'arm', 'endcase', 'try', 'handler', 'finally', 'endtry',
+           'NOT LOWERED', 'global'] ;
+
+PROCEDURE OpName (code: I64) : UTF =
+BEGIN
+  IF code >= 0 AND code < NOps THEN RETURN Names[code] END ;
+  RETURN '?'
+EXCEPT
+| IndexError : RETURN '?'
+END OpName ;
+
+PROCEDURE Emit (VAR pool: POOL ; VAR u: Unit ; code, line: I64 ;
+                RO dst, a, b, note: UTF) =
+VAR
+  nb : SLICE OF Op ;
+  i : I64 ;
+BEGIN
+  IF u.n = LEN (u.ops) THEN
+    nb := NEW (pool, Op, 2 * u.n + 64) ;
+    FOR i := 0 TO u.n - 1 DO nb[i] := u.ops[i] END ;
+    u.ops := nb
+  END ;
+  u.ops[u.n].code := code ;
+  u.ops[u.n].line := line ;
+  u.ops[u.n].dst := Text.Keep (pool, dst) ;
+  u.ops[u.n].dpath := '' ;
+  u.ops[u.n].a := Text.Keep (pool, a) ;
+  u.ops[u.n].apath := '' ;
+  u.ops[u.n].b := Text.Keep (pool, b) ;
+  u.ops[u.n].p := '' ;
+  u.ops[u.n].ppath := '' ;
+  u.ops[u.n].note := Text.Keep (pool, note) ;
+  u.ops[u.n].ty := '' ;
+  u.ops[u.n].aty := '' ;
+  u.n := u.n + 1 ;
+  IF code = OProc THEN u.ntemp := 0 END ;
+  IF code = ONot THEN u.nnot := u.nnot + 1 END
+EXCEPT
+| IndexError : u.nnot := u.nnot + 1
+END Emit ;
+
+PROCEDURE Paths (VAR pool: POOL ; VAR u: Unit ; RO dpath, apath: UTF) =
+BEGIN
+  IF u.n > 0 THEN
+    u.ops[u.n - 1].dpath := Text.Keep (pool, dpath) ;
+    u.ops[u.n - 1].apath := Text.Keep (pool, apath)
+  END
+EXCEPT
+| IndexError : u.nnot := u.nnot + 1
+END Paths ;
+
+PROCEDURE InPool (VAR pool: POOL ; VAR u: Unit ; RO p, ppath: UTF) =
+BEGIN
+  IF u.n > 0 THEN
+    u.ops[u.n - 1].p := Text.Keep (pool, p) ;
+    u.ops[u.n - 1].ppath := Text.Keep (pool, ppath)
+  END
+EXCEPT
+| IndexError : u.nnot := u.nnot + 1
+END InPool ;
+
+PROCEDURE Viewed (VAR pool: POOL ; VAR u: Unit ; RO aty: UTF) =
+BEGIN
+  IF u.n > 0 THEN u.ops[u.n - 1].aty := Text.Keep (pool, aty) END
+EXCEPT
+| IndexError : u.nnot := u.nnot + 1
+END Viewed ;
+
+PROCEDURE Typed (VAR pool: POOL ; VAR u: Unit ; RO ty: UTF) =
+BEGIN
+  IF u.n > 0 THEN u.ops[u.n - 1].ty := Text.Keep (pool, ty) END
+EXCEPT
+| IndexError : u.nnot := u.nnot + 1
+END Typed ;
+
+PROCEDURE Temp (VAR u: Unit) : UTF =
+VAR
+  scratch : POOL ;
+  d : PTR DynStr.DString IN scratch ;
+BEGIN
+  u.ntemp := u.ntemp + 1 ;
+  d := DynStr.New (scratch) ;
+  DynStr.AppendChar (d, 't') ;
+  DynStr.AppendI64 (d, u.ntemp) ;
+  RETURN DynStr.View (d)
+END Temp ;
+
+(* Opens and Closes say how an operation moves the level: OElse, OArm,
+   OHandler and OFinally close one and open one. *)
+PROCEDURE Opens (code: I64) : BOOL =
+BEGIN
+  CASE code OF
+  | OProc, OIf, OElse, OLoop, OCase, OArm, OTry, OHandler, OFinally : RETURN TRUE
+  ELSE RETURN FALSE
+  END
+END Opens ;
+
+PROCEDURE Closes (code: I64) : BOOL =
+BEGIN
+  CASE code OF
+  | OEndProc, OElse, OEnd, OEndLoop, OArm, OEndCase, OHandler, OFinally, OEndTry : RETURN TRUE
+  ELSE RETURN FALSE
+  END
+END Closes ;
+
+(* Line writes one operation.  The forms are the comments of the
+   CONSTs above. *)
+PROCEDURE Line (VAR d: PTR DynStr.DString ; RO o: Op) =
+BEGIN
+  CASE o.code OF
+  | OStore :
+      DynStr.Append (d, 'store ') ;
+      DynStr.Append (d, o.dst) ;
+      DynStr.Append (d, o.dpath) ;
+      DynStr.Append (d, ' := ') ;
+      DynStr.Append (d, o.a) ;
+      DynStr.Append (d, o.apath)
+  | OCopy :
+      DynStr.Append (d, o.dst) ;
+      DynStr.Append (d, ' := ') ;
+      DynStr.Append (d, o.a)
+  | OParam, OLocal, OGlobal :
+      DynStr.Append (d, OpName (o.code)) ;
+      DynStr.AppendChar (d, ' ') ;
+      IF Text.BLen (o.a) > 0 THEN
+        DynStr.Append (d, o.a) ;
+        DynStr.AppendChar (d, ' ')
+      END ;
+      DynStr.Append (d, o.dst) ;
+      DynStr.Append (d, ' : ') ;
+      DynStr.Append (d, o.b)
+  ELSE
+    IF Text.BLen (o.dst) > 0 THEN
+      DynStr.Append (d, o.dst) ;
+      DynStr.Append (d, ' := ')
+    END ;
+    DynStr.Append (d, OpName (o.code)) ;
+    IF Text.BLen (o.a) > 0 OR Text.BLen (o.apath) > 0 THEN
+      DynStr.AppendChar (d, ' ') ;
+      DynStr.Append (d, o.a) ;
+      DynStr.Append (d, o.apath)
+    END ;
+    IF Text.BLen (o.p) > 0 THEN
+      DynStr.AppendChar (d, ' ') ;
+      DynStr.Append (d, o.p) ;
+      DynStr.Append (d, o.ppath)
+    END ;
+    IF Text.BLen (o.b) > 0 THEN
+      DynStr.Append (d, ' (') ;
+      DynStr.Append (d, o.b) ;
+      DynStr.AppendChar (d, ')')
+    END
+  END ;
+  (* the type of the value, where the lowering gave one *)
+  IF Text.BLen (o.ty) > 0 THEN
+    DynStr.Append (d, ' : ') ;
+    DynStr.Append (d, o.ty)
+  END ;
+  IF Text.BLen (o.note) > 0 THEN
+    DynStr.Append (d, '   ; ') ;
+    DynStr.Append (d, o.note)
+  END
+END Line ;
+
+PROCEDURE Text (RO u: Unit) : UTF =
+VAR
+  scratch : POOL ;
+  d : PTR DynStr.DString IN scratch ;
+  i, j, level : I64 ;
+BEGIN
+  d := DynStr.New (scratch) ;
+  level := 0 ;
+  BEGIN
+    FOR i := 0 TO u.n - 1 DO
+      IF Closes (u.ops[i].code) AND level > 0 THEN level := level - 1 END ;
+      IF u.ops[i].line > 0 AND u.ops[i].code # OProc AND u.ops[i].code # OEndProc THEN
+        DynStr.AppendI64 (d, u.ops[i].line) ;
+        DynStr.AppendChar (d, ':')
+      END ;
+      FOR j := 0 TO level DO DynStr.Append (d, '  ') END ;
+      Line (d, u.ops[i]) ;
+      DynStr.AppendChar (d, 0AC) ;
+      IF Opens (u.ops[i].code) THEN level := level + 1 END
+    END
+  EXCEPT
+  | IndexError : level := 0
+  END ;
+  RETURN DynStr.View (d)
+END Text ;
+
+PROCEDURE Unknown (RO u: Unit) : UTF =
+VAR
+  scratch : POOL ;
+  d : PTR DynStr.DString IN scratch ;
+  i : I64 ;
+BEGIN
+  d := DynStr.New (scratch) ;
+  BEGIN
+    FOR i := 0 TO u.n - 1 DO
+      IF u.ops[i].code = ONot THEN
+        DynStr.AppendI64 (d, u.ops[i].line) ;
+        DynStr.Append (d, ': ') ;
+        DynStr.Append (d, u.ops[i].note) ;
+        DynStr.AppendChar (d, 0AC)
+      END
+    END
+  EXCEPT
+  | IndexError : i := 0
+  END ;
+  RETURN DynStr.View (d)
+END Unknown ;
+
+END Core.

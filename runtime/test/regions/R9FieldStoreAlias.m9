@@ -1,0 +1,57 @@
+MODULE R9FieldStoreAlias ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-11 while a counterpart was
+   written for a sabotage of the core interpreter. *)
+(* The vector v is stored in the record r, so r.v and v name one
+   vector.  The row lies in the local pool.  It is stored through the
+   field, r.v[0], and answered through v.  The checker does not carry
+   a store through a field of a local record to the other name.  The
+   interpreter missed it too until that day: it judged the store
+   against the place of r, and not against what r.v refers to. *)
+
+IMPORT Io, Fmt, Text ;
+
+TYPE
+  Row = SLICE OF I64 ;
+  Rec = RECORD
+    v : SLICE OF Row ;
+  END ;
+
+PROCEDURE Get (n: I64) : Row RAISES ValueRange, IndexError =
+VAR
+  sc : POOL ;
+  v : SLICE OF Row ;
+  r : Rec ;
+  row : Row ;
+BEGIN
+  v := NEW (sc, Row, 2) ;
+  r.v := v ;
+  row := NEW (sc, I64, 3) ;
+  row[0] := n ;
+  r.v[0] := row ;
+  RETURN v[0]
+END Get ;
+
+PROCEDURE Churn (n: I64) : I64 RAISES ValueRange, IndexError =
+VAR s : STR ; i : I64 ;
+BEGIN
+  s := '' ;
+  FOR i := 0 TO n DO s := s + Fmt.I64Str (i) + ' filler text ' END ;
+  RETURN Text.BLen (s)
+END Churn ;
+
+PROCEDURE Run () RAISES ValueRange, IndexError =
+VAR s : Row ; k : I64 ;
+BEGIN
+  s := Get (7) ;
+  k := Churn (2000) ;
+  Io.WriteLine (Fmt.I64Str (s[0]) + ' ' + Fmt.I64Str (k))
+END Run ;
+
+BEGIN
+  Run ()
+EXCEPT
+| ValueRange : Io.WriteLine ('range')
+| IndexError : Io.WriteLine ('index')
+END R9FieldStoreAlias.

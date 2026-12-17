@@ -1,0 +1,11 @@
+  proc GfPtrSubscript body (<void>)
+14:    t1 := alloc frame : PTR ARRAY 4 OF I64   ; NEW
+    global module p : PTR ARRAY 4 OF I64
+14:    p := t1
+15:    store p^[] := # : I64   ; own
+16:    t2 := lit
+16:    t3 := load p^[] : I64
+16:    t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+16:    t5 := alloc frame (t2, t4)   ; concat
+16:    call Io.WriteLineUtf (t5)   ; proc
+  endproc

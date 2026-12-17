@@ -1,4 +1,4 @@
-(* EXPECT: an allocation in pool p, the caller's, may die before module variable last is read (par 4.3) *)
+(* EXPECT: the caller's arena stored into module variable last *)
 (* A POOL parameter is the CALLER's pool, and the caller's pool may be a
    local that dies when it returns.  An allocation in it kept in a
    module variable is read after (the tutor's prevName).  A measure

@@ -1,0 +1,39 @@
+MODULE CrOwnBorrowMove ;
+
+(* The checker refuses this, rightly, and the interpreter must find it.
+   Id answers the object it was lent, so r names p's object and does
+   not own it.  Moving r into Eat frees the object p still owns, and
+   the DISPOSE of p frees it a second time.  The object is an owned
+   one, so the regions alone do not tell; what does is that nothing
+   here gave r an owned object.  Until 2026-12-16 the old checker's
+   owner tables refused it (OwnsNothing). *)
+
+IMPORT Io ;
+
+TYPE
+  Node = RECORD n : I64 END ;
+
+PROCEDURE Id (a: PTR Node) : PTR Node =
+BEGIN
+  RETURN a
+END Id ;
+
+PROCEDURE Eat (OWN a: PTR Node) =
+BEGIN
+  DISPOSE (a)
+END Eat ;
+
+PROCEDURE Go () =
+VAR p, r : PTR Node ;
+BEGIN
+  p := NEW (OWN, Node) ;
+  p.n := 1 ;
+  r := Id (p) ;
+  Eat (r) ;
+  DISPOSE (p)
+END Go ;
+
+BEGIN
+  Go () ;
+  Io.WriteLine ('done')
+END CrOwnBorrowMove.

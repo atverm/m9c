@@ -1,0 +1,51 @@
+MODULE R8HandBackVarParam ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found by the checker review of 2026-12-08, step 2
+   (docs/soundness-map-2026-12-08.md, section 4). *)
+(* Fill hands its pointer argument back; Make gives it a cell in its
+   local pool and its own VAR parameter, which outlives the pool. *)
+IMPORT Io, Fmt ;
+
+TYPE Cell = RECORD v : I64 END ;
+
+PROCEDURE Fill (o: OPT PTR Cell ; VAR out: OPT PTR Cell) =
+BEGIN
+  out := o
+END Fill ;
+
+PROCEDURE Make (VAR res: OPT PTR Cell) =
+VAR
+  c : PTR Cell ;
+  lp : POOL ;
+BEGIN
+  c := NEW (lp, Cell) ;
+  c.v := 4242 ;
+  Fill (SOME (c), res)
+END Make ;
+
+PROCEDURE Churn () =
+VAR
+  i : I64 ;
+  xs : SLICE OF I64 ;
+  cp : POOL ;
+BEGIN
+  FOR i := 1 TO 20 DO
+    xs := NEW (cp, I64, 100) ;
+    xs[0] := 77777777
+  END ;
+  Io.WriteLine (Fmt.I64Str (xs[0]))
+END Churn ;
+
+PROCEDURE Go () =
+VAR r : OPT PTR Cell ;
+BEGIN
+  Make (r) ;
+  Churn () ;
+  IF r IS SOME c THEN Io.WriteLine (Fmt.I64Str (c.v)) END
+END Go ;
+
+BEGIN
+  Go ()
+EXCEPT
+| IndexError : Io.WriteLine ('IndexError')
+END R8HandBackVarParam.

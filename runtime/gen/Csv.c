@@ -145,7 +145,7 @@ static void *m9_thr_Csv_Worker (void *p, m9_pool *pool)
 
 Csv_Options Csv_Defaults (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -173,7 +173,7 @@ L_ret: ;
 
 Csv_Table * Csv_Open (m9_pool *pool, m9_sl_UTF8 path, Csv_Options *opt, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -197,7 +197,7 @@ L_ret: ;
 
 Csv_Table * Csv_OpenBytes (m9_pool *pool, m9_sl_BYTE src, Csv_Options *opt, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -240,7 +240,7 @@ L_ret: ;
 
 int64_t Csv_Rows (Csv_Table * t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -259,7 +259,7 @@ L_ret: ;
 
 int64_t Csv_Cols (Csv_Table * t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -278,7 +278,7 @@ L_ret: ;
 
 void Csv_SetKind (Csv_Table * *t, m9_pool *t_pool, int64_t c, Csv_Kind k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -320,7 +320,7 @@ L_ret: ;
 
 Csv_Kind Csv_KindAt (Csv_Table * t, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -340,7 +340,7 @@ L_ret: ;
 
 bool Csv_IsSet (Csv_Table * t, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -397,7 +397,7 @@ L_ret: ;
 
 int64_t Csv_FormatAt (Csv_Table * t, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -417,7 +417,7 @@ L_ret: ;
 
 void Csv_Parse (m9_pool *pool, Csv_Table * *t, m9_pool *t_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -487,7 +487,7 @@ void Csv_Parse (m9_pool *pool, Csv_Table * *t, m9_pool *t_pool, m9_state *err)
     c += 1;
   } }
   if ((({ __auto_type m9g = ((*t)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nbands == INT64_C(1))) {
-    Csv_ParseBand (t, t_pool, INT64_C(0), err);
+    Csv_ParseBand (t, m9_pool_of ((const void *) ((*t)), t_pool), INT64_C(0), err);
     if (err->exc) { m9ln = 1265; goto L_ret; };
   } else {
     { __typeof__(k) m9t3to;
@@ -500,7 +500,7 @@ void Csv_Parse (m9_pool *pool, Csv_Table * *t, m9_pool *t_pool, m9_state *err)
       if ((uint64_t) m9t3to - (uint64_t) k < (uint64_t) 1) break;
       k += 1;
     } }
-    bool m9t4 = (!Csv_RunBands (pool, t, t_pool, Csv_OpFill, err));
+    bool m9t4 = (!Csv_RunBands (pool, t, m9_pool_of ((const void *) ((*t)), t_pool), Csv_OpFill, err));
     if (err->exc) { m9ln = 1268; goto L_ret; };
     if (m9t4) {
       { __typeof__(k) m9t5to;
@@ -575,7 +575,7 @@ L_ret: ;
 
 m9_sl_F32 Csv_ColF32 (Csv_Table * t, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -596,7 +596,7 @@ L_ret: ;
 
 m9_sl_F64 Csv_ColF64 (Csv_Table * t, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -617,7 +617,7 @@ L_ret: ;
 
 m9_sl_I64 Csv_ColI64 (Csv_Table * t, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -638,7 +638,7 @@ L_ret: ;
 
 m9_sl_Time_Instant Csv_ColStamp (Csv_Table * t, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -659,7 +659,7 @@ L_ret: ;
 
 m9_sl_UTF8 Csv_NameUtf (m9_pool *pool, Csv_Table * t, int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -685,7 +685,7 @@ L_ret: ;
 
 m9_sl_UTF8 Csv_TextAtUtf (m9_pool *pool, Csv_Table * t, int64_t c, int64_t row, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -758,7 +758,7 @@ L_ret: ;
 
 int64_t Csv_FindUtf (Csv_Table * t, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -815,7 +815,7 @@ L_ret: ;
 
 static bool Csv_IsDigit (uint8_t b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -834,7 +834,7 @@ L_ret: ;
 
 static int64_t Csv_CountRows (m9_sl_BYTE b, int64_t from, bool quoted, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -908,7 +908,7 @@ L_ret: ;
 
 static int64_t Csv_SkipLines (m9_sl_BYTE b, int64_t skip, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -951,7 +951,7 @@ L_ret: ;
 
 static void Csv_Unquote (m9_sl_BYTE b, int64_t *ofs, int64_t *len, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -980,7 +980,7 @@ L_ret: ;
 
 static void Csv_BandBytes (Csv_Table * *t, m9_pool *t_pool, int64_t k, int64_t *lo, int64_t *hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1009,7 +1009,7 @@ L_ret: ;
 
 static void Csv_CountBand (Csv_Table * *t, m9_pool *t_pool, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1024,7 +1024,7 @@ static void Csv_CountBand (Csv_Table * *t, m9_pool *t_pool, int64_t k, m9_state 
   int64_t f0 = 0; (void) f0;
   int64_t f1 = 0; (void) f1;
   bool q = false; (void) q;
-  Csv_BandBytes (t, t_pool, k, &(lo), &(hi), err);
+  Csv_BandBytes (t, m9_pool_of ((const void *) ((*t)), t_pool), k, &(lo), &(hi), err);
   if (err->exc) { m9ln = 469; goto L_ret; };
   n = INT64_C(0);
   e0 = INT64_C(0);
@@ -1127,7 +1127,7 @@ L_ret: ;
 
 static void Csv_ParseBand (Csv_Table * *t, m9_pool *t_pool, int64_t band, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1371,14 +1371,14 @@ L_ret: ;
 
 static bool Csv_FillBand (Csv_Table * *t, m9_pool *t_pool, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Csv.FillBand"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  Csv_ParseBand (t, t_pool, k, err);
+  Csv_ParseBand (t, m9_pool_of ((const void *) ((*t)), t_pool), k, err);
   if (err->exc) { m9ln = 509; goto L_hdl_m9t1; };
   err->res = m9res;
   m9ret = true;
@@ -1443,7 +1443,7 @@ L_ret: ;
 
 static int64_t Csv_Take (Csv_Gate *g, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1477,7 +1477,7 @@ L_ret: ;
 
 static void Csv_Reset (Csv_Gate *g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1497,7 +1497,7 @@ L_ret: ;
 
 static void Csv_Worker (Csv_Job *j, m9_pool *j_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1554,7 +1554,7 @@ L_ret: ;
 
 static bool Csv_RunBands (m9_pool *pool, Csv_Table * *t, m9_pool *t_pool, int64_t pass, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1607,7 +1607,7 @@ L_dn_m9t3: ;
     if (k <= m9t4to) for (;;) {
       M9_YCHK ();
       if ((pass == Csv_OpCount)) {
-        Csv_CountBand (t, t_pool, k, err);
+        Csv_CountBand (t, m9_pool_of ((const void *) ((*t)), t_pool), k, err);
         if (err->exc) { m9ln = 589; goto L_hdl_m9t5; };
         goto L_dn_m9t6;
 L_hdl_m9t5: ;
@@ -1619,7 +1619,7 @@ L_hdl_m9t5: ;
         goto L_ret;
 L_dn_m9t6: ;
       } else {
-        bool m9t7 = (!Csv_FillBand (t, t_pool, k, err));
+        bool m9t7 = (!Csv_FillBand (t, m9_pool_of ((const void *) ((*t)), t_pool), k, err));
         if (err->exc) { m9ln = 591; goto L_ret; };
         if (m9t7) {
           ok = false;
@@ -1664,7 +1664,7 @@ L_ret: ;
 
 static void Csv_Bands (m9_pool *pool, Csv_Table * *t, m9_pool *t_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1757,7 +1757,7 @@ static void Csv_Bands (m9_pool *pool, Csv_Table * *t, m9_pool *t_pool, m9_state 
     if (err->exc) { m9ln = 649; goto L_ret; };
     goto L_ret;
   }
-  bool m9t1 = (!Csv_RunBands (pool, t, t_pool, Csv_OpCount, err));
+  bool m9t1 = (!Csv_RunBands (pool, t, m9_pool_of ((const void *) ((*t)), t_pool), Csv_OpCount, err));
   if (err->exc) { m9ln = 652; goto L_ret; };
   if (m9t1) {
     m9_raise (err, &m9_exc_ValueRange);
@@ -1868,7 +1868,7 @@ L_ret: ;
 
 static Csv_Table * Csv_Build (m9_pool *pool, m9_sl_BYTE buf, Csv_Options *opt, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2064,7 +2064,7 @@ L_ret: ;
 
 static float Csv_Pow10F32 (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2133,7 +2133,7 @@ L_ret: ;
 
 static bool Csv_FastF32 (m9_sl_BYTE b, int64_t ofs, int64_t n, float *r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2232,7 +2232,7 @@ L_ret: ;
 
 static float Csv_FieldF32 (m9_sl_BYTE b, int64_t ofs, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2264,7 +2264,7 @@ L_ret: ;
 
 static bool Csv_IsNumber (m9_sl_BYTE b, int64_t ofs, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2419,7 +2419,7 @@ L_ret: ;
 
 static bool Csv_Word (m9_sl_BYTE b, int64_t i, int64_t e, m9_sl_UTF8 w, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2483,7 +2483,7 @@ L_ret: ;
 
 static double Csv_FieldF64 (m9_sl_BYTE b, int64_t ofs, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2507,7 +2507,7 @@ L_ret: ;
 
 static int64_t Csv_FieldI64 (m9_sl_BYTE b, int64_t ofs, int64_t n, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2577,7 +2577,7 @@ L_ret: ;
 
 static Time_Instant Csv_CompactStamp (int64_t v, bool withSeconds, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2641,7 +2641,7 @@ L_ret: ;
 
 static Time_Instant Csv_IsoStamp (m9_sl_BYTE b, int64_t ofs, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2669,7 +2669,7 @@ L_ret: ;
 
 static Time_Instant Csv_FieldStamp (m9_sl_BYTE b, int64_t ofs, int64_t n, int64_t format, double utcOffset, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

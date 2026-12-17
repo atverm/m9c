@@ -1,0 +1,38 @@
+MODULE CrInAnswer ;
+
+(* The checker refuses this, rightly, and the interpreter must find it.
+   Vocab declares its answer IN p, and answers Json.Parse's tree, which
+   is built in the caller's frame.  A caller trusts the declaration:
+   Holder stores the tree in an object of the module's pool, which
+   outlives Holder's frame.  Until 2026-12-15 no rule read the pool a
+   result is declared IN. *)
+
+IMPORT Io ;
+IMPORT Json ;
+
+TYPE
+  Box = RECORD n : PTR Json.Node END ;
+
+VAR
+  mp : POOL ;
+  keep : PTR Box IN mp ;
+
+PROCEDURE Vocab (VAR p: POOL ; RO text: STR) : PTR Json.Node IN p
+  RAISES Json.ParseError =
+BEGIN
+  RETURN Json.Parse (text)
+END Vocab ;
+
+PROCEDURE Holder (RO text: STR) RAISES Json.ParseError =
+BEGIN
+  keep := NEW (mp, Box) ;
+  keep.n := Vocab (mp, text)
+END Holder ;
+
+BEGIN
+  Holder ('[1, 2]') ;
+  IF Json.Count (keep.n) = 2 THEN Io.WriteLine ('two') END
+EXCEPT
+| Json.ParseError : Io.WriteLine ('parse')
+| Json.TypeMismatch : Io.WriteLine ('type')
+END CrInAnswer.

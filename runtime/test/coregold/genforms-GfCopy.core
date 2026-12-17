@@ -1,0 +1,140 @@
+  proc GfCopy.Show (SLICE OF <u8>)
+22:    param RO s : SLICE OF I64
+    local r : SLICE OF <u8>
+    local k : I64
+27:    t1 := lit
+27:    r := t1
+28:    calc s   ; LEN
+28:    k := calc # (#)   ; FOR
+28:    loop   ; FOR
+28:      if #
+29:        calc k (#)   ; >
+29:        if #
+29:          t2 := lit
+29:          t3 := alloc frame (r, t2)   ; concat
+29:          r := t3
+29:        end
+30:        t4 := load s^[] : I64
+30:        t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+30:        t6 := alloc frame (r, t5)   ; concat
+30:        r := t6
+28:      else
+28:        exit
+28:      end
+28:    endloop
+32:    return r
+  endproc
+  proc GfCopy body (<void>)
+36:    t1 := alloc frame : SLICE OF I64   ; NEW
+    global module a : SLICE OF I64
+36:    a := t1
+37:    t2 := alloc frame : SLICE OF I64   ; NEW
+    global module b : SLICE OF I64
+37:    b := t2
+    global module i : I64
+38:    i := calc # (#)   ; FOR
+38:    loop   ; FOR
+38:      if #
+38:        calc i (#)   ; +
+38:        store b^[] := # : I64
+38:      else
+38:        exit
+38:      end
+38:    endloop
+40:    t3 := view a : SLICE OF I64   ; SLICE
+40:    t4 := view b : SLICE OF I64   ; SLICE
+40:    t5 := load t4^[] : I64   ; COPY
+40:    store t3^[] := t5   ; COPY
+41:    t6 := lit
+41:    t7 := view a : SLICE OF I64   ; SLICE
+41:    t8 := call GfCopy.Show (t7) : SLICE OF <u8>   ; proc
+41:    t9 := alloc frame (t6, t8)   ; concat
+    global module out : SLICE OF <u8>
+41:    out := t9
+43:    store b^[] := # : I64
+43:    store b^[] := # : I64
+43:    store b^[] := # : I64
+44:    t10 := view b : SLICE OF I64   ; SLICE
+44:    t11 := load t10^[] : I64   ; COPY
+    global module arr : ARRAY 3 OF I64
+44:    store arr^[] := t11   ; COPY
+45:    t12 := view a : SLICE OF I64   ; SLICE
+45:    t13 := load arr^[] : I64   ; COPY
+45:    store t12^[] := t13   ; COPY
+46:    t14 := lit
+46:    t15 := alloc frame (out, t14)   ; concat
+46:    t16 := view a : SLICE OF I64   ; SLICE
+46:    t17 := call GfCopy.Show (t16) : SLICE OF <u8>   ; proc
+46:    t18 := alloc frame (t15, t17)   ; concat
+46:    out := t18
+48:    i := calc # (#)   ; FOR
+48:    loop   ; FOR
+48:      if #
+48:        store a^[] := i : I64
+48:      else
+48:        exit
+48:      end
+48:    endloop
+49:    t19 := view a : SLICE OF I64   ; SLICE
+49:    t20 := view a : SLICE OF I64   ; SLICE
+49:    t21 := load t20^[] : I64   ; COPY
+49:    store t19^[] := t21   ; COPY
+50:    store a^[] := # : I64
+51:    t22 := lit
+51:    t23 := alloc frame (out, t22)   ; concat
+51:    t24 := call GfCopy.Show (a) : SLICE OF <u8>   ; proc
+51:    t25 := alloc frame (t23, t24)   ; concat
+51:    out := t25
+52:    t26 := view a : SLICE OF I64   ; SLICE
+52:    t27 := view a : SLICE OF I64   ; SLICE
+52:    t28 := load t27^[] : I64   ; COPY
+52:    store t26^[] := t28   ; COPY
+53:    t29 := lit
+53:    t30 := alloc frame (out, t29)   ; concat
+53:    t31 := view a : SLICE OF I64   ; SLICE
+53:    t32 := call GfCopy.Show (t31) : SLICE OF <u8>   ; proc
+53:    t33 := alloc frame (t30, t32)   ; concat
+53:    out := t33
+55:    try
+56:      t34 := view a : SLICE OF I64   ; SLICE
+56:      t35 := view b : SLICE OF I64   ; SLICE
+56:      t36 := load t35^[] : I64   ; COPY
+56:      store t34^[] := t36   ; COPY
+58:    handler   ; IndexError
+58:      idx := load <exc>.0 : I64   ; handler
+58:      len := load <exc>.1 : I64   ; handler
+59:      t37 := lit
+59:      t38 := alloc frame (out, t37)   ; concat
+59:      t39 := call Fmt.I64Str (idx) : SLICE OF <u8>   ; proc
+59:      t40 := alloc frame (t38, t39)   ; concat
+59:      t41 := lit
+59:      t42 := alloc frame (t40, t41)   ; concat
+59:      t43 := call Fmt.I64Str (len) : SLICE OF <u8>   ; proc
+59:      t44 := alloc frame (t42, t43)   ; concat
+59:      out := t44
+55:    endtry
+62:    t45 := alloc frame : SLICE OF CHAR   ; NEW
+    global module t : SLICE OF CHAR
+62:    t := t45
+63:    t46 := lit
+63:    t47 := call Text.Chars (t46) : SLICE OF CHAR   ; proc
+63:    t48 := load t47^[] : CHAR   ; COPY
+63:    store t^[] := t48   ; COPY
+64:    t49 := lit
+64:    t50 := alloc frame (out, t49)   ; concat
+64:    t51 := alloc frame (t)   ; UTF
+64:    t52 := alloc frame (t50, t51)   ; concat
+64:    out := t52
+66:    t53 := view a : SLICE OF I64   ; SLICE
+66:    t54 := view b : SLICE OF I64   ; SLICE
+66:    t55 := load t54^[] : I64   ; COPY
+66:    store t53^[] := t55   ; COPY
+67:    t56 := lit
+67:    t57 := alloc frame (out, t56)   ; concat
+67:    t58 := view a : SLICE OF I64   ; SLICE
+67:    calc t58   ; LEN
+67:    t59 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+67:    t60 := alloc frame (t57, t59)   ; concat
+67:    out := t60
+68:    call Io.WriteLineUtf (out)   ; proc
+  endproc

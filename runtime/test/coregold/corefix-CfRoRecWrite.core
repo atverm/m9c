@@ -1,0 +1,34 @@
+  proc CfRoRecWrite.Work (F64)
+13:    param VAR pool : POOL
+13:    param RO KEPT s : CfRoRecWrite.Settings
+    local job : CfRoRecWrite.Job
+16:    store job.s := s : CfRoRecWrite.Settings
+17:    t1 := alloc pool pool : SLICE OF F64   ; NEW
+17:    store job.out := t1 : SLICE OF F64
+18:    store job^.out[] := # : F64
+19:    store job^.s.limits[] := # : F64
+20:    t2 := load job.s.dt : F64
+20:    t3 := load job^.out[] : F64
+20:    calc t2 (t3)   ; +
+20:    return #
+  endproc
+  proc CfRoRecWrite.Main (<void>)
+    local pool : POOL
+    local s : CfRoRecWrite.Settings
+26:    store s.dt := # : F64
+26:    t1 := alloc pool pool : SLICE OF F64   ; NEW
+26:    store s.limits := t1 : SLICE OF F64
+27:    t2 := call CfRoRecWrite.Work (pool, s) : F64   ; proc
+27:    t3 := load s^.limits[] : F64
+27:    calc t2 (t3)   ; +
+27:    t4 := call Fmt.Short (#) : SLICE OF <u8>   ; proc
+27:    call Io.WriteLineUtf (t4)   ; proc
+  endproc
+  proc CfRoRecWrite body (<void>)
+30:    try
+31:      call CfRoRecWrite.Main   ; proc
+33:    handler   ; IndexError
+33:      t1 := lit
+33:      call Io.WriteLineUtf (t1)   ; proc
+30:    endtry
+  endproc

@@ -1,0 +1,37 @@
+MODULE CrLentKeptList ;
+(* Fill makes a new list in the caller's pool and hands it to Hold.
+   Hold keeps it in the caller's box.  So the list is no longer Fill's
+   own.  Fill then stores a view of text in its local pool into the
+   list.  The pool ends with Fill and the box still leads to the view. *)
+IMPORT Io, Fmt, Text ;
+
+TYPE
+  Box = RECORD h : SLICE OF STR END ;
+
+PROCEDURE Hold (VAR box: PTR Box ; RO h: SLICE OF STR) =
+BEGIN
+  box.h := h
+END Hold ;
+
+PROCEDURE Fill (VAR pool: POOL ; VAR box: PTR Box ; n: I64) RAISES IndexError =
+VAR
+  scratch : POOL ;
+  header : SLICE OF STR ;
+  text : STR ;
+BEGIN
+  text := Text.Keep (scratch, 'abcdefgh' + Fmt.I64Str (n)) ;
+  header := NEW (pool, STR, 1) ;
+  Hold (box, header) ;
+  header[0] := SLICE (text, 0, 6)
+END Fill ;
+
+VAR
+  pool : POOL ;
+  box : PTR Box IN pool ;
+BEGIN
+  box := NEW (pool, Box) ;
+  Fill (pool, box, 7) ;
+  Io.WriteLine (box.h[0])
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CrLentKeptList.

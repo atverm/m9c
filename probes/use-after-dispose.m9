@@ -1,4 +1,4 @@
-(* EXPECT: use of s after it was DISPOSEd *)
+(* EXPECT: use of s after it was DISPOSEd at line 6 *)
 MODULE m ;
 TYPE R = RECORD v : I64 END ;
 VAR x : I64 ;

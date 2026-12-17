@@ -1,0 +1,54 @@
+  proc GfOwnerSharedCopy.Churn (<void>)
+    local i : I64
+    local xs : SLICE OF I64
+13:    t1 := alloc frame : SLICE OF I64   ; NEW
+13:    xs := t1
+14:    i := calc # (#)   ; FOR
+14:    loop   ; FOR
+14:      if #
+14:        store xs^[] := # : I64
+14:      else
+14:        exit
+14:      end
+14:    endloop
+15:    t2 := load xs^[] : I64
+15:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+15:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc GfOwnerSharedCopy.Mk (PTR GfOwnerSharedCopy.Store)
+    local o : PTR GfOwnerSharedCopy.Store
+20:    t1 := alloc own : PTR GfOwnerSharedCopy.Store   ; NEW
+20:    o := t1
+21:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+21:    store o^.data := t2 : SLICE OF I64   ; own
+22:    store o^.data[] := # : I64
+23:    return o
+  endproc
+  proc GfOwnerSharedCopy.Go (<void>)
+    local o : PTR GfOwnerSharedCopy.Store
+    local s : SHARED PTR GfOwnerSharedCopy.Store
+    local t : SHARED PTR GfOwnerSharedCopy.Store
+    local v : SLICE OF I64
+28:    t1 := call GfOwnerSharedCopy.Mk : PTR GfOwnerSharedCopy.Store   ; proc
+28:    o := t1
+29:    t2 := kill o   ; SHARED
+29:    s := t2
+30:    t3 := load s^.data : SLICE OF I64
+30:    v := t3
+31:    t := s
+32:    kill s   ; DISPOSE
+33:    t4 := load v^[] : I64
+33:    t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+33:    call Io.WriteLineUtf (t5)   ; proc
+34:    kill t   ; DISPOSE
+  endproc
+  proc GfOwnerSharedCopy body (<void>)
+36:    try
+37:      call GfOwnerSharedCopy.Go   ; proc
+39:    handler   ; IndexError
+39:      i := load <exc>.0 : I64   ; handler
+39:      n := load <exc>.1 : I64   ; handler
+39:      t1 := lit
+39:      call Io.WriteLineUtf (t1)   ; proc
+36:    endtry
+  endproc

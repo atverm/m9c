@@ -4,7 +4,7 @@
 toolchain, this report — is free software under the GNU GPL v3
 or later; see LICENSE.*
 
-## Report — revision 0.25.0, 2026-10-26
+## Report — revision 0.31.0, 2026-12-17
 
 *Lineage: Modula-2 (Wirth, 1978), Modula-3 (Cardelli, Nelson et al., 1988),
 Oberon (Wirth, 1988), with checkability lessons from Rust (2015).
@@ -31,11 +31,11 @@ to reduce, so the list is meant to shrink.
 |---|---|
 | **Compiler** | `m9c`, self-hosted. Lexer, parser and code generator are written in M9; the three-stage bootstrap is byte-identical at the fixpoint (§9.5) |
 | **Back end** | C11, no undefined behaviour relied upon (§11). gcc is the only toolchain required |
-| **Checked today** | exact widths and explicit conversion, every integer width trapping on overflow and every literal held to its width (§2.1, both since 2026-09-27), exhaustive `RAISES`, total `CASE`, a function answering on every path (§3 rule 4, since 2026-10-01), a `CONST` and a constant table never written or aliased (§2.2.4, since 2026-10-01), read-only storage lent only to an `RO` parameter (§2.4, since 2026-10-01) and not written through a copy of it (§2.4, since 2026-10-08), comparison operators on scalars only (§2.3, since 2026-10-02), a loop variable declared and held to its type (§2.1, since 2026-10-02) and written by its loop alone (§2.1, since 2026-10-25), a module named only where it is imported (§3 rule 5, since 2026-10-02), a name declared once in its scope (§3 rule 6, since 2026-10-03), a handler's payload binders held to the declaration's field types (§5, since 2026-10-08), a `RAISE`'s payload held to its `EXCEPTION`'s fields, count and types (§5, since 0.20.0), a `FOR` step a constant other than 0 (§10, since 0.20.0), a typo in a name said by the checker -- an undeclared assignment target, a member a loaded module lacks, a type nobody declares in `NEW` (§3 rule 7, since 2026-10-08), a member an enumeration lacks, an assignment to a procedure, an exception used as a type, a selector or LEN the type cannot take and an ARRAY count below 1 (§3 rule 7, since 2026-10-22), a nested procedure refused by name (§3 rule 8, since 2026-10-08), `OPT` before use (not flow-sensitive), parameter-mode borrows, direct moves and pools, `PURE`, `STATEFUL` (the declaration half), MONITOR field access, definition/implementation conformance, enumerations (§2.2.2) |
-| **Specified but not yet checked** | a `STATEFUL` module reached by two threads (§6; since 2026-10-11 `m9c --review` LISTS each `THREAD` whose target writes one, not refused); `THREAD`'s argument's SHARABILITY (§6; its type against the target's parameter and its move are checked since 2026-09-27); a handler matched by exception name rather than payload (§5); flow-sensitive `OPT`; ownership by field path -- not followed, so since 2026-10-28 every operation that consumes an owner (`DISPOSE`, an `OWN` argument, `SHARED (x)`, `THREAD` into an `OWN` parameter) refuses a selector (§4.2) --; a pool value stored beyond a direct `RETURN` (§4).  (Since 2026-10-10: `C.*` conversions that narrow are checked, §2.1; a use after move in the next turn of a loop, ownership in a module body, and `DISPOSE` of a name that cannot own its pointer are refused, §4.2; an allocation in a `POOL` parameter kept in a module variable is refused, §4.3; since 2026-10-30, a callee's pool storage handed back through a `VAR` parameter into storage that outlives a local pool, §4.3) |
+| **Checked today** | exact widths and explicit conversion, every integer width trapping on overflow and every literal held to its width (§2.1, both since 2026-09-27), exhaustive `RAISES`, total `CASE`, a function answering on every path (§3 rule 4, since 2026-10-01), a `CONST` and a constant table never written or aliased (§2.2.4, since 2026-10-01), read-only storage lent only to an `RO` parameter (§2.4, since 2026-10-01) and not written through a copy of it (§2.4, since 2026-10-08), comparison operators on scalars only (§2.3, since 2026-10-02), a loop variable declared and held to its type (§2.1, since 2026-10-02) and written by its loop alone (§2.1, since 2026-10-25), a module named only where it is imported (§3 rule 5, since 2026-10-02), a name declared once in its scope (§3 rule 6, since 2026-10-03), a handler's payload binders held to the declaration's field types (§5, since 2026-10-08), a `RAISE`'s payload held to its `EXCEPTION`'s fields, count and types (§5, since 0.20.0), a `FOR` step a constant other than 0 (§10, since 0.20.0), a typo in a name said by the checker -- an undeclared assignment target, a member a loaded module lacks, a type nobody declares in `NEW` (§3 rule 7, since 2026-10-08), a member an enumeration lacks, an assignment to a procedure, an exception used as a type, a selector or LEN the type cannot take and an ARRAY count below 1 (§3 rule 7, since 2026-10-22), a nested procedure refused by name (§3 rule 8, since 2026-10-08), `OPT` before use (not flow-sensitive), memory by one checker over a core of ten operations -- lifetime, read-only, liveness, failing closed -- with parameter-mode borrows, `KEPT`, moves and pools as its cases (§4, since 0.31.0), `PURE`, `STATEFUL` (the declaration half), MONITOR field access, definition/implementation conformance, enumerations (§2.2.2) |
+| **Specified but not yet checked** | a `STATEFUL` module reached by two threads (§6; since 2026-10-11 `m9c --review` LISTS each `THREAD` whose target writes one, not refused); `THREAD`'s argument's SHARABILITY (§6; its type against the target's parameter and its move are checked since 2026-09-27); a handler matched by exception name rather than payload (§5); flow-sensitive `OPT`; ownership by field path -- not followed, so since 2026-10-28 every operation that consumes an owner (`DISPOSE`, an `OWN` argument, `SHARED (x)`, a `THREAD` or `TASK`) refuses a selector (§4.2) --.  (Since 0.31.0 every store and `RETURN` is judged by lifetime, so a pool value stored beyond a direct `RETURN` is checked, §4.)  (Since 2026-10-10: `C.*` conversions that narrow are checked, §2.1; a use after move in the next turn of a loop, ownership in a module body, and `DISPOSE` of a name that cannot own its pointer are refused, §4.2; an allocation in a `POOL` parameter kept in a module variable is refused, §4.3; since 2026-10-30, a callee's pool storage handed back through a `VAR` parameter into storage that outlives a local pool, §4.3) |
 | **Accepted by the checker, refused by the generator** | None known.  The last one found, a field or a subscript of another module's opaque type, is refused since 2026-12-06 (§3; `opaque-field-select`, `opaque-index`).  Closed on 2026-10-30, the fuzz review's N7 (`docs/review-2026-10-26/fuzz/`): a record constructor inside a record `CONST` or a table row (`AggConstNested`) builds; a `RECORD` written inline as a variable's or a field's type (`InlineRec`, `InlineRecField`: "type kind unsupported yet") is refused by the checker -- a record is a `TYPE` and named; and type extension, whose base fields the generator never knew (`ext3`: "unknown record field"), is refused at its declaration.  Also on 2026-10-30: a count over `CONST`s with no value (a `CONST` divisor of 0, past `MAX (I64)`) or below 1, refused now that the checker keeps `CONST` values; a name declared nowhere with a selector, in `DISPOSE` or before `IS SOME`, a type or module read as a value and an exception written through (N13), each the generator's `unknown name` before; a `GRID` rank past 32, which stopped the compiler (N8).  When the checker sees only an importer, an imported declaration's count is still the generator's to meet, its error naming the file it is in.  Closed on 2026-10-29: `THREAD (P, (x))` with the argument in parentheses ("THREAD form unsupported yet", found 2026-10-28) builds; `THREAD (W, p)` to a worker taking its record by value, which the C compiler refused, is refused by the checker; a count outside its grammar -- `ORD ('a')`, `MAX (I8)`, a literal 0 divisor, a `CHAR` `CONST` -- is refused by the checker; and an array type named `C` is indexed (`Gen.Resolve` took it for the foreign boundary's `C`).  Before them none (`VIEW` over a grid a call answers, the last owed form, builds since 2026-10-25; the generator still refuses two VAR string arguments whose storage lives in two pools, by name).  The known forms are a gate since 2026-10-09: `runtime/test/genforms.owed` names each and `genforms.sh` holds the list both ways; the eighteen found that day were built or are refused by name.  Not every remaining generator refusal has been tried against the checker |
 | **Specified, unbuilt** | `TRANSFER` (§6); type extension and `IS T` (§2.2, §8: parsed and refused by name since 2026-10-30 — zero uses exist); `SHARABLE` as COMPUTED (§6: since 2026-10-11 it is DECLARED, `RECORD ... END [SHARABLE]`, and checked at `THREAD`; the `SHARED` count is atomic since 2026-10-18); the pre-registered candidates with their adoption triggers (§9.6) |
-| **Release** | 0.25.0 on six distributions, a Windows zip and a macOS formula; this revision describes it |
+| **Release** | 0.31.0: Linux packages, Docker images, a Windows zip and a macOS formula; this revision describes it |
 
 ### Contents
 
@@ -53,6 +53,7 @@ to reduce, so the list is meant to shrink.
 | [10](#10-grammar-complete-in-wirths-own-ebnf) | Grammar |
 | [11](#11-the-c11-mapping) | The C11 mapping |
 | [A](#appendix-a-the-m9f-notation) | The .m9f notation |
+| [B](#appendix-b-how-the-memory-rules-came-to-be) | How the memory rules came to be |
 
 ---
 
@@ -1723,544 +1724,295 @@ Rules:
 
 ## 4. Memory
 
-M9 has no garbage collector. It has three storage classes, and the
-central bet of the language: **Wirth's parameter modes were always
-borrows.**
+M9 has no garbage collector.  Storage lives in one of four places:
 
-**One region judgement** (since 2026-10-21, `docs/region-plan.md`; the
-FRAME family enforced, the others listed): every value that can hold a
-reference is given the set of regions its storage may live in -- static,
-the module's, owned, the caller's arena, what a parameter leads to, a
-local pool, this frame -- followed through copies, binders, CASE
-patterns, fields, elements, constructors, slices and views, call answers
-and the VAR parameters a callee fills, joined at IF and CASE and taken to
-a fixpoint in loops.  A store is judged by lifetime: what is stored must
-outlive where it is stored.  Storage of this frame stored where it
-outlives the frame is refused (`... it dies with this frame, and what is
-stored there outlives it (par 4, regions)`), wherever the walk sees it --
-until then each form of it was its own rule, and a copy of a pointer, a
-binder, a CASE pattern or a slice a callee filled let it through
-(the compiler review's C1, C2; its repros in `runtime/test/regions/`).
-Read-only storage -- a literal, a CONST, what an `RO` parameter lends
--- is followed the same way, through a callee's `VAR` parameter, a field,
-an element, a module variable's field, a CASE pattern and a record value,
-and a write into it is refused (`(par 2.4, regions)`; the review's C4).
-A borrow kept where it outlives the call without `KEPT` (par 4.1) and a
-frame's storage answered to the caller (par 4.3) are refused the same
-way, and a call through a procedure value is judged by the sound
-default -- it may answer fresh storage, any argument, read-only storage
-(the review's C3).  An allocation in a caller's pool kept in the module's
-state -- bare or through a field -- is refused unless the pool parameter
-is declared `KEPT`, the caller's promise that it outlives that state.
-The judgement is the M9 checker's alone.
+- **static**: literals, CONSTs and constant tables.  It is read-only.
+- **the module**: module variables, the module's pools, `HEAP`.  It
+  lives as long as the program.
+- **a frame**: a procedure's own arena.  `NEW (T)`, a concatenation,
+  a record or array value and a local's storage live there.  A local
+  pool (`VAR scratch: POOL`) is frame storage too.  It dies when the
+  procedure returns.
+- **an owned object**: `NEW (OWN, T)`.  It lives until its one owner
+  disposes it, or until the last `SHARED` handle to it goes (§4.2).
+
+The central bet of the language: **Wirth's parameter modes were always
+borrows.**  A parameter's mode says what the callee may do with what
+it is lent (§4.1).  There are no lifetime annotations, no named
+regions in signatures and no borrow syntax.  §9 states the price of
+that smallness.
+
+This paragraph states the rules.  Appendix B tells how each came to be
+and which program showed it was needed.
+
+### How the checker judges
+
+The checker lowers every procedure, and every module body, to a small
+core of ten operations:
+
+| operation | from the source |
+|---|---|
+| `x := lit` | a literal, a CONST, a constant table |
+| `x := alloc R` | `NEW`, a concatenation, `UTF (..)`, a record or array value |
+| `x := y` | a copy; of an owner, a move |
+| `x := load p` | a field, an element, a pointer step, every binder (`IS SOME`, a `CASE` pattern, a handler's, `FOR IN`) |
+| `store p := y` | an assignment through a field, an element or a pointer |
+| `x := view p` | `SLICE`, `GRID`, `VIEW`, `OCTETS`, an array lent as a slice |
+| `x := call f (a..)` | a call, a call through a procedure value, a foreign call, a bound call |
+| `return y` | `RETURN`, and a function's `END` |
+| `kill x` | `DISPOSE`, a move into `OWN`, `SHARED (x)`, a `THREAD`'s or `TASK`'s argument |
+| branch, join, loop | `IF`, `CASE`, loops, `AND` and `OR`, handlers, `FINALLY`, `EXIT` |
+
+A form the lowering does not know is refused.  So no form of the
+source is accepted unseen.
+
+For every place the checker holds the set of **regions** its value
+may refer to: static, the module, an owned object, the caller's arena,
+what parameter j leads to, a pool, this frame, the stack (a local by
+value).  It also holds whether the storage may be **read-only**, and,
+for an owned object, whether it is **live**.  A copy, a binder, a
+field, an element, a view and a call's answer carry the regions of
+what they come from.  `IF` and `CASE` join their arms' sets.  A loop
+runs until its sets stop growing.
+
+Four rules judge every program:
+
+1. **Lifetime.**  At a store, a `RETURN`, a `KEPT` argument and a
+   `THREAD`'s argument, every region of the value must outlive the
+   destination.  Retention, a frame value stored too far and a pool's
+   storage outliving its pool are all this rule.  The refusal names
+   what was stored and where: `storage of this activation (a frame
+   allocation) stored into module variable saved` (probe
+   `frame-ptr-to-modvar`), `storage of this activation (an allocation
+   in pool scratch) answered to the caller` (`pool-escape-by-shape`).
+2. **Read-only.**  A write through a place that may hold read-only
+   storage is refused: `a write into storage that may be a literal,
+   through rows` (`module-body-ro-write`).  §2.4 gives the `RO` mode.
+3. **Liveness.**  A use of a place whose object was killed is refused:
+   `use of s after it was DISPOSEd at line 6` (`use-after-dispose`).
+   A kill also ends what was derived from the object (§4.2).
+4. **Fail closed.**  A value the checker cannot place is unknown, and
+   unknown storage outlives nothing: `storage nothing is known of
+   stored into what o leads to` (`pool-root-own`).  A full table or a
+   loop that does not settle refuses the procedure, with a message
+   that says the checker gave up.
+
+A call applies the callee's **summary**: what its answer may refer to,
+what it may leave in each `VAR` parameter, which parameters it keeps,
+writes through or kills, and which module variables it reads or
+kills.  A summary is the callee's own judgement read at its exit.
+Summaries are computed bottom-up over the call graph, and to a
+fixpoint inside a cycle.  The verdict does not depend on the order of
+declarations; the `permute` gate holds that.
+
+A callee the checker cannot read gets the summary its **type**
+allows.  That covers a call through a procedure value and a foreign
+procedure.  Its answer may refer to any reference argument and may be
+read-only.  It may fill each `VAR` parameter from any argument.  It
+keeps every `KEPT` parameter.  A foreign procedure that builds its
+answer in the caller's arena says so with `[FRESH]` (§7).
 
 ### 4.1 Parameter modes are the borrow checker
 
-- A value parameter of pointer/slice type is a **shared, read-only
-  borrow**: the callee may read, may not write, may not retain —
-  unless declared `KEPT`.  "May not write" is ONE LEVEL deep, by
-  decision (2026-10-10): the parameter's own object (`h.v := 1`) and
-  lending it as `VAR` are refused; an object reached FROM it through
-  a binder (`IF h.next IS SOME u THEN u.v := 1`) is not — tree
-  rewriters walk children that way.  What a binder may not do is
-  bring a pool: handed to a `VAR` pointer parameter it is refused,
-  because its pool is its origin's, a value parameter's, which nobody
-  named (§4.3).
-- A `VAR` parameter is an **exclusive, mutable borrow**: the callee
-  may write; the caller's alias is suspended for the call; the callee
-  may not retain — unless declared `KEPT`.
-- A parameter marked `KEPT` (after its mode: `RO KEPT msg: STR`) is
-  **declared retained**: the callee stores it somewhere that outlives
-  the call — module state, or an object the caller's reference
-  parameter leads to (`f.cols[n] := c` through `VAR f: PTR Fr`, an
-  element of `VAR out: SLICE OF STR`). The checker computes, per
-  procedure, where every store's destination escapes to, and refuses
-  an undeclared retention by naming what it reaches: `undeclared
-  retention: borrowed msg reaches module state -- declare KEPT msg`.
-  The declaration sits in the definition module, where a caller reads
-  it: `AddRoute` keeping its caller's route slices used to be a prose
-  comment beside the signature, and is now five `KEPT` marks inside
-  it; `Frame.Take (pool, KEPT f, rows)` says that the frame it answers
-  views `f`'s strings.
-- A borrow that reaches the **answer**, or a **`VAR` parameter's own
-  storage** — the variable itself or an inline component of it — is
-  not retained, it is handed back: `Text.Split (s)` answers views of
-  `s`, `Png.NextTag (s, i, tg)` fills the caller's `Tag` with views of
-  the document, and neither keeps anything, so neither says `KEPT`.
-  The answer, or the argument, *carries* the borrow instead (the
-  provenance below), and whoever stores it durably is the one
-  retaining: `p := Text.Split (msg) ; last := p` is refused as
-  `borrowed msg (carried by p) reaches module state`, `Pick (pool,
-  items, saved)` into a module variable as `borrowed items reaches
-  module state`, and a view-answering call handed to a `KEPT`
-  parameter asks the caller for its own `KEPT`, exactly as the borrow
-  itself would. The line between the two is the reference: a store
-  *through* a pointer or into a slice's storage reached from the
-  parameter retains (`KEPT`); a store *into* the parameter hands back.
-  *(Until 2026-10-18 both demanded `KEPT`, and `KEPT` on a splitter
-  then refused every caller that split a frame string — "a KEPT
-  parameter cannot take the answer of ... it dies with this frame" —
-  though the parts were consumed in that frame: ten corpus modules,
-  every one a false alarm; `KEPT` on `Png.NextTag` would have rippled
-  up to `Png.Raster` and refused every caller rasterising a built
-  string. One word had covered two things. The sweep that followed:
-  62 parameters lost a `KEPT` the analysis no longer sees as a
-  retention — `NetCDF.Open`'s `path`, `Zip.Open`'s, `Lex.Init`'s and
-  `Parse.Init`'s `src`, `Frame.NewTs`'s `f` and `time` — and 36 gained
-  one where the sharper analysis now sees a retention it had missed:
-  a frame built from another frame views its strings (`Frame.Take`,
-  `Filter`, `SortBy`, `GroupBy`, `Aggregate`, `Join`, `FromCsv`, and
-  the test helpers forwarding a frame to them), `Parse.PImports` puts
-  views of the source into the caller's node. The ledger's retention
-  rows went 284 → 434, its `kept-unseen` rows 19 → 18.)*
-- A **`POOL` handed to a `KEPT` parameter** must outlive the state the
-  callee keeps its allocations in -- a `KEPT` pool is the module's to
-  the region judgement (§4) -- so the caller's side of `KEPT` reads the
-  pool by the root of its designator (since 2026-10-28).  `HEAP`, a
-  module's pool and a pool field of a module variable are accepted; a
-  pool reached from a value, `VAR` or `RO` parameter is a retention the
-  caller declares `KEPT` in turn, composing upward as any borrow does;
-  a local pool, a pool field of a local, a pool reached through a
-  binder or through an owned or `SHARED` object is refused: `a KEPT
-  parameter cannot take the pool scratch -- it dies with this frame`.
-  The root is the whole judgement, so a record in a module's pool
-  reached through a local is refused too -- conservatively; name the
-  module variable.  *(0.25.1 read nothing at the caller: `Grow
-  (scratch)` left a module variable in a freed block, which the next
-  local pool reused.)*
-- Retention by **ownership transfer** stays §4.2's: an owned value
-  moves.
+| mode | the callee may | the callee may not |
+|---|---|---|
+| value | read | write through it, lend it as `VAR`, keep it |
+| `RO` | read | write through it or anything copied from it, keep it (§2.4) |
+| `VAR` | read and write, grow its object (§4.3) | keep it |
+| `OWN` | everything; it owns the object (§4.2) | -- |
 
-`KEPT` composes upward the way `RAISES` does, and the checker
-insists at each step of the chain: a concatenation passed to a
-`KEPT` parameter is refused outright (`+` builds in the frame's
-arena, §2.3, and dies at RETURN — the exact dangling-diagnostic bug
-par 2.3 records); a borrow passed to one is itself a retention the
-caller must declare, so `Frame.Average` says `KEPT ts` because
-`Frame.Reduce` does, and `Parquet.WriteTs` says it because
-`Frame.AddI64` does. The
-declaration is also what makes the escape analysis precise across
-calls: whether a callee keeps its argument is read from the callee's
-signature, not assumed.
+A **value parameter** of pointer or slice type is a shared borrow.  A
+write through it is refused (`write-through-value-ptr`), and so is
+lending it, or what it points to, as `VAR` (`lend-value-ptr-as-var`,
+`lend-value-ptr-field-as-var`).  "May not write" is one level deep:
+an object reached from the parameter through a binder may be written
+(`IF h.next IS SOME u THEN u.v := 1 END`), because tree rewriters walk
+children that way (decided 2026-10-10).
 
-The analysis behind the check also tracks provenance: a borrow
-copied into a local, bound by `IS SOME` or a `CASE` pattern, or
-viewed through `SLICE`, *carries* into the copy, and storing the
-carrier is storing the borrow — refused with the chain named:
-`undeclared retention: borrowed msg (carried by t) reaches module
-state`. A RECORD carries what its fields hold (since 2026-10-08): a
-value whose type holds a reference by resolution -- a record, case
-record, array or `OPT` of one -- is stored as the reference would be,
-a field of a local record given a borrow makes the local a carrier
-(`c.data := v ; f.cols[n] := c`), and each reference-typed argument
-of a variant or record constructor on the right of a store
-(`f.cell := Data.F64s (v, 0.0)`) is stored as the argument itself
-would be. *(Until then only a bare pointer or slice was followed:
-`Frame.AddF64` and six siblings kept their callers' buffers without
-`KEPT`, and a caller reusing one buffer for several columns read the
-last column everywhere, 2026-10-04; `Sem.AddProc (m, p)` kept a
-record by value unseen.  Measured over the tree before building: 14
-sites in 7 procedures, every one a retention -- the seven `Add*`,
-`Dict.Put`'s value, `Rdf`'s context copies, `Sem.AddProc`, a test
-helper -- and one `ELSE` arm in `Json.CopyInto` rewritten arm by
-arm so that the checker sees scalars copied; the marks propagated to
-nine forwarding callers in `Parquet` and `NbCells`.)*  The call side
-reads the same way: a record argument, or a constructor argument
-wrapping a borrow, handed to a `KEPT` parameter asks the caller for
-its own `KEPT` -- and since a `Parser` record holds the source its
-tree views, the parser's `VAR KEPT p` at `PFactor` composed upward
-through 31 procedures that had forwarded `p` unmarked.  *(Since
-2026-10-18 that chain is rooted where the tree is written THROUGH a
-pointer the caller handed in -- `PSels` and `PImports` adding
-selectors and imports to `VAR n: PTR Ast.Node` -- and no longer at
-the answer, which merely carries the source's views to whoever
-stores the tree.)*  The provenance through a call is read from the
-callee's body, per parameter: does it answer a view of parameter j
-(`AnswersViewAt`), does it fill `VAR` parameter i with a view of j
-(`HandsBackFrom`), and does that fill land beyond the frame, through
-a reference (`HandsBackDeep`) -- so that `NextTag (svg, i, tg)` makes
-`tg` carry `svg`, and `Ast.Add (pool, n, SOME (sel))` through `VAR n:
-PTR Ast.Node` is judged as `n.kids[k] := sel` would be where it
-stands.  A `KEPT` parameter the analysis never sees retained is
-reported the other way, as the `kept-unseen` ledger class: an
-overstated contract is a signal, and a false `KEPT` also errors
-every caller through the composition, so signatures are pressed
-honest from both sides.  A reach that only hands back -- the answer,
-a `VAR` parameter's own storage -- does not justify a `KEPT`; a
-callee's declared keeping does.
+A **`VAR` parameter** is an exclusive, mutable borrow.  The caller's
+alias is suspended for the call.
 
-These sentences are the discipline. There are no lifetime
-annotations, no named regions in signatures, no borrow syntax. The
-price of that smallness is stated honestly in §9. A borrow laundered
-through a call *result* (`t := F (msg)` where `F` answers a view of its
-argument) is seen since 2026-10-18 by the provenance above, read from
-the callee's body (probe `kept-via-answer`) -- no declaration was
-needed.  *(This paragraph called it owed until 2026-10-28.)*
+**`KEPT` declares a retention.**  It is written after the mode (`RO
+KEPT msg: STR`).  It says the callee stores the parameter somewhere
+that outlives the call: module state, or an object a reference
+parameter leads to.  A retention without `KEPT` is refused, and the
+message names what the borrow reached: `undeclared retention: borrowed
+msg stored into module variable last -- declare KEPT msg`
+(`kept-undeclared`).  The declaration sits in the definition module,
+where the caller reads it.
+
+- **`KEPT` composes upward.**  A borrow passed to a `KEPT` parameter
+  is a retention of the caller's own, which the caller declares in
+  turn (`kept-borrow-arg`).  Frame storage passed to a `KEPT`
+  parameter is refused, since it dies with the frame: a concatenation
+  (`kept-concat-arg`), a frame allocation (`frame-ptr-kept-arg`), a
+  view of either (`frame-view-kept-arg`).  `Text.Keep (pool, s)`
+  copies into a pool that lives long enough.
+- **A carrier is the borrow.**  A copy, a binder, a view, a record
+  field, a record or variant value and a call's answer carry what they
+  hold.  Storing the carrier is storing the borrow (`kept-via-local`,
+  `kept-via-record`, `kept-via-constructor`, `kept-via-answer-record`).
+- **Handing back is not keeping.**  A borrow that reaches the answer,
+  or a `VAR` parameter's own storage, is handed back to the caller,
+  and needs no `KEPT`.  `Text.Split (s)` answers views of `s`;
+  `Png.NextTag (s, i, tg)` fills the caller's `tg` with views of `s`.
+  The caller that stores the answer durably is the one retaining:
+  `the caller's arena stored into module variable last`
+  (`kept-via-answer`).  The line between the two is the reference: a
+  store *through* a pointer or into a slice's storage reached from
+  the parameter keeps; a store *into* the parameter hands back.
+- **A `KEPT` pool.**  A `POOL` handed to a `KEPT` parameter must
+  outlive the state the callee keeps its allocations in.  Inside the
+  callee a `KEPT` pool is the module's.  At the caller, a local pool,
+  or a pool in a local's or binder's object, is refused: `the pool
+  scratch dies with this frame, and m.Grow may keep it (KEPT)`
+  (`kept-pool-local`).  A pool in an owned object dies with its
+  owner (`kept-pool-owned-field`).  A pool a parameter brings is a
+  retention the caller declares `KEPT` (`kept-pool-forward`).
+- **An allocation in a `POOL` parameter** lives in the caller's pool.
+  It may be kept in module state only when the pool parameter is
+  `KEPT` (`pool-param-into-module`).
+
+A `KEPT` that the callee never needs is not refused.  It costs every
+caller the same declaration.
 
 ### 4.2 Ownership
 
-`PTR T` obtained from `NEW (OWN, T)` is owned by exactly one binding. Passing
-it by value lends it (§4.1); assigning it to a variable or record
-field **moves** it, and the source binding becomes unusable —
-enforced at compile time. `DISPOSE` consumes it. A procedure that
-retains must take the parameter as `OWN p: PTR T`, which is visible
-in the definition module: retention is part of the contract.  *(The
-spelling was `NEW (T)` until 2026-09-30, when `NEW (T)` became the
-frame allocation of §4.3: the first argument now always says who
-frees the storage — a pool, `OWN`, or nothing for the frame — and
-the owned heap object, whose reasons to exist are `SHARED`, `THREAD`
-and `DISPOSE`, says so.)*
+`NEW (OWN, T)` gives an object owned by exactly one name.  Lending it
+to a value, `RO` or `VAR` parameter borrows it (§4.1).  Assigning it
+to a variable or a field **moves** it, and the source cannot be used
+after (`use-after-move-assign`).  A procedure that keeps an owned
+object takes it as `OWN p: PTR T`, so the definition module shows the
+transfer.
 
-For shared ownership, `SHARED PTR T` is reference-counted; creating
-one is explicit — `SHARED (NEW (OWN, Store))` consumes the owned pointer
-and yields the first handle — cycles are the programmer's declared
-problem; the count is atomic (since 2026-10-18: copy and release are
-`__atomic` operations, and the release that finds itself last is the
-one that runs the interior cleanup, decrement and test in one step),
-so a handle to a `[SHARABLE]` record (§6) may be copied and dropped
-from any thread. *(The form was forced by ZarrStore: an Array must retain its
-Store, and retention is exactly what plain borrows refuse.)*
+Four operations end an owner: `DISPOSE`, an argument to an `OWN`
+parameter, `SHARED (x)`, and the argument of a `THREAD` or `TASK`
+whose parameter is `OWN`.  Each asks the same questions:
 
-**A handle counts wherever it is copied from a binding** (since
-2026-10-26).  A binding is a name, a field or an element, or `SOME`
-of one.  A copy of a binding into any variable, field or element of a
-`SHARED` or `OPT SHARED` type is a second holder: the generator adds
-to the count, and each holder's `DISPOSE` gives up its own.  This
-covers four copies: a record aggregate holding a handle; a `RETURN`
-of a binding, so that `x := Id (h) ; DISPOSE (x)` leaves `h` alive; an
-`OPT SHARED` parameter stored; and `SOME (p)` returned or handed on.
-`SHARED (o)` and a call's answer are moves: each hands over a count
-of its own, so `s := Make ()` takes the one `Make` made.  A `RETURN`
-of a local or an `OWN` parameter hands its count over.  *(Until then
-only `x := y` and `x := SOME (y)` counted; the other copies were
-holders that did not count, and `DISPOSE` of one freed the object
-the first still named.)*
+- **A name, not a path.**  Ownership is not followed into a field or
+  an element: `DISPOSE through a field or an element of b: ownership
+  is not followed into one` (`dispose-through-field`,
+  `own-move-through-field`, `shared-through-field`,
+  `thread-own-through-field`).
+- **A name that owns.**  A borrow, a local nothing gave an owned
+  object, a callee's answer that may be what it was lent, a procedure
+  value's answer, frame storage and pool storage are refused: `storage
+  that p does not own moved into an OWN parameter`
+  (`frame-ptr-own-arg`, `own-move-borrowed-answer`), `DISPOSE of r,
+  whose object another name owns` (`dispose-borrowed-answer`), `DISPOSE
+  of p, which holds storage of this activation` (`frame-ptr-dispose`).
+  A pool's storage is freed with its pool (`dispose-pool-interior`).
+- **Not twice in one call.**  A name moved into an `OWN` parameter may
+  not be lent to the same call (`own-and-lent`).
 
-In a procedure, a module variable is no owner (since 2026-10-26).
-Its `DISPOSE`, or its move into an `OWN` parameter, is refused: the
-procedure cannot see who else holds what it points to, and the module
-body reads it after the call.  The module body moves and disposes its
-own variables.
+After the kill, every use of the name is refused, and so is every use
+of storage **derived** from the object: a view of a field, an
+allocation in a `POOL` field it holds (`NEW (o.pool, T)`), a call's
+answer that may view it.  `c := ReadChunk (a, co) ; CloseArray (a) ;
+c[0]` is refused.  Storage derived from the object and kept beyond the
+procedure makes the kill itself refused: `o is disposed here, and
+storage derived from it was kept at line 12`
+(`own-pool-answer-disposed`).  A move carries into the next turn of a
+loop (`use-after-move-loop`).
 
-A move inside a loop carries into the next turn (since 2026-10-10): a
-name moved in the body -- handed to an `OWN` parameter, `DISPOSE`d --
-and not given a fresh value before the body ends is refused where the
-body next uses it (`FOR i := 1 TO 3 DO Eat (p) END`); a move the loop
-leaves after (`Eat (p) ; EXIT`) has no next turn.  A module body
-moves its module's variables as a procedure moves its locals (since
-2026-10-10; it tracked nothing there).
+In a procedure, a module variable is no owner: its `DISPOSE` or its
+move is refused (`dispose-module-variable`, `own-module-variable`).
+The module body moves and disposes its own variables.  A variable the
+body killed is dead to the module's procedures too: calling one that
+reads it is refused (`module-body-dead-read`).
 
-`DISPOSE` takes a bare name that may own what it holds (since
-2026-10-10): an `OWN` parameter, a `SHARED` handle, or a local that
-some assignment gives `NEW (OWN, T)`, `SHARED (x)`, a call's answer or
-another such name.  Ownership moved into a record field is not
-followed there, so `DISPOSE (b.p)` is refused, and so is `DISPOSE (r)`
-after `r := b.p` -- a copy of a field owns nothing.  *(Both passed:
-`r := b.p ; DISPOSE (r) ; DISPOSE (b.p)` freed one object twice.)*  A
-call's answer owns only when the callee does not answer what it was
-lent: a function answering a pointer parameter that is not `OWN`, a
-component of one or a local carrying one gives a borrow, and `r := Id
-(p) ; DISPOSE (r)` is refused.  *(Since 2026-10-21, the compiler
-review's O4b: it freed p twice, or pool storage when p was in a pool.
-A callee answering a further callee's borrowed answer, `RETURN Id
-(a)`, is followed since 2026-10-25: probe `dispose-borrowed-via-call`.)*  A
-pointer moved into a field is not freed by `DISPOSE`: it stays
-allocated -- a leak the checker accepts, where a double free is what
-it refuses.
+**`SHARED PTR T`** is reference-counted.  `SHARED (NEW (OWN, T))`
+consumes the owned pointer and gives the first handle.  The count is
+atomic, so a handle to a `[SHARABLE]` record (§6) may be copied and
+dropped from any thread.  A handle counts wherever it is copied from a
+binding (a name, a field, an element, or `SOME` of one): into a
+variable, a field, an element, a record value, a `RETURN`.  `SHARED
+(o)` and a call's answer hand over a count of their own.  Each
+holder's `DISPOSE` gives up its own count, and the last one frees the
+object.  Cycles are the programmer's.
 
-**Every operation that consumes an owner asks `DISPOSE`'s two
-questions** (since 2026-10-28).  Four operations end an owner:
-`DISPOSE`, an argument to an `OWN` parameter, `SHARED (x)`, and
-`THREAD (P, x)` when `P`'s parameter is `OWN`.  Each takes a bare name,
-looked at under any parentheses -- a designator with a selector (a
-field, an element, a field reached through a pointer; of a local, a
-parameter or an owned object) is refused, `cannot move through a
-selector of b ... ownership is not followed into a field or an element`
--- and each takes a name that may own what it points to: a borrow (a
-value, `VAR` or `RO` parameter, a binder) is refused, `cannot move
-borrowed p`, and so is a local that nothing gives an owned pointer,
-`nothing here gives it an owned pointer`.  *(Until then only `DISPOSE`
-asked: `Eat (b.p) ; Eat (b.p)` freed one object twice, `r := Id (q) ;
-Eat (r)` freed q's, `SHARED (b.p)`'s last `DISPOSE` freed what b.p still
-named, and `THREAD (Work, b.p)` or `THREAD (Work, p)` with p borrowed was
-read as a lend while Work freed it -- each accepted by 0.25.1.  The M9
-checker read `SHARED`'s argument without its parentheses and the Pascal
-twin under them; both read them now, and `THREAD`'s.)*
-
-**A call through a procedure value is judged by the sound default**
-(since 2026-10-28), for ownership as for regions: which body runs is
-not known, so its answer may be any argument a parameter of its type
-can carry.  It owns only when no parameter of the procedure type can
-carry a reference -- a pointer, a slice, a grid, or a record, array or
-`OPT` holding one -- and it lives no longer than the owners its
-arguments reach.  *(It was taken at its word as a fresh object: `p :=
-fn (h) ; DISPOSE (p)`, fn answering h's field, freed what the field
-held, and `r := fn (h) ; DISPOSE (h) ; r.c` read h's freed pool -- the
-direct call `GetC (h)` was refused in both.)*
-
-**What is derived from an owned object lives as long as its owner**
-(since 2026-10-26).  A view of a field, an allocation in a `POOL`
-field the object holds (`NEW (o.pool, T)`, `UTF (o.pool, x)`), and a
-call's answer that may view the object all die when the owner is
-`DISPOSE`d, handed to an `OWN` parameter, or handed to a `THREAD`.  A
-read of such a value after that point is refused: `c := ReadChunk (a,
-co) ; CloseArray (a) ; c[0]` read the freed chunk cache.  Killing an
-owner whose storage was stored where it outlives the procedure is also
-refused: into a module variable, through a parameter's storage, a
-`KEPT` argument, a `THREAD`.  Without the kill, the object only leaks,
-as above.  Moving an owner (`p := o`, `h := SHARED (o)`) moves what
-was derived from it.  An operation that consumes through a selector
-(refused above, and judged here on its own) kills every owner that was
-stored into the root's components -- which component holds which is
-not followed -- so a copy taken from any of them, `r := b.p ; Eat (b.p)
-; r.v`, is refused at its use (since 2026-10-28).  Each `SHARED` handle counts on its own: a
-handle stored is a copy of the count, and a view taken through a
-handle that outlives the disposed one lives.  The judgement is flow-
-sensitive and per procedure; a call is read by what its callee's
-heading and body say it answers.  When the checker cannot tell, it
-takes any reference argument as viewed.
+A pointer moved into a field is not freed by `DISPOSE`.  That is a
+leak, which the checker accepts.  A double free is what it refuses.
 
 ### 4.3 Pools
 
-`POOL` is an arena: `NEW (pool, T)` allocates one T from it;
-`NEW (pool, T, n)` allocates n of them and yields the `SLICE OF T`
-over the fresh storage — the only runtime-sized allocation. Pool
-storage is defined-zero; an uninitialized read does not exist in M9.
-(Principle, not yet a museum piece: the M2 Mat handed out
-uninitialized REALs, masked only by every caller filling before
-reading.)  **A local pointer is given a value before it is read**: a local of
-type `PTR T` or `SHARED PTR T` -- not `OPT` -- read on a path where
-nothing gave it a value is refused (definite assignment: an assignment
-or a VAR/OWN argument gives it; IF and CASE give what every arm that
-goes on gives, an arm ending in RAISE, RETURN or EXIT gives everything;
-a loop's body and a handler give nothing to what follows).  *(Since
-2026-10-21, the compiler review's C8; it was NULL, and the read a
-SIGSEGV.  It refuses correct code whose read a flag guards, which is
-then written with the value given before the branch.  Probe
-`read-before-assigned`, museum `read-before-assigned.m9`.)*
-**Zero is no pointer**: a field of type `PTR T` or `SHARED
-PTR T` -- not `OPT` -- in a record that arrived zeroed holds nothing
-until it is set, and following it, or copying it out of the field or
-the element, raises `IndexError` with the payload (-1, 0), which a
-handler tells from a subscript by the -1.  *(Since 2026-10-21, the
-compiler review's C8, the author: "runtime check everywhere" -- an initial
-value at the NEW was weighed and measured at 21 single and 6 many
-allocations to rewrite.  Until then it was a SIGSEGV with no handler
-run; `runtime/test/genforms/GfUnsetField.m9`.)*  The same holds for a
-MODULE variable, a zeroed static any procedure may read, and for a
-`VAR` parameter, which is the caller's own storage and may be such a
-variable or an output nobody filled: following the pointer in one, or
-copying it out, raises the same `IndexError` (-1, 0).  *(Since the same
-day, the first findings of `runtime/test/soundfuzz.sh`; genforms
-`GfUnsetModVar.m9`.  About 3% on a parse that follows a `VAR` cursor at
-every step, the null branch marked unlikely.)* The pool frees as a unit. References into a pool are typed `PTR T IN pool`
-and cannot be stored anywhere that outlives the pool — checked by
-scope, not by inference. This is the intended idiom for
-parse-trees, request handlers, and chunk caches: the Json module of
-2026-08-20, which leaked every node by design, becomes correct by
-freeing its pool.
+`POOL` is an arena.  `NEW (pool, T)` allocates one `T` in it, and
+`NEW (pool, T, n)` allocates n and gives the `SLICE OF T` over them;
+that is the only allocation sized at run time.  The pool frees as a
+unit.  **The first argument of `NEW` says who frees the storage**: a
+pool's name, `OWN` (§4.2), or a type, for the frame.  No other
+allocation exists; `malloc` is visible or absent.
 
-**The frame is the pool that needs no name.**  `NEW (T)`, `NEW (T,
-n)` and `NEW (T, n0, n1)` name no pool and allocate from the
-procedure's own arena, the one `+` uses (§2.3), and the four
-spellings are told apart by the first argument alone: a pool's name,
-`OWN` (§4.2), or a type.  A frame allocation that LEAVES — the
-result, or what a `VAR`/`OWN` parameter's target is set to — keeps
-its storage: a function whose answer carries a pointer builds in its
-caller's arena from the start, exactly as a `RETURN` expression does,
-and a procedure that sets a reference parameter's target to a frame
-allocation has its whole arena ADOPTED by the caller's at exit, the
-blocks spliced across with nothing copied and nothing to fix up.  So
-`RETURN NEW (T)`, `t := Build (n) ; RETURN t`, a returned record with
-pointer fields, an array of slices, a variant's payload and a grid
-all reach the caller alive, and through any number of frames.  What
-a frame allocation may NOT do is what a concatenation may not (§2.3):
-be stored in a module variable, in a component reached through a
-reference parameter, or through a `KEPT` parameter; be handed to a
-`THREAD`; be `DISPOSE`d, `SHARED` or moved into an `OWN` parameter,
-each refused by name — `a frame allocation dies with this frame`,
-`the frame owns p`, `allocate it with OWN`.  The price is stated with
-the mechanism (`docs/pool-elision-plan.md`): the callee's
-intermediate allocations travel with its answer until the caller
-exits, which is what a callee allocating everything into the caller's
-pool cost before, and `VAR scratch: POOL` remains the way to say
-"dies here" inside such a callee.  *(Built 2026-09-30, stage 1 of the
-plan; the named pool parameter stays legal everywhere, and the
-corpus moves module by module.)*
+**Storage starts at zero.**  Pool and frame storage is defined-zero,
+so there is no uninitialised read.  Two rules follow for pointers:
 
-**A `VAR` parameter carries its object's pool** (rule 2 of the plan,
-stage 3, 2026-09-30).  A `VAR` parameter written as `PTR T` or `OPT
-PTR T`, or as a name for one (`TYPE SinkP = PTR Sink`), or of a
-record, monitor, array or variant type that can hold a pointer, is
-passed with the pool its object lives in as a hidden argument beside
-it, and `NEW (d, T)` or `NEW (d, T, n)` inside the
-callee allocates there: `Dict.Put (VAR d: PTR Dict ; RO KEPT key: STR
-; val: Value)` grows the table in the pool the caller's variable was
-declared in, and the parameter that used to say so is gone.  The
-pool is named from the ROOT of the argument's designator at the
-call, never from a body: a local's `IN` clause, else the frame; a
-module variable's `IN` clause, else the module frame, which is a
-file-level static shared with the init body; a `VAR` parameter's own
-hidden pool; a binder's origin's.  Three roots have no pool to name
-and are refused at the call — an `OWN` parameter's object (heap
-storage), a component reached through a value parameter (a borrow
-whose pool nobody stated) and a `VAR` slice (an output slot): `the
-pool of h is not known here, and the callee may allocate in it -- h
-is a value parameter`.  A fourth, since 2026-10-23, where the callee
-MAY allocate through that parameter (a `NEW` on it, or the parameter
-handed on as `VAR` to a callee that does -- read off the body,
-memoised): a local declared without `IN` that holds a POOL allocation
-(`n := NEW (pool, Node)`, nobody's to own), because the frame it
-would lend is the wrong pool -- the callee's growth dies with the
-frame while the object lives on; `n : PTR Node IN pool` says it.  A
-local given a frame allocation lends the frame rightly, and a callee
-that allocates through none of its parameters takes any root.  A `VAR` target set to a frame allocation is
-adopted into that pool at exit rather than into the caller's arena,
-and a `THREAD` target receives its argument's pool through the thunk
-(§6).  Two things follow for the checker: a local declared `IN` a
-pool may not be given a frame value, since its growth would outlive
-its head (`it cannot be held by n, which is declared IN a pool`), and
-a bare slice, grid or string `VAR` parameter carries nothing and
-stays what it was — re-homed or adopted at exit into the arena it was
-called from.  Where its argument outlives that arena -- a module
-variable, an object reached from a local or binder with a named pool
--- the call is made from the argument's pool, so the value lands
-where the variable lives; a `VAR` parameter's own root needs nothing,
-its procedure adopting at its own exit.  *(Since 2026-10-21, the
-compiler review's C5: `SetIt (last, 5)` with `last` a module `STR`
-left the string in the caller's frame, freed when it returned;
-genforms `GfVarModuleStr`.)*  The price is one
-pointer argument per such parameter whether or not the callee
-allocates, paid so that the ABI is read off the heading and both
-generators agree without reading a body; a container therefore
-offers `New ()` for a table that dies with the frame and `NewIn
-(pool)` for one declared `IN pool`, since the head and the entries
-must share a pool.  Still lent, not proven: a pool-less local that
-holds a VIEW of a durable object hands its frame to the callee as
-that object's pool, exactly as it would have handed any pool before.
-*(Built 2026-09-30, stage 3; Dict and ApiSpec ported; 64 exported
-procedures in 28 corpus modules carry a hidden pool, zero refusals in
-any tree.)*
+- A local of type `PTR T` or `SHARED PTR T` (not `OPT`) is given a
+  value before it is read, on every path (`read-before-assigned`).
+- A pointer field, module variable or `VAR` parameter that is still
+  zero holds nothing.  Following it, or copying it out, raises
+  `IndexError` with the payload (-1, 0).  A handler tells it from a
+  subscript by the -1.
 
-**The corpus is migrated** (stage 5, 2026-09-30).  `m9elide` was run
-over every M9 source in the repository with a stated keep list, and
-120 procedures lost their pool parameter (24 answer in the frame, 65
-grow the object a `VAR` parameter hands in, 31 keep a scratch pool of
-the name their parameter had), 1,947 calls lost the argument, and 22
-locals gained the `IN` clause they had omitted; 314 keep it, each
-with its reason in the ledger.  Three of those reasons are the rule
-restated for the reader: a constructor whose result type promises
-`PTR T IN pool` keeps the pool, because a frame answer cannot keep
-that promise (`Csv.Open`, `Frame.New`, `Mat.New`); a reader that
-answers INTO the caller's pool by design keeps it (`Io.ReadFile`,
-`Text.Keep`, `DynStr.Bytes` and kin, 33 named); and a procedure that
-grows an object rooted at a pool-less local, or whose answer a kept
-procedure returns, keeps it because the checker could not otherwise
-name the storage.  Two use-after-frees drove the last of those, both
-found by the gates and neither by the checker: the parser held every
-node in a pool-less local and `Ast.Add (n, kid)` grew it in the
-parser's frame, and `RegisterUnit` held `RaisesOf`'s answer in a
-record field that a value parameter carried into a module table.
-The checker now taints a local whose COMPONENT takes a frame value,
-so copying that local into a module variable is refused by name
-(`frame-ptr-record-copy`, `frame-ptr-pooled-component`), and a
-variable declared `IN p` may not be given an allocation made in
-another named pool (`acc is declared IN scratch but allocated in
-pool`, `pool-clause-disagrees`), since rule 2 reads the clause as
-the truth; a pointer-bearing record handed by VALUE to a callee that
-retains it is a retention since a record carries what its fields hold
-(§4.1, probe `kept-record-value`; this sentence called it owed until
-2026-10-28), and its caller handing it storage of a local pool is
-refused at a `KEPT` parameter.
+**The frame is the pool that needs no name.**  `NEW (T)` and a
+concatenation (§2.3) allocate in the procedure's arena.  Frame storage
+that leaves by the front door lives on:
 
-**Storage in a local pool is frame storage that nobody rescues**
-(2026-10-01).  `VAR scratch: POOL` dies with the frame as the
-frame's own arena does, but what lives in it is neither re-homed
-nor adopted at exit -- only a `RETURN`ed string is copied out.  The
-checker therefore treats an allocation made in a local pool
-(`NEW (scratch, T)`, `DynStr.New (scratch)`, a name declared `IN
-scratch`), and a VIEW of one -- the answer of a procedure that
-answers `RO` is a view of its arguments (`DynStr.View`) -- exactly
-as it treats a frame value: it may not be stored in a module
-variable, through a reference parameter, in a name declared `IN` a
-pool that outlives the frame, or through a `KEPT` parameter unless
-the same pool is among the call's arguments (`PutS (sp, o, k, v)`
-with `o IN sp`), and it may not be `RETURN`ed by shape any more than
-by declaration (`an allocation in pool scratch escapes its pool`);
-a bare local that takes such a value carries the taint.  Handing it
-to a `THREAD` stays as lent as any pool pointer.  The rule exists
-because a view's pool is not part of a `STR`'s type: the zarr proxy's
-`Variables.FillId` kept `DynStr.View (d)` of a scratch-pool string in
-its `VAR` record once `m9elide` had turned its pool parameter into a
-local pool, `--check` accepted it, and the catalogue answered ids
-like `realish.panel.co2\x00\x00lish` -- the one unsound rewrite in
-70 scratch-pool conversions, now refused by both checkers
-(`pool-view-via-var`, `pool-ptr-via-var`, `pool-escape-by-shape`)
-and not made by the tool (a view stored through a parameter or into
-an element keeps the parameter).  Since 2026-10-08 the same holds for
-what a callee ANSWERS into a local pool handed to it: a procedure
-that takes a `POOL` and answers a pointer-bearing value answers into
-that pool -- that is what the parameter says (par 4.3) -- so `RETURN
-DynStr.Utf8 (scratch, text)` is refused as `RETURN NEW (scratch,
-...)` is, while a string answer, re-homed at exit, is not
-(`pool-escape-via-callee`; the museum's `escape-through-callee`, a
-test helper that answered freed octets the day before).
+- A function whose answer holds a pointer builds in its caller's
+  arena from the start.  So `RETURN NEW (T)`, a returned record with
+  pointer fields and a grid reach the caller alive, through any number
+  of frames.
+- A procedure that sets a reference parameter's target to frame
+  storage has its arena adopted by the caller's at exit.  The blocks
+  are spliced across, and nothing is copied.
 
-No other allocation exists. `malloc` is visible or absent.
+Frame storage stored anywhere else is rule 1's refusal: a module
+variable (`frame-ptr-to-modvar`), what a reference parameter leads to
+(`frame-ptr-via-var-component`), a `KEPT` parameter, a `THREAD`
+(`frame-ptr-to-thread`).  `VAR scratch: POOL` is the way to say "dies
+here".  Storage in a local pool is neither adopted nor re-homed at
+exit; only a returned string is copied out.  So a local pool's storage
+may not leave the frame at all (`pool-escape-on-return`,
+`pool-ptr-via-var`, `pool-escape-bare-var`).
 
----
+**`IN` names the pool of a pointer.**  `PTR T IN pool` as a result
+type, or a variable declared `IN pool`, says where the object lives:
 
-An allocation in a `POOL` parameter lives in the CALLER's pool, which
-may be a local of the caller that dies when it returns; it may not be
-kept in a module variable (since 2026-10-10).  The module's own pool
-or `HEAP` may be.  The same holds one call away: a callee that keeps
-what it allocates in its `POOL` parameter in a `VAR` parameter --
-`dst := Text.Keep (pool, s)`, or by handing both on to a callee that
-does -- makes that variable point into the pool, so a caller may not
-hand it a pool LOCAL to itself together with a variable that outlives
-its frame: a module variable, its own `VAR` or `OWN` parameter's.  A
-local pool filling a local, or a pool parameter or the module's pool
-filling anything, is fine (since 2026-10-30; probe
-`pool-into-var-outlives`; until then oneflux's PeriodPool, a use after
-free, was accepted).
+- the value must be allocated in that pool: `d is declared IN scratch
+  but allocated in p` (`pool-clause-disagrees`);
+- it may not hold frame storage: `storage of this activation (a frame
+  allocation) held by n, which is declared IN pool p`
+  (`frame-ptr-in-pooled-local`);
+- it may not be answered past its pool's frame.
 
-Since 2026-11-30 (0.29.3) four more shapes of the same escape are
-refused; each was a use after free that every compiler accepted.  A
-callee keeps what it allocates when it stores `NEW (pool, ...)` in a
-field of its `VAR` parameter, not only when it stores a call's answer
-(`pool-into-var-by-new`).  A plain local that such a callee fills from
-a local pool carries the pool's storage, so a `RETURN` of it or a copy
-of it out is refused where it happens (`pool-into-local-returned`).
-A record holding a local pool's storage may not be assigned whole to a
-bare `VAR` or `OWN` parameter: frame storage there is re-homed at
-exit, a local pool's is freed (`pool-escape-bare-var`; a string is
-still re-homed).  And a `KEPT` argument in a local pool is no longer
-excused by another frame value among the arguments when the callee
-may keep it in a `VAR` or `OWN` argument that outlives the frame
-(`kept-pool-outer-keeper`).  The checker asks the callee's body which
-`KEPT` parameter it keeps in which `VAR` one; a callee it cannot read
-keeps.  The airgradient project's `Escape.m9` found the first two.
+**A `VAR` parameter brings its object's pool.**  A `VAR` parameter of
+a pointer type, or of a record, array or variant type that can hold a
+pointer, is passed with a hidden pool beside it.  `NEW (d, T)` in the
+callee allocates there: `Dict.Put (VAR d: PTR Dict ; ...)` grows the
+table where the caller's table lives.  The checker names that pool
+from the root of the argument at the call.  The generator passes the
+pool the checker named; it does not decide one of its own.
 
-Since 0.30.0 a record that a function answers carries what its fields
-hold, as a slice answer does.  A borrowed string stored in a field of
-the answer (`e.name := name ; RETURN e`, or `RETURN Entry (name, 0)`)
-is a retention of `name`.  A caller that stores the answer past the
-string's frame is refused unless the parameter is `KEPT`
-(`kept-via-answer-record`, `kept-via-answer-ctor`).  A record answered
-by a function that takes no pool, its fields filled with frame `NEW`s,
-holds frame storage.  Stored past the frame, through a `VAR` slice or
-a field, it is refused (`frame-answer-record-via-var`).  An empty
-`NEW (T, 0)` holds nothing and stays accepted.  Both were uses after
-free that every compiler accepted.  The common form was
-`HttpServer.Reply` or `ReplyBytes` of a body built in a local pool and
-returned, which three applications had.  Since 0.30.1 `Reply`,
-`ReplyBytes` and `ReplyFile` keep copies of what they are given, so
-that form is accepted and sound.
+| the argument's root | the pool passed |
+|---|---|
+| a variable declared `IN p` (also `IN r.pool`) | `p` |
+| a module variable without `IN` | the module's frame |
+| a `VAR` parameter | its own hidden pool |
+| a bare pointer: a local without `IN`, a `VAR` parameter, a binder of a call's answer or of a value or `RO` parameter | the pool the object was carved from, asked of the runtime (`m9_pool_of`) |
+| any other path from a local without `IN`, a binder of one included | the frame |
+| an `OWN` parameter's object | none: refused as unknown (`pool-root-own`) |
 
-A VIEW of frame storage is frame storage (since 2026-10-11): a `SLICE`
-or `GRID` over a concatenation, or the answer of a function that
-answers a view of its argument (`Text.Trim`), may not be kept in a
-module variable or through a reference parameter.
+A component reached through a value parameter cannot be lent as `VAR`
+at all (§4.1).  A bare `STR`, slice or grid `VAR` parameter carries no
+pool: its new value is re-homed at exit into the pool of the variable
+it came from.  A `THREAD`'s target gets its argument's pool through
+the thunk (§6); two threads that allocate in one pool without a lock
+are refused (`thread-allocs-shared-pool`).
+
+The price is one pointer argument per such parameter, whether or not
+the callee allocates.  It is paid so that the calling convention is
+read off the heading alone.  A container therefore offers `New ()`
+for a table that dies with the frame and `NewIn (pool)` for one
+declared `IN pool`, since the head and the entries share a pool.
 
 ## 5. Errors
 
@@ -3238,6 +2990,580 @@ keyword. The conversion from M9 writes lower case.
 
 The programs in `examples/m9f/` are written by hand in `.m9f`, and the
 gate runs them. They hold the places where the rule has to decide.
+
+## Appendix B. How the memory rules came to be
+
+This appendix is par 4 as it stood until 2026-12-17, kept whole.  It
+tells the rules in the order they were found, with the program that
+showed each one was needed and the date.  Each sentence was true on
+its date; where it and par 4 disagree, par 4 is the rule.  The
+checker it describes was replaced by the core checker of par 4
+between 2026-12-14 and 2026-12-17.
+
+
+M9 has no garbage collector. It has three storage classes, and the
+central bet of the language: **Wirth's parameter modes were always
+borrows.**
+
+**One region judgement** (since 2026-10-21, `docs/region-plan.md`; the
+FRAME family enforced, the others listed): every value that can hold a
+reference is given the set of regions its storage may live in -- static,
+the module's, owned, the caller's arena, what a parameter leads to, a
+local pool, this frame -- followed through copies, binders, CASE
+patterns, fields, elements, constructors, slices and views, call answers
+and the VAR parameters a callee fills, joined at IF and CASE and taken to
+a fixpoint in loops.  A store is judged by lifetime: what is stored must
+outlive where it is stored.  Storage of this frame stored where it
+outlives the frame is refused (`... it dies with this frame, and what is
+stored there outlives it (par 4, regions)`), wherever the walk sees it --
+until then each form of it was its own rule, and a copy of a pointer, a
+binder, a CASE pattern or a slice a callee filled let it through
+(the compiler review's C1, C2; its repros in `runtime/test/regions/`).
+Read-only storage -- a literal, a CONST, what an `RO` parameter lends
+-- is followed the same way, through a callee's `VAR` parameter, a field,
+an element, a module variable's field, a CASE pattern and a record value,
+and a write into it is refused (`(par 2.4, regions)`; the review's C4).
+A borrow kept where it outlives the call without `KEPT` (par 4.1) and a
+frame's storage answered to the caller (par 4.3) are refused the same
+way, and a call through a procedure value is judged by the sound
+default -- it may answer fresh storage, any argument, read-only storage
+(the review's C3).  An allocation in a caller's pool kept in the module's
+state -- bare or through a field -- is refused unless the pool parameter
+is declared `KEPT`, the caller's promise that it outlives that state.
+The judgement is the M9 checker's alone.
+
+### B.1 Parameter modes are the borrow checker
+
+- A value parameter of pointer/slice type is a **shared, read-only
+  borrow**: the callee may read, may not write, may not retain —
+  unless declared `KEPT`.  "May not write" is ONE LEVEL deep, by
+  decision (2026-10-10): the parameter's own object (`h.v := 1`) and
+  lending it as `VAR` are refused; an object reached FROM it through
+  a binder (`IF h.next IS SOME u THEN u.v := 1`) is not — tree
+  rewriters walk children that way.  What a binder may not do is
+  bring a pool: handed to a `VAR` pointer parameter it is refused,
+  because its pool is its origin's, a value parameter's, which nobody
+  named (§4.3).
+- A `VAR` parameter is an **exclusive, mutable borrow**: the callee
+  may write; the caller's alias is suspended for the call; the callee
+  may not retain — unless declared `KEPT`.
+- A parameter marked `KEPT` (after its mode: `RO KEPT msg: STR`) is
+  **declared retained**: the callee stores it somewhere that outlives
+  the call — module state, or an object the caller's reference
+  parameter leads to (`f.cols[n] := c` through `VAR f: PTR Fr`, an
+  element of `VAR out: SLICE OF STR`). The checker computes, per
+  procedure, where every store's destination escapes to, and refuses
+  an undeclared retention by naming what it reaches: `undeclared
+  retention: borrowed msg stored into module variable last -- declare
+  KEPT msg`.
+  The declaration sits in the definition module, where a caller reads
+  it: `AddRoute` keeping its caller's route slices used to be a prose
+  comment beside the signature, and is now five `KEPT` marks inside
+  it; `Frame.Take (pool, KEPT f, rows)` says that the frame it answers
+  views `f`'s strings.
+- A borrow that reaches the **answer**, or a **`VAR` parameter's own
+  storage** — the variable itself or an inline component of it — is
+  not retained, it is handed back: `Text.Split (s)` answers views of
+  `s`, `Png.NextTag (s, i, tg)` fills the caller's `Tag` with views of
+  the document, and neither keeps anything, so neither says `KEPT`.
+  The answer, or the argument, *carries* the borrow instead (the
+  provenance below), and whoever stores it durably is the one
+  retaining: `p := Text.Split (msg) ; last := p` is refused as
+  `the caller's arena stored into module variable last`, `Pick (pool,
+  items, saved)` into a module variable as `the caller's arena stored
+  into module variable saved, which the callee fills: m.Pick`, and a view-answering call handed to a `KEPT`
+  parameter asks the caller for its own `KEPT`, exactly as the borrow
+  itself would. The line between the two is the reference: a store
+  *through* a pointer or into a slice's storage reached from the
+  parameter retains (`KEPT`); a store *into* the parameter hands back.
+  *(Until 2026-10-18 both demanded `KEPT`, and `KEPT` on a splitter
+  then refused every caller that split a frame string — "a KEPT
+  parameter cannot take the answer of ... it dies with this frame" —
+  though the parts were consumed in that frame: ten corpus modules,
+  every one a false alarm; `KEPT` on `Png.NextTag` would have rippled
+  up to `Png.Raster` and refused every caller rasterising a built
+  string. One word had covered two things. The sweep that followed:
+  62 parameters lost a `KEPT` the analysis no longer sees as a
+  retention — `NetCDF.Open`'s `path`, `Zip.Open`'s, `Lex.Init`'s and
+  `Parse.Init`'s `src`, `Frame.NewTs`'s `f` and `time` — and 36 gained
+  one where the sharper analysis now sees a retention it had missed:
+  a frame built from another frame views its strings (`Frame.Take`,
+  `Filter`, `SortBy`, `GroupBy`, `Aggregate`, `Join`, `FromCsv`, and
+  the test helpers forwarding a frame to them), `Parse.PImports` puts
+  views of the source into the caller's node. The ledger's retention
+  rows went 284 → 434, its `kept-unseen` rows 19 → 18.)*
+- A **`POOL` handed to a `KEPT` parameter** must outlive the state the
+  callee keeps its allocations in -- a `KEPT` pool is the module's to
+  the region judgement (§4) -- so the caller's side of `KEPT` reads the
+  pool by the root of its designator (since 2026-10-28).  `HEAP`, a
+  module's pool and a pool field of a module variable are accepted; a
+  pool reached from a value, `VAR` or `RO` parameter is a retention the
+  caller declares `KEPT` in turn, composing upward as any borrow does;
+  a local pool, a pool field of a local, a pool reached through a
+  binder or through an owned or `SHARED` object is refused: `the pool
+  scratch dies with this frame, and m.Grow may keep it (KEPT)`.
+  The root is the whole judgement, so a record in a module's pool
+  reached through a local is refused too -- conservatively; name the
+  module variable.  *(0.25.1 read nothing at the caller: `Grow
+  (scratch)` left a module variable in a freed block, which the next
+  local pool reused.)*
+- Retention by **ownership transfer** stays §4.2's: an owned value
+  moves.
+
+`KEPT` composes upward the way `RAISES` does, and the checker
+insists at each step of the chain: a concatenation passed to a
+`KEPT` parameter is refused outright (`+` builds in the frame's
+arena, §2.3, and dies at RETURN — the exact dangling-diagnostic bug
+par 2.3 records); a borrow passed to one is itself a retention the
+caller must declare, so `Frame.Average` says `KEPT ts` because
+`Frame.Reduce` does, and `Parquet.WriteTs` says it because
+`Frame.AddI64` does. The
+declaration is also what makes the escape analysis precise across
+calls: whether a callee keeps its argument is read from the callee's
+signature, not assumed.
+
+The analysis behind the check also tracks provenance: a borrow
+copied into a local, bound by `IS SOME` or a `CASE` pattern, or
+viewed through `SLICE`, *carries* into the copy, and storing the
+carrier is storing the borrow — refused as the borrow itself
+would be: `undeclared retention: borrowed msg stored into module
+variable last -- declare KEPT msg`. A RECORD carries what its fields hold (since 2026-10-08): a
+value whose type holds a reference by resolution -- a record, case
+record, array or `OPT` of one -- is stored as the reference would be,
+a field of a local record given a borrow makes the local a carrier
+(`c.data := v ; f.cols[n] := c`), and each reference-typed argument
+of a variant or record constructor on the right of a store
+(`f.cell := Data.F64s (v, 0.0)`) is stored as the argument itself
+would be. *(Until then only a bare pointer or slice was followed:
+`Frame.AddF64` and six siblings kept their callers' buffers without
+`KEPT`, and a caller reusing one buffer for several columns read the
+last column everywhere, 2026-10-04; `Sem.AddProc (m, p)` kept a
+record by value unseen.  Measured over the tree before building: 14
+sites in 7 procedures, every one a retention -- the seven `Add*`,
+`Dict.Put`'s value, `Rdf`'s context copies, `Sem.AddProc`, a test
+helper -- and one `ELSE` arm in `Json.CopyInto` rewritten arm by
+arm so that the checker sees scalars copied; the marks propagated to
+nine forwarding callers in `Parquet` and `NbCells`.)*  The call side
+reads the same way: a record argument, or a constructor argument
+wrapping a borrow, handed to a `KEPT` parameter asks the caller for
+its own `KEPT` -- and since a `Parser` record holds the source its
+tree views, the parser's `VAR KEPT p` at `PFactor` composed upward
+through 31 procedures that had forwarded `p` unmarked.  *(Since
+2026-10-18 that chain is rooted where the tree is written THROUGH a
+pointer the caller handed in -- `PSels` and `PImports` adding
+selectors and imports to `VAR n: PTR Ast.Node` -- and no longer at
+the answer, which merely carries the source's views to whoever
+stores the tree.)*  The provenance through a call is read from the
+callee's body, per parameter: does it answer a view of parameter j
+(`AnswersViewAt`), does it fill `VAR` parameter i with a view of j
+(`HandsBackFrom`), and does that fill land beyond the frame, through
+a reference (`HandsBackDeep`) -- so that `NextTag (svg, i, tg)` makes
+`tg` carry `svg`, and `Ast.Add (pool, n, SOME (sel))` through `VAR n:
+PTR Ast.Node` is judged as `n.kids[k] := sel` would be where it
+stands.  A `KEPT` parameter the analysis never sees retained was
+reported the other way, as the `kept-unseen` ledger class, until
+2026-12-16.  The core interpreter took the KEPT rule over that day
+and the ledger went with the old analysis.  A false `KEPT` still
+errors every caller through the composition.  A reach that only hands back -- the answer,
+a `VAR` parameter's own storage -- does not justify a `KEPT`; a
+callee's declared keeping does.
+
+These sentences are the discipline. There are no lifetime
+annotations, no named regions in signatures, no borrow syntax. The
+price of that smallness is stated honestly in §9. A borrow laundered
+through a call *result* (`t := F (msg)` where `F` answers a view of its
+argument) is seen since 2026-10-18 by the provenance above, read from
+the callee's body (probe `kept-via-answer`) -- no declaration was
+needed.  *(This paragraph called it owed until 2026-10-28.)*
+
+### B.2 Ownership
+
+`PTR T` obtained from `NEW (OWN, T)` is owned by exactly one binding. Passing
+it by value lends it (§4.1); assigning it to a variable or record
+field **moves** it, and the source binding becomes unusable —
+enforced at compile time. `DISPOSE` consumes it. A procedure that
+retains must take the parameter as `OWN p: PTR T`, which is visible
+in the definition module: retention is part of the contract.  *(The
+spelling was `NEW (T)` until 2026-09-30, when `NEW (T)` became the
+frame allocation of §4.3: the first argument now always says who
+frees the storage — a pool, `OWN`, or nothing for the frame — and
+the owned heap object, whose reasons to exist are `SHARED`, `THREAD`
+and `DISPOSE`, says so.)*
+
+For shared ownership, `SHARED PTR T` is reference-counted; creating
+one is explicit — `SHARED (NEW (OWN, Store))` consumes the owned pointer
+and yields the first handle — cycles are the programmer's declared
+problem; the count is atomic (since 2026-10-18: copy and release are
+`__atomic` operations, and the release that finds itself last is the
+one that runs the interior cleanup, decrement and test in one step),
+so a handle to a `[SHARABLE]` record (§6) may be copied and dropped
+from any thread. *(The form was forced by ZarrStore: an Array must retain its
+Store, and retention is exactly what plain borrows refuse.)*
+
+**A handle counts wherever it is copied from a binding** (since
+2026-10-26).  A binding is a name, a field or an element, or `SOME`
+of one.  A copy of a binding into any variable, field or element of a
+`SHARED` or `OPT SHARED` type is a second holder: the generator adds
+to the count, and each holder's `DISPOSE` gives up its own.  This
+covers four copies: a record aggregate holding a handle; a `RETURN`
+of a binding, so that `x := Id (h) ; DISPOSE (x)` leaves `h` alive; an
+`OPT SHARED` parameter stored; and `SOME (p)` returned or handed on.
+`SHARED (o)` and a call's answer are moves: each hands over a count
+of its own, so `s := Make ()` takes the one `Make` made.  A `RETURN`
+of a local or an `OWN` parameter hands its count over.  *(Until then
+only `x := y` and `x := SOME (y)` counted; the other copies were
+holders that did not count, and `DISPOSE` of one freed the object
+the first still named.)*
+
+In a procedure, a module variable is no owner (since 2026-10-26).
+Its `DISPOSE`, or its move into an `OWN` parameter, is refused: the
+procedure cannot see who else holds what it points to, and the module
+body reads it after the call.  The module body moves and disposes its
+own variables.
+
+A move inside a loop carries into the next turn (since 2026-10-10): a
+name moved in the body -- handed to an `OWN` parameter, `DISPOSE`d --
+and not given a fresh value before the body ends is refused where the
+body next uses it (`FOR i := 1 TO 3 DO Eat (p) END`); a move the loop
+leaves after (`Eat (p) ; EXIT`) has no next turn.  A module body
+moves its module's variables as a procedure moves its locals (since
+2026-10-10; it tracked nothing there).
+
+`DISPOSE` takes a bare name that may own what it holds (since
+2026-10-10): an `OWN` parameter, a `SHARED` handle, or a local that
+some assignment gives `NEW (OWN, T)`, `SHARED (x)`, a call's answer or
+another such name.  Ownership moved into a record field is not
+followed there, so `DISPOSE (b.p)` is refused, and so is `DISPOSE (r)`
+after `r := b.p` -- a copy of a field owns nothing.  *(Both passed:
+`r := b.p ; DISPOSE (r) ; DISPOSE (b.p)` freed one object twice.)*  A
+call's answer owns only when the callee does not answer what it was
+lent: a function answering a pointer parameter that is not `OWN`, a
+component of one or a local carrying one gives a borrow, and `r := Id
+(p) ; DISPOSE (r)` is refused.  *(Since 2026-10-21, the compiler
+review's O4b: it freed p twice, or pool storage when p was in a pool.
+A callee answering a further callee's borrowed answer, `RETURN Id
+(a)`, is followed since 2026-10-25: probe `dispose-borrowed-via-call`.)*  A
+pointer moved into a field is not freed by `DISPOSE`: it stays
+allocated -- a leak the checker accepts, where a double free is what
+it refuses.
+
+**Every operation that consumes an owner asks `DISPOSE`'s two
+questions** (since 2026-10-28).  Four operations end an owner:
+`DISPOSE`, an argument to an `OWN` parameter, `SHARED (x)`, and
+`THREAD (P, x)` when `P`'s parameter is `OWN`.  Each takes a bare name,
+looked at under any parentheses -- a designator with a selector (a
+field, an element, a field reached through a pointer; of a local, a
+parameter or an owned object) is refused, `cannot move through a
+selector of b ... ownership is not followed into a field or an element`
+-- and each takes a name that may own what it points to: a borrow (a
+value, `VAR` or `RO` parameter, a binder) is refused, `cannot move
+borrowed p`, and so is a local that nothing gives an owned pointer,
+`nothing here gives it an owned pointer`.  *(Until then only `DISPOSE`
+asked: `Eat (b.p) ; Eat (b.p)` freed one object twice, `r := Id (q) ;
+Eat (r)` freed q's, `SHARED (b.p)`'s last `DISPOSE` freed what b.p still
+named, and `THREAD (Work, b.p)` or `THREAD (Work, p)` with p borrowed was
+read as a lend while Work freed it -- each accepted by 0.25.1.  The M9
+checker read `SHARED`'s argument without its parentheses and the Pascal
+twin under them; both read them now, and `THREAD`'s.)*
+
+**A call through a procedure value is judged by the sound default**
+(since 2026-10-28), for ownership as for regions: which body runs is
+not known, so its answer may be any argument a parameter of its type
+can carry.  It owns only when no parameter of the procedure type can
+carry a reference -- a pointer, a slice, a grid, or a record, array or
+`OPT` holding one -- and it lives no longer than the owners its
+arguments reach.  *(It was taken at its word as a fresh object: `p :=
+fn (h) ; DISPOSE (p)`, fn answering h's field, freed what the field
+held, and `r := fn (h) ; DISPOSE (h) ; r.c` read h's freed pool -- the
+direct call `GetC (h)` was refused in both.)*
+
+**What is derived from an owned object lives as long as its owner**
+(since 2026-10-26).  A view of a field, an allocation in a `POOL`
+field the object holds (`NEW (o.pool, T)`, `UTF (o.pool, x)`), and a
+call's answer that may view the object all die when the owner is
+`DISPOSE`d, handed to an `OWN` parameter, or handed to a `THREAD`.  A
+read of such a value after that point is refused: `c := ReadChunk (a,
+co) ; CloseArray (a) ; c[0]` read the freed chunk cache.  Killing an
+owner whose storage was stored where it outlives the procedure is also
+refused: into a module variable, through a parameter's storage, a
+`KEPT` argument, a `THREAD`.  Without the kill, the object only leaks,
+as above.  Moving an owner (`p := o`, `h := SHARED (o)`) moves what
+was derived from it.  An operation that consumes through a selector
+(refused above, and judged here on its own) kills every owner that was
+stored into the root's components -- which component holds which is
+not followed -- so a copy taken from any of them, `r := b.p ; Eat (b.p)
+; r.v`, is refused at its use (since 2026-10-28).  Each `SHARED` handle counts on its own: a
+handle stored is a copy of the count, and a view taken through a
+handle that outlives the disposed one lives.  The judgement is flow-
+sensitive and per procedure; a call is read by what its callee's
+heading and body say it answers.  When the checker cannot tell, it
+takes any reference argument as viewed.
+
+### B.3 Pools
+
+`POOL` is an arena: `NEW (pool, T)` allocates one T from it;
+`NEW (pool, T, n)` allocates n of them and yields the `SLICE OF T`
+over the fresh storage — the only runtime-sized allocation. Pool
+storage is defined-zero; an uninitialized read does not exist in M9.
+(Principle, not yet a museum piece: the M2 Mat handed out
+uninitialized REALs, masked only by every caller filling before
+reading.)  **A local pointer is given a value before it is read**: a local of
+type `PTR T` or `SHARED PTR T` -- not `OPT` -- read on a path where
+nothing gave it a value is refused (definite assignment: an assignment
+or a VAR/OWN argument gives it; IF and CASE give what every arm that
+goes on gives, an arm ending in RAISE, RETURN or EXIT gives everything;
+a loop's body and a handler give nothing to what follows).  *(Since
+2026-10-21, the compiler review's C8; it was NULL, and the read a
+SIGSEGV.  It refuses correct code whose read a flag guards, which is
+then written with the value given before the branch.  Probe
+`read-before-assigned`, museum `read-before-assigned.m9`.)*
+**Zero is no pointer**: a field of type `PTR T` or `SHARED
+PTR T` -- not `OPT` -- in a record that arrived zeroed holds nothing
+until it is set, and following it, or copying it out of the field or
+the element, raises `IndexError` with the payload (-1, 0), which a
+handler tells from a subscript by the -1.  *(Since 2026-10-21, the
+compiler review's C8, the author: "runtime check everywhere" -- an initial
+value at the NEW was weighed and measured at 21 single and 6 many
+allocations to rewrite.  Until then it was a SIGSEGV with no handler
+run; `runtime/test/genforms/GfUnsetField.m9`.)*  The same holds for a
+MODULE variable, a zeroed static any procedure may read, and for a
+`VAR` parameter, which is the caller's own storage and may be such a
+variable or an output nobody filled: following the pointer in one, or
+copying it out, raises the same `IndexError` (-1, 0).  *(Since the same
+day, the first findings of `runtime/test/soundfuzz.sh`; genforms
+`GfUnsetModVar.m9`.  About 3% on a parse that follows a `VAR` cursor at
+every step, the null branch marked unlikely.)* The pool frees as a unit. References into a pool are typed `PTR T IN pool`
+and cannot be stored anywhere that outlives the pool — checked by
+scope, not by inference. This is the intended idiom for
+parse-trees, request handlers, and chunk caches: the Json module of
+2026-08-20, which leaked every node by design, becomes correct by
+freeing its pool.
+
+**The frame is the pool that needs no name.**  `NEW (T)`, `NEW (T,
+n)` and `NEW (T, n0, n1)` name no pool and allocate from the
+procedure's own arena, the one `+` uses (§2.3), and the four
+spellings are told apart by the first argument alone: a pool's name,
+`OWN` (§4.2), or a type.  A frame allocation that LEAVES — the
+result, or what a `VAR`/`OWN` parameter's target is set to — keeps
+its storage: a function whose answer carries a pointer builds in its
+caller's arena from the start, exactly as a `RETURN` expression does,
+and a procedure that sets a reference parameter's target to a frame
+allocation has its whole arena ADOPTED by the caller's at exit, the
+blocks spliced across with nothing copied and nothing to fix up.  So
+`RETURN NEW (T)`, `t := Build (n) ; RETURN t`, a returned record with
+pointer fields, an array of slices, a variant's payload and a grid
+all reach the caller alive, and through any number of frames.  What
+a frame allocation may NOT do is what a concatenation may not (§2.3):
+be stored in a module variable, in a component reached through a
+reference parameter, or through a `KEPT` parameter; be handed to a
+`THREAD`; be `DISPOSE`d, `SHARED` or moved into an `OWN` parameter,
+each refused by name — `a frame allocation dies with this frame`,
+`the frame owns p` (`DISPOSE`), `s lives in the frame` (`SHARED`),
+`it lives in the frame` (an `OWN` parameter, probe
+`frame-ptr-own-arg`), `allocate it with OWN` (a `THREAD`).  The price is stated with
+the mechanism (`docs/pool-elision-plan.md`): the callee's
+intermediate allocations travel with its answer until the caller
+exits, which is what a callee allocating everything into the caller's
+pool cost before, and `VAR scratch: POOL` remains the way to say
+"dies here" inside such a callee.  *(Built 2026-09-30, stage 1 of the
+plan; the named pool parameter stays legal everywhere, and the
+corpus moves module by module.)*
+
+**A `VAR` parameter carries its object's pool** (rule 2 of the plan,
+stage 3, 2026-09-30).  A `VAR` parameter written as `PTR T` or `OPT
+PTR T`, or as a name for one (`TYPE SinkP = PTR Sink`), or of a
+record, monitor, array or variant type that can hold a pointer, is
+passed with the pool its object lives in as a hidden argument beside
+it, and `NEW (d, T)` or `NEW (d, T, n)` inside the
+callee allocates there: `Dict.Put (VAR d: PTR Dict ; RO KEPT key: STR
+; val: Value)` grows the table in the pool the caller's variable was
+declared in, and the parameter that used to say so is gone.  The
+pool is named from the ROOT of the argument's designator at the
+call, never from a body: a local's `IN` clause, else the frame; a
+module variable's `IN` clause, else the module frame, which is a
+file-level static shared with the init body; a `VAR` parameter's own
+hidden pool; a binder's origin's.  Two roots are refused at the
+call: an `OWN` parameter's object, heap storage in no pool, and a `VAR`
+slice, an output slot.  A component reached through a value
+parameter cannot be lent as `VAR` at all (par 4.1).  Where the root
+names no pool, the call asks the runtime's block map where the object
+was carved (`m9_pool_of`, since 2026-12-11): a bare pointer local
+declared without `IN`, or a binder whose origin names none.  So a
+local that holds a POOL allocation (`n := NEW (pool, Node)`) and says
+no `IN` is grown in its own pool.  *(From 2026-10-23 to 2026-12-16
+the checker refused that local, and a binder of a value parameter's
+field, wherever the callee might allocate through the parameter.
+The frame was then the pool the call handed over, and the callee's
+growth died with it while the object lived on.  The block map made
+both refusals guard nothing, and they went.)*  A `VAR` target set to a frame allocation is
+adopted into that pool at exit rather than into the caller's arena,
+and a `THREAD` target receives its argument's pool through the thunk
+(§6).  Two things follow for the checker: a local declared `IN` a
+pool may not be given a frame value, since its growth would outlive
+its head (`it cannot be held by n, which is declared IN a pool`), and
+a bare slice, grid or string `VAR` parameter carries nothing and
+stays what it was — re-homed or adopted at exit into the arena it was
+called from.  Where its argument outlives that arena -- a module
+variable, an object reached from a local or binder with a named pool
+-- the call is made from the argument's pool, so the value lands
+where the variable lives; a `VAR` parameter's own root needs nothing,
+its procedure adopting at its own exit.  *(Since 2026-10-21, the
+compiler review's C5: `SetIt (last, 5)` with `last` a module `STR`
+left the string in the caller's frame, freed when it returned;
+genforms `GfVarModuleStr`.)*  The price is one
+pointer argument per such parameter whether or not the callee
+allocates, paid so that the ABI is read off the heading and both
+generators agree without reading a body; a container therefore
+offers `New ()` for a table that dies with the frame and `NewIn
+(pool)` for one declared `IN pool`, since the head and the entries
+must share a pool.  Still lent, not proven: a pool-less local that
+holds a VIEW of a durable object hands its frame to the callee as
+that object's pool, exactly as it would have handed any pool before.
+*(Built 2026-09-30, stage 3; Dict and ApiSpec ported; 64 exported
+procedures in 28 corpus modules carry a hidden pool, zero refusals in
+any tree.)*
+
+**The corpus is migrated** (stage 5, 2026-09-30).  `m9elide` was run
+over every M9 source in the repository with a stated keep list, and
+120 procedures lost their pool parameter (24 answer in the frame, 65
+grow the object a `VAR` parameter hands in, 31 keep a scratch pool of
+the name their parameter had), 1,947 calls lost the argument, and 22
+locals gained the `IN` clause they had omitted; 314 keep it, each
+with its reason in the ledger.  Three of those reasons are the rule
+restated for the reader: a constructor whose result type promises
+`PTR T IN pool` keeps the pool, because a frame answer cannot keep
+that promise (`Csv.Open`, `Frame.New`, `Mat.New`); a reader that
+answers INTO the caller's pool by design keeps it (`Io.ReadFile`,
+`Text.Keep`, `DynStr.Bytes` and kin, 33 named); and a procedure that
+grows an object rooted at a pool-less local, or whose answer a kept
+procedure returns, keeps it because the checker could not otherwise
+name the storage.  Two use-after-frees drove the last of those, both
+found by the gates and neither by the checker: the parser held every
+node in a pool-less local and `Ast.Add (n, kid)` grew it in the
+parser's frame, and `RegisterUnit` held `RaisesOf`'s answer in a
+record field that a value parameter carried into a module table.
+The checker now taints a local whose COMPONENT takes a frame value,
+so copying that local into a module variable is refused by name
+(`frame-ptr-record-copy`, `frame-ptr-pooled-component`), and a
+variable declared `IN p` may not be given an allocation made in
+another named pool (`acc is declared IN scratch but allocated in
+pool`, `pool-clause-disagrees`), since rule 2 reads the clause as
+the truth; a pointer-bearing record handed by VALUE to a callee that
+retains it is a retention since a record carries what its fields hold
+(§4.1, probe `kept-record-value`; this sentence called it owed until
+2026-10-28), and its caller handing it storage of a local pool is
+refused at a `KEPT` parameter.
+
+**Storage in a local pool is frame storage that nobody rescues**
+(2026-10-01).  `VAR scratch: POOL` dies with the frame as the
+frame's own arena does, but what lives in it is neither re-homed
+nor adopted at exit -- only a `RETURN`ed string is copied out.  The
+checker therefore treats an allocation made in a local pool
+(`NEW (scratch, T)`, `DynStr.New (scratch)`, a name declared `IN
+scratch`), and a VIEW of one -- the answer of a procedure that
+answers `RO` is a view of its arguments (`DynStr.View`) -- exactly
+as it treats a frame value: it may not be stored in a module
+variable, through a reference parameter, in a name declared `IN` a
+pool that outlives the frame, or through a `KEPT` parameter unless
+the same pool is among the call's arguments (`PutS (sp, o, k, v)`
+with `o IN sp`), and it may not be `RETURN`ed by shape any more than
+by declaration (`an allocation in pool scratch escapes its pool`);
+a bare local that takes such a value carries the taint.  Handing it
+to a `THREAD` stays as lent as any pool pointer.  The rule exists
+because a view's pool is not part of a `STR`'s type: the zarr proxy's
+`Variables.FillId` kept `DynStr.View (d)` of a scratch-pool string in
+its `VAR` record once `m9elide` had turned its pool parameter into a
+local pool, `--check` accepted it, and the catalogue answered ids
+like `realish.panel.co2\x00\x00lish` -- the one unsound rewrite in
+70 scratch-pool conversions, now refused by both checkers
+(`pool-view-via-var`, `pool-ptr-via-var`, `pool-escape-by-shape`)
+and not made by the tool (a view stored through a parameter or into
+an element keeps the parameter).  Since 2026-10-08 the same holds for
+what a callee ANSWERS into a local pool handed to it: a procedure
+that takes a `POOL` and answers a pointer-bearing value answers into
+that pool -- that is what the parameter says (par 4.3) -- so `RETURN
+DynStr.Utf8 (scratch, text)` is refused as `RETURN NEW (scratch,
+...)` is, while a string answer, re-homed at exit, is not
+(`pool-escape-via-callee`; the museum's `escape-through-callee`, a
+test helper that answered freed octets the day before).
+
+No other allocation exists. `malloc` is visible or absent.
+
+---
+
+An allocation in a `POOL` parameter lives in the CALLER's pool, which
+may be a local of the caller that dies when it returns; it may not be
+kept in a module variable (since 2026-10-10).  The module's own pool
+or `HEAP` may be.  The same holds one call away: a callee that keeps
+what it allocates in its `POOL` parameter in a `VAR` parameter --
+`dst := Text.Keep (pool, s)`, or by handing both on to a callee that
+does -- makes that variable point into the pool, so a caller may not
+hand it a pool LOCAL to itself together with a variable that outlives
+its frame: a module variable, its own `VAR` or `OWN` parameter's.  A
+local pool filling a local, or a pool parameter or the module's pool
+filling anything, is fine (since 2026-10-30; probe
+`pool-into-var-outlives`; until then oneflux's PeriodPool, a use after
+free, was accepted).
+
+Since 2026-11-30 (0.29.3) four more shapes of the same escape are
+refused; each was a use after free that every compiler accepted.  A
+callee keeps what it allocates when it stores `NEW (pool, ...)` in a
+field of its `VAR` parameter, not only when it stores a call's answer
+(`pool-into-var-by-new`).  A plain local that such a callee fills from
+a local pool carries the pool's storage, so a `RETURN` of it or a copy
+of it out is refused where it happens (`pool-into-local-returned`).
+A record holding a local pool's storage may not be assigned whole to a
+bare `VAR` or `OWN` parameter: frame storage there is re-homed at
+exit, a local pool's is freed (`pool-escape-bare-var`; a string is
+still re-homed).  And a `KEPT` argument in a local pool is no longer
+excused by another frame value among the arguments when the callee
+may keep it in a `VAR` or `OWN` argument that outlives the frame
+(`kept-pool-outer-keeper`).  The checker asks the callee's body which
+`KEPT` parameter it keeps in which `VAR` one; a callee it cannot read
+keeps.  The airgradient project's `Escape.m9` found the first two.
+
+Since 0.30.0 a record that a function answers carries what its fields
+hold, as a slice answer does.  A borrowed string stored in a field of
+the answer (`e.name := name ; RETURN e`, or `RETURN Entry (name, 0)`)
+is a retention of `name`.  A caller that stores the answer past the
+string's frame is refused unless the parameter is `KEPT`
+(`kept-via-answer-record`, `kept-via-answer-ctor`).  A record answered
+by a function that takes no pool, its fields filled with frame `NEW`s,
+holds frame storage.  Stored past the frame, through a `VAR` slice or
+a field, it is refused (`frame-answer-record-via-var`).  An empty
+`NEW (T, 0)` holds nothing and stays accepted.  Both were uses after
+free that every compiler accepted.  The common form was
+`HttpServer.Reply` or `ReplyBytes` of a body built in a local pool and
+returned, which three applications had.  Since 0.30.1 `Reply`,
+`ReplyBytes` and `ReplyFile` keep copies of what they are given, so
+that form is accepted and sound.
+
+Since 2026-12-08 the region judgement walks the MODULE BODY as it walks
+a procedure.  It walked procedures only, so in a body a literal could
+be stored in a module slice and written through, a bus error (probe
+`module-body-ro-write`).  And a `NEW` in a `POOL` field of an object
+(`RETURN NEW (o.p, T, n)`) is derived from the object when a callee
+answers it, as it is when written where it is used: `gs := Alloc (o) ;
+DISPOSE (o)` is refused (probe `own-pool-answer-disposed`).  It was
+accepted, in five declaration orders of six.  Both were found by the
+checker review of that day (`docs/soundness-map-2026-12-08.md`).
+
+The same review, the second batch.  A local that a callee fills
+through a `VAR` parameter from another argument holds what that
+argument reaches: `Pass (SOME (c), u) ; last := u`, `c` a frame cell,
+is refused as `last := SOME (c)` is (probe `hand-back-local-kept`).  A
+store beyond the variable (`list[n] := s` in the callee) reaches what
+the local holds, not the local.  And in a module body, a variable that
+was `DISPOSE`d, moved or handed to a `THREAD` is dead to the
+procedures of the module too: a call of one that names the variable,
+or that calls one that does, is refused (probe
+`module-body-dead-read`).  A procedure with a parameter or a local of
+that name does not name the module's.
+
+A VIEW of frame storage is frame storage (since 2026-10-11): a `SLICE`
+or `GRID` over a concatenation, or the answer of a function that
+answers a view of its argument (`Text.Trim`), may not be kept in a
+module variable or through a reference parameter.
 
 ---
 

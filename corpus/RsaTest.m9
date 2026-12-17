@@ -109,7 +109,7 @@ BEGIN
     BEGIN
       k2 := Rsa.PublicKeyDer (pool, Flipped (der, 10, 0))
     EXCEPT
-    | Rsa.Error (msg) : why := msg
+    | Rsa.Error (msg) : why := Text.Keep (pool, msg)
     END ;
     Check.EqStr (t, 'DER of another algorithm refused', why, 'not an rsaEncryption key')
   EXCEPT

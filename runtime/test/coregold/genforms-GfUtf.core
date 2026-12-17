@@ -1,0 +1,29 @@
+  proc GfUtf.Id (SLICE OF <u8>)
+21:    param x : SLICE OF <u8>
+23:    return x
+  endproc
+  proc GfUtf.Lit (SLICE OF <u8>)
+28:    t1 := lit
+28:    return t1
+  endproc
+  proc GfUtf body (<void>)
+32:    t1 := lit
+    global module u : SLICE OF <u8>
+32:    u := t1
+33:    t2 := lit
+33:    t3 := call GfUtf.Id (t2) : SLICE OF <u8>   ; proc
+    global module v : SLICE OF <u8>
+33:    v := t3
+34:    t4 := call GfUtf.Id (u) : SLICE OF <u8>   ; proc
+34:    v := t4
+35:    t5 := call GfUtf.Lit : SLICE OF <u8>   ; proc
+35:    v := t5
+36:    t6 := lit
+36:    t7 := alloc value (t6, #)   ; ctor Named
+    global module r : GfUtf.Named
+36:    r := t7
+37:    t8 := lit
+37:    u := t8
+38:    t9 := lit
+38:    call Io.WriteLineUtf (t9)   ; proc
+  endproc

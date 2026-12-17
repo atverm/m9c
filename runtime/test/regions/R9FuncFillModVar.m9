@@ -1,0 +1,48 @@
+MODULE R9FuncFillModVar ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-10 by reading what the core's
+   interpreter finds in the corpus (docs/checker-core-plan.md, step 3;
+   docs/soundness-map-2026-12-08.md, section 4). *)
+(* Fields fills om through a VAR parameter with a view of a string of
+   its frame, so om lives in Check's frame.  Check stores om into a
+   module variable.  With Fields called as a statement that is refused
+   (hand-back-local-kept); called as a function in a condition it is
+   not.  Sem.m9 has the shape at its canonCtx sites, and restores the
+   variable after. *)
+
+IMPORT Io, Fmt ;
+VAR ctx : STR ;
+
+PROCEDURE Name (n: I64) : STR =
+BEGIN
+  RETURN 'module number ' + Fmt.I64Str (n) + '.Type'
+END Name ;
+
+PROCEDURE Fields (n: I64 ; VAR om: STR) : I64 =
+VAR name : STR ;
+BEGIN
+  name := Name (n) ;
+  om := SLICE (name, 0, 18) ;
+  RETURN n
+END Fields ;
+
+PROCEDURE Check (n: I64) =
+VAR om : STR ;
+BEGIN
+  om := '' ;
+  IF Fields (n, om) >= 0 THEN
+    ctx := om
+  END
+END Check ;
+
+PROCEDURE Churn () =
+VAR i : I64 ; s : STR ;
+BEGIN
+  FOR i := 0 TO 50 DO s := 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' + Fmt.I64Str (i) END
+END Churn ;
+
+BEGIN
+  Check (4242) ;
+  Churn () ;
+  Io.WriteLine (ctx)
+END R9FuncFillModVar.

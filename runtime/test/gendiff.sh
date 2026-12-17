@@ -40,7 +40,7 @@ else
 fi
 gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label -Wno-unused-parameter \
     -iquote .. -iquote ../gen ../m9rt.c ../gen/DynStr.c ../gen/Lex.c ../gen/Ast.c \
-    ../gen/Parse.c ../gen/Text.c ../gen/Print.c ../gen/Sem.c ../gen/DynUtf.c ../gen/Gen.c \
+    ../gen/Parse.c ../gen/Text.c ../gen/Print.c ../gen/Core.c ../gen/Sem.c ../gen/DynUtf.c ../gen/Gen.c \
     gendump_m9.c -o gendump_m9
 # WHAT THE GENERATOR MUST WRITE (2026-10-22, M9Gen.pas frozen): a
 # module's checked-in runtime/gen/M.h and M.c.  The review of a change
@@ -213,7 +213,8 @@ grep -q '#define ShareUse_Folded INT64_C(19)' "$TG"/gen_want.txt && grep -q 'if 
   || { echo "ShareUse: a CONST expression is not folded, or an EXIT from a CASE arm has no label at its loop's end -- in BOTH generators"; exit 1; }
 grep -q 'UINT64_C(18446744073709551615)' "$TG"/gen_want.txt \
   || { echo "ShareUse: a U64 literal past 2^63 is not UINT64_C -- in BOTH generators"; exit 1; }
-run Sem Ast DynStr Print Text
+run Core DynStr Text
+run Sem Ast Core DynStr Print Text
 run Doc Ast DynStr Text Print Lex
 run Review Ast DynStr Text
 run ExplainTab

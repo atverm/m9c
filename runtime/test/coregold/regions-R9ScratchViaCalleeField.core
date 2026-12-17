@@ -1,0 +1,56 @@
+  proc R9ScratchViaCalleeField.Fill (<void>)
+14:    param VAR scratch : POOL
+14:    param w : I64
+14:    param VAR c : R9ScratchViaCalleeField.Canvas   ; pool
+    local k : I64
+17:    store c.w := w : I64
+18:    t1 := alloc pool scratch : SLICE OF I64   ; NEW
+18:    store c.mask := t1 : SLICE OF I64
+19:    calc w (#)   ; -
+19:    k := calc # (#)   ; FOR
+19:    loop   ; FOR
+19:      if #
+19:        calc # (k)   ; +
+19:        store c^.mask[] := # : I64
+19:      else
+19:        exit
+19:      end
+19:    endloop
+  endproc
+  proc R9ScratchViaCalleeField.Mask (SLICE OF I64)
+22:    param w : I64
+    local scratch : POOL
+    local c : R9ScratchViaCalleeField.Canvas
+27:    call R9ScratchViaCalleeField.Fill -,-,frame (scratch, w, c)   ; proc
+28:    t1 := load c.mask : SLICE OF I64
+28:    return t1
+  endproc
+  proc R9ScratchViaCalleeField.Churn (<void>)
+    local i : I64
+    local s : SLICE OF <u8>
+35:    i := calc # (#)   ; FOR
+35:    loop   ; FOR
+35:      if #
+35:        t1 := lit
+35:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+35:        t3 := alloc frame (t1, t2)   ; concat
+35:        s := t3
+35:      else
+35:        exit
+35:      end
+35:    endloop
+  endproc
+  proc R9ScratchViaCalleeField body (<void>)
+39:    try
+40:      t1 := call R9ScratchViaCalleeField.Mask (#) : SLICE OF I64   ; proc
+      global module m : SLICE OF I64
+40:      m := t1
+41:      call R9ScratchViaCalleeField.Churn   ; proc
+42:      t2 := load m^[] : I64
+42:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+42:      call Io.WriteLineUtf (t3)   ; proc
+44:    handler   ; IndexError
+44:      t4 := lit
+44:      call Io.WriteLineUtf (t4)   ; proc
+39:    endtry
+  endproc

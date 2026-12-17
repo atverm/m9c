@@ -1,0 +1,30 @@
+  proc R8RoRecordAnswer.Wrap (R8RoRecordAnswer.Box)
+9:    param RO s : SLICE OF CHAR
+    local b : R8RoRecordAnswer.Box
+12:    store b.n := # : I64
+13:    store b.cs := s : SLICE OF CHAR
+14:    return b
+  endproc
+  proc R8RoRecordAnswer.Word (SLICE OF CHAR)
+18:    t1 := lit
+18:    return t1
+  endproc
+  proc R8RoRecordAnswer.Fill (<void>)
+    local b : R8RoRecordAnswer.Box
+23:    t1 := lit
+23:    t2 := call R8RoRecordAnswer.Wrap (t1) : R8RoRecordAnswer.Box   ; proc
+23:    b := t2
+24:    t3 := lit
+24:    store b^.cs[] := t3 : CHAR
+  endproc
+  proc R8RoRecordAnswer body (<void>)
+26:    try
+27:      call R8RoRecordAnswer.Fill   ; proc
+28:      t1 := call R8RoRecordAnswer.Word : SLICE OF CHAR   ; proc
+28:      t2 := alloc frame (t1)   ; UTF
+28:      call Io.WriteLineUtf (t2)   ; proc
+30:    handler   ; IndexError
+30:      t3 := lit
+30:      call Io.WriteLineUtf (t3)   ; proc
+26:    endtry
+  endproc

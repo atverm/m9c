@@ -1,0 +1,44 @@
+MODULE R8PoolViaLocal ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found by the checker review of 2026-12-08, step 2
+   (docs/soundness-map-2026-12-08.md, section 4). *)
+(* C13b with the NEW given to a local first: s := NEW (p, ...) ;
+   out := s.  No OPT. *)
+IMPORT Io, Fmt ;
+
+VAR last : SLICE OF I64 ;
+
+PROCEDURE Mk (VAR p: POOL ; VAR out: SLICE OF I64) =
+VAR s : SLICE OF I64 ;
+BEGIN
+  s := NEW (p, I64, 4) ;
+  s[0] := 4242 ;
+  out := s
+END Mk ;
+
+PROCEDURE Make () =
+VAR lp : POOL ;
+BEGIN
+  Mk (lp, last)
+END Make ;
+
+PROCEDURE Churn () =
+VAR
+  i : I64 ;
+  xs : SLICE OF I64 ;
+  cp : POOL ;
+BEGIN
+  FOR i := 1 TO 20 DO
+    xs := NEW (cp, I64, 100) ;
+    xs[0] := 77777777
+  END ;
+  Io.WriteLine (Fmt.I64Str (xs[0]))
+END Churn ;
+
+BEGIN
+  Make () ;
+  Churn () ;
+  Io.WriteLine (Fmt.I64Str (last[0]))
+EXCEPT
+| IndexError : Io.WriteLine ('IndexError')
+END R8PoolViaLocal.

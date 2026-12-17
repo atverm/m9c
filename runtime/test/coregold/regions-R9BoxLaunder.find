@@ -1,0 +1,4 @@
+R9BoxLaunder.Run: 26: frame: storage of this activation (an allocation in pool sp) stored into VAR parameter out, which the callee fills: R9BoxLaunder.Hide
+R9BoxLaunder body: 32: unknown: storage nothing is known of stored into module variable top, which the callee fills: R9BoxLaunder.Run
+R9BoxLaunder body: 33: unknown: storage nothing is known of stored into module variable top, which the callee fills: R9BoxLaunder.Run
+

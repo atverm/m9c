@@ -1,0 +1,38 @@
+  proc GfThreadViewArg.Work (<void>)
+20:    param VAR w : GfThreadViewArg.Worker   ; pool
+    local row : GRID 1 OF F64
+23:    t1 := view w.g : GRID 1 OF F64   ; VIEW
+23:    row := t1
+24:    calc row, #   ; LEN
+24:    store w.n := # : I64
+  endproc
+  proc GfThreadViewArg body (<void>)
+27:    t1 := alloc pool mpool   ; NEW
+    global module mpool : POOL : SLICE OF PTR GfThreadViewArg.Worker
+    global module ws : SLICE OF PTR GfThreadViewArg.Worker
+27:    ws := t1
+    global module k : I64
+28:    k := calc # (#)   ; FOR
+28:    loop   ; FOR
+28:      if #
+29:        t2 := alloc pool mpool : PTR GfThreadViewArg.Worker   ; NEW
+29:        store ws^[] := t2 : PTR GfThreadViewArg.Worker
+30:        t3 := alloc pool mpool : GRID 2 OF F64   ; NEW
+30:        store ws^[].g := t3 : GRID 2 OF F64
+28:      else
+28:        exit
+28:      end
+28:    endloop
+32:    k := calc # (#)   ; FOR
+32:    loop   ; FOR
+32:      if #
+32:        t4 := load ws^[] : PTR GfThreadViewArg.Worker
+32:        call Work (t4)   ; THREAD
+32:      else
+32:        exit
+32:      end
+32:    endloop
+33:    calc ws   ; LEN
+33:    t5 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+33:    call Io.WriteLineUtf (t5)   ; proc
+  endproc

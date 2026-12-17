@@ -1,0 +1,45 @@
+MODULE R8HandBackLocal ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found by the checker review of 2026-12-08, step 2
+   (docs/soundness-map-2026-12-08.md, section 4). *)
+(* Pass hands its pointer back into a local OPT PTR; Make then copies
+   the local, pointing at a frame cell, into a module variable. *)
+IMPORT Io, Fmt ;
+
+TYPE Cell = RECORD v : I64 END ;
+
+VAR last : OPT PTR Cell ;
+
+PROCEDURE Pass (o: OPT PTR Cell ; VAR out: OPT PTR Cell) =
+BEGIN
+  out := o
+END Pass ;
+
+PROCEDURE Make () =
+VAR
+  u : OPT PTR Cell ;
+  c : PTR Cell ;
+BEGIN
+  c := NEW (Cell) ;
+  c.v := 4242 ;
+  Pass (SOME (c), u) ;
+  last := u
+END Make ;
+
+PROCEDURE Churn () =
+VAR
+  i : I64 ;
+  xs : SLICE OF I64 ;
+BEGIN
+  xs := NEW (I64, 100) ;
+  FOR i := 0 TO 99 DO xs[i] := 77777777 END ;
+  Io.WriteLine (Fmt.I64Str (xs[0]))
+END Churn ;
+
+BEGIN
+  Make () ;
+  Churn () ;
+  IF last IS SOME c THEN Io.WriteLine (Fmt.I64Str (c.v)) END
+EXCEPT
+| IndexError : Io.WriteLine ('IndexError')
+END R8HandBackLocal.

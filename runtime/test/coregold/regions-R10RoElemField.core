@@ -1,0 +1,63 @@
+  proc R10RoElemField.Around (F64)
+21:    param VAR pool : POOL
+21:    param RO KEPT s : R10RoElemField.Settings
+    local jobs : SLICE OF R10RoElemField.Job
+24:    t1 := alloc pool pool : SLICE OF R10RoElemField.Job   ; NEW
+24:    jobs := t1
+25:    store jobs^[].s := s : R10RoElemField.Settings
+26:    store jobs^[].s.limits[] := # : F64
+27:    t2 := load jobs^[].s.dt : F64
+27:    return t2
+  endproc
+  proc R10RoElemField.Whole (F64)
+30:    param VAR pool : POOL
+30:    param RO KEPT s : R10RoElemField.Settings
+    local jobs : SLICE OF R10RoElemField.Job
+    local j : R10RoElemField.Job
+33:    t1 := alloc pool pool : SLICE OF R10RoElemField.Job   ; NEW
+33:    jobs := t1
+34:    store j.s := s : R10RoElemField.Settings
+35:    store jobs^[] := j : R10RoElemField.Job
+36:    store jobs^[].s.limits[] := # : F64
+37:    t2 := load jobs^[].s.dt : F64
+37:    return t2
+  endproc
+  proc R10RoElemField.At (F64)
+40:    param VAR pool : POOL
+40:    param RO KEPT v : SLICE OF F64
+    local jobs : SLICE OF R10RoElemField.Job
+43:    t1 := alloc pool pool : SLICE OF R10RoElemField.Job   ; NEW
+43:    jobs := t1
+44:    store jobs^[].s.limits := v : SLICE OF F64
+45:    store jobs^[].s.limits[] := # : F64
+46:    t2 := load jobs^[].s.limits[] : F64
+46:    return t2
+  endproc
+  proc R10RoElemField.Main (<void>)
+    local pool : POOL
+    local s : R10RoElemField.Settings
+    local a : F64
+55:    store s.dt := # : F64
+56:    t1 := alloc pool pool : SLICE OF F64   ; NEW
+56:    store s.limits := t1 : SLICE OF F64
+57:    t2 := call R10RoElemField.Around (pool, s) : F64   ; proc
+57:    t3 := call R10RoElemField.Whole (pool, s) : F64   ; proc
+57:    calc t2 (t3)   ; +
+57:    a := #
+58:    t4 := load s^.limits[] : F64
+58:    calc a (t4)   ; +
+58:    t5 := call Fmt.Short (#) : SLICE OF <u8>   ; proc
+58:    call Io.WriteLineUtf (t5)   ; proc
+    global const Primes : 
+59:    t6 := call R10RoElemField.At (pool, Primes) : F64   ; proc
+59:    t7 := call Fmt.Short (t6) : SLICE OF <u8>   ; proc
+59:    call Io.WriteLineUtf (t7)   ; proc
+  endproc
+  proc R10RoElemField body (<void>)
+62:    try
+63:      call R10RoElemField.Main   ; proc
+65:    handler   ; IndexError
+65:      t1 := lit
+65:      call Io.WriteLineUtf (t1)   ; proc
+62:    endtry
+  endproc

@@ -1,0 +1,103 @@
+  proc GfUnsetField.Followed (SLICE OF <u8>)
+    local p : PTR GfUnsetField.Node
+27:    try
+      global module pool : POOL
+28:      t1 := alloc pool pool : PTR GfUnsetField.Node   ; NEW
+28:      p := t1
+29:      t2 := load p^.next.n : I64
+29:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+29:      return t3
+31:    handler   ; IndexError
+31:      i := load <exc>.0 : I64   ; handler
+31:      len := load <exc>.1 : I64   ; handler
+31:      t4 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+31:      t5 := lit
+31:      t6 := alloc frame (t4, t5)   ; concat
+31:      t7 := call Fmt.I64Str (len) : SLICE OF <u8>   ; proc
+31:      t8 := alloc frame (t6, t7)   ; concat
+31:      return t8
+27:    endtry
+  endproc
+  proc GfUnsetField.Element (SLICE OF <u8>)
+    local s : SLICE OF GfUnsetField.Node
+36:    try
+      global module pool : POOL
+37:      t1 := alloc pool pool : SLICE OF GfUnsetField.Node   ; NEW
+37:      s := t1
+38:      t2 := load s^[].next.n : I64
+38:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+38:      return t3
+40:    handler   ; IndexError
+40:      i := load <exc>.0 : I64   ; handler
+40:      len := load <exc>.1 : I64   ; handler
+40:      t4 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+40:      t5 := lit
+40:      t6 := alloc frame (t4, t5)   ; concat
+40:      t7 := call Fmt.I64Str (len) : SLICE OF <u8>   ; proc
+40:      t8 := alloc frame (t6, t7)   ; concat
+40:      return t8
+36:    endtry
+  endproc
+  proc GfUnsetField.Copied (SLICE OF <u8>)
+    local p : PTR GfUnsetField.Node
+    local q : PTR GfUnsetField.Node
+45:    try
+      global module pool : POOL
+46:      t1 := alloc pool pool : PTR GfUnsetField.Node   ; NEW
+46:      p := t1
+47:      t2 := load p^.next : PTR GfUnsetField.Node
+47:      q := t2
+48:      t3 := lit
+48:      return t3
+50:    handler   ; IndexError
+50:      i := load <exc>.0 : I64   ; handler
+50:      len := load <exc>.1 : I64   ; handler
+50:      t4 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+50:      t5 := lit
+50:      t6 := alloc frame (t4, t5)   ; concat
+50:      t7 := call Fmt.I64Str (len) : SLICE OF <u8>   ; proc
+50:      t8 := alloc frame (t6, t7)   ; concat
+50:      return t8
+45:    endtry
+  endproc
+  proc GfUnsetField.Set (SLICE OF <u8>)
+    local p : PTR GfUnsetField.Node
+    local q : PTR GfUnsetField.Node
+55:    try
+      global module pool : POOL
+56:      t1 := alloc pool pool : PTR GfUnsetField.Node   ; NEW
+56:      p := t1
+57:      t2 := alloc pool pool : PTR GfUnsetField.Node   ; NEW
+57:      q := t2
+58:      store q^.n := # : I64   ; own
+59:      store p^.next := q : PTR GfUnsetField.Node   ; own
+60:      t3 := load p^.next.n : I64
+60:      t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+60:      return t4
+62:    handler   ; IndexError
+62:      i := load <exc>.0 : I64   ; handler
+62:      len := load <exc>.1 : I64   ; handler
+62:      t5 := lit
+62:      return t5
+55:    endtry
+  endproc
+  proc GfUnsetField body (<void>)
+66:    t1 := lit
+66:    t2 := call GfUnsetField.Followed : SLICE OF <u8>   ; proc
+66:    t3 := alloc frame (t1, t2)   ; concat
+66:    t4 := lit
+66:    t5 := alloc frame (t3, t4)   ; concat
+66:    t6 := call GfUnsetField.Element : SLICE OF <u8>   ; proc
+66:    t7 := alloc frame (t5, t6)   ; concat
+67:    t8 := lit
+66:    t9 := alloc frame (t7, t8)   ; concat
+67:    t10 := call GfUnsetField.Copied : SLICE OF <u8>   ; proc
+67:    t11 := alloc frame (t9, t10)   ; concat
+67:    t12 := lit
+67:    t13 := alloc frame (t11, t12)   ; concat
+67:    t14 := call GfUnsetField.Set : SLICE OF <u8>   ; proc
+67:    t15 := alloc frame (t13, t14)   ; concat
+    global module out : SLICE OF <u8>
+66:    out := t15
+68:    call Io.WriteLineUtf (out)   ; proc
+  endproc

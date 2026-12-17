@@ -1,0 +1,37 @@
+MODULE R10RoViaAlias ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: the program
+   dies of a write into read-only memory.  Written on 2026-12-13. *)
+(* Run gives the field buf of a box a vector of its own.  Swap then
+   puts the storage its RO parameter lends into the same field, through
+   a second name of the box.  Run writes through the field after the
+   call, and the caller lent a CONST table. *)
+IMPORT Io, Fmt ;
+
+CONST Primes = [2, 3, 5, 7] ;
+
+TYPE Box = RECORD buf : SLICE OF I64 END ;
+
+PROCEDURE Swap (VAR b: PTR Box ; RO KEPT v: SLICE OF I64) =
+BEGIN
+  b.buf := v
+END Swap ;
+
+PROCEDURE Run (VAR pool: POOL ; RO KEPT v: SLICE OF I64) : I64 RAISES IndexError =
+VAR b, q : PTR Box IN pool ;
+BEGIN
+  b := NEW (pool, Box) ;
+  b.buf := NEW (pool, I64, 4) ;
+  q := b ;
+  Swap (q, v) ;
+  b.buf[0] := 9 ;
+  RETURN b.buf[1]
+END Run ;
+
+VAR mpool : POOL ;
+
+BEGIN
+  Io.WriteLine (Fmt.I64Str (Run (mpool, Primes)))
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END R10RoViaAlias.

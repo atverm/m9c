@@ -1,0 +1,20 @@
+MODULE R8ModBodyRo ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   BUS.  Found by the checker review of 2026-12-08, step 2
+   (docs/soundness-map-2026-12-08.md, section 4). *)
+(* in the MODULE BODY: a literal stored as an element of a module slice of rows, then written through the element, no callee *)
+IMPORT Io ;
+TYPE Cs = SLICE OF CHAR ;
+PROCEDURE Word () : Cs =
+BEGIN
+  RETURN 'abc'
+END Word ;
+VAR rows : SLICE OF Cs ;
+BEGIN
+  rows := NEW (Cs, 1) ;
+  rows[0] := 'abc' ;
+  rows[0][0] := 'X' ;
+  Io.WriteLine (UTF (Word ()))
+EXCEPT
+| IndexError : Io.WriteLine ('IndexError')
+END R8ModBodyRo.

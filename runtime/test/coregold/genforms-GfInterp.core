@@ -1,0 +1,399 @@
+  proc GfInterp.Boom (I64)
+21:    param n : I64
+23:    calc n (#)   ; >
+23:    if #
+23:      raise   ; Stop
+23:    end
+24:    return n
+  endproc
+  proc GfInterp.Hit (I64)
+    global module hits : I64
+29:    calc hits (#)   ; +
+29:    hits := #
+30:    return hits
+  endproc
+  proc GfInterp.Name (SLICE OF <u8>)
+33:    param RO s : SLICE OF <u8>
+35:    t1 := lit
+35:    calc s   ; hole
+35:    t2 := alloc frame (t1, #)   ; concat
+35:    t3 := lit
+35:    t4 := alloc frame (t2, t3)   ; concat
+35:    return t4
+  endproc
+  proc GfInterp.Same (I64)
+    local n : I64
+    local i : I64
+    local x : F64
+    local vs : ARRAY 6 OF I64
+45:    n := #
+46:    store vs[] := # : I64
+46:    store vs[] := # : I64
+46:    store vs[] := # : I64
+47:    store vs[] := # : I64
+47:    store vs[] := # : I64
+47:    store vs[] := # : I64
+48:    i := #
+49:    loop   ; WHILE
+49:      calc i (#)   ; <
+49:      if #   ; AND
+49:        t1 := lit
+49:        t2 := load vs[] : I64
+49:        calc t2   ; hole
+49:        t3 := alloc frame (t1, #)   ; concat
+49:        t4 := load vs[] : I64
+49:        t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+49:        t6 := call Text.EqUtf (t3, t5) : BOOL   ; proc
+49:      end
+49:      calc # (t6)   ; AND
+49:      if #   ; AND
+50:        t7 := lit
+50:        t8 := load vs[] : I64
+50:        calc t8   ; hole
+50:        t9 := alloc frame (t7, #)   ; concat
+50:        t10 := load vs[] : I64
+50:        t11 := call Fmt.I64PadUtf (t10, #, #) : SLICE OF <u8>   ; proc
+50:        t12 := call Text.EqUtf (t9, t11) : BOOL   ; proc
+49:      end
+49:      calc # (t12)   ; AND
+50:      if #   ; AND
+51:        t13 := lit
+51:        t14 := load vs[] : I64
+51:        calc t14   ; hole
+51:        t15 := alloc frame (t13, #)   ; concat
+51:        t16 := load vs[] : I64
+51:        t17 := call Fmt.I64PadUtf (t16, #, #) : SLICE OF <u8>   ; proc
+51:        t18 := call Text.EqUtf (t15, t17) : BOOL   ; proc
+50:      end
+50:      calc # (t18)   ; AND
+51:      if #   ; AND
+52:        t19 := lit
+52:        t20 := load vs[] : I64
+52:        calc t20   ; hole
+52:        t21 := alloc frame (t19, #)   ; concat
+52:        t22 := load vs[] : I64
+52:        t23 := call Fmt.I64PadUtf (t22, #, #) : SLICE OF <u8>   ; proc
+52:        t24 := call Text.EqUtf (t21, t23) : BOOL   ; proc
+51:      end
+51:      calc # (t24)   ; AND
+49:      if #
+53:        calc i (#)   ; +
+53:        i := #
+49:      else
+49:        exit
+49:      end
+49:    endloop
+55:    calc i (#)   ; =
+55:    if #
+55:      calc n (#)   ; +
+55:      n := #
+55:    end
+56:    x := #
+57:    t25 := lit
+57:    calc x   ; hole
+57:    t26 := alloc frame (t25, #)   ; concat
+57:    t27 := call Fmt.Short (x) : SLICE OF <u8>   ; proc
+57:    t28 := call Text.EqUtf (t26, t27) : BOOL   ; proc
+57:    if t28
+57:      calc n (#)   ; +
+57:      n := #
+57:    end
+58:    t29 := lit
+58:    calc x   ; hole
+58:    t30 := alloc frame (t29, #)   ; concat
+58:    t31 := call Fmt.FixedUtf (x, #) : SLICE OF <u8>   ; proc
+58:    t32 := call Text.EqUtf (t30, t31) : BOOL   ; proc
+58:    if t32   ; AND
+58:      t33 := lit
+58:      calc x   ; hole
+58:      t34 := alloc frame (t33, #)   ; concat
+58:      t35 := call Fmt.FixedUtf (x, #) : SLICE OF <u8>   ; proc
+58:      t36 := call Text.EqUtf (t34, t35) : BOOL   ; proc
+58:    end
+58:    calc t32 (t36)   ; AND
+58:    if #
+58:      calc n (#)   ; +
+58:      n := #
+58:    end
+59:    t37 := lit
+59:    calc x   ; hole
+59:    t38 := alloc frame (t37, #)   ; concat
+59:    t39 := call Fmt.FixedPadUtf (x, #, #) : SLICE OF <u8>   ; proc
+59:    t40 := call Text.EqUtf (t38, t39) : BOOL   ; proc
+59:    if t40
+59:      calc n (#)   ; +
+59:      n := #
+59:    end
+60:    t41 := lit
+60:    calc x   ; hole
+60:    t42 := alloc frame (t41, #)   ; concat
+60:    t43 := call Fmt.Sci (x, #) : SLICE OF <u8>   ; proc
+60:    t44 := call Text.EqUtf (t42, t43) : BOOL   ; proc
+60:    if t44   ; AND
+60:      t45 := lit
+60:      calc x   ; hole
+60:      t46 := alloc frame (t45, #)   ; concat
+60:      t47 := call Fmt.Sci (x, #) : SLICE OF <u8>   ; proc
+60:      t48 := call Text.EqUtf (t46, t47) : BOOL   ; proc
+60:    end
+60:    calc t44 (t48)   ; AND
+60:    if #
+60:      calc n (#)   ; +
+60:      n := #
+60:    end
+61:    t49 := lit
+61:    calc x   ; hole
+61:    t50 := alloc frame (t49, #)   ; concat
+61:    t51 := call Fmt.SciPad (x, #, #) : SLICE OF <u8>   ; proc
+61:    t52 := call Text.EqUtf (t50, t51) : BOOL   ; proc
+61:    if t52   ; AND
+61:      t53 := lit
+61:      calc x   ; hole
+61:      t54 := alloc frame (t53, #)   ; concat
+61:      t55 := call Fmt.SciPad (x, #, #) : SLICE OF <u8>   ; proc
+61:      t56 := call Text.EqUtf (t54, t55) : BOOL   ; proc
+61:    end
+61:    calc t52 (t56)   ; AND
+61:    if #
+61:      calc n (#)   ; +
+61:      n := #
+61:    end
+62:    return n
+  endproc
+  proc GfInterp.Run (<void>)
+    local out : SLICE OF <u8>
+    local why : SLICE OF <u8>
+    local id : SLICE OF <u8>
+    local k : I64
+    local seq : I64
+    local n : I64
+    local c : CHAR
+    local yes : BOOL
+    local u : U64
+    local b8 : U8
+    local i32 : I32
+    local x : F64
+    local tiny : F64
+    local f : F32
+77:    k := #
+77:    seq := #
+77:    t1 := lit
+77:    why := t1
+77:    t2 := lit
+77:    id := t2
+77:    n := #
+78:    t3 := lit
+78:    calc k   ; hole
+78:    t4 := alloc frame (t3, #)   ; concat
+78:    t5 := lit
+78:    t6 := alloc frame (t4, t5)   ; concat
+78:    calc seq   ; hole
+78:    t7 := alloc frame (t6, #)   ; concat
+78:    t8 := lit
+78:    t9 := alloc frame (t7, t8)   ; concat
+78:    calc why   ; hole
+78:    t10 := alloc frame (t9, #)   ; concat
+78:    out := t10
+79:    t11 := lit
+79:    t12 := alloc frame (out, t11)   ; concat
+79:    t13 := lit
+79:    calc id   ; hole
+79:    t14 := alloc frame (t13, #)   ; concat
+79:    t15 := lit
+79:    t16 := alloc frame (t14, t15)   ; concat
+79:    calc n   ; hole
+79:    t17 := alloc frame (t16, #)   ; concat
+79:    t18 := lit
+79:    t19 := alloc frame (t17, t18)   ; concat
+79:    t20 := alloc frame (t12, t19)   ; concat
+79:    out := t20
+80:    c := #
+81:    t21 := lit
+81:    calc c   ; hole
+81:    t22 := alloc frame (t21, #)   ; concat
+81:    t23 := lit
+81:    t24 := alloc frame (t22, t23)   ; concat
+81:    t25 := alloc frame (out, t24)   ; concat
+81:    out := t25
+82:    yes := #
+83:    t26 := lit
+83:    calc yes   ; hole
+83:    t27 := alloc frame (t26, #)   ; concat
+83:    t28 := lit
+83:    t29 := alloc frame (t27, t28)   ; concat
+83:    calc n (#)   ; <
+83:    t30 := alloc frame (t29, #)   ; concat
+83:    t31 := alloc frame (out, t30)   ; concat
+83:    out := t31
+84:    u := #
+85:    t32 := lit
+85:    calc n   ; hole
+85:    t33 := alloc frame (t32, #)   ; concat
+85:    t34 := lit
+85:    t35 := alloc frame (t33, t34)   ; concat
+85:    calc n   ; hole
+85:    t36 := alloc frame (t35, #)   ; concat
+85:    t37 := lit
+85:    t38 := alloc frame (t36, t37)   ; concat
+85:    calc # (n)   ; -
+85:    t39 := alloc frame (t38, #)   ; concat
+85:    t40 := lit
+85:    t41 := alloc frame (t39, t40)   ; concat
+85:    calc n   ; hole
+85:    t42 := alloc frame (t41, #)   ; concat
+85:    t43 := lit
+85:    t44 := alloc frame (t42, t43)   ; concat
+85:    calc u   ; hole
+85:    t45 := alloc frame (t44, #)   ; concat
+85:    t46 := lit
+85:    t47 := alloc frame (t45, t46)   ; concat
+85:    t48 := alloc frame (out, t47)   ; concat
+85:    out := t48
+86:    x := #
+86:    tiny := #
+87:    t49 := lit
+87:    calc tiny   ; hole
+87:    t50 := alloc frame (t49, #)   ; concat
+87:    t51 := lit
+87:    t52 := alloc frame (t50, t51)   ; concat
+87:    calc x   ; hole
+87:    t53 := alloc frame (t52, #)   ; concat
+87:    t54 := lit
+87:    t55 := alloc frame (t53, t54)   ; concat
+87:    t56 := alloc frame (t55, #)   ; concat
+87:    t57 := alloc frame (out, t56)   ; concat
+87:    out := t57
+88:    x := #
+89:    t58 := lit
+89:    calc x   ; hole
+89:    t59 := alloc frame (t58, #)   ; concat
+89:    t60 := lit
+89:    t61 := alloc frame (t59, t60)   ; concat
+89:    calc x   ; hole
+89:    t62 := alloc frame (t61, #)   ; concat
+89:    t63 := lit
+89:    t64 := alloc frame (t62, t63)   ; concat
+89:    calc x   ; hole
+89:    t65 := alloc frame (t64, #)   ; concat
+89:    t66 := lit
+89:    t67 := alloc frame (t65, t66)   ; concat
+89:    t68 := alloc frame (t67, #)   ; concat
+89:    t69 := lit
+89:    t70 := alloc frame (t68, t69)   ; concat
+89:    t71 := alloc frame (out, t70)   ; concat
+89:    out := t71
+90:    t72 := lit
+90:    t73 := alloc frame (t72, #)   ; concat
+90:    t74 := lit
+90:    t75 := alloc frame (t73, t74)   ; concat
+90:    t76 := alloc frame (t75, #)   ; concat
+90:    t77 := lit
+90:    t78 := alloc frame (t76, t77)   ; concat
+90:    t79 := alloc frame (out, t78)   ; concat
+90:    out := t79
+91:    t80 := lit
+91:    t81 := alloc frame (t80, #)   ; concat
+91:    t82 := alloc frame (out, t81)   ; concat
+91:    out := t82
+92:    t83 := lit
+92:    calc tiny   ; hole
+92:    t84 := alloc frame (t83, #)   ; concat
+92:    t85 := lit
+92:    t86 := alloc frame (t84, t85)   ; concat
+92:    t87 := alloc frame (out, t86)   ; concat
+92:    out := t87
+93:    t88 := lit
+93:    calc n   ; hole
+93:    t89 := alloc frame (t88, #)   ; concat
+93:    t90 := alloc frame (out, t89)   ; concat
+93:    out := t90
+94:    t91 := lit
+94:    t92 := call GfInterp.Same : I64   ; proc
+94:    calc t92   ; hole
+94:    t93 := alloc frame (t91, #)   ; concat
+94:    t94 := alloc frame (out, t93)   ; concat
+94:    out := t94
+    global module hits : I64
+95:    hits := #
+96:    try
+97:      t95 := lit
+97:      t96 := call GfInterp.Hit : I64   ; proc
+97:      calc t96   ; hole
+97:      t97 := alloc frame (t95, #)   ; concat
+97:      t98 := lit
+97:      t99 := alloc frame (t97, t98)   ; concat
+97:      t100 := call GfInterp.Boom (#) : I64   ; proc
+97:      calc t100   ; hole
+97:      t101 := alloc frame (t99, #)   ; concat
+97:      t102 := lit
+97:      t103 := alloc frame (t101, t102)   ; concat
+97:      t104 := call GfInterp.Hit : I64   ; proc
+97:      calc t104   ; hole
+97:      t105 := alloc frame (t103, #)   ; concat
+97:      why := t105
+99:    handler   ; Stop
+99:      t106 := lit
+99:      calc hits   ; hole
+99:      t107 := alloc frame (t106, #)   ; concat
+99:      t108 := alloc frame (out, t107)   ; concat
+99:      out := t108
+96:    endtry
+101:    b8 := #
+101:    i32 := #
+101:    f := #
+102:    t109 := lit
+102:    calc b8   ; hole
+102:    t110 := alloc frame (t109, #)   ; concat
+102:    t111 := lit
+102:    t112 := alloc frame (t110, t111)   ; concat
+102:    calc i32   ; hole
+102:    t113 := alloc frame (t112, #)   ; concat
+102:    t114 := lit
+102:    t115 := alloc frame (t113, t114)   ; concat
+102:    calc f   ; hole
+102:    t116 := alloc frame (t115, #)   ; concat
+102:    t117 := lit
+102:    t118 := alloc frame (t116, t117)   ; concat
+102:    t119 := alloc frame (out, t118)   ; concat
+102:    out := t119
+103:    t120 := lit
+103:    t121 := alloc frame (out, t120)   ; concat
+103:    t122 := lit
+103:    calc n (#)   ; -
+103:    t123 := alloc frame (t122, #)   ; concat
+103:    t124 := alloc frame (t121, t123)   ; concat
+103:    out := t124
+104:    t125 := lit
+104:    why := t125
+105:    t126 := lit
+105:    calc out   ; hole
+105:    t127 := alloc frame (t126, #)   ; concat
+105:    t128 := lit
+105:    t129 := alloc frame (t127, t128)   ; concat
+105:    t130 := call GfInterp.Hit : I64   ; proc
+105:    calc t130   ; hole
+105:    t131 := alloc frame (t129, #)   ; concat
+105:    t132 := lit
+105:    t133 := alloc frame (t131, t132)   ; concat
+105:    t134 := call GfInterp.Hit : I64   ; proc
+105:    calc t134   ; hole
+105:    t135 := alloc frame (t133, #)   ; concat
+105:    t136 := lit
+105:    t137 := alloc frame (t135, t136)   ; concat
+105:    t138 := call GfInterp.Name (why) : SLICE OF <u8>   ; proc
+105:    calc t138   ; hole
+105:    t139 := alloc frame (t137, #)   ; concat
+105:    out := t139
+106:    call Io.WriteLineUtf (out)   ; proc
+  endproc
+  proc GfInterp body (<void>)
+109:    try
+110:      call GfInterp.Run   ; proc
+112:    handler   ; Stop
+112:      t1 := lit
+112:      call Io.WriteLineUtf (t1)   ; proc
+113:    handler   ; ValueRange
+113:      t2 := lit
+113:      call Io.WriteLineUtf (t2)   ; proc
+109:    endtry
+  endproc

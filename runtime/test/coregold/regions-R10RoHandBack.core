@@ -1,0 +1,24 @@
+  proc R10RoHandBack.ToVar (<void>)
+12:    param RO p : SLICE OF I64
+12:    param VAR out : SLICE OF I64
+14:    out := p
+  endproc
+  proc R10RoHandBack.Main (<void>)
+    local b : SLICE OF I64
+    global const Primes : 
+20:    call R10RoHandBack.ToVar (Primes, b)   ; proc
+21:    store b^[] := # : I64
+22:    t1 := load Primes[] : I64
+22:    t2 := load b^[] : I64
+22:    calc t1 (t2)   ; +
+22:    t3 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+22:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc R10RoHandBack body (<void>)
+25:    try
+26:      call R10RoHandBack.Main   ; proc
+28:    handler   ; IndexError
+28:      t1 := lit
+28:      call Io.WriteLineUtf (t1)   ; proc
+25:    endtry
+  endproc

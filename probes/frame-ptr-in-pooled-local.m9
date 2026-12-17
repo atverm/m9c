@@ -1,4 +1,4 @@
-(* EXPECT: a frame allocation dies with this frame; it cannot be held by n, which is declared IN a pool (par 4.3) *)
+(* EXPECT: storage of this activation (a frame allocation) held by n, which is declared IN pool p *)
 MODULE m ;
 TYPE Node = RECORD v : I64 END ;
 PROCEDURE F (VAR p: POOL) =

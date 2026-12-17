@@ -1,0 +1,255 @@
+  proc GfForIn.Sum (F64)
+18:    param RO xs : SLICE OF F64
+    local x : F64
+    local s : F64
+21:    s := #
+22:    loop   ; FOR IN
+22:      if #
+22:        x := load xs[] : F64   ; FOR IN
+22:        calc s (x)   ; +
+22:        s := #
+22:      else
+22:        exit
+22:      end
+22:    endloop
+23:    return s
+  endproc
+  proc GfForIn.Count (I64)
+26:    param VAR xs : SLICE OF F64
+    local x : F64
+    local n : I64
+30:    n := #
+31:    loop   ; FOR IN
+31:      if #
+31:        x := load xs[] : F64   ; FOR IN
+31:        calc n (#)   ; +
+31:        n := #
+31:      else
+31:        exit
+31:      end
+31:    endloop
+32:    return n
+  endproc
+  proc GfForIn.Total (I64)
+35:    param RO rows : SLICE OF SLICE OF I64
+35:    param k : I64
+    local v : I64
+    local t : I64
+38:    t := #
+39:    t1 := load rows^[] : SLICE OF I64
+39:    loop   ; FOR IN
+39:      if #
+39:        v := load t1[] : I64   ; FOR IN
+39:        calc t (v)   ; +
+39:        t := #
+39:      else
+39:        exit
+39:      end
+39:    endloop
+40:    return t
+  endproc
+  proc GfForIn.Probe (SLICE OF <u8>)
+44:    param RO ys : SLICE OF SLICE OF I64
+    local n : I64
+46:    try
+47:      n := #
+48:      t1 := call GfForIn.Total (ys, #) : I64   ; proc
+48:      n := t1
+49:      t2 := call GfForIn.Total (ys, #) : I64   ; proc
+49:      n := t2
+50:      t3 := lit
+50:      return t3
+52:    handler   ; IndexError
+53:      t4 := lit
+53:      t5 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+53:      t6 := alloc frame (t4, t5)   ; concat
+53:      return t6
+46:    endtry
+  endproc
+  proc GfForIn.Main (<void>)
+    local xs : SLICE OF F64
+    local s : SLICE OF <u8>
+    local out : SLICE OF <u8>
+    local c : CHAR
+    local n : I64
+    local p : I64
+    local i : I64
+    local j : I64
+    local t : I64
+    local arr : ARRAY 3 OF I64
+    local b : PTR GfForIn.Box
+    local rows : SLICE OF GfForIn.Row
+    local r : GfForIn.Row
+    local ys : SLICE OF SLICE OF I64
+67:    t1 := alloc frame : SLICE OF F64   ; NEW
+67:    xs := t1
+68:    store xs^[] := # : F64
+68:    store xs^[] := # : F64
+68:    store xs^[] := # : F64
+69:    t2 := lit
+69:    t3 := call GfForIn.Sum (xs) : F64   ; proc
+69:    t4 := call Fmt.Short (t3) : SLICE OF <u8>   ; proc
+69:    t5 := alloc frame (t2, t4)   ; concat
+69:    t6 := lit
+69:    t7 := alloc frame (t5, t6)   ; concat
+69:    t8 := call GfForIn.Count (xs) : I64   ; proc
+69:    t9 := call Fmt.I64Str (t8) : SLICE OF <u8>   ; proc
+69:    t10 := alloc frame (t7, t9)   ; concat
+69:    out := t10
+70:    t11 := lit
+70:    s := t11
+71:    n := #
+72:    loop   ; FOR IN
+72:      if #
+72:        c := load s[] : CHAR   ; FOR IN
+72:        calc n (#)   ; +
+72:        n := #
+72:      else
+72:        exit
+72:      end
+72:    endloop
+73:    t12 := lit
+73:    t13 := alloc frame (out, t12)   ; concat
+73:    t14 := alloc frame (t13, s)   ; concat
+73:    t15 := lit
+73:    t16 := alloc frame (t14, t15)   ; concat
+73:    t17 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+73:    t18 := alloc frame (t16, t17)   ; concat
+73:    out := t18
+74:    t := #
+75:    loop   ; FOR IN
+75:      if #
+        global const Primes : 
+75:        p := load Primes[] : I64   ; FOR IN
+75:        calc t (p)   ; +
+75:        t := #
+75:      else
+75:        exit
+75:      end
+75:    endloop
+76:    t19 := lit
+76:    t20 := alloc frame (out, t19)   ; concat
+76:    t21 := call Fmt.I64Str (t) : SLICE OF <u8>   ; proc
+76:    t22 := alloc frame (t20, t21)   ; concat
+76:    out := t22
+77:    store arr[] := # : I64
+77:    store arr[] := # : I64
+77:    store arr[] := # : I64
+78:    t := #
+79:    loop   ; FOR IN
+79:      if #
+79:        p := load arr[] : I64   ; FOR IN
+79:        calc t (p)   ; +
+79:        t := #
+79:      else
+79:        exit
+79:      end
+79:    endloop
+80:    t23 := lit
+80:    t24 := alloc frame (out, t23)   ; concat
+80:    t25 := call Fmt.I64Str (t) : SLICE OF <u8>   ; proc
+80:    t26 := alloc frame (t24, t25)   ; concat
+80:    out := t26
+81:    t27 := alloc frame : PTR GfForIn.Box   ; NEW
+81:    b := t27
+82:    store b^.w[] := # : I64   ; own
+82:    store b^.w[] := # : I64   ; own
+82:    store b^.w[] := # : I64   ; own
+83:    t := #
+84:    t28 := load b^.w : ARRAY 3 OF I64
+84:    loop   ; FOR IN
+84:      if #
+84:        p := load t28[] : I64   ; FOR IN
+84:        calc t (p)   ; +
+84:        t := #
+84:      else
+84:        exit
+84:      end
+84:    endloop
+85:    t29 := lit
+85:    t30 := alloc frame (out, t29)   ; concat
+85:    t31 := call Fmt.I64Str (t) : SLICE OF <u8>   ; proc
+85:    t32 := alloc frame (t30, t31)   ; concat
+85:    out := t32
+86:    t33 := alloc frame : SLICE OF GfForIn.Row   ; NEW
+86:    rows := t33
+87:    t34 := lit
+87:    t35 := alloc value (t34, #)   ; ctor Row
+87:    store rows^[] := t35 : GfForIn.Row
+87:    t36 := lit
+87:    t37 := alloc value (t36, #)   ; ctor Row
+87:    store rows^[] := t37 : GfForIn.Row
+87:    t38 := lit
+87:    t39 := alloc value (t38, #)   ; ctor Row
+87:    store rows^[] := t39 : GfForIn.Row
+88:    t40 := lit
+88:    t41 := alloc frame (out, t40)   ; concat
+88:    out := t41
+89:    loop   ; FOR IN
+89:      if #
+89:        r := load rows[] : GfForIn.Row   ; FOR IN
+90:        t42 := load r.n : I64
+90:        calc t42 (#)   ; >
+90:        if #
+90:          t43 := load r.name : SLICE OF <u8>
+90:          t44 := alloc frame (out, t43)   ; concat
+90:          out := t44
+90:        end
+89:      else
+89:        exit
+89:      end
+89:    endloop
+92:    n := #
+93:    loop   ; FOR IN
+93:      if #
+93:        p := load arr[] : I64   ; FOR IN
+94:        calc n (#)   ; +
+94:        n := #
+95:        calc p (#)   ; =
+95:        if #
+95:          exit
+95:        end
+93:      else
+93:        exit
+93:      end
+93:    endloop
+97:    t45 := lit
+97:    t46 := alloc frame (out, t45)   ; concat
+97:    t47 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+97:    t48 := alloc frame (t46, t47)   ; concat
+97:    out := t48
+99:    n := #
+100:    loop   ; FOR IN
+100:      if #
+100:        i := load arr[] : I64   ; FOR IN
+101:        loop   ; FOR IN
+101:          if #
+101:            j := load arr[] : I64   ; FOR IN
+101:            calc n (#)   ; +
+101:            n := #
+101:          else
+101:            exit
+101:          end
+101:        endloop
+100:      else
+100:        exit
+100:      end
+100:    endloop
+103:    t49 := lit
+103:    t50 := alloc frame (out, t49)   ; concat
+103:    t51 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+103:    t52 := alloc frame (t50, t51)   ; concat
+103:    out := t52
+104:    t53 := alloc frame : SLICE OF SLICE OF I64   ; NEW
+104:    ys := t53
+105:    t54 := alloc frame : SLICE OF I64   ; NEW
+105:    store ys^[] := t54 : SLICE OF I64
+106:    store ys^[][] := # : I64
+107:    t55 := call GfForIn.Probe (ys) : SLICE OF <u8>   ; proc
+107:    t56 := alloc frame (out, t55)   ; concat
+107:    out := t56
+108:    call Io.WriteLineUtf (out)   ; proc
+  endproc
+  proc GfForIn body (<void>)
+112:    call GfForIn.Main   ; proc
+  endproc

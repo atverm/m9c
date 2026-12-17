@@ -1,4 +1,4 @@
-(* EXPECT: cannot DISPOSE through a selector of b: DISPOSE frees a name that owns its pointer, and ownership is not followed into a field (par 4.2) *)
+(* EXPECT: DISPOSE through a field or an element of b: ownership is not followed into one *)
 (* An owned pointer moved into a record field was DISPOSEd through the
    field as often as the program liked (2026-10-10).  `DISPOSE (b.p) ;
    b.p.v := 3 ; DISPOSE (b.p)' passed both checkers.  Ownership is not

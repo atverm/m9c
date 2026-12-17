@@ -1,0 +1,41 @@
+MODULE R8ProcValFill ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found by the checker review of 2026-12-08, step 2
+   (docs/soundness-map-2026-12-08.md, section 4). *)
+(* A procedure value fills a VAR module variable with a view of a
+   frame string. *)
+IMPORT Io, Fmt ;
+
+TYPE Filler = PROCEDURE (RO s: STR ; VAR out: STR) ;
+
+VAR keep : STR ;
+
+PROCEDURE Fill (RO s: STR ; VAR out: STR) =
+BEGIN
+  out := SLICE (s, 0, 12)
+END Fill ;
+
+PROCEDURE Make (f: Filler ; n: I64) =
+VAR t : STR ;
+BEGIN
+  t := 'abcdefghijkl' + Fmt.I64Str (n) ;
+  f (t, keep)
+END Make ;
+
+PROCEDURE Churn () =
+VAR
+  i : I64 ;
+  t : STR ;
+  xs : SLICE OF I64 ;
+BEGIN
+  xs := NEW (I64, 100) ;
+  FOR i := 0 TO 99 DO xs[i] := 77777777 END ;
+  FOR i := 1 TO 50 DO t := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  Io.WriteLine (t)
+END Churn ;
+
+BEGIN
+  Make (Fill, 7) ;
+  Churn () ;
+  Io.WriteLine (keep)
+END R8ProcValFill.

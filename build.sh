@@ -117,7 +117,7 @@ esac
 
 # COMPILER lists the modules m9c itself is made of, in dependency
 # order.
-COMPILER="DynStr Io Lex M9f Ast Parse Print Text System Sem Gen Doc DynUtf Review ExplainTab Explain M9c"
+COMPILER="DynStr Io Lex M9f Ast Parse Print Text System Core Sem Gen Doc DynUtf Review ExplainTab Explain M9c"
 
 # LIBRARY lists everything else a program may import: the standard
 # library, shipped as source.  M9 has no binary module format: the .m9
@@ -127,7 +127,7 @@ COMPILER="DynStr Io Lex M9f Ast Parse Print Text System Sem Gen Doc DynUtf Revie
 # 0.4.1's changelog said it did, and /usr/lib/m9 of that release held
 # no Lsp.m9: the claim had no gate.  debian/tests/compile-a-program
 # builds both now.
-LIBRARY="DynStr Io Lex M9f Ast Parse Print Text Fmt Sem Gen ExplainTab Explain \
+LIBRARY="DynStr Io Lex M9f Ast Parse Print Text Fmt Core Sem Gen ExplainTab Explain \
          Json JsonUtf Chars DynUtf Tsk Chan Jobs Sup Dict Faults Mat Math Bits Sort Seq Check Arrays Numeric NumpyExact Png Time Logger Syslog Http HttpServer OpenApi ApiSpec \
          Arrow Doc Review \
          NetCDF Grib Csv Delim Zip Pg Sparql Llm Rdf Regex Xml Hash Smtp Tcp Rsa Map Geom GeoJson Proj Tiff Stats System Frame Parquet NbCells NbShow \

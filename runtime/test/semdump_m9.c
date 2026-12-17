@@ -4,7 +4,10 @@
    --all keeps the region judgement's findings, which the twins are
    compared without.  The probe gate reads the M9 checker whole.  It
    also prints `bodies: N', the file's procedures with a body, for the
-   contortion rate (ownledger's CountBodies). */
+   contortion rate (ownledger's CountBodies).  Under --all the core reads
+   the file too, as m9c does by default, and each of its findings is a
+   diagnostic `LINE:0 kind: message' (the region walk is gone since
+   2026-12-14; the core refuses what it refused). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -79,6 +82,29 @@ static int64_t bodies (Ast_Node *root)
   return n;
 }
 
+/* core_lines prints each finding `Ctx: LINE: kind: msg' as `LINE:0 kind: msg'. */
+static void core_lines (m9_sl_UTF8 t)
+{
+  int64_t i = 0, j;
+  while (i < t.len) {
+    j = i;
+    while (j < t.len && t.p[j] != '\n') j++;
+    {
+      const uint8_t *l = t.p + i;
+      int64_t n = j - i, a;
+      for (a = 0; a + 2 < n; a++)
+        if (l[a] == ':' && l[a + 1] == ' ' && l[a + 2] >= '0' && l[a + 2] <= '9') break;
+      if (a + 2 < n) {
+        int64_t b = a + 2;
+        while (b < n && l[b] >= '0' && l[b] <= '9') b++;
+        printf ("%.*s:0 %.*s\n", (int) (b - a - 2), (const char *) l + a + 2,
+                (int) (n - b - 2 > 0 ? n - b - 2 : 0), (const char *) l + b + 2);
+      }
+    }
+    i = j + 1;
+  }
+}
+
 int main (int argc, char **argv)
 {
   m9_state err = {0};
@@ -91,11 +117,18 @@ int main (int argc, char **argv)
                           return 2; }
 
   /* Pass each root by VAR, its pool beside it (2026-10-10). */
-  for (k = first + 1; k < argc; k++)
+  Ast_Node *deps[256];
+  int nd = 0;
+  for (k = first + 1; k < argc && nd < 256; k++)
     { Ast_Node *d = parse_unit (argv[k], &err);
-      Sem_LoadFile (&d, &pool, &err); }
+      Sem_LoadFile (&d, &pool, &err);
+      deps[nd++] = d; }
   ast = parse_unit (argv[first], &err);
   Sem_LoadFile (&ast, &pool, &err);
+  if (all) {
+    Sem_SetCore (true, &err);
+    for (k = 0; k < nd; k++) Sem_ShadowFile (&deps[k], &pool, &err);
+  }
   Sem_CheckFile (&ast, &pool, &err);
   if (err.exc) { fprintf (stderr, "checker raised %s\n", err.exc->name);
                  return 3; }
@@ -105,6 +138,7 @@ int main (int argc, char **argv)
     m9_sl_UTF8 e = Sem_ErrAt (i, &err);
     if (all || !regional (e)) put (e);
   }
+  if (all && Sem_ErrCount (&err) == 0) core_lines (Sem_CoreFindings (&err));
   n = Sem_LedgerCount (&err);
   for (i = 0; i < n; i++) { printf ("ledger: "); put (Sem_LedgerAt (i, &err)); }
   if (all) printf ("bodies: %lld\n", (long long) bodies (ast));

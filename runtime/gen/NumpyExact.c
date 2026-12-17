@@ -71,7 +71,7 @@ static double NumpyExact_Calc (NumpyExact_Roll *r, int64_t minp, m9_state *err);
 
 double NumpyExact_Sum (m9_sl_F64 a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -91,7 +91,7 @@ L_ret: ;
 
 double NumpyExact_Mean (m9_sl_F64 a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -116,7 +116,7 @@ L_ret: ;
 
 void NumpyExact_ReduceAt (m9_sl_F64 a, m9_sl_I64 starts, m9_sl_F64 *out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -193,7 +193,7 @@ L_ret: ;
 
 void NumpyExact_KahanGroupMean (m9_sl_F64 v, m9_sl_I64 ids, m9_sl_F64 *out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -320,7 +320,7 @@ L_ret: ;
 
 void NumpyExact_GroupMean (m9_sl_F64 v, m9_sl_I64 ids, m9_sl_F64 *out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -425,7 +425,7 @@ L_ret: ;
 
 void NumpyExact_RollMean (m9_sl_F64 v, int64_t window, int64_t minPeriods, bool center, m9_sl_F64 *out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -567,7 +567,7 @@ L_ret: ;
 
 static double NumpyExact_Pairwise (m9_sl_F64 a, int64_t lo, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -679,7 +679,7 @@ L_ret: ;
 
 static double NumpyExact_Segment (m9_sl_F64 a, int64_t lo, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -705,7 +705,7 @@ L_ret: ;
 
 static bool NumpyExact_Neg (double x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -724,7 +724,7 @@ L_ret: ;
 
 static double NumpyExact_Prep (double x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -750,7 +750,7 @@ L_ret: ;
 
 static void NumpyExact_Add (NumpyExact_Roll *r, double val, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -800,7 +800,7 @@ L_ret: ;
 
 static void NumpyExact_Remove (NumpyExact_Roll *r, double val, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -841,7 +841,7 @@ L_ret: ;
 
 static double NumpyExact_Calc (NumpyExact_Roll *r, int64_t minp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

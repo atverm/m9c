@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Keep: a KEPT parameter cannot take a concatenation -- it dies with this frame (par 4.1); give it storage that outlives the call: a string through Text.Keep (pool, s), an allocation through NEW (pool, T) *)
+(* EXPECT: storage of this activation (a concatenation) stored into the parameter 1 of m.Keep, which keeps it *)
 (* An interpolation literal IS the concatenation it stands for, and
    has no rule of its own for storage.  So a KEPT parameter refuses
    it exactly as it refuses the chain of `+', with the same advice.

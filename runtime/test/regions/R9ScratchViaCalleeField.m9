@@ -1,0 +1,45 @@
+MODULE R9ScratchViaCalleeField ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-10 by writing a fixture for the
+   core's interpreter (docs/checker-core-plan.md, step 3;
+   docs/soundness-map-2026-12-08.md, section 4). *)
+(* Fill puts a slice of a scratch pool into a field of its caller's
+   record.  Mask is that caller: the scratch pool is its own local, and
+   it answers the field.  The pool is freed when Mask returns, and the
+   body reads the slice.  `RETURN NEW (scratch, ...)' is refused; a
+   field a callee filled from the same pool is not. *)
+IMPORT Io, Fmt ;
+TYPE Canvas = RECORD w : I64 ; mask : SLICE OF I64 END ;
+
+PROCEDURE Fill (VAR scratch: POOL ; w: I64 ; VAR c: Canvas) RAISES IndexError =
+VAR k : I64 ;
+BEGIN
+  c.w := w ;
+  c.mask := NEW (scratch, I64, w) ;
+  FOR k := 0 TO w - 1 DO c.mask[k] := 4242 + k END
+END Fill ;
+
+PROCEDURE Mask (w: I64) : SLICE OF I64 RAISES IndexError =
+VAR
+  scratch : POOL ;
+  c : Canvas ;
+BEGIN
+  Fill (scratch, w, c) ;
+  RETURN c.mask
+END Mask ;
+
+(* Churn uses the freed storage again *)
+PROCEDURE Churn () =
+VAR i : I64 ; s : STR ;
+BEGIN
+  FOR i := 0 TO 50 DO s := 'xxxxxxxxxxxxxxxx' + Fmt.I64Str (i) END
+END Churn ;
+
+VAR m : SLICE OF I64 ;
+BEGIN
+  m := Mask (40) ;
+  Churn () ;
+  Io.WriteLine (Fmt.I64Str (m[7]))
+EXCEPT
+| IndexError : Io.WriteLine ('range')
+END R9ScratchViaCalleeField.

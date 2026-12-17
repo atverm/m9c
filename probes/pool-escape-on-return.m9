@@ -1,4 +1,4 @@
-(* EXPECT: pool-interior pointer escapes its pool *)
+(* EXPECT: storage of this activation (an allocation in pool pool) answered to the caller *)
 MODULE m ;
 TYPE R = RECORD v : I64 END ;
 PROCEDURE F () : PTR R = 

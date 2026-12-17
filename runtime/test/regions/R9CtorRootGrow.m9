@@ -1,0 +1,42 @@
+MODULE R9CtorRootGrow ;
+(* This was accepted and unsafe up to m9c 0.30.1: ASan reported
+   heap-use-after-free in Json.Item.  The core interpreter found it in
+   the applications' sources on 2026-12-11 (59 calls of Json.Add and
+   Json.Set of this shape).  It is safe since the block map
+   (m9_pool_of, 2026-12-11) and is held in regions.safe. *)
+(* a local without IN holds a constructor's pooled answer; a callee grows
+   the object through the local.  The call named the frame's arena as
+   the object's pool; it asks the runtime now where the object was
+   carved. *)
+IMPORT Io, Fmt, Json ;
+VAR mp : POOL ; keep : PTR Json.Node IN mp ;
+
+PROCEDURE Build () RAISES IndexError, ValueRange, Json.TypeMismatch =
+VAR hs, nd : PTR Json.Node ; i : I64 ;
+BEGIN
+  hs := Json.NewArrIn (mp) ;
+  FOR i := 0 TO 199 DO
+    nd := Json.NewF64In (mp, 1.5) ;
+    Json.Add (hs, nd)
+  END ;
+  keep := hs
+END Build ;
+
+PROCEDURE Churn () RAISES IndexError =
+VAR i : I64 ; t : STR ; xs : SLICE OF I64 ;
+BEGIN
+  xs := NEW (I64, 4000) ;
+  FOR i := 0 TO 3999 DO xs[i] := 77777777 END ;
+  FOR i := 1 TO 50 DO t := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  Io.WriteLine (t)
+END Churn ;
+
+BEGIN
+  Build () ;
+  Churn () ;
+  Io.WriteLine (Fmt.I64Str (Json.Count (keep)) + ' ' + Fmt.Short (Json.AsF64 (Json.Item (keep, 150))))
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+| ValueRange : Io.WriteLine ("range")
+| Json.TypeMismatch : Io.WriteLine ("type")
+END R9CtorRootGrow.

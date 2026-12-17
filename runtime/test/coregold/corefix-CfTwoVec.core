@@ -1,0 +1,54 @@
+  proc CfTwoVec.Build (SLICE OF SLICE OF <u8>)
+10:    param VAR pool : POOL
+10:    param n : I64
+    local sp : POOL
+    local raw : SLICE OF SLICE OF <u8>
+    local key : SLICE OF SLICE OF <u8>
+    local out : SLICE OF SLICE OF <u8>
+    local i : I64
+16:    t1 := alloc pool sp : SLICE OF SLICE OF <u8>   ; NEW
+16:    raw := t1
+17:    t2 := alloc pool sp : SLICE OF SLICE OF <u8>   ; NEW
+17:    key := t2
+18:    t3 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+18:    out := t3
+19:    calc n (#)   ; -
+19:    i := calc # (#)   ; FOR
+19:    loop   ; FOR
+19:      if #
+20:        t4 := lit
+20:        t5 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+20:        t6 := call Text.CatUtf (sp, t4, t5) : SLICE OF <u8>   ; proc
+20:        store raw^[] := t6 : SLICE OF <u8>
+21:        t7 := load raw^[] : SLICE OF <u8>
+21:        t8 := call Text.BLen (t7) : I64   ; proc
+21:        calc t8 (#)   ; -
+21:        t9 := view raw^[] : SLICE OF <u8>   ; SLICE
+21:        t10 := call Text.KeepUtf (pool, t9) : SLICE OF <u8>   ; proc
+21:        store key^[] := t10 : SLICE OF <u8>
+22:        t11 := load key^[] : SLICE OF <u8>
+22:        store out^[] := t11 : SLICE OF <u8>
+19:      else
+19:        exit
+19:      end
+19:    endloop
+24:    return out
+  endproc
+  proc CfTwoVec.Main (<void>)
+    local p : POOL
+    local v : SLICE OF SLICE OF <u8>
+30:    t1 := call CfTwoVec.Build (p, #) : SLICE OF SLICE OF <u8>   ; proc
+30:    v := t1
+31:    t2 := load v^[] : SLICE OF <u8>
+31:    t3 := load v^[] : SLICE OF <u8>
+31:    t4 := alloc frame (t2, t3)   ; concat
+31:    call Io.WriteLineUtf (t4)   ; proc
+  endproc
+  proc CfTwoVec body (<void>)
+34:    try
+35:      call CfTwoVec.Main   ; proc
+37:    handler   ; IndexError, ValueRange
+37:      t1 := lit
+37:      call Io.WriteLineUtf (t1)   ; proc
+34:    endtry
+  endproc

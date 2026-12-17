@@ -211,7 +211,7 @@ static int64_t ZarrStore_U32At (m9_sl_BYTE b, int64_t ofs, m9_state *err);
 
 ZarrStore_Store * ZarrStore_Open (m9_sl_UTF8 url, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -351,7 +351,7 @@ L_ret: ;
 
 ZarrStore_Array * ZarrStore_OpenArray (ZarrStore_Store * s, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -792,7 +792,7 @@ L_ret: ;
 
 double ZarrStore_GetF64 (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 idx, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -801,7 +801,7 @@ double ZarrStore_GetF64 (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 idx, m
   double m9ret = 0;
   int64_t ofs = 0; (void) ofs;
   ZarrStore_ChunkBuf * p = NULL; (void) p;
-  { __typeof__(p) m9v = ZarrStore_Locate (a, a_pool, idx, &(ofs), err);
+  { __typeof__(p) m9v = ZarrStore_Locate (a, m9_pool_of ((const void *) ((*a)), a_pool), idx, &(ofs), err);
     if (err->exc) { m9ln = 860; goto L_ret; };
     p = m9v;
   }
@@ -819,7 +819,7 @@ L_ret: ;
 
 int64_t ZarrStore_GetI64 (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 idx, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -828,7 +828,7 @@ int64_t ZarrStore_GetI64 (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 idx, 
   int64_t m9ret = 0;
   int64_t ofs = 0; (void) ofs;
   ZarrStore_ChunkBuf * p = NULL; (void) p;
-  { __typeof__(p) m9v = ZarrStore_Locate (a, a_pool, idx, &(ofs), err);
+  { __typeof__(p) m9v = ZarrStore_Locate (a, m9_pool_of ((const void *) ((*a)), a_pool), idx, &(ofs), err);
     if (err->exc) { m9ln = 870; goto L_ret; };
     p = m9v;
   }
@@ -861,7 +861,7 @@ L_ret: ;
 
 m9_sl_BYTE ZarrStore_ReadChunk (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 coords, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -869,7 +869,7 @@ m9_sl_BYTE ZarrStore_ReadChunk (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64
   int32_t m9ln = 0; (void) m9ln;
   m9_sl_BYTE m9ret = {0};
   ZarrStore_ChunkBuf * p = NULL; (void) p;
-  { __typeof__(p) m9v = ZarrStore_GetChunk (a, a_pool, coords, err);
+  { __typeof__(p) m9v = ZarrStore_GetChunk (a, m9_pool_of ((const void *) ((*a)), a_pool), coords, err);
     if (err->exc) { m9ln = 755; goto L_ret; };
     p = m9v;
   }
@@ -888,7 +888,7 @@ L_ret: ;
 
 int64_t ZarrStore_Rank (ZarrStore_Array * a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -907,7 +907,7 @@ L_ret: ;
 
 int64_t ZarrStore_Extent (ZarrStore_Array * a, int64_t axis, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -932,7 +932,7 @@ L_ret: ;
 
 bool ZarrStore_HasFill (ZarrStore_Array * a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -951,7 +951,7 @@ L_ret: ;
 
 double ZarrStore_Fill (ZarrStore_Array * a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -984,7 +984,7 @@ L_ret: ;
 
 bool ZarrStore_IsStr (ZarrStore_Array * a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1003,7 +1003,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 ZarrStore_ReadStrs (m9_pool *pool, ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 coords, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1223,7 +1223,7 @@ L_ret: ;
 
 void ZarrStore_CloseArray (ZarrStore_Array * *a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1244,7 +1244,7 @@ L_ret: ;
 
 void ZarrStore_Close (ZarrStore_Store * *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1263,7 +1263,7 @@ L_ret: ;
 
 static m9_sl_UTF8 ZarrStore_CopyChars (m9_pool *pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1284,7 +1284,7 @@ L_ret: ;
 
 static bool ZarrStore_StartsWith (m9_sl_UTF8 s, m9_sl_UTF8 p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1326,7 +1326,7 @@ L_ret: ;
 
 static m9_sl_BYTE ZarrStore_Fetch (ZarrStore_Store * st, m9_pool *pool, m9_sl_UTF8 rel, int64_t maxLen, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1447,7 +1447,7 @@ L_ret: ;
 
 static int64_t ZarrStore_ItemBytes (ZarrStore_Dtype dt, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1480,7 +1480,7 @@ L_ret: ;
 
 static int64_t ZarrStore_ChunkBytes (ZarrStore_Array * *a, m9_pool *a_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1518,7 +1518,7 @@ L_ret: ;
 
 static int64_t ZarrStore_ReadDims (Json_Node * sh, m9_arr_8_int64_t *out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1566,7 +1566,7 @@ L_ret: ;
 
 static bool ZarrStore_IntFillBytes (int64_t v, int64_t w, bool signed_, m9_sl_BYTE dest, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1647,7 +1647,7 @@ L_ret: ;
 
 static int64_t ZarrStore_Sextet (uint32_t ch, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1695,7 +1695,7 @@ L_ret: ;
 
 static bool ZarrStore_BoolFill (Json_Node * fv, int64_t *b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1732,7 +1732,7 @@ L_ret: ;
 
 static bool ZarrStore_S1Fill (Json_Node * fv, int64_t *b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1807,7 +1807,7 @@ L_ret: ;
 
 static bool ZarrStore_SameCoords (ZarrStore_Array * *a, m9_pool *a_pool, ZarrStore_ChunkBuf * p, m9_sl_I64 coords, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1843,7 +1843,7 @@ L_ret: ;
 
 static void ZarrStore_Decompress (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_BYTE raw, m9_sl_BYTE dest, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1909,7 +1909,7 @@ L_ret: ;
 
 static ZarrStore_ChunkBuf * ZarrStore_Slot (ZarrStore_Array * *a, m9_pool *a_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1927,7 +1927,7 @@ static ZarrStore_ChunkBuf * ZarrStore_Slot (ZarrStore_Array * *a, m9_pool *a_poo
     if (err->exc) { m9ln = 674; goto L_ret; };
     p = m9v;
   }
-  { __typeof__(p->buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cache), ZarrStore_ChunkBytes (a, a_pool, err), err);
+  { __typeof__(p->buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cache), ZarrStore_ChunkBytes (a, m9_pool_of ((const void *) ((*a)), a_pool), err), err);
     if (err->exc) { m9ln = 675; goto L_ret; };
     p->buf = m9v;
   }
@@ -1951,7 +1951,7 @@ L_ret: ;
 
 static void ZarrStore_FillChunk (ZarrStore_Array * *a, m9_pool *a_pool, ZarrStore_ChunkBuf * *p, m9_pool *p_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2031,7 +2031,7 @@ L_ret: ;
 
 static ZarrStore_ChunkBuf * ZarrStore_GetChunk (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 coords, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2051,7 +2051,7 @@ static ZarrStore_ChunkBuf * ZarrStore_GetChunk (ZarrStore_Array * *a, m9_pool *a
   }
   { ZarrStore_ChunkBuf * q = ({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->last;
   if (q != NULL) {
-    bool m9t2 = ZarrStore_SameCoords (a, a_pool, q, coords, err);
+    bool m9t2 = ZarrStore_SameCoords (a, m9_pool_of ((const void *) ((*a)), a_pool), q, coords, err);
     if (err->exc) { m9ln = 723; goto L_ret; };
     if (m9t2) {
       err->res = m9res;
@@ -2059,7 +2059,7 @@ static ZarrStore_ChunkBuf * ZarrStore_GetChunk (ZarrStore_Array * *a, m9_pool *a
       goto L_ret;
     }
   } }
-  { __typeof__(p) m9v = ZarrStore_Slot (a, a_pool, err);
+  { __typeof__(p) m9v = ZarrStore_Slot (a, m9_pool_of ((const void *) ((*a)), a_pool), err);
     if (err->exc) { m9ln = 726; goto L_ret; };
     p = m9v;
   }
@@ -2098,7 +2098,7 @@ static ZarrStore_ChunkBuf * ZarrStore_GetChunk (ZarrStore_Array * *a, m9_pool *a
     if (err->exc) { m9ln = 736; goto L_hdl_m9t3; };
   { __typeof__(DynStr_View (d, err)) m9a22 = DynStr_View (d, err);
     if (err->exc) { m9ln = 736; goto L_hdl_m9t3; };
-  { __typeof__(m9_add_i64 (ZarrStore_ChunkBytes (a, a_pool, err), INT64_C(1024), err)) m9a23 = m9_add_i64 (ZarrStore_ChunkBytes (a, a_pool, err), INT64_C(1024), err);
+  { __typeof__(m9_add_i64 (ZarrStore_ChunkBytes (a, m9_pool_of ((const void *) ((*a)), a_pool), err), INT64_C(1024), err)) m9a23 = m9_add_i64 (ZarrStore_ChunkBytes (a, m9_pool_of ((const void *) ((*a)), a_pool), err), INT64_C(1024), err);
     if (err->exc) { m9ln = 736; goto L_hdl_m9t3; };
   { __typeof__(raw) m9v = ZarrStore_Fetch (m9a21, &(scratch), m9a22, m9a23, err);
     if (err->exc) { m9ln = 736; goto L_hdl_m9t3; };
@@ -2107,13 +2107,13 @@ static ZarrStore_ChunkBuf * ZarrStore_GetChunk (ZarrStore_Array * *a, m9_pool *a
   }
   }
   }
-  ZarrStore_Decompress (a, a_pool, raw, p->buf, err);
+  ZarrStore_Decompress (a, m9_pool_of ((const void *) ((*a)), a_pool), raw, p->buf, err);
   if (err->exc) { m9ln = 737; goto L_hdl_m9t3; };
   goto L_dn_m9t4;
 L_hdl_m9t3: ;
   if (err->exc == &ZarrStore_HttpStatus && err->i[0] == INT64_C(404)) {
     err->exc = NULL;
-    ZarrStore_FillChunk (a, a_pool, &(p), &(({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cache), err);
+    ZarrStore_FillChunk (a, m9_pool_of ((const void *) ((*a)), a_pool), &(p), &(({ __auto_type m9g = ((*a)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cache), err);
     if (err->exc) { m9ln = 740; goto L_ret; };
     goto L_dn_m9t4;
   }
@@ -2156,7 +2156,7 @@ L_ret: ;
 
 static ZarrStore_ChunkBuf * ZarrStore_Locate (ZarrStore_Array * *a, m9_pool *a_pool, m9_sl_I64 idx, int64_t *ofs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2210,7 +2210,7 @@ static ZarrStore_ChunkBuf * ZarrStore_Locate (ZarrStore_Array * *a, m9_pool *a_p
     if ((uint64_t) m9t3to - (uint64_t) d < (uint64_t) 1) break;
     d += 1;
   } }
-  { __typeof__(p) m9v = ZarrStore_GetChunk (a, a_pool, ((m9_sl_I64){ (cc).v, INT64_C(8) }), err);
+  { __typeof__(p) m9v = ZarrStore_GetChunk (a, m9_pool_of ((const void *) ((*a)), a_pool), ((m9_sl_I64){ (cc).v, INT64_C(8) }), err);
     if (err->exc) { m9ln = 780; goto L_ret; };
     p = m9v;
   }
@@ -2250,7 +2250,7 @@ L_ret: ;
 
 static double ZarrStore_PowByte (int64_t w, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2285,7 +2285,7 @@ L_ret: ;
 
 static double ZarrStore_ElemF64 (m9_sl_BYTE buf, int64_t ofs, ZarrStore_Dtype dt, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2349,7 +2349,7 @@ L_ret: ;
 
 static int64_t ZarrStore_ReadInt (m9_sl_BYTE buf, int64_t ofs, int64_t w, bool signed_, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2399,7 +2399,7 @@ L_ret: ;
 
 static int64_t ZarrStore_U32At (m9_sl_BYTE b, int64_t ofs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

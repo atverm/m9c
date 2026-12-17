@@ -1,0 +1,27 @@
+MODULE R8VarStrRoot ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found by the checker review of 2026-12-08, step 2
+   (docs/soundness-map-2026-12-08.md, section 4). *)
+(* an element of a VAR slice parameter (a module slice) filled by a callee's VAR STR with a concatenation *)
+IMPORT Io, Fmt ;
+VAR mp : POOL ; gs : SLICE OF STR ;
+PROCEDURE SetIt (VAR s: STR ; k: I64) =
+BEGIN
+  s := 'value ' + Fmt.I64Str (k)
+END SetIt ;
+PROCEDURE Outer (VAR ss: SLICE OF STR) =
+BEGIN
+  SetIt (ss[0], 41)
+END Outer ;
+PROCEDURE Churn () =
+VAR i : I64 ; t : STR ;
+BEGIN
+  FOR i := 1 TO 50 DO t := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  Io.WriteLine (t)
+END Churn ;
+BEGIN
+  gs := NEW (mp, STR, 2) ;
+  Outer (gs) ;
+  Churn () ;
+  Io.WriteLine (gs[0])
+END R8VarStrRoot.

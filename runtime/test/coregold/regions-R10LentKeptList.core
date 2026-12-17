@@ -1,0 +1,37 @@
+  proc R10LentKeptList.Hold (<void>)
+11:    param VAR KEPT box : PTR R10LentKeptList.Box   ; pool
+11:    param RO KEPT h : SLICE OF SLICE OF <u8>
+13:    store box^.h := h : SLICE OF SLICE OF <u8>   ; own
+  endproc
+  proc R10LentKeptList.Fill (<void>)
+16:    param VAR pool : POOL
+16:    param VAR KEPT box : PTR R10LentKeptList.Box   ; pool
+16:    param n : I64
+    local scratch : POOL
+    local header : SLICE OF SLICE OF <u8>
+    local text : SLICE OF <u8>
+22:    t1 := lit
+22:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+22:    t3 := alloc frame (t1, t2)   ; concat
+22:    t4 := call Text.KeepUtf (scratch, t3) : SLICE OF <u8>   ; proc
+22:    text := t4
+23:    t5 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+23:    header := t5
+24:    call R10LentKeptList.Hold ato:box,- (box, header)   ; proc
+25:    t6 := view text : SLICE OF <u8>   ; SLICE
+25:    store header^[] := t6 : SLICE OF <u8>
+  endproc
+  proc R10LentKeptList body (<void>)
+31:    try
+      global module pool : POOL
+32:      t1 := alloc pool pool : PTR R10LentKeptList.Box   ; NEW
+      global module box : PTR R10LentKeptList.Box
+32:      box := t1
+33:      call R10LentKeptList.Fill -,in:pool,- (pool, box, #)   ; proc
+34:      t2 := load box^.h[] : SLICE OF <u8>
+34:      call Io.WriteLineUtf (t2)   ; proc
+36:    handler   ; IndexError
+36:      t3 := lit
+36:      call Io.WriteLineUtf (t3)   ; proc
+31:    endtry
+  endproc

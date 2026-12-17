@@ -1,0 +1,51 @@
+MODULE CfIdxBack ;
+(* RunCell keeps two days of a local pool in an array held in its frame.
+   Each day keeps a pointer to the caller's parameters.  Grow is handed
+   a day's rows, w[m].rows, and grows them in the local pool; the rows
+   are written back into the day.  The store lands in the day, which
+   the array refers to, and nothing goes into the parameters.  Until
+   2026-12-14 the store was taken to land anywhere the array reaches,
+   the parameters included. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Params = RECORD n : I64 ; names : SLICE OF STR END ;
+  Row = RECORD v : SLICE OF F64 END ;
+  Day = RECORD pp : PTR Params ; rows : SLICE OF Row END ;
+
+PROCEDURE Grow (VAR cell: POOL ; VAR rows: SLICE OF Row ; n: I64) RAISES IndexError =
+VAR i : I64 ;
+BEGIN
+  rows := NEW (cell, Row, n) ;
+  FOR i := 0 TO n - 1 DO
+    rows[i].v := NEW (cell, F64, 2) ;
+    rows[i].v[0] := 1.0
+  END
+END Grow ;
+
+PROCEDURE RunCell (VAR KEPT pp: PTR Params) : F64 RAISES IndexError =
+VAR
+  cell : POOL ;
+  w : ARRAY 2 OF PTR Day IN cell ;
+  m : I64 ;
+BEGIN
+  FOR m := 0 TO 1 DO
+    w[m] := NEW (cell, Day) ;
+    w[m].pp := pp
+  END ;
+  FOR m := 0 TO 1 DO Grow (cell, w[m].rows, pp.n) END ;
+  RETURN w[1].rows[0].v[0] + F64 (LEN (w[0].rows))
+EXCEPT
+| ValueRange : RETURN 0.0
+END RunCell ;
+
+VAR
+  pool : POOL ;
+  pp : PTR Params IN pool ;
+  x : F64 ;
+BEGIN
+  pp := NEW (pool, Params) ;
+  pp.n := 3 ;
+  x := RunCell (pp) ;
+  IF x > 3.5 THEN Io.WriteLine ('ok ' + Fmt.I64Str (pp.n)) END
+END CfIdxBack.

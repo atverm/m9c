@@ -1,0 +1,15 @@
+(* EXPECT: storage of this activation stored into module variable last *)
+MODULE m ;
+TYPE Cell = RECORD v : I64 END ;
+VAR last : OPT PTR Cell ;
+PROCEDURE Pass (o: OPT PTR Cell ; VAR out: OPT PTR Cell) =
+BEGIN
+  out := o
+END Pass ;
+PROCEDURE Make () = VAR c : PTR Cell ; u : OPT PTR Cell ;
+BEGIN
+  c := NEW (Cell) ;
+  Pass (SOME (c), u) ;
+  last := u
+END Make ;
+END m.

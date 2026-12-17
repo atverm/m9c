@@ -1,0 +1,40 @@
+MODULE CfViewOfPiece ;
+
+(* The core's interpreter finds nothing here (coregold).  The text
+   lies in the module's pool and is a fresh object of this procedure.
+   Text.Split answers views of it, and a view of one piece is stored
+   into a table of the same pool.  The summary of Split says that its
+   answer holds what its argument is.  Read with the arguments, that
+   keeps the caller's fresh object.  On 2026-12-12 a first form
+   dropped it: the piece referred to nothing, the view of it was
+   taken for a view of the local variable, and the RETURN was found. *)
+IMPORT Io, Text ;
+TYPE Entry = RECORD name : STR END ;
+VAR
+  pool : POOL ;
+  bs : SLICE OF Entry ;
+
+PROCEDURE Bootstrap () : SLICE OF Entry RAISES IndexError =
+VAR
+  text, line, names : STR ;
+  lines : SLICE OF STR ;
+  t : SLICE OF Entry ;
+  k : I64 ;
+BEGIN
+  text := Text.Keep (pool, 'ab|cd|ef') ;
+  lines := Text.Split (text, '|') ;
+  t := NEW (pool, Entry, LEN (lines)) ;
+  FOR k := 0 TO LEN (lines) - 1 DO
+    line := lines[k] ;
+    names := SLICE (line, 0, 1) ;
+    t[k].name := names
+  END ;
+  RETURN t
+END Bootstrap ;
+
+BEGIN
+  bs := Bootstrap () ;
+  Io.WriteLine (bs[1].name)
+EXCEPT
+| IndexError : Io.WriteLine ('failed')
+END CfViewOfPiece.

@@ -1,0 +1,79 @@
+  proc CfPlaceArg.Add (<void>)
+14:    param VAR pool : POOL
+14:    param VAR l : CfPlaceArg.List   ; pool
+14:    param RO s : SLICE OF <u8>
+    local grown : SLICE OF SLICE OF <u8>
+    local i : I64
+17:    t1 := load l.n : I64
+17:    t2 := load l.items : SLICE OF SLICE OF <u8>
+17:    calc t2   ; LEN
+17:    calc t1 (#)   ; =
+17:    if #
+18:      t3 := load l.n : I64
+18:      calc # (t3)   ; *
+18:      t4 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+18:      grown := t4
+19:      t5 := load l.n : I64
+19:      calc t5 (#)   ; -
+19:      i := calc # (#)   ; FOR
+19:      loop   ; FOR
+19:        if #
+19:          t6 := load l^.items[] : SLICE OF <u8>
+19:          store grown^[] := t6 : SLICE OF <u8>
+19:        else
+19:          exit
+19:        end
+19:      endloop
+20:      store l.items := grown : SLICE OF SLICE OF <u8>
+17:    end
+22:    t7 := call Text.KeepUtf (pool, s) : SLICE OF <u8>   ; proc
+22:    t8 := load l.n : I64
+22:    store l^.items[] := t7 : SLICE OF <u8>
+23:    t9 := load l.n : I64
+23:    calc t9 (#)   ; +
+23:    store l.n := # : I64
+  endproc
+  proc CfPlaceArg.Collect (CfPlaceArg.Extra)
+26:    param VAR pool : POOL
+26:    param n : I64
+    local scratch : POOL
+    local out : CfPlaceArg.List
+    local e : CfPlaceArg.Extra
+    local i : I64
+33:    t1 := lit
+33:    t2 := call Text.KeepUtf (pool, t1) : SLICE OF <u8>   ; proc
+33:    store e.name := t2 : SLICE OF <u8>
+34:    calc n (#)   ; -
+34:    i := calc # (#)   ; FOR
+34:    loop   ; FOR
+34:      if #
+34:        t3 := lit
+34:        t4 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+34:        t5 := alloc frame (t3, t4)   ; concat
+34:        call CfPlaceArg.Add -,frame,- (scratch, out, t5)   ; proc
+34:      else
+34:        exit
+34:      end
+34:    endloop
+35:    t6 := load out.n : I64
+35:    store e.count := t6 : I64
+36:    return e
+  endproc
+  proc CfPlaceArg body (<void>)
+42:    try
+      global module mp : POOL
+43:      t1 := call CfPlaceArg.Collect (mp, #) : CfPlaceArg.Extra   ; proc
+      global module x : CfPlaceArg.Extra
+43:      x := t1
+44:      t2 := load x.name : SLICE OF <u8>
+44:      t3 := lit
+44:      t4 := alloc frame (t2, t3)   ; concat
+44:      t5 := load x.count : I64
+44:      t6 := call Fmt.I64Str (t5) : SLICE OF <u8>   ; proc
+44:      t7 := alloc frame (t4, t6)   ; concat
+44:      call Io.WriteLineUtf (t7)   ; proc
+46:    handler   ; IndexError
+46:      t8 := lit
+46:      call Io.WriteLineUtf (t8)   ; proc
+42:    endtry
+  endproc

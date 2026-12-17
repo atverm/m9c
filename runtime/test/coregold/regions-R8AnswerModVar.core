@@ -1,0 +1,21 @@
+  proc R8AnswerModVar.Get (PTR R8AnswerModVar.Node)
+    global module g : PTR R8AnswerModVar.Node
+11:    return g
+  endproc
+  proc R8AnswerModVar.Drop (<void>)
+    local r : PTR R8AnswerModVar.Node
+16:    t1 := call R8AnswerModVar.Get : PTR R8AnswerModVar.Node   ; proc
+16:    r := t1
+17:    kill r   ; DISPOSE
+  endproc
+  proc R8AnswerModVar body (<void>)
+20:    t1 := alloc own : PTR R8AnswerModVar.Node   ; NEW
+    global module g : PTR R8AnswerModVar.Node
+20:    g := t1
+21:    store g^.v := # : I64   ; own
+22:    call R8AnswerModVar.Drop   ; proc
+23:    t2 := load g^.v : I64
+23:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+23:    call Io.WriteLineUtf (t3)   ; proc
+24:    kill g   ; DISPOSE
+  endproc

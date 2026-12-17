@@ -1,0 +1,40 @@
+MODULE CfArrayVar ;
+(* PutAll fills an array of pointers handed as a VAR parameter.  ByWhole
+   hands it an array held in its frame and a node of the module's pool,
+   then stores an element in a module variable.  The node lives as long
+   as the module, so nothing is found.  The counterpart
+   corerefused/CrArrayVar hands a node of the frame instead. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Node = RECORD s : STR END ;
+  Pair = ARRAY 2 OF PTR Node ;
+
+VAR
+  mp : POOL ;
+  keep : PTR Node IN mp ;
+
+PROCEDURE PutAll (VAR a: Pair ; VAR p: PTR Node) =
+BEGIN
+  a[0] := p ;
+  a[1] := p
+END PutAll ;
+
+PROCEDURE ByWhole (n: I64) RAISES IndexError =
+VAR
+  w : Pair ;
+  f : PTR Node IN mp ;
+BEGIN
+  f := NEW (mp, Node) ;
+  f.s := 'module node' ;
+  PutAll (w, f) ;
+  keep := w[0] ;
+  Io.WriteLine (Fmt.I64Str (n))
+END ByWhole ;
+
+BEGIN
+  ByWhole (1) ;
+  Io.WriteLine (keep.s)
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfArrayVar.

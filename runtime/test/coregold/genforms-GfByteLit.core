@@ -1,0 +1,270 @@
+  proc GfByteLit.Count (SLICE OF <u8>)
+15:    param RO b : SLICE OF BYTE
+    local i : I64
+    local commas : I64
+    local digits : I64
+    local upper : I64
+    local lines : I64
+    local tabs : I64
+    local d : I64
+    local p : I64
+    local s : I64
+    local n : I64
+    local o : I64
+20:    commas := #
+20:    digits := #
+20:    upper := #
+20:    lines := #
+20:    tabs := #
+21:    d := #
+21:    p := #
+21:    s := #
+21:    n := #
+21:    o := #
+22:    calc b   ; LEN
+22:    i := calc # (#)   ; FOR
+22:    loop   ; FOR
+22:      if #
+23:        t1 := load b^[] : BYTE
+23:        t2 := lit
+23:        calc t1 (t2)   ; =
+23:        if #
+23:          calc commas (#)   ; +
+23:          commas := #
+23:        end
+24:        t3 := load b^[] : BYTE
+24:        t4 := lit
+24:        calc t3 (t4)   ; >=
+24:        if #   ; AND
+24:          t5 := lit
+24:          t6 := load b^[] : BYTE
+24:          calc t5 (t6)   ; >=
+24:        end
+24:        if #
+24:          calc digits (#)   ; +
+24:          digits := #
+24:        end
+25:        t7 := lit
+25:        t8 := load b^[] : BYTE
+25:        calc t7 (t8)   ; <=
+25:        if #   ; AND
+25:          t9 := load b^[] : BYTE
+25:          t10 := lit
+25:          calc t9 (t10)   ; <
+25:        end
+25:        if #
+25:          calc upper (#)   ; +
+25:          upper := #
+25:        end
+26:        t11 := load b^[] : BYTE
+26:        calc t11 (#)   ; =
+26:        if #
+26:          calc lines (#)   ; +
+26:          lines := #
+26:        end
+27:        t12 := load b^[] : BYTE
+27:        calc # (t12)   ; =
+27:        if #
+27:          calc tabs (#)   ; +
+27:          tabs := #
+27:        end
+28:        t13 := load b^[] : BYTE
+28:        case t13
+29:        arm
+29:          calc d (#)   ; +
+29:          d := #
+30:        arm
+30:          calc p (#)   ; +
+30:          p := #
+31:        arm
+31:          calc s (#)   ; +
+31:          s := #
+32:        arm
+32:          calc n (#)   ; +
+32:          n := #
+33:        arm   ; ELSE
+33:          calc o (#)   ; +
+33:          o := #
+28:        endcase
+22:      else
+22:        exit
+22:      end
+22:    endloop
+36:    t14 := lit
+36:    t15 := call Fmt.I64Str (commas) : SLICE OF <u8>   ; proc
+36:    t16 := alloc frame (t14, t15)   ; concat
+36:    t17 := lit
+36:    t18 := alloc frame (t16, t17)   ; concat
+36:    t19 := call Fmt.I64Str (digits) : SLICE OF <u8>   ; proc
+36:    t20 := alloc frame (t18, t19)   ; concat
+37:    t21 := lit
+36:    t22 := alloc frame (t20, t21)   ; concat
+37:    t23 := call Fmt.I64Str (upper) : SLICE OF <u8>   ; proc
+37:    t24 := alloc frame (t22, t23)   ; concat
+37:    t25 := lit
+37:    t26 := alloc frame (t24, t25)   ; concat
+37:    t27 := call Fmt.I64Str (lines) : SLICE OF <u8>   ; proc
+37:    t28 := alloc frame (t26, t27)   ; concat
+38:    t29 := lit
+37:    t30 := alloc frame (t28, t29)   ; concat
+38:    t31 := call Fmt.I64Str (tabs) : SLICE OF <u8>   ; proc
+38:    t32 := alloc frame (t30, t31)   ; concat
+38:    t33 := lit
+38:    t34 := alloc frame (t32, t33)   ; concat
+38:    t35 := call Fmt.I64Str (d) : SLICE OF <u8>   ; proc
+38:    t36 := alloc frame (t34, t35)   ; concat
+39:    t37 := lit
+38:    t38 := alloc frame (t36, t37)   ; concat
+39:    t39 := call Fmt.I64Str (p) : SLICE OF <u8>   ; proc
+39:    t40 := alloc frame (t38, t39)   ; concat
+39:    t41 := lit
+39:    t42 := alloc frame (t40, t41)   ; concat
+39:    t43 := call Fmt.I64Str (s) : SLICE OF <u8>   ; proc
+39:    t44 := alloc frame (t42, t43)   ; concat
+39:    t45 := lit
+39:    t46 := alloc frame (t44, t45)   ; concat
+39:    t47 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+39:    t48 := alloc frame (t46, t47)   ; concat
+40:    t49 := lit
+39:    t50 := alloc frame (t48, t49)   ; concat
+40:    t51 := call Fmt.I64Str (o) : SLICE OF <u8>   ; proc
+40:    t52 := alloc frame (t50, t51)   ; concat
+36:    return t52
+  endproc
+  proc GfByteLit.Named (SLICE OF <u8>)
+53:    param RO b : SLICE OF BYTE
+    local i : I64
+    local commas : I64
+    local digits : I64
+    local lines : I64
+    local d : I64
+    local p : I64
+    local n : I64
+56:    commas := #
+56:    digits := #
+56:    lines := #
+56:    d := #
+56:    p := #
+56:    n := #
+57:    calc b   ; LEN
+57:    i := calc # (#)   ; FOR
+57:    loop   ; FOR
+57:      if #
+58:        t1 := load b^[] : BYTE
+        global const Comma : 
+58:        calc t1 (Comma)   ; =
+58:        if #
+58:          calc commas (#)   ; +
+58:          commas := #
+58:        end
+59:        t2 := load b^[] : BYTE
+        global const Zero : 
+59:        calc Zero (t2)   ; <=
+59:        if #   ; AND
+59:          t3 := load b^[] : BYTE
+          global const Nine : 
+59:          calc t3 (Nine)   ; <=
+59:        end
+59:        if #
+59:          calc digits (#)   ; +
+59:          digits := #
+59:        end
+60:        t4 := load b^[] : BYTE
+        global const Lf : 
+60:        calc Lf (t4)   ; =
+60:        if #
+60:          calc lines (#)   ; +
+60:          lines := #
+60:        end
+61:        t5 := load b^[] : BYTE
+61:        case t5
+62:        arm
+62:          calc d (#)   ; +
+62:          d := #
+63:        arm
+63:          calc p (#)   ; +
+63:          p := #
+64:        arm
+64:          calc n (#)   ; +
+64:          n := #
+65:        arm   ; ELSE
+61:        endcase
+57:      else
+57:        exit
+57:      end
+57:    endloop
+68:    t6 := lit
+68:    t7 := call Fmt.I64Str (commas) : SLICE OF <u8>   ; proc
+68:    t8 := alloc frame (t6, t7)   ; concat
+68:    t9 := lit
+68:    t10 := alloc frame (t8, t9)   ; concat
+68:    t11 := call Fmt.I64Str (digits) : SLICE OF <u8>   ; proc
+68:    t12 := alloc frame (t10, t11)   ; concat
+68:    t13 := lit
+68:    t14 := alloc frame (t12, t13)   ; concat
+68:    t15 := call Fmt.I64Str (lines) : SLICE OF <u8>   ; proc
+68:    t16 := alloc frame (t14, t15)   ; concat
+69:    t17 := lit
+68:    t18 := alloc frame (t16, t17)   ; concat
+69:    t19 := call Fmt.I64Str (d) : SLICE OF <u8>   ; proc
+69:    t20 := alloc frame (t18, t19)   ; concat
+69:    t21 := lit
+69:    t22 := alloc frame (t20, t21)   ; concat
+69:    t23 := call Fmt.I64Str (p) : SLICE OF <u8>   ; proc
+69:    t24 := alloc frame (t22, t23)   ; concat
+69:    t25 := lit
+69:    t26 := alloc frame (t24, t25)   ; concat
+69:    t27 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+69:    t28 := alloc frame (t26, t27)   ; concat
+68:    return t28
+  endproc
+  proc GfByteLit.First (SLICE OF <u8>)
+72:    param RO b : SLICE OF BYTE
+74:    t1 := load b^[] : BYTE
+74:    t2 := lit
+74:    calc t1 (t2)   ; #
+74:    if #   ; AND
+74:      t3 := lit
+74:      t4 := load b^[] : BYTE
+74:      calc t3 (t4)   ; #
+74:    end
+74:    if #
+74:      t5 := lit
+74:      return t5
+74:    end
+75:    t6 := lit
+75:    return t6
+  endproc
+  proc GfByteLit.Run (<void>)
+    local s : SLICE OF <u8>
+81:    t1 := lit
+81:    t2 := alloc frame (t1, #)   ; concat
+81:    t3 := lit
+81:    t4 := alloc frame (t2, t3)   ; concat
+81:    t5 := alloc frame (t4, #)   ; concat
+81:    t6 := lit
+81:    t7 := alloc frame (t5, t6)   ; concat
+81:    t8 := alloc frame (t7, #)   ; concat
+81:    s := t8
+82:    t9 := view s : SLICE OF BYTE   ; OCTETS
+82:    t10 := call GfByteLit.Count (t9) : SLICE OF <u8>   ; proc
+82:    t11 := lit
+82:    t12 := alloc frame (t10, t11)   ; concat
+82:    t13 := view s : SLICE OF BYTE   ; OCTETS
+82:    t14 := call GfByteLit.First (t13) : SLICE OF <u8>   ; proc
+82:    t15 := alloc frame (t12, t14)   ; concat
+82:    t16 := lit
+82:    t17 := alloc frame (t15, t16)   ; concat
+82:    t18 := view s : SLICE OF BYTE   ; OCTETS
+82:    t19 := call GfByteLit.Named (t18) : SLICE OF <u8>   ; proc
+82:    t20 := alloc frame (t17, t19)   ; concat
+82:    call Io.WriteLineUtf (t20)   ; proc
+  endproc
+  proc GfByteLit body (<void>)
+85:    try
+86:      call GfByteLit.Run   ; proc
+88:    handler   ; IndexError
+88:      t1 := lit
+88:      call Io.WriteLineUtf (t1)   ; proc
+85:    endtry
+  endproc

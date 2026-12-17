@@ -1,0 +1,100 @@
+  proc R9KeptViaLocalStr.Push (<void>)
+20:    param VAR pool : POOL
+20:    param VAR list : SLICE OF SLICE OF <u8>
+20:    param RO KEPT v : SLICE OF <u8>
+    local bigger : SLICE OF SLICE OF <u8>
+    local i : I64
+26:    calc list   ; LEN
+26:    t1 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+26:    bigger := t1
+27:    calc list   ; LEN
+27:    i := calc # (#)   ; FOR
+27:    loop   ; FOR
+27:      if #
+27:        t2 := load list^[] : SLICE OF <u8>
+27:        store bigger^[] := t2 : SLICE OF <u8>
+27:      else
+27:        exit
+27:      end
+27:    endloop
+28:    calc list   ; LEN
+28:    store bigger^[] := v : SLICE OF <u8>
+29:    list := bigger
+  endproc
+  proc R9KeptViaLocalStr.TakeList (<void>)
+32:    param VAR pool : POOL
+32:    param RO val : SLICE OF <u8>
+32:    param VAR list : SLICE OF SLICE OF <u8>
+    local v : SLICE OF <u8>
+    local item : SLICE OF <u8>
+    local part : SLICE OF <u8>
+    local parts : SLICE OF SLICE OF <u8>
+38:    item := val
+38:    call R9KeptViaLocalStr.Push (pool, list, item)   ; proc
+  endproc
+  proc R9KeptViaLocalStr.TakeKey (<void>)
+41:    param VAR pool : POOL
+41:    param RO val : SLICE OF <u8>
+41:    param VAR p : R9KeptViaLocalStr.Params   ; pool
+44:    t1 := load p.specs : SLICE OF SLICE OF <u8>
+44:    call R9KeptViaLocalStr.TakeList (pool, val, t1)   ; proc
+44:    store p.specs := t1 : SLICE OF SLICE OF <u8>   ; VAR
+  endproc
+  proc R9KeptViaLocalStr.Fill (<void>)
+47:    param VAR pool : POOL
+47:    param n : I64
+47:    param VAR p : R9KeptViaLocalStr.Params   ; pool
+    local val : SLICE OF <u8>
+52:    t1 := lit
+52:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+52:    t3 := alloc frame (t1, t2)   ; concat
+52:    t4 := lit
+52:    t5 := alloc frame (t3, t4)   ; concat
+52:    calc n (#)   ; +
+52:    t6 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+52:    t7 := alloc frame (t5, t6)   ; concat
+52:    val := t7
+53:    call R9KeptViaLocalStr.TakeKey -,-,of:p (pool, val, p)   ; proc
+  endproc
+  proc R9KeptViaLocalStr.Noise (I64)
+56:    param n : I64
+    local s : SLICE OF <u8>
+    local i : I64
+61:    t1 := lit
+61:    s := t1
+62:    i := calc # (n)   ; FOR
+62:    loop   ; FOR
+62:      if #
+62:        t2 := lit
+62:        t3 := alloc frame (s, t2)   ; concat
+62:        s := t3
+62:      else
+62:        exit
+62:      end
+62:    endloop
+63:    t4 := call Text.BLen (s) : I64   ; proc
+63:    return t4
+  endproc
+  proc R9KeptViaLocalStr body (<void>)
+69:    try
+70:      t1 := lit
+      global module p : R9KeptViaLocalStr.Params
+70:      store p.hashId := t1 : SLICE OF <u8>
+      global module pool : POOL
+71:      t2 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+71:      store p.specs := t2 : SLICE OF SLICE OF <u8>
+72:      call R9KeptViaLocalStr.Fill -,-,module (pool, #, p)   ; proc
+73:      t3 := call R9KeptViaLocalStr.Noise (#) : I64   ; proc
+73:      t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+73:      call Io.WriteLineUtf (t4)   ; proc
+74:      t5 := load p.hashId : SLICE OF <u8>
+74:      t6 := lit
+74:      t7 := alloc frame (t5, t6)   ; concat
+74:      t8 := load p^.specs[] : SLICE OF <u8>
+74:      t9 := alloc frame (t7, t8)   ; concat
+74:      call Io.WriteLineUtf (t9)   ; proc
+76:    handler   ; IndexError
+76:      t10 := lit
+76:      call Io.WriteLineUtf (t10)   ; proc
+69:    endtry
+  endproc

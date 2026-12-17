@@ -1,0 +1,5 @@
+  proc GfFsB.Set (<void>)
+21:    param VAR p : GfFsA.Params   ; pool
+23:    t1 := load GfFsA.Input.Cf : GfFsA.Input
+23:    store p.input := t1 : GfFsA.Input
+  endproc

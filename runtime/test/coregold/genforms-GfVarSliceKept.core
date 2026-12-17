@@ -1,0 +1,25 @@
+  proc GfVarSliceKept.P (<void>)
+9:    param VAR v : SLICE OF SLICE OF <u8>
+  endproc
+  proc GfVarSliceKept.Open (<void>)
+    local entries : SLICE OF SLICE OF <u8>
+    global module pool : POOL
+15:    t1 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+    global module names : SLICE OF SLICE OF <u8>
+15:    names := t1
+16:    t2 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+16:    entries := t2
+17:    call GfVarSliceKept.P (entries)   ; proc
+18:    t3 := load entries^[] : SLICE OF <u8>
+18:    store names^[] := t3 : SLICE OF <u8>
+  endproc
+  proc GfVarSliceKept body (<void>)
+20:    try
+21:      call GfVarSliceKept.Open   ; proc
+22:      t1 := lit
+22:      call Io.WriteLineUtf (t1)   ; proc
+24:    handler   ; IndexError
+      global module names : SLICE OF SLICE OF <u8>
+24:      names := names
+20:    endtry
+  endproc

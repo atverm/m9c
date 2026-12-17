@@ -1,0 +1,98 @@
+  proc GfUnsetModVar.Module (SLICE OF <u8>)
+23:    try
+      global module g : PTR GfUnsetModVar.Node
+24:      t1 := load g^.n : I64
+24:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+24:      return t2
+26:    handler   ; IndexError
+26:      i := load <exc>.0 : I64   ; handler
+26:      len := load <exc>.1 : I64   ; handler
+26:      t3 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+26:      t4 := lit
+26:      t5 := alloc frame (t3, t4)   ; concat
+26:      t6 := call Fmt.I64Str (len) : SLICE OF <u8>   ; proc
+26:      t7 := alloc frame (t5, t6)   ; concat
+26:      return t7
+23:    endtry
+  endproc
+  proc GfUnsetModVar.Copied (SLICE OF <u8>)
+    local q : PTR GfUnsetModVar.Node
+31:    try
+      global module g : PTR GfUnsetModVar.Node
+32:      q := g
+33:      t1 := lit
+33:      return t1
+35:    handler   ; IndexError
+35:      i := load <exc>.0 : I64   ; handler
+35:      len := load <exc>.1 : I64   ; handler
+35:      t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+35:      t3 := lit
+35:      t4 := alloc frame (t2, t3)   ; concat
+35:      t5 := call Fmt.I64Str (len) : SLICE OF <u8>   ; proc
+35:      t6 := alloc frame (t4, t5)   ; concat
+35:      return t6
+31:    endtry
+  endproc
+  proc GfUnsetModVar.Fill (I64)
+38:    param VAR p : PTR GfUnsetModVar.Node   ; pool
+38:    param set : BOOL
+40:    if set
+40:      t1 := alloc frame : PTR GfUnsetModVar.Node   ; NEW
+40:      p := t1
+40:      store p^.n := # : I64   ; own
+40:    end
+41:    t2 := load p^.n : I64
+41:    return t2
+  endproc
+  proc GfUnsetModVar.ViaVar (SLICE OF <u8>)
+45:    try
+      global module g : PTR GfUnsetModVar.Node
+46:      t1 := call GfUnsetModVar.Fill module,- (g, #) : I64   ; proc
+46:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+46:      return t2
+48:    handler   ; IndexError
+48:      i := load <exc>.0 : I64   ; handler
+48:      len := load <exc>.1 : I64   ; handler
+48:      t3 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+48:      t4 := lit
+48:      t5 := alloc frame (t3, t4)   ; concat
+48:      t6 := call Fmt.I64Str (len) : SLICE OF <u8>   ; proc
+48:      t7 := alloc frame (t5, t6)   ; concat
+48:      return t7
+45:    endtry
+  endproc
+  proc GfUnsetModVar.Set (SLICE OF <u8>)
+52:    try
+      global module h : PTR GfUnsetModVar.Node
+53:      t1 := call GfUnsetModVar.Fill module,- (h, #) : I64   ; proc
+53:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+53:      t3 := lit
+53:      t4 := alloc frame (t2, t3)   ; concat
+53:      return t4
+55:    handler   ; IndexError
+55:      i := load <exc>.0 : I64   ; handler
+55:      len := load <exc>.1 : I64   ; handler
+55:      t5 := lit
+55:      return t5
+52:    endtry
+  endproc
+  proc GfUnsetModVar body (<void>)
+59:    t1 := lit
+59:    t2 := call GfUnsetModVar.Module : SLICE OF <u8>   ; proc
+59:    t3 := alloc frame (t1, t2)   ; concat
+59:    t4 := lit
+59:    t5 := alloc frame (t3, t4)   ; concat
+59:    t6 := call GfUnsetModVar.Copied : SLICE OF <u8>   ; proc
+59:    t7 := alloc frame (t5, t6)   ; concat
+60:    t8 := lit
+59:    t9 := alloc frame (t7, t8)   ; concat
+60:    t10 := call GfUnsetModVar.ViaVar : SLICE OF <u8>   ; proc
+60:    t11 := alloc frame (t9, t10)   ; concat
+60:    t12 := lit
+60:    t13 := alloc frame (t11, t12)   ; concat
+60:    t14 := call GfUnsetModVar.Set : SLICE OF <u8>   ; proc
+60:    t15 := alloc frame (t13, t14)   ; concat
+    global module out : SLICE OF <u8>
+59:    out := t15
+61:    call Io.WriteLineUtf (out)   ; proc
+  endproc

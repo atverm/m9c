@@ -1,0 +1,8 @@
+  proc GfConstCharAssign body (<void>)
+    global module c : CHAR
+    global const A : 
+14:    c := A
+15:    t1 := lit
+15:    t2 := alloc frame (t1, c)   ; concat
+15:    call Io.WriteLineUtf (t2)   ; proc
+  endproc

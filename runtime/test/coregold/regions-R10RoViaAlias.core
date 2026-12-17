@@ -1,0 +1,32 @@
+  proc R10RoViaAlias.Swap (<void>)
+15:    param VAR b : PTR R10RoViaAlias.Box   ; pool
+15:    param RO KEPT v : SLICE OF I64
+17:    store b^.buf := v : SLICE OF I64   ; own
+  endproc
+  proc R10RoViaAlias.Run (I64)
+20:    param VAR pool : POOL
+20:    param RO KEPT v : SLICE OF I64
+    local b : PTR R10RoViaAlias.Box   ; IN pool
+    local q : PTR R10RoViaAlias.Box   ; IN pool
+23:    t1 := alloc pool pool : PTR R10RoViaAlias.Box   ; NEW
+23:    b := t1
+24:    t2 := alloc pool pool : SLICE OF I64   ; NEW
+24:    store b^.buf := t2 : SLICE OF I64   ; own
+25:    q := b
+26:    call R10RoViaAlias.Swap in:pool,- (q, v)   ; proc
+27:    store b^.buf[] := # : I64
+28:    t3 := load b^.buf[] : I64
+28:    return t3
+  endproc
+  proc R10RoViaAlias body (<void>)
+33:    try
+      global module mpool : POOL
+      global const Primes : 
+34:      t1 := call R10RoViaAlias.Run (mpool, Primes) : I64   ; proc
+34:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+34:      call Io.WriteLineUtf (t2)   ; proc
+36:    handler   ; IndexError
+36:      t3 := lit
+36:      call Io.WriteLineUtf (t3)   ; proc
+33:    endtry
+  endproc

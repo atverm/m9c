@@ -1,0 +1,81 @@
+  proc GfRoByRef.Both (I64)
+21:    param RO a : GfRoByRef.R
+21:    param VAR b : GfRoByRef.R
+23:    store b.n := # : I64
+24:    t1 := load a.n : I64
+24:    return t1
+  endproc
+  proc GfRoByRef.Global (I64)
+27:    param RO a : GfRoByRef.R
+    global module g : GfRoByRef.R
+29:    store g.n := # : I64
+30:    t1 := load a.n : I64
+30:    return t1
+  endproc
+  proc GfRoByRef.Sum (F64)
+33:    param RO v : ARRAY 3 OF F64
+35:    t1 := load v[] : F64
+35:    t2 := load v[] : F64
+35:    calc t1 (t2)   ; +
+35:    t3 := load v[] : F64
+35:    calc # (t3)   ; +
+35:    return #
+  endproc
+  proc GfRoByRef.Outer (F64)
+38:    param RO v : ARRAY 3 OF F64
+40:    t1 := call GfRoByRef.Sum (v) : F64   ; proc
+40:    return t1
+  endproc
+  proc GfRoByRef.Mk (GfRoByRef.R)
+43:    param n : I64
+    local r : GfRoByRef.R
+46:    store r.n := n : I64
+47:    return r
+  endproc
+  proc GfRoByRef.Get (I64)
+50:    param RO a : GfRoByRef.R
+52:    t1 := load a.n : I64
+52:    return t1
+  endproc
+  proc GfRoByRef.Run (<void>)
+    local x : GfRoByRef.R
+    local v : ARRAY 3 OF F64
+    local h : GfRoByRef.H
+61:    store x.n := # : I64
+62:    t1 := lit
+62:    t2 := call GfRoByRef.Both (x, x) : I64   ; proc
+62:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+62:    t4 := alloc frame (t1, t3)   ; concat
+62:    call Io.WriteUtf (t4)   ; proc
+    global module g : GfRoByRef.R
+63:    store g.n := # : I64
+64:    t5 := lit
+64:    t6 := call GfRoByRef.Global (g) : I64   ; proc
+64:    t7 := call Fmt.I64Str (t6) : SLICE OF <u8>   ; proc
+64:    t8 := alloc frame (t5, t7)   ; concat
+64:    call Io.WriteUtf (t8)   ; proc
+65:    store v[] := # : F64
+65:    store v[] := # : F64
+65:    store v[] := # : F64
+66:    t9 := lit
+66:    t10 := call GfRoByRef.Outer (v) : F64   ; proc
+66:    t11 := call Fmt.Short (t10) : SLICE OF <u8>   ; proc
+66:    t12 := alloc frame (t9, t11)   ; concat
+66:    call Io.WriteUtf (t12)   ; proc
+67:    store h.v[] := # : F64
+68:    t13 := lit
+68:    t14 := load h.v : ARRAY 3 OF F64
+68:    t15 := call GfRoByRef.Sum (t14) : F64   ; proc
+68:    t16 := call Fmt.Short (t15) : SLICE OF <u8>   ; proc
+68:    t17 := alloc frame (t13, t16)   ; concat
+68:    call Io.WriteUtf (t17)   ; proc
+69:    t18 := lit
+69:    t19 := call GfRoByRef.Mk (#) : GfRoByRef.R   ; proc
+69:    t20 := call GfRoByRef.Get (t19) : I64   ; proc
+69:    t21 := call Fmt.I64Str (t20) : SLICE OF <u8>   ; proc
+69:    t22 := alloc frame (t18, t21)   ; concat
+69:    call Io.WriteLineUtf (t22)   ; proc
+  endproc
+  proc GfRoByRef body (<void>)
+73:    call GfRoByRef.Run   ; proc
+  endproc

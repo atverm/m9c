@@ -1,0 +1,59 @@
+  proc GfReturnRows.Fill (SLICE OF SLICE OF SLICE OF <u8>)
+14:    param VAR pool : POOL
+14:    param RO stamps : SLICE OF SLICE OF <u8>
+14:    param m : I64
+    local rows : SLICE OF SLICE OF SLICE OF <u8>
+    local row : SLICE OF SLICE OF <u8>
+    local r : I64
+    local i : I64
+20:    calc stamps   ; LEN
+20:    t1 := alloc pool pool : SLICE OF SLICE OF SLICE OF <u8>   ; NEW
+20:    rows := t1
+21:    calc stamps   ; LEN
+21:    r := calc # (#)   ; FOR
+21:    loop   ; FOR
+21:      if #
+22:        t2 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+22:        row := t2
+23:        calc m (#)   ; -
+23:        i := calc # (#)   ; FOR
+23:        loop   ; FOR
+23:          if #
+23:            t3 := load stamps^[] : SLICE OF <u8>
+23:            store row^[] := t3 : SLICE OF <u8>
+23:          else
+23:            exit
+23:          end
+23:        endloop
+24:        store rows^[] := row : SLICE OF SLICE OF <u8>
+21:      else
+21:        exit
+21:      end
+21:    endloop
+26:    t4 := call Fmt.I64Str (m) : SLICE OF <u8>   ; proc
+26:    calc m (#)   ; -
+26:    store rows^[][] := t4 : SLICE OF <u8>
+27:    return rows
+  endproc
+  proc GfReturnRows body (<void>)
+33:    try
+      global module pool : POOL
+34:      t1 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+      global module s : SLICE OF SLICE OF <u8>
+34:      s := t1
+35:      t2 := lit
+35:      store s^[] := t2 : SLICE OF <u8>
+35:      t3 := lit
+35:      store s^[] := t3 : SLICE OF <u8>
+36:      t4 := call GfReturnRows.Fill (pool, s, #) : SLICE OF SLICE OF SLICE OF <u8>   ; proc
+      global module t : SLICE OF SLICE OF SLICE OF <u8>
+36:      t := t4
+37:      t5 := load t^[][] : SLICE OF <u8>
+37:      t6 := load t^[][] : SLICE OF <u8>
+37:      t7 := alloc frame (t5, t6)   ; concat
+37:      call Io.WriteLineUtf (t7)   ; proc
+39:    handler   ; IndexError
+39:      t8 := lit
+39:      call Io.WriteLineUtf (t8)   ; proc
+33:    endtry
+  endproc

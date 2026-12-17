@@ -58,7 +58,7 @@ static m9_sl_UTF8 Concat_Point (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err);
 
 static m9_sl_UTF8 Concat_Greeting (m9_sl_UTF8 who, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -79,7 +79,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Concat_Point (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

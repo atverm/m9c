@@ -1,0 +1,39 @@
+MODULE CfClientPool ;
+(* A client of the module lives in a module pool.  Fetch sends each
+   request with the pool of its caller Once, and that frame ends after
+   the request.  The client keeps the host, the connection's buffer
+   and the cookies in its own pool.  So nothing of the frame's pool is
+   left in it when Once returns.  No server answers on port 9: the
+   request fails and the program says so. *)
+IMPORT Io, Http ;
+
+VAR
+  mpool : POOL ;
+  cl : PTR Http.Client IN mpool ;
+
+PROCEDURE Fetch (VAR p: POOL ; RO url: STR) : I64 RAISES ValueRange =
+VAR
+  status : I64 ;
+  rh : STR ;
+  none, body : SLICE OF BYTE ;
+BEGIN
+  body := Http.Send (p, cl, 'GET', url, '', none, 1000, status, rh) ;
+  RETURN status + LEN (body)
+EXCEPT
+| Http.TransportError (m) : RETURN 0
+END Fetch ;
+
+PROCEDURE Once (RO url: STR) : I64 RAISES ValueRange =
+VAR p : POOL ;
+BEGIN
+  RETURN Fetch (p, url)
+END Once ;
+
+BEGIN
+  cl := Http.NewClient (mpool) ;
+  IF Once ('http://127.0.0.1:9/') + Once ('http://127.0.0.1:9/a') = 0 THEN
+    Io.WriteLine ('no answer')
+  END
+EXCEPT
+| ValueRange : Io.WriteLine ('fault')
+END CfClientPool.

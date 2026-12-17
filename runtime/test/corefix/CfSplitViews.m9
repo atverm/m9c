@@ -1,0 +1,38 @@
+MODULE CfSplitViews ;
+
+(* The core's interpreter finds nothing here (coregold).  Text.Split
+   answers a vector of its frame whose pieces are views of the text
+   it was given.  The text lies in the caller's pool, so a piece
+   stored into the table lives as long as the table.  The summary of
+   a procedure says what its answer holds apart from where the answer
+   lies.  regions/R9SplitFrame.m9 is the unsafe counterpart. *)
+IMPORT Io, Text ;
+TYPE
+  Column = RECORD name : STR ; group : STR END ;
+  Table = RECORD cols : SLICE OF Column ; n : I64 END ;
+VAR
+  pool : POOL ;
+  tab : Table ;
+
+PROCEDURE Read (VAR pool: POOL ; RO text: STR ; VAR t: Table) RAISES IndexError =
+VAR
+  names : SLICE OF STR ;
+  line : STR ;
+  j : I64 ;
+BEGIN
+  line := Text.Keep (pool, text) ;
+  names := Text.Split (line, ',') ;
+  t.n := LEN (names) ;
+  t.cols := NEW (pool, Column, t.n) ;
+  FOR j := 0 TO t.n - 1 DO
+    t.cols[j].name := Text.Trim (names[j]) ;
+    t.cols[j].group := names[j]
+  END
+END Read ;
+
+BEGIN
+  Read (pool, 'a, b ,c', tab) ;
+  Io.WriteLine (tab.cols[1].name + tab.cols[2].group)
+EXCEPT
+| IndexError : Io.WriteLine ('failed')
+END CfSplitViews.

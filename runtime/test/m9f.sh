@@ -153,7 +153,7 @@ n=$( cd "$P" && "$M9C" --check Brk.m9f 2>&1 | grep -c 'a line break here was rea
 
 # Probe parity.  norm drops the file name and the column, and the
 # summary line's file name.
-norm () { sed -E 's/^[^ ]*\.m9f?:([0-9]+):[0-9]+:/\1:/; s/ errors in .*$/ errors/'; }
+norm () { sed -E 's/^[^ ]*\.m9f?:([0-9]+):[0-9]+:/\1:/; s/ errors in .*$/ errors/; s/ core findings in .*$/ core findings/'; }
 Q=$W/probes
 mkdir "$Q"
 np=0

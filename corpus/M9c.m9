@@ -108,6 +108,13 @@ VAR
                              beside the file it is editing -- the
                              generated-header-shadows trap, armed by
                              every keystroke *)
+  doCore    : BOOL ;      (* --core : --check, and then the file's
+                             procedures as the core's operations, on
+                             stdout; the forms not lowered on stderr *)
+  coreRefuse : BOOL ;     (* the core's findings refuse the program, in
+                             every mode: the default since 2026-12-14 *)
+  coreKeep : BOOL ;       (* --no-core-refuse : the core's findings
+                             refuse nothing *)
   doReview  : BOOL ;      (* --review : --check, and then the page of
                              what was proved and what a person
                              decided, on stdout.  Only for a program
@@ -257,7 +264,7 @@ CONST
      compiler is the one artifact that cannot read its own package
      version, and a generated file would drag the build system into
      the bootstrap. *)
-  Version = '0.30.1' ;
+  Version = '0.31.0' ;
   (* StdInclude is where its runtime lives, which --help quotes so
      that the example a user copies out of it actually compiles. *)
   StdInclude = '/usr/include/m9' ;
@@ -321,6 +328,21 @@ BEGIN
   DynStr.Append (d, c) ;
   Io.ErrLine (DynStr.ViewIn (pool, d))
 END DiagN ;
+
+(* LineCount answers how many lines a text of findings holds: one per
+   line feed, and one for a last line without it. *)
+PROCEDURE LineCount (RO t: UTF) : I64 =
+VAR i, n : I64 ;
+BEGIN
+  n := 0 ;
+  FOR i := 0 TO Text.BLen (t) - 1 DO
+    IF Text.BIs (t, i, 0AC) THEN n := n + 1 END
+  END ;
+  IF Text.BLen (t) > 0 AND NOT Text.BIs (t, Text.BLen (t) - 1, 0AC) THEN n := n + 1 END ;
+  RETURN n
+EXCEPT
+| IndexError : RETURN n
+END LineCount ;
 
 (* Diag2 writes FILE:LINE:COL: what: message.  The parser's errors
    carry a column where the generator's carry only a line, because a
@@ -2473,6 +2495,14 @@ BEGIN
   Io.WriteLine ('  --review         --check, then print the review page:') ;
   Io.WriteLine ('                   what was proved, what a person') ;
   Io.WriteLine ('                   decided, what is trusted') ;
+  Io.WriteLine ('  --core           --check, then print each procedure as') ;
+  Io.WriteLine ('                   the operations the memory checker is to') ;
+  Io.WriteLine ('                   read (docs/checker-core-plan.md); the') ;
+  Io.WriteLine ('                   forms not lowered go to stderr') ;
+  Io.WriteLine ('  --core-refuse    the default: the core reads the program') ;
+  Io.WriteLine ('                   too, and each of its findings refuses it') ;
+  Io.WriteLine ('  --no-core-refuse the core refuses nothing (the old') ;
+  Io.WriteLine ('                   checker alone; docs/checker-core-plan.md)') ;
   Io.WriteLine ('  --doc            write NAME.md, the DEFINITION') ;
   Io.WriteLine ('                   module as documentation, and') ;
   Io.WriteLine ('                   nothing else') ;
@@ -2766,6 +2796,18 @@ BEGIN
          exists, and nothing is written beside it. *)
       doReview := TRUE ;
       doCheck := TRUE
+    ELSIF Text.Eq (a, '--core-refuse') THEN
+      (* The core reads every program, and a finding refuses it like
+         a checker's error.  The checker runs first, as with --core.
+         It is the default; the flag stays for scripts that name it. *)
+      coreRefuse := TRUE
+    ELSIF Text.Eq (a, '--no-core-refuse') THEN
+      coreKeep := TRUE
+    ELSIF Text.Eq (a, '--core') THEN
+      (* It implies --check too: the core is of a program the checker
+         accepts (docs/checker-core-plan.md, step 1). *)
+      doCore := TRUE ;
+      doCheck := TRUE
     ELSIF Text.Eq (a, '--doc') THEN
       doDoc := TRUE
     ELSIF Text.Eq (a, '--json') THEN
@@ -2917,6 +2959,8 @@ BEGIN
           Text.Eq (a, '--doc') OR Text.Eq (a, '-g') OR
           Text.Eq (a, '--json') OR Text.Eq (a, '--check') OR
           Text.Eq (a, '--review') OR Text.Eq (a, '--to-m9f') OR
+          Text.Eq (a, '--core') OR Text.Eq (a, '--core-refuse') OR
+          Text.Eq (a, '--no-core-refuse') OR
           Text.Eq (a, '--make') OR
           Text.Eq (a, '--show') OR Text.Eq (a, '--type-of') OR
           Text.Eq (a, '--no-unsafe') OR Text.Eq (a, '--utf-str') OR
@@ -4038,7 +4082,7 @@ END FillReport ;
    cache, then the program's own C, compiled and linked against them,
    and renamed to its key.  The caller has just written that C into
    the scratch directory. *)
-PROCEDURE RunBuild (RO name: UTF) : BOOL
+PROCEDURE RunBuild (RO KEPT name: UTF) : BOOL
   RAISES ValueRange, IndexError, Io.IOError =
 VAR
   rt, rtObjs, tmp : UTF ;
@@ -4283,7 +4327,7 @@ END ParseFile ;
    because with a registered unit it emits an #include for it, and a
    header that includes its dependencies' dependencies is describing
    somebody else's interface. *)
-PROCEDURE Absorb (VAR root: PTR Ast.Node ; forGen: BOOL) =
+PROCEDURE Absorb (VAR KEPT root: PTR Ast.Node ; forGen: BOOL) =
 VAR i : I64 ;
 BEGIN
   Sem.LoadFile (root) ;
@@ -4442,7 +4486,7 @@ PROCEDURE LoadIndirect (RO KEPT name: UTF) RAISES ValueRange ;
    recursion, which is what makes a cycle terminate instead of
    recurring: M9 has no rule against mutual imports and the compiler
    should not acquire one by crashing. *)
-PROCEDURE WalkImports (root: PTR Ast.Node ; direct: BOOL ; RO KEPT owner: UTF)
+PROCEDURE WalkImports (KEPT root: PTR Ast.Node ; direct: BOOL ; RO KEPT owner: UTF)
   RAISES ValueRange =
 VAR i, j, k : I64 ;
 BEGIN
@@ -4530,7 +4574,7 @@ END LoadDep ;
    A command line that named every direct import therefore gets
    nothing added to the generated C at all, which is what keeps the
    bytes identical to the ones the FPC oracle produced.             *)
-PROCEDURE FillGaps (mainRoot: PTR Ast.Node) RAISES ValueRange =
+PROCEDURE FillGaps (KEPT mainRoot: PTR Ast.Node) RAISES ValueRange =
 VAR i, upto : I64 ;
 BEGIN
   WalkImports (mainRoot, TRUE, modName) ;
@@ -4822,7 +4866,7 @@ EXCEPT
 END ShowProbe ;
 
 VAR
-  i : I64 ;
+  i, shK : I64 ;
   main, name, mainSrc : UTF ;
   rgEnv : UTF ;              (* M9_REGIONS: the region judgement's shadow *)
   irEnv : UTF ;              (* M9_IRCHECK: the IR lowering's first step *)
@@ -5088,9 +5132,52 @@ BEGIN
       Sem.LoadFile (root) ;
       rgEnv := Io.EnvUtf (pool, 'M9_REGIONS') ;
       Sem.SetRegions (Text.BLen (rgEnv) = 1 AND B (rgEnv, 0) = ORD ('1')) ;
+      (* The core refuses by default.  --core lists its findings and
+         refuses nothing; --no-core-refuse turns it off. *)
+      IF NOT doCore THEN coreRefuse := TRUE END ;
+      IF coreKeep THEN coreRefuse := FALSE END ;
+      (* The lowering runs always: it records the pool words the
+         generator reads (step 5 of docs/checker-core-plan.md). *)
+      Sem.SetCore (TRUE) ;
+      Sem.SetCoreWhy (Io.EnvUtf (pool, 'M9_CORE_WHY')) ;
+      IF doCore OR coreRefuse THEN
+        (* the imports are lowered first: their procedures have
+           summaries when this file calls them.  They are taken deepest
+           first, so a module is lowered after the modules it imports
+           (StatsQuery before UrlEnc gave StatsQuery guesses for
+           UrlEnc's procedures, and they stayed). *)
+        FOR shK := 0 TO norder - 1 DO
+          FOR i := 0 TO ndeps - 1 DO
+            IF Text.Eq (depNames[i], order[shK]) THEN
+              IF depRoots[i] IS SOME dr THEN Sem.ShadowFile (dr) END
+            END
+          END
+        END ;
+        FOR i := 0 TO ndeps - 1 DO
+          IF NOT IsOrdered (depNames[i]) THEN
+            IF depRoots[i] IS SOME dr2 THEN Sem.ShadowFile (dr2) END
+          END
+        END
+      END ;
       Sem.CheckFile (root) ;
       IF Report () THEN
         DiagN ('m9c: ', Sem.ErrCount (), ' errors in ', Shown (main)) ;
+        (* A refused program has no core to print.  Its findings are
+           printed all the same: they are how the shadow interpreter is
+           measured against what the checker refuses. *)
+        IF doCore AND Text.BLen (Sem.CoreFindings ()) > 0 THEN
+          Io.ErrLine ('m9c: the core finds (shadow, nothing is refused):') ;
+          Io.ErrLine (Sem.CoreFindings ())
+        END ;
+        failed := TRUE ;
+        Io.Halt (1)
+      END ;
+      (* Under --core-refuse a finding of the core refuses a program
+         the checker accepts.  Nothing is generated. *)
+      IF coreRefuse AND Text.BLen (Sem.CoreFindings ()) > 0 THEN
+        Io.ErrLine ('m9c: the core refuses (the memory rules; --no-core-refuse turns it off):') ;
+        Io.ErrLine (Sem.CoreFindings ()) ;
+        DiagN ('m9c: ', LineCount (Sem.CoreFindings ()), ' core findings in ', Shown (main)) ;
         failed := TRUE ;
         Io.Halt (1)
       END ;
@@ -5163,6 +5250,17 @@ BEGIN
              generator have both accepted the program, so the page may
              say `proved'. *)
           Io.Write (ReviewText (root, name))
+        END ;
+        IF doCore THEN
+          Io.Write (Sem.CoreText ()) ;
+          IF Text.BLen (Sem.CoreUnknown ()) > 0 THEN
+            Io.ErrLine ('m9c: not lowered:') ;
+            Io.ErrLine (Sem.CoreUnknown ())
+          END ;
+          IF Text.BLen (Sem.CoreFindings ()) > 0 THEN
+            Io.ErrLine ('m9c: the core finds (shadow, nothing is refused):') ;
+            Io.ErrLine (Sem.CoreFindings ())
+          END
         END ;
         RETURN
       ELSE

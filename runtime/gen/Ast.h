@@ -140,6 +140,8 @@ void Ast_SetType (int64_t id, Ast_Node * t, m9_state *err);
 Ast_Node * Ast_TypeAt (int64_t id, m9_state *err);
 void Ast_SetTyStr (int64_t id, m9_sl_UTF8 t, m9_state *err);
 m9_sl_UTF8 Ast_TyStrAt (int64_t id, m9_state *err);
+void Ast_SetPoolWord (int64_t id, m9_sl_UTF8 w, m9_state *err);
+m9_sl_UTF8 Ast_PoolWordAt (int64_t id, m9_state *err);
 void Ast_SetNoWrites (int64_t id, m9_state *err);
 bool Ast_NoWritesAt (int64_t id, m9_state *err);
 void Ast_SetReadsOnly (int64_t id, m9_state *err);

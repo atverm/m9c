@@ -164,7 +164,7 @@ static void Numeric_CcgLine (m9_sl_F64 x, m9_sl_F64 y, double *a, double *b, m9_
 
 double Numeric_Root (Numeric_Fn f, m9_sl_F64 p, double a, double b, double xtol, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -321,7 +321,7 @@ L_ret: ;
 
 double Numeric_Minimum (Numeric_Fn f, m9_sl_F64 p, double a, double b, double xatol, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -511,7 +511,7 @@ L_ret: ;
 
 double Numeric_Integral (Numeric_Fn f, m9_sl_F64 p, double a, double b, double epsabs, double epsrel, double *abserr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -648,7 +648,7 @@ L_ret: ;
 
 void Numeric_OdeStep (Numeric_Rhs f, m9_sl_F64 p, double t, double h, m9_sl_F64 *y, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -756,7 +756,7 @@ L_ret: ;
 
 int64_t Numeric_OdeSolve (Numeric_Rhs f, m9_sl_F64 p, double t0, double t1, m9_sl_F64 *y, double rtol, double atol, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1112,7 +1112,7 @@ L_ret: ;
 
 Numeric_Fitted Numeric_LeastSq (Numeric_Residuals f, m9_sl_F64 p, m9_sl_F64 *x, int64_t m, double tol, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1149,7 +1149,7 @@ L_ret: ;
 
 Numeric_Fitted Numeric_CurveFit (Numeric_Fn f, m9_sl_F64 t, m9_sl_F64 y, m9_sl_F64 *params, m9_sl_F64 *cov, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1280,7 +1280,7 @@ L_ret: ;
 
 void Numeric_Fft (m9_sl_F64 *re, m9_sl_F64 *im, bool inverse, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1511,7 +1511,7 @@ L_ret: ;
 
 void Numeric_CcgFilter (m9_sl_F64 xp, m9_sl_F64 yp, m9_sl_F64 xq, double interval, double shortterm, double longterm, int64_t numpoly, int64_t numharm, m9_sl_F64 *smooth, m9_sl_F64 *trend, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2084,7 +2084,7 @@ L_ret: ;
 
 static double Numeric_Qk15 (Numeric_Fn f, m9_sl_F64 p, double a, double b, double *abserr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2240,7 +2240,7 @@ L_ret: ;
 
 static double Numeric_Rms (m9_sl_F64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2275,7 +2275,7 @@ L_ret: ;
 
 static void Numeric_Tableau (m9_sl_F64 *ta, m9_sl_F64 *tb, m9_sl_F64 *tc, m9_sl_F64 *te, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2356,7 +2356,7 @@ L_ret: ;
 
 static double Numeric_FirstStep (Numeric_Rhs f, m9_sl_F64 p, double t0, m9_sl_F64 y, m9_sl_F64 fcur, double span, double direction, double rtol, double atol, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2508,7 +2508,7 @@ L_ret: ;
 
 static double Numeric_Fsqrt (double x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2542,7 +2542,7 @@ L_ret: ;
 
 static double Numeric_Fmax (double a, double b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2566,7 +2566,7 @@ L_ret: ;
 
 static double Numeric_Fmin (double a, double b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2590,7 +2590,7 @@ L_ret: ;
 
 static double Numeric_Enorm (m9_sl_F64 x, int64_t from, int64_t n, double rdwarf, double rgiant, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2686,7 +2686,7 @@ L_ret: ;
 
 static void Numeric_Qrfac (int64_t m, int64_t n, m9_sl_F64 *a, m9_sl_I64 *ipvt, m9_sl_F64 *rdiag, m9_sl_F64 *acnorm, m9_sl_F64 *wa, double rdwarf, double rgiant, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2942,7 +2942,7 @@ L_ret: ;
 
 static void Numeric_Qrsolv (int64_t n, int64_t ldr, m9_sl_F64 *r, m9_sl_I64 ipvt, m9_sl_F64 diag, m9_sl_F64 qtb, m9_sl_F64 *x, m9_sl_F64 *sdiag, m9_sl_F64 *wa, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3209,7 +3209,7 @@ L_ret: ;
 
 static void Numeric_Lmpar (int64_t n, int64_t ldr, m9_sl_F64 *r, m9_sl_I64 ipvt, m9_sl_F64 diag, m9_sl_F64 qtb, double delta, double *par, m9_sl_F64 *x, m9_sl_F64 *sdiag, m9_sl_F64 *wa1, m9_sl_F64 *wa2, double rdwarf, double rgiant, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3595,7 +3595,7 @@ L_ret: ;
 
 static void Numeric_LmStart (m9_pool *pool, Numeric_Lm *s, m9_pool *s_pool, m9_sl_F64 x0, int64_t m, double ftol, double xtol, double gtol, int64_t maxfev, double epsfcn, double factor, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3704,7 +3704,7 @@ L_ret: ;
 
 static bool Numeric_LmNext (Numeric_Lm *s, m9_pool *s_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4299,7 +4299,7 @@ L_ret: ;
 
 static Numeric_Fitted Numeric_LmReport (Numeric_Lm *s, m9_sl_F64 *x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4362,7 +4362,7 @@ L_ret: ;
 
 static bool Numeric_LmCov (Numeric_Lm *s, m9_sl_F64 *cov, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4514,7 +4514,7 @@ L_ret: ;
 
 static double Numeric_CcgBasis (int64_t k, double x, int64_t numpoly, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4563,7 +4563,7 @@ L_ret: ;
 
 static double Numeric_CcgPoly (m9_sl_F64 params, double x, int64_t numpoly, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4597,7 +4597,7 @@ L_ret: ;
 
 static double Numeric_CcgFunc (m9_sl_F64 params, double x, int64_t numpoly, int64_t numharm, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4648,7 +4648,7 @@ L_ret: ;
 
 static bool Numeric_CcgSolve (m9_sl_F64 a, m9_sl_F64 b, int64_t n, int64_t m, m9_sl_F64 x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4836,7 +4836,7 @@ L_ret: ;
 
 static double Numeric_CcgWeight (int64_t k, int64_t n, double dint, double cutoff, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4866,7 +4866,7 @@ L_ret: ;
 
 static m9_sl_F64 Numeric_CcgLowPass (m9_sl_F64 fr, m9_sl_F64 fi, double dint, double cutoff, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4938,7 +4938,7 @@ L_ret: ;
 
 static double Numeric_CcgInterp (m9_sl_F64 x, m9_sl_F64 y, double xq, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5008,7 +5008,7 @@ L_ret: ;
 
 static void Numeric_CcgLine (m9_sl_F64 x, m9_sl_F64 y, double *a, double *b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

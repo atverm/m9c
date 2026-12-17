@@ -1,0 +1,55 @@
+MODULE CrInPlaceParam ;
+
+(* The interpreter must find this.  The caller puts a node of its own
+   in the first slot of a pair held in place, and hands the pair to Take
+   by value.  Take stores a node of its scratch pool in the second slot
+   of its copy, then writes a string of its frame into the node of the
+   first slot: the caller's node, which outlives Take's frame.  A
+   pointer held in place in a parameter refers to what the caller put
+   there too, not only to what this procedure stored. *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+
+TYPE
+  Node = RECORD s : STR END ;
+  Pair = ARRAY 2 OF PTR Node ;
+
+PROCEDURE Take (w: Pair ; n: I64) RAISES IndexError =
+VAR
+  sp : POOL ;
+  m : PTR Node IN sp ;
+  t : PTR Node ;
+BEGIN
+  m := NEW (sp, Node) ;
+  w[1] := m ;
+  t := w[0] ;
+  t.s := 'made in a frame ' + Fmt.I64Str (n)
+END Take ;
+
+PROCEDURE Churn () =
+VAR i : I64 ; t : STR ;
+BEGIN
+  FOR i := 1 TO 50 DO t := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  Io.WriteLine (t)
+END Churn ;
+
+PROCEDURE Give (n: I64) RAISES IndexError =
+VAR
+  w : Pair ;
+  f : PTR Node ;
+BEGIN
+  f := NEW (Node) ;
+  f.s := 'static' ;
+  w[0] := f ;
+  w[1] := f ;
+  Take (w, n) ;
+  Churn () ;
+  Io.WriteLine (f.s)
+END Give ;
+
+BEGIN
+  Give (1)
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CrInPlaceParam.

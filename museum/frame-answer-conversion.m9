@@ -1,4 +1,4 @@
-(* EXPECT-ERROR: the answer of View dies with this frame *)
+(* EXPECT-ERROR: storage of this activation (the answer of View) stored into module variable kept *)
 (* This is the builder's view that outlived its frame.  DynUtf.View
    answers a validated COPY of the builder's octets, `RETURN UTF (...)`,
    where DynStr.View answered a view into the builder's pool.  On

@@ -1,0 +1,54 @@
+MODULE CfTreeText ;
+
+(* The core's interpreter finds nothing here (coregold).  The program
+   is regions/R9TreeText, which runs clean under ASan.  Prov parses a
+   text of the caller's tree into a scratch pool.  The parsed nodes
+   view that text, and lie in the scratch pool only.  A pointer to a
+   node refers to storage holding references, never to the text a
+   string of the tree views.  Until 2026-12-12 the history node was
+   taken to lie wherever the parsed tree reached, the caller's tree
+   included, and four stores were found. *)
+IMPORT Json, Io, Text, Fmt ;
+
+PROCEDURE Prov (VAR pool: POOL ; VAR KEPT g: PTR Json.Node ; RO file: STR)
+  RAISES Json.TypeMismatch, Json.ParseError, ValueRange, IndexError =
+VAR
+  sp : POOL ;
+  prov, hist, ent, n : PTR Json.Node IN sp ;
+  np : PTR Json.Node IN pool ;
+  txt : STR ;
+BEGIN
+  prov := Json.NewObjIn (sp) ;
+  IF Json.Field (g, 'prov') IS SOME p THEN
+    txt := Json.Text (p) ;
+    IF Text.BLen (txt) > 0 THEN prov := Json.ParseIn (sp, txt) END
+  END ;
+  IF Json.Field (prov, 'history') IS SOME h THEN hist := h
+  ELSE hist := Json.NewArrIn (sp) END ;
+  ent := Json.NewObjIn (sp) ;
+  n := Json.NewStrIn (sp, file) ; Json.Set (ent, 'file', n) ;
+  Json.Add (hist, ent) ;
+  Json.Set (prov, 'history', hist) ;
+  np := Json.NewStrIn (pool, Json.Compact (prov)) ;
+  Json.Set (g, 'prov', np)
+END Prov ;
+
+PROCEDURE Run (VAR pool: POOL)
+  RAISES Json.ParseError, Json.TypeMismatch, ValueRange, IndexError, Io.IOError =
+VAR g : PTR Json.Node IN pool ; i : I64 ;
+BEGIN
+  g := Json.NewObjIn (pool) ;
+  FOR i := 1 TO 40 DO
+    Prov (pool, g, 'file' + Fmt.I64Str (i) + '.nc')
+  END ;
+  IF Json.Field (g, 'prov') IS SOME p THEN
+    Io.WriteLine (Fmt.I64Str (Text.BLen (Json.Text (p))))
+  END
+END Run ;
+
+VAR pool : POOL ;
+BEGIN
+  Run (pool)
+EXCEPT
+| Json.ParseError, Json.TypeMismatch, ValueRange, IndexError, Io.IOError : Io.WriteLine ('failed')
+END CfTreeText.

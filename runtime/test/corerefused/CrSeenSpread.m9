@@ -1,0 +1,39 @@
+MODULE CrSeenSpread ;
+(* The interpreter must find this.  The worker w is a new object, and
+   it is stored into the table of the holder s: from then on s reaches
+   it.  The vector of a local pool stored through w afterwards is
+   reached through s too, and Run answers it through s. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  W = RECORD f : SLICE OF I64 END ;
+  WP = PTR W ;
+  S = RECORD ws : SLICE OF WP END ;
+
+PROCEDURE Run (VAR pool: POOL) : SLICE OF I64 RAISES IndexError =
+VAR
+  lp : POOL ;
+  s : PTR S IN pool ;
+  w : PTR W IN pool ;
+  tmp : SLICE OF I64 ;
+BEGIN
+  s := NEW (pool, S) ;
+  s.ws := NEW (pool, WP, 2) ;
+  w := NEW (pool, W) ;
+  s.ws[0] := w ;
+  tmp := NEW (lp, I64, 4) ;
+  tmp[0] := 7 ;
+  w.f := tmp ;
+  RETURN s.ws[0].f
+END Run ;
+
+VAR
+  mpool : POOL ;
+  got : SLICE OF I64 ;
+
+BEGIN
+  got := Run (mpool) ;
+  Io.WriteLine (Fmt.I64Str (got[0]))
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CrSeenSpread.

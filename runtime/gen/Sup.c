@@ -60,7 +60,7 @@ static bool Sup_TooMany (m9_arr_64_double *times, int64_t nt, int64_t most, doub
 
 void Sup_Policy (Sup_Board *b, int64_t policy, int64_t maxRestarts, int64_t windowMs, int64_t dirtyMax, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -114,7 +114,7 @@ L_ret: ;
 
 Sup_Seat Sup_Join (Sup_Board *b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -174,7 +174,7 @@ L_ret: ;
 
 bool Sup_Run (Sup_Board *b, Sup_Seat *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -225,7 +225,7 @@ L_ret: ;
 
 void Sup_Done (Sup_Board *b, Sup_Seat *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -259,7 +259,7 @@ L_ret: ;
 
 void Sup_Failed (Sup_Board *b, Sup_Seat *s, m9_sl_UTF8 why, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -293,7 +293,7 @@ L_ret: ;
 
 void Sup_Crashed (Sup_Board *b, Sup_Seat *s, m9_sl_UTF8 why, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -351,7 +351,7 @@ L_ret: ;
 
 bool Sup_Asked (Sup_Board *b, Sup_Seat *s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -386,7 +386,7 @@ L_ret: ;
 
 void Sup_Watch (Sup_Board *b, int64_t children, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -529,7 +529,7 @@ L_ret: ;
 
 void Sup_Restarts (Sup_Board *b, int64_t *clean, int64_t *dirty, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -550,7 +550,7 @@ L_ret: ;
 
 static int64_t Sup_Or (bool set, int64_t v, int64_t dflt, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -574,7 +574,7 @@ L_ret: ;
 
 static bool Sup_TooMany (m9_arr_64_double *times, int64_t nt, int64_t most, double window, double t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

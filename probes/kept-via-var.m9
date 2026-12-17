@@ -1,4 +1,4 @@
-(* EXPECT: undeclared retention: borrowed items reaches module state -- declare KEPT items (par 4.1) *)
+(* EXPECT: the caller's arena stored into module variable saved, which the callee fills: m.Pick *)
 (* This probe hands a borrow BACK through a VAR parameter.  Pick fills
    the caller's variable with views of items and keeps nothing, so it
    says no KEPT; Fill does the same into a record.  Until 2026-10-18

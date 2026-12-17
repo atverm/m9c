@@ -1,0 +1,42 @@
+MODULE R9FieldViaAlias ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-09 by testing the per-field
+   content of the core's interpreter (docs/checker-core-plan.md, step 3;
+   docs/soundness-map-2026-12-08.md, section 4). *)
+(* j and k name one record of a scratch pool.  j.p is given a slice of
+   the caller's pool, then k.p a slice of the scratch pool.  The
+   function answers j.p: the scratch slice, freed at its END. *)
+IMPORT Io, Fmt ;
+TYPE Job = RECORD t : SLICE OF F64 ; p : SLICE OF F64 END ;
+
+PROCEDURE Inverse (VAR pool: POOL ; n: I64) : SLICE OF F64 RAISES IndexError =
+VAR
+  scratch : POOL ;
+  j, k : PTR Job IN scratch ;
+BEGIN
+  j := NEW (scratch, Job) ;
+  k := j ;
+  j.p := NEW (pool, F64, n) ;
+  k.p := NEW (scratch, F64, n) ;
+  k.p[0] := 42.0 ;
+  RETURN j.p
+END Inverse ;
+
+PROCEDURE Churn (n: I64) : F64 RAISES IndexError =
+VAR sp : POOL ; a : SLICE OF F64 ;
+BEGIN
+  a := NEW (sp, F64, n) ; a[0] := 7.0 ;
+  RETURN a[0]
+END Churn ;
+
+VAR
+  mp : POOL ;
+  inv : SLICE OF F64 ;
+  x : F64 ;
+BEGIN
+  inv := Inverse (mp, 3) ;
+  x := Churn (3) ;
+  Io.WriteLine (Fmt.Short (inv[0] + x))
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END R9FieldViaAlias.

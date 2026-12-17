@@ -1,0 +1,40 @@
+MODULE CfInParse ;
+
+(* A local declared IN a pool may hold what a callee answers in that
+   pool.  Json.ParseIn builds its tree in the pool the call hands it,
+   and the summary of ParseIn says so: the tree is in p, though the
+   text it views is a string of this frame.  Vocab answers in its pool
+   as its result declares.  The rules of 2026-12-15 refuse a frame
+   tree held IN a pool (CrInParse) and answered IN a pool (CrInAnswer);
+   this is what they accept. *)
+
+IMPORT Io ;
+IMPORT Json ;
+
+PROCEDURE Vocab (VAR p: POOL ; RO text: STR) : PTR Json.Node IN p
+  RAISES Json.ParseError =
+BEGIN
+  RETURN Json.ParseIn (p, text)
+END Vocab ;
+
+PROCEDURE Count (VAR p: POOL ; RO name: STR) : I64
+  RAISES Json.ParseError, Json.TypeMismatch =
+VAR
+  doc, voc : PTR Json.Node IN p ;
+  text : STR ;
+BEGIN
+  text := '[1, 2, "' + name + '"]' ;
+  doc := Json.ParseIn (p, text) ;
+  voc := Vocab (p, '{"a": 1}') ;
+  RETURN Json.Count (doc) + Json.Count (voc)
+END Count ;
+
+VAR
+  mp : POOL ;
+
+BEGIN
+  IF Count (mp, 'x') = 4 THEN Io.WriteLine ('ok') ELSE Io.WriteLine ('wrong') END
+EXCEPT
+| Json.ParseError : Io.WriteLine ('parse')
+| Json.TypeMismatch : Io.WriteLine ('type')
+END CfInParse.

@@ -1,4 +1,4 @@
-(* EXPECT: cannot be stored in module variable saved *)
+(* EXPECT: storage of this activation (a concatenation) stored into module variable saved *)
 MODULE m ;
 VAR saved : STR ;
 PROCEDURE Keep (RO a: STR ; RO b: STR) =

@@ -198,7 +198,7 @@ static m9_sl_UTF8 NbCells_ColName (m9_pool *pool, int64_t j, m9_state *err);
 
 m9_sl_UTF8 NbCells_Dir (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -230,7 +230,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbCells_Kind (m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -263,7 +263,7 @@ L_ret: ;
 
 void NbCells_PutFrame (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -282,7 +282,7 @@ L_ret: ;
 
 Frame_Fr * NbCells_GetFrame (m9_pool *pool, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -303,7 +303,7 @@ L_ret: ;
 
 void NbCells_PutF64s (m9_sl_UTF8 name, m9_sl_F64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -342,7 +342,7 @@ L_ret: ;
 
 m9_sl_F64 NbCells_GetF64s (m9_pool *pool, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -390,7 +390,7 @@ L_ret: ;
 
 void NbCells_PutI64s (m9_sl_UTF8 name, m9_sl_I64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -432,7 +432,7 @@ L_ret: ;
 
 m9_sl_I64 NbCells_GetI64s (m9_pool *pool, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -480,7 +480,7 @@ L_ret: ;
 
 void NbCells_PutGrid (m9_sl_UTF8 name, m9_gd2_double g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -561,7 +561,7 @@ L_ret: ;
 
 m9_gd2_double NbCells_GetGrid (m9_pool *pool, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -657,7 +657,7 @@ L_ret: ;
 
 static void NbCells_CheckName (m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -700,7 +700,7 @@ L_ret: ;
 
 static m9_sl_UTF8 NbCells_File (m9_pool *pool, m9_sl_UTF8 name, m9_sl_UTF8 kind, bool tmp, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -745,7 +745,7 @@ L_ret: ;
 
 static int64_t NbCells_KindAt (m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -788,7 +788,7 @@ L_ret: ;
 
 static void NbCells_Store (m9_pool *scratch, Frame_Fr * f, m9_sl_UTF8 name, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -872,7 +872,7 @@ L_ret: ;
 
 static Frame_Fr * NbCells_Fetch (m9_pool *pool, m9_sl_UTF8 name, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -927,7 +927,7 @@ L_ret: ;
 
 static m9_sl_UTF8 NbCells_KindName (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -970,7 +970,7 @@ L_ret: ;
 
 static m9_sl_UTF8 NbCells_ColName (m9_pool *pool, int64_t j, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

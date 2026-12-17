@@ -1,0 +1,110 @@
+  proc GfRoReach.Get (I64)
+26:    param RO r : GfRoReach.R
+26:    param i : I64
+    local s : I64
+    local j : I64
+29:    t1 := load r.n : I64
+29:    s := t1
+30:    j := calc # (i)   ; FOR
+30:    loop   ; FOR
+30:      if #
+30:        t2 := load r.pad[] : I64
+30:        calc s (t2)   ; +
+30:        s := #
+30:      else
+30:        exit
+30:      end
+30:    endloop
+31:    i := #
+32:    return s
+  endproc
+  proc GfRoReach.PokeV (I64)
+37:    param RO r : GfRoReach.R
+37:    param VAR q : PTR GfRoReach.Pars   ; pool
+39:    store q^.a.n := # : I64   ; own
+40:    t1 := load r.n : I64
+40:    return t1
+  endproc
+  proc GfRoReach.Bump (I64)
+44:    param VAR q : PTR GfRoReach.Pars   ; pool
+46:    t1 := load q^.a.n : I64
+46:    calc t1 (#)   ; +
+46:    store q^.a.n := # : I64   ; own
+47:    return #
+  endproc
+  proc GfRoReach.Sum2 (I64)
+50:    param RO r : GfRoReach.R
+50:    param k : I64
+52:    t1 := load r.n : I64
+52:    calc t1 (k)   ; +
+52:    return #
+  endproc
+  proc GfRoReach.ViaVar (I64)
+55:    param VAR pt : GfRoReach.Patch   ; pool
+55:    param i : I64
+57:    t1 := load pt^.ind[] : GfRoReach.R
+57:    t2 := call GfRoReach.Get (t1, #) : I64   ; proc
+57:    return t2
+  endproc
+  proc GfRoReach.Run (<void>)
+    local pool : POOL
+    local p : PTR GfRoReach.Pars
+    local pt : GfRoReach.Patch
+    local arr : ARRAY 3 OF GfRoReach.R
+    local i : I64
+68:    t1 := alloc pool pool : PTR GfRoReach.Pars   ; NEW
+68:    p := t1
+69:    store p^.a.n := # : I64   ; own
+70:    t2 := lit
+70:    t3 := load p^.a : GfRoReach.R
+70:    t4 := call GfRoReach.Get (t3, #) : I64   ; proc
+70:    t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+70:    t6 := alloc frame (t2, t5)   ; concat
+70:    call Io.WriteUtf (t6)   ; proc
+71:    t7 := alloc pool pool : SLICE OF GfRoReach.R   ; NEW
+71:    store pt.ind := t7 : SLICE OF GfRoReach.R
+72:    store pt^.ind[].n := # : I64
+73:    t8 := lit
+73:    t9 := call GfRoReach.ViaVar frame,- (pt, #) : I64   ; proc
+73:    t10 := call Fmt.I64Str (t9) : SLICE OF <u8>   ; proc
+73:    t11 := alloc frame (t8, t10)   ; concat
+73:    call Io.WriteUtf (t11)   ; proc
+74:    i := #
+75:    store arr[].n := # : I64
+76:    t12 := lit
+76:    t13 := load arr[] : GfRoReach.R
+76:    t14 := call GfRoReach.Get (t13, #) : I64   ; proc
+76:    t15 := call Fmt.I64Str (t14) : SLICE OF <u8>   ; proc
+76:    t16 := alloc frame (t12, t15)   ; concat
+76:    call Io.WriteUtf (t16)   ; proc
+77:    store p^.a.n := # : I64   ; own
+78:    t17 := lit
+78:    t18 := load p^.a : GfRoReach.R
+78:    t19 := call GfRoReach.PokeV -,at:p (t18, p) : I64   ; proc
+78:    t20 := call Fmt.I64Str (t19) : SLICE OF <u8>   ; proc
+78:    t21 := alloc frame (t17, t20)   ; concat
+78:    call Io.WriteUtf (t21)   ; proc
+79:    store p^.a.n := # : I64   ; own
+80:    t22 := lit
+80:    t23 := load p^.a : GfRoReach.R
+80:    t24 := call GfRoReach.Bump at:p (p) : I64   ; proc
+80:    t25 := call GfRoReach.Sum2 (t23, t24) : I64   ; proc
+80:    t26 := call Fmt.I64Str (t25) : SLICE OF <u8>   ; proc
+80:    t27 := alloc frame (t22, t26)   ; concat
+80:    call Io.WriteUtf (t27)   ; proc
+81:    i := #
+82:    t28 := lit
+82:    call Io.WriteUtf (t28)   ; proc
+83:    t29 := load arr[] : GfRoReach.R
+83:    t30 := call GfRoReach.Get (t29, #) : I64   ; proc
+83:    t31 := call Fmt.I64Str (t30) : SLICE OF <u8>   ; proc
+83:    call Io.WriteLineUtf (t31)   ; proc
+  endproc
+  proc GfRoReach body (<void>)
+86:    try
+87:      call GfRoReach.Run   ; proc
+89:    handler   ; IndexError
+89:      t1 := lit
+89:      call Io.WriteLineUtf (t1)   ; proc
+86:    endtry
+  endproc

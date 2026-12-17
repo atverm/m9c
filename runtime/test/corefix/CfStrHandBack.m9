@@ -1,0 +1,41 @@
+MODULE CfStrHandBack ;
+(* The core's interpreter finds nothing here (coregold).  Line builds
+   a text in a pool of its own and hands it back through a VAR
+   parameter.  A string in a VAR parameter is copied to the caller's
+   arena at the exit, from the frame and from every pool of the
+   activation (m9_rehome_utf).  So for the caller it is a frame value,
+   and Need may hand it on the same way. *)
+IMPORT Io, Fmt, Text ;
+
+PROCEDURE Line (n: I64 ; VAR out: STR) : I64 =
+VAR scratch : POOL ;
+BEGIN
+  out := Text.Keep (scratch, 'a line built at run time, number ' + Fmt.I64Str (n)) ;
+  RETURN Text.BLen (out)
+END Line ;
+
+PROCEDURE Need (n: I64 ; VAR text: STR) =
+VAR got : I64 ;
+BEGIN
+  got := Line (n, text) ;
+  IF got = 0 THEN text := 'nothing' END
+END Need ;
+
+PROCEDURE Churn () =
+VAR i : I64 ; s : STR ;
+BEGIN
+  FOR i := 0 TO 50 DO s := 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' + Fmt.I64Str (i) END
+END Churn ;
+
+PROCEDURE Go () =
+VAR t : STR ;
+BEGIN
+  t := '' ;
+  Need (4242, t) ;
+  Churn () ;
+  Io.WriteLine (t)
+END Go ;
+
+BEGIN
+  Go ()
+END CfStrHandBack.

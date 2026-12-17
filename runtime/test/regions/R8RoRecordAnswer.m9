@@ -1,0 +1,31 @@
+MODULE R8RoRecordAnswer ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   BUS.  Found by the checker review of 2026-12-08, step 2
+   (docs/soundness-map-2026-12-08.md, section 4). *)
+(* inside a procedure: an RO slice parameter wrapped in a record answer, written through the record's field *)
+IMPORT Io ;
+TYPE Cs = SLICE OF CHAR ;
+TYPE Box = RECORD n : I64 ; cs : Cs END ;
+PROCEDURE Wrap (RO s: Cs) : Box =
+VAR b : Box ;
+BEGIN
+  b.n := 1 ;
+  b.cs := s ;
+  RETURN b
+END Wrap ;
+PROCEDURE Word () : Cs =
+BEGIN
+  RETURN 'abc'
+END Word ;
+PROCEDURE Fill () RAISES IndexError =
+VAR b : Box ;
+BEGIN
+  b := Wrap ('abc') ;
+  b.cs[0] := 'X'
+END Fill ;
+BEGIN
+  Fill () ;
+  Io.WriteLine (UTF (Word ()))
+EXCEPT
+| IndexError : Io.WriteLine ('IndexError')
+END R8RoRecordAnswer.

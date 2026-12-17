@@ -1,0 +1,27 @@
+  proc R10RoFieldHand.Take (<void>)
+14:    param VAR env : R10RoFieldHand.Env   ; pool
+14:    param RO KEPT v : SLICE OF I64
+16:    store env.vals := v : SLICE OF I64
+  endproc
+  proc R10RoFieldHand.Run (<void>)
+19:    param VAR env : R10RoFieldHand.Env   ; pool
+19:    param RO KEPT v : SLICE OF I64
+21:    call R10RoFieldHand.Take of:env,- (env, v)   ; proc
+22:    store env^.vals[] := # : I64
+  endproc
+  proc R10RoFieldHand body (<void>)
+27:    try
+28:      t1 := alloc pool mpool   ; NEW
+      global module mpool : POOL : SLICE OF I64
+      global module env : R10RoFieldHand.Env
+28:      store env.vals := t1 : SLICE OF I64
+      global const Primes : 
+29:      call R10RoFieldHand.Run module,- (env, Primes)   ; proc
+30:      t2 := load env^.vals[] : I64
+30:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+30:      call Io.WriteLineUtf (t3)   ; proc
+32:    handler   ; IndexError
+32:      t4 := lit
+32:      call Io.WriteLineUtf (t4)   ; proc
+27:    endtry
+  endproc

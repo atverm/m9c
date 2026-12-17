@@ -1,0 +1,10 @@
+  proc GfHpA.Fill (<void>)
+18:    param VAR pool : POOL
+18:    param n : I64
+18:    param VAR v : GfHpA.V   ; pool
+20:    t1 := alloc pool pool : SLICE OF F64   ; NEW
+20:    store v.a := t1 : SLICE OF F64
+21:    t2 := alloc pool pool : SLICE OF BOOL   ; NEW
+21:    store v.b := t2 : SLICE OF BOOL
+22:    store v.r := # : BOOL
+  endproc

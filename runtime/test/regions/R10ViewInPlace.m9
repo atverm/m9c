@@ -1,0 +1,38 @@
+MODULE R10ViewInPlace ;
+(* Found 2026-12-14: a store through a view of a value held in place.
+   w is an array of strings held in Fill's frame.  Fill writes a frame
+   string into it through the view v, and stores the element in a
+   module variable, which outlives the frame.  The checker accepts it;
+   the core must find it.  The module body reads the string after
+   Fill returned. *)
+IMPORT Io, Fmt ;
+VAR keep : STR ;
+
+PROCEDURE Fill (n: I64) RAISES IndexError =
+VAR
+  w : ARRAY 2 OF STR ;
+  v : SLICE OF STR ;
+  s : STR ;
+BEGIN
+  w[0] := 'static' ;
+  w[1] := 'static' ;
+  s := 'made in a frame ' + Fmt.I64Str (n) ;
+  v := SLICE (w, 0, 2) ;
+  v[0] := s ;
+  keep := w[0]
+END Fill ;
+
+PROCEDURE Churn () =
+VAR i : I64 ; t : STR ;
+BEGIN
+  FOR i := 1 TO 50 DO t := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  Io.WriteLine (t)
+END Churn ;
+
+BEGIN
+  Fill (3) ;
+  Churn () ;
+  Io.WriteLine (keep)
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END R10ViewInPlace.

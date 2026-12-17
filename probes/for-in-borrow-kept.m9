@@ -1,4 +1,4 @@
-(* EXPECT: undeclared retention: borrowed rows (carried by p) reaches module state -- declare KEPT rows (par 4.1) *)
+(* EXPECT: undeclared retention: borrowed rows stored into module variable kept -- declare KEPT rows *)
 (* FOR p IN rows gives p each element: a pointer the caller lent, as `p
    := rows[i]' would.  Keeping it in module state is a retention the
    heading must declare.  The legal forms come first: reading through

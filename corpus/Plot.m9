@@ -36,20 +36,19 @@ PROCEDURE ClearFigure () ;
 PROCEDURE AddLine (RO xs: SLICE OF F64 ;
                    RO ys: SLICE OF F64 ;
                    colorIdx: I64 ;
-                   RO KEPT label: STR) ;
+                   RO label: STR) ;
   (* AddLine adds a line series: up to 4 series, up to 8192 points.
      colorIdx 0..3 = matplotlib C0..C3, and NaN values lift the pen,
-     as mpl does.  The label slice is retained until Render: ledger
-     material, like AddRoute.                                        *)
+     as mpl does.  AddLine copies the points and the label, so the
+     caller's storage may die before Render.                         *)
 
-PROCEDURE SetDots (RO KEPT xs: SLICE OF F64 ; RO KEPT ys: SLICE OF F64) ;
+PROCEDURE SetDots (RO xs: SLICE OF F64 ; RO ys: SLICE OF F64) ;
   (* SetDots sets one scatter layer, drawn UNDER the lines: every
-     point a small black circle, NaN points skipped, no per-series
-     cap.  The layer is for raw observations behind their summary
-     lines.  The
-     slices are RETAINED until Render, not copied (the AddLine and
-     AddRoute precedent), so the caller's arrays must outlive it.
-     ClearFigure drops the layer with everything else.              *)
+     point a small black circle, NaN points skipped.  The layer is
+     for raw observations behind their summary lines.  SetDots
+     copies the points, so the caller's slices may die before
+     Render.  ClearFigure drops the layer with everything
+     else.                                                          *)
 
 CONST
   (* These are bar style codes.  They are plain I64 constants, chosen
@@ -69,9 +68,10 @@ CONST
 PROCEDURE AddBars (RO at: SLICE OF F64 ;
                    RO v: SLICE OF F64 ;
                    colorIdx: I64 ;
-                   RO KEPT label: STR) ;
+                   RO label: STR) ;
   (* AddBars adds one bar series: up to 4 of them, up to 8192 bars
-     each, drawn UNDER any lines and dots.
+     each, drawn UNDER any lines and dots.  It copies the bars and the
+     label, as AddLine does.
 
        at -- where each bar sits on the CATEGORY axis (x for vertical
              bars, y for horizontal ones).  With BarDiscrete the
@@ -104,18 +104,19 @@ PROCEDURE SetBarStyle (dir: I64 ; mode: I64 ; place: I64 ;
        width -- the fraction of a slot the bars occupy, 0 < width
                 <= 1.  Grouped series divide that between them.   *)
 
-PROCEDURE SetBarErrors (series: I64 ; RO KEPT err: SLICE OF F64) ;
+PROCEDURE SetBarErrors (series: I64 ; RO err: SLICE OF F64) ;
   (* SetBarErrors sets symmetric error bars for one series: a whisker of
      +/- err[i] on the VALUE axis with a cap at each end, drawn over the
      bars.  A NaN or negative entry draws nothing for that bar, which is
-     how "no uncertainty for this one" is said.  The slice is RETAINED
-     until Render, like AddLine's label and SetDots's points. *)
+     how "no uncertainty for this one" is said.  SetBarErrors copies the
+     entries, up to 8192, like AddBars. *)
 
-PROCEDURE SetBarColor (series: I64 ; RO KEPT hex: STR) ;
+PROCEDURE SetBarColor (series: I64 ; RO hex: STR) ;
   (* SetBarColor overrides the palette for one series with an SVG
      colour: '#cc3311', 'darkgreen'.  It is written into the document
      verbatim, so it is the caller's business that it is a colour;
-     an empty string restores the palette entry.                   *)
+     an empty string restores the palette entry.  SetBarColor copies
+     the colour, as SetLineColor does.                             *)
 
 PROCEDURE CmapHex (cmap: Cmap ; t: F64) : STR RAISES ValueRange ;
   (* CmapHex answers the colour at t in 0 .. 1 of a colour map, as
@@ -129,7 +130,7 @@ PROCEDURE CmapHex (cmap: Cmap ; t: F64) : STR RAISES ValueRange ;
      `Plot.Cmap.Viridis` works from anywhere.  These two are DEPRECATED
      since 0.27.0 (report par 3.9) and go in the release after it. *)
 
-PROCEDURE SetLineColor (series: I64 ; RO KEPT hex: STR) ;
+PROCEDURE SetLineColor (series: I64 ; RO hex: STR) ;
   (* SetLineColor is the line twin of SetBarColor: it overrides one
      line series' palette entry with an SVG colour ('black',
      '#cc3311').  The colour is written into the document verbatim, so
@@ -422,7 +423,8 @@ VAR
   barN, barCol : ARRAY 4 OF I64 ;
   barLbl, barHex : ARRAY 4 OF STR ;
   serHex : ARRAY 4 OF STR ;
-  barErr : ARRAY 4 OF SLICE OF F64 ;     (* retained, see the def *)
+  barE : ARRAY 32768 OF F64 ;           (* SetBarErrors' copies, flat *)
+  barEN : ARRAY 4 OF I64 ;
   barHasErr : ARRAY 4 OF BOOL ;
   nBar : I64 ;
   barDir, barMode, barPlace : I64 ;
@@ -709,23 +711,44 @@ BEGIN
   END
 END SetBarStyle ;
 
-PROCEDURE SetBarErrors (series: I64 ; RO KEPT err: SLICE OF F64) =
+PROCEDURE SetBarErrors (series: I64 ; RO err: SLICE OF F64) =
+VAR n, i : I64 ;
 BEGIN
   IF series < 0 OR series >= MaxSer THEN RETURN END ;
-  barErr[series] := err ;
+  n := LEN (err) ;
+  IF n > MaxPts THEN n := MaxPts END ;
+  FOR i := 0 TO n - 1 DO
+    barE[series * MaxPts + i] := err[i]
+  END ;
+  barEN[series] := n ;
   barHasErr[series] := TRUE
 END SetBarErrors ;
 
-PROCEDURE SetBarColor (series: I64 ; RO KEPT hex: STR) =
+VAR
+  textPool : POOL ;                   (* the copies Kept makes; it grows only *)
+  lblKeep, barLblKeep : ARRAY 4 OF STR ;
+  serHexKeep, barHexKeep : ARRAY 4 OF STR ;
+
+(* Kept answers a copy of s in the module's pool, for a label or a
+   colour the figure keeps past the caller's call.  Each slot keeps its
+   last copy.  A slot given the same text again reuses it, so a figure
+   drawn again and again with the same labels costs the pool nothing. *)
+PROCEDURE Kept (VAR slot: STR ; RO s: STR) : STR =
+BEGIN
+  IF NOT Text.Eq (slot, s) THEN slot := Text.Keep (textPool, s) END ;
+  RETURN slot
+END Kept ;
+
+PROCEDURE SetBarColor (series: I64 ; RO hex: STR) =
 BEGIN
   IF series < 0 OR series >= MaxSer THEN RETURN END ;
-  barHex[series] := hex
+  barHex[series] := Kept (barHexKeep[series], hex)
 END SetBarColor ;
 
-PROCEDURE SetLineColor (series: I64 ; RO KEPT hex: STR) =
+PROCEDURE SetLineColor (series: I64 ; RO hex: STR) =
 BEGIN
   IF series < 0 OR series >= MaxSer THEN RETURN END ;
-  serHex[series] := hex
+  serHex[series] := Kept (serHexKeep[series], hex)
 END SetLineColor ;
 
 PROCEDURE EmitLineColor (VAR d: PTR DynStr.DString ;
@@ -745,7 +768,7 @@ END EmitLineColor ;
 PROCEDURE AddBars (RO at: SLICE OF F64 ;
                    RO v: SLICE OF F64 ;
                    colorIdx: I64 ;
-                   RO KEPT label: STR) =
+                   RO label: STR) =
 VAR n, i : I64 ;
 BEGIN
   IF nBar >= MaxSer THEN RETURN END ;
@@ -758,7 +781,7 @@ BEGIN
   END ;
   barN[nBar] := n ;
   barCol[nBar] := colorIdx ;
-  barLbl[nBar] := label ;
+  barLbl[nBar] := Kept (barLblKeep[nBar], label) ;
   nBar := nBar + 1
 END AddBars ;
 
@@ -912,21 +935,32 @@ BEGIN
 END StackBase ;
 
 VAR
-  dotX, dotY : SLICE OF F64 ;   (* retained caller slices, see def *)
+  dotPool : POOL ;                    (* SetDots' copies; it grows only *)
+  dotX, dotY : SLICE OF F64 ;
   dotN : I64 ;
 
-PROCEDURE SetDots (RO KEPT xs: SLICE OF F64 ; RO KEPT ys: SLICE OF F64) =
+PROCEDURE SetDots (RO xs: SLICE OF F64 ; RO ys: SLICE OF F64) =
+VAR i, n : I64 ;
 BEGIN
-  dotX := xs ;
-  dotY := ys ;
   dotN := LEN (xs) ;
-  IF LEN (ys) < dotN THEN dotN := LEN (ys) END
+  IF LEN (ys) < dotN THEN dotN := LEN (ys) END ;
+  (* a bigger layer than any before takes twice the room: the pool
+     never shrinks, and so it holds at most four times the largest *)
+  IF dotN > LEN (dotX) THEN
+    n := 2 * dotN ;
+    dotX := NEW (dotPool, F64, n) ;
+    dotY := NEW (dotPool, F64, n)
+  END ;
+  FOR i := 0 TO dotN - 1 DO
+    dotX[i] := xs[i] ;
+    dotY[i] := ys[i]
+  END
 END SetDots ;
 
 PROCEDURE AddLine (RO xs: SLICE OF F64 ;
                    RO ys: SLICE OF F64 ;
                    colorIdx: I64 ;
-                   RO KEPT label: STR) =
+                   RO label: STR) =
 VAR n, i : I64 ;
 BEGIN
   IF nSer >= MaxSer THEN RETURN END ;
@@ -938,7 +972,7 @@ BEGIN
   END ;
   serN[nSer] := n ;
   serCol[nSer] := colorIdx ;
-  serLbl[nSer] := label ;
+  serLbl[nSer] := Kept (lblKeep[nSer], label) ;
   nSer := nSer + 1
 END AddLine ;
 
@@ -1103,8 +1137,8 @@ BEGIN
           base := StackBase (s, i) ;
           top := base + w ;
           IF barHasErr[s] THEN
-            IF i < LEN (barErr[s]) THEN
-              e := barErr[s][i] ;
+            IF i < barEN[s] THEN
+              e := barE[s * MaxPts + i] ;
               IF NOT IsNaN (e) THEN
                 IF e > 0.0 THEN top := top + e END
               END
@@ -1293,8 +1327,8 @@ BEGIN
         FOR i := 0 TO barN[s] - 1 DO
           w := barV[s * MaxPts + i] ;
           IF NOT IsNaN (w) THEN
-            IF i < LEN (barErr[s]) THEN
-              e := barErr[s][i] ;
+            IF i < barEN[s] THEN
+              e := barE[s * MaxPts + i] ;
               IF NOT IsNaN (e) THEN
                 IF e > 0.0 THEN
                   v := BarPos (s, i) + off ;

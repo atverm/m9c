@@ -3,7 +3,7 @@ REVIEW NetCDF -- 65 procedures with a body, 35 of them functions; 56 headings in
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path              35
   assignments                                   170
-  arguments                                     504
+  arguments                                     512
   RETURN values                                  36
   operands of a comparison or an operator       114
   CASE labels                                     0

@@ -109,7 +109,7 @@ static m9_sl_UTF8 Sparql_Fetch (m9_pool *pool, m9_sl_UTF8 endpoint, m9_sl_UTF8 q
 
 Sparql_Results * Sparql_Select (m9_pool *pool, m9_sl_UTF8 endpoint, m9_sl_UTF8 query, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -137,7 +137,7 @@ L_ret: ;
 
 bool Sparql_Ask (m9_sl_UTF8 endpoint, m9_sl_UTF8 query, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -164,7 +164,7 @@ L_ret: ;
 
 m9_sl_UTF8 Sparql_Construct (m9_pool *pool, m9_sl_UTF8 endpoint, m9_sl_UTF8 query, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -185,7 +185,7 @@ L_ret: ;
 
 Sparql_Results * Sparql_Parse (m9_pool *pool, m9_sl_UTF8 doc, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -378,7 +378,7 @@ L_ret: ;
 
 bool Sparql_ParseAsk (m9_sl_UTF8 doc, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -441,7 +441,7 @@ L_ret: ;
 
 int64_t Sparql_Vars (Sparql_Results * r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -460,7 +460,7 @@ L_ret: ;
 
 m9_sl_UTF8 Sparql_Var (Sparql_Results * r, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -492,7 +492,7 @@ L_ret: ;
 
 int64_t Sparql_Rows (Sparql_Results * r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -511,7 +511,7 @@ L_ret: ;
 
 int64_t Sparql_Column (Sparql_Results * r, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -550,7 +550,7 @@ L_ret: ;
 
 Sparql_Term Sparql_Get (Sparql_Results * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -595,7 +595,7 @@ L_ret: ;
 
 m9_sl_UTF8 Sparql_Value (Sparql_Results * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -620,7 +620,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Sparql_FieldText (m9_pool *pool, Json_Node * n, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -664,7 +664,7 @@ L_ret: ;
 
 static void Sparql_ReadTerm (m9_pool *pool, Json_Node * b, Sparql_Term *tm, m9_pool *tm_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -719,7 +719,7 @@ L_ret: ;
 
 static void Sparql_Unbind (Sparql_Term *tm, m9_pool *tm_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -741,7 +741,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Sparql_Fetch (m9_pool *pool, m9_sl_UTF8 endpoint, m9_sl_UTF8 query, m9_sl_UTF8 accept, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

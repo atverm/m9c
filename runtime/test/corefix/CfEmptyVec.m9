@@ -1,0 +1,50 @@
+(* The core's interpreter finds nothing here (coregold).  A blank
+   record holds two vectors of the frame with the literal length 0.
+   The record is kept in a table of the caller's pool.  An empty vector
+   holds no storage: no element of it can be read or written. *)
+MODULE CfEmptyVec ;
+IMPORT Io, Text, Fmt ;
+
+TYPE
+  Item = RECORD name : STR ; pts : SLICE OF F64 ; starts : SLICE OF I64 END ;
+  Doc = RECORD items : SLICE OF Item ; n : I64 END ;
+
+PROCEDURE Blank () : Item =
+VAR it : Item ;
+BEGIN
+  it.name := '' ; it.pts := NEW (F64, 0) ; it.starts := NEW (I64, 0) ;
+  RETURN it
+END Blank ;
+
+PROCEDURE Add (VAR pool: POOL ; VAR d: Doc ; RO KEPT it: Item) RAISES IndexError =
+VAR grown : SLICE OF Item ; i : I64 ;
+BEGIN
+  IF d.n = LEN (d.items) THEN
+    grown := NEW (pool, Item, 2 * d.n + 4) ;
+    FOR i := 0 TO d.n - 1 DO grown[i] := d.items[i] END ;
+    d.items := grown
+  END ;
+  d.items[d.n] := it ; d.n := d.n + 1
+END Add ;
+
+PROCEDURE Circle (VAR pool: POOL ; VAR d: Doc ; RO name: STR) RAISES IndexError, ValueRange =
+VAR it : Item ;
+BEGIN
+  it := Blank () ;
+  it.name := Text.Keep (pool, name) ;
+  Add (pool, d, it)
+END Circle ;
+
+PROCEDURE Main () RAISES IndexError, ValueRange =
+VAR p : POOL ; d : Doc ; i : I64 ;
+BEGIN
+  d.n := 0 ;
+  FOR i := 0 TO 9 DO Circle (p, d, 'circle ' + Fmt.I64Str (i)) END ;
+  Io.WriteLine (d.items[7].name + ' ' + Fmt.I64Str (LEN (d.items[7].pts)))
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError, ValueRange : Io.WriteLine ('fault')
+END CfEmptyVec.

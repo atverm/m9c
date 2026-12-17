@@ -197,7 +197,7 @@ static void Smtp_Dialogue (m9_sl_UTF8 host, int64_t port, int64_t security, m9_s
 
 Smtp_Message * Smtp_New (m9_pool *pool, m9_sl_UTF8 from, m9_sl_UTF8 subject, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -278,13 +278,13 @@ L_ret: ;
 
 void Smtp_AddTo (Smtp_Message * *m, m9_pool *m_pool, m9_sl_UTF8 addr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Smtp.AddTo"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  ({ m9_pool *m9t1 = err->res; err->res = m_pool; Smtp_Grow (m, m_pool, &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->to), &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nto), addr, err); err->res = m9t1; });
+  ({ m9_pool *m9t1 = err->res; err->res = m_pool; Smtp_Grow (m, m9_pool_of ((const void *) ((*m)), m_pool), &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->to), &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nto), addr, err); err->res = m9t1; });
   if (err->exc) { m9ln = 289; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -296,13 +296,13 @@ L_ret: ;
 
 void Smtp_AddCc (Smtp_Message * *m, m9_pool *m_pool, m9_sl_UTF8 addr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Smtp.AddCc"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  ({ m9_pool *m9t1 = err->res; err->res = m_pool; Smtp_Grow (m, m_pool, &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cc), &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncc), addr, err); err->res = m9t1; });
+  ({ m9_pool *m9t1 = err->res; err->res = m_pool; Smtp_Grow (m, m9_pool_of ((const void *) ((*m)), m_pool), &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cc), &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncc), addr, err); err->res = m9t1; });
   if (err->exc) { m9ln = 294; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -314,13 +314,13 @@ L_ret: ;
 
 void Smtp_AddBcc (Smtp_Message * *m, m9_pool *m_pool, m9_sl_UTF8 addr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Smtp.AddBcc"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  ({ m9_pool *m9t1 = err->res; err->res = m_pool; Smtp_Grow (m, m_pool, &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bcc), &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nbcc), addr, err); err->res = m9t1; });
+  ({ m9_pool *m9t1 = err->res; err->res = m_pool; Smtp_Grow (m, m9_pool_of ((const void *) ((*m)), m_pool), &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->bcc), &(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nbcc), addr, err); err->res = m9t1; });
   if (err->exc) { m9ln = 299; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -332,13 +332,13 @@ L_ret: ;
 
 void Smtp_SetText (Smtp_Message * *m, m9_pool *m_pool, m9_sl_UTF8 body, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Smtp.SetText"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->text) m9v = Smtp_Keep (m, m_pool, body, err);
+  { __typeof__(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->text) m9v = Smtp_Keep (m, m9_pool_of ((const void *) ((*m)), m_pool), body, err);
     if (err->exc) { m9ln = 304; goto L_ret; };
     ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->text = m9v;
   }
@@ -353,7 +353,7 @@ L_ret: ;
 
 void Smtp_SetDate (Smtp_Message * *m, m9_pool *m_pool, Time_Instant t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -370,13 +370,13 @@ L_ret: ;
 
 void Smtp_SetId (Smtp_Message * *m, m9_pool *m_pool, m9_sl_UTF8 id, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Smtp.SetId"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->id) m9v = Smtp_Keep (m, m_pool, id, err);
+  { __typeof__(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->id) m9v = Smtp_Keep (m, m9_pool_of ((const void *) ((*m)), m_pool), id, err);
     if (err->exc) { m9ln = 320; goto L_ret; };
     ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->id = m9v;
   }
@@ -390,7 +390,7 @@ L_ret: ;
 
 void Smtp_Attach (Smtp_Message * *m, m9_pool *m_pool, m9_sl_UTF8 name, m9_sl_UTF8 ctype, m9_sl_BYTE data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -436,12 +436,12 @@ void Smtp_Attach (Smtp_Message * *m, m9_pool *m_pool, m9_sl_UTF8 name, m9_sl_UTF
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  { __typeof__((*(Smtp_Part *) m9_at (({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.p, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nparts, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.len, sizeof (Smtp_Part), err)).name) m9v = Smtp_Keep (m, m_pool, name, err);
+  { __typeof__((*(Smtp_Part *) m9_at (({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.p, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nparts, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.len, sizeof (Smtp_Part), err)).name) m9v = Smtp_Keep (m, m9_pool_of ((const void *) ((*m)), m_pool), name, err);
     if (err->exc) { m9ln = 337; goto L_ret; };
     (*(Smtp_Part *) m9_at (({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.p, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nparts, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.len, sizeof (Smtp_Part), err)).name = m9v;
     if (err->exc) { m9ln = 337; goto L_ret; };
   }
-  { __typeof__((*(Smtp_Part *) m9_at (({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.p, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nparts, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.len, sizeof (Smtp_Part), err)).ctype) m9v = Smtp_Keep (m, m_pool, ctype, err);
+  { __typeof__((*(Smtp_Part *) m9_at (({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.p, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nparts, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.len, sizeof (Smtp_Part), err)).ctype) m9v = Smtp_Keep (m, m9_pool_of ((const void *) ((*m)), m_pool), ctype, err);
     if (err->exc) { m9ln = 338; goto L_ret; };
     (*(Smtp_Part *) m9_at (({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.p, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nparts, ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->parts.len, sizeof (Smtp_Part), err)).ctype = m9v;
     if (err->exc) { m9ln = 338; goto L_ret; };
@@ -462,7 +462,7 @@ L_ret: ;
 
 void Smtp_SetTimeout (Smtp_Message * *m, m9_pool *m_pool, int64_t ms, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -483,7 +483,7 @@ L_ret: ;
 
 m9_sl_UTF8 Smtp_Wire (Smtp_Message * m, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -645,7 +645,7 @@ L_ret: ;
 
 void Smtp_Send (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF8 user, m9_sl_UTF8 pass, Smtp_Message * m, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -744,7 +744,7 @@ L_ret: ;
 
 void Smtp_SendText (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF8 user, m9_sl_UTF8 pass, m9_sl_UTF8 from, m9_sl_m9_sl_UTF8 to, m9_sl_UTF8 subject, m9_sl_UTF8 body, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -785,7 +785,7 @@ L_ret: ;
 
 void Smtp_SendOctets (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF8 user, m9_sl_UTF8 pass, m9_sl_UTF8 from, m9_sl_m9_sl_UTF8 to, m9_sl_BYTE octets, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -900,7 +900,7 @@ L_ret: ;
 
 m9_sl_UTF8 Smtp_Stuffed (m9_sl_UTF8 text, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -943,7 +943,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Smtp_IdNow (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1004,7 +1004,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Smtp_Keep (Smtp_Message * *m, m9_pool *m_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1026,7 +1026,7 @@ L_ret: ;
 
 static void Smtp_Grow (Smtp_Message * *m, m9_pool *m_pool, m9_sl_m9_sl_UTF8 *list, int64_t *n, m9_sl_UTF8 addr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1054,7 +1054,7 @@ static void Smtp_Grow (Smtp_Message * *m, m9_pool *m_pool, m9_sl_m9_sl_UTF8 *lis
     } }
     (*list) = more;
   }
-  { __typeof__((*(m9_sl_UTF8 *) m9_at ((*list).p, (*n), (*list).len, sizeof (m9_sl_UTF8), err))) m9v = Smtp_Keep (m, m_pool, addr, err);
+  { __typeof__((*(m9_sl_UTF8 *) m9_at ((*list).p, (*n), (*list).len, sizeof (m9_sl_UTF8), err))) m9v = Smtp_Keep (m, m9_pool_of ((const void *) ((*m)), m_pool), addr, err);
     if (err->exc) { m9ln = 283; goto L_ret; };
     (*(m9_sl_UTF8 *) m9_at ((*list).p, (*n), (*list).len, sizeof (m9_sl_UTF8), err)) = m9v;
     if (err->exc) { m9ln = 283; goto L_ret; };
@@ -1074,15 +1074,15 @@ L_ret: ;
 
 static void Smtp_CrLf (DynStr_DString * *d, m9_pool *d_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Smtp.CrLf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  DynStr_AppendChar (d, d_pool, 13u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 13u, err);
   if (err->exc) { m9ln = 347; goto L_ret; };
-  DynStr_AppendChar (d, d_pool, 10u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
   if (err->exc) { m9ln = 348; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1094,7 +1094,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Smtp_Mon (int64_t m, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1185,7 +1185,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Smtp_Dow (int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1246,17 +1246,17 @@ L_ret: ;
 
 static void Smtp_Two (DynStr_DString * *d, m9_pool *d_pool, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Smtp.Two"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((v < INT64_C(10))) {
-    DynStr_AppendChar (d, d_pool, 48u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 48u, err);
     if (err->exc) { m9ln = 372; goto L_ret; };
   }
-  DynStr_AppendI64 (d, d_pool, v, err);
+  DynStr_AppendI64 (d, m9_pool_of ((const void *) ((*d)), d_pool), v, err);
   if (err->exc) { m9ln = 373; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1268,7 +1268,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Smtp_DateLine (Time_Instant t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1347,7 +1347,7 @@ L_ret: ;
 
 static bool Smtp_IsAscii (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1382,7 +1382,7 @@ L_ret: ;
 
 static int64_t Smtp_QpLen (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1427,7 +1427,7 @@ L_ret: ;
 
 static bool Smtp_QpSafe (uint8_t b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1448,7 +1448,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Smtp_QpWord (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1528,7 +1528,7 @@ L_ret: ;
 
 static int64_t Smtp_B64Len (int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1548,7 +1548,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Smtp_OneWord (m9_sl_BYTE b, bool useB, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1576,7 +1576,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Smtp_EncodedWord (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1696,7 +1696,7 @@ L_ret: ;
 
 static void Smtp_Lines (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 b64, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1719,10 +1719,10 @@ static void Smtp_Lines (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 b64, m9
     }
     { __typeof__(m9_utf_slice (b64, i, n, err)) m9a33 = m9_utf_slice (b64, i, n, err);
       if (err->exc) { m9ln = 525; goto L_ret; };
-    DynStr_Append (d, d_pool, m9a33, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a33, err);
     if (err->exc) { m9ln = 525; goto L_ret; };
     }
-    Smtp_CrLf (d, d_pool, err);
+    Smtp_CrLf (d, m9_pool_of ((const void *) ((*d)), d_pool), err);
     if (err->exc) { m9ln = 526; goto L_ret; };
     { __typeof__(i) m9v = m9_add_i64 (i, n, err);
       if (err->exc) { m9ln = 527; goto L_ret; };
@@ -1739,7 +1739,7 @@ L_ret: ;
 
 static void Smtp_Addresses (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 name, m9_sl_m9_sl_UTF8 list, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1749,9 +1749,9 @@ static void Smtp_Addresses (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 nam
   if ((n == INT64_C(0))) {
     goto L_ret;
   }
-  DynStr_Append (d, d_pool, name, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), name, err);
   if (err->exc) { m9ln = 536; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s54, 2 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s54, 2 }), err);
   if (err->exc) { m9ln = 537; goto L_ret; };
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
@@ -1760,18 +1760,18 @@ static void Smtp_Addresses (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 nam
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     if ((i > INT64_C(0))) {
-      DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s55, 2 }), err);
+      DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s55, 2 }), err);
       if (err->exc) { m9ln = 539; goto L_ret; };
     }
     { __typeof__((*(m9_sl_UTF8 *) m9_at (list.p, i, list.len, sizeof (m9_sl_UTF8), err))) m9a34 = (*(m9_sl_UTF8 *) m9_at (list.p, i, list.len, sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 540; goto L_ret; };
-    DynStr_Append (d, d_pool, m9a34, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a34, err);
     if (err->exc) { m9ln = 540; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  Smtp_CrLf (d, d_pool, err);
+  Smtp_CrLf (d, m9_pool_of ((const void *) ((*d)), d_pool), err);
   if (err->exc) { m9ln = 542; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1783,26 +1783,26 @@ L_ret: ;
 
 static void Smtp_TextPart (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 text, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Smtp.TextPart"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_pool scratch = {0}; (void) scratch;
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s56, 39 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s56, 39 }), err);
   if (err->exc) { m9ln = 548; goto L_ret; };
-  Smtp_CrLf (d, d_pool, err);
+  Smtp_CrLf (d, m9_pool_of ((const void *) ((*d)), d_pool), err);
   if (err->exc) { m9ln = 549; goto L_ret; };
-  DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s57, 33 }), err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s57, 33 }), err);
   if (err->exc) { m9ln = 550; goto L_ret; };
-  Smtp_CrLf (d, d_pool, err);
+  Smtp_CrLf (d, m9_pool_of ((const void *) ((*d)), d_pool), err);
   if (err->exc) { m9ln = 551; goto L_ret; };
-  Smtp_CrLf (d, d_pool, err);
+  Smtp_CrLf (d, m9_pool_of ((const void *) ((*d)), d_pool), err);
   if (err->exc) { m9ln = 552; goto L_ret; };
   { __typeof__(Text_ToBase64Utf (m9_utf_octets (text), err)) m9a35 = Text_ToBase64Utf (m9_utf_octets (text), err);
     if (err->exc) { m9ln = 553; goto L_ret; };
-  Smtp_Lines (d, d_pool, m9a35, err);
+  Smtp_Lines (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a35, err);
   if (err->exc) { m9ln = 553; goto L_ret; };
   }
 L_ret: ;
@@ -1816,7 +1816,7 @@ L_ret: ;
 
 static int Smtp_CFd (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1852,7 +1852,7 @@ L_ret: ;
 
 static size_t Smtp_CLen (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1883,7 +1883,7 @@ L_ret: ;
 
 static void Smtp_WrAll (Smtp_Conn *c, m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1935,7 +1935,7 @@ L_ret: ;
 
 static void Smtp_Cmd (Smtp_Conn *c, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1955,7 +1955,7 @@ L_ret: ;
 
 static int64_t Smtp_Reply (Smtp_Conn *c, m9_sl_UTF8 *text, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2078,7 +2078,7 @@ L_ret: ;
 
 static bool Smtp_IsDigit (uint8_t b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2097,7 +2097,7 @@ L_ret: ;
 
 static void Smtp_Need (Smtp_Conn *c, int64_t want, m9_sl_UTF8 stage, m9_sl_UTF8 *text, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2131,7 +2131,7 @@ L_ret: ;
 
 static bool Smtp_Offers (m9_sl_UTF8 ehlo, m9_sl_UTF8 word, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2190,7 +2190,7 @@ L_ret: ;
 
 static void Smtp_Auth (Smtp_Conn *c, m9_sl_UTF8 ehlo, m9_sl_UTF8 user, m9_sl_UTF8 pass, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2278,7 +2278,7 @@ L_ret: ;
 
 static bool Smtp_HasHigh (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2306,7 +2306,7 @@ L_ret: ;
 
 static bool Smtp_NeedsUtf8 (m9_sl_UTF8 from, m9_sl_m9_sl_UTF8 rcpts, m9_sl_BYTE data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2344,7 +2344,7 @@ L_ret: ;
 
 static void Smtp_Dialogue (m9_sl_UTF8 host, int64_t port, int64_t security, m9_sl_UTF8 user, m9_sl_UTF8 pass, m9_sl_UTF8 from, m9_sl_m9_sl_UTF8 rcpts, m9_sl_BYTE data, int64_t replyMs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

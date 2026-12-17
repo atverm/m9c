@@ -2,10 +2,10 @@ REVIEW Gen -- 254 procedures with a body, 191 of them functions; 40 headings in 
 
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path             191
-  assignments                                  1450
-  arguments                                    8121
+  assignments                                  1451
+  arguments                                    8153
   RETURN values                                 791
-  operands of a comparison or an operator      1385
+  operands of a comparison or an operator      1386
   CASE labels                                   116
   THREAD arguments                                0
   CASE over variants, proved total                0
@@ -31,7 +31,7 @@ DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   TASK                                            0
   INRANGE claims                                  0
   [SHARABLE] records                              0
-  module variables                              111   modName, dbgSrc, curLine, pfxMod, pfxC, npfx, +105 more
+  module variables                              110   modName, dbgSrc, curLine, pfxMod, pfxC, npfx, +104 more
 
 TRUSTED -- outside what the checker can see
   UNSAFE units                                    0

@@ -1,0 +1,11 @@
+(* EXPECT: a write into storage that may be a literal, through rows *)
+MODULE m ;
+TYPE Cs = SLICE OF CHAR ;
+VAR rows : SLICE OF Cs ;
+BEGIN
+  rows := NEW (Cs, 1) ;
+  rows[0] := 'abc' ;
+  rows[0][0] := 'X'
+EXCEPT
+| IndexError : rows := NEW (Cs, 0)
+END m.

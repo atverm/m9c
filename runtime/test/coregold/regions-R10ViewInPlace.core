@@ -1,0 +1,47 @@
+  proc R10ViewInPlace.Fill (<void>)
+11:    param n : I64
+    local w : ARRAY 2 OF SLICE OF <u8>
+    local v : SLICE OF SLICE OF <u8>
+    local s : SLICE OF <u8>
+17:    t1 := lit
+17:    store w[] := t1 : SLICE OF <u8>
+18:    t2 := lit
+18:    store w[] := t2 : SLICE OF <u8>
+19:    t3 := lit
+19:    t4 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+19:    t5 := alloc frame (t3, t4)   ; concat
+19:    s := t5
+20:    t6 := view w : SLICE OF SLICE OF <u8>   ; SLICE
+20:    v := t6
+21:    store v^[] := s : SLICE OF <u8>
+22:    t7 := load w[] : SLICE OF <u8>
+    global module keep : SLICE OF <u8>
+22:    keep := t7
+  endproc
+  proc R10ViewInPlace.Churn (<void>)
+    local i : I64
+    local t : SLICE OF <u8>
+28:    i := calc # (#)   ; FOR
+28:    loop   ; FOR
+28:      if #
+28:        t1 := lit
+28:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+28:        t3 := alloc frame (t1, t2)   ; concat
+28:        t := t3
+28:      else
+28:        exit
+28:      end
+28:    endloop
+29:    call Io.WriteLineUtf (t)   ; proc
+  endproc
+  proc R10ViewInPlace body (<void>)
+32:    try
+33:      call R10ViewInPlace.Fill (#)   ; proc
+34:      call R10ViewInPlace.Churn   ; proc
+      global module keep : SLICE OF <u8>
+35:      call Io.WriteLineUtf (keep)   ; proc
+37:    handler   ; IndexError
+37:      t1 := lit
+37:      call Io.WriteLineUtf (t1)   ; proc
+32:    endtry
+  endproc

@@ -1,0 +1,41 @@
+  proc GfShareId.Id (SHARED PTR GfShareId.Store)
+10:    param p : SHARED PTR GfShareId.Store
+12:    return p
+  endproc
+  proc GfShareId.Churn (<void>)
+    local i : I64
+    local xs : SLICE OF I64
+17:    t1 := alloc frame : SLICE OF I64   ; NEW
+17:    xs := t1
+18:    i := calc # (#)   ; FOR
+18:    loop   ; FOR
+18:      if #
+18:        store xs^[] := # : I64
+18:      else
+18:        exit
+18:      end
+18:    endloop
+  endproc
+  proc GfShareId.Go (<void>)
+    local o : PTR GfShareId.Store
+    local h : SHARED PTR GfShareId.Store
+    local x : SHARED PTR GfShareId.Store
+23:    t1 := alloc own : PTR GfShareId.Store   ; NEW
+23:    o := t1
+23:    store o^.n := # : I64   ; own
+23:    t2 := kill o   ; SHARED
+23:    h := t2
+24:    t3 := call GfShareId.Id (h) : SHARED PTR GfShareId.Store   ; proc
+24:    x := t3
+25:    kill x   ; DISPOSE
+26:    call GfShareId.Churn   ; proc
+27:    t4 := lit
+27:    t5 := load h^.n : I64
+27:    t6 := call Fmt.I64Str (t5) : SLICE OF <u8>   ; proc
+27:    t7 := alloc frame (t4, t6)   ; concat
+27:    call Io.WriteLineUtf (t7)   ; proc
+28:    kill h   ; DISPOSE
+  endproc
+  proc GfShareId body (<void>)
+31:    call GfShareId.Go   ; proc
+  endproc

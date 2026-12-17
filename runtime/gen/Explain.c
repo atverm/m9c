@@ -87,7 +87,7 @@ static m9_sl_m9_sl_UTF8 Explain_Words (m9_pool *pool, m9_sl_UTF8 s, m9_state *er
 
 m9_sl_UTF8 Explain_Template (m9_sl_UTF8 msg, m9_sl_m9_sl_UTF8 names, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -200,7 +200,7 @@ L_ret: ;
 
 int64_t Explain_Score (m9_sl_UTF8 pat, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -238,7 +238,7 @@ L_ret: ;
 
 bool Explain_Matches (m9_sl_UTF8 pat, m9_sl_UTF8 msg, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -318,7 +318,7 @@ L_ret: ;
 
 int64_t Explain_Candidates (m9_sl_m9_sl_UTF8 pats, m9_sl_UTF8 msg, m9_sl_I64 *out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -415,7 +415,7 @@ L_ret: ;
 
 int64_t Explain_Nearest (m9_pool *pool, m9_sl_UTF8 text, m9_sl_I64 *out, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -521,7 +521,7 @@ L_ret: ;
 
 m9_sl_m9_sl_UTF8 Explain_Patterns (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -560,7 +560,7 @@ L_ret: ;
 
 int64_t Explain_Find (m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -599,7 +599,7 @@ L_ret: ;
 
 m9_sl_UTF8 Explain_Hint (m9_pool *pool, m9_sl_UTF8 msg, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -676,7 +676,7 @@ L_ret: ;
 
 static bool Explain_IsLetter (int64_t b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -695,7 +695,7 @@ L_ret: ;
 
 static bool Explain_IsDigit (int64_t b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -714,7 +714,7 @@ L_ret: ;
 
 static int64_t Explain_B (m9_sl_UTF8 s, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -734,7 +734,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Explain_Count (int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -769,7 +769,7 @@ L_ret: ;
 
 static bool Explain_Named (m9_sl_UTF8 w, m9_sl_m9_sl_UTF8 names, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -816,7 +816,7 @@ L_ret: ;
 
 static int64_t Explain_FindFrom (m9_sl_UTF8 hay, m9_sl_UTF8 needle, int64_t from, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -858,7 +858,7 @@ L_ret: ;
 
 static m9_sl_m9_sl_UTF8 Explain_Words (m9_pool *pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;

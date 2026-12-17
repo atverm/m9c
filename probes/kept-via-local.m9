@@ -1,4 +1,4 @@
-(* EXPECT: undeclared retention: borrowed msg (carried by t) reaches module state -- declare KEPT msg (par 4.1) *)
+(* EXPECT: undeclared retention: borrowed msg stored into module variable last -- declare KEPT msg *)
 MODULE m ;
 VAR last : STR ;
 PROCEDURE Note (RO msg: STR) =

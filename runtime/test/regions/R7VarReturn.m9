@@ -1,0 +1,34 @@
+MODULE R7VarReturn ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   a heap-use-after-free, and a plain build prints a newline and 13 NULs
+   for "set by SetIt 9".  It is the first review's X6
+   (docs/review-2026-10-26/checker/old/X6.m9), a C2 shape: a function's
+   local filled through a VAR parameter, then RETURNed.  SetIt gives s a
+   concatenation; F returns s; Go keeps the answer in the module
+   variable last. *)
+IMPORT Io, Fmt ;
+
+VAR last : STR ;
+
+PROCEDURE SetIt (VAR s: STR ; n: I64) =
+BEGIN
+  s := 'set by SetIt ' + Fmt.I64Str (n)
+END SetIt ;
+
+PROCEDURE F () : STR =
+VAR
+  s : STR ;
+BEGIN
+  SetIt (s, 9) ;
+  RETURN s
+END F ;
+
+PROCEDURE Go () =
+BEGIN
+  last := F ()
+END Go ;
+
+BEGIN
+  Go () ;
+  Io.WriteLine (last)
+END R7VarReturn.

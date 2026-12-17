@@ -1,0 +1,38 @@
+(* The core's interpreter finds three lines here (coregold): two in
+   Fill and one in Mark.  Each hands a concatenation of its frame to a
+   procedure of another module that keeps it past the frame.  The
+   callee's heading has no KEPT; its summary carries the keeping to
+   this file.  Good hands literals to the same procedures and is
+   clean. *)
+MODULE CfKeepAcross ;
+IMPORT CfHolder, Io, Fmt ;
+VAR
+  pool : POOL ;
+  box : CfHolder.Box ;
+
+PROCEDURE Fill (VAR b: CfHolder.Box ; i: I64) RAISES IndexError, ValueRange =
+BEGIN
+  CfHolder.Add (b, 'row ' + Fmt.I64Str (i))
+END Fill ;
+
+PROCEDURE Mark (i: I64) RAISES ValueRange =
+BEGIN
+  CfHolder.Stamp ('mark ' + Fmt.I64Str (i))
+END Mark ;
+
+PROCEDURE Good (VAR b: CfHolder.Box) RAISES IndexError =
+BEGIN
+  CfHolder.Add (b, 'a literal') ;
+  CfHolder.Stamp ('another')
+END Good ;
+
+BEGIN
+  CfHolder.Init (pool, box) ;
+  Fill (box, 1) ;
+  Fill (box, 2) ;
+  Mark (3) ;
+  Good (box) ;
+  Io.WriteLine (box.names[0] + " " + box.names[1] + " " + CfHolder.Last ())
+EXCEPT
+| IndexError, ValueRange : Io.WriteLine ("failed")
+END CfKeepAcross.

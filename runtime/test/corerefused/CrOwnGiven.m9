@@ -1,0 +1,29 @@
+MODULE CrOwnGiven ;
+(* The interpreter must find this.  Eat takes its parameter as OWN and
+   frees the object.  The write through p after the call is a write
+   into freed storage.  SHARED consumes q, and the read through q
+   after it bypasses the count of the handle. *)
+IMPORT Io, Fmt ;
+
+TYPE R = RECORD v : I64 END ;
+
+PROCEDURE Eat (OWN r: PTR R) =
+BEGIN
+  DISPOSE (r)
+END Eat ;
+
+PROCEDURE F () : I64 =
+VAR p, q : PTR R ; h : SHARED PTR R ; n : I64 ;
+BEGIN
+  p := NEW (OWN, R) ; p.v := 4 ;
+  Eat (p) ;
+  p.v := 8 ;
+  q := NEW (OWN, R) ; q.v := 2 ;
+  h := SHARED (q) ;
+  n := q.v ;
+  RETURN n
+END F ;
+
+BEGIN
+  Io.WriteLine (Fmt.I64Str (F ()))
+END CrOwnGiven.

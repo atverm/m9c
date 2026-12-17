@@ -65,7 +65,7 @@ static const uint8_t m9s34[48] = { 116, 99, 112, 58, 32, 116, 104, 101, 32, 84, 
 
 Tcp_Listener Tcp_Listen (m9_sl_UTF8 addr, int64_t port, int64_t backlog, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -111,7 +111,7 @@ L_ret: ;
 
 bool Tcp_Accept (Tcp_Listener *l, int64_t ms, Tcp_Conn *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -164,7 +164,7 @@ L_ret: ;
 
 void Tcp_CloseListener (Tcp_Listener *l, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -202,7 +202,7 @@ L_ret: ;
 
 Tcp_Conn Tcp_Connect (m9_sl_UTF8 host, int64_t port, int64_t ms, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -257,7 +257,7 @@ L_ret: ;
 
 void Tcp_SetReadLimit (Tcp_Conn *c, int64_t ms, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -291,7 +291,7 @@ L_ret: ;
 
 void Tcp_NoDelay (Tcp_Conn *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -320,7 +320,7 @@ L_ret: ;
 
 int64_t Tcp_Read (Tcp_Conn *c, m9_sl_BYTE *buf, int64_t off, int64_t max, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -390,7 +390,7 @@ L_ret: ;
 
 bool Tcp_ReadFull (Tcp_Conn *c, m9_sl_BYTE *buf, int64_t off, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -444,7 +444,7 @@ L_ret: ;
 
 void Tcp_Write (Tcp_Conn *c, m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -508,7 +508,7 @@ L_ret: ;
 
 m9_sl_UTF8 Tcp_Peer (m9_pool *pool, Tcp_Conn *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -559,7 +559,7 @@ L_ret: ;
 
 void Tcp_Close (Tcp_Conn *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -606,7 +606,7 @@ L_ret: ;
 
 void Tcp_ServeTls (m9_sl_UTF8 certFile, m9_sl_UTF8 keyFile, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -637,7 +637,7 @@ L_ret: ;
 
 void Tcp_StartTls (Tcp_Conn *c, int64_t ms, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -686,7 +686,7 @@ L_ret: ;
 
 bool Tcp_IsTls (Tcp_Conn *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -705,7 +705,7 @@ L_ret: ;
 
 bool Tcp_IsOpen (Tcp_Conn *c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

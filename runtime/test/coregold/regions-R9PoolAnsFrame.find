@@ -1,0 +1,6 @@
+R9PoolAnsFrame.Vocab: 17: frame: a frame allocation answered, where the result is declared IN pool pool
+R9PoolAnsFrame.Fill: 24: frame: storage of this activation (the answer of Vocab) held by v, which is declared IN pool pool
+R9PoolAnsFrame.Fill: 25: frame: storage of this activation (the answer of Vocab) stored into what ex leads to, which the callee fills: Json.Set
+R9PoolAnsFrame.Fill: 25: kept: undeclared retention: borrowed text stored into what ex leads to, which the callee fills: Json.Set -- declare KEPT text
+R9PoolAnsFrame.Fill: 25: frame: storage of this activation (the answer of Vocab) stored into VAR parameter ex, which the callee fills: Json.Set
+

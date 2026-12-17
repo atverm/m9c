@@ -1,0 +1,8 @@
+  proc GfConstEmpty body (<void>)
+11:    t1 := lit
+    global const E : 
+11:    t2 := alloc frame (t1, E)   ; concat
+11:    t3 := lit
+11:    t4 := alloc frame (t2, t3)   ; concat
+11:    call Io.WriteLineUtf (t4)   ; proc
+  endproc

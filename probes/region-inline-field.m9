@@ -1,4 +1,4 @@
-(* EXPECT: undeclared retention: borrowed o (carried by spec) reaches module state *)
+(* EXPECT: undeclared retention: borrowed o stored into module variable g -- declare KEPT o *)
 MODULE m ;
 (* A field of a field of a LOCAL record is the local's own storage,
    through records held by value.  A borrowed string stored there dies

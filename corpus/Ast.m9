@@ -171,6 +171,13 @@ PROCEDURE TypeAt (id: I64) : Kid ;
 PROCEDURE SetTyStr (id: I64 ; RO t: UTF) ;
 PROCEDURE TyStrAt (id: I64) : UTF ;
 
+(* SetPoolWord and PoolWordAt keep the core's word for the pool of the
+   object an argument names (Sem.ClRootPool): `of:n', `in:p',
+   `module', `frame', `at:x', `ato:n' or `?'.  The generator names the
+   C pool from it.  PoolWordAt answers '' where none was recorded. *)
+PROCEDURE SetPoolWord (id: I64 ; RO w: UTF) ;
+PROCEDURE PoolWordAt (id: I64) : UTF ;
+
 (* SetNoWrites and NoWritesAt mark an argument list whose callee, and
    all it calls, is proved to write no module state
    (Sem.NoStateWrite).  The generator may then pass an RO aggregate
@@ -256,6 +263,7 @@ IMPORT Text ;
 VAR
   nextId : I64 ;                (* the next node's number *)
   tys    : SLICE OF Kid ;       (* the typed tree, by node id *)
+  pword  : SLICE OF UTF ;       (* the core's pool words, by id *)
   tstr   : SLICE OF UTF ;       (* stage 3: expression types, by id.
                                    They are UTF since 2026-10-23;
                                    Sem and Gen both read them so. *)
@@ -345,6 +353,28 @@ BEGIN
   END ;
   tstr[id] := UTF (typool, t)
 END SetTyStr ;
+
+PROCEDURE SetPoolWord (id: I64 ; RO w: UTF) =
+VAR
+  grown : SLICE OF UTF ;
+  i, n : I64 ;
+BEGIN
+  IF id < 0 THEN RETURN END ;
+  IF id >= LEN (pword) THEN
+    n := 2 * LEN (pword) ;
+    IF n < id + 4096 THEN n := id + 4096 END ;
+    grown := NEW (typool, UTF, n) ;
+    FOR i := 0 TO LEN (pword) - 1 DO grown[i] := pword[i] END ;
+    pword := grown
+  END ;
+  pword[id] := UTF (typool, w)
+END SetPoolWord ;
+
+PROCEDURE PoolWordAt (id: I64) : UTF =
+BEGIN
+  IF id >= 0 AND id < LEN (pword) THEN RETURN pword[id] END ;
+  RETURN ''
+END PoolWordAt ;
 
 PROCEDURE TyStrAt (id: I64) : UTF =
 BEGIN

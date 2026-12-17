@@ -1,0 +1,12 @@
+  proc GfCaseByte body (<void>)
+    global module b : BYTE
+11:    b := #
+12:    case b
+13:    arm
+13:      t1 := lit
+13:      call Io.WriteLineUtf (t1)   ; proc
+14:    arm   ; ELSE
+14:      t2 := lit
+14:      call Io.WriteLineUtf (t2)   ; proc
+12:    endcase
+  endproc

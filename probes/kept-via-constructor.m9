@@ -1,4 +1,4 @@
-(* EXPECT: undeclared retention: borrowed v reaches the caller through f -- declare KEPT v (par 4.1) *)
+(* EXPECT: undeclared retention: borrowed v stored into what f leads to -- declare KEPT v *)
 (* This probe wraps a borrow in a CONSTRUCTOR.  `f.cell := Data.F64s (v,
    0.0)' stores the caller's slice through a VAR parameter inside a
    variant.  Until 2026-10-08 the checker saw a call on the right, not a

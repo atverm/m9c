@@ -1,0 +1,103 @@
+  proc CfFieldAdopt.Fill (<void>)
+18:    param VAR t : CfFieldAdopt.Tab   ; pool
+18:    param n : I64
+20:    t1 := lit
+20:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+20:    t3 := alloc frame (t1, t2)   ; concat
+20:    store t.name := t3 : SLICE OF <u8>
+21:    t4 := alloc frame : PTR CfFieldAdopt.Node   ; NEW
+21:    store t.head := t4 : PTR CfFieldAdopt.Node
+22:    store t^.head.v := n : I64
+23:    t5 := alloc frame : PTR CfFieldAdopt.Node   ; NEW
+23:    store t.tail := t5 : OPT PTR CfFieldAdopt.Node
+24:    t6 := load t.tail : OPT PTR CfFieldAdopt.Node
+24:    calc t6   ; IS
+24:    if #
+24:      p := load t6 : PTR CfFieldAdopt.Node   ; IS SOME
+24:      calc n (#)   ; +
+24:      store p^.v := # : I64   ; own
+24:    end
+25:    t7 := lit
+25:    calc n (#)   ; +
+25:    t8 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+25:    t9 := alloc frame (t7, t8)   ; concat
+25:    store t.cols[] := t9 : SLICE OF <u8>
+  endproc
+  proc CfFieldAdopt.Churn (I64)
+28:    param n : I64
+    local s : SLICE OF <u8>
+    local i : I64
+31:    t1 := lit
+31:    s := t1
+32:    i := calc # (n)   ; FOR
+32:    loop   ; FOR
+32:      if #
+32:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+32:        t3 := alloc frame (s, t2)   ; concat
+32:        t4 := lit
+32:        t5 := alloc frame (t3, t4)   ; concat
+32:        s := t5
+32:      else
+32:        exit
+32:      end
+32:    endloop
+33:    t6 := call Text.BLen (s) : I64   ; proc
+33:    return t6
+  endproc
+  proc CfFieldAdopt.Show (<void>)
+36:    param RO t : CfFieldAdopt.Tab
+    local k : I64
+39:    k := #
+40:    t1 := load t.tail : OPT PTR CfFieldAdopt.Node
+40:    calc t1   ; IS
+40:    if #
+40:      p := load t1 : PTR CfFieldAdopt.Node   ; IS SOME
+40:      t2 := load p^.v : I64
+40:      k := t2
+40:    end
+41:    t3 := load t.name : SLICE OF <u8>
+41:    t4 := lit
+41:    t5 := alloc frame (t3, t4)   ; concat
+41:    t6 := load t^.head.v : I64
+41:    t7 := call Fmt.I64Str (t6) : SLICE OF <u8>   ; proc
+41:    t8 := alloc frame (t5, t7)   ; concat
+41:    t9 := lit
+41:    t10 := alloc frame (t8, t9)   ; concat
+41:    t11 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+41:    t12 := alloc frame (t10, t11)   ; concat
+41:    t13 := lit
+41:    t14 := alloc frame (t12, t13)   ; concat
+41:    t15 := load t.cols[] : SLICE OF <u8>
+41:    t16 := alloc frame (t14, t15)   ; concat
+41:    call Io.WriteLineUtf (t16)   ; proc
+  endproc
+  proc CfFieldAdopt.Run (<void>)
+    local t : CfFieldAdopt.Tab
+    local k : I64
+47:    t1 := alloc frame : PTR CfFieldAdopt.Node   ; NEW
+47:    store t.head := t1 : PTR CfFieldAdopt.Node
+48:    call CfFieldAdopt.Fill frame,- (t, #)   ; proc
+49:    t2 := call CfFieldAdopt.Churn (#) : I64   ; proc
+49:    k := t2
+50:    call CfFieldAdopt.Show (t)   ; proc
+  endproc
+  proc CfFieldAdopt body (<void>)
+57:    try
+58:      t1 := alloc pool mp   ; NEW
+      global module mp : POOL : PTR CfFieldAdopt.Node
+      global module keep : CfFieldAdopt.Tab
+58:      store keep.head := t1 : PTR CfFieldAdopt.Node
+59:      call CfFieldAdopt.Run   ; proc
+60:      call CfFieldAdopt.Fill module,- (keep, #)   ; proc
+61:      t2 := call CfFieldAdopt.Churn (#) : I64   ; proc
+      global module k : I64
+61:      k := t2
+62:      call CfFieldAdopt.Show (keep)   ; proc
+64:    handler   ; ValueRange
+64:      t3 := lit
+64:      call Io.WriteLineUtf (t3)   ; proc
+65:    handler   ; IndexError
+65:      t4 := lit
+65:      call Io.WriteLineUtf (t4)   ; proc
+57:    endtry
+  endproc

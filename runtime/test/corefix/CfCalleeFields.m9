@@ -1,0 +1,55 @@
+MODULE CfCalleeFields ;
+(* The core's interpreter finds nothing in Raster, and one return in
+   Mask (coregold).  NewCanvas fills a record of its caller: the pixels
+   in the caller's pool, the masks in a scratch pool.  The summary of
+   NewCanvas says which field holds which, and each pool parameter has
+   a region of its own.  So Raster may answer the pixels, and Mask may
+   not answer a mask. *)
+IMPORT Io, Fmt ;
+TYPE
+  Canvas = RECORD
+    w : I64 ;
+    pix : SLICE OF BYTE ;
+    mask : SLICE OF BYTE ;
+    cover : SLICE OF F64 ;
+  END ;
+VAR mp : POOL ;
+
+PROCEDURE NewCanvas (VAR pool: POOL ; VAR scratch: POOL ; w: I64 ; VAR c: Canvas)
+  RAISES IndexError, ValueRange =
+VAR k : I64 ;
+BEGIN
+  c.w := w ;
+  c.pix := NEW (pool, BYTE, 3 * w) ;
+  FOR k := 0 TO 3 * w - 1 DO c.pix[k] := BYTE (255) END ;
+  c.mask := NEW (scratch, BYTE, w) ;
+  c.cover := NEW (scratch, F64, w + 2)
+END NewCanvas ;
+
+PROCEDURE Raster (VAR pool: POOL ; w: I64) : SLICE OF BYTE RAISES IndexError, ValueRange =
+VAR
+  scratch : POOL ;
+  c : Canvas ;
+BEGIN
+  NewCanvas (pool, scratch, w, c) ;
+  c.mask[0] := c.pix[0] ;
+  RETURN c.pix
+END Raster ;
+
+PROCEDURE Mask (VAR pool: POOL ; w: I64) : SLICE OF BYTE RAISES IndexError, ValueRange =
+VAR
+  scratch : POOL ;
+  c : Canvas ;
+BEGIN
+  NewCanvas (pool, scratch, w, c) ;
+  RETURN c.mask
+END Mask ;
+
+VAR p, m : SLICE OF BYTE ;
+BEGIN
+  p := Raster (mp, 4) ;
+  m := Mask (mp, 4) ;
+  Io.WriteLine (Fmt.I64Str (LEN (p) + LEN (m)))
+EXCEPT
+| IndexError, ValueRange : Io.WriteLine ('range')
+END CfCalleeFields.

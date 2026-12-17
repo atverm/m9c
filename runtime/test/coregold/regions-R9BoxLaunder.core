@@ -1,0 +1,41 @@
+  proc R9BoxLaunder.Hide (<void>)
+13:    param VAR out : R9BoxLaunder.Box   ; pool
+13:    param a : PTR R9BoxLaunder.Box
+    local b : PTR R9BoxLaunder.Box
+16:    t1 := alloc frame : PTR R9BoxLaunder.Box   ; NEW
+16:    b := t1
+17:    store b^.kid := a : OPT PTR R9BoxLaunder.Box   ; own
+18:    t2 := load b^.kid : OPT PTR R9BoxLaunder.Box
+18:    calc t2   ; IS
+18:    if #
+18:      k := load t2 : PTR R9BoxLaunder.Box   ; IS SOME
+18:      store out.kid := k : OPT PTR R9BoxLaunder.Box
+18:    end
+  endproc
+  proc R9BoxLaunder.Run (<void>)
+21:    param VAR out : R9BoxLaunder.Box   ; pool
+21:    param which : I64
+    local sp : POOL
+    local x : PTR R9BoxLaunder.Box   ; IN sp
+24:    t1 := alloc pool sp : PTR R9BoxLaunder.Box   ; NEW
+24:    x := t1
+25:    store x^.n := # : I64   ; own
+26:    calc which (#)   ; >
+26:    if #
+26:      call R9BoxLaunder.Hide of:out,- (out, x)   ; proc
+26:    end
+  endproc
+  proc R9BoxLaunder body (<void>)
+    global module top : R9BoxLaunder.Box
+31:    store top.kid := NONE : OPT PTR R9BoxLaunder.Box
+32:    call R9BoxLaunder.Run module,- (top, #)   ; proc
+33:    call R9BoxLaunder.Run module,- (top, #)   ; proc
+34:    t1 := load top.kid : OPT PTR R9BoxLaunder.Box
+34:    calc t1   ; IS
+34:    if #
+34:      k := load t1 : PTR R9BoxLaunder.Box   ; IS SOME
+34:      t2 := load k^.n : I64
+34:      t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+34:      call Io.WriteLineUtf (t3)   ; proc
+34:    end
+  endproc

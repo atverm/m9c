@@ -1,0 +1,41 @@
+MODULE CfRowsHold ;
+(* Rows of scratch hold strings of the caller's pool.  A string read
+   from a row is the pool's, not scratch's: it may be stored into the
+   caller's slice after scratch is gone.  (The shape of a model-series
+   gather: one row per run, each filled from a file, then copied out.) *)
+IMPORT Io, Text ;
+TYPE Strs = SLICE OF STR ;
+
+PROCEDURE Fill (VAR pool: POOL ; VAR out: Strs) RAISES IndexError =
+BEGIN
+  out[0] := Text.Keep (pool, 'row')
+END Fill ;
+
+PROCEDURE Gather (VAR pool: POOL ; VAR keys: Strs) : I64 RAISES IndexError =
+VAR
+  scratch : POOL ;
+  tk : SLICE OF Strs ;
+  k : I64 ;
+BEGIN
+  tk := NEW (scratch, Strs, 2) ;
+  FOR k := 0 TO 1 DO
+    tk[k] := NEW (scratch, STR, 1) ;
+    Fill (pool, tk[k])
+  END ;
+  keys := NEW (pool, STR, 2) ;
+  FOR k := 0 TO 1 DO
+    keys[k] := tk[k][0]
+  END ;
+  RETURN 2
+END Gather ;
+
+VAR
+  pool : POOL ;
+  keys : Strs ;
+  n : I64 ;
+BEGIN
+  n := Gather (pool, keys) ;
+  Io.WriteLine (keys[0] + keys[1])
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfRowsHold.

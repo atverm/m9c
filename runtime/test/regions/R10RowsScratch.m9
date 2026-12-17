@@ -1,0 +1,44 @@
+MODULE R10RowsScratch ;
+(* A procedure keeps rows in a local pool and fills them with strings
+   of that pool, then copies a string of a row into its caller's
+   vector.  The pool ends with the procedure; the caller reads the
+   string after that.  The twin of corefix/CfRowsHold, whose strings
+   are the caller's. *)
+IMPORT Io, Text ;
+TYPE Strs = SLICE OF STR ;
+
+PROCEDURE Fill (VAR pool: POOL ; VAR out: Strs ; k: I64) RAISES IndexError =
+VAR i : I64 ;
+BEGIN
+  out[0] := Text.Keep (pool, 'row-of-the-scratch-pool') ;
+  FOR i := 1 TO k DO out[0] := Text.Keep (pool, out[0] + 'x') END
+END Fill ;
+
+PROCEDURE Gather (VAR pool: POOL ; VAR keys: Strs) : I64 RAISES IndexError =
+VAR
+  scratch : POOL ;
+  tk : SLICE OF Strs ;
+  k : I64 ;
+BEGIN
+  tk := NEW (scratch, Strs, 2) ;
+  FOR k := 0 TO 1 DO
+    tk[k] := NEW (scratch, STR, 1) ;
+    Fill (scratch, tk[k], 40)
+  END ;
+  keys := NEW (pool, STR, 2) ;
+  FOR k := 0 TO 1 DO
+    keys[k] := tk[k][0]
+  END ;
+  RETURN 2
+END Gather ;
+
+VAR
+  pool : POOL ;
+  keys : Strs ;
+  n : I64 ;
+BEGIN
+  n := Gather (pool, keys) ;
+  Io.WriteLine (keys[0] + keys[1])
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END R10RowsScratch.

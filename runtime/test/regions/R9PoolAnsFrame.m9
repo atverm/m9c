@@ -1,0 +1,42 @@
+MODULE R9PoolAnsFrame ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Written on 2026-12-12 from a vocabulary reader
+   of an application. *)
+(* Vocab says that its answer lies in pool.  It answers the tree of
+   Json.Parse, which is built in the arena of Vocab's caller.  So the
+   tree lies in the frame of Fill, whatever the heading says.  Fill
+   links it into the caller's tree, and its exit frees it.  Run then
+   prints freed nodes. *)
+(* The core's interpreter finds the store in Fill. *)
+IMPORT Json, Io ;
+
+PROCEDURE Vocab (VAR pool: POOL ; RO text: STR) : PTR Json.Node IN pool
+  RAISES Json.ParseError =
+BEGIN
+  RETURN Json.Parse (text)
+END Vocab ;
+
+PROCEDURE Fill (VAR pool: POOL ; VAR KEPT ex: PTR Json.Node ; RO text: STR)
+  RAISES Json.ParseError, Json.TypeMismatch =
+VAR v : PTR Json.Node IN pool ;
+BEGIN
+  v := Vocab (pool, text) ;
+  Json.Set (ex, 'p', v)
+END Fill ;
+
+PROCEDURE Run (VAR pool: POOL)
+  RAISES Json.ParseError, Json.TypeMismatch, ValueRange, Io.IOError =
+VAR ex : PTR Json.Node IN pool ;
+BEGIN
+  ex := Json.NewObjIn (pool) ;
+  Fill (pool, ex, '{"a":[1,2,3],"b":"text"}') ;
+  Io.WriteLine (Json.Compact (ex))
+END Run ;
+
+VAR pool : POOL ;
+BEGIN
+  Run (pool)
+EXCEPT
+| Json.ParseError, Json.TypeMismatch, ValueRange, Io.IOError : Io.WriteLine ('failed')
+END R9PoolAnsFrame.

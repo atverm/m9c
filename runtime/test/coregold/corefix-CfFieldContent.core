@@ -1,0 +1,31 @@
+  proc CfFieldContent.Inverse (SLICE OF F64)
+8:    param VAR pool : POOL
+8:    param n : I64
+    local scratch : POOL
+    local j : PTR CfFieldContent.Job   ; IN scratch
+13:    t1 := alloc pool scratch : PTR CfFieldContent.Job   ; NEW
+13:    j := t1
+14:    t2 := alloc pool scratch : SLICE OF F64   ; NEW
+14:    store j^.t := t2 : SLICE OF F64   ; own
+15:    t3 := alloc pool pool : SLICE OF F64   ; NEW
+15:    store j^.p := t3 : SLICE OF F64   ; own
+16:    store j^.t[] := # : F64
+17:    t4 := load j^.t[] : F64
+17:    store j^.p[] := t4 : F64
+18:    t5 := load j^.p : SLICE OF F64
+18:    return t5
+  endproc
+  proc CfFieldContent body (<void>)
+24:    try
+      global module mp : POOL
+25:      t1 := call CfFieldContent.Inverse (mp, #) : SLICE OF F64   ; proc
+      global module inv : SLICE OF F64
+25:      inv := t1
+26:      calc inv   ; LEN
+26:      t2 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+26:      call Io.WriteLineUtf (t2)   ; proc
+28:    handler   ; IndexError
+28:      t3 := lit
+28:      call Io.WriteLineUtf (t3)   ; proc
+24:    endtry
+  endproc

@@ -1,0 +1,22 @@
+  proc R7HandlerBinder.Fail (<void>)
+14:    param n : I64
+16:    t1 := lit
+16:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+16:    t3 := alloc frame (t1, t2)   ; concat
+16:    store <exc>.0 := t3
+16:    raise   ; Bad
+  endproc
+  proc R7HandlerBinder.Go (<void>)
+20:    try
+21:      call R7HandlerBinder.Fail (#)   ; proc
+23:    handler   ; Bad
+23:      m := load <exc>.0 : SLICE OF <u8>   ; handler
+      global module last : SLICE OF <u8>
+23:      last := m
+20:    endtry
+  endproc
+  proc R7HandlerBinder body (<void>)
+27:    call R7HandlerBinder.Go   ; proc
+    global module last : SLICE OF <u8>
+28:    call Io.WriteLineUtf (last)   ; proc
+  endproc

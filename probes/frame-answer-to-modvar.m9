@@ -1,4 +1,4 @@
-(* EXPECT: the answer of Make dies with this frame; it cannot be stored in module variable saved *)
+(* EXPECT: storage of this activation (the answer of Make) stored into module variable saved *)
 MODULE m ;
 TYPE R = RECORD v : I64 END ;
 VAR saved : PTR R ;

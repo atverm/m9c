@@ -1,0 +1,38 @@
+MODULE R9AnsIntoModVar ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found by the core interpreter in an application
+   on 2026-12-11. *)
+(* Load stores the answer of Text.Split in a module variable.  The
+   vector is built in Load's frame, as every answer of a call is built
+   in the caller's arena.  It dies when Load returns.  The checker
+   refuses a NEW in the frame stored in a module variable, and it does
+   not ask where a call's answer lies. *)
+
+IMPORT Io, Fmt, Text ;
+
+VAR
+  pool : POOL ;
+  chanNames : SLICE OF STR ;
+
+PROCEDURE Load (n: I64) RAISES ValueRange, IndexError =
+BEGIN
+  chanNames := Text.Split (Text.Keep (pool, 'a' + Fmt.I64Str (n) + ',b,c'), ',')
+END Load ;
+
+PROCEDURE Churn (n: I64) : I64 RAISES ValueRange, IndexError =
+VAR s : STR ; i : I64 ;
+BEGIN
+  s := '' ;
+  FOR i := 0 TO n DO s := s + Fmt.I64Str (i) + ' filler text ' END ;
+  RETURN Text.BLen (s)
+END Churn ;
+
+BEGIN
+  Load (7) ;
+  Io.WriteLine (Fmt.I64Str (Churn (2000))) ;
+  Io.WriteLine (chanNames[0] + ' ' + chanNames[2])
+EXCEPT
+| ValueRange : Io.WriteLine ('range')
+| IndexError : Io.WriteLine ('index')
+END R9AnsIntoModVar.

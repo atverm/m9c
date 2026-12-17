@@ -1,0 +1,105 @@
+  proc GfOwnerManyNames.Churn (<void>)
+    local i : I64
+    local xs : SLICE OF I64
+14:    t1 := alloc frame : SLICE OF I64   ; NEW
+14:    xs := t1
+15:    i := calc # (#)   ; FOR
+15:    loop   ; FOR
+15:      if #
+15:        store xs^[] := # : I64
+15:      else
+15:        exit
+15:      end
+15:    endloop
+16:    t2 := load xs^[] : I64
+16:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+16:    call Io.WriteLineUtf (t3)   ; proc
+  endproc
+  proc GfOwnerManyNames.Mk (PTR GfOwnerManyNames.Store)
+    local o : PTR GfOwnerManyNames.Store
+21:    t1 := alloc own : PTR GfOwnerManyNames.Store   ; NEW
+21:    o := t1
+22:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+22:    store o^.data := t2 : SLICE OF I64   ; own
+23:    store o^.data[] := # : I64
+24:    return o
+  endproc
+  proc GfOwnerManyNames.Go (<void>)
+    local o1 : PTR GfOwnerManyNames.Store
+    local o2 : PTR GfOwnerManyNames.Store
+    local o3 : PTR GfOwnerManyNames.Store
+    local o4 : PTR GfOwnerManyNames.Store
+    local o5 : PTR GfOwnerManyNames.Store
+    local o6 : PTR GfOwnerManyNames.Store
+    local o7 : PTR GfOwnerManyNames.Store
+    local o8 : PTR GfOwnerManyNames.Store
+    local o9 : PTR GfOwnerManyNames.Store
+    local o10 : PTR GfOwnerManyNames.Store
+    local o11 : PTR GfOwnerManyNames.Store
+    local o12 : PTR GfOwnerManyNames.Store
+    local o13 : PTR GfOwnerManyNames.Store
+    local o14 : PTR GfOwnerManyNames.Store
+    local o15 : PTR GfOwnerManyNames.Store
+    local o16 : PTR GfOwnerManyNames.Store
+    local o17 : PTR GfOwnerManyNames.Store
+    local o18 : PTR GfOwnerManyNames.Store
+    local o19 : PTR GfOwnerManyNames.Store
+    local o20 : PTR GfOwnerManyNames.Store
+    local o21 : PTR GfOwnerManyNames.Store
+    local o22 : PTR GfOwnerManyNames.Store
+    local o23 : PTR GfOwnerManyNames.Store
+    local o24 : PTR GfOwnerManyNames.Store
+    local o25 : PTR GfOwnerManyNames.Store
+    local o26 : PTR GfOwnerManyNames.Store
+    local o27 : PTR GfOwnerManyNames.Store
+    local o28 : PTR GfOwnerManyNames.Store
+    local o29 : PTR GfOwnerManyNames.Store
+    local o30 : PTR GfOwnerManyNames.Store
+    local o31 : PTR GfOwnerManyNames.Store
+    local o32 : PTR GfOwnerManyNames.Store
+    local o33 : PTR GfOwnerManyNames.Store
+    local o34 : PTR GfOwnerManyNames.Store
+    local o35 : PTR GfOwnerManyNames.Store
+    local o36 : PTR GfOwnerManyNames.Store
+    local o37 : PTR GfOwnerManyNames.Store
+    local o38 : PTR GfOwnerManyNames.Store
+    local o39 : PTR GfOwnerManyNames.Store
+    local o40 : PTR GfOwnerManyNames.Store
+    local o41 : PTR GfOwnerManyNames.Store
+    local o42 : PTR GfOwnerManyNames.Store
+    local o43 : PTR GfOwnerManyNames.Store
+    local o44 : PTR GfOwnerManyNames.Store
+    local o45 : PTR GfOwnerManyNames.Store
+    local o46 : PTR GfOwnerManyNames.Store
+    local o47 : PTR GfOwnerManyNames.Store
+    local o48 : PTR GfOwnerManyNames.Store
+    local o49 : PTR GfOwnerManyNames.Store
+    local o50 : PTR GfOwnerManyNames.Store
+    local o51 : PTR GfOwnerManyNames.Store
+    local o52 : PTR GfOwnerManyNames.Store
+    local o53 : PTR GfOwnerManyNames.Store
+    local o54 : PTR GfOwnerManyNames.Store
+    local o55 : PTR GfOwnerManyNames.Store
+    local o56 : PTR GfOwnerManyNames.Store
+    local o57 : PTR GfOwnerManyNames.Store
+    local o58 : PTR GfOwnerManyNames.Store
+    local o59 : PTR GfOwnerManyNames.Store
+    local o60 : PTR GfOwnerManyNames.Store
+    local o : PTR GfOwnerManyNames.Store
+29:    t1 := call GfOwnerManyNames.Mk : PTR GfOwnerManyNames.Store   ; proc
+29:    o := t1
+30:    t2 := load o^.data[] : I64
+30:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+30:    call Io.WriteLineUtf (t3)   ; proc
+31:    kill o   ; DISPOSE
+  endproc
+  proc GfOwnerManyNames body (<void>)
+33:    try
+34:      call GfOwnerManyNames.Go   ; proc
+36:    handler   ; IndexError
+36:      i := load <exc>.0 : I64   ; handler
+36:      n := load <exc>.1 : I64   ; handler
+36:      t1 := lit
+36:      call Io.WriteLineUtf (t1)   ; proc
+33:    endtry
+  endproc

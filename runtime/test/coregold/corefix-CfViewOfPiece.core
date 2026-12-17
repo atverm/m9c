@@ -1,0 +1,44 @@
+  proc CfViewOfPiece.Bootstrap (SLICE OF CfViewOfPiece.Entry)
+    local text : SLICE OF <u8>
+    local line : SLICE OF <u8>
+    local names : SLICE OF <u8>
+    local lines : SLICE OF SLICE OF <u8>
+    local t : SLICE OF CfViewOfPiece.Entry
+    local k : I64
+24:    t1 := lit
+    global module pool : POOL
+24:    t2 := call Text.KeepUtf (pool, t1) : SLICE OF <u8>   ; proc
+24:    text := t2
+25:    t3 := lit
+25:    t4 := call Text.SplitUtf (text, t3) : SLICE OF SLICE OF <u8>   ; proc
+25:    lines := t4
+26:    calc lines   ; LEN
+26:    t5 := alloc pool pool : SLICE OF CfViewOfPiece.Entry   ; NEW
+26:    t := t5
+27:    calc lines   ; LEN
+27:    k := calc # (#)   ; FOR
+27:    loop   ; FOR
+27:      if #
+28:        t6 := load lines^[] : SLICE OF <u8>
+28:        line := t6
+29:        t7 := view line : SLICE OF <u8>   ; SLICE
+29:        names := t7
+30:        store t^[].name := names : SLICE OF <u8>
+27:      else
+27:        exit
+27:      end
+27:    endloop
+32:    return t
+  endproc
+  proc CfViewOfPiece body (<void>)
+35:    try
+36:      t1 := call CfViewOfPiece.Bootstrap : SLICE OF CfViewOfPiece.Entry   ; proc
+      global module bs : SLICE OF CfViewOfPiece.Entry
+36:      bs := t1
+37:      t2 := load bs^[].name : SLICE OF <u8>
+37:      call Io.WriteLineUtf (t2)   ; proc
+39:    handler   ; IndexError
+39:      t3 := lit
+39:      call Io.WriteLineUtf (t3)   ; proc
+35:    endtry
+  endproc

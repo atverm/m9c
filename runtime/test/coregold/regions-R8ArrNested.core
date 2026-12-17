@@ -1,0 +1,38 @@
+  proc R8ArrNested.Fill (<void>)
+    local a : ARRAY 2 OF ARRAY 4 OF I64
+    local i : I64
+12:    i := calc # (#)   ; FOR
+12:    loop   ; FOR
+12:      if #
+12:        store a[][] := # : I64
+12:      else
+12:        exit
+12:      end
+12:    endloop
+13:    t1 := view a[] : SLICE OF I64   ; SLICE
+    global module gs : SLICE OF I64
+13:    gs := t1
+  endproc
+  proc R8ArrNested.Churn (<void>)
+    local b : ARRAY 64 OF I64
+    local i : I64
+18:    i := calc # (#)   ; FOR
+18:    loop   ; FOR
+18:      if #
+18:        store b[] := # : I64
+18:      else
+18:        exit
+18:      end
+18:    endloop
+19:    t1 := load b[] : I64
+19:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+19:    call Io.WriteLineUtf (t2)   ; proc
+  endproc
+  proc R8ArrNested body (<void>)
+22:    call R8ArrNested.Fill   ; proc
+23:    call R8ArrNested.Churn   ; proc
+    global module gs : SLICE OF I64
+24:    t1 := load gs^[] : I64
+24:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+24:    call Io.WriteLineUtf (t2)   ; proc
+  endproc

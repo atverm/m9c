@@ -1,0 +1,18 @@
+  proc R7Octets.Get (<void>)
+11:    param VAR o : SLICE OF BYTE
+    local u : SLICE OF <u8>
+15:    t1 := lit
+15:    u := t1
+16:    t2 := view u : SLICE OF BYTE   ; OCTETS
+16:    o := t2
+  endproc
+  proc R7Octets.Up (<void>)
+    local o : SLICE OF BYTE
+23:    call R7Octets.Get (o)   ; proc
+24:    store o^[] := # : BYTE
+25:    t1 := lit
+25:    call Io.WriteLineUtf (t1)   ; proc
+  endproc
+  proc R7Octets body (<void>)
+29:    call R7Octets.Up   ; proc
+  endproc

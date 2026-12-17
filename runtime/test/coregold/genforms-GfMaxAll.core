@@ -1,0 +1,86 @@
+  proc GfMaxAll body (<void>)
+21:    calc I8   ; MAX
+    global module a : I8
+21:    a := #
+21:    calc I16   ; MAX
+    global module b : I16
+21:    b := #
+21:    calc I32   ; MAX
+    global module c : I32
+21:    c := #
+22:    calc U8   ; MAX
+    global module d : U8
+22:    d := #
+22:    calc U16   ; MAX
+    global module e : U16
+22:    e := #
+22:    calc U32   ; MAX
+    global module f : U32
+22:    f := #
+23:    calc BYTE   ; MAX
+    global module g : BYTE
+23:    g := #
+23:    calc CHAR   ; MAX
+    global module h : CHAR
+23:    h := #
+23:    calc BOOL   ; MAX
+    global module k : BOOL
+23:    k := #
+23:    calc F64   ; MAX
+    global module r : F64
+23:    r := #
+24:    t1 := lit
+    global module bs : SLICE OF <u8>
+24:    bs := t1
+25:    if k
+25:      t2 := lit
+25:      bs := t2
+25:    end
+26:    t3 := lit
+26:    calc a   ; I64
+26:    t4 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+26:    t5 := alloc frame (t3, t4)   ; concat
+26:    t6 := lit
+26:    t7 := alloc frame (t5, t6)   ; concat
+26:    calc b   ; I64
+26:    t8 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+26:    t9 := alloc frame (t7, t8)   ; concat
+27:    t10 := lit
+27:    t11 := alloc frame (t9, t10)   ; concat
+27:    calc c   ; I64
+27:    t12 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+27:    t13 := alloc frame (t11, t12)   ; concat
+27:    t14 := lit
+27:    t15 := alloc frame (t13, t14)   ; concat
+27:    calc d   ; I64
+27:    t16 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+27:    t17 := alloc frame (t15, t16)   ; concat
+28:    t18 := lit
+28:    t19 := alloc frame (t17, t18)   ; concat
+28:    calc e   ; I64
+28:    t20 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+28:    t21 := alloc frame (t19, t20)   ; concat
+28:    t22 := lit
+28:    t23 := alloc frame (t21, t22)   ; concat
+28:    calc f   ; I64
+28:    t24 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+28:    t25 := alloc frame (t23, t24)   ; concat
+29:    t26 := lit
+29:    t27 := alloc frame (t25, t26)   ; concat
+29:    calc g   ; I64
+29:    t28 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+29:    t29 := alloc frame (t27, t28)   ; concat
+29:    t30 := lit
+29:    t31 := alloc frame (t29, t30)   ; concat
+29:    calc h   ; ORD
+29:    t32 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+29:    t33 := alloc frame (t31, t32)   ; concat
+30:    t34 := lit
+30:    t35 := alloc frame (t33, t34)   ; concat
+30:    t36 := alloc frame (t35, bs)   ; concat
+30:    t37 := lit
+30:    t38 := alloc frame (t36, t37)   ; concat
+30:    t39 := call Fmt.Short (r) : SLICE OF <u8>   ; proc
+30:    t40 := alloc frame (t38, t39)   ; concat
+26:    call Io.WriteLineUtf (t40)   ; proc
+  endproc

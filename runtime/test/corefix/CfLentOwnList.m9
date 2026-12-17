@@ -1,0 +1,56 @@
+MODULE CfLentOwnList ;
+(* A slice of records lives in a local pool.  The records' fields point
+   into the caller's pool.  A record copied out of the slice holds only
+   the caller's pool. *)
+IMPORT Io, Fmt, Text ;
+
+TYPE
+  Col = RECORD name : STR ; v : SLICE OF F64 END ;
+  Table = RECORD n : I64 ; c : SLICE OF Col END ;
+
+PROCEDURE Count (RO h: SLICE OF STR) : I64 =
+BEGIN
+  RETURN LEN (h)
+END Count ;
+
+PROCEDURE Load (VAR pool: POOL ; n: I64) : Table RAISES IndexError =
+VAR
+  scratch : POOL ;
+  years : SLICE OF Table ;
+  t, d : Table ;
+  y, k : I64 ;
+  header, lines : SLICE OF STR ;
+  text : STR ;
+BEGIN
+  years := NEW (scratch, Table, n) ;
+  FOR y := 0 TO n - 1 DO
+    text := Text.Keep (scratch, 'abc' + Fmt.I64Str (y)) ;
+    header := NEW (scratch, STR, 1) ;
+    lines := NEW (scratch, STR, 1) ;
+    lines[0] := text ;
+    header[0] := lines[0] ;
+    t.n := 2 + Count (header) - 1 ;
+    t.c := NEW (pool, Col, 1) ;
+    t.c[0].v := NEW (pool, F64, 2) ;
+    t.c[0].v[0] := 1.5 ;
+    years[y] := t
+  END ;
+  d.n := 0 ;
+  d.c := NEW (pool, Col, n) ;
+  FOR y := 0 TO n - 1 DO
+    t := years[y] ;
+    FOR k := 0 TO LEN (t.c) - 1 DO
+      d.c[y].v := t.c[k].v
+    END ;
+    d.n := d.n + t.n
+  END ;
+  RETURN d
+END Load ;
+
+VAR
+  pool : POOL ;
+  d : Table ;
+BEGIN
+  d := Load (pool, 3) ;
+  Io.WriteLine (Fmt.I64Str (d.n) + ' ' + Fmt.I64Str (LEN (d.c[2].v)))
+END CfLentOwnList.

@@ -1,4 +1,4 @@
-(* EXPECT: the frame owns p; it is freed at exit, not by DISPOSE *)
+(* EXPECT: DISPOSE of p, which holds storage of this activation (a frame allocation) *)
 MODULE m ;
 TYPE R = RECORD v : I64 END ;
 PROCEDURE F () = VAR p : PTR R ;

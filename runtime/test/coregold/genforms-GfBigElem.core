@@ -1,0 +1,46 @@
+  proc GfBigElem body (<void>)
+22:    try
+      global module pool : POOL
+23:      t1 := alloc pool pool : SLICE OF GfBigElem.Big   ; NEW
+      global module bs : SLICE OF GfBigElem.Big
+23:      bs := t1
+      global module b : GfBigElem.Big
+24:      store b.w[] := # : F64
+24:      store b.w[] := # : F64
+24:      store b.tag := # : I64
+25:      store bs^[] := b : GfBigElem.Big
+26:      store bs^[] := b : GfBigElem.Big
+      global module i : I64
+27:      i := #
+28:      try
+29:        store bs^[] := b : GfBigElem.Big
+31:      handler   ; IndexError
+31:        k := load <exc>.0 : I64   ; handler
+31:        n := load <exc>.1 : I64   ; handler
+32:        t2 := lit
+32:        t3 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+32:        t4 := alloc frame (t2, t3)   ; concat
+32:        t5 := lit
+32:        t6 := alloc frame (t4, t5)   ; concat
+32:        t7 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+32:        t8 := alloc frame (t6, t7)   ; concat
+33:        t9 := lit
+33:        t10 := alloc frame (t8, t9)   ; concat
+33:        t11 := load bs^[].w[] : F64
+33:        t12 := call Fmt.FixedUtf (t11, #) : SLICE OF <u8>   ; proc
+33:        t13 := alloc frame (t10, t12)   ; concat
+33:        t14 := lit
+33:        t15 := alloc frame (t13, t14)   ; concat
+34:        t16 := load bs^[].w[] : F64
+34:        t17 := call Fmt.FixedUtf (t16, #) : SLICE OF <u8>   ; proc
+34:        t18 := alloc frame (t15, t17)   ; concat
+32:        call Io.WriteLineUtf (t18)   ; proc
+28:      endtry
+37:    handler   ; IndexError
+37:      t19 := lit
+37:      call Io.WriteLineUtf (t19)   ; proc
+38:    handler   ; ValueRange
+38:      t20 := lit
+38:      call Io.WriteLineUtf (t20)   ; proc
+22:    endtry
+  endproc

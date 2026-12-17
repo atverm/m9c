@@ -733,7 +733,7 @@ BEGIN
                                 ADR (id)))) ;
   f := NEW (pool, File) ;
   f.ncid := I64 (id[0]) ;
-  f.path := path ;
+  f.path := Text.Keep (pool, path) ;
   f.open := TRUE ;
   RETURN f
 END Open ;
@@ -751,7 +751,7 @@ BEGIN
                                 ADR (id)))) ;
   f := NEW (pool, File) ;
   f.ncid := I64 (id[0]) ;
-  f.path := path ;
+  f.path := Text.Keep (pool, path) ;
   f.open := TRUE ;
   RETURN f
 END OpenRW ;
@@ -771,7 +771,7 @@ BEGIN
                                      ADR (id)))) ;
   f := NEW (pool, File) ;
   f.ncid := I64 (id[0]) ;
-  f.path := path ;
+  f.path := Text.Keep (pool, path) ;
   f.open := TRUE ;
   RETURN f
 END Create ;
@@ -792,7 +792,7 @@ BEGIN
                                      ADR (id)))) ;
   f := NEW (pool, File) ;
   f.ncid := I64 (id[0]) ;
-  f.path := path ;
+  f.path := Text.Keep (pool, path) ;
   f.open := TRUE ;
   RETURN f
 END Create4 ;

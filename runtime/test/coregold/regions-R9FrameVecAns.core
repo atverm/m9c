@@ -1,0 +1,56 @@
+  proc R9FrameVecAns.Make (SLICE OF SLICE OF <u8>)
+15:    param n : I64
+    local v : SLICE OF SLICE OF <u8>
+    local i : I64
+20:    t1 := alloc frame : SLICE OF SLICE OF <u8>   ; NEW
+20:    v := t1
+21:    calc n (#)   ; -
+21:    i := calc # (#)   ; FOR
+21:    loop   ; FOR
+21:      if #
+21:        t2 := lit
+21:        t3 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+21:        t4 := alloc frame (t2, t3)   ; concat
+21:        store v^[] := t4 : SLICE OF <u8>
+21:      else
+21:        exit
+21:      end
+21:    endloop
+22:    return v
+  endproc
+  proc R9FrameVecAns.Read (<void>)
+25:    param VAR pool : POOL
+25:    param VAR t : R9FrameVecAns.Table   ; pool
+    local names : SLICE OF SLICE OF <u8>
+    local j : I64
+30:    t1 := call R9FrameVecAns.Make (#) : SLICE OF SLICE OF <u8>   ; proc
+30:    names := t1
+31:    calc names   ; LEN
+31:    store t.n := # : I64
+32:    t2 := load t.n : I64
+32:    t3 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+32:    store t.names := t3 : SLICE OF SLICE OF <u8>
+33:    t4 := load t.n : I64
+33:    calc t4 (#)   ; -
+33:    j := calc # (#)   ; FOR
+33:    loop   ; FOR
+33:      if #
+33:        t5 := load names^[] : SLICE OF <u8>
+33:        store t^.names[] := t5 : SLICE OF <u8>
+33:      else
+33:        exit
+33:      end
+33:    endloop
+  endproc
+  proc R9FrameVecAns body (<void>)
+36:    try
+      global module pool : POOL
+      global module tab : R9FrameVecAns.Table
+37:      call R9FrameVecAns.Read -,module (pool, tab)   ; proc
+38:      t1 := load tab^.names[] : SLICE OF <u8>
+38:      call Io.WriteLineUtf (t1)   ; proc
+40:    handler   ; IndexError, ValueRange
+40:      t2 := lit
+40:      call Io.WriteLineUtf (t2)   ; proc
+36:    endtry
+  endproc

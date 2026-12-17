@@ -429,7 +429,7 @@ static int64_t Zip_Laid (Zip_Writer * w, m9_state *err);
 
 Zip_Archive * Zip_Open (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -450,7 +450,7 @@ L_ret: ;
 
 Zip_Archive * Zip_OpenUrl (m9_pool *pool, m9_sl_UTF8 url, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -471,7 +471,7 @@ L_ret: ;
 
 int64_t Zip_Count (Zip_Archive * a, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -490,7 +490,7 @@ L_ret: ;
 
 m9_sl_UTF8 Zip_NameAt (Zip_Archive * a, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -516,7 +516,7 @@ L_ret: ;
 
 int64_t Zip_SizeAt (Zip_Archive * a, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -541,7 +541,7 @@ L_ret: ;
 
 int64_t Zip_MethodAt (Zip_Archive * a, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -566,7 +566,7 @@ L_ret: ;
 
 int64_t Zip_CrcAt (Zip_Archive * a, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -591,7 +591,7 @@ L_ret: ;
 
 int64_t Zip_Find (Zip_Archive * a, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -630,7 +630,7 @@ L_ret: ;
 
 Zip_Member * Zip_OpenMember (m9_pool *pool, Zip_Archive * a, int64_t i, int64_t block, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -734,7 +734,7 @@ L_ret: ;
 
 int64_t Zip_Read (Zip_Member * *m, m9_pool *m_pool, m9_sl_BYTE *dst, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -758,7 +758,7 @@ int64_t Zip_Read (Zip_Member * *m, m9_pool *m_pool, m9_sl_BYTE *dst, m9_state *e
       want = ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cLeft;
     }
     if ((want == INT64_C(0))) {
-      Zip_Finished (m, m_pool, err);
+      Zip_Finished (m, m9_pool_of ((const void *) ((*m)), m_pool), err);
       if (err->exc) { m9ln = 1334; goto L_ret; };
       err->res = m9res;
       m9ret = INT64_C(0);
@@ -798,7 +798,7 @@ int64_t Zip_Read (Zip_Member * *m, m9_pool *m_pool, m9_sl_BYTE *dst, m9_state *e
       ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->made = m9v;
     }
     if (((got).len == INT64_C(0))) {
-      Zip_Finished (m, m_pool, err);
+      Zip_Finished (m, m9_pool_of ((const void *) ((*m)), m_pool), err);
       if (err->exc) { m9ln = 1341; goto L_ret; };
     }
     err->res = m9res;
@@ -808,7 +808,7 @@ int64_t Zip_Read (Zip_Member * *m, m9_pool *m_pool, m9_sl_BYTE *dst, m9_state *e
   out = INT64_C(0);
   for (;;) {
     M9_YCHK ();
-    Zip_Fill (m, m_pool, err);
+    Zip_Fill (m, m9_pool_of ((const void *) ((*m)), m_pool), err);
     if (err->exc) { m9ln = 1347; goto L_ret; };
     prev = out;
     { __typeof__(out) m9v = Zip_Step (&(({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->z), m_pool, dst, out, err);
@@ -839,7 +839,7 @@ int64_t Zip_Read (Zip_Member * *m, m9_pool *m_pool, m9_sl_BYTE *dst, m9_state *e
       ({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->made = m9v;
     }
     if ((({ __auto_type m9g = ((*m)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->z.state == Zip_StDone)) {
-      Zip_Finished (m, m_pool, err);
+      Zip_Finished (m, m9_pool_of ((const void *) ((*m)), m_pool), err);
       if (err->exc) { m9ln = 1355; goto L_ret; };
       err->res = m9res;
       m9ret = out;
@@ -863,7 +863,7 @@ L_ret: ;
 
 void Zip_Close (Zip_Member * *m, m9_pool *m_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -880,7 +880,7 @@ L_ret: ;
 
 m9_sl_BYTE Zip_Gunzip (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -906,7 +906,7 @@ L_ret: ;
 
 m9_sl_BYTE Zip_GunzipBytes (m9_pool *pool, m9_sl_BYTE data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1101,7 +1101,7 @@ L_ret: ;
 
 m9_sl_BYTE Zip_Deflate (m9_pool *pool, m9_sl_BYTE data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1122,7 +1122,7 @@ L_ret: ;
 
 m9_sl_BYTE Zip_Compress (m9_pool *pool, m9_sl_BYTE data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1165,7 +1165,7 @@ L_ret: ;
 
 m9_sl_BYTE Zip_Decompress (m9_pool *pool, m9_sl_BYTE data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1322,7 +1322,7 @@ L_ret: ;
 
 m9_sl_BYTE Zip_Gzip (m9_pool *pool, m9_sl_BYTE data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1385,7 +1385,7 @@ L_ret: ;
 
 int64_t Zip_Crc32 (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1408,7 +1408,7 @@ L_ret: ;
 
 int64_t Zip_Crc32Update (int64_t crc, m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1439,7 +1439,7 @@ L_ret: ;
 
 int64_t Zip_Adler32 (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1502,7 +1502,7 @@ L_ret: ;
 
 Zip_Writer * Zip_NewWriter (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1534,7 +1534,7 @@ L_ret: ;
 
 void Zip_SetTime (Zip_Writer * *w, m9_pool *w_pool, int64_t year, int64_t month, int64_t day, int64_t hour, int64_t minute, int64_t second, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1564,7 +1564,7 @@ L_ret: ;
 
 void Zip_AddBytes (Zip_Writer * *w, m9_pool *w_pool, m9_sl_UTF8 name, m9_sl_BYTE data, bool deflate, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1665,12 +1665,12 @@ void Zip_AddBytes (Zip_Writer * *w, m9_pool *w_pool, m9_sl_UTF8 name, m9_sl_BYTE
     } }
     ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e = more;
   }
-  { __typeof__((*(Zip_WEntry *) m9_at (({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.p, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.len, sizeof (Zip_WEntry), err)).name) m9v = Zip_Kept (w, w_pool, nm, err);
+  { __typeof__((*(Zip_WEntry *) m9_at (({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.p, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.len, sizeof (Zip_WEntry), err)).name) m9v = Zip_Kept (w, m9_pool_of ((const void *) ((*w)), w_pool), nm, err);
     if (err->exc) { m9ln = 1941; goto L_ret; };
     (*(Zip_WEntry *) m9_at (({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.p, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.len, sizeof (Zip_WEntry), err)).name = m9v;
     if (err->exc) { m9ln = 1941; goto L_ret; };
   }
-  { __typeof__((*(Zip_WEntry *) m9_at (({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.p, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.len, sizeof (Zip_WEntry), err)).data) m9v = Zip_Kept (w, w_pool, packed, err);
+  { __typeof__((*(Zip_WEntry *) m9_at (({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.p, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.len, sizeof (Zip_WEntry), err)).data) m9v = Zip_Kept (w, m9_pool_of ((const void *) ((*w)), w_pool), packed, err);
     if (err->exc) { m9ln = 1942; goto L_ret; };
     (*(Zip_WEntry *) m9_at (({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.p, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->n, ({ __auto_type m9g = ((*w)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->e.len, sizeof (Zip_WEntry), err)).data = m9v;
     if (err->exc) { m9ln = 1942; goto L_ret; };
@@ -1708,7 +1708,7 @@ L_ret: ;
 
 void Zip_AddFile (Zip_Writer * *w, m9_pool *w_pool, m9_sl_UTF8 name, m9_sl_UTF8 path, bool deflate, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1717,7 +1717,7 @@ void Zip_AddFile (Zip_Writer * *w, m9_pool *w_pool, m9_sl_UTF8 name, m9_sl_UTF8 
   m9_pool scratch = {0}; (void) scratch;
   { __typeof__(Io_ReadFileBytesUtf (&(scratch), path, err)) m9a18 = Io_ReadFileBytesUtf (&(scratch), path, err);
     if (err->exc) { m9ln = 1956; goto L_ret; };
-  Zip_AddBytes (w, w_pool, name, m9a18, deflate, err);
+  Zip_AddBytes (w, m9_pool_of ((const void *) ((*w)), w_pool), name, m9a18, deflate, err);
   if (err->exc) { m9ln = 1956; goto L_ret; };
   }
 L_ret: ;
@@ -1731,7 +1731,7 @@ L_ret: ;
 
 m9_sl_BYTE Zip_Finish (Zip_Writer * *w, m9_pool *w_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2079,13 +2079,13 @@ L_ret: ;
 
 void Zip_WriteTo (Zip_Writer * *w, m9_pool *w_pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Zip.WriteTo"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__(Zip_Finish (w, w_pool, err)) m9a67 = Zip_Finish (w, w_pool, err);
+  { __typeof__(Zip_Finish (w, m9_pool_of ((const void *) ((*w)), w_pool), err)) m9a67 = Zip_Finish (w, m9_pool_of ((const void *) ((*w)), w_pool), err);
     if (err->exc) { m9ln = 2026; goto L_ret; };
   Io_WriteFileBytesUtf (path, m9a67, err);
   if (err->exc) { m9ln = 2026; goto L_ret; };
@@ -2100,7 +2100,7 @@ L_ret: ;
 
 static int64_t Zip_U (m9_sl_BYTE b, int64_t at, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2142,7 +2142,7 @@ L_ret: ;
 
 static m9_sl_BYTE Zip_Ranged (m9_pool *scratch, m9_sl_UTF8 url, int64_t off, int64_t n, int64_t *total, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2300,7 +2300,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Zip_Fmt (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2363,7 +2363,7 @@ L_ret: ;
 
 static int64_t Zip_RemoteSize (m9_pool *scratch, m9_sl_UTF8 url, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2398,7 +2398,7 @@ L_ret: ;
 
 static m9_sl_BYTE Zip_ReadAt (m9_pool *scratch, m9_sl_UTF8 src, bool remote, int64_t off, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2432,7 +2432,7 @@ L_ret: ;
 
 static Zip_Archive * Zip_OpenFrom (m9_pool *pool, m9_sl_UTF8 path, bool remote, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2827,7 +2827,7 @@ L_ret: ;
 
 static void Zip_InflReset (Zip_Infl *z, m9_pool *z_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2863,7 +2863,7 @@ L_ret: ;
 
 static void Zip_InflInit (m9_pool *pool, Zip_Infl *z, m9_pool *z_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2930,7 +2930,7 @@ L_ret: ;
 
 static void Zip_Refill (Zip_Infl *z, m9_pool *z_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2976,7 +2976,7 @@ L_ret: ;
 
 static int64_t Zip_Take (Zip_Infl *z, m9_pool *z_pool, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3031,7 +3031,7 @@ L_ret: ;
 
 static int64_t Zip_Sym (Zip_Infl *z, m9_pool *z_pool, m9_sl_I64 fast, m9_sl_I64 count, m9_sl_I64 symbol, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3155,7 +3155,7 @@ L_ret: ;
 
 static int64_t Zip_Build (m9_sl_I64 *fast, m9_sl_I64 *count, m9_sl_I64 *symbol, m9_sl_I64 *work, m9_sl_I64 lens, int64_t from, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3352,7 +3352,7 @@ L_ret: ;
 
 static void Zip_Fixed (Zip_Infl *z, m9_pool *z_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3432,7 +3432,7 @@ L_ret: ;
 
 static void Zip_Dynamic (Zip_Infl *z, m9_pool *z_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3616,7 +3616,7 @@ L_ret: ;
 
 static void Zip_BlockHeader (Zip_Infl *z, m9_pool *z_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3695,7 +3695,7 @@ L_ret: ;
 
 static void Zip_EndBlock (Zip_Infl *z, m9_pool *z_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3725,7 +3725,7 @@ L_ret: ;
 
 static int64_t Zip_Fast (Zip_Infl *z, m9_pool *z_pool, m9_sl_BYTE *dst, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4018,7 +4018,7 @@ L_ret: ;
 
 static int64_t Zip_Step (Zip_Infl *z, m9_pool *z_pool, m9_sl_BYTE *dst, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4292,7 +4292,7 @@ L_ret: ;
 
 static void Zip_InflFinish (Zip_Infl *z, m9_pool *z_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4323,7 +4323,7 @@ L_ret: ;
 
 static int64_t Zip_CrcRun (int64_t c, m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4347,7 +4347,7 @@ L_ret: ;
 
 static void Zip_Fill (Zip_Member * *m, m9_pool *m_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4431,7 +4431,7 @@ L_ret: ;
 
 static void Zip_Finished (Zip_Member * *m, m9_pool *m_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4462,7 +4462,7 @@ L_ret: ;
 
 static int64_t Zip_GzHeader (m9_sl_BYTE data, int64_t at, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4579,7 +4579,7 @@ L_ret: ;
 
 static void Zip_PutBits (Zip_Sink *o, m9_pool *o_pool, int64_t v, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4626,7 +4626,7 @@ L_ret: ;
 
 static void Zip_PutCode (Zip_Sink *o, m9_pool *o_pool, int64_t code, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4662,7 +4662,7 @@ L_ret: ;
 
 static void Zip_PutSym (Zip_Sink *o, m9_pool *o_pool, int64_t sym, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4705,7 +4705,7 @@ L_ret: ;
 
 static void Zip_PutMatch (Zip_Sink *o, m9_pool *o_pool, int64_t len, int64_t dist, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4766,7 +4766,7 @@ L_ret: ;
 
 static int64_t Zip_Hash3 (m9_sl_BYTE b, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4810,7 +4810,7 @@ L_ret: ;
 
 static void Zip_FixedBlock (m9_pool *pool, m9_sl_BYTE data, Zip_Sink *o, m9_pool *o_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4980,7 +4980,7 @@ L_ret: ;
 
 static m9_sl_BYTE Zip_StoredBlocks (m9_pool *pool, m9_sl_BYTE data, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5085,7 +5085,7 @@ L_ret: ;
 
 static m9_sl_BYTE Zip_Packed (m9_pool *pool, m9_sl_BYTE data, int64_t front, int64_t back, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5142,7 +5142,7 @@ L_ret: ;
 
 static void Zip_PutLow (m9_sl_BYTE *out, int64_t at, int64_t v, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5176,7 +5176,7 @@ L_ret: ;
 
 static void Zip_PutHigh (m9_sl_BYTE *out, int64_t at, int64_t v, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5210,7 +5210,7 @@ L_ret: ;
 
 static m9_sl_BYTE Zip_Kept (Zip_Writer * *w, m9_pool *w_pool, m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5250,7 +5250,7 @@ L_ret: ;
 
 static bool Zip_SameBytes (m9_sl_BYTE a, m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5290,7 +5290,7 @@ L_ret: ;
 
 static int64_t Zip_Laid (Zip_Writer * w, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

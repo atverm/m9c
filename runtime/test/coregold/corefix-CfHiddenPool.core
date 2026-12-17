@@ -1,0 +1,137 @@
+  proc CfHiddenPool.Key (<void>)
+22:    param RO k : SLICE OF <u8>
+    global module mp : POOL
+    global module line : PTR DynStr.DString
+24:    call DynStr.Append in:mp,- (line, k)   ; proc
+  endproc
+  proc CfHiddenPool.Next (<void>)
+29:    param VAR t : CfHiddenPool.Tok   ; pool
+29:    param k : I64
+    local n : CfHiddenPool.Tok
+32:    t1 := lit
+32:    t2 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+32:    t3 := alloc frame (t1, t2)   ; concat
+32:    store n.text := t3 : SLICE OF <u8>
+33:    store n.kind := k : I64
+34:    t := n
+  endproc
+  proc CfHiddenPool.Bump (<void>)
+37:    param VAR r : PTR CfHiddenPool.Reader   ; pool
+39:    t1 := load r^.cur : CfHiddenPool.Tok
+39:    call CfHiddenPool.Next of:r,- (t1, #)   ; proc
+39:    store r^.cur := t1 : CfHiddenPool.Tok   ; VAR
+  endproc
+  proc CfHiddenPool.Names (I64)
+44:    param VAR r : PTR CfHiddenPool.Reader   ; pool
+    local a : SLICE OF CfHiddenPool.Attr
+    local i : I64
+47:    t1 := load r^.n : I64
+47:    calc t1 (#)   ; +
+47:    t2 := alloc pool r : SLICE OF CfHiddenPool.Attr   ; NEW
+47:    a := t2
+48:    t3 := load r^.n : I64
+48:    calc t3 (#)   ; -
+48:    i := calc # (#)   ; FOR
+48:    loop   ; FOR
+48:      if #
+48:        t4 := load r^.names[] : SLICE OF <u8>
+48:        store a^[].name := t4 : SLICE OF <u8>
+48:      else
+48:        exit
+48:      end
+48:    endloop
+49:    calc a   ; LEN
+49:    return #
+  endproc
+  proc CfHiddenPool.Eat (<void>)
+54:    param OWN a : PTR CfHiddenPool.Node
+56:    kill a   ; DISPOSE
+  endproc
+  proc CfHiddenPool.Own (<void>)
+    local p : PTR CfHiddenPool.Node
+    local q : PTR CfHiddenPool.Node
+62:    t1 := alloc own : PTR CfHiddenPool.Node   ; NEW
+62:    p := t1
+63:    store p^.v := # : I64   ; own
+64:    kill p   ; DISPOSE
+65:    t2 := alloc own : PTR CfHiddenPool.Node   ; NEW
+65:    q := t2
+66:    call CfHiddenPool.Eat (q)   ; proc
+  endproc
+  proc CfHiddenPool.Get (SHARED PTR CfHiddenPool.Node)
+    global module gh : SHARED PTR CfHiddenPool.Node
+73:    return gh
+  endproc
+  proc CfHiddenPool.Drop (<void>)
+    local x : SHARED PTR CfHiddenPool.Node
+79:    t1 := call CfHiddenPool.Get : SHARED PTR CfHiddenPool.Node   ; proc
+79:    x := t1
+80:    kill x   ; DISPOSE
+  endproc
+  proc CfHiddenPool.Work (<void>)
+85:    param h : SHARED PTR CfHiddenPool.Cell
+87:    t1 := load h^.v : I64
+87:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+87:    call Io.WriteLineUtf (t2)   ; proc
+  endproc
+  proc CfHiddenPool.Again (<void>)
+    local p : PTR CfHiddenPool.Cell
+    local q : PTR CfHiddenPool.Cell
+    local h : SHARED PTR CfHiddenPool.Cell
+93:    t1 := alloc own : PTR CfHiddenPool.Cell   ; NEW
+93:    p := t1
+94:    store p^.v := # : I64   ; own
+95:    t2 := kill p   ; SHARED
+95:    h := t2
+96:    call Work (h)   ; THREAD
+97:    t3 := alloc own : PTR CfHiddenPool.Cell   ; NEW
+97:    q := t3
+98:    t4 := kill q   ; SHARED
+98:    h := t4
+99:    kill h   ; DISPOSE
+  endproc
+  proc CfHiddenPool.Start (<void>)
+    local o : PTR CfHiddenPool.Node
+105:    t1 := alloc own : PTR CfHiddenPool.Node   ; NEW
+105:    o := t1
+106:    store o^.v := # : I64   ; own
+107:    t2 := kill o   ; SHARED
+    global module gh : SHARED PTR CfHiddenPool.Node
+107:    gh := t2
+  endproc
+  proc CfHiddenPool body (<void>)
+110:    try
+      global module mp : POOL
+111:      t1 := call DynStr.New (mp) : PTR DynStr.DString   ; proc
+      global module line : PTR DynStr.DString
+111:      line := t1
+112:      t2 := alloc pool mp : PTR CfHiddenPool.Reader   ; NEW
+      global module rd : PTR CfHiddenPool.Reader
+112:      rd := t2
+113:      t3 := alloc pool mp : SLICE OF SLICE OF <u8>   ; NEW
+113:      store rd^.names := t3 : SLICE OF SLICE OF <u8>   ; own
+114:      store rd^.n := # : I64   ; own
+115:      t4 := lit
+115:      call CfHiddenPool.Key (t4)   ; proc
+116:      call CfHiddenPool.Bump in:mp (rd)   ; proc
+117:      call CfHiddenPool.Own   ; proc
+118:      call CfHiddenPool.Start   ; proc
+119:      call CfHiddenPool.Drop   ; proc
+120:      t5 := call CfHiddenPool.Names in:mp (rd) : I64   ; proc
+120:      t6 := call Fmt.I64Str (t5) : SLICE OF <u8>   ; proc
+120:      t7 := lit
+120:      t8 := alloc frame (t6, t7)   ; concat
+120:      t9 := load rd^.cur.text : SLICE OF <u8>
+120:      t10 := alloc frame (t8, t9)   ; concat
+120:      t11 := lit
+120:      t12 := alloc frame (t10, t11)   ; concat
+      global module gh : SHARED PTR CfHiddenPool.Node
+120:      t13 := load gh^.v : I64
+120:      t14 := call Fmt.I64Str (t13) : SLICE OF <u8>   ; proc
+120:      t15 := alloc frame (t12, t14)   ; concat
+120:      call Io.WriteLineUtf (t15)   ; proc
+122:    handler   ; IndexError
+122:      t16 := lit
+122:      call Io.WriteLineUtf (t16)   ; proc
+110:    endtry
+  endproc

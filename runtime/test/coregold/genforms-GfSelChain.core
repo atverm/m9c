@@ -1,0 +1,27 @@
+  proc GfSelChain body (<void>)
+    global module pool : POOL
+23:    t1 := alloc pool pool : PTR GfSelChain.R   ; NEW
+    global module head : PTR GfSelChain.R
+23:    head := t1
+    global module q : PTR GfSelChain.R
+24:    q := head
+    global module i : I64
+25:    i := calc # (#)   ; FOR
+25:    loop   ; FOR
+25:      if #
+26:        store q^.n := i : I64   ; own
+27:        t2 := alloc pool pool : PTR GfSelChain.R   ; NEW
+27:        store q^.p := t2 : PTR GfSelChain.R   ; own
+28:        t3 := load q^.p : PTR GfSelChain.R
+28:        q := t3
+25:      else
+25:        exit
+25:      end
+25:    endloop
+30:    store q^.n := # : I64   ; own
+31:    t4 := lit
+31:    t5 := load head^.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.p.n : I64
+31:    t6 := call Fmt.I64Str (t5) : SLICE OF <u8>   ; proc
+31:    t7 := alloc frame (t4, t6)   ; concat
+31:    call Io.WriteLineUtf (t7)   ; proc
+  endproc

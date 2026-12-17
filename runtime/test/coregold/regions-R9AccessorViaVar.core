@@ -1,0 +1,65 @@
+  proc R9AccessorViaVar.Setup (<void>)
+17:    param VAR pool : POOL
+17:    param f : PTR Frame.Fr
+17:    param VAR skips : SLICE OF R9AccessorViaVar.Mask
+20:    t1 := alloc pool pool : SLICE OF R9AccessorViaVar.Mask   ; NEW
+20:    skips := t1
+21:    t2 := lit
+21:    t3 := call Frame.ColBools (f, t2) : SLICE OF BOOL   ; proc
+21:    store skips^[].m := t3 : SLICE OF BOOL
+  endproc
+  proc R9AccessorViaVar.Short (<void>)
+24:    param VAR out : SLICE OF R9AccessorViaVar.Mask
+    local sp : POOL
+    local f : PTR Frame.Fr   ; IN sp
+    local v : SLICE OF BOOL
+31:    t1 := call Frame.New (sp, #) : PTR Frame.Fr   ; proc
+31:    f := t1
+32:    t2 := alloc pool sp : SLICE OF BOOL   ; NEW
+32:    v := t2
+33:    store v^[] := # : BOOL
+34:    t3 := lit
+34:    call Frame.AddBools -,in:sp,-,- (sp, f, t3, v)   ; proc
+    global module mp : POOL
+35:    call R9AccessorViaVar.Setup (mp, f, out)   ; proc
+  endproc
+  proc R9AccessorViaVar.Churn (<void>)
+    local sp : POOL
+    local a : SLICE OF BOOL
+41:    t1 := alloc pool sp : SLICE OF BOOL   ; NEW
+41:    a := t1
+41:    store a^[] := # : BOOL
+41:    calc a   ; LEN
+    global module got : I64
+41:    got := #
+  endproc
+  proc R9AccessorViaVar body (<void>)
+45:    try
+      global module ms : SLICE OF R9AccessorViaVar.Mask
+46:      call R9AccessorViaVar.Short (ms)   ; proc
+47:      call R9AccessorViaVar.Churn   ; proc
+48:      t1 := load ms^[].m[] : BOOL
+48:      if t1
+48:        t2 := lit
+48:        call Io.WriteLineUtf (t2)   ; proc
+48:      else
+48:        t3 := lit
+48:        call Io.WriteLineUtf (t3)   ; proc
+48:      end
+50:    handler   ; Frame.Unknown
+50:      n := load <exc>.0 : SLICE OF <u8>   ; handler
+50:      t4 := lit
+50:      call Io.WriteLineUtf (t4)   ; proc
+51:    handler   ; Frame.WrongType
+51:      n := load <exc>.0 : SLICE OF <u8>   ; handler
+51:      t5 := lit
+51:      call Io.WriteLineUtf (t5)   ; proc
+52:    handler   ; IndexError, Faults.SizeError
+52:      t6 := lit
+52:      call Io.WriteLineUtf (t6)   ; proc
+53:    handler   ; Frame.Duplicate
+53:      n := load <exc>.0 : SLICE OF <u8>   ; handler
+53:      t7 := lit
+53:      call Io.WriteLineUtf (t7)   ; proc
+45:    endtry
+  endproc

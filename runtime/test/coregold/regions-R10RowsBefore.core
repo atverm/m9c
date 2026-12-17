@@ -1,0 +1,64 @@
+  proc R10RowsBefore.Fill (<void>)
+11:    param VAR pool : POOL
+11:    param VAR out : SLICE OF SLICE OF <u8>
+11:    param k : I64
+    local i : I64
+14:    t1 := lit
+14:    t2 := call Text.KeepUtf (pool, t1) : SLICE OF <u8>   ; proc
+14:    store out^[] := t2 : SLICE OF <u8>
+15:    i := calc # (k)   ; FOR
+15:    loop   ; FOR
+15:      if #
+15:        t3 := load out^[] : SLICE OF <u8>
+15:        t4 := lit
+15:        t5 := alloc frame (t3, t4)   ; concat
+15:        t6 := call Text.KeepUtf (pool, t5) : SLICE OF <u8>   ; proc
+15:        store out^[] := t6 : SLICE OF <u8>
+15:      else
+15:        exit
+15:      end
+15:    endloop
+  endproc
+  proc R10RowsBefore.Gather (I64)
+18:    param VAR pool : POOL
+18:    param VAR keys : SLICE OF SLICE OF <u8>
+    local scratch : POOL
+    local tk : SLICE OF SLICE OF SLICE OF <u8>
+    local k : I64
+    local row : SLICE OF SLICE OF <u8>
+25:    t1 := alloc pool scratch : SLICE OF SLICE OF SLICE OF <u8>   ; NEW
+25:    tk := t1
+26:    t2 := alloc pool scratch : SLICE OF SLICE OF <u8>   ; NEW
+26:    row := t2
+27:    call R10RowsBefore.Fill (scratch, row, #)   ; proc
+28:    store tk^[] := row : SLICE OF SLICE OF <u8>
+29:    store tk^[] := row : SLICE OF SLICE OF <u8>
+30:    t3 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+30:    keys := t3
+31:    k := calc # (#)   ; FOR
+31:    loop   ; FOR
+31:      if #
+32:        t4 := load tk^[][] : SLICE OF <u8>
+32:        store keys^[] := t4 : SLICE OF <u8>
+31:      else
+31:        exit
+31:      end
+31:    endloop
+34:    return #
+  endproc
+  proc R10RowsBefore body (<void>)
+41:    try
+      global module pool : POOL
+      global module keys : SLICE OF SLICE OF <u8>
+42:      t1 := call R10RowsBefore.Gather (pool, keys) : I64   ; proc
+      global module n : I64
+42:      n := t1
+43:      t2 := load keys^[] : SLICE OF <u8>
+43:      t3 := load keys^[] : SLICE OF <u8>
+43:      t4 := alloc frame (t2, t3)   ; concat
+43:      call Io.WriteLineUtf (t4)   ; proc
+45:    handler   ; IndexError
+45:      t5 := lit
+45:      call Io.WriteLineUtf (t5)   ; proc
+41:    endtry
+  endproc

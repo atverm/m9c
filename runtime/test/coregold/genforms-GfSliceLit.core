@@ -1,0 +1,384 @@
+  proc GfSliceLit.Sum (I64)
+23:    param RO v : SLICE OF I64
+    local i : I64
+    local s : I64
+26:    s := #
+27:    calc v   ; LEN
+27:    i := calc # (#)   ; FOR
+27:    loop   ; FOR
+27:      if #
+27:        t1 := load v^[] : I64
+27:        calc s (t1)   ; +
+27:        s := #
+27:      else
+27:        exit
+27:      end
+27:    endloop
+28:    return s
+  endproc
+  proc GfSliceLit.Total (F64)
+31:    param RO v : SLICE OF F64
+    local i : I64
+    local s : F64
+34:    s := #
+35:    calc v   ; LEN
+35:    i := calc # (#)   ; FOR
+35:    loop   ; FOR
+35:      if #
+35:        t1 := load v^[] : F64
+35:        calc s (t1)   ; +
+35:        s := #
+35:      else
+35:        exit
+35:      end
+35:    endloop
+36:    return s
+  endproc
+  proc GfSliceLit.Count (I64)
+39:    param RO v : SLICE OF BOOL
+    local i : I64
+    local n : I64
+42:    n := #
+43:    calc v   ; LEN
+43:    i := calc # (#)   ; FOR
+43:    loop   ; FOR
+43:      if #
+44:        t1 := load v^[] : BOOL
+44:        if t1
+44:          calc n (#)   ; +
+44:          n := #
+44:        end
+43:      else
+43:        exit
+43:      end
+43:    endloop
+46:    return n
+  endproc
+  proc GfSliceLit.Small (I64)
+49:    param RO v : SLICE OF I32
+51:    calc v   ; LEN
+51:    return #
+  endproc
+  proc GfSliceLit.Same (SLICE OF SLICE OF <u8>)
+54:    param RO v : SLICE OF SLICE OF <u8>
+56:    return v
+  endproc
+  proc GfSliceLit.Make (SLICE OF SLICE OF <u8>)
+59:    param n : I64
+61:    t1 := alloc frame   ; aggregate
+61:    t2 := lit
+61:    t3 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+61:    t4 := alloc frame (t2, t3)   ; concat
+61:    store t1^[] := t4
+61:    calc n (#)   ; *
+61:    t5 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+61:    store t1^[] := t5
+61:    t6 := call GfSliceLit.Same (t1) : SLICE OF SLICE OF <u8>   ; proc
+61:    return t6
+  endproc
+  proc GfSliceLit.Noise (I64)
+64:    param n : I64
+    local i : I64
+    local t : I64
+    local s : SLICE OF <u8>
+67:    t := #
+68:    i := calc # (n)   ; FOR
+68:    loop   ; FOR
+68:      if #
+69:        t1 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+69:        t2 := lit
+69:        t3 := alloc frame (t1, t2)   ; concat
+69:        calc i (i)   ; *
+69:        t4 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+69:        t5 := alloc frame (t3, t4)   ; concat
+69:        s := t5
+70:        t6 := call Text.BLen (s) : I64   ; proc
+70:        calc t (t6)   ; +
+70:        t := #
+68:      else
+68:        exit
+68:      end
+68:    endloop
+72:    return t
+  endproc
+  proc GfSliceLit.View (SLICE OF <u8>)
+    local i : I64
+    local t : I64
+    local wrong : I64
+78:    t := #
+79:    wrong := #
+80:    i := calc # (#)   ; FOR
+80:    loop   ; FOR
+80:      if #
+81:        t1 := call GfSliceLit.Noise (#) : I64   ; proc
+81:        calc t (t1)   ; +
+81:        t2 := call GfSliceLit.Make (i) : SLICE OF SLICE OF <u8>   ; proc
+81:        t3 := lit
+81:        t4 := call Text.JoinUtf (t2, t3) : SLICE OF <u8>   ; proc
+81:        t5 := call Text.BLen (t4) : I64   ; proc
+81:        calc # (t5)   ; +
+81:        t := #
+82:        t6 := call GfSliceLit.Make (i) : SLICE OF SLICE OF <u8>   ; proc
+82:        t7 := call GfSliceLit.Same (t6) : SLICE OF SLICE OF <u8>   ; proc
+82:        t8 := lit
+82:        t9 := call Text.JoinUtf (t7, t8) : SLICE OF <u8>   ; proc
+82:        t10 := lit
+82:        t11 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+82:        t12 := alloc frame (t10, t11)   ; concat
+82:        t13 := lit
+82:        t14 := alloc frame (t12, t13)   ; concat
+82:        calc i (#)   ; *
+82:        t15 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+82:        t16 := alloc frame (t14, t15)   ; concat
+82:        t17 := call Text.EqUtf (t9, t16) : BOOL   ; proc
+82:        calc t17   ; NOT
+82:        if #
+83:          calc wrong (#)   ; +
+83:          wrong := #
+82:        end
+85:        t18 := alloc frame   ; aggregate
+85:        t19 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+85:        store t18^[] := t19
+85:        t20 := lit
+85:        store t18^[] := t20
+85:        t21 := lit
+85:        t22 := call Text.JoinUtf (t18, t21) : SLICE OF <u8>   ; proc
+85:        t23 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+85:        t24 := lit
+85:        t25 := alloc frame (t23, t24)   ; concat
+85:        t26 := call Text.EqUtf (t22, t25) : BOOL   ; proc
+85:        calc t26   ; NOT
+85:        if #
+85:          calc wrong (#)   ; +
+85:          wrong := #
+85:        end
+80:      else
+80:        exit
+80:      end
+80:    endloop
+87:    calc wrong (#)   ; =
+87:    if #   ; AND
+87:      calc t (#)   ; =
+87:    end
+87:    if #
+87:      t27 := lit
+87:      return t27
+87:    end
+88:    t28 := lit
+88:    t29 := call Fmt.I64Str (wrong) : SLICE OF <u8>   ; proc
+88:    t30 := alloc frame (t28, t29)   ; concat
+88:    t31 := lit
+88:    t32 := alloc frame (t30, t31)   ; concat
+88:    t33 := call Fmt.I64Str (t) : SLICE OF <u8>   ; proc
+88:    t34 := alloc frame (t32, t33)   ; concat
+88:    return t34
+  endproc
+  proc GfSliceLit.Boom (I64)
+91:    param n : I64
+93:    calc n (#)   ; >
+93:    if #
+93:      raise   ; Stop
+93:    end
+94:    return #
+  endproc
+  proc GfSliceLit.Hit (I64)
+    global module hits : I64
+99:    calc hits (#)   ; +
+99:    hits := #
+100:    return #
+  endproc
+  proc GfSliceLit.Name (SLICE OF <u8>)
+103:    param n : I64
+105:    calc n (#)   ; >
+105:    if #
+105:      raise   ; Stop
+105:    end
+106:    t1 := lit
+106:    return t1
+  endproc
+  proc GfSliceLit.Mark (SLICE OF <u8>)
+    global module hits : I64
+111:    calc hits (#)   ; +
+111:    hits := #
+112:    t1 := lit
+112:    return t1
+  endproc
+  proc GfSliceLit.Run (<void>)
+    local a : SLICE OF <u8>
+    local b : SLICE OF <u8>
+    local out : SLICE OF <u8>
+    local n : I64
+    local w : I32
+121:    t1 := lit
+121:    a := t1
+122:    t2 := lit
+122:    b := t2
+123:    n := #
+124:    w := #
+125:    t3 := lit
+125:    t4 := alloc frame   ; aggregate
+125:    store t4^[] := a
+125:    store t4^[] := b
+125:    t5 := lit
+125:    store t4^[] := t5
+125:    t6 := lit
+125:    t7 := call Text.JoinUtf (t4, t6) : SLICE OF <u8>   ; proc
+125:    t8 := alloc frame (t3, t7)   ; concat
+125:    out := t8
+126:    t9 := lit
+126:    t10 := alloc frame (out, t9)   ; concat
+126:    t11 := alloc frame   ; aggregate
+126:    t12 := lit
+126:    store t11^[] := t12
+126:    t13 := alloc frame (a, b)   ; concat
+126:    store t11^[] := t13
+126:    calc n (#)   ; +
+126:    t14 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+126:    store t11^[] := t14
+126:    t15 := lit
+126:    t16 := call Text.JoinUtf (t11, t15) : SLICE OF <u8>   ; proc
+126:    t17 := alloc frame (t10, t16)   ; concat
+126:    out := t17
+127:    t18 := lit
+127:    t19 := alloc frame (out, t18)   ; concat
+127:    t20 := alloc frame   ; aggregate
+127:    store t20^[] := #
+127:    store t20^[] := #
+127:    store t20^[] := #
+127:    t21 := call GfSliceLit.Sum (t20) : I64   ; proc
+127:    t22 := call Fmt.I64Str (t21) : SLICE OF <u8>   ; proc
+127:    t23 := alloc frame (t19, t22)   ; concat
+127:    t24 := lit
+127:    t25 := alloc frame (t23, t24)   ; concat
+127:    t26 := alloc frame   ; aggregate
+127:    store t26^[] := n
+127:    store t26^[] := #
+127:    t27 := call GfSliceLit.Sum (t26) : I64   ; proc
+127:    t28 := call Fmt.I64Str (t27) : SLICE OF <u8>   ; proc
+127:    t29 := alloc frame (t25, t28)   ; concat
+127:    out := t29
+128:    t30 := lit
+128:    t31 := alloc frame (out, t30)   ; concat
+128:    t32 := alloc frame   ; aggregate
+128:    store t32^[] := #
+128:    store t32^[] := n
+128:    t33 := alloc frame   ; aggregate
+128:    store t33^[] := n
+128:    store t33^[] := n
+128:    t34 := call GfSliceLit.Sum (t33) : I64   ; proc
+128:    store t32^[] := t34
+128:    t35 := call GfSliceLit.Sum (t32) : I64   ; proc
+128:    t36 := call Fmt.I64Str (t35) : SLICE OF <u8>   ; proc
+128:    t37 := alloc frame (t31, t36)   ; concat
+128:    out := t37
+129:    t38 := lit
+129:    t39 := alloc frame (out, t38)   ; concat
+129:    t40 := alloc frame   ; aggregate
+129:    store t40^[] := #
+129:    store t40^[] := #
+129:    t41 := call GfSliceLit.Total (t40) : F64   ; proc
+129:    t42 := call Fmt.Short (t41) : SLICE OF <u8>   ; proc
+129:    t43 := alloc frame (t39, t42)   ; concat
+129:    out := t43
+130:    t44 := lit
+130:    t45 := alloc frame (out, t44)   ; concat
+130:    t46 := alloc frame   ; aggregate
+130:    store t46^[] := #
+130:    calc n (#)   ; >
+130:    store t46^[] := #
+130:    store t46^[] := #
+130:    t47 := call GfSliceLit.Count (t46) : I64   ; proc
+130:    t48 := call Fmt.I64Str (t47) : SLICE OF <u8>   ; proc
+130:    t49 := alloc frame (t45, t48)   ; concat
+130:    out := t49
+131:    t50 := lit
+131:    t51 := alloc frame (out, t50)   ; concat
+131:    t52 := alloc frame   ; aggregate
+131:    store t52^[] := w
+131:    store t52^[] := #
+131:    store t52^[] := #
+131:    t53 := call GfSliceLit.Small (t52) : I64   ; proc
+131:    t54 := call Fmt.I64Str (t53) : SLICE OF <u8>   ; proc
+131:    t55 := alloc frame (t51, t54)   ; concat
+131:    out := t55
+132:    t56 := lit
+132:    t57 := alloc frame (out, t56)   ; concat
+132:    t58 := call GfSliceLit.View : SLICE OF <u8>   ; proc
+132:    t59 := alloc frame (t57, t58)   ; concat
+132:    out := t59
+    global module hits : I64
+133:    hits := #
+134:    t60 := alloc frame   ; aggregate
+134:    t61 := call GfSliceLit.Hit : I64   ; proc
+134:    store t60^[] := t61
+134:    t62 := call GfSliceLit.Boom (#) : I64   ; proc
+134:    store t60^[] := t62
+134:    t63 := call GfSliceLit.Hit : I64   ; proc
+134:    store t60^[] := t63
+134:    t64 := call GfSliceLit.Sum (t60) : I64   ; proc
+134:    n := t64
+135:    try
+136:      t65 := alloc frame   ; aggregate
+136:      t66 := call GfSliceLit.Hit : I64   ; proc
+136:      store t65^[] := t66
+136:      t67 := call GfSliceLit.Boom (#) : I64   ; proc
+136:      store t65^[] := t67
+136:      t68 := call GfSliceLit.Hit : I64   ; proc
+136:      store t65^[] := t68
+136:      t69 := call GfSliceLit.Sum (t65) : I64   ; proc
+136:      n := t69
+138:    handler   ; Stop
+138:      t70 := lit
+138:      t71 := alloc frame (out, t70)   ; concat
+138:      t72 := call Fmt.I64Str (hits) : SLICE OF <u8>   ; proc
+138:      t73 := alloc frame (t71, t72)   ; concat
+138:      out := t73
+135:    endtry
+140:    try
+141:      t74 := alloc frame   ; aggregate
+141:      t75 := call GfSliceLit.Mark : SLICE OF <u8>   ; proc
+141:      store t74^[] := t75
+141:      t76 := lit
+141:      t77 := call GfSliceLit.Name (#) : SLICE OF <u8>   ; proc
+141:      t78 := alloc frame (t76, t77)   ; concat
+141:      store t74^[] := t78
+141:      t79 := call GfSliceLit.Mark : SLICE OF <u8>   ; proc
+141:      store t74^[] := t79
+141:      t80 := lit
+141:      t81 := call Text.JoinUtf (t74, t80) : SLICE OF <u8>   ; proc
+141:      a := t81
+143:    handler   ; Stop
+143:      t82 := lit
+143:      t83 := alloc frame (out, t82)   ; concat
+143:      t84 := call Fmt.I64Str (hits) : SLICE OF <u8>   ; proc
+143:      t85 := alloc frame (t83, t84)   ; concat
+143:      out := t85
+140:    endtry
+145:    t86 := lit
+145:    t87 := alloc frame (out, t86)   ; concat
+145:    t88 := alloc frame   ; aggregate
+145:    t89 := call GfSliceLit.Mark : SLICE OF <u8>   ; proc
+145:    store t88^[] := t89
+145:    t90 := lit
+145:    t91 := call GfSliceLit.Name (#) : SLICE OF <u8>   ; proc
+145:    t92 := alloc frame (t90, t91)   ; concat
+145:    store t88^[] := t92
+145:    t93 := call GfSliceLit.Mark : SLICE OF <u8>   ; proc
+145:    store t88^[] := t93
+145:    t94 := lit
+145:    t95 := call Text.JoinUtf (t88, t94) : SLICE OF <u8>   ; proc
+145:    t96 := alloc frame (t87, t95)   ; concat
+145:    out := t96
+146:    call Io.WriteLineUtf (out)   ; proc
+  endproc
+  proc GfSliceLit body (<void>)
+149:    try
+150:      call GfSliceLit.Run   ; proc
+152:    handler   ; Stop
+152:      t1 := lit
+152:      call Io.WriteLineUtf (t1)   ; proc
+153:    handler   ; ValueRange
+153:      t2 := lit
+153:      call Io.WriteLineUtf (t2)   ; proc
+149:    endtry
+  endproc

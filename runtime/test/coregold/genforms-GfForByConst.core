@@ -1,0 +1,64 @@
+  proc GfForByConst body (<void>)
+    global module a : I64
+15:    a := #
+    global module b : I64
+15:    b := #
+    global module c : I64
+15:    c := #
+    global module d : I64
+15:    d := #
+    global module i : I64
+16:    i := calc # (#)   ; FOR
+16:    loop   ; FOR
+16:      if #
+16:        calc a (i)   ; +
+16:        a := #
+16:      else
+16:        exit
+16:      end
+16:    endloop
+17:    i := calc # (#)   ; FOR
+17:    loop   ; FOR
+17:      if #
+17:        calc b (i)   ; +
+17:        b := #
+17:      else
+17:        exit
+17:      end
+17:    endloop
+18:    i := calc # (#)   ; FOR
+18:    loop   ; FOR
+18:      if #
+18:        calc c (i)   ; +
+18:        c := #
+18:      else
+18:        exit
+18:      end
+18:    endloop
+19:    t1 := load GfKc.Sixteen : <int>
+19:    i := calc # (#)   ; FOR
+19:    loop   ; FOR
+19:      if #
+19:        calc d (i)   ; +
+19:        d := #
+19:      else
+19:        exit
+19:      end
+19:    endloop
+20:    t2 := lit
+20:    t3 := call Fmt.I64Str (a) : SLICE OF <u8>   ; proc
+20:    t4 := alloc frame (t2, t3)   ; concat
+20:    t5 := lit
+20:    t6 := alloc frame (t4, t5)   ; concat
+20:    t7 := call Fmt.I64Str (b) : SLICE OF <u8>   ; proc
+20:    t8 := alloc frame (t6, t7)   ; concat
+21:    t9 := lit
+21:    t10 := alloc frame (t8, t9)   ; concat
+21:    t11 := call Fmt.I64Str (c) : SLICE OF <u8>   ; proc
+21:    t12 := alloc frame (t10, t11)   ; concat
+21:    t13 := lit
+21:    t14 := alloc frame (t12, t13)   ; concat
+21:    t15 := call Fmt.I64Str (d) : SLICE OF <u8>   ; proc
+21:    t16 := alloc frame (t14, t15)   ; concat
+20:    call Io.WriteLineUtf (t16)   ; proc
+  endproc

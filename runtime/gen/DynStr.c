@@ -14,7 +14,7 @@ static void DynStr_Put (DynStr_DString * *d, m9_pool *d_pool, int64_t v, m9_stat
 
 DynStr_DString * DynStr_New (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -44,7 +44,7 @@ L_ret: ;
 
 void DynStr_Append (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -54,7 +54,7 @@ void DynStr_Append (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state
   int64_t n = 0; (void) n;
   o = m9_utf_octets (s);
   n = (o).len;
-  DynStr_Room (d, d_pool, n, err);
+  DynStr_Room (d, m9_pool_of ((const void *) ((*d)), d_pool), n, err);
   if (err->exc) { m9ln = 142; goto L_ret; };
   ({ __typeof__ (({ __auto_type m9t1 = ({ __auto_type m9g = ((*d)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf; int64_t m9t1a = ({ __auto_type m9g = ((*d)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->len, m9t1n = n; int64_t m9t1o = m9_chk_slice (m9t1a, m9t1n, m9t1.len, err); (__typeof__(m9t1)){ m9t1.p + m9t1o, err->exc ? 0 : m9t1n }; })) m9cdq = (({ __auto_type m9t1 = ({ __auto_type m9g = ((*d)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->buf; int64_t m9t1a = ({ __auto_type m9g = ((*d)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->len, m9t1n = n; int64_t m9t1o = m9_chk_slice (m9t1a, m9t1n, m9t1.len, err); (__typeof__(m9t1)){ m9t1.p + m9t1o, err->exc ? 0 : m9t1n }; })); __typeof__ (m9cdq.p) m9cdp = m9cdq.p; int64_t m9cdn = m9cdq.len; __typeof__ (o) m9csq = (o); __typeof__ (m9csq.p) m9csp = m9csq.p; int64_t m9csn = m9csq.len; m9_copy ((void *) m9cdp, m9cdn, (const void *) m9csp, m9csn, sizeof (*m9cdp), err); });
   if (err->exc) { m9ln = 145; goto L_ret; };
@@ -72,7 +72,7 @@ L_ret: ;
 
 void DynStr_AppendChar (DynStr_DString * *d, m9_pool *d_pool, uint32_t ch, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -81,64 +81,64 @@ void DynStr_AppendChar (DynStr_DString * *d, m9_pool *d_pool, uint32_t ch, m9_st
   int64_t v = 0; (void) v;
   v = (int64_t)(ch);
   if ((v < INT64_C(128))) {
-    DynStr_Room (d, d_pool, INT64_C(1), err);
+    DynStr_Room (d, m9_pool_of ((const void *) ((*d)), d_pool), INT64_C(1), err);
     if (err->exc) { m9ln = 165; goto L_ret; };
-    DynStr_Put (d, d_pool, v, err);
+    DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), v, err);
     if (err->exc) { m9ln = 166; goto L_ret; };
   } else {
     if ((v < INT64_C(2048))) {
-      DynStr_Room (d, d_pool, INT64_C(2), err);
+      DynStr_Room (d, m9_pool_of ((const void *) ((*d)), d_pool), INT64_C(2), err);
       if (err->exc) { m9ln = 168; goto L_ret; };
       { __typeof__(m9_add_i64 (INT64_C(192), m9_div_i64 (v, INT64_C(64), err), err)) m9a1 = m9_add_i64 (INT64_C(192), m9_div_i64 (v, INT64_C(64), err), err);
         if (err->exc) { m9ln = 169; goto L_ret; };
-      DynStr_Put (d, d_pool, m9a1, err);
+      DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a1, err);
       if (err->exc) { m9ln = 169; goto L_ret; };
       }
       { __typeof__(m9_add_i64 (INT64_C(128), m9_mod_i64 (v, INT64_C(64), err), err)) m9a2 = m9_add_i64 (INT64_C(128), m9_mod_i64 (v, INT64_C(64), err), err);
         if (err->exc) { m9ln = 170; goto L_ret; };
-      DynStr_Put (d, d_pool, m9a2, err);
+      DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a2, err);
       if (err->exc) { m9ln = 170; goto L_ret; };
       }
   } else {
     if ((v < INT64_C(65536))) {
-      DynStr_Room (d, d_pool, INT64_C(3), err);
+      DynStr_Room (d, m9_pool_of ((const void *) ((*d)), d_pool), INT64_C(3), err);
       if (err->exc) { m9ln = 172; goto L_ret; };
       { __typeof__(m9_add_i64 (INT64_C(224), m9_div_i64 (v, INT64_C(4096), err), err)) m9a3 = m9_add_i64 (INT64_C(224), m9_div_i64 (v, INT64_C(4096), err), err);
         if (err->exc) { m9ln = 173; goto L_ret; };
-      DynStr_Put (d, d_pool, m9a3, err);
+      DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a3, err);
       if (err->exc) { m9ln = 173; goto L_ret; };
       }
       { __typeof__(m9_add_i64 (INT64_C(128), m9_mod_i64 ((m9_div_i64 (v, INT64_C(64), err)), INT64_C(64), err), err)) m9a4 = m9_add_i64 (INT64_C(128), m9_mod_i64 ((m9_div_i64 (v, INT64_C(64), err)), INT64_C(64), err), err);
         if (err->exc) { m9ln = 174; goto L_ret; };
-      DynStr_Put (d, d_pool, m9a4, err);
+      DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a4, err);
       if (err->exc) { m9ln = 174; goto L_ret; };
       }
       { __typeof__(m9_add_i64 (INT64_C(128), m9_mod_i64 (v, INT64_C(64), err), err)) m9a5 = m9_add_i64 (INT64_C(128), m9_mod_i64 (v, INT64_C(64), err), err);
         if (err->exc) { m9ln = 175; goto L_ret; };
-      DynStr_Put (d, d_pool, m9a5, err);
+      DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a5, err);
       if (err->exc) { m9ln = 175; goto L_ret; };
       }
   } else {
-    DynStr_Room (d, d_pool, INT64_C(4), err);
+    DynStr_Room (d, m9_pool_of ((const void *) ((*d)), d_pool), INT64_C(4), err);
     if (err->exc) { m9ln = 177; goto L_ret; };
     { __typeof__(m9_add_i64 (INT64_C(240), m9_div_i64 (v, INT64_C(262144), err), err)) m9a6 = m9_add_i64 (INT64_C(240), m9_div_i64 (v, INT64_C(262144), err), err);
       if (err->exc) { m9ln = 178; goto L_ret; };
-    DynStr_Put (d, d_pool, m9a6, err);
+    DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a6, err);
     if (err->exc) { m9ln = 178; goto L_ret; };
     }
     { __typeof__(m9_add_i64 (INT64_C(128), m9_mod_i64 ((m9_div_i64 (v, INT64_C(4096), err)), INT64_C(64), err), err)) m9a7 = m9_add_i64 (INT64_C(128), m9_mod_i64 ((m9_div_i64 (v, INT64_C(4096), err)), INT64_C(64), err), err);
       if (err->exc) { m9ln = 179; goto L_ret; };
-    DynStr_Put (d, d_pool, m9a7, err);
+    DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a7, err);
     if (err->exc) { m9ln = 179; goto L_ret; };
     }
     { __typeof__(m9_add_i64 (INT64_C(128), m9_mod_i64 ((m9_div_i64 (v, INT64_C(64), err)), INT64_C(64), err), err)) m9a8 = m9_add_i64 (INT64_C(128), m9_mod_i64 ((m9_div_i64 (v, INT64_C(64), err)), INT64_C(64), err), err);
       if (err->exc) { m9ln = 180; goto L_ret; };
-    DynStr_Put (d, d_pool, m9a8, err);
+    DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a8, err);
     if (err->exc) { m9ln = 180; goto L_ret; };
     }
     { __typeof__(m9_add_i64 (INT64_C(128), m9_mod_i64 (v, INT64_C(64), err), err)) m9a9 = m9_add_i64 (INT64_C(128), m9_mod_i64 (v, INT64_C(64), err), err);
       if (err->exc) { m9ln = 181; goto L_ret; };
-    DynStr_Put (d, d_pool, m9a9, err);
+    DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a9, err);
     if (err->exc) { m9ln = 181; goto L_ret; };
     }
   } } }
@@ -152,7 +152,7 @@ L_ret: ;
 
 void DynStr_AppendI64 (DynStr_DString * *d, m9_pool *d_pool, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -162,12 +162,12 @@ void DynStr_AppendI64 (DynStr_DString * *d, m9_pool *d_pool, int64_t v, m9_state
   int64_t n = 0; (void) n;
   int64_t x = 0; (void) x;
   if ((v == INT64_C(0))) {
-    DynStr_AppendChar (d, d_pool, 48u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 48u, err);
     if (err->exc) { m9ln = 190; goto L_ret; };
     goto L_ret;
   }
   if ((v < INT64_C(0))) {
-    DynStr_AppendChar (d, d_pool, 45u, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 45u, err);
     if (err->exc) { m9ln = 193; goto L_ret; };
     x = v;
   } else {
@@ -193,7 +193,7 @@ void DynStr_AppendI64 (DynStr_DString * *d, m9_pool *d_pool, int64_t v, m9_state
       n = m9v;
     }
   }
-  DynStr_Room (d, d_pool, n, err);
+  DynStr_Room (d, m9_pool_of ((const void *) ((*d)), d_pool), n, err);
   if (err->exc) { m9ln = 200; goto L_ret; };
   for (;;) {
     if (!((n > INT64_C(0)))) break;
@@ -203,7 +203,7 @@ void DynStr_AppendI64 (DynStr_DString * *d, m9_pool *d_pool, int64_t v, m9_state
     }
     { __typeof__(m9_add_i64 (INT64_C(48), (*(int64_t *) m9_at (tmp.v, n, INT64_C(20), sizeof (int64_t), err)), err)) m9a10 = m9_add_i64 (INT64_C(48), (*(int64_t *) m9_at (tmp.v, n, INT64_C(20), sizeof (int64_t), err)), err);
       if (err->exc) { m9ln = 203; goto L_ret; };
-    DynStr_Put (d, d_pool, m9a10, err);
+    DynStr_Put (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a10, err);
     if (err->exc) { m9ln = 203; goto L_ret; };
     }
   }
@@ -217,7 +217,7 @@ L_ret: ;
 
 void DynStr_AppendStr (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -227,7 +227,7 @@ void DynStr_AppendStr (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_st
   { __typeof__(s) m9t1s = s;
   for (int64_t m9t1i = 0; m9t1i < m9t1s.len; ) { c = m9_utf_next (m9t1s, &m9t1i);
     M9_YCHK ();
-    DynStr_AppendChar (d, d_pool, c, err);
+    DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), c, err);
     if (err->exc) { m9ln = 210; goto L_ret; };
   } }
 L_ret: ;
@@ -240,7 +240,7 @@ L_ret: ;
 
 int64_t DynStr_BLen (DynStr_DString * d, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -259,7 +259,7 @@ L_ret: ;
 
 m9_sl_UTF8 DynStr_View (DynStr_DString * d, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -297,7 +297,7 @@ L_ret: ;
 
 m9_sl_UTF8 DynStr_ViewIn (m9_pool *pool, DynStr_DString * d, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -335,7 +335,7 @@ L_ret: ;
 
 m9_sl_BYTE DynStr_Octets (DynStr_DString * d, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -356,7 +356,7 @@ L_ret: ;
 
 bool DynStr_Equal (DynStr_DString * d, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -398,7 +398,7 @@ L_ret: ;
 
 m9_sl_BYTE DynStr_Bytes (m9_pool *pool, m9_sl_UTF8 u, bool zeroTerm, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -453,7 +453,7 @@ L_ret: ;
 
 m9_sl_UTF8 DynStr_Chars (m9_pool *pool, m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -496,7 +496,7 @@ L_ret: ;
 
 m9_sl_BYTE DynStr_Wire (m9_pool *pool, m9_sl_UTF8 u, bool zeroTerm, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -545,7 +545,7 @@ L_ret: ;
 
 m9_sl_UTF8 DynStr_Decoded (m9_pool *pool, m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -578,7 +578,7 @@ L_ret: ;
 
 static void DynStr_Room (DynStr_DString * *d, m9_pool *d_pool, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -621,7 +621,7 @@ L_ret: ;
 
 static void DynStr_Put (DynStr_DString * *d, m9_pool *d_pool, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

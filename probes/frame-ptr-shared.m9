@@ -1,4 +1,4 @@
-(* EXPECT: SHARED needs an OWN allocation; s lives in the frame *)
+(* EXPECT: storage that s does not own made SHARED *)
 MODULE m ;
 TYPE R = RECORD v : I64 END ;
 VAR g : SHARED PTR R ;

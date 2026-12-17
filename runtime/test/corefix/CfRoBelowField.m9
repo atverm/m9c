@@ -1,0 +1,58 @@
+MODULE CfRoBelowField ;
+(* The core's interpreter finds nothing here (coregold).  Add stores an
+   element of the vector its read-only parameter lends into the vector
+   a field of a VAR record refers to.  The field still refers to its
+   own vector after the call: the caller's store into that vector does
+   not land in what the read-only parameter lends. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Node = RECORD v : I64 END ;
+  P = PTR Node ;
+  Env = RECORD items : SLICE OF P ; n : I64 END ;
+
+PROCEDURE Add (VAR env: Env ; RO KEPT body: SLICE OF P ; i: I64) RAISES IndexError =
+BEGIN
+  env.items[env.n] := body[i] ;
+  env.n := env.n + 1
+END Add ;
+
+PROCEDURE Run (VAR env: Env ; RO KEPT body: SLICE OF P) RAISES IndexError =
+BEGIN
+  Add (env, body, 0) ;
+  env.items[env.n] := body[1] ;
+  env.n := env.n + 1
+END Run ;
+
+(* Fresh gives the field a new vector that holds one of the lent
+   elements.  The field refers to the new vector, not to what its
+   elements came from. *)
+PROCEDURE Fresh (VAR pool: POOL ; VAR env: Env ; RO KEPT body: SLICE OF P) RAISES IndexError =
+VAR t : SLICE OF P ;
+BEGIN
+  t := NEW (pool, P, 4) ;
+  t[0] := body[0] ;
+  env.items := t ;
+  env.n := 1
+END Fresh ;
+
+PROCEDURE Again (VAR pool: POOL ; VAR env: Env ; RO KEPT body: SLICE OF P) RAISES IndexError =
+BEGIN
+  Fresh (pool, env, body) ;
+  env.items[env.n] := body[1] ;
+  env.n := env.n + 1
+END Again ;
+
+VAR mpool : POOL ; env : Env ; body : SLICE OF P ;
+
+BEGIN
+  env.items := NEW (mpool, P, 4) ; env.n := 0 ;
+  body := NEW (mpool, P, 2) ;
+  body[0] := NEW (mpool, Node) ; body[1] := NEW (mpool, Node) ;
+  body[1].v := 7 ;
+  Run (env, body) ;
+  Again (mpool, env, body) ;
+  Io.WriteLine (Fmt.I64Str (env.items[1].v))
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CfRoBelowField.

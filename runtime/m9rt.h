@@ -1160,6 +1160,25 @@ typedef struct m9_pool {
 } m9_pool;
 
 void *m9_pool_alloc (m9_pool *pool, size_t elem, int64_t n, m9_state *err);
+
+/* m9_pool_of answers the pool the object at p was carved in, and
+   fallback where p lies in no live block: NONE, a record on the
+   stack, OWN storage.  The block map is in m9rt.c. */
+extern void *m9_map_root[65536];
+static inline m9_pool *m9_pool_of (const void *p, m9_pool *fallback)
+{
+  uintptr_t pg = (uintptr_t) p >> 16;
+  void **leaf;
+  m9_pool_block *b;
+  m9_pool *o;
+  if ((pg >> 16) >= 65536) return fallback;
+  leaf = __atomic_load_n ((void ***) &m9_map_root[pg >> 16], __ATOMIC_ACQUIRE);
+  if (leaf == NULL) return fallback;
+  b = __atomic_load_n ((m9_pool_block **) &leaf[pg & 65535], __ATOMIC_ACQUIRE);
+  if (b == NULL) return fallback;
+  o = __atomic_load_n (&b->owner, __ATOMIC_ACQUIRE);
+  return o != NULL ? o : fallback;
+}
 void  m9_pool_free  (m9_pool *pool);
 
 /* ---- a statement's temporaries, released with the statement
@@ -1234,6 +1253,7 @@ void m9_pool_release_slow (m9_pool *pool, m9_mark m);   /* blocks to give back *
 static inline void m9_grow_drop (m9_pool *pool, uintptr_t lo, uintptr_t hi)
 {
   int i;
+  if (pool->grow_tick == 0) return;   /* no slot was ever taken */
   for (i = 0; i < M9_GROW_SLOTS; i++) {
     uintptr_t at = (uintptr_t) pool->grow[i].p;
     if (at >= lo && at < hi) pool->grow[i].p = NULL;

@@ -3,6 +3,7 @@
 #define M9G_Sem_H
 #include "m9rt.h"
 #include "Ast.h"
+#include "Core.h"
 #include "DynStr.h"
 #include "Print.h"
 #include "Text.h"
@@ -16,6 +17,7 @@ typedef struct Sem_VariantInfo Sem_VariantInfo;
 typedef struct Sem_AllocEv Sem_AllocEv;
 typedef struct Sem_AllocFr Sem_AllocFr;
 typedef struct Sem_ModuleInfo Sem_ModuleInfo;
+typedef struct Sem_StatSave Sem_StatSave;
 
 #define Sem_StatKinds INT64_C(7)
 #define Sem_StatSites INT64_C(6)
@@ -41,9 +43,6 @@ static const uint8_t Sem_ModeModule_d[1] = { 109 };
 #define Sem_ModeModule ((m9_sl_UTF8){ (uint8_t *) Sem_ModeModule_d, 1 })
 static const uint8_t Sem_ModeBinder_d[1] = { 98 };
 #define Sem_ModeBinder ((m9_sl_UTF8){ (uint8_t *) Sem_ModeBinder_d, 1 })
-#define Sem_SkAlloc INT64_C(0)
-#define Sem_SkGives INT64_C(1)
-#define Sem_SkWrites INT64_C(2)
 #define Sem_NxMul INT64_C(-7046029254386353131)
 static const uint8_t Sem_UtfTy_d[13] = { 83, 76, 73, 67, 69, 32, 79, 70, 32, 60, 117, 56, 62 };
 #define Sem_UtfTy ((m9_sl_UTF8){ (uint8_t *) Sem_UtfTy_d, 13 })
@@ -63,9 +62,14 @@ static const uint8_t Sem_I64Max_d[19] = { 57, 50, 50, 51, 51, 55, 50, 48, 51, 54
 #define Sem_RgStack INT64_C(11)
 #define Sem_RgArg0 INT64_C(12)
 #define Sem_RgArgMax INT64_C(48)
-#define Sem_OlOuter INT64_C(60)
-#define Sem_OlDead INT64_C(61)
-#define Sem_OlMaxOwn INT64_C(60)
+#define Sem_CiUnk INT64_C(60)
+#define Sem_CiFreshN INT64_C(4)
+#define Sem_CiFresh INT64_C(7)
+#define Sem_CiRounds INT64_C(12)
+#define Sem_RgOw0 INT64_C(49)
+#define Sem_RgOwN INT64_C(9)
+#define Sem_RgOwAnon INT64_C(58)
+#define Sem_RgOwStale INT64_C(59)
 #define Sem_DeclPlain INT64_C(0)
 #define Sem_DeclForward INT64_C(1)
 #define Sem_DeclBody INT64_C(2)
@@ -86,10 +90,6 @@ typedef struct { Sem_ProcInfo *p; int64_t len; } m9_sl_Sem_ProcInfo;
 #define M9SL_m9_sl_Sem_VariantInfo
 typedef struct { Sem_VariantInfo *p; int64_t len; } m9_sl_Sem_VariantInfo;
 #endif
-#ifndef M9SL_m9_sl_Sem_ModuleInfo
-#define M9SL_m9_sl_Sem_ModuleInfo
-typedef struct { Sem_ModuleInfo *p; int64_t len; } m9_sl_Sem_ModuleInfo;
-#endif
 #ifndef M9SL_m9_arr_7_int64_t
 #define M9SL_m9_arr_7_int64_t
 typedef struct { int64_t v[7]; } m9_arr_7_int64_t;
@@ -97,6 +97,10 @@ typedef struct { int64_t v[7]; } m9_arr_7_int64_t;
 #ifndef M9SL_m9_arr_42_int64_t
 #define M9SL_m9_arr_42_int64_t
 typedef struct { int64_t v[42]; } m9_arr_42_int64_t;
+#endif
+#ifndef M9SL_m9_sl_Sem_ModuleInfo
+#define M9SL_m9_sl_Sem_ModuleInfo
+typedef struct { Sem_ModuleInfo *p; int64_t len; } m9_sl_Sem_ModuleInfo;
 #endif
 #ifndef M9SL_m9_sl_Sem_Binding
 #define M9SL_m9_sl_Sem_Binding
@@ -134,10 +138,6 @@ typedef struct { m9_sl_UTF8 v[9]; } m9_arr_9_m9_sl_UTF8;
 #define M9SL_m9_arr_5_m9_sl_UTF8
 typedef struct { m9_sl_UTF8 v[5]; } m9_arr_5_m9_sl_UTF8;
 #endif
-#ifndef M9SL_m9_arr_11_m9_sl_UTF8
-#define M9SL_m9_arr_11_m9_sl_UTF8
-typedef struct { m9_sl_UTF8 v[11]; } m9_arr_11_m9_sl_UTF8;
-#endif
 #ifndef M9SL_m9_arr_20_m9_sl_UTF8
 #define M9SL_m9_arr_20_m9_sl_UTF8
 typedef struct { m9_sl_UTF8 v[20]; } m9_arr_20_m9_sl_UTF8;
@@ -160,6 +160,12 @@ m9_sl_UTF8 Sem_NoteAt (int64_t i, m9_state *err);
 int64_t Sem_LedgerCount (m9_state *err);
 m9_sl_UTF8 Sem_LedgerAt (int64_t i, m9_state *err);
 void Sem_SetStrUtf (bool on, m9_state *err);
+void Sem_SetCore (bool on, m9_state *err);
+void Sem_SetCoreWhy (m9_sl_UTF8 name, m9_state *err);
+void Sem_ShadowFile (Ast_Node * *root, m9_pool *root_pool, m9_state *err);
+m9_sl_UTF8 Sem_CoreText (m9_state *err);
+m9_sl_UTF8 Sem_CoreUnknown (m9_state *err);
+m9_sl_UTF8 Sem_CoreFindings (m9_state *err);
 void Sem_SetRegions (bool on, m9_state *err);
 int64_t Sem_RegionCount (m9_state *err);
 m9_sl_UTF8 Sem_RegionAt (int64_t i, m9_state *err);

@@ -1,0 +1,29 @@
+MODULE R8ArrRoRecord ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   stack-use-after-scope.  Found by the checker review of 2026-12-08, step 2
+   (docs/soundness-map-2026-12-08.md, section 4). *)
+(* a function answers a slice of an ARRAY field of its RO record parameter; the caller lends a local record and keeps the answer *)
+IMPORT Io, Fmt ;
+TYPE Rec = RECORD n : I64 ; a : ARRAY 4 OF I64 END ;
+VAR gs : SLICE OF I64 ;
+PROCEDURE Row (RO r: Rec) : SLICE OF I64 =
+BEGIN
+  RETURN SLICE (r.a, 0, 4)
+END Row ;
+PROCEDURE Fill () =
+VAR r : Rec ; i : I64 ;
+BEGIN
+  FOR i := 0 TO 3 DO r.a[i] := 41 END ;
+  gs := Row (r)
+END Fill ;
+PROCEDURE Churn () =
+VAR b : ARRAY 64 OF I64 ; i : I64 ;
+BEGIN
+  FOR i := 0 TO 63 DO b[i] := 77777777 END ;
+  Io.WriteLine (Fmt.I64Str (b[3]))
+END Churn ;
+BEGIN
+  Fill () ;
+  Churn () ;
+  Io.WriteLine (Fmt.I64Str (gs[0]))
+END R8ArrRoRecord.

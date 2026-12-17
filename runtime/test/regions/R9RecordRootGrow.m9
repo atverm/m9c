@@ -1,0 +1,59 @@
+MODULE R9RecordRootGrow ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free, and a plain build prints 77777777 for 50.  Found
+   by the core interpreter's hidden-pool rule in the corpus on
+   2026-12-10 (M9f.Answer, fixed there by a copy). *)
+(* a local record holds a pooled table; a callee grows the table through
+   the record, in the pool the call names from the record's root: the
+   frame's answer arena.  The answer keeps the table. *)
+IMPORT Io, Fmt ;
+TYPE
+  Out = RECORD map : SLICE OF I64 ; n : I64 END ;
+  Result = RECORD map : SLICE OF I64 ; n : I64 END ;
+VAR mp : POOL ; keep : PTR Result IN mp ;
+
+PROCEDURE Mark (VAR o: Out ; v: I64) RAISES IndexError =
+VAR nm : SLICE OF I64 ; i : I64 ;
+BEGIN
+  IF o.n >= LEN (o.map) THEN
+    nm := NEW (o, I64, 2 * LEN (o.map)) ;
+    FOR i := 0 TO o.n - 1 DO nm[i] := o.map[i] END ;
+    o.map := nm
+  END ;
+  o.map[o.n] := v ;
+  o.n := o.n + 1
+END Mark ;
+
+PROCEDURE Build (VAR pool: POOL) : PTR Result IN pool RAISES IndexError =
+VAR o : Out ; r : PTR Result IN pool ; i : I64 ;
+BEGIN
+  o.map := NEW (pool, I64, 4) ;
+  o.n := 0 ;
+  FOR i := 0 TO 99 DO Mark (o, i) END ;
+  r := NEW (pool, Result) ;
+  r.map := o.map ;
+  r.n := o.n ;
+  RETURN r
+END Build ;
+
+PROCEDURE Prepare () RAISES IndexError =
+BEGIN
+  keep := Build (mp)
+END Prepare ;
+
+PROCEDURE Churn () RAISES IndexError =
+VAR i : I64 ; t : STR ; xs : SLICE OF I64 ;
+BEGIN
+  xs := NEW (I64, 200) ;
+  FOR i := 0 TO 199 DO xs[i] := 77777777 END ;
+  FOR i := 1 TO 50 DO t := 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' + Fmt.I64Str (i) END ;
+  Io.WriteLine (t)
+END Churn ;
+
+BEGIN
+  Prepare () ;
+  Churn () ;
+  Io.WriteLine (Fmt.I64Str (keep.map[50]))
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END R9RecordRootGrow.

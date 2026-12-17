@@ -1,0 +1,56 @@
+  proc R9AnsIntoModVar.Load (<void>)
+18:    param n : I64
+20:    t1 := lit
+20:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+20:    t3 := alloc frame (t1, t2)   ; concat
+20:    t4 := lit
+20:    t5 := alloc frame (t3, t4)   ; concat
+    global module pool : POOL
+20:    t6 := call Text.KeepUtf (pool, t5) : SLICE OF <u8>   ; proc
+20:    t7 := lit
+20:    t8 := call Text.SplitUtf (t6, t7) : SLICE OF SLICE OF <u8>   ; proc
+    global module chanNames : SLICE OF SLICE OF <u8>
+20:    chanNames := t8
+  endproc
+  proc R9AnsIntoModVar.Churn (I64)
+23:    param n : I64
+    local s : SLICE OF <u8>
+    local i : I64
+26:    t1 := lit
+26:    s := t1
+27:    i := calc # (n)   ; FOR
+27:    loop   ; FOR
+27:      if #
+27:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+27:        t3 := alloc frame (s, t2)   ; concat
+27:        t4 := lit
+27:        t5 := alloc frame (t3, t4)   ; concat
+27:        s := t5
+27:      else
+27:        exit
+27:      end
+27:    endloop
+28:    t6 := call Text.BLen (s) : I64   ; proc
+28:    return t6
+  endproc
+  proc R9AnsIntoModVar body (<void>)
+31:    try
+32:      call R9AnsIntoModVar.Load (#)   ; proc
+33:      t1 := call R9AnsIntoModVar.Churn (#) : I64   ; proc
+33:      t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+33:      call Io.WriteLineUtf (t2)   ; proc
+      global module chanNames : SLICE OF SLICE OF <u8>
+34:      t3 := load chanNames^[] : SLICE OF <u8>
+34:      t4 := lit
+34:      t5 := alloc frame (t3, t4)   ; concat
+34:      t6 := load chanNames^[] : SLICE OF <u8>
+34:      t7 := alloc frame (t5, t6)   ; concat
+34:      call Io.WriteLineUtf (t7)   ; proc
+36:    handler   ; ValueRange
+36:      t8 := lit
+36:      call Io.WriteLineUtf (t8)   ; proc
+37:    handler   ; IndexError
+37:      t9 := lit
+37:      call Io.WriteLineUtf (t9)   ; proc
+31:    endtry
+  endproc

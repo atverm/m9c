@@ -1,0 +1,17 @@
+  proc GfSerialNest body (<void>)
+9:    try
+10:      t1 := call cm.CFabs (#) : C.Double   ; foreign
+10:      t2 := call cm.CFabs (t1) : C.Double   ; foreign
+10:      calc t2   ; F64
+      global module y : F64
+10:      y := #
+11:      t3 := lit
+11:      calc y (#)   ; *
+11:      t4 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+11:      t5 := alloc frame (t3, t4)   ; concat
+11:      call Io.WriteLineUtf (t5)   ; proc
+13:    handler   ; ValueRange
+13:      t6 := lit
+13:      call Io.WriteLineUtf (t6)   ; proc
+9:    endtry
+  endproc

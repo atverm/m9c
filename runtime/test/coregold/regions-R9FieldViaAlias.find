@@ -1,0 +1,3 @@
+R9FieldViaAlias.Inverse: 22: return: storage of this activation (an allocation in pool scratch) answered to the caller
+R9FieldViaAlias body: 37: unknown: storage nothing is known of stored into module variable inv
+

@@ -399,6 +399,27 @@ not mix with one built without (the
 .B \-\-run
 cache keys the flag).
 .TP
+.B \-\-core
+Do what
+.B \-\-check
+does, and if the program is accepted print each of its procedures as
+the operations the memory checker is to read: allocations, copies,
+loads, stores, views, calls, returns and kills, in the order of
+evaluation, with the source line before each. A form the lowering does
+not know is listed on standard error. Its findings are listed and refuse nothing
+(docs/checker-core-plan.md, step 1).
+.TP
+.B \-\-core\-refuse
+The default. The core reads the program as well, in any mode, and
+refuses it when it finds anything: the findings are printed on standard
+error, with their count, and nothing is generated. The checker runs
+first.
+.TP
+.B \-\-no\-core\-refuse
+The core refuses nothing: the old checker alone decides. For a program
+the core refuses wrongly, until the core is fixed
+(docs/checker-core-plan.md).
+.TP
 .B \-\-review
 Do what
 .B \-\-check

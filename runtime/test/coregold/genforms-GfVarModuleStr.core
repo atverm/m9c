@@ -1,0 +1,96 @@
+  proc GfVarModuleStr.SetIt (<void>)
+25:    param VAR s : SLICE OF <u8>
+25:    param n : I64
+27:    t1 := lit
+27:    t2 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+27:    t3 := alloc frame (t1, t2)   ; concat
+27:    s := t3
+  endproc
+  proc GfVarModuleStr.SetP (<void>)
+30:    param VAR p : PTR GfVarModuleStr.Node   ; pool
+30:    param n : I64
+32:    t1 := alloc frame : PTR GfVarModuleStr.Node   ; NEW
+32:    p := t1
+33:    store p^.n := n : I64   ; own
+  endproc
+  proc GfVarModuleStr.SetXs (<void>)
+36:    param VAR xs : SLICE OF I64
+38:    t1 := alloc frame : SLICE OF I64   ; NEW
+38:    xs := t1
+39:    store xs^[] := # : I64
+  endproc
+  proc GfVarModuleStr.SetG (I64)
+42:    param VAR g : GRID 2 OF I64
+44:    t1 := alloc frame : GRID 2 OF I64   ; NEW
+44:    g := t1
+45:    store g^[] := # : I64
+46:    return #
+  endproc
+  proc GfVarModuleStr.Caller (<void>)
+    local k : I64
+    global module last : SLICE OF <u8>
+52:    call GfVarModuleStr.SetIt (last, #)   ; proc
+    global module gp : PTR GfVarModuleStr.Node
+53:    call GfVarModuleStr.SetP module,- (gp, #)   ; proc
+    global module gxs : SLICE OF I64
+54:    call GfVarModuleStr.SetXs (gxs)   ; proc
+    global module gg : GRID 2 OF I64
+55:    t1 := call GfVarModuleStr.SetG (gg) : I64   ; proc
+55:    k := t1
+  endproc
+  proc GfVarModuleStr.Churn (<void>)
+    local i : I64
+    local t : SLICE OF <u8>
+    local xs : SLICE OF I64
+61:    t1 := alloc frame : SLICE OF I64   ; NEW
+61:    xs := t1
+62:    i := calc # (#)   ; FOR
+62:    loop   ; FOR
+62:      if #
+62:        store xs^[] := # : I64
+62:      else
+62:        exit
+62:      end
+62:    endloop
+63:    t2 := lit
+63:    t := t2
+64:    i := calc # (#)   ; FOR
+64:    loop   ; FOR
+64:      if #
+64:        t3 := lit
+64:        t4 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+64:        t5 := alloc frame (t3, t4)   ; concat
+64:        t := t5
+64:      else
+64:        exit
+64:      end
+64:    endloop
+  endproc
+  proc GfVarModuleStr body (<void>)
+68:    call GfVarModuleStr.Caller   ; proc
+69:    call GfVarModuleStr.Churn   ; proc
+70:    t1 := lit
+    global module last : SLICE OF <u8>
+70:    t2 := alloc frame (t1, last)   ; concat
+70:    t3 := lit
+70:    t4 := alloc frame (t2, t3)   ; concat
+    global module gxs : SLICE OF I64
+70:    t5 := load gxs^[] : I64
+70:    t6 := call Fmt.I64Str (t5) : SLICE OF <u8>   ; proc
+70:    t7 := alloc frame (t4, t6)   ; concat
+70:    t8 := lit
+70:    t9 := alloc frame (t7, t8)   ; concat
+    global module gg : GRID 2 OF I64
+71:    t10 := load gg^[] : I64
+71:    t11 := call Fmt.I64Str (t10) : SLICE OF <u8>   ; proc
+70:    t12 := alloc frame (t9, t11)   ; concat
+71:    t13 := lit
+71:    t14 := alloc frame (t12, t13)   ; concat
+    global module gp : PTR GfVarModuleStr.Node
+71:    t15 := load gp^.n : I64
+71:    t16 := call Fmt.I64Str (t15) : SLICE OF <u8>   ; proc
+71:    t17 := alloc frame (t14, t16)   ; concat
+    global module out : SLICE OF <u8>
+70:    out := t17
+72:    call Io.WriteLineUtf (out)   ; proc
+  endproc

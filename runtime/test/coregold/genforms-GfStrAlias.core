@@ -1,0 +1,37 @@
+  proc GfStrAlias body (<void>)
+32:    t1 := lit
+    global module nm : SLICE OF <u8>
+32:    nm := t1
+33:    t2 := alloc frame : SLICE OF CHAR   ; NEW
+    global module lb : SLICE OF CHAR
+33:    lb := t2
+34:    t3 := lit
+34:    store lb^[] := t3 : CHAR
+35:    t4 := lit
+35:    store lb^[] := t4 : CHAR
+36:    t5 := lit
+36:    store lb^[] := t5 : CHAR
+37:    t6 := call Text.BChar (nm, #) : CHAR   ; proc
+    global module c : CHAR
+37:    c := t6
+38:    t7 := lit
+    global module s : SLICE OF <u8>
+38:    s := t7
+39:    t8 := alloc frame (s, c)   ; concat
+39:    t9 := lit
+39:    t10 := alloc frame (t8, t9)   ; concat
+39:    t11 := call Text.BLen (nm) : I64   ; proc
+39:    t12 := call Fmt.I64Str (t11) : SLICE OF <u8>   ; proc
+39:    t13 := alloc frame (t10, t12)   ; concat
+39:    t14 := lit
+39:    t15 := alloc frame (t13, t14)   ; concat
+39:    t16 := load lb^[] : CHAR
+39:    t17 := alloc frame (t15, t16)   ; concat
+39:    t18 := lit
+39:    t19 := alloc frame (t17, t18)   ; concat
+39:    calc lb   ; LEN
+39:    t20 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+39:    t21 := alloc frame (t19, t20)   ; concat
+39:    s := t21
+40:    call Io.WriteLineUtf (s)   ; proc
+  endproc

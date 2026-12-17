@@ -105,8 +105,12 @@ judge () {
 # ---- the tests in M9 -----------------------------------------------
 for f in "$ROOT"/corpus/*Test.m9; do
   name=$(basename "$f" .m9) ; mod=${name%Test}
-  if [ "$name" = PgTest ] && [ -z "$PGHOST" ]; then
-    echo "  PgTest: SKIP -- PGHOST unset" ; continue
+  # PgTest is not run under the sanitizers (the author, 2026-12-13).
+  # Its timeout and cut-connection cases measure time against a server.
+  # Under the sanitizers on a loaded host they went red on changes that
+  # do not touch Pg.  m9test.sh runs it plain against the server.
+  if [ "$name" = PgTest ]; then
+    echo "  PgTest: SKIP -- not run under the sanitizers; m9test runs it" ; continue
   fi
   st=0
   ( cd "$ROOT" && $TMO "$M9C" --run "$f" < /dev/null ) > "$W/$name.out" 2>&1 || st=$?

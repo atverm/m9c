@@ -1,0 +1,50 @@
+MODULE R9RecAnsBelow ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-12 while the rule for a frame
+   value in a field of a VAR record was written. *)
+(* Mk answers a record by value.  Its vector lies in the caller's
+   pool, and an element of the vector is a string built for the answer,
+   in the arena of Fill.  Fill stores the answer in a field of its VAR
+   record.  The exit of Fill tests the pointers of that record: the
+   vector's lies in the pool, so the frame is handed to nobody and
+   freed.  The checker does not take Mk's answer for frame storage. *)
+IMPORT Io, Fmt, Text ;
+
+TYPE
+  Inner = RECORD lines : SLICE OF STR END ;
+  Tab = RECORD n : I64 ; inner : Inner END ;
+
+PROCEDURE Mk (VAR pool: POOL ; RO a: STR ; RO b: STR) : Inner RAISES IndexError =
+VAR x : Inner ;
+BEGIN
+  x.lines := NEW (pool, STR, 2) ;
+  x.lines[0] := b + a ;
+  RETURN x
+END Mk ;
+
+PROCEDURE Fill (VAR pool: POOL ; VAR t: Tab ; RO a: STR ; RO b: STR) RAISES IndexError =
+BEGIN
+  t.inner := Mk (pool, a, b)
+END Fill ;
+
+PROCEDURE Churn (n: I64) : I64 RAISES ValueRange, IndexError =
+VAR s : STR ; i : I64 ;
+BEGIN
+  s := '' ;
+  FOR i := 0 TO n DO s := s + Fmt.I64Str (i) + ' filler text ' END ;
+  RETURN Text.BLen (s)
+END Churn ;
+
+VAR
+  pool : POOL ;
+  keep : Tab ;
+  k : I64 ;
+BEGIN
+  Fill (pool, keep, 'one ', 'two') ;
+  k := Churn (2000) ;
+  Io.WriteLine (keep.inner.lines[0])
+EXCEPT
+| ValueRange : Io.WriteLine ('range')
+| IndexError : Io.WriteLine ('index')
+END R9RecAnsBelow.

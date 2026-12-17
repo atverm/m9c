@@ -572,12 +572,19 @@ BEGIN
 END Fail ;
 
 (* Answer copies what o holds into a Result in pool. *)
-PROCEDURE Answer (VAR pool: POOL ; RO o: Out) : PTR Result IN pool =
-VAR r : PTR Result IN pool ;
+PROCEDURE Answer (VAR pool: POOL ; RO o: Out) : PTR Result IN pool
+  RAISES IndexError =
+VAR
+  r : PTR Result IN pool ;
+  i : I64 ;
 BEGIN
   r := NEW (pool, Result) ;
   r.text := DynStr.ViewIn (pool, o.d) ;
-  r.map := o.map ;
+  (* The map is copied.  Mark grows it in the pool that comes with o,
+     and o is a local of the caller: that pool is a frame's arena, not
+     this one. *)
+  r.map := NEW (pool, Place, o.n + 1) ;
+  FOR i := 0 TO o.n - 1 DO r.map[i] := o.map[i] END ;
   r.n := o.n ;
   r.errs := DynStr.ViewIn (pool, o.err) ;
   r.nerr := o.nerr ;

@@ -1,4 +1,4 @@
-(* EXPECT-ERROR: an allocation in pool scratch escapes its pool *)
+(* EXPECT-ERROR: storage of this activation (the answer of Bytes) answered to the caller *)
 (* The storage of a local pool is answered through a CALLEE.  It was
    observed 2026-10-07 writing RdfTest.  A helper read a document's
    octets with `RETURN DynStr.Utf8 (p, text)', p its own scratch pool,

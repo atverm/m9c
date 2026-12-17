@@ -164,7 +164,7 @@ CONST
                'M9c', 'Review', 'Check', 'Arrays', 'Numeric', 'Png', 'NbCells',
                'NbShow', 'ExportDef', 'ExportUse', 'Pg', 'Sparql', 'Rdf', 'Regex', 'Xml', 'Hash', 'Smtp', 'Tcp', 'Rsa', 'Map',
                'Parquet', 'Seq', 'JsonUtf', 'Chars', 'DynUtf', 'Chan', 'Jobs', 'Sup', 'M9f', 'ExplainTab', 'Explain', 'Llm',
-               'Geom', 'GeoJson', 'Proj', 'Tiff'] ;
+               'Geom', 'GeoJson', 'Proj', 'Tiff', 'Core'] ;
   NoBatteryWhy = ['lexdiff, comdiff and the token-count golden',
                   'parsediff (every node kind printed back)',
                   'parsediff and the parse probes',
@@ -208,7 +208,8 @@ CONST
                   'm9test (GeoJsonTest writes the shapes it holds; GDAL 3.12.4 judges)',
                   'm9test (GeoJsonTest, against GDAL 3.12.4 files and json.loads)',
                   'm9test (ProjTest, against pyproj 3.8.0 forward, back and off the map)',
-                  'm9test (TiffTest, against files rasterio 1.5.2 wrote and its dataset.sample)'] ;
+                  'm9test (TiffTest, against files rasterio 1.5.2 wrote and its dataset.sample)',
+                  'coregold (the core of fixture programs, as recorded)'] ;
   GendiffFixtures = ['LibmGate', 'KindUse', 'EnumUse', 'Palette'] ;
 
 TYPE

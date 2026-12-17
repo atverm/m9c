@@ -1,0 +1,51 @@
+  proc R10PoolModRec.Define (<void>)
+16:    param VAR pool : POOL
+16:    param VAR s : R10PoolModRec.Run   ; pool
+16:    param n : I64
+    local i : I64
+19:    t1 := alloc pool pool : SLICE OF I64   ; NEW
+19:    store s.row.v := t1 : SLICE OF I64
+20:    calc n (#)   ; -
+20:    i := calc # (#)   ; FOR
+20:    loop   ; FOR
+20:      if #
+20:        calc # (i)   ; +
+20:        store s^.row.v[] := # : I64
+20:      else
+20:        exit
+20:      end
+20:    endloop
+21:    store s.n := n : I64
+  endproc
+  proc R10PoolModRec.Front (<void>)
+24:    param VAR ppool : POOL
+    global module st : R10PoolModRec.Run
+26:    call R10PoolModRec.Define -,module,- (ppool, st, #)   ; proc
+  endproc
+  proc R10PoolModRec.Period (<void>)
+    local p : POOL
+32:    call R10PoolModRec.Front (p)   ; proc
+  endproc
+  proc R10PoolModRec.Noise (<void>)
+    local q : POOL
+    local x : SLICE OF I64
+    local i : I64
+38:    t1 := alloc pool q : SLICE OF I64   ; NEW
+38:    x := t1
+39:    i := calc # (#)   ; FOR
+39:    loop   ; FOR
+39:      if #
+39:        store x^[] := # : I64
+39:      else
+39:        exit
+39:      end
+39:    endloop
+  endproc
+  proc R10PoolModRec body (<void>)
+43:    call R10PoolModRec.Period   ; proc
+44:    call R10PoolModRec.Noise   ; proc
+    global module st : R10PoolModRec.Run
+45:    t1 := load st^.row.v[] : I64
+45:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+45:    call Io.WriteLineUtf (t2)   ; proc
+  endproc

@@ -1,0 +1,39 @@
+  proc CfElemOwnField.Work (F64)
+14:    param VAR pool : POOL
+14:    param RO KEPT v : SLICE OF F64
+    local jobs : SLICE OF CfElemOwnField.Job
+17:    t1 := alloc pool pool : SLICE OF CfElemOwnField.Job   ; NEW
+17:    jobs := t1
+18:    store jobs^[].out := v : SLICE OF F64
+19:    calc v   ; LEN
+19:    t2 := alloc pool pool : SLICE OF F64   ; NEW
+19:    store jobs^[].s.limits := t2 : SLICE OF F64
+20:    t3 := load v^[] : F64
+20:    calc t3 (#)   ; +
+20:    store jobs^[].s.limits[] := # : F64
+21:    t4 := load jobs^[].s.limits[] : F64
+21:    t5 := load jobs^[].out[] : F64
+21:    calc t4 (t5)   ; +
+21:    return #
+  endproc
+  proc CfElemOwnField.Main (<void>)
+    local pool : POOL
+    local v : SLICE OF F64
+27:    t1 := alloc pool pool : SLICE OF F64   ; NEW
+27:    v := t1
+28:    store v^[] := # : F64
+28:    store v^[] := # : F64
+29:    t2 := call CfElemOwnField.Work (pool, v) : F64   ; proc
+29:    t3 := load v^[] : F64
+29:    calc t2 (t3)   ; +
+29:    t4 := call Fmt.Short (#) : SLICE OF <u8>   ; proc
+29:    call Io.WriteLineUtf (t4)   ; proc
+  endproc
+  proc CfElemOwnField body (<void>)
+32:    try
+33:      call CfElemOwnField.Main   ; proc
+35:    handler   ; IndexError
+35:      t1 := lit
+35:      call Io.WriteLineUtf (t1)   ; proc
+32:    endtry
+  endproc

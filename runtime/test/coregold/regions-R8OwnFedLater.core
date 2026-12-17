@@ -1,0 +1,23 @@
+  proc R8OwnFedLater.Drop (<void>)
+8:    param q : PTR R8OwnFedLater.Node
+    local r : PTR R8OwnFedLater.Node
+11:    t1 := alloc own : PTR R8OwnFedLater.Node   ; NEW
+11:    r := t1
+12:    kill r   ; DISPOSE
+13:    r := q
+14:    kill r   ; DISPOSE
+  endproc
+  proc R8OwnFedLater.Run (<void>)
+    local p : PTR R8OwnFedLater.Node
+19:    t1 := alloc own : PTR R8OwnFedLater.Node   ; NEW
+19:    p := t1
+20:    store p^.v := # : I64   ; own
+21:    call R8OwnFedLater.Drop (p)   ; proc
+22:    t2 := load p^.v : I64
+22:    t3 := call Fmt.I64Str (t2) : SLICE OF <u8>   ; proc
+22:    call Io.WriteLineUtf (t3)   ; proc
+23:    kill p   ; DISPOSE
+  endproc
+  proc R8OwnFedLater body (<void>)
+26:    call R8OwnFedLater.Run   ; proc
+  endproc

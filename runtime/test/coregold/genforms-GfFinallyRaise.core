@@ -1,0 +1,133 @@
+  proc GfFinallyRaise.Note (<void>)
+30:    param d : I64
+    global module log : I64
+32:    calc log (#)   ; *
+32:    calc # (d)   ; +
+32:    log := #
+  endproc
+  proc GfFinallyRaise.Long (SLICE OF <u8>)
+    local s : SLICE OF <u8>
+    local i : I64
+40:    t1 := lit
+40:    s := t1
+41:    i := calc # (#)   ; FOR
+41:    loop   ; FOR
+41:      if #
+41:        t2 := lit
+41:        t3 := alloc frame (s, t2)   ; concat
+41:        s := t3
+41:      else
+41:        exit
+41:      end
+41:    endloop
+42:    return s
+  endproc
+  proc GfFinallyRaise.Quiet (<void>)
+48:    try
+49:      t1 := call GfFinallyRaise.Long : SLICE OF <u8>   ; proc
+49:      store <exc>.0 := t1
+49:      raise   ; Other
+51:    handler   ; Other
+51:      m := load <exc>.0 : SLICE OF <u8>   ; handler
+51:      t2 := call Text.BLen (m) : I64   ; proc
+51:      calc t2 (#)   ; DIV
+51:      call GfFinallyRaise.Note (#)   ; proc
+48:    endtry
+  endproc
+  proc GfFinallyRaise.Cleaned (<void>)
+57:    try
+58:      t1 := lit
+58:      store <exc>.0 := t1
+58:      raise   ; Bad
+60:    finally
+60:      call GfFinallyRaise.Note (#)   ; proc
+61:      call GfFinallyRaise.Quiet   ; proc
+62:      call GfFinallyRaise.Note (#)   ; proc
+57:    endtry
+  endproc
+  proc GfFinallyRaise.Replaced (<void>)
+68:    try
+69:      t1 := lit
+69:      store <exc>.0 := t1
+69:      raise   ; Bad
+71:    finally
+71:      call GfFinallyRaise.Note (#)   ; proc
+72:      t2 := lit
+72:      store <exc>.0 := t2
+72:      raise   ; Bad
+68:    endtry
+  endproc
+  proc GfFinallyRaise.Returned (<void>)
+78:    try
+79:      call GfFinallyRaise.Note (#)   ; proc
+80:      return
+82:    finally
+82:      call GfFinallyRaise.Note (#)   ; proc
+78:    endtry
+84:    call GfFinallyRaise.Note (#)   ; proc
+  endproc
+  proc GfFinallyRaise.Normal (<void>)
+89:    try
+90:      call GfFinallyRaise.Note (#)   ; proc
+92:    finally
+92:      call GfFinallyRaise.Note (#)   ; proc
+89:    endtry
+  endproc
+  proc GfFinallyRaise.Try (SLICE OF <u8>)
+96:    param k : I64
+97:    try
+      global module log : I64
+98:      log := #
+99:      calc k (#)   ; =
+99:      if #
+99:        call GfFinallyRaise.Cleaned   ; proc
+100:      else
+100:        calc k (#)   ; =
+100:        if #
+100:          call GfFinallyRaise.Replaced   ; proc
+101:        else
+101:          calc k (#)   ; =
+101:          if #
+101:            call GfFinallyRaise.Returned   ; proc
+102:          else
+102:            call GfFinallyRaise.Normal   ; proc
+99:          end
+99:        end
+99:      end
+104:      t1 := lit
+104:      t2 := call Fmt.I64Str (log) : SLICE OF <u8>   ; proc
+104:      t3 := alloc frame (t1, t2)   ; concat
+104:      t4 := lit
+104:      t5 := alloc frame (t3, t4)   ; concat
+104:      return t5
+106:    handler   ; Bad
+106:      m := load <exc>.0 : SLICE OF <u8>   ; handler
+106:      t6 := lit
+106:      t7 := call Fmt.I64Str (log) : SLICE OF <u8>   ; proc
+106:      t8 := alloc frame (t6, t7)   ; concat
+106:      t9 := lit
+106:      t10 := alloc frame (t8, t9)   ; concat
+106:      t11 := alloc frame (t10, m)   ; concat
+106:      return t11
+97:    endtry
+  endproc
+  proc GfFinallyRaise body (<void>)
+110:    t1 := lit
+110:    t2 := call GfFinallyRaise.Try (#) : SLICE OF <u8>   ; proc
+110:    t3 := alloc frame (t1, t2)   ; concat
+110:    t4 := lit
+110:    t5 := alloc frame (t3, t4)   ; concat
+110:    t6 := call GfFinallyRaise.Try (#) : SLICE OF <u8>   ; proc
+110:    t7 := alloc frame (t5, t6)   ; concat
+110:    t8 := lit
+110:    t9 := alloc frame (t7, t8)   ; concat
+110:    t10 := call GfFinallyRaise.Try (#) : SLICE OF <u8>   ; proc
+110:    t11 := alloc frame (t9, t10)   ; concat
+110:    t12 := lit
+110:    t13 := alloc frame (t11, t12)   ; concat
+110:    t14 := call GfFinallyRaise.Try (#) : SLICE OF <u8>   ; proc
+110:    t15 := alloc frame (t13, t14)   ; concat
+    global module out : SLICE OF <u8>
+110:    out := t15
+111:    call Io.WriteLineUtf (out)   ; proc
+  endproc

@@ -1151,6 +1151,18 @@ END Stats ;
 (* Setup holds the options to the frame and answers the columns
    written (every one but the nullBy masks): their names, kinds,
    whether each is OPTIONAL, and each one's NULL rows. *)
+(* CopyBools answers a copy of src in pool. *)
+PROCEDURE CopyBools (VAR pool: POOL ; RO src: SLICE OF BOOL) : SLICE OF BOOL
+  RAISES IndexError =
+VAR
+  out : SLICE OF BOOL ;
+  r : I64 ;
+BEGIN
+  out := NEW (pool, BOOL, LEN (src)) ;
+  FOR r := 0 TO LEN (src) - 1 DO out[r] := src[r] END ;
+  RETURN out
+END CopyBools ;
+
 PROCEDURE Setup (VAR pool: POOL ; f: PTR Frame.Fr ; RO o: Options ;
                  VAR names: SLICE OF STR ; VAR kinds: SLICE OF I64 ;
                  VAR opt: SLICE OF BOOL ; VAR skips: SLICE OF Mask) : I64
@@ -1208,7 +1220,9 @@ BEGIN
       IF i >= 0 THEN
         (* the caller's mask: TRUE is a NULL, for any kind *)
         opt[j] := TRUE ;
-        skips[j].m := Frame.ColBools (f, o.nullBy[i])
+        (* a copy: the column's own storage is the frame's, and
+           nothing says the frame outlives the masks *)
+        skips[j].m := CopyBools (pool, Frame.ColBools (f, o.nullBy[i]))
       ELSE
         (* BOOL and STR are never null unless a mask says so: Frame
            keeps no missing value for a BOOL, and an empty string is a

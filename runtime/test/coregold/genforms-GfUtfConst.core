@@ -1,0 +1,25 @@
+  proc GfUtfConst.Id (SLICE OF <u8>)
+20:    param x : SLICE OF <u8>
+22:    return x
+  endproc
+  proc GfUtfConst.Ans (SLICE OF <u8>)
+    global const Greeting : 
+27:    return Greeting
+  endproc
+  proc GfUtfConst body (<void>)
+    global module u : SLICE OF <u8>
+    global const Greeting : 
+31:    u := Greeting
+    global const Dot : 
+32:    t1 := call GfUtfConst.Id (Dot) : SLICE OF <u8>   ; proc
+    global module v : SLICE OF <u8>
+32:    v := t1
+33:    t2 := call GfUtfConst.Ans : SLICE OF <u8>   ; proc
+33:    t3 := alloc frame (t2, Dot)   ; concat
+33:    t4 := alloc frame (t3, u)   ; concat
+33:    v := t4
+34:    t5 := lit
+34:    t6 := alloc frame (t5, v)   ; concat
+34:    u := t6
+35:    call Io.WriteLineUtf (u)   ; proc
+  endproc

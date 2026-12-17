@@ -1,0 +1,3 @@
+R9BinderKeptArg.A: 20: kept: undeclared retention: borrowed t stored into the parameter 1 of R9BinderKeptArg.Put, which keeps it -- declare KEPT t
+R9BinderKeptArg.Go: 27: frame: storage of this activation (a frame allocation) stored into the parameter 1 of R9BinderKeptArg.A, which keeps it
+

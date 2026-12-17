@@ -1,0 +1,4 @@
+R9AccessorViaVar.Setup: 21: kept: undeclared retention: borrowed f stored into what skips leads to -- declare KEPT f
+R9AccessorViaVar.Short: 35: frame: storage of this activation (the answer of New) stored into VAR parameter out, which the callee fills: R9AccessorViaVar.Setup
+R9AccessorViaVar body: 46: unknown: storage nothing is known of stored into module variable ms, which the callee fills: R9AccessorViaVar.Short
+

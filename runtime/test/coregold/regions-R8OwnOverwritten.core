@@ -1,0 +1,23 @@
+  proc R8OwnOverwritten.Eat (<void>)
+8:    param OWN a : PTR R8OwnOverwritten.Node
+8:    param b : PTR R8OwnOverwritten.Node
+10:    a := b
+11:    kill a   ; DISPOSE
+  endproc
+  proc R8OwnOverwritten.Run (<void>)
+    local p : PTR R8OwnOverwritten.Node
+    local q : PTR R8OwnOverwritten.Node
+16:    t1 := alloc own : PTR R8OwnOverwritten.Node   ; NEW
+16:    p := t1
+17:    store p^.v := # : I64   ; own
+18:    t2 := alloc own : PTR R8OwnOverwritten.Node   ; NEW
+18:    q := t2
+19:    call R8OwnOverwritten.Eat (q, p)   ; proc
+20:    t3 := load p^.v : I64
+20:    t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+20:    call Io.WriteLineUtf (t4)   ; proc
+21:    kill p   ; DISPOSE
+  endproc
+  proc R8OwnOverwritten body (<void>)
+24:    call R8OwnOverwritten.Run   ; proc
+  endproc

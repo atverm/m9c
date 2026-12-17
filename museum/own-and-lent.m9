@@ -1,4 +1,4 @@
-(* EXPECT-ERROR: is moved into an OWN parameter and lent as argument 2 of the same call *)
+(* EXPECT-ERROR: p is moved into an OWN parameter and lent to the same call *)
 (* One object was handed to a callee twice: once to own and DISPOSE,
    once to read.  The compiler review observed it 2026-10-21 (C7).  It
    compiled, the callee freed the first and read the second, ASan

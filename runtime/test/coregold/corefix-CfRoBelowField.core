@@ -1,0 +1,71 @@
+  proc CfRoBelowField.Add (<void>)
+14:    param VAR env : CfRoBelowField.Env   ; pool
+14:    param RO KEPT body : SLICE OF PTR CfRoBelowField.Node
+14:    param i : I64
+16:    t1 := load body^[] : PTR CfRoBelowField.Node
+16:    t2 := load env.n : I64
+16:    store env^.items[] := t1 : PTR CfRoBelowField.Node
+17:    t3 := load env.n : I64
+17:    calc t3 (#)   ; +
+17:    store env.n := # : I64
+  endproc
+  proc CfRoBelowField.Run (<void>)
+20:    param VAR env : CfRoBelowField.Env   ; pool
+20:    param RO KEPT body : SLICE OF PTR CfRoBelowField.Node
+22:    call CfRoBelowField.Add of:env,-,- (env, body, #)   ; proc
+23:    t1 := load body^[] : PTR CfRoBelowField.Node
+23:    t2 := load env.n : I64
+23:    store env^.items[] := t1 : PTR CfRoBelowField.Node
+24:    t3 := load env.n : I64
+24:    calc t3 (#)   ; +
+24:    store env.n := # : I64
+  endproc
+  proc CfRoBelowField.Fresh (<void>)
+30:    param VAR pool : POOL
+30:    param VAR env : CfRoBelowField.Env   ; pool
+30:    param RO KEPT body : SLICE OF PTR CfRoBelowField.Node
+    local t : SLICE OF PTR CfRoBelowField.Node
+33:    t1 := alloc pool pool : SLICE OF PTR CfRoBelowField.Node   ; NEW
+33:    t := t1
+34:    t2 := load body^[] : PTR CfRoBelowField.Node
+34:    store t^[] := t2 : PTR CfRoBelowField.Node
+35:    store env.items := t : SLICE OF PTR CfRoBelowField.Node
+36:    store env.n := # : I64
+  endproc
+  proc CfRoBelowField.Again (<void>)
+39:    param VAR pool : POOL
+39:    param VAR env : CfRoBelowField.Env   ; pool
+39:    param RO KEPT body : SLICE OF PTR CfRoBelowField.Node
+41:    call CfRoBelowField.Fresh -,of:env,- (pool, env, body)   ; proc
+42:    t1 := load body^[] : PTR CfRoBelowField.Node
+42:    t2 := load env.n : I64
+42:    store env^.items[] := t1 : PTR CfRoBelowField.Node
+43:    t3 := load env.n : I64
+43:    calc t3 (#)   ; +
+43:    store env.n := # : I64
+  endproc
+  proc CfRoBelowField body (<void>)
+48:    try
+49:      t1 := alloc pool mpool   ; NEW
+      global module mpool : POOL : SLICE OF PTR CfRoBelowField.Node
+      global module env : CfRoBelowField.Env
+49:      store env.items := t1 : SLICE OF PTR CfRoBelowField.Node
+49:      store env.n := # : I64
+50:      t2 := alloc pool mpool : SLICE OF PTR CfRoBelowField.Node   ; NEW
+      global module body : SLICE OF PTR CfRoBelowField.Node
+50:      body := t2
+51:      t3 := alloc pool mpool : PTR CfRoBelowField.Node   ; NEW
+51:      store body^[] := t3 : PTR CfRoBelowField.Node
+51:      t4 := alloc pool mpool : PTR CfRoBelowField.Node   ; NEW
+51:      store body^[] := t4 : PTR CfRoBelowField.Node
+52:      store body^[].v := # : I64
+53:      call CfRoBelowField.Run module,- (env, body)   ; proc
+54:      call CfRoBelowField.Again -,module,- (mpool, env, body)   ; proc
+55:      t5 := load env^.items[].v : I64
+55:      t6 := call Fmt.I64Str (t5) : SLICE OF <u8>   ; proc
+55:      call Io.WriteLineUtf (t6)   ; proc
+57:    handler   ; IndexError
+57:      t7 := lit
+57:      call Io.WriteLineUtf (t7)   ; proc
+48:    endtry
+  endproc

@@ -1,0 +1,45 @@
+  proc R9FieldViaAlias.Inverse (SLICE OF F64)
+12:    param VAR pool : POOL
+12:    param n : I64
+    local scratch : POOL
+    local j : PTR R9FieldViaAlias.Job   ; IN scratch
+    local k : PTR R9FieldViaAlias.Job   ; IN scratch
+17:    t1 := alloc pool scratch : PTR R9FieldViaAlias.Job   ; NEW
+17:    j := t1
+18:    k := j
+19:    t2 := alloc pool pool : SLICE OF F64   ; NEW
+19:    store j^.p := t2 : SLICE OF F64   ; own
+20:    t3 := alloc pool scratch : SLICE OF F64   ; NEW
+20:    store k^.p := t3 : SLICE OF F64   ; own
+21:    store k^.p[] := # : F64
+22:    t4 := load j^.p : SLICE OF F64
+22:    return t4
+  endproc
+  proc R9FieldViaAlias.Churn (F64)
+25:    param n : I64
+    local sp : POOL
+    local a : SLICE OF F64
+28:    t1 := alloc pool sp : SLICE OF F64   ; NEW
+28:    a := t1
+28:    store a^[] := # : F64
+29:    t2 := load a^[] : F64
+29:    return t2
+  endproc
+  proc R9FieldViaAlias body (<void>)
+36:    try
+      global module mp : POOL
+37:      t1 := call R9FieldViaAlias.Inverse (mp, #) : SLICE OF F64   ; proc
+      global module inv : SLICE OF F64
+37:      inv := t1
+38:      t2 := call R9FieldViaAlias.Churn (#) : F64   ; proc
+      global module x : F64
+38:      x := t2
+39:      t3 := load inv^[] : F64
+39:      calc t3 (x)   ; +
+39:      t4 := call Fmt.Short (#) : SLICE OF <u8>   ; proc
+39:      call Io.WriteLineUtf (t4)   ; proc
+41:    handler   ; IndexError
+41:      t5 := lit
+41:      call Io.WriteLineUtf (t5)   ; proc
+36:    endtry
+  endproc

@@ -1,4 +1,4 @@
-(* EXPECT: THREAD (Work): cannot move p into its OWN parameter: nothing here gives it an owned pointer *)
+(* EXPECT: storage that p does not own handed to a THREAD *)
 (* This is own-move-borrowed-answer with a THREAD for the move.  The
    target takes its argument OWN and frees it, and `p := Id (q)' owned
    nothing to give (2026-10-28).  Legal forms come first: an owned

@@ -1,0 +1,80 @@
+  proc GfForInArrPtr.SumS (I64)
+13:    param RO s : SLICE OF PTR GfForInArrPtr.R
+    local p : PTR GfForInArrPtr.R
+    local t : I64
+16:    t := #
+17:    loop   ; FOR IN
+17:      if #
+17:        p := load s[] : PTR GfForInArrPtr.R   ; FOR IN
+17:        t1 := load p^.n : I64
+17:        calc t (t1)   ; +
+17:        t := #
+17:      else
+17:        exit
+17:      end
+17:    endloop
+18:    return t
+  endproc
+  proc GfForInArrPtr.SumA (I64)
+    local p : PTR GfForInArrPtr.R
+    local t : I64
+23:    t := #
+24:    loop   ; FOR IN
+24:      if #
+        global module a : ARRAY 3 OF PTR GfForInArrPtr.R
+24:        p := load a[] : PTR GfForInArrPtr.R   ; FOR IN
+24:        t1 := load p^.n : I64
+24:        calc t (t1)   ; +
+24:        t := #
+24:      else
+24:        exit
+24:      end
+24:    endloop
+25:    return t
+  endproc
+  proc GfForInArrPtr.Run (<void>)
+    local s : SLICE OF PTR GfForInArrPtr.R
+    local b : PTR GfForInArrPtr.R
+29:    try
+30:      t1 := alloc frame : PTR GfForInArrPtr.R   ; NEW
+30:      b := t1
+30:      store b^.n := # : I64   ; own
+31:      t2 := alloc frame : SLICE OF PTR GfForInArrPtr.R   ; NEW
+31:      s := t2
+31:      store s^[] := b : PTR GfForInArrPtr.R
+32:      t3 := lit
+32:      t4 := call GfForInArrPtr.SumS (s) : I64   ; proc
+32:      t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+32:      t6 := alloc frame (t3, t5)   ; concat
+32:      call Io.WriteLineUtf (t6)   ; proc
+34:    handler   ; IndexError
+34:      i := load <exc>.0 : I64   ; handler
+34:      n := load <exc>.1 : I64   ; handler
+34:      t7 := lit
+34:      call Io.WriteLineUtf (t7)   ; proc
+29:    endtry
+  endproc
+  proc GfForInArrPtr.RunA (<void>)
+    local b : PTR GfForInArrPtr.R
+38:    try
+39:      t1 := alloc pool mp   ; NEW
+      global module mp : POOL : PTR GfForInArrPtr.R
+39:      b := t1
+39:      store b^.n := # : I64   ; own
+      global module a : ARRAY 3 OF PTR GfForInArrPtr.R
+39:      store a[] := b : PTR GfForInArrPtr.R
+40:      t2 := lit
+40:      t3 := call GfForInArrPtr.SumA : I64   ; proc
+40:      t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+40:      t5 := alloc frame (t2, t4)   ; concat
+40:      call Io.WriteLineUtf (t5)   ; proc
+42:    handler   ; IndexError
+42:      i := load <exc>.0 : I64   ; handler
+42:      n := load <exc>.1 : I64   ; handler
+42:      t6 := lit
+42:      call Io.WriteLineUtf (t6)   ; proc
+38:    endtry
+  endproc
+  proc GfForInArrPtr body (<void>)
+45:    call GfForInArrPtr.RunA   ; proc
+  endproc

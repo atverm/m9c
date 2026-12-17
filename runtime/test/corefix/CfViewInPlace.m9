@@ -1,0 +1,28 @@
+MODULE CfViewInPlace ;
+(* Fill writes a string of the module's pool into an array held in its
+   frame, through a view, and stores the element in a module variable.
+   The string lives as long as the module, so nothing is found.  The
+   counterpart regions/R10ViewInPlace writes a frame string instead. *)
+IMPORT Io, Fmt, Text ;
+VAR
+  mp : POOL ;
+  keep : STR ;
+
+PROCEDURE Fill (n: I64) RAISES IndexError =
+VAR
+  w : ARRAY 2 OF STR ;
+  v : SLICE OF STR ;
+BEGIN
+  w[0] := 'static' ;
+  w[1] := 'static' ;
+  v := SLICE (w, 0, 2) ;
+  v[0] := Text.Keep (mp, 'kept in the module ' + Fmt.I64Str (n)) ;
+  keep := w[0]
+END Fill ;
+
+BEGIN
+  Fill (3) ;
+  Io.WriteLine (keep)
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfViewInPlace.

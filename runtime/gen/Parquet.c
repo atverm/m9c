@@ -365,6 +365,7 @@ static void Parquet_CheckI8 (Frame_Fr * f, m9_sl_UTF8 name, int64_t k, m9_sl_BOO
 static int64_t Parquet_IndexIn (m9_sl_UTF8 name, m9_sl_m9_sl_UTF8 xs, m9_state *err);
 static void Parquet_PI64Bin (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t *last, int64_t id, int64_t v, m9_state *err);
 static void Parquet_Stats (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t *last, Frame_Fr * f, m9_sl_UTF8 name, m9_sl_BOOL skip, int64_t r0, int64_t n, m9_state *err);
+static m9_sl_BOOL Parquet_CopyBools (m9_pool *pool, m9_sl_BOOL src, m9_state *err);
 static int64_t Parquet_Setup (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m9_sl_m9_sl_UTF8 *names, m9_sl_I64 *kinds, m9_sl_BOOL *opt, m9_sl_Parquet_Mask *skips, m9_state *err);
 static int64_t Parquet_EncodeGroups (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m9_sl_m9_sl_UTF8 names, m9_sl_I64 kinds, m9_sl_BOOL opt, m9_sl_Parquet_Mask skips, int64_t nc, int64_t base, bool oneEmpty, Parquet_Buf *data, m9_pool *data_pool, Parquet_Buf *groups, m9_pool *groups_pool, m9_state *err);
 static void Parquet_FileMeta (m9_pool *pool, Parquet_Buf *meta, m9_pool *meta_pool, Parquet_Options *o, m9_sl_m9_sl_UTF8 names, m9_sl_I64 kinds, m9_sl_BOOL opt, int64_t nc, int64_t rows, int64_t ng, Parquet_Buf *groups, bool withTs, Frame_Ts * ts, m9_state *err);
@@ -428,7 +429,7 @@ static int64_t Parquet_TextI64 (m9_sl_UTF8 s, m9_state *err);
 
 void Parquet_Write (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -436,9 +437,9 @@ void Parquet_Write (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   Parquet_Options o = {0}; (void) o;
   { __typeof__(Parquet_NIL9 (pool, err)) m9a1 = Parquet_NIL9 (pool, err);
-    if (err->exc) { m9ln = 1521; goto L_ret; };
+    if (err->exc) { m9ln = 1535; goto L_ret; };
   Parquet_WriteAny (pool, f, path, false, m9a1, &(o), err);
-  if (err->exc) { m9ln = 1521; goto L_ret; };
+  if (err->exc) { m9ln = 1535; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -449,7 +450,7 @@ L_ret: ;
 
 void Parquet_WriteTs (m9_pool *pool, Frame_Ts * ts, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -459,39 +460,39 @@ void Parquet_WriteTs (m9_pool *pool, Frame_Ts * ts, m9_sl_UTF8 path, m9_state *e
   Parquet_Options o = {0}; (void) o;
   int64_t c = 0; (void) c;
   { __typeof__(Frame_TsFrame (ts, err)) m9a2 = Frame_TsFrame (ts, err);
-    if (err->exc) { m9ln = 1575; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1589; goto L_hdl_m9t1; };
   { __typeof__(Frame_Rows (m9a2, err)) m9a3 = Frame_Rows (m9a2, err);
-    if (err->exc) { m9ln = 1575; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1589; goto L_hdl_m9t1; };
   { __typeof__(f2) m9v = Frame_New (pool, m9a3, err);
-    if (err->exc) { m9ln = 1575; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1589; goto L_hdl_m9t1; };
     f2 = m9v;
   }
   }
   }
   { __typeof__(Frame_TsTime (ts, err)) m9a4 = Frame_TsTime (ts, err);
-    if (err->exc) { m9ln = 1576; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1590; goto L_hdl_m9t1; };
   { __typeof__(m9_sub_i64 (m9_neg_i64 (INT64_C(9223372036854775807), err), INT64_C(1), err)) m9a5 = m9_sub_i64 (m9_neg_i64 (INT64_C(9223372036854775807), err), INT64_C(1), err);
-    if (err->exc) { m9ln = 1576; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1590; goto L_hdl_m9t1; };
   Frame_AddI64 (pool, &(f2), &((*pool)), ((m9_sl_UTF8){ (uint8_t *) m9s0, 4 }), m9a4, m9a5, err);
-  if (err->exc) { m9ln = 1576; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1590; goto L_hdl_m9t1; };
   }
   }
   { __typeof__(c) m9t3to;
   c = INT64_C(0);
   { __typeof__(Frame_TsFrame (ts, err)) m9a6 = Frame_TsFrame (ts, err);
-    if (err->exc) { m9ln = 1578; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1592; goto L_hdl_m9t1; };
   m9t3to = m9_sub_i64 (Frame_Cols (m9a6, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 1578; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1592; goto L_hdl_m9t1; };
   if (c <= m9t3to) for (;;) {
     M9_YCHK ();
     { __typeof__(Frame_TsFrame (ts, err)) m9a7 = Frame_TsFrame (ts, err);
-      if (err->exc) { m9ln = 1579; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1593; goto L_hdl_m9t1; };
     { __typeof__(Frame_TsFrame (ts, err)) m9a8 = Frame_TsFrame (ts, err);
-      if (err->exc) { m9ln = 1579; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1593; goto L_hdl_m9t1; };
     { __typeof__(Frame_NameAt (m9a8, c, err)) m9a9 = Frame_NameAt (m9a8, c, err);
-      if (err->exc) { m9ln = 1579; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1593; goto L_hdl_m9t1; };
     Parquet_AddCopy (pool, &(f2), &((*pool)), m9a7, m9a9, err);
-    if (err->exc) { m9ln = 1579; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1593; goto L_hdl_m9t1; };
     }
     }
     }
@@ -500,14 +501,14 @@ void Parquet_WriteTs (m9_pool *pool, Frame_Ts * ts, m9_sl_UTF8 path, m9_state *e
   } }
   }
   Parquet_WriteAny (pool, f2, path, true, ts, &(o), err);
-  if (err->exc) { m9ln = 1582; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1596; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Faults_SizeError) {
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s1, 33 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s1, 33 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1584, m9pn);
+    m9_site (err, 1598, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -515,7 +516,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s2, 30 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 30 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1585, m9pn);
+    m9_site (err, 1599, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -530,7 +531,7 @@ L_ret: ;
 
 void Parquet_WriteX (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, m9_sl_m9_sl_UTF8 kvK, m9_sl_m9_sl_UTF8 kvV, m9_sl_m9_sl_UTF8 nsCols, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -541,9 +542,9 @@ void Parquet_WriteX (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, m9_sl_m9_sl_U
   o.kvV = kvV;
   o.nsCols = nsCols;
   { __typeof__(Parquet_NIL9 (pool, err)) m9a10 = Parquet_NIL9 (pool, err);
-    if (err->exc) { m9ln = 1533; goto L_ret; };
+    if (err->exc) { m9ln = 1547; goto L_ret; };
   Parquet_WriteAny (pool, f, path, false, m9a10, &(o), err);
-  if (err->exc) { m9ln = 1533; goto L_ret; };
+  if (err->exc) { m9ln = 1547; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -554,7 +555,7 @@ L_ret: ;
 
 m9_sl_BYTE Parquet_BytesX (m9_pool *pool, Frame_Fr * f, m9_sl_m9_sl_UTF8 kvK, m9_sl_m9_sl_UTF8 kvV, m9_sl_m9_sl_UTF8 nsCols, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -567,9 +568,9 @@ m9_sl_BYTE Parquet_BytesX (m9_pool *pool, Frame_Fr * f, m9_sl_m9_sl_UTF8 kvK, m9
   o.nsCols = nsCols;
   err->res = m9res;
   { __typeof__(Parquet_NIL9 (pool, err)) m9a11 = Parquet_NIL9 (pool, err);
-    if (err->exc) { m9ln = 2865; goto L_ret; };
+    if (err->exc) { m9ln = 2879; goto L_ret; };
   m9ret = Parquet_AnyBytes (pool, f, false, m9a11, &(o), err);
-  if (err->exc) { m9ln = 2865; goto L_ret; };
+  if (err->exc) { m9ln = 2879; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -582,16 +583,16 @@ L_ret: ;
 
 void Parquet_WriteOpt (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, Parquet_Options *o, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.WriteOpt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__(Parquet_NIL9 (pool, err)) m9a12 = Parquet_NIL9 (pool, err);
-    if (err->exc) { m9ln = 1540; goto L_ret; };
+    if (err->exc) { m9ln = 1554; goto L_ret; };
   Parquet_WriteAny (pool, f, path, false, m9a12, o, err);
-  if (err->exc) { m9ln = 1540; goto L_ret; };
+  if (err->exc) { m9ln = 1554; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -602,53 +603,53 @@ L_ret: ;
 
 void Parquet_StreamBegin (m9_pool *pool, m9_sl_UTF8 path, Parquet_Options *o, Parquet_Stream *s, m9_pool *s_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.StreamBegin"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__((*s).path) m9v = Text_KeepUtf (pool, path, err);
-    if (err->exc) { m9ln = 1409; goto L_ret; };
+    if (err->exc) { m9ln = 1423; goto L_ret; };
     (*s).path = m9v;
   }
   { __typeof__((*s).o.kvK) m9v = Parquet_CopyStrs (pool, (*o).kvK, err);
-    if (err->exc) { m9ln = 1410; goto L_ret; };
+    if (err->exc) { m9ln = 1424; goto L_ret; };
     (*s).o.kvK = m9v;
   }
   { __typeof__((*s).o.kvV) m9v = Parquet_CopyStrs (pool, (*o).kvV, err);
-    if (err->exc) { m9ln = 1411; goto L_ret; };
+    if (err->exc) { m9ln = 1425; goto L_ret; };
     (*s).o.kvV = m9v;
   }
   { __typeof__((*s).o.nsCols) m9v = Parquet_CopyStrs (pool, (*o).nsCols, err);
-    if (err->exc) { m9ln = 1412; goto L_ret; };
+    if (err->exc) { m9ln = 1426; goto L_ret; };
     (*s).o.nsCols = m9v;
   }
   { __typeof__((*s).o.usCols) m9v = Parquet_CopyStrs (pool, (*o).usCols, err);
-    if (err->exc) { m9ln = 1413; goto L_ret; };
+    if (err->exc) { m9ln = 1427; goto L_ret; };
     (*s).o.usCols = m9v;
   }
   { __typeof__((*s).o.i8Cols) m9v = Parquet_CopyStrs (pool, (*o).i8Cols, err);
-    if (err->exc) { m9ln = 1414; goto L_ret; };
+    if (err->exc) { m9ln = 1428; goto L_ret; };
     (*s).o.i8Cols = m9v;
   }
   (*s).o.nulls = (*o).nulls;
   (*s).o.codec = (*o).codec;
   { __typeof__((*s).o.usUtcCols) m9v = Parquet_CopyStrs (pool, (*o).usUtcCols, err);
-    if (err->exc) { m9ln = 1417; goto L_ret; };
+    if (err->exc) { m9ln = 1431; goto L_ret; };
     (*s).o.usUtcCols = m9v;
   }
   (*s).o.rowGroup = (*o).rowGroup;
   { __typeof__((*s).o.statCols) m9v = Parquet_CopyStrs (pool, (*o).statCols, err);
-    if (err->exc) { m9ln = 1419; goto L_ret; };
+    if (err->exc) { m9ln = 1433; goto L_ret; };
     (*s).o.statCols = m9v;
   }
   { __typeof__((*s).o.nullOf) m9v = Parquet_CopyStrs (pool, (*o).nullOf, err);
-    if (err->exc) { m9ln = 1420; goto L_ret; };
+    if (err->exc) { m9ln = 1434; goto L_ret; };
     (*s).o.nullOf = m9v;
   }
   { __typeof__((*s).o.nullBy) m9v = Parquet_CopyStrs (pool, (*o).nullBy, err);
-    if (err->exc) { m9ln = 1421; goto L_ret; };
+    if (err->exc) { m9ln = 1435; goto L_ret; };
     (*s).o.nullBy = m9v;
   }
   (*s).began = true;
@@ -659,14 +660,14 @@ void Parquet_StreamBegin (m9_pool *pool, m9_sl_UTF8 path, Parquet_Options *o, Pa
   (*s).ngroups = INT64_C(0);
   (*s).ncols = INT64_C(0);
   { __typeof__((*s).gb) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), INT64_C(1024), err);
-    if (err->exc) { m9ln = 1429; goto L_ret; };
+    if (err->exc) { m9ln = 1443; goto L_ret; };
     (*s).gb = m9v;
   }
   (*s).gn = INT64_C(0);
   { __typeof__(Parquet_MagicBytes (err)) m9a13 = Parquet_MagicBytes (err);
-    if (err->exc) { m9ln = 1431; goto L_ret; };
+    if (err->exc) { m9ln = 1445; goto L_ret; };
   Io_WriteFileBytesUtf (path, m9a13, err);
-  if (err->exc) { m9ln = 1431; goto L_ret; };
+  if (err->exc) { m9ln = 1445; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -691,7 +692,7 @@ L_ret: ;
 
 void Parquet_StreamAdd (m9_pool *pool, Parquet_Stream *s, m9_pool *s_pool, Frame_Fr * f, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -712,13 +713,13 @@ void Parquet_StreamAdd (m9_pool *pool, Parquet_Stream *s, m9_pool *s_pool, Frame
   if (((!(*s).began) || (*s).ended)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s3, 28 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s3, 28 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1448, m9pn);
+    m9_site (err, 1462, m9pn);
     goto L_ret;
   }
   { __typeof__((*s).o) m9a14 = (*s).o;
-    if (err->exc) { m9ln = 1449; goto L_ret; };
+    if (err->exc) { m9ln = 1463; goto L_ret; };
   { __typeof__(nc) m9v = Parquet_Setup (&(scratch), f, &m9a14, &(names), &(kinds), &(opt), &(skips), err);
-    if (err->exc) { m9ln = 1449; goto L_ret; };
+    if (err->exc) { m9ln = 1463; goto L_ret; };
     nc = m9v;
   }
   }
@@ -726,25 +727,25 @@ void Parquet_StreamAdd (m9_pool *pool, Parquet_Stream *s, m9_pool *s_pool, Frame
     if ((nc != (*s).ncols)) {
       { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s4, 48 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s4, 48 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 1451, m9pn);
+      m9_site (err, 1465, m9pn);
       goto L_ret;
     }
     { __typeof__(i) m9t3to;
     i = INT64_C(0);
     m9t3to = m9_sub_i64 (nc, INT64_C(1), err);
-    if (err->exc) { m9ln = 1452; goto L_ret; };
+    if (err->exc) { m9ln = 1466; goto L_ret; };
     if (i <= m9t3to) for (;;) {
       M9_YCHK ();
       { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, i, names.len, sizeof (m9_sl_UTF8), err))) m9a15 = (*(m9_sl_UTF8 *) m9_at (names.p, i, names.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1453; goto L_ret; };
+        if (err->exc) { m9ln = 1467; goto L_ret; };
       { __typeof__((*(m9_sl_UTF8 *) m9_at ((*s).names.p, i, (*s).names.len, sizeof (m9_sl_UTF8), err))) m9a16 = (*(m9_sl_UTF8 *) m9_at ((*s).names.p, i, (*s).names.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1453; goto L_ret; };
+        if (err->exc) { m9ln = 1467; goto L_ret; };
       bool m9t4 = (((!Parquet_EqS (m9a15, m9a16, err)) || ((*(int64_t *) m9_at (kinds.p, i, kinds.len, sizeof (int64_t), err)) != (*(int64_t *) m9_at ((*s).kinds.p, i, (*s).kinds.len, sizeof (int64_t), err)))) || ((*(bool *) m9_at (opt.p, i, opt.len, sizeof (bool), err)) != (*(bool *) m9_at ((*s).opt.p, i, (*s).opt.len, sizeof (bool), err))));
-      if (err->exc) { m9ln = 1453; goto L_ret; };
+      if (err->exc) { m9ln = 1467; goto L_ret; };
       if (m9t4) {
         { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s5, 50 }), (*(m9_sl_UTF8 *) m9_at (names.p, i, names.len, sizeof (m9_sl_UTF8), err)), err)) m9t5 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s5, 50 }), (*(m9_sl_UTF8 *) m9_at (names.p, i, names.len, sizeof (m9_sl_UTF8), err)), err); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 1454, m9pn);
+        m9_site (err, 1468, m9pn);
         goto L_ret;
       } } }
       if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
@@ -752,52 +753,52 @@ void Parquet_StreamAdd (m9_pool *pool, Parquet_Stream *s, m9_pool *s_pool, Frame
     } }
   }
   { __typeof__(data) m9v = Parquet_NewBuf (&(scratch), INT64_C(4096), err);
-    if (err->exc) { m9ln = 1458; goto L_ret; };
+    if (err->exc) { m9ln = 1472; goto L_ret; };
     data = m9v;
   }
   { __typeof__(groups) m9v = Parquet_NewBuf (&(scratch), INT64_C(1024), err);
-    if (err->exc) { m9ln = 1459; goto L_ret; };
+    if (err->exc) { m9ln = 1473; goto L_ret; };
     groups = m9v;
   }
   { __typeof__((*s).o) m9a17 = (*s).o;
-    if (err->exc) { m9ln = 1460; goto L_ret; };
+    if (err->exc) { m9ln = 1474; goto L_ret; };
   { __typeof__(ng) m9v = Parquet_EncodeGroups (&(scratch), f, &m9a17, names, kinds, opt, skips, nc, (*s).at, false, &(data), err->res, &(groups), err->res, err);
-    if (err->exc) { m9ln = 1460; goto L_ret; };
+    if (err->exc) { m9ln = 1474; goto L_ret; };
     ng = m9v;
   }
   }
   { __typeof__(({ __auto_type m9t6 = data.b; int64_t m9t6a = INT64_C(0), m9t6n = data.n; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, m9t6.len, err); (__typeof__(m9t6)){ m9t6.p + m9t6o, err->exc ? 0 : m9t6n }; })) m9a18 = ({ __auto_type m9t6 = data.b; int64_t m9t6a = INT64_C(0), m9t6n = data.n; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, m9t6.len, err); (__typeof__(m9t6)){ m9t6.p + m9t6o, err->exc ? 0 : m9t6n }; });
-    if (err->exc) { m9ln = 1461; goto L_ret; };
+    if (err->exc) { m9ln = 1475; goto L_ret; };
   Io_AppendFileBytesUtf ((*s).path, m9a18, err);
-  if (err->exc) { m9ln = 1461; goto L_ret; };
+  if (err->exc) { m9ln = 1475; goto L_ret; };
   }
   if ((!(*s).fixed)) {
     { __typeof__((*s).names) m9v = Parquet_CopyStrs (pool, names, err);
-      if (err->exc) { m9ln = 1463; goto L_ret; };
+      if (err->exc) { m9ln = 1477; goto L_ret; };
       (*s).names = m9v;
     }
     { __typeof__((*s).kinds) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), nc, err);
-      if (err->exc) { m9ln = 1464; goto L_ret; };
+      if (err->exc) { m9ln = 1478; goto L_ret; };
       (*s).kinds = m9v;
     }
     { __typeof__((*s).opt) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), nc, err);
-      if (err->exc) { m9ln = 1465; goto L_ret; };
+      if (err->exc) { m9ln = 1479; goto L_ret; };
       (*s).opt = m9v;
     }
     { __typeof__(i) m9t7to;
     i = INT64_C(0);
     m9t7to = m9_sub_i64 (nc, INT64_C(1), err);
-    if (err->exc) { m9ln = 1466; goto L_ret; };
+    if (err->exc) { m9ln = 1480; goto L_ret; };
     if (i <= m9t7to) for (;;) {
       { __typeof__((*(int64_t *) m9_at ((*s).kinds.p, i, (*s).kinds.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (kinds.p, i, kinds.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1467; goto L_ret; };
+        if (err->exc) { m9ln = 1481; goto L_ret; };
         (*(int64_t *) m9_at ((*s).kinds.p, i, (*s).kinds.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 1467; goto L_ret; };
+        if (err->exc) { m9ln = 1481; goto L_ret; };
       }
       { __typeof__((*(bool *) m9_at ((*s).opt.p, i, (*s).opt.len, sizeof (bool), err))) m9v = (*(bool *) m9_at (opt.p, i, opt.len, sizeof (bool), err));
-        if (err->exc) { m9ln = 1468; goto L_ret; };
+        if (err->exc) { m9ln = 1482; goto L_ret; };
         (*(bool *) m9_at ((*s).opt.p, i, (*s).opt.len, sizeof (bool), err)) = m9v;
-        if (err->exc) { m9ln = 1468; goto L_ret; };
+        if (err->exc) { m9ln = 1482; goto L_ret; };
       }
       if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -806,33 +807,33 @@ void Parquet_StreamAdd (m9_pool *pool, Parquet_Stream *s, m9_pool *s_pool, Frame
     (*s).fixed = true;
   }
   bool m9t8 = (m9_add_i64 ((*s).gn, groups.n, err) > ((*s).gb).len);
-  if (err->exc) { m9ln = 1474; goto L_ret; };
+  if (err->exc) { m9ln = 1488; goto L_ret; };
   if (m9t8) {
     { __typeof__(room) m9v = m9_mul_i64 (INT64_C(2), ((*s).gb).len, err);
-      if (err->exc) { m9ln = 1475; goto L_ret; };
+      if (err->exc) { m9ln = 1489; goto L_ret; };
       room = m9v;
     }
     bool m9t9 = (room < m9_add_i64 ((*s).gn, groups.n, err));
-    if (err->exc) { m9ln = 1476; goto L_ret; };
+    if (err->exc) { m9ln = 1490; goto L_ret; };
     if (m9t9) {
       { __typeof__(room) m9v = m9_add_i64 ((*s).gn, groups.n, err);
-        if (err->exc) { m9ln = 1476; goto L_ret; };
+        if (err->exc) { m9ln = 1490; goto L_ret; };
         room = m9v;
       }
     }
     { __typeof__(nb) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), room, err);
-      if (err->exc) { m9ln = 1477; goto L_ret; };
+      if (err->exc) { m9ln = 1491; goto L_ret; };
       nb = m9v;
     }
     { __typeof__(i) m9t10to;
     i = INT64_C(0);
     m9t10to = m9_sub_i64 ((*s).gn, INT64_C(1), err);
-    if (err->exc) { m9ln = 1478; goto L_ret; };
+    if (err->exc) { m9ln = 1492; goto L_ret; };
     if (i <= m9t10to) for (;;) {
       { __typeof__((*(uint8_t *) m9_at (nb.p, i, nb.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at ((*s).gb.p, i, (*s).gb.len, sizeof (uint8_t), err));
-        if (err->exc) { m9ln = 1478; goto L_ret; };
+        if (err->exc) { m9ln = 1492; goto L_ret; };
         (*(uint8_t *) m9_at (nb.p, i, nb.len, sizeof (uint8_t), err)) = m9v;
-        if (err->exc) { m9ln = 1478; goto L_ret; };
+        if (err->exc) { m9ln = 1492; goto L_ret; };
       }
       if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -842,30 +843,30 @@ void Parquet_StreamAdd (m9_pool *pool, Parquet_Stream *s, m9_pool *s_pool, Frame
   { __typeof__(i) m9t11to;
   i = INT64_C(0);
   m9t11to = m9_sub_i64 (groups.n, INT64_C(1), err);
-  if (err->exc) { m9ln = 1481; goto L_ret; };
+  if (err->exc) { m9ln = 1495; goto L_ret; };
   if (i <= m9t11to) for (;;) {
     { __typeof__((*(uint8_t *) m9_at ((*s).gb.p, m9_add_i64 ((*s).gn, i, err), (*s).gb.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (groups.b.p, i, groups.b.len, sizeof (uint8_t), err));
-      if (err->exc) { m9ln = 1481; goto L_ret; };
+      if (err->exc) { m9ln = 1495; goto L_ret; };
       (*(uint8_t *) m9_at ((*s).gb.p, m9_add_i64 ((*s).gn, i, err), (*s).gb.len, sizeof (uint8_t), err)) = m9v;
-      if (err->exc) { m9ln = 1481; goto L_ret; };
+      if (err->exc) { m9ln = 1495; goto L_ret; };
     }
     if ((uint64_t) m9t11to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__((*s).gn) m9v = m9_add_i64 ((*s).gn, groups.n, err);
-    if (err->exc) { m9ln = 1482; goto L_ret; };
+    if (err->exc) { m9ln = 1496; goto L_ret; };
     (*s).gn = m9v;
   }
   { __typeof__((*s).at) m9v = m9_add_i64 ((*s).at, data.n, err);
-    if (err->exc) { m9ln = 1483; goto L_ret; };
+    if (err->exc) { m9ln = 1497; goto L_ret; };
     (*s).at = m9v;
   }
   { __typeof__((*s).rows) m9v = m9_add_i64 ((*s).rows, Frame_Rows (f, err), err);
-    if (err->exc) { m9ln = 1484; goto L_ret; };
+    if (err->exc) { m9ln = 1498; goto L_ret; };
     (*s).rows = m9v;
   }
   { __typeof__((*s).ngroups) m9v = m9_add_i64 ((*s).ngroups, ng, err);
-    if (err->exc) { m9ln = 1485; goto L_ret; };
+    if (err->exc) { m9ln = 1499; goto L_ret; };
     (*s).ngroups = m9v;
   }
 L_ret: ;
@@ -892,7 +893,7 @@ L_ret: ;
 
 void Parquet_StreamEnd (m9_pool *pool, Parquet_Stream *s, m9_pool *s_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -905,52 +906,52 @@ void Parquet_StreamEnd (m9_pool *pool, Parquet_Stream *s, m9_pool *s_pool, m9_st
   if (((!(*s).began) || (*s).ended)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s6, 28 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s6, 28 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1494, m9pn);
+    m9_site (err, 1508, m9pn);
     goto L_ret;
   }
   if ((!(*s).fixed)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s7, 30 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s7, 30 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1495, m9pn);
+    m9_site (err, 1509, m9pn);
     goto L_ret;
   }
   groups.b = (*s).gb;
   groups.n = (*s).gn;
   { __typeof__(meta) m9v = Parquet_NewBuf (&(scratch), INT64_C(1024), err);
-    if (err->exc) { m9ln = 1498; goto L_ret; };
+    if (err->exc) { m9ln = 1512; goto L_ret; };
     meta = m9v;
   }
   { __typeof__((*s).o) m9a19 = (*s).o;
-    if (err->exc) { m9ln = 1499; goto L_ret; };
+    if (err->exc) { m9ln = 1513; goto L_ret; };
   { __typeof__(Parquet_NIL9 (&(scratch), err)) m9a20 = Parquet_NIL9 (&(scratch), err);
-    if (err->exc) { m9ln = 1499; goto L_ret; };
+    if (err->exc) { m9ln = 1513; goto L_ret; };
   Parquet_FileMeta (&(scratch), &(meta), err->res, &m9a19, (*s).names, (*s).kinds, (*s).opt, (*s).ncols, (*s).rows, (*s).ngroups, &(groups), false, m9a20, err);
-  if (err->exc) { m9ln = 1499; goto L_ret; };
+  if (err->exc) { m9ln = 1513; goto L_ret; };
   }
   }
   { __typeof__(m9_add_i64 (meta.n, INT64_C(8), err)) m9a21 = m9_add_i64 (meta.n, INT64_C(8), err);
-    if (err->exc) { m9ln = 1501; goto L_ret; };
+    if (err->exc) { m9ln = 1515; goto L_ret; };
   { __typeof__(tail) m9v = Parquet_NewBuf (&(scratch), m9a21, err);
-    if (err->exc) { m9ln = 1501; goto L_ret; };
+    if (err->exc) { m9ln = 1515; goto L_ret; };
     tail = m9v;
   }
   }
   { __typeof__(({ __auto_type m9t3 = meta.b; int64_t m9t3a = INT64_C(0), m9t3n = meta.n; int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; })) m9a22 = ({ __auto_type m9t3 = meta.b; int64_t m9t3a = INT64_C(0), m9t3n = meta.n; int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; });
-    if (err->exc) { m9ln = 1502; goto L_ret; };
+    if (err->exc) { m9ln = 1516; goto L_ret; };
   Parquet_PBytes (&(scratch), &(tail), err->res, m9a22, err);
-  if (err->exc) { m9ln = 1502; goto L_ret; };
+  if (err->exc) { m9ln = 1516; goto L_ret; };
   }
   Parquet_PLE (&(scratch), &(tail), err->res, meta.n, INT64_C(4), err);
-  if (err->exc) { m9ln = 1503; goto L_ret; };
+  if (err->exc) { m9ln = 1517; goto L_ret; };
   { __typeof__(Parquet_MagicBytes (err)) m9a23 = Parquet_MagicBytes (err);
-    if (err->exc) { m9ln = 1504; goto L_ret; };
+    if (err->exc) { m9ln = 1518; goto L_ret; };
   Parquet_PBytes (&(scratch), &(tail), err->res, m9a23, err);
-  if (err->exc) { m9ln = 1504; goto L_ret; };
+  if (err->exc) { m9ln = 1518; goto L_ret; };
   }
   { __typeof__(({ __auto_type m9t4 = tail.b; int64_t m9t4a = INT64_C(0), m9t4n = tail.n; int64_t m9t4o = m9_chk_slice (m9t4a, m9t4n, m9t4.len, err); (__typeof__(m9t4)){ m9t4.p + m9t4o, err->exc ? 0 : m9t4n }; })) m9a24 = ({ __auto_type m9t4 = tail.b; int64_t m9t4a = INT64_C(0), m9t4n = tail.n; int64_t m9t4o = m9_chk_slice (m9t4a, m9t4n, m9t4.len, err); (__typeof__(m9t4)){ m9t4.p + m9t4o, err->exc ? 0 : m9t4n }; });
-    if (err->exc) { m9ln = 1505; goto L_ret; };
+    if (err->exc) { m9ln = 1519; goto L_ret; };
   Io_AppendFileBytesUtf ((*s).path, m9a24, err);
-  if (err->exc) { m9ln = 1505; goto L_ret; };
+  if (err->exc) { m9ln = 1519; goto L_ret; };
   }
   (*s).ended = true;
 L_ret: ;
@@ -977,7 +978,7 @@ L_ret: ;
 
 m9_sl_BYTE Parquet_BytesOpt (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -986,9 +987,9 @@ m9_sl_BYTE Parquet_BytesOpt (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m9
   m9_sl_BYTE m9ret = {0};
   err->res = m9res;
   { __typeof__(Parquet_NIL9 (pool, err)) m9a25 = Parquet_NIL9 (pool, err);
-    if (err->exc) { m9ln = 1547; goto L_ret; };
+    if (err->exc) { m9ln = 1561; goto L_ret; };
   m9ret = Parquet_AnyBytes (pool, f, false, m9a25, o, err);
-  if (err->exc) { m9ln = 1547; goto L_ret; };
+  if (err->exc) { m9ln = 1561; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -1001,7 +1002,7 @@ L_ret: ;
 
 Frame_Fr * Parquet_Read (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1013,25 +1014,25 @@ Frame_Fr * Parquet_Read (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   Frame_Fr * f = NULL; (void) f;
   int64_t c = 0; (void) c;
   { __typeof__(whole) m9v = Io_ReadFileBytesUtf (pool, path, err);
-    if (err->exc) { m9ln = 2876; goto L_ret; };
+    if (err->exc) { m9ln = 2890; goto L_ret; };
     whole = m9v;
   }
   { __typeof__(m) m9v = Parquet_ReadMeta (pool, whole, err);
-    if (err->exc) { m9ln = 2877; goto L_ret; };
+    if (err->exc) { m9ln = 2891; goto L_ret; };
     m = m9v;
   }
   { __typeof__(f) m9v = Parquet_NewQ (pool, m.rows, err);
-    if (err->exc) { m9ln = 2878; goto L_ret; };
+    if (err->exc) { m9ln = 2892; goto L_ret; };
     f = m9v;
   }
   { __typeof__(c) m9t1to;
   c = INT64_C(0);
   m9t1to = m9_sub_i64 (m.ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 2879; goto L_ret; };
+  if (err->exc) { m9ln = 2893; goto L_ret; };
   if (c <= m9t1to) for (;;) {
     M9_YCHK ();
     Parquet_ReadColumn (pool, &(f), &((*pool)), whole, path, &(m), c, INT64_C(0), m.ngroups, m.rows, ((m9_sl_UTF8){ NULL, 0 }), err);
-    if (err->exc) { m9ln = 2880; goto L_ret; };
+    if (err->exc) { m9ln = 2894; goto L_ret; };
     if ((uint64_t) m9t1to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
   } }
@@ -1048,7 +1049,7 @@ L_ret: ;
 
 Frame_Ts * Parquet_TsRead (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1068,45 +1069,45 @@ Frame_Ts * Parquet_TsRead (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   Frame_Conv conv = {0}; (void) conv;
   m9_sl_UTF8 descr = {0}; (void) descr;
   { __typeof__(whole) m9v = Io_ReadFileBytesUtf (pool, path, err);
-    if (err->exc) { m9ln = 3055; goto L_ret; };
+    if (err->exc) { m9ln = 3069; goto L_ret; };
     whole = m9v;
   }
   { __typeof__(m) m9v = Parquet_ReadMeta (pool, whole, err);
-    if (err->exc) { m9ln = 3056; goto L_ret; };
+    if (err->exc) { m9ln = 3070; goto L_ret; };
     m = m9v;
   }
   { __typeof__(f) m9v = Parquet_NewQ (pool, m.rows, err);
-    if (err->exc) { m9ln = 3057; goto L_ret; };
+    if (err->exc) { m9ln = 3071; goto L_ret; };
     f = m9v;
   }
   { __typeof__(ft) m9v = Parquet_NewQ (pool, m.rows, err);
-    if (err->exc) { m9ln = 3058; goto L_ret; };
+    if (err->exc) { m9ln = 3072; goto L_ret; };
     ft = m9v;
   }
   { __typeof__(tsec) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 3059; goto L_ret; };
+    if (err->exc) { m9ln = 3073; goto L_ret; };
     tsec = m9v;
   }
   { __typeof__(c) m9t1to;
   c = INT64_C(0);
   m9t1to = m9_sub_i64 (m.ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 3060; goto L_ret; };
+  if (err->exc) { m9ln = 3074; goto L_ret; };
   if (c <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(Parquet_ColInfo *) m9_at (m.cols.p, c, m.cols.len, sizeof (Parquet_ColInfo), err)).name) m9a26 = (*(Parquet_ColInfo *) m9_at (m.cols.p, c, m.cols.len, sizeof (Parquet_ColInfo), err)).name;
-      if (err->exc) { m9ln = 3061; goto L_ret; };
+      if (err->exc) { m9ln = 3075; goto L_ret; };
     bool m9t2 = Parquet_EqS (m9a26, ((m9_sl_UTF8){ (uint8_t *) m9s8, 4 }), err);
-    if (err->exc) { m9ln = 3061; goto L_ret; };
+    if (err->exc) { m9ln = 3075; goto L_ret; };
     if (m9t2) {
       Parquet_ReadColumn (pool, &(ft), &((*pool)), whole, path, &(m), c, INT64_C(0), m.ngroups, m.rows, ((m9_sl_UTF8){ NULL, 0 }), err);
-      if (err->exc) { m9ln = 3064; goto L_ret; };
+      if (err->exc) { m9ln = 3078; goto L_ret; };
       { __typeof__(tsec) m9v = Parquet_ColI64Q (ft, ((m9_sl_UTF8){ (uint8_t *) m9s9, 4 }), err);
-        if (err->exc) { m9ln = 3065; goto L_ret; };
+        if (err->exc) { m9ln = 3079; goto L_ret; };
         tsec = m9v;
       }
     } else {
       Parquet_ReadColumn (pool, &(f), &((*pool)), whole, path, &(m), c, INT64_C(0), m.ngroups, m.rows, ((m9_sl_UTF8){ NULL, 0 }), err);
-      if (err->exc) { m9ln = 3067; goto L_ret; };
+      if (err->exc) { m9ln = 3081; goto L_ret; };
     } }
     if ((uint64_t) m9t1to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
@@ -1114,7 +1115,7 @@ Frame_Ts * Parquet_TsRead (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   if (((tsec).len == INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s10, 14 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s10, 14 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 3070, m9pn);
+    m9_site (err, 3084, m9pn);
     goto L_ret;
   }
   conv = ((Frame_Conv){ .tag = Frame_Conv_AtStart });
@@ -1123,49 +1124,49 @@ Frame_Ts * Parquet_TsRead (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   { __typeof__(i) m9t4to;
   i = INT64_C(0);
   m9t4to = m9_sub_i64 (m.nkv, INT64_C(1), err);
-  if (err->exc) { m9ln = 3074; goto L_ret; };
+  if (err->exc) { m9ln = 3088; goto L_ret; };
   if (i <= m9t4to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at (m.kvKeys.p, i, m.kvKeys.len, sizeof (m9_sl_UTF8), err))) m9a27 = (*(m9_sl_UTF8 *) m9_at (m.kvKeys.p, i, m.kvKeys.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 3075; goto L_ret; };
+      if (err->exc) { m9ln = 3089; goto L_ret; };
     bool m9t5 = Parquet_EqS (m9a27, ((m9_sl_UTF8){ (uint8_t *) m9s11, 24 }), err);
-    if (err->exc) { m9ln = 3075; goto L_ret; };
+    if (err->exc) { m9ln = 3089; goto L_ret; };
     if (m9t5) {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (m.kvVals.p, i, m.kvVals.len, sizeof (m9_sl_UTF8), err))) m9a28 = (*(m9_sl_UTF8 *) m9_at (m.kvVals.p, i, m.kvVals.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 3076; goto L_ret; };
+        if (err->exc) { m9ln = 3090; goto L_ret; };
       { __typeof__(res) m9v = Parquet_TextI64 (m9a28, err);
-        if (err->exc) { m9ln = 3076; goto L_ret; };
+        if (err->exc) { m9ln = 3090; goto L_ret; };
         res = m9v;
       }
       }
     } else {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (m.kvKeys.p, i, m.kvKeys.len, sizeof (m9_sl_UTF8), err))) m9a29 = (*(m9_sl_UTF8 *) m9_at (m.kvKeys.p, i, m.kvKeys.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 3076; goto L_ret; };
+        if (err->exc) { m9ln = 3090; goto L_ret; };
       bool m9t6 = Parquet_EqS (m9a29, ((m9_sl_UTF8){ (uint8_t *) m9s12, 21 }), err);
-      if (err->exc) { m9ln = 3076; goto L_ret; };
+      if (err->exc) { m9ln = 3090; goto L_ret; };
       if (m9t6) {
         { __typeof__((*(m9_sl_UTF8 *) m9_at (m.kvVals.p, i, m.kvVals.len, sizeof (m9_sl_UTF8), err))) m9a30 = (*(m9_sl_UTF8 *) m9_at (m.kvVals.p, i, m.kvVals.len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 3078; goto L_ret; };
+          if (err->exc) { m9ln = 3092; goto L_ret; };
         bool m9t7 = Parquet_EqS (m9a30, ((m9_sl_UTF8){ (uint8_t *) m9s13, 3 }), err);
-        if (err->exc) { m9ln = 3078; goto L_ret; };
+        if (err->exc) { m9ln = 3092; goto L_ret; };
         if (m9t7) {
           conv = ((Frame_Conv){ .tag = Frame_Conv_AtEnd });
         } else {
           { __typeof__((*(m9_sl_UTF8 *) m9_at (m.kvVals.p, i, m.kvVals.len, sizeof (m9_sl_UTF8), err))) m9a31 = (*(m9_sl_UTF8 *) m9_at (m.kvVals.p, i, m.kvVals.len, sizeof (m9_sl_UTF8), err));
-            if (err->exc) { m9ln = 3079; goto L_ret; };
+            if (err->exc) { m9ln = 3093; goto L_ret; };
           bool m9t8 = Parquet_EqS (m9a31, ((m9_sl_UTF8){ (uint8_t *) m9s14, 3 }), err);
-          if (err->exc) { m9ln = 3079; goto L_ret; };
+          if (err->exc) { m9ln = 3093; goto L_ret; };
           if (m9t8) {
             conv = ((Frame_Conv){ .tag = Frame_Conv_AtMid });
         } } } }
     } else {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (m.kvKeys.p, i, m.kvKeys.len, sizeof (m9_sl_UTF8), err))) m9a32 = (*(m9_sl_UTF8 *) m9_at (m.kvKeys.p, i, m.kvKeys.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 3081; goto L_ret; };
+        if (err->exc) { m9ln = 3095; goto L_ret; };
       bool m9t9 = Parquet_EqS (m9a32, ((m9_sl_UTF8){ (uint8_t *) m9s15, 11 }), err);
-      if (err->exc) { m9ln = 3081; goto L_ret; };
+      if (err->exc) { m9ln = 3095; goto L_ret; };
       if (m9t9) {
         { __typeof__(descr) m9v = (*(m9_sl_UTF8 *) m9_at (m.kvVals.p, i, m.kvVals.len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 3084; goto L_ret; };
+          if (err->exc) { m9ln = 3098; goto L_ret; };
           descr = m9v;
         }
     } } } } } }
@@ -1176,10 +1177,10 @@ Frame_Ts * Parquet_TsRead (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
     { __typeof__(r) m9t10to;
     r = INT64_C(1);
     m9t10to = m9_sub_i64 (m.rows, INT64_C(1), err);
-    if (err->exc) { m9ln = 3090; goto L_ret; };
+    if (err->exc) { m9ln = 3104; goto L_ret; };
     if (r <= m9t10to) for (;;) {
       { __typeof__(g) m9v = m9_sub_i64 ((*(int64_t *) m9_at (tsec.p, r, tsec.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (tsec.p, m9_sub_i64 (r, INT64_C(1), err), tsec.len, sizeof (int64_t), err)), err);
-        if (err->exc) { m9ln = 3091; goto L_ret; };
+        if (err->exc) { m9ln = 3105; goto L_ret; };
         g = m9v;
       }
       if (((g > INT64_C(0)) && (((res == INT64_C(0)) || (g < res))))) {
@@ -1194,7 +1195,7 @@ Frame_Ts * Parquet_TsRead (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   }
   err->res = m9res;
   m9ret = Parquet_NewTsQ (pool, f, tsec, res, conv, descr, err);
-  if (err->exc) { m9ln = 3096; goto L_ret; };
+  if (err->exc) { m9ln = 3110; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1206,7 +1207,7 @@ L_ret: ;
 
 Parquet_Footing Parquet_ReadFooting (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1215,7 +1216,7 @@ Parquet_Footing Parquet_ReadFooting (m9_pool *pool, m9_sl_UTF8 path, m9_state *e
   Parquet_Footing m9ret = {0};
   err->res = m9res;
   m9ret = Parquet_MetaAt (pool, path, err);
-  if (err->exc) { m9ln = 2913; goto L_ret; };
+  if (err->exc) { m9ln = 2927; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1230,7 +1231,7 @@ L_ret: ;
 
 Parquet_Info Parquet_InfoOf (m9_pool *pool, Parquet_Footing *m, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1246,125 +1247,125 @@ Parquet_Info Parquet_InfoOf (m9_pool *pool, Parquet_Footing *m, m9_state *err)
   t.rows = (*m).rows;
   t.groups = (*m).ngroups;
   { __typeof__(t.groupRows) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), (*m).ngroups, err);
-    if (err->exc) { m9ln = 2953; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2967; goto L_hdl_m9t1; };
     t.groupRows = m9v;
   }
   { __typeof__(t.names) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), (*m).ncols, err);
-    if (err->exc) { m9ln = 2954; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2968; goto L_hdl_m9t1; };
     t.names = m9v;
   }
   { __typeof__(t.optional) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), (*m).ncols, err);
-    if (err->exc) { m9ln = 2955; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2969; goto L_hdl_m9t1; };
     t.optional = m9v;
   }
   { __typeof__(c) m9t3to;
   c = INT64_C(0);
   m9t3to = m9_sub_i64 ((*m).ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 2956; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2970; goto L_hdl_m9t1; };
   if (c <= m9t3to) for (;;) {
     { __typeof__((*(m9_sl_UTF8 *) m9_at (t.names.p, c, t.names.len, sizeof (m9_sl_UTF8), err))) m9v = (*(Parquet_ColInfo *) m9_at ((*m).cols.p, c, (*m).cols.len, sizeof (Parquet_ColInfo), err)).name;
-      if (err->exc) { m9ln = 2957; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 2971; goto L_hdl_m9t1; };
       (*(m9_sl_UTF8 *) m9_at (t.names.p, c, t.names.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 2957; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 2971; goto L_hdl_m9t1; };
     }
     { __typeof__((*(bool *) m9_at (t.optional.p, c, t.optional.len, sizeof (bool), err))) m9v = (*(Parquet_ColInfo *) m9_at ((*m).cols.p, c, (*m).cols.len, sizeof (Parquet_ColInfo), err)).optional;
-      if (err->exc) { m9ln = 2958; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 2972; goto L_hdl_m9t1; };
       (*(bool *) m9_at (t.optional.p, c, t.optional.len, sizeof (bool), err)) = m9v;
-      if (err->exc) { m9ln = 2958; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 2972; goto L_hdl_m9t1; };
     }
     if ((uint64_t) m9t3to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
   } }
   { __typeof__(t.kvK) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), (*m).nkv, err);
-    if (err->exc) { m9ln = 2960; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2974; goto L_hdl_m9t1; };
     t.kvK = m9v;
   }
   { __typeof__(t.kvV) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), (*m).nkv, err);
-    if (err->exc) { m9ln = 2961; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2975; goto L_hdl_m9t1; };
     t.kvV = m9v;
   }
   { __typeof__(k) m9t4to;
   k = INT64_C(0);
   m9t4to = m9_sub_i64 ((*m).nkv, INT64_C(1), err);
-  if (err->exc) { m9ln = 2962; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2976; goto L_hdl_m9t1; };
   if (k <= m9t4to) for (;;) {
     { __typeof__((*(m9_sl_UTF8 *) m9_at (t.kvK.p, k, t.kvK.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at ((*m).kvKeys.p, k, (*m).kvKeys.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 2963; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 2977; goto L_hdl_m9t1; };
       (*(m9_sl_UTF8 *) m9_at (t.kvK.p, k, t.kvK.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 2963; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 2977; goto L_hdl_m9t1; };
     }
     { __typeof__((*(m9_sl_UTF8 *) m9_at (t.kvV.p, k, t.kvV.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at ((*m).kvVals.p, k, (*m).kvVals.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 2964; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 2978; goto L_hdl_m9t1; };
       (*(m9_sl_UTF8 *) m9_at (t.kvV.p, k, t.kvV.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 2964; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 2978; goto L_hdl_m9t1; };
     }
     if ((uint64_t) m9t4to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
   { __typeof__(t.hasStat) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), m9_mul_i64 ((*m).ngroups, (*m).ncols, err), err);
-    if (err->exc) { m9ln = 2966; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2980; goto L_hdl_m9t1; };
     t.hasStat = m9v;
   }
   { __typeof__(t.statMin) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), m9_mul_i64 ((*m).ngroups, (*m).ncols, err), err);
-    if (err->exc) { m9ln = 2967; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2981; goto L_hdl_m9t1; };
     t.statMin = m9v;
   }
   { __typeof__(t.statMax) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), m9_mul_i64 ((*m).ngroups, (*m).ncols, err), err);
-    if (err->exc) { m9ln = 2968; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2982; goto L_hdl_m9t1; };
     t.statMax = m9v;
   }
   { __typeof__(t.nullCount) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), m9_mul_i64 ((*m).ngroups, (*m).ncols, err), err);
-    if (err->exc) { m9ln = 2969; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2983; goto L_hdl_m9t1; };
     t.nullCount = m9v;
   }
   rr = INT64_C(0);
   { __typeof__(g) m9t5to;
   g = INT64_C(0);
   m9t5to = m9_sub_i64 ((*m).ngroups, INT64_C(1), err);
-  if (err->exc) { m9ln = 2971; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2985; goto L_hdl_m9t1; };
   if (g <= m9t5to) for (;;) {
     M9_YCHK ();
     r = INT64_C(0);
     if (((*m).ncols > INT64_C(0))) {
       { __typeof__(r) m9v = (*(Parquet_Chunk *) m9_at ((*m).chunks.p, m9_mul_i64 (g, (*m).ncols, err), (*m).chunks.len, sizeof (Parquet_Chunk), err)).nvals;
-        if (err->exc) { m9ln = 2974; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 2988; goto L_hdl_m9t1; };
         r = m9v;
       }
     }
     (*(int64_t *) m9_at (t.groupRows.p, g, t.groupRows.len, sizeof (int64_t), err)) = r;
-    if (err->exc) { m9ln = 2975; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2989; goto L_hdl_m9t1; };
     { __typeof__(rr) m9v = m9_add_i64 (rr, r, err);
-      if (err->exc) { m9ln = 2976; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 2990; goto L_hdl_m9t1; };
       rr = m9v;
     }
     { __typeof__(c) m9t6to;
     c = INT64_C(0);
     m9t6to = m9_sub_i64 ((*m).ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 2977; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2991; goto L_hdl_m9t1; };
     if (c <= m9t6to) for (;;) {
       { __typeof__(k) m9v = m9_add_i64 (m9_mul_i64 (g, (*m).ncols, err), c, err);
-        if (err->exc) { m9ln = 2978; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 2992; goto L_hdl_m9t1; };
         k = m9v;
       }
       { __typeof__((*(bool *) m9_at (t.hasStat.p, k, t.hasStat.len, sizeof (bool), err))) m9v = (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).hasStat;
-        if (err->exc) { m9ln = 2979; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 2993; goto L_hdl_m9t1; };
         (*(bool *) m9_at (t.hasStat.p, k, t.hasStat.len, sizeof (bool), err)) = m9v;
-        if (err->exc) { m9ln = 2979; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 2993; goto L_hdl_m9t1; };
       }
       { __typeof__((*(int64_t *) m9_at (t.statMin.p, k, t.statMin.len, sizeof (int64_t), err))) m9v = (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).smin;
-        if (err->exc) { m9ln = 2980; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 2994; goto L_hdl_m9t1; };
         (*(int64_t *) m9_at (t.statMin.p, k, t.statMin.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2980; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 2994; goto L_hdl_m9t1; };
       }
       { __typeof__((*(int64_t *) m9_at (t.statMax.p, k, t.statMax.len, sizeof (int64_t), err))) m9v = (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).smax;
-        if (err->exc) { m9ln = 2981; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 2995; goto L_hdl_m9t1; };
         (*(int64_t *) m9_at (t.statMax.p, k, t.statMax.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2981; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 2995; goto L_hdl_m9t1; };
       }
       { __typeof__((*(int64_t *) m9_at (t.nullCount.p, k, t.nullCount.len, sizeof (int64_t), err))) m9v = (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).snull;
-        if (err->exc) { m9ln = 2982; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 2996; goto L_hdl_m9t1; };
         (*(int64_t *) m9_at (t.nullCount.p, k, t.nullCount.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2982; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 2996; goto L_hdl_m9t1; };
       }
       if ((uint64_t) m9t6to - (uint64_t) c < (uint64_t) 1) break;
       c += 1;
@@ -1375,7 +1376,7 @@ Parquet_Info Parquet_InfoOf (m9_pool *pool, Parquet_Footing *m, m9_state *err)
   if ((((*m).ncols > INT64_C(0)) && (rr != (*m).rows))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s16, 61 })) m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s16, 61 }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2986, m9pn);
+    m9_site (err, 3000, m9pn);
     goto L_hdl_m9t1;
   }
   err->res = m9res;
@@ -1387,7 +1388,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s17, 48 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s17, 48 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2990, m9pn);
+    m9_site (err, 3004, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -1411,7 +1412,7 @@ L_ret: ;
 
 Frame_Fr * Parquet_ReadGroupsFrom (m9_pool *pool, m9_sl_UTF8 path, Parquet_Footing *m, int64_t g0, int64_t gn, m9_sl_m9_sl_UTF8 cols, m9_sl_UTF8 nullSuffix, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1426,36 +1427,36 @@ Frame_Fr * Parquet_ReadGroupsFrom (m9_pool *pool, m9_sl_UTF8 path, Parquet_Footi
   int64_t rows = 0; (void) rows;
   bool found = false; (void) found;
   { __typeof__(none) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 3011; goto L_ret; };
+    if (err->exc) { m9ln = 3025; goto L_ret; };
     none = m9v;
   }
   bool m9t1 = (((g0 < INT64_C(0)) || (gn < INT64_C(0))) || (m9_add_i64 (g0, gn, err) > (*m).ngroups));
-  if (err->exc) { m9ln = 3012; goto L_ret; };
+  if (err->exc) { m9ln = 3026; goto L_ret; };
   if (m9t1) {
     { __typeof__(({ m9_sl_UTF8 m9t4 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t3 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s18, 11 }); m9_utf_cat (err->res, m9t2, Parquet_I64Text (g0, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s19, 3 }), err); m9_utf_cat (err->res, m9t3, Parquet_I64Text (gn, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s20, 14 }), err); m9_utf_cat (err->res, m9t4, Parquet_I64Text ((*m).ngroups, err), err); })) m9t5 = ({ m9_sl_UTF8 m9t4 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t3 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s18, 11 }); m9_utf_cat (err->res, m9t2, Parquet_I64Text (g0, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s19, 3 }), err); m9_utf_cat (err->res, m9t3, Parquet_I64Text (gn, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s20, 14 }), err); m9_utf_cat (err->res, m9t4, Parquet_I64Text ((*m).ngroups, err), err); }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 3013, m9pn);
+    m9_site (err, 3027, m9pn);
     goto L_ret;
   }
   { __typeof__(i) m9t6to;
   i = INT64_C(0);
   m9t6to = m9_sub_i64 ((cols).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 3016; goto L_ret; };
+  if (err->exc) { m9ln = 3030; goto L_ret; };
   if (i <= m9t6to) for (;;) {
     M9_YCHK ();
     found = false;
     { __typeof__(c) m9t7to;
     c = INT64_C(0);
     m9t7to = m9_sub_i64 ((*m).ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 3018; goto L_ret; };
+    if (err->exc) { m9ln = 3032; goto L_ret; };
     if (c <= m9t7to) for (;;) {
       M9_YCHK ();
       { __typeof__((*(Parquet_ColInfo *) m9_at ((*m).cols.p, c, (*m).cols.len, sizeof (Parquet_ColInfo), err)).name) m9a33 = (*(Parquet_ColInfo *) m9_at ((*m).cols.p, c, (*m).cols.len, sizeof (Parquet_ColInfo), err)).name;
-        if (err->exc) { m9ln = 3019; goto L_ret; };
+        if (err->exc) { m9ln = 3033; goto L_ret; };
       { __typeof__((*(m9_sl_UTF8 *) m9_at (cols.p, i, cols.len, sizeof (m9_sl_UTF8), err))) m9a34 = (*(m9_sl_UTF8 *) m9_at (cols.p, i, cols.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 3019; goto L_ret; };
+        if (err->exc) { m9ln = 3033; goto L_ret; };
       bool m9t8 = Parquet_EqS (m9a33, m9a34, err);
-      if (err->exc) { m9ln = 3019; goto L_ret; };
+      if (err->exc) { m9ln = 3033; goto L_ret; };
       if (m9t8) {
         found = true;
       } } }
@@ -1465,7 +1466,7 @@ Frame_Fr * Parquet_ReadGroupsFrom (m9_pool *pool, m9_sl_UTF8 path, Parquet_Footi
     if ((!found)) {
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s21, 10 }), (*(m9_sl_UTF8 *) m9_at (cols.p, i, cols.len, sizeof (m9_sl_UTF8), err)), err)) m9t9 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s21, 10 }), (*(m9_sl_UTF8 *) m9_at (cols.p, i, cols.len, sizeof (m9_sl_UTF8), err)), err); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 3021, m9pn);
+      m9_site (err, 3035, m9pn);
       goto L_ret;
     }
     if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
@@ -1476,10 +1477,10 @@ Frame_Fr * Parquet_ReadGroupsFrom (m9_pool *pool, m9_sl_UTF8 path, Parquet_Footi
     { __typeof__(g) m9t10to;
     g = g0;
     m9t10to = m9_sub_i64 (m9_add_i64 (g0, gn, err), INT64_C(1), err);
-    if (err->exc) { m9ln = 3025; goto L_ret; };
+    if (err->exc) { m9ln = 3039; goto L_ret; };
     if (g <= m9t10to) for (;;) {
       { __typeof__(rows) m9v = m9_add_i64 (rows, (*(Parquet_Chunk *) m9_at ((*m).chunks.p, m9_mul_i64 (g, (*m).ncols, err), (*m).chunks.len, sizeof (Parquet_Chunk), err)).nvals, err);
-        if (err->exc) { m9ln = 3025; goto L_ret; };
+        if (err->exc) { m9ln = 3039; goto L_ret; };
         rows = m9v;
       }
       if ((uint64_t) m9t10to - (uint64_t) g < (uint64_t) 1) break;
@@ -1487,20 +1488,20 @@ Frame_Fr * Parquet_ReadGroupsFrom (m9_pool *pool, m9_sl_UTF8 path, Parquet_Footi
     } }
   }
   { __typeof__(f) m9v = Parquet_NewQ (pool, rows, err);
-    if (err->exc) { m9ln = 3027; goto L_ret; };
+    if (err->exc) { m9ln = 3041; goto L_ret; };
     f = m9v;
   }
   { __typeof__(c) m9t11to;
   c = INT64_C(0);
   m9t11to = m9_sub_i64 ((*m).ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 3028; goto L_ret; };
+  if (err->exc) { m9ln = 3042; goto L_ret; };
   if (c <= m9t11to) for (;;) {
     M9_YCHK ();
-    bool m9t13 = ({ bool m9t12 = ((cols).len == INT64_C(0)); if (!m9t12) { { __typeof__((*(Parquet_ColInfo *) m9_at ((*m).cols.p, c, (*m).cols.len, sizeof (Parquet_ColInfo), err)).name) m9a35 = (*(Parquet_ColInfo *) m9_at ((*m).cols.p, c, (*m).cols.len, sizeof (Parquet_ColInfo), err)).name;   if (err->exc) { m9ln = 3029; goto L_ret; }; m9t12 = (Parquet_InList (m9a35, cols, err)); } } m9t12; });
-    if (err->exc) { m9ln = 3029; goto L_ret; };
+    bool m9t13 = ({ bool m9t12 = ((cols).len == INT64_C(0)); if (!m9t12) { { __typeof__((*(Parquet_ColInfo *) m9_at ((*m).cols.p, c, (*m).cols.len, sizeof (Parquet_ColInfo), err)).name) m9a35 = (*(Parquet_ColInfo *) m9_at ((*m).cols.p, c, (*m).cols.len, sizeof (Parquet_ColInfo), err)).name;   if (err->exc) { m9ln = 3043; goto L_ret; }; m9t12 = (Parquet_InList (m9a35, cols, err)); } } m9t12; });
+    if (err->exc) { m9ln = 3043; goto L_ret; };
     if (m9t13) {
       Parquet_ReadColumn (pool, &(f), &((*pool)), none, path, m, c, g0, gn, rows, nullSuffix, err);
-      if (err->exc) { m9ln = 3030; goto L_ret; };
+      if (err->exc) { m9ln = 3044; goto L_ret; };
     }
     if ((uint64_t) m9t11to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
@@ -1518,7 +1519,7 @@ L_ret: ;
 
 Parquet_Footing Parquet_CopyFooting (m9_pool *pool, Parquet_Footing *f, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1532,68 +1533,68 @@ Parquet_Footing Parquet_CopyFooting (m9_pool *pool, Parquet_Footing *f, m9_state
   m.ngroups = (*f).ngroups;
   m.nkv = (*f).nkv;
   { __typeof__(m.cols) m9v = M9_POOL_SL (m9_sl_Parquet_ColInfo, Parquet_ColInfo, &((*pool)), ((*f).cols).len, err);
-    if (err->exc) { m9ln = 2931; goto L_ret; };
+    if (err->exc) { m9ln = 2945; goto L_ret; };
     m.cols = m9v;
   }
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (((*f).cols).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 2932; goto L_ret; };
+  if (err->exc) { m9ln = 2946; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(Parquet_ColInfo *) m9_at (m.cols.p, i, m.cols.len, sizeof (Parquet_ColInfo), err))) m9v = (*(Parquet_ColInfo *) m9_at ((*f).cols.p, i, (*f).cols.len, sizeof (Parquet_ColInfo), err));
-      if (err->exc) { m9ln = 2933; goto L_ret; };
+      if (err->exc) { m9ln = 2947; goto L_ret; };
       (*(Parquet_ColInfo *) m9_at (m.cols.p, i, m.cols.len, sizeof (Parquet_ColInfo), err)) = m9v;
-      if (err->exc) { m9ln = 2933; goto L_ret; };
+      if (err->exc) { m9ln = 2947; goto L_ret; };
     }
     { __typeof__((*(Parquet_ColInfo *) m9_at ((*f).cols.p, i, (*f).cols.len, sizeof (Parquet_ColInfo), err)).name) m9a36 = (*(Parquet_ColInfo *) m9_at ((*f).cols.p, i, (*f).cols.len, sizeof (Parquet_ColInfo), err)).name;
-      if (err->exc) { m9ln = 2934; goto L_ret; };
+      if (err->exc) { m9ln = 2948; goto L_ret; };
     { __typeof__((*(Parquet_ColInfo *) m9_at (m.cols.p, i, m.cols.len, sizeof (Parquet_ColInfo), err)).name) m9v = Text_KeepUtf (pool, m9a36, err);
-      if (err->exc) { m9ln = 2934; goto L_ret; };
+      if (err->exc) { m9ln = 2948; goto L_ret; };
       (*(Parquet_ColInfo *) m9_at (m.cols.p, i, m.cols.len, sizeof (Parquet_ColInfo), err)).name = m9v;
-      if (err->exc) { m9ln = 2934; goto L_ret; };
+      if (err->exc) { m9ln = 2948; goto L_ret; };
     }
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(m.chunks) m9v = M9_POOL_SL (m9_sl_Parquet_Chunk, Parquet_Chunk, &((*pool)), ((*f).chunks).len, err);
-    if (err->exc) { m9ln = 2936; goto L_ret; };
+    if (err->exc) { m9ln = 2950; goto L_ret; };
     m.chunks = m9v;
   }
   { __typeof__(i) m9t2to;
   i = INT64_C(0);
   m9t2to = m9_sub_i64 (((*f).chunks).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 2937; goto L_ret; };
+  if (err->exc) { m9ln = 2951; goto L_ret; };
   if (i <= m9t2to) for (;;) {
     { __typeof__((*(Parquet_Chunk *) m9_at (m.chunks.p, i, m.chunks.len, sizeof (Parquet_Chunk), err))) m9v = (*(Parquet_Chunk *) m9_at ((*f).chunks.p, i, (*f).chunks.len, sizeof (Parquet_Chunk), err));
-      if (err->exc) { m9ln = 2937; goto L_ret; };
+      if (err->exc) { m9ln = 2951; goto L_ret; };
       (*(Parquet_Chunk *) m9_at (m.chunks.p, i, m.chunks.len, sizeof (Parquet_Chunk), err)) = m9v;
-      if (err->exc) { m9ln = 2937; goto L_ret; };
+      if (err->exc) { m9ln = 2951; goto L_ret; };
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(m.kvKeys) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), ((*f).kvKeys).len, err);
-    if (err->exc) { m9ln = 2938; goto L_ret; };
+    if (err->exc) { m9ln = 2952; goto L_ret; };
     m.kvKeys = m9v;
   }
   { __typeof__(m.kvVals) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), ((*f).kvVals).len, err);
-    if (err->exc) { m9ln = 2939; goto L_ret; };
+    if (err->exc) { m9ln = 2953; goto L_ret; };
     m.kvVals = m9v;
   }
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 (((*f).kvKeys).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 2940; goto L_ret; };
+  if (err->exc) { m9ln = 2954; goto L_ret; };
   if (i <= m9t3to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at ((*f).kvKeys.p, i, (*f).kvKeys.len, sizeof (m9_sl_UTF8), err))) m9a37 = (*(m9_sl_UTF8 *) m9_at ((*f).kvKeys.p, i, (*f).kvKeys.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 2940; goto L_ret; };
+      if (err->exc) { m9ln = 2954; goto L_ret; };
     { __typeof__((*(m9_sl_UTF8 *) m9_at (m.kvKeys.p, i, m.kvKeys.len, sizeof (m9_sl_UTF8), err))) m9v = Text_KeepUtf (pool, m9a37, err);
-      if (err->exc) { m9ln = 2940; goto L_ret; };
+      if (err->exc) { m9ln = 2954; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (m.kvKeys.p, i, m.kvKeys.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 2940; goto L_ret; };
+      if (err->exc) { m9ln = 2954; goto L_ret; };
     }
     }
     if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
@@ -1602,15 +1603,15 @@ Parquet_Footing Parquet_CopyFooting (m9_pool *pool, Parquet_Footing *f, m9_state
   { __typeof__(i) m9t4to;
   i = INT64_C(0);
   m9t4to = m9_sub_i64 (((*f).kvVals).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 2941; goto L_ret; };
+  if (err->exc) { m9ln = 2955; goto L_ret; };
   if (i <= m9t4to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at ((*f).kvVals.p, i, (*f).kvVals.len, sizeof (m9_sl_UTF8), err))) m9a38 = (*(m9_sl_UTF8 *) m9_at ((*f).kvVals.p, i, (*f).kvVals.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 2941; goto L_ret; };
+      if (err->exc) { m9ln = 2955; goto L_ret; };
     { __typeof__((*(m9_sl_UTF8 *) m9_at (m.kvVals.p, i, m.kvVals.len, sizeof (m9_sl_UTF8), err))) m9v = Text_KeepUtf (pool, m9a38, err);
-      if (err->exc) { m9ln = 2941; goto L_ret; };
+      if (err->exc) { m9ln = 2955; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (m.kvVals.p, i, m.kvVals.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 2941; goto L_ret; };
+      if (err->exc) { m9ln = 2955; goto L_ret; };
     }
     }
     if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
@@ -1632,7 +1633,7 @@ L_ret: ;
 
 Parquet_Info Parquet_Footer (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1641,9 +1642,9 @@ Parquet_Info Parquet_Footer (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   Parquet_Info m9ret = {0};
   err->res = m9res;
   { __typeof__(Parquet_MetaAt (pool, path, err)) m9a39 = Parquet_MetaAt (pool, path, err);
-    if (err->exc) { m9ln = 2919; goto L_ret; };
+    if (err->exc) { m9ln = 2933; goto L_ret; };
   m9ret = Parquet_InfoOf (pool, &m9a39, err);
-  if (err->exc) { m9ln = 2919; goto L_ret; };
+  if (err->exc) { m9ln = 2933; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -1664,7 +1665,7 @@ L_ret: ;
 
 Frame_Fr * Parquet_ReadGroups (m9_pool *pool, m9_sl_UTF8 path, int64_t g0, int64_t gn, m9_sl_m9_sl_UTF8 cols, m9_sl_UTF8 nullSuffix, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1673,9 +1674,9 @@ Frame_Fr * Parquet_ReadGroups (m9_pool *pool, m9_sl_UTF8 path, int64_t g0, int64
   Frame_Fr * m9ret = NULL;
   err->res = m9res;
   { __typeof__(Parquet_MetaAt (pool, path, err)) m9a40 = Parquet_MetaAt (pool, path, err);
-    if (err->exc) { m9ln = 2998; goto L_ret; };
+    if (err->exc) { m9ln = 3012; goto L_ret; };
   m9ret = Parquet_ReadGroupsFrom (pool, path, &m9a40, g0, gn, cols, nullSuffix, err);
-  if (err->exc) { m9ln = 2998; goto L_ret; };
+  if (err->exc) { m9ln = 3012; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -1688,7 +1689,7 @@ L_ret: ;
 
 static Parquet_Buf Parquet_NewBuf (m9_pool *pool, int64_t cap, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1715,7 +1716,7 @@ L_ret: ;
 
 static void Parquet_Room (Parquet_Buf *u, m9_pool *u_pool, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1770,7 +1771,7 @@ L_ret: ;
 
 static void Parquet_P8 (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1797,7 +1798,7 @@ L_ret: ;
 
 static void Parquet_PLE (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t v, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1833,7 +1834,7 @@ L_ret: ;
 
 static void Parquet_PBytes (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, m9_sl_BYTE s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1869,7 +1870,7 @@ L_ret: ;
 
 static void Parquet_PVar (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1902,7 +1903,7 @@ L_ret: ;
 
 static int64_t Parquet_Zig (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1928,7 +1929,7 @@ L_ret: ;
 
 static void Parquet_PField (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t *last, int64_t id, int64_t ct, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1950,7 +1951,7 @@ L_ret: ;
 
 static void Parquet_PI32F (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t *last, int64_t id, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1973,7 +1974,7 @@ L_ret: ;
 
 static void Parquet_PI64F (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t *last, int64_t id, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1996,7 +1997,7 @@ L_ret: ;
 
 static void Parquet_PStrRaw (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2036,7 +2037,7 @@ L_ret: ;
 
 static void Parquet_PStrF (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t *last, int64_t id, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2056,7 +2057,7 @@ L_ret: ;
 
 static void Parquet_PListF (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t *last, int64_t id, int64_t elemCt, int64_t count, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2089,7 +2090,7 @@ L_ret: ;
 
 static int64_t Parquet_ColPhys (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2133,7 +2134,7 @@ L_ret: ;
 
 static int64_t Parquet_ColConv (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2168,7 +2169,7 @@ L_ret: ;
 
 static bool Parquet_Kept (m9_sl_BOOL skip, int64_t r, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2188,7 +2189,7 @@ L_ret: ;
 
 static m9_sl_BOOL Parquet_Missing (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2397,7 +2398,7 @@ L_ret: ;
 
 static void Parquet_PutValues (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, Frame_Fr * f, m9_sl_UTF8 name, int64_t k, m9_sl_BOOL skip, int64_t r0, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2706,7 +2707,7 @@ L_ret: ;
 
 static void Parquet_PStrVal (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2746,7 +2747,7 @@ L_ret: ;
 
 static Parquet_Buf Parquet_PageFor (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, int64_t k, bool optional, m9_sl_BOOL skip, int64_t codec, int64_t r0, int64_t n, int64_t *unc, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -2899,7 +2900,7 @@ L_ret: ;
 
 static m9_sl_BYTE Parquet_SnappyEncode (m9_pool *pool, m9_sl_BYTE d, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -3018,7 +3019,7 @@ L_ret: ;
 
 static void Parquet_SnapLiteral (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, m9_sl_BYTE d, int64_t start, int64_t len, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3096,7 +3097,7 @@ L_ret: ;
 
 static void Parquet_SnapCopy (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t off, int64_t len, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3134,7 +3135,7 @@ L_ret: ;
 
 static void Parquet_SchemaElem (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, m9_sl_UTF8 name, int64_t k, bool ns, bool us, bool usUtc, bool i8, bool optional, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3217,7 +3218,7 @@ L_ret: ;
 
 static bool Parquet_InList (m9_sl_UTF8 name, m9_sl_m9_sl_UTF8 xs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3255,7 +3256,7 @@ L_ret: ;
 
 static void Parquet_MetaKV (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, m9_sl_UTF8 k, m9_sl_UTF8 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3279,7 +3280,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Parquet_I64Text (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3310,7 +3311,7 @@ L_ret: ;
 
 static void Parquet_WriteAny (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, bool withTs, Frame_Ts * ts, Parquet_Options *o, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3330,7 +3331,7 @@ L_ret: ;
 
 static void Parquet_CheckNames (Frame_Fr * f, m9_sl_UTF8 what, m9_sl_m9_sl_UTF8 xs, int64_t k1, int64_t k2, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3379,7 +3380,7 @@ L_ret: ;
 
 static void Parquet_CheckI8 (Frame_Fr * f, m9_sl_UTF8 name, int64_t k, m9_sl_BOOL skip, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3469,7 +3470,7 @@ L_ret: ;
 
 static int64_t Parquet_IndexIn (m9_sl_UTF8 name, m9_sl_m9_sl_UTF8 xs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3508,7 +3509,7 @@ L_ret: ;
 
 static void Parquet_PI64Bin (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t *last, int64_t id, int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3556,7 +3557,7 @@ L_ret: ;
 
 static void Parquet_Stats (m9_pool *pool, Parquet_Buf *u, m9_pool *u_pool, int64_t *last, Frame_Fr * f, m9_sl_UTF8 name, m9_sl_BOOL skip, int64_t r0, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3658,9 +3659,48 @@ L_ret: ;
   return;
 }
 
+static m9_sl_BOOL Parquet_CopyBools (m9_pool *pool, m9_sl_BOOL src, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Parquet.CopyBools"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_sl_BOOL m9ret = {0};
+  m9_sl_BOOL out = {0}; (void) out;
+  int64_t r = 0; (void) r;
+  { __typeof__(out) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), (src).len, err);
+    if (err->exc) { m9ln = 1161; goto L_ret; };
+    out = m9v;
+  }
+  { __typeof__(r) m9t1to;
+  r = INT64_C(0);
+  m9t1to = m9_sub_i64 ((src).len, INT64_C(1), err);
+  if (err->exc) { m9ln = 1162; goto L_ret; };
+  if (r <= m9t1to) for (;;) {
+    { __typeof__((*(bool *) m9_at (out.p, r, out.len, sizeof (bool), err))) m9v = (*(bool *) m9_at (src.p, r, src.len, sizeof (bool), err));
+      if (err->exc) { m9ln = 1162; goto L_ret; };
+      (*(bool *) m9_at (out.p, r, out.len, sizeof (bool), err)) = m9v;
+      if (err->exc) { m9ln = 1162; goto L_ret; };
+    }
+    if ((uint64_t) m9t1to - (uint64_t) r < (uint64_t) 1) break;
+    r += 1;
+  } }
+  err->res = m9res;
+  m9ret = out;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
 static int64_t Parquet_Setup (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m9_sl_m9_sl_UTF8 *names, m9_sl_I64 *kinds, m9_sl_BOOL *opt, m9_sl_Parquet_Mask *skips, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3672,35 +3712,35 @@ static int64_t Parquet_Setup (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m
   int64_t i = 0; (void) i;
   int64_t j = 0; (void) j;
   Parquet_CheckNames (f, ((m9_sl_UTF8){ (uint8_t *) m9s35, 6 }), (*o).usCols, Parquet_KI64, Parquet_KI64, err);
-  if (err->exc) { m9ln = 1163; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1175; goto L_hdl_m9t1; };
   Parquet_CheckNames (f, ((m9_sl_UTF8){ (uint8_t *) m9s36, 9 }), (*o).usUtcCols, Parquet_KI64, Parquet_KI64, err);
-  if (err->exc) { m9ln = 1164; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1176; goto L_hdl_m9t1; };
   Parquet_CheckNames (f, ((m9_sl_UTF8){ (uint8_t *) m9s37, 6 }), (*o).i8Cols, Parquet_KI32, Parquet_KI16, err);
-  if (err->exc) { m9ln = 1165; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1177; goto L_hdl_m9t1; };
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 (((*o).usCols).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1166; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1178; goto L_hdl_m9t1; };
   if (i <= m9t3to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at ((*o).usCols.p, i, (*o).usCols.len, sizeof (m9_sl_UTF8), err))) m9a88 = (*(m9_sl_UTF8 *) m9_at ((*o).usCols.p, i, (*o).usCols.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1167; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1179; goto L_hdl_m9t1; };
     bool m9t4 = Parquet_InList (m9a88, (*o).nsCols, err);
-    if (err->exc) { m9ln = 1167; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1179; goto L_hdl_m9t1; };
     if (m9t4) {
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s38, 36 }), (*(m9_sl_UTF8 *) m9_at ((*o).usCols.p, i, (*o).usCols.len, sizeof (m9_sl_UTF8), err)), err)) m9t5 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s38, 36 }), (*(m9_sl_UTF8 *) m9_at ((*o).usCols.p, i, (*o).usCols.len, sizeof (m9_sl_UTF8), err)), err); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 1168, m9pn);
+      m9_site (err, 1180, m9pn);
       goto L_hdl_m9t1;
     } }
     { __typeof__((*(m9_sl_UTF8 *) m9_at ((*o).usCols.p, i, (*o).usCols.len, sizeof (m9_sl_UTF8), err))) m9a89 = (*(m9_sl_UTF8 *) m9_at ((*o).usCols.p, i, (*o).usCols.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1170; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1182; goto L_hdl_m9t1; };
     bool m9t6 = Parquet_InList (m9a89, (*o).usUtcCols, err);
-    if (err->exc) { m9ln = 1170; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1182; goto L_hdl_m9t1; };
     if (m9t6) {
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s39, 39 }), (*(m9_sl_UTF8 *) m9_at ((*o).usCols.p, i, (*o).usCols.len, sizeof (m9_sl_UTF8), err)), err)) m9t7 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s39, 39 }), (*(m9_sl_UTF8 *) m9_at ((*o).usCols.p, i, (*o).usCols.len, sizeof (m9_sl_UTF8), err)), err); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 1171, m9pn);
+      m9_site (err, 1183, m9pn);
       goto L_hdl_m9t1;
     } }
     if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
@@ -3709,17 +3749,17 @@ static int64_t Parquet_Setup (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m
   { __typeof__(i) m9t8to;
   i = INT64_C(0);
   m9t8to = m9_sub_i64 (((*o).usUtcCols).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1174; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1186; goto L_hdl_m9t1; };
   if (i <= m9t8to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at ((*o).usUtcCols.p, i, (*o).usUtcCols.len, sizeof (m9_sl_UTF8), err))) m9a90 = (*(m9_sl_UTF8 *) m9_at ((*o).usUtcCols.p, i, (*o).usUtcCols.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1175; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1187; goto L_hdl_m9t1; };
     bool m9t9 = Parquet_InList (m9a90, (*o).nsCols, err);
-    if (err->exc) { m9ln = 1175; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1187; goto L_hdl_m9t1; };
     if (m9t9) {
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s40, 39 }), (*(m9_sl_UTF8 *) m9_at ((*o).usUtcCols.p, i, (*o).usUtcCols.len, sizeof (m9_sl_UTF8), err)), err)) m9t10 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s40, 39 }), (*(m9_sl_UTF8 *) m9_at ((*o).usUtcCols.p, i, (*o).usUtcCols.len, sizeof (m9_sl_UTF8), err)), err); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 1176, m9pn);
+      m9_site (err, 1188, m9pn);
       goto L_hdl_m9t1;
     } }
     if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
@@ -3728,68 +3768,68 @@ static int64_t Parquet_Setup (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m
   if ((((((*o).codec != Parquet_CodecNone) && ((*o).codec != Parquet_CodecSnappy)) && ((*o).codec != Parquet_CodecGzip)) && ((*o).codec != Parquet_CodecZstd))) {
     { __typeof__(m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t11 = ((m9_sl_UTF8){ (uint8_t *) m9s41, 6 }); m9_utf_cat (err->res, m9t11, Parquet_I64Text ((*o).codec, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s42, 48 }), err)) m9t12 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t11 = ((m9_sl_UTF8){ (uint8_t *) m9s41, 6 }); m9_utf_cat (err->res, m9t11, Parquet_I64Text ((*o).codec, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s42, 48 }), err); err->s[0].p = m9t12.p; err->s[0].len = m9t12.len; m9_pay_keep (err, 0, sizeof (*m9t12.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1181, m9pn);
+    m9_site (err, 1193, m9pn);
     goto L_hdl_m9t1;
   }
   if ((((*o).nullOf).len != ((*o).nullBy).len)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s43, 34 })) m9t13 = ((m9_sl_UTF8){ (uint8_t *) m9s43, 34 }); err->s[0].p = m9t13.p; err->s[0].len = m9t13.len; m9_pay_keep (err, 0, sizeof (*m9t13.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1185, m9pn);
+    m9_site (err, 1197, m9pn);
     goto L_hdl_m9t1;
   }
   { __typeof__(i) m9t14to;
   i = INT64_C(0);
   m9t14to = m9_sub_i64 (((*o).nullOf).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1187; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1199; goto L_hdl_m9t1; };
   if (i <= m9t14to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at ((*o).nullOf.p, i, (*o).nullOf.len, sizeof (m9_sl_UTF8), err))) m9a91 = (*(m9_sl_UTF8 *) m9_at ((*o).nullOf.p, i, (*o).nullOf.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1188; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1200; goto L_hdl_m9t1; };
     bool m9t15 = (Frame_Find (f, m9a91, err) < INT64_C(0));
-    if (err->exc) { m9ln = 1188; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1200; goto L_hdl_m9t1; };
     if (m9t15) {
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s44, 24 }), (*(m9_sl_UTF8 *) m9_at ((*o).nullOf.p, i, (*o).nullOf.len, sizeof (m9_sl_UTF8), err)), err)) m9t16 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s44, 24 }), (*(m9_sl_UTF8 *) m9_at ((*o).nullOf.p, i, (*o).nullOf.len, sizeof (m9_sl_UTF8), err)), err); err->s[0].p = m9t16.p; err->s[0].len = m9t16.len; m9_pay_keep (err, 0, sizeof (*m9t16.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 1188, m9pn);
+      m9_site (err, 1200, m9pn);
       goto L_hdl_m9t1;
     } }
     { __typeof__((*(m9_sl_UTF8 *) m9_at ((*o).nullOf.p, i, (*o).nullOf.len, sizeof (m9_sl_UTF8), err))) m9a92 = (*(m9_sl_UTF8 *) m9_at ((*o).nullOf.p, i, (*o).nullOf.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1189; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1201; goto L_hdl_m9t1; };
     bool m9t17 = Parquet_InList (m9a92, (*o).nullBy, err);
-    if (err->exc) { m9ln = 1189; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1201; goto L_hdl_m9t1; };
     if (m9t17) {
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s45, 36 }), (*(m9_sl_UTF8 *) m9_at ((*o).nullOf.p, i, (*o).nullOf.len, sizeof (m9_sl_UTF8), err)), err)) m9t18 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s45, 36 }), (*(m9_sl_UTF8 *) m9_at ((*o).nullOf.p, i, (*o).nullOf.len, sizeof (m9_sl_UTF8), err)), err); err->s[0].p = m9t18.p; err->s[0].len = m9t18.len; m9_pay_keep (err, 0, sizeof (*m9t18.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 1189, m9pn);
+      m9_site (err, 1201, m9pn);
       goto L_hdl_m9t1;
     } }
     if ((uint64_t) m9t14to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   Parquet_CheckNames (f, ((m9_sl_UTF8){ (uint8_t *) m9s46, 6 }), (*o).nullBy, Parquet_KBool, Parquet_KBool, err);
-  if (err->exc) { m9ln = 1191; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1203; goto L_hdl_m9t1; };
   Parquet_CheckNames (f, ((m9_sl_UTF8){ (uint8_t *) m9s47, 8 }), (*o).statCols, Parquet_KI64, Parquet_KI64, err);
-  if (err->exc) { m9ln = 1192; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1204; goto L_hdl_m9t1; };
   if (((*o).rowGroup < INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s48, 21 })) m9t19 = ((m9_sl_UTF8){ (uint8_t *) m9s48, 21 }); err->s[0].p = m9t19.p; err->s[0].len = m9t19.len; m9_pay_keep (err, 0, sizeof (*m9t19.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1193, m9pn);
+    m9_site (err, 1205, m9pn);
     goto L_hdl_m9t1;
   }
   nc = INT64_C(0);
   { __typeof__(c) m9t20to;
   c = INT64_C(0);
   m9t20to = m9_sub_i64 (Frame_Cols (f, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 1195; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1207; goto L_hdl_m9t1; };
   if (c <= m9t20to) for (;;) {
     M9_YCHK ();
     { __typeof__(Frame_NameAt (f, c, err)) m9a93 = Frame_NameAt (f, c, err);
-      if (err->exc) { m9ln = 1196; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1208; goto L_hdl_m9t1; };
     bool m9t21 = (!Parquet_InList (m9a93, (*o).nullBy, err));
-    if (err->exc) { m9ln = 1196; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1208; goto L_hdl_m9t1; };
     if (m9t21) {
       { __typeof__(nc) m9v = m9_add_i64 (nc, INT64_C(1), err);
-        if (err->exc) { m9ln = 1196; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1208; goto L_hdl_m9t1; };
         nc = m9v;
       }
     } }
@@ -3797,114 +3837,117 @@ static int64_t Parquet_Setup (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m
     c += 1;
   } }
   { __typeof__((*names)) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), nc, err);
-    if (err->exc) { m9ln = 1198; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1210; goto L_hdl_m9t1; };
     (*names) = m9v;
   }
   { __typeof__((*kinds)) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), nc, err);
-    if (err->exc) { m9ln = 1199; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1211; goto L_hdl_m9t1; };
     (*kinds) = m9v;
   }
   { __typeof__((*opt)) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), nc, err);
-    if (err->exc) { m9ln = 1200; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1212; goto L_hdl_m9t1; };
     (*opt) = m9v;
   }
   { __typeof__((*skips)) m9v = M9_POOL_SL (m9_sl_Parquet_Mask, Parquet_Mask, &((*pool)), nc, err);
-    if (err->exc) { m9ln = 1201; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1213; goto L_hdl_m9t1; };
     (*skips) = m9v;
   }
   j = INT64_C(0);
   { __typeof__(c) m9t22to;
   c = INT64_C(0);
   m9t22to = m9_sub_i64 (Frame_Cols (f, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 1203; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1215; goto L_hdl_m9t1; };
   if (c <= m9t22to) for (;;) {
     M9_YCHK ();
     { __typeof__(Frame_NameAt (f, c, err)) m9a94 = Frame_NameAt (f, c, err);
-      if (err->exc) { m9ln = 1204; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1216; goto L_hdl_m9t1; };
     bool m9t23 = (!Parquet_InList (m9a94, (*o).nullBy, err));
-    if (err->exc) { m9ln = 1204; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1216; goto L_hdl_m9t1; };
     if (m9t23) {
       { __typeof__(Frame_NameAt (f, c, err)) m9a95 = Frame_NameAt (f, c, err);
-        if (err->exc) { m9ln = 1205; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1217; goto L_hdl_m9t1; };
       { __typeof__((*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err))) m9v = Text_KeepUtf (pool, m9a95, err);
-        if (err->exc) { m9ln = 1205; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1217; goto L_hdl_m9t1; };
         (*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err)) = m9v;
-        if (err->exc) { m9ln = 1205; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1217; goto L_hdl_m9t1; };
       }
       }
       { __typeof__((*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err))) m9a96 = (*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1206; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
       { __typeof__((*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err))) m9v = Parquet_KindQ (f, m9a96, err);
-        if (err->exc) { m9ln = 1206; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
         (*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 1206; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
       }
       }
       { __typeof__((*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err))) m9a97 = (*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1207; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1219; goto L_hdl_m9t1; };
       { __typeof__(i) m9v = Parquet_IndexIn (m9a97, (*o).nullOf, err);
-        if (err->exc) { m9ln = 1207; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1219; goto L_hdl_m9t1; };
         i = m9v;
       }
       }
       if ((i >= INT64_C(0))) {
         (*(bool *) m9_at ((*opt).p, j, (*opt).len, sizeof (bool), err)) = true;
-        if (err->exc) { m9ln = 1210; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1222; goto L_hdl_m9t1; };
         { __typeof__((*(m9_sl_UTF8 *) m9_at ((*o).nullBy.p, i, (*o).nullBy.len, sizeof (m9_sl_UTF8), err))) m9a98 = (*(m9_sl_UTF8 *) m9_at ((*o).nullBy.p, i, (*o).nullBy.len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 1211; goto L_hdl_m9t1; };
-        { __typeof__((*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m) m9v = Frame_ColBools (f, m9a98, err);
-          if (err->exc) { m9ln = 1211; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1225; goto L_hdl_m9t1; };
+        { __typeof__(Frame_ColBools (f, m9a98, err)) m9a99 = Frame_ColBools (f, m9a98, err);
+          if (err->exc) { m9ln = 1225; goto L_hdl_m9t1; };
+        { __typeof__((*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m) m9v = Parquet_CopyBools (pool, m9a99, err);
+          if (err->exc) { m9ln = 1225; goto L_hdl_m9t1; };
           (*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m = m9v;
-          if (err->exc) { m9ln = 1211; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1225; goto L_hdl_m9t1; };
+        }
         }
         }
       } else {
         { __typeof__((*(bool *) m9_at ((*opt).p, j, (*opt).len, sizeof (bool), err))) m9v = (((*o).nulls && ((*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err)) != Parquet_KBool)) && ((*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err)) != Parquet_KStr));
-          if (err->exc) { m9ln = 1216; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1230; goto L_hdl_m9t1; };
           (*(bool *) m9_at ((*opt).p, j, (*opt).len, sizeof (bool), err)) = m9v;
-          if (err->exc) { m9ln = 1216; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1230; goto L_hdl_m9t1; };
         }
         bool m9t24 = (*(bool *) m9_at ((*opt).p, j, (*opt).len, sizeof (bool), err));
-        if (err->exc) { m9ln = 1217; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1231; goto L_hdl_m9t1; };
         if (m9t24) {
-          { __typeof__((*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err))) m9a99 = (*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err));
-            if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
-          { __typeof__((*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err))) m9a100 = (*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err));
-            if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
-          { __typeof__((*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m) m9v = Parquet_Missing (pool, f, m9a99, m9a100, err);
-            if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
+          { __typeof__((*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err))) m9a100 = (*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err));
+            if (err->exc) { m9ln = 1232; goto L_hdl_m9t1; };
+          { __typeof__((*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err))) m9a101 = (*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err));
+            if (err->exc) { m9ln = 1232; goto L_hdl_m9t1; };
+          { __typeof__((*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m) m9v = Parquet_Missing (pool, f, m9a100, m9a101, err);
+            if (err->exc) { m9ln = 1232; goto L_hdl_m9t1; };
             (*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m = m9v;
-            if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1232; goto L_hdl_m9t1; };
           }
           }
           }
         } else {
           { __typeof__((*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), INT64_C(0), err);
-            if (err->exc) { m9ln = 1220; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1234; goto L_hdl_m9t1; };
             (*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m = m9v;
-            if (err->exc) { m9ln = 1220; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1234; goto L_hdl_m9t1; };
           }
         }
       }
-      { __typeof__((*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err))) m9a101 = (*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1223; goto L_hdl_m9t1; };
-      bool m9t25 = Parquet_InList (m9a101, (*o).i8Cols, err);
-      if (err->exc) { m9ln = 1223; goto L_hdl_m9t1; };
+      { __typeof__((*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err))) m9a102 = (*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err));
+        if (err->exc) { m9ln = 1237; goto L_hdl_m9t1; };
+      bool m9t25 = Parquet_InList (m9a102, (*o).i8Cols, err);
+      if (err->exc) { m9ln = 1237; goto L_hdl_m9t1; };
       if (m9t25) {
-        { __typeof__((*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err))) m9a102 = (*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 1224; goto L_hdl_m9t1; };
-        { __typeof__((*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err))) m9a103 = (*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err));
-          if (err->exc) { m9ln = 1224; goto L_hdl_m9t1; };
-        { __typeof__((*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m) m9a104 = (*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m;
-          if (err->exc) { m9ln = 1224; goto L_hdl_m9t1; };
-        Parquet_CheckI8 (f, m9a102, m9a103, m9a104, err);
-        if (err->exc) { m9ln = 1224; goto L_hdl_m9t1; };
+        { __typeof__((*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err))) m9a103 = (*(m9_sl_UTF8 *) m9_at ((*names).p, j, (*names).len, sizeof (m9_sl_UTF8), err));
+          if (err->exc) { m9ln = 1238; goto L_hdl_m9t1; };
+        { __typeof__((*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err))) m9a104 = (*(int64_t *) m9_at ((*kinds).p, j, (*kinds).len, sizeof (int64_t), err));
+          if (err->exc) { m9ln = 1238; goto L_hdl_m9t1; };
+        { __typeof__((*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m) m9a105 = (*(Parquet_Mask *) m9_at ((*skips).p, j, (*skips).len, sizeof (Parquet_Mask), err)).m;
+          if (err->exc) { m9ln = 1238; goto L_hdl_m9t1; };
+        Parquet_CheckI8 (f, m9a103, m9a104, m9a105, err);
+        if (err->exc) { m9ln = 1238; goto L_hdl_m9t1; };
         }
         }
         }
       } }
       { __typeof__(j) m9v = m9_add_i64 (j, INT64_C(1), err);
-        if (err->exc) { m9ln = 1226; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1240; goto L_hdl_m9t1; };
         j = m9v;
       }
     } }
@@ -3920,7 +3963,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s49, 50 })) m9t26 = ((m9_sl_UTF8){ (uint8_t *) m9s49, 50 }); err->s[0].p = m9t26.p; err->s[0].len = m9t26.len; m9_pay_keep (err, 0, sizeof (*m9t26.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1231, m9pn);
+    m9_site (err, 1245, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -3939,7 +3982,7 @@ L_ret: ;
 
 static int64_t Parquet_EncodeGroups (m9_pool *pool, Frame_Fr * f, Parquet_Options *o, m9_sl_m9_sl_UTF8 names, m9_sl_I64 kinds, m9_sl_BOOL opt, m9_sl_Parquet_Mask skips, int64_t nc, int64_t base, bool oneEmpty, Parquet_Buf *data, m9_pool *data_pool, Parquet_Buf *groups, m9_pool *groups_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3962,7 +4005,7 @@ static int64_t Parquet_EncodeGroups (m9_pool *pool, Frame_Fr * f, Parquet_Option
   int64_t n = 0; (void) n;
   int64_t gbytes = 0; (void) gbytes;
   { __typeof__(rows) m9v = Frame_Rows (f, err);
-    if (err->exc) { m9ln = 1251; goto L_ret; };
+    if (err->exc) { m9ln = 1265; goto L_ret; };
     rows = m9v;
   }
   rg = (*o).rowGroup;
@@ -3972,7 +4015,7 @@ static int64_t Parquet_EncodeGroups (m9_pool *pool, Frame_Fr * f, Parquet_Option
   ng = INT64_C(0);
   if ((rg > INT64_C(0))) {
     { __typeof__(ng) m9v = m9_div_i64 ((m9_sub_i64 (m9_add_i64 (rows, rg, err), INT64_C(1), err)), rg, err);
-      if (err->exc) { m9ln = 1255; goto L_ret; };
+      if (err->exc) { m9ln = 1269; goto L_ret; };
       ng = m9v;
     }
   }
@@ -3980,29 +4023,29 @@ static int64_t Parquet_EncodeGroups (m9_pool *pool, Frame_Fr * f, Parquet_Option
     ng = INT64_C(1);
   }
   { __typeof__(pages) m9v = M9_POOL_SL (m9_sl_Parquet_Buf, Parquet_Buf, &((*pool)), m9_mul_i64 (nc, ng, err), err);
-    if (err->exc) { m9ln = 1257; goto L_ret; };
+    if (err->exc) { m9ln = 1271; goto L_ret; };
     pages = m9v;
   }
   { __typeof__(offs) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), m9_mul_i64 (nc, ng, err), err);
-    if (err->exc) { m9ln = 1258; goto L_ret; };
+    if (err->exc) { m9ln = 1272; goto L_ret; };
     offs = m9v;
   }
   { __typeof__(uncs) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), m9_mul_i64 (nc, ng, err), err);
-    if (err->exc) { m9ln = 1259; goto L_ret; };
+    if (err->exc) { m9ln = 1273; goto L_ret; };
     uncs = m9v;
   }
   { __typeof__(g) m9t1to;
   g = INT64_C(0);
   m9t1to = m9_sub_i64 (ng, INT64_C(1), err);
-  if (err->exc) { m9ln = 1260; goto L_ret; };
+  if (err->exc) { m9ln = 1274; goto L_ret; };
   if (g <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__(r0) m9v = m9_mul_i64 (g, rg, err);
-      if (err->exc) { m9ln = 1261; goto L_ret; };
+      if (err->exc) { m9ln = 1275; goto L_ret; };
       r0 = m9v;
     }
     { __typeof__(n) m9v = m9_sub_i64 (rows, r0, err);
-      if (err->exc) { m9ln = 1262; goto L_ret; };
+      if (err->exc) { m9ln = 1276; goto L_ret; };
       n = m9v;
     }
     if ((n > rg)) {
@@ -4011,24 +4054,24 @@ static int64_t Parquet_EncodeGroups (m9_pool *pool, Frame_Fr * f, Parquet_Option
     { __typeof__(c) m9t2to;
     c = INT64_C(0);
     m9t2to = m9_sub_i64 (nc, INT64_C(1), err);
-    if (err->exc) { m9ln = 1264; goto L_ret; };
+    if (err->exc) { m9ln = 1278; goto L_ret; };
     if (c <= m9t2to) for (;;) {
       M9_YCHK ();
       { __typeof__((*(int64_t *) m9_at (offs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), offs.len, sizeof (int64_t), err))) m9v = m9_add_i64 (base, (*data).n, err);
-        if (err->exc) { m9ln = 1265; goto L_ret; };
+        if (err->exc) { m9ln = 1279; goto L_ret; };
         (*(int64_t *) m9_at (offs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), offs.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 1265; goto L_ret; };
+        if (err->exc) { m9ln = 1279; goto L_ret; };
       }
-      { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a105 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1266; goto L_ret; };
-      { __typeof__((*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err))) m9a106 = (*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1266; goto L_ret; };
-      { __typeof__((*(bool *) m9_at (opt.p, c, opt.len, sizeof (bool), err))) m9a107 = (*(bool *) m9_at (opt.p, c, opt.len, sizeof (bool), err));
-        if (err->exc) { m9ln = 1266; goto L_ret; };
-      { __typeof__((*(Parquet_Mask *) m9_at (skips.p, c, skips.len, sizeof (Parquet_Mask), err)).m) m9a108 = (*(Parquet_Mask *) m9_at (skips.p, c, skips.len, sizeof (Parquet_Mask), err)).m;
-        if (err->exc) { m9ln = 1266; goto L_ret; };
-      { __typeof__(page) m9v = Parquet_PageFor (pool, f, m9a105, m9a106, m9a107, m9a108, (*o).codec, r0, n, ({ __typeof__ (&((*(int64_t *) m9_at (uncs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), uncs.len, sizeof (int64_t), err)))) m9v = &((*(int64_t *) m9_at (uncs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), uncs.len, sizeof (int64_t), err))); if (err->exc) { m9ln = 1266; goto L_ret; }; m9v; }), err);
-        if (err->exc) { m9ln = 1266; goto L_ret; };
+      { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a106 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
+        if (err->exc) { m9ln = 1280; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err))) m9a107 = (*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1280; goto L_ret; };
+      { __typeof__((*(bool *) m9_at (opt.p, c, opt.len, sizeof (bool), err))) m9a108 = (*(bool *) m9_at (opt.p, c, opt.len, sizeof (bool), err));
+        if (err->exc) { m9ln = 1280; goto L_ret; };
+      { __typeof__((*(Parquet_Mask *) m9_at (skips.p, c, skips.len, sizeof (Parquet_Mask), err)).m) m9a109 = (*(Parquet_Mask *) m9_at (skips.p, c, skips.len, sizeof (Parquet_Mask), err)).m;
+        if (err->exc) { m9ln = 1280; goto L_ret; };
+      { __typeof__(page) m9v = Parquet_PageFor (pool, f, m9a106, m9a107, m9a108, m9a109, (*o).codec, r0, n, ({ __typeof__ (&((*(int64_t *) m9_at (uncs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), uncs.len, sizeof (int64_t), err)))) m9v = &((*(int64_t *) m9_at (uncs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), uncs.len, sizeof (int64_t), err))); if (err->exc) { m9ln = 1280; goto L_ret; }; m9v; }), err);
+        if (err->exc) { m9ln = 1280; goto L_ret; };
         page = m9v;
       }
       }
@@ -4036,11 +4079,11 @@ static int64_t Parquet_EncodeGroups (m9_pool *pool, Frame_Fr * f, Parquet_Option
       }
       }
       (*(Parquet_Buf *) m9_at (pages.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), pages.len, sizeof (Parquet_Buf), err)) = page;
-      if (err->exc) { m9ln = 1267; goto L_ret; };
-      { __typeof__(({ __auto_type m9t3 = page.b; int64_t m9t3a = INT64_C(0), m9t3n = page.n; int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; })) m9a109 = ({ __auto_type m9t3 = page.b; int64_t m9t3a = INT64_C(0), m9t3n = page.n; int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; });
-        if (err->exc) { m9ln = 1268; goto L_ret; };
-      Parquet_PBytes (pool, data, data_pool, m9a109, err);
-      if (err->exc) { m9ln = 1268; goto L_ret; };
+      if (err->exc) { m9ln = 1281; goto L_ret; };
+      { __typeof__(({ __auto_type m9t3 = page.b; int64_t m9t3a = INT64_C(0), m9t3n = page.n; int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; })) m9a110 = ({ __auto_type m9t3 = page.b; int64_t m9t3a = INT64_C(0), m9t3n = page.n; int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; });
+        if (err->exc) { m9ln = 1282; goto L_ret; };
+      Parquet_PBytes (pool, data, data_pool, m9a110, err);
+      if (err->exc) { m9ln = 1282; goto L_ret; };
       }
       if ((uint64_t) m9t2to - (uint64_t) c < (uint64_t) 1) break;
       c += 1;
@@ -4051,15 +4094,15 @@ static int64_t Parquet_EncodeGroups (m9_pool *pool, Frame_Fr * f, Parquet_Option
   { __typeof__(g) m9t4to;
   g = INT64_C(0);
   m9t4to = m9_sub_i64 (ng, INT64_C(1), err);
-  if (err->exc) { m9ln = 1271; goto L_ret; };
+  if (err->exc) { m9ln = 1285; goto L_ret; };
   if (g <= m9t4to) for (;;) {
     M9_YCHK ();
     { __typeof__(r0) m9v = m9_mul_i64 (g, rg, err);
-      if (err->exc) { m9ln = 1272; goto L_ret; };
+      if (err->exc) { m9ln = 1286; goto L_ret; };
       r0 = m9v;
     }
     { __typeof__(n) m9v = m9_sub_i64 (rows, r0, err);
-      if (err->exc) { m9ln = 1273; goto L_ret; };
+      if (err->exc) { m9ln = 1287; goto L_ret; };
       n = m9v;
     }
     if ((n > rg)) {
@@ -4067,100 +4110,100 @@ static int64_t Parquet_EncodeGroups (m9_pool *pool, Frame_Fr * f, Parquet_Option
     }
     lastRg = INT64_C(0);
     Parquet_PListF (pool, groups, groups_pool, &(lastRg), INT64_C(1), Parquet_CtStruct, nc, err);
-    if (err->exc) { m9ln = 1276; goto L_ret; };
+    if (err->exc) { m9ln = 1290; goto L_ret; };
     gbytes = INT64_C(0);
     { __typeof__(c) m9t5to;
     c = INT64_C(0);
     m9t5to = m9_sub_i64 (nc, INT64_C(1), err);
-    if (err->exc) { m9ln = 1278; goto L_ret; };
+    if (err->exc) { m9ln = 1292; goto L_ret; };
     if (c <= m9t5to) for (;;) {
       M9_YCHK ();
       lastCc = INT64_C(0);
-      { __typeof__((*(int64_t *) m9_at (offs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), offs.len, sizeof (int64_t), err))) m9a110 = (*(int64_t *) m9_at (offs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), offs.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1280; goto L_ret; };
-      Parquet_PI64F (pool, groups, groups_pool, &(lastCc), INT64_C(2), m9a110, err);
-      if (err->exc) { m9ln = 1280; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (offs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), offs.len, sizeof (int64_t), err))) m9a111 = (*(int64_t *) m9_at (offs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), offs.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1294; goto L_ret; };
+      Parquet_PI64F (pool, groups, groups_pool, &(lastCc), INT64_C(2), m9a111, err);
+      if (err->exc) { m9ln = 1294; goto L_ret; };
       }
       Parquet_PField (pool, groups, groups_pool, &(lastCc), INT64_C(3), Parquet_CtStruct, err);
-      if (err->exc) { m9ln = 1281; goto L_ret; };
+      if (err->exc) { m9ln = 1295; goto L_ret; };
       lastCm = INT64_C(0);
-      { __typeof__((*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err))) m9a111 = (*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1283; goto L_ret; };
-      { __typeof__(Parquet_ColPhys (m9a111, err)) m9a112 = Parquet_ColPhys (m9a111, err);
-        if (err->exc) { m9ln = 1283; goto L_ret; };
-      Parquet_PI32F (pool, groups, groups_pool, &(lastCm), INT64_C(1), m9a112, err);
-      if (err->exc) { m9ln = 1283; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err))) m9a112 = (*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1297; goto L_ret; };
+      { __typeof__(Parquet_ColPhys (m9a112, err)) m9a113 = Parquet_ColPhys (m9a112, err);
+        if (err->exc) { m9ln = 1297; goto L_ret; };
+      Parquet_PI32F (pool, groups, groups_pool, &(lastCm), INT64_C(1), m9a113, err);
+      if (err->exc) { m9ln = 1297; goto L_ret; };
       }
       }
       Parquet_PListF (pool, groups, groups_pool, &(lastCm), INT64_C(2), Parquet_CtI32, INT64_C(2), err);
-      if (err->exc) { m9ln = 1284; goto L_ret; };
-      { __typeof__(Parquet_Zig (Parquet_EncPlain, err)) m9a113 = Parquet_Zig (Parquet_EncPlain, err);
-        if (err->exc) { m9ln = 1285; goto L_ret; };
-      Parquet_PVar (pool, groups, groups_pool, m9a113, err);
-      if (err->exc) { m9ln = 1285; goto L_ret; };
-      }
-      { __typeof__(Parquet_Zig (Parquet_EncRle, err)) m9a114 = Parquet_Zig (Parquet_EncRle, err);
-        if (err->exc) { m9ln = 1286; goto L_ret; };
+      if (err->exc) { m9ln = 1298; goto L_ret; };
+      { __typeof__(Parquet_Zig (Parquet_EncPlain, err)) m9a114 = Parquet_Zig (Parquet_EncPlain, err);
+        if (err->exc) { m9ln = 1299; goto L_ret; };
       Parquet_PVar (pool, groups, groups_pool, m9a114, err);
-      if (err->exc) { m9ln = 1286; goto L_ret; };
+      if (err->exc) { m9ln = 1299; goto L_ret; };
+      }
+      { __typeof__(Parquet_Zig (Parquet_EncRle, err)) m9a115 = Parquet_Zig (Parquet_EncRle, err);
+        if (err->exc) { m9ln = 1300; goto L_ret; };
+      Parquet_PVar (pool, groups, groups_pool, m9a115, err);
+      if (err->exc) { m9ln = 1300; goto L_ret; };
       }
       Parquet_PListF (pool, groups, groups_pool, &(lastCm), INT64_C(3), Parquet_CtBinary, INT64_C(1), err);
-      if (err->exc) { m9ln = 1287; goto L_ret; };
-      { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a115 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1288; goto L_ret; };
-      Parquet_PStrRaw (pool, groups, groups_pool, m9a115, err);
-      if (err->exc) { m9ln = 1288; goto L_ret; };
+      if (err->exc) { m9ln = 1301; goto L_ret; };
+      { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a116 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
+        if (err->exc) { m9ln = 1302; goto L_ret; };
+      Parquet_PStrRaw (pool, groups, groups_pool, m9a116, err);
+      if (err->exc) { m9ln = 1302; goto L_ret; };
       }
       Parquet_PI32F (pool, groups, groups_pool, &(lastCm), INT64_C(4), (*o).codec, err);
-      if (err->exc) { m9ln = 1289; goto L_ret; };
+      if (err->exc) { m9ln = 1303; goto L_ret; };
       Parquet_PI64F (pool, groups, groups_pool, &(lastCm), INT64_C(5), n, err);
-      if (err->exc) { m9ln = 1290; goto L_ret; };
-      { __typeof__((*(int64_t *) m9_at (uncs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), uncs.len, sizeof (int64_t), err))) m9a116 = (*(int64_t *) m9_at (uncs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), uncs.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1291; goto L_ret; };
-      Parquet_PI64F (pool, groups, groups_pool, &(lastCm), INT64_C(6), m9a116, err);
-      if (err->exc) { m9ln = 1291; goto L_ret; };
+      if (err->exc) { m9ln = 1304; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (uncs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), uncs.len, sizeof (int64_t), err))) m9a117 = (*(int64_t *) m9_at (uncs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), uncs.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1305; goto L_ret; };
+      Parquet_PI64F (pool, groups, groups_pool, &(lastCm), INT64_C(6), m9a117, err);
+      if (err->exc) { m9ln = 1305; goto L_ret; };
       }
-      { __typeof__((*(Parquet_Buf *) m9_at (pages.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), pages.len, sizeof (Parquet_Buf), err)).n) m9a117 = (*(Parquet_Buf *) m9_at (pages.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), pages.len, sizeof (Parquet_Buf), err)).n;
-        if (err->exc) { m9ln = 1292; goto L_ret; };
-      Parquet_PI64F (pool, groups, groups_pool, &(lastCm), INT64_C(7), m9a117, err);
-      if (err->exc) { m9ln = 1292; goto L_ret; };
+      { __typeof__((*(Parquet_Buf *) m9_at (pages.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), pages.len, sizeof (Parquet_Buf), err)).n) m9a118 = (*(Parquet_Buf *) m9_at (pages.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), pages.len, sizeof (Parquet_Buf), err)).n;
+        if (err->exc) { m9ln = 1306; goto L_ret; };
+      Parquet_PI64F (pool, groups, groups_pool, &(lastCm), INT64_C(7), m9a118, err);
+      if (err->exc) { m9ln = 1306; goto L_ret; };
       }
-      { __typeof__((*(int64_t *) m9_at (offs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), offs.len, sizeof (int64_t), err))) m9a118 = (*(int64_t *) m9_at (offs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), offs.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1293; goto L_ret; };
-      Parquet_PI64F (pool, groups, groups_pool, &(lastCm), INT64_C(9), m9a118, err);
-      if (err->exc) { m9ln = 1293; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (offs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), offs.len, sizeof (int64_t), err))) m9a119 = (*(int64_t *) m9_at (offs.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), offs.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1307; goto L_ret; };
+      Parquet_PI64F (pool, groups, groups_pool, &(lastCm), INT64_C(9), m9a119, err);
+      if (err->exc) { m9ln = 1307; goto L_ret; };
       }
-      { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a119 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1294; goto L_ret; };
-      bool m9t6 = Parquet_InList (m9a119, (*o).statCols, err);
-      if (err->exc) { m9ln = 1294; goto L_ret; };
+      { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a120 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
+        if (err->exc) { m9ln = 1308; goto L_ret; };
+      bool m9t6 = Parquet_InList (m9a120, (*o).statCols, err);
+      if (err->exc) { m9ln = 1308; goto L_ret; };
       if (m9t6) {
-        { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a120 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 1295; goto L_ret; };
-        { __typeof__((*(Parquet_Mask *) m9_at (skips.p, c, skips.len, sizeof (Parquet_Mask), err)).m) m9a121 = (*(Parquet_Mask *) m9_at (skips.p, c, skips.len, sizeof (Parquet_Mask), err)).m;
-          if (err->exc) { m9ln = 1295; goto L_ret; };
-        Parquet_Stats (pool, groups, groups_pool, &(lastCm), f, m9a120, m9a121, r0, n, err);
-        if (err->exc) { m9ln = 1295; goto L_ret; };
+        { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a121 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
+          if (err->exc) { m9ln = 1309; goto L_ret; };
+        { __typeof__((*(Parquet_Mask *) m9_at (skips.p, c, skips.len, sizeof (Parquet_Mask), err)).m) m9a122 = (*(Parquet_Mask *) m9_at (skips.p, c, skips.len, sizeof (Parquet_Mask), err)).m;
+          if (err->exc) { m9ln = 1309; goto L_ret; };
+        Parquet_Stats (pool, groups, groups_pool, &(lastCm), f, m9a121, m9a122, r0, n, err);
+        if (err->exc) { m9ln = 1309; goto L_ret; };
         }
         }
       } }
       Parquet_P8 (pool, groups, groups_pool, Parquet_CtStop, err);
-      if (err->exc) { m9ln = 1297; goto L_ret; };
+      if (err->exc) { m9ln = 1311; goto L_ret; };
       Parquet_P8 (pool, groups, groups_pool, Parquet_CtStop, err);
-      if (err->exc) { m9ln = 1298; goto L_ret; };
+      if (err->exc) { m9ln = 1312; goto L_ret; };
       { __typeof__(gbytes) m9v = m9_add_i64 (gbytes, (*(Parquet_Buf *) m9_at (pages.p, m9_add_i64 (m9_mul_i64 (g, nc, err), c, err), pages.len, sizeof (Parquet_Buf), err)).n, err);
-        if (err->exc) { m9ln = 1299; goto L_ret; };
+        if (err->exc) { m9ln = 1313; goto L_ret; };
         gbytes = m9v;
       }
       if ((uint64_t) m9t5to - (uint64_t) c < (uint64_t) 1) break;
       c += 1;
     } }
     Parquet_PI64F (pool, groups, groups_pool, &(lastRg), INT64_C(2), gbytes, err);
-    if (err->exc) { m9ln = 1301; goto L_ret; };
+    if (err->exc) { m9ln = 1315; goto L_ret; };
     Parquet_PI64F (pool, groups, groups_pool, &(lastRg), INT64_C(3), n, err);
-    if (err->exc) { m9ln = 1302; goto L_ret; };
+    if (err->exc) { m9ln = 1316; goto L_ret; };
     Parquet_P8 (pool, groups, groups_pool, Parquet_CtStop, err);
-    if (err->exc) { m9ln = 1303; goto L_ret; };
+    if (err->exc) { m9ln = 1317; goto L_ret; };
     if ((uint64_t) m9t4to - (uint64_t) g < (uint64_t) 1) break;
     g += 1;
   } }
@@ -4178,7 +4221,7 @@ L_ret: ;
 
 static void Parquet_FileMeta (m9_pool *pool, Parquet_Buf *meta, m9_pool *meta_pool, Parquet_Options *o, m9_sl_m9_sl_UTF8 names, m9_sl_I64 kinds, m9_sl_BOOL opt, int64_t nc, int64_t rows, int64_t ng, Parquet_Buf *groups, bool withTs, Frame_Ts * ts, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4193,49 +4236,49 @@ static void Parquet_FileMeta (m9_pool *pool, Parquet_Buf *meta, m9_pool *meta_po
   Frame_Conv conv = {0}; (void) conv;
   last = INT64_C(0);
   Parquet_PI32F (pool, meta, meta_pool, &(last), INT64_C(1), INT64_C(1), err);
-  if (err->exc) { m9ln = 1321; goto L_ret; };
-  { __typeof__(m9_add_i64 (nc, INT64_C(1), err)) m9a122 = m9_add_i64 (nc, INT64_C(1), err);
-    if (err->exc) { m9ln = 1322; goto L_ret; };
-  Parquet_PListF (pool, meta, meta_pool, &(last), INT64_C(2), Parquet_CtStruct, m9a122, err);
-  if (err->exc) { m9ln = 1322; goto L_ret; };
+  if (err->exc) { m9ln = 1335; goto L_ret; };
+  { __typeof__(m9_add_i64 (nc, INT64_C(1), err)) m9a123 = m9_add_i64 (nc, INT64_C(1), err);
+    if (err->exc) { m9ln = 1336; goto L_ret; };
+  Parquet_PListF (pool, meta, meta_pool, &(last), INT64_C(2), Parquet_CtStruct, m9a123, err);
+  if (err->exc) { m9ln = 1336; goto L_ret; };
   }
   lastRg = INT64_C(0);
   Parquet_PStrF (pool, meta, meta_pool, &(lastRg), INT64_C(4), ((m9_sl_UTF8){ (uint8_t *) m9s50, 6 }), err);
-  if (err->exc) { m9ln = 1325; goto L_ret; };
+  if (err->exc) { m9ln = 1339; goto L_ret; };
   Parquet_PI32F (pool, meta, meta_pool, &(lastRg), INT64_C(5), nc, err);
-  if (err->exc) { m9ln = 1326; goto L_ret; };
+  if (err->exc) { m9ln = 1340; goto L_ret; };
   Parquet_P8 (pool, meta, meta_pool, Parquet_CtStop, err);
-  if (err->exc) { m9ln = 1327; goto L_ret; };
+  if (err->exc) { m9ln = 1341; goto L_ret; };
   { __typeof__(c) m9t1to;
   c = INT64_C(0);
   m9t1to = m9_sub_i64 (nc, INT64_C(1), err);
-  if (err->exc) { m9ln = 1328; goto L_ret; };
+  if (err->exc) { m9ln = 1342; goto L_ret; };
   if (c <= m9t1to) for (;;) {
     M9_YCHK ();
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a123 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    { __typeof__((*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err))) m9a124 = (*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a125 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    { __typeof__(Parquet_InList (m9a125, (*o).nsCols, err)) m9a126 = Parquet_InList (m9a125, (*o).nsCols, err);
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a127 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    { __typeof__(Parquet_InList (m9a127, (*o).usCols, err)) m9a128 = Parquet_InList (m9a127, (*o).usCols, err);
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a129 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    { __typeof__(Parquet_InList (m9a129, (*o).usUtcCols, err)) m9a130 = Parquet_InList (m9a129, (*o).usUtcCols, err);
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a131 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    { __typeof__(Parquet_InList (m9a131, (*o).i8Cols, err)) m9a132 = Parquet_InList (m9a131, (*o).i8Cols, err);
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    { __typeof__((*(bool *) m9_at (opt.p, c, opt.len, sizeof (bool), err))) m9a133 = (*(bool *) m9_at (opt.p, c, opt.len, sizeof (bool), err));
-      if (err->exc) { m9ln = 1329; goto L_ret; };
-    Parquet_SchemaElem (pool, meta, meta_pool, m9a123, m9a124, m9a126, m9a128, m9a130, m9a132, m9a133, err);
-    if (err->exc) { m9ln = 1329; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a124 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    { __typeof__((*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err))) m9a125 = (*(int64_t *) m9_at (kinds.p, c, kinds.len, sizeof (int64_t), err));
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a126 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    { __typeof__(Parquet_InList (m9a126, (*o).nsCols, err)) m9a127 = Parquet_InList (m9a126, (*o).nsCols, err);
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a128 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    { __typeof__(Parquet_InList (m9a128, (*o).usCols, err)) m9a129 = Parquet_InList (m9a128, (*o).usCols, err);
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a130 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    { __typeof__(Parquet_InList (m9a130, (*o).usUtcCols, err)) m9a131 = Parquet_InList (m9a130, (*o).usUtcCols, err);
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err))) m9a132 = (*(m9_sl_UTF8 *) m9_at (names.p, c, names.len, sizeof (m9_sl_UTF8), err));
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    { __typeof__(Parquet_InList (m9a132, (*o).i8Cols, err)) m9a133 = Parquet_InList (m9a132, (*o).i8Cols, err);
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    { __typeof__((*(bool *) m9_at (opt.p, c, opt.len, sizeof (bool), err))) m9a134 = (*(bool *) m9_at (opt.p, c, opt.len, sizeof (bool), err));
+      if (err->exc) { m9ln = 1343; goto L_ret; };
+    Parquet_SchemaElem (pool, meta, meta_pool, m9a124, m9a125, m9a127, m9a129, m9a131, m9a133, m9a134, err);
+    if (err->exc) { m9ln = 1343; goto L_ret; };
     }
     }
     }
@@ -4251,66 +4294,66 @@ static void Parquet_FileMeta (m9_pool *pool, Parquet_Buf *meta, m9_pool *meta_po
     c += 1;
   } }
   Parquet_PI64F (pool, meta, meta_pool, &(last), INT64_C(3), rows, err);
-  if (err->exc) { m9ln = 1333; goto L_ret; };
+  if (err->exc) { m9ln = 1347; goto L_ret; };
   Parquet_PListF (pool, meta, meta_pool, &(last), INT64_C(4), Parquet_CtStruct, ng, err);
-  if (err->exc) { m9ln = 1334; goto L_ret; };
-  { __typeof__(({ __auto_type m9t2 = (*groups).b; int64_t m9t2a = INT64_C(0), m9t2n = (*groups).n; int64_t m9t2o = m9_chk_slice (m9t2a, m9t2n, m9t2.len, err); (__typeof__(m9t2)){ m9t2.p + m9t2o, err->exc ? 0 : m9t2n }; })) m9a134 = ({ __auto_type m9t2 = (*groups).b; int64_t m9t2a = INT64_C(0), m9t2n = (*groups).n; int64_t m9t2o = m9_chk_slice (m9t2a, m9t2n, m9t2.len, err); (__typeof__(m9t2)){ m9t2.p + m9t2o, err->exc ? 0 : m9t2n }; });
-    if (err->exc) { m9ln = 1335; goto L_ret; };
-  Parquet_PBytes (pool, meta, meta_pool, m9a134, err);
-  if (err->exc) { m9ln = 1335; goto L_ret; };
+  if (err->exc) { m9ln = 1348; goto L_ret; };
+  { __typeof__(({ __auto_type m9t2 = (*groups).b; int64_t m9t2a = INT64_C(0), m9t2n = (*groups).n; int64_t m9t2o = m9_chk_slice (m9t2a, m9t2n, m9t2.len, err); (__typeof__(m9t2)){ m9t2.p + m9t2o, err->exc ? 0 : m9t2n }; })) m9a135 = ({ __auto_type m9t2 = (*groups).b; int64_t m9t2a = INT64_C(0), m9t2n = (*groups).n; int64_t m9t2o = m9_chk_slice (m9t2a, m9t2n, m9t2.len, err); (__typeof__(m9t2)){ m9t2.p + m9t2o, err->exc ? 0 : m9t2n }; });
+    if (err->exc) { m9ln = 1349; goto L_ret; };
+  Parquet_PBytes (pool, meta, meta_pool, m9a135, err);
+  if (err->exc) { m9ln = 1349; goto L_ret; };
   }
   if ((((*o).kvK).len != ((*o).kvV).len)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s51, 52 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s51, 52 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1337, m9pn);
+    m9_site (err, 1351, m9pn);
     goto L_ret;
   }
   kvn = ((*o).kvK).len;
   if (withTs) {
     { __typeof__(kvn) m9v = m9_add_i64 (kvn, INT64_C(3), err);
-      if (err->exc) { m9ln = 1340; goto L_ret; };
+      if (err->exc) { m9ln = 1354; goto L_ret; };
       kvn = m9v;
     }
   }
   if ((kvn > INT64_C(0))) {
     Parquet_PListF (pool, meta, meta_pool, &(last), INT64_C(5), Parquet_CtStruct, kvn, err);
-    if (err->exc) { m9ln = 1342; goto L_ret; };
+    if (err->exc) { m9ln = 1356; goto L_ret; };
     if (withTs) {
       { __typeof__(conv) m9v = Frame_TsConv (ts, err);
-        if (err->exc) { m9ln = 1344; goto L_ret; };
+        if (err->exc) { m9ln = 1358; goto L_ret; };
         conv = m9v;
       }
-      { __typeof__(Frame_TsRes (ts, err)) m9a135 = Frame_TsRes (ts, err);
-        if (err->exc) { m9ln = 1345; goto L_ret; };
-      { __typeof__(Parquet_I64Text (m9a135, err)) m9a136 = Parquet_I64Text (m9a135, err);
-        if (err->exc) { m9ln = 1345; goto L_ret; };
-      Parquet_MetaKV (pool, meta, meta_pool, ((m9_sl_UTF8){ (uint8_t *) m9s52, 24 }), m9a136, err);
-      if (err->exc) { m9ln = 1345; goto L_ret; };
+      { __typeof__(Frame_TsRes (ts, err)) m9a136 = Frame_TsRes (ts, err);
+        if (err->exc) { m9ln = 1359; goto L_ret; };
+      { __typeof__(Parquet_I64Text (m9a136, err)) m9a137 = Parquet_I64Text (m9a136, err);
+        if (err->exc) { m9ln = 1359; goto L_ret; };
+      Parquet_MetaKV (pool, meta, meta_pool, ((m9_sl_UTF8){ (uint8_t *) m9s52, 24 }), m9a137, err);
+      if (err->exc) { m9ln = 1359; goto L_ret; };
       }
       }
-      { __typeof__(Frame_ConvName (conv, err)) m9a137 = Frame_ConvName (conv, err);
-        if (err->exc) { m9ln = 1347; goto L_ret; };
-      Parquet_MetaKV (pool, meta, meta_pool, ((m9_sl_UTF8){ (uint8_t *) m9s53, 21 }), m9a137, err);
-      if (err->exc) { m9ln = 1347; goto L_ret; };
+      { __typeof__(Frame_ConvName (conv, err)) m9a138 = Frame_ConvName (conv, err);
+        if (err->exc) { m9ln = 1361; goto L_ret; };
+      Parquet_MetaKV (pool, meta, meta_pool, ((m9_sl_UTF8){ (uint8_t *) m9s53, 21 }), m9a138, err);
+      if (err->exc) { m9ln = 1361; goto L_ret; };
       }
-      { __typeof__(Frame_TsDescr (ts, err)) m9a138 = Frame_TsDescr (ts, err);
-        if (err->exc) { m9ln = 1349; goto L_ret; };
-      Parquet_MetaKV (pool, meta, meta_pool, ((m9_sl_UTF8){ (uint8_t *) m9s54, 11 }), m9a138, err);
-      if (err->exc) { m9ln = 1349; goto L_ret; };
+      { __typeof__(Frame_TsDescr (ts, err)) m9a139 = Frame_TsDescr (ts, err);
+        if (err->exc) { m9ln = 1363; goto L_ret; };
+      Parquet_MetaKV (pool, meta, meta_pool, ((m9_sl_UTF8){ (uint8_t *) m9s54, 11 }), m9a139, err);
+      if (err->exc) { m9ln = 1363; goto L_ret; };
       }
     }
     { __typeof__(i) m9t4to;
     i = INT64_C(0);
     m9t4to = m9_sub_i64 (((*o).kvK).len, INT64_C(1), err);
-    if (err->exc) { m9ln = 1351; goto L_ret; };
+    if (err->exc) { m9ln = 1365; goto L_ret; };
     if (i <= m9t4to) for (;;) {
       M9_YCHK ();
-      { __typeof__((*(m9_sl_UTF8 *) m9_at ((*o).kvK.p, i, (*o).kvK.len, sizeof (m9_sl_UTF8), err))) m9a139 = (*(m9_sl_UTF8 *) m9_at ((*o).kvK.p, i, (*o).kvK.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1352; goto L_ret; };
-      { __typeof__((*(m9_sl_UTF8 *) m9_at ((*o).kvV.p, i, (*o).kvV.len, sizeof (m9_sl_UTF8), err))) m9a140 = (*(m9_sl_UTF8 *) m9_at ((*o).kvV.p, i, (*o).kvV.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1352; goto L_ret; };
-      Parquet_MetaKV (pool, meta, meta_pool, m9a139, m9a140, err);
-      if (err->exc) { m9ln = 1352; goto L_ret; };
+      { __typeof__((*(m9_sl_UTF8 *) m9_at ((*o).kvK.p, i, (*o).kvK.len, sizeof (m9_sl_UTF8), err))) m9a140 = (*(m9_sl_UTF8 *) m9_at ((*o).kvK.p, i, (*o).kvK.len, sizeof (m9_sl_UTF8), err));
+        if (err->exc) { m9ln = 1366; goto L_ret; };
+      { __typeof__((*(m9_sl_UTF8 *) m9_at ((*o).kvV.p, i, (*o).kvV.len, sizeof (m9_sl_UTF8), err))) m9a141 = (*(m9_sl_UTF8 *) m9_at ((*o).kvV.p, i, (*o).kvV.len, sizeof (m9_sl_UTF8), err));
+        if (err->exc) { m9ln = 1366; goto L_ret; };
+      Parquet_MetaKV (pool, meta, meta_pool, m9a140, m9a141, err);
+      if (err->exc) { m9ln = 1366; goto L_ret; };
       }
       }
       if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
@@ -4319,26 +4362,26 @@ static void Parquet_FileMeta (m9_pool *pool, Parquet_Buf *meta, m9_pool *meta_po
   }
   if ((((*o).statCols).len > INT64_C(0))) {
     Parquet_PListF (pool, meta, meta_pool, &(last), INT64_C(7), Parquet_CtStruct, nc, err);
-    if (err->exc) { m9ln = 1358; goto L_ret; };
+    if (err->exc) { m9ln = 1372; goto L_ret; };
     { __typeof__(c) m9t5to;
     c = INT64_C(0);
     m9t5to = m9_sub_i64 (nc, INT64_C(1), err);
-    if (err->exc) { m9ln = 1359; goto L_ret; };
+    if (err->exc) { m9ln = 1373; goto L_ret; };
     if (c <= m9t5to) for (;;) {
       M9_YCHK ();
       l2 = INT64_C(0);
       Parquet_PField (pool, meta, meta_pool, &(l2), INT64_C(1), Parquet_CtStruct, err);
-      if (err->exc) { m9ln = 1361; goto L_ret; };
+      if (err->exc) { m9ln = 1375; goto L_ret; };
       Parquet_P8 (pool, meta, meta_pool, Parquet_CtStop, err);
-      if (err->exc) { m9ln = 1362; goto L_ret; };
+      if (err->exc) { m9ln = 1376; goto L_ret; };
       Parquet_P8 (pool, meta, meta_pool, Parquet_CtStop, err);
-      if (err->exc) { m9ln = 1363; goto L_ret; };
+      if (err->exc) { m9ln = 1377; goto L_ret; };
       if ((uint64_t) m9t5to - (uint64_t) c < (uint64_t) 1) break;
       c += 1;
     } }
   }
   Parquet_P8 (pool, meta, meta_pool, Parquet_CtStop, err);
-  if (err->exc) { m9ln = 1366; goto L_ret; };
+  if (err->exc) { m9ln = 1380; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -4349,7 +4392,7 @@ L_ret: ;
 
 static m9_sl_BYTE Parquet_AnyBytes (m9_pool *pool, Frame_Fr * f, bool withTs, Frame_Ts * ts, Parquet_Options *o, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4366,50 +4409,50 @@ static m9_sl_BYTE Parquet_AnyBytes (m9_pool *pool, Frame_Fr * f, bool withTs, Fr
   int64_t nc = 0; (void) nc;
   int64_t ng = 0; (void) ng;
   { __typeof__(nc) m9v = Parquet_Setup (pool, f, o, &(names), &(kinds), &(opt), &(skips), err);
-    if (err->exc) { m9ln = 1381; goto L_ret; };
+    if (err->exc) { m9ln = 1395; goto L_ret; };
     nc = m9v;
   }
   { __typeof__(out) m9v = Parquet_NewBuf (pool, INT64_C(4096), err);
-    if (err->exc) { m9ln = 1382; goto L_ret; };
+    if (err->exc) { m9ln = 1396; goto L_ret; };
     out = m9v;
   }
-  { __typeof__(Parquet_MagicBytes (err)) m9a141 = Parquet_MagicBytes (err);
-    if (err->exc) { m9ln = 1383; goto L_ret; };
-  Parquet_PBytes (pool, &(out), err->res, m9a141, err);
-  if (err->exc) { m9ln = 1383; goto L_ret; };
+  { __typeof__(Parquet_MagicBytes (err)) m9a142 = Parquet_MagicBytes (err);
+    if (err->exc) { m9ln = 1397; goto L_ret; };
+  Parquet_PBytes (pool, &(out), err->res, m9a142, err);
+  if (err->exc) { m9ln = 1397; goto L_ret; };
   }
   { __typeof__(groups) m9v = Parquet_NewBuf (pool, INT64_C(1024), err);
-    if (err->exc) { m9ln = 1384; goto L_ret; };
+    if (err->exc) { m9ln = 1398; goto L_ret; };
     groups = m9v;
   }
   { __typeof__(ng) m9v = Parquet_EncodeGroups (pool, f, o, names, kinds, opt, skips, nc, INT64_C(0), true, &(out), err->res, &(groups), err->res, err);
-    if (err->exc) { m9ln = 1385; goto L_ret; };
+    if (err->exc) { m9ln = 1399; goto L_ret; };
     ng = m9v;
   }
   { __typeof__(meta) m9v = Parquet_NewBuf (pool, INT64_C(1024), err);
-    if (err->exc) { m9ln = 1386; goto L_ret; };
+    if (err->exc) { m9ln = 1400; goto L_ret; };
     meta = m9v;
   }
-  { __typeof__(Frame_Rows (f, err)) m9a142 = Frame_Rows (f, err);
-    if (err->exc) { m9ln = 1387; goto L_ret; };
-  Parquet_FileMeta (pool, &(meta), err->res, o, names, kinds, opt, nc, m9a142, ng, &(groups), withTs, ts, err);
-  if (err->exc) { m9ln = 1387; goto L_ret; };
+  { __typeof__(Frame_Rows (f, err)) m9a143 = Frame_Rows (f, err);
+    if (err->exc) { m9ln = 1401; goto L_ret; };
+  Parquet_FileMeta (pool, &(meta), err->res, o, names, kinds, opt, nc, m9a143, ng, &(groups), withTs, ts, err);
+  if (err->exc) { m9ln = 1401; goto L_ret; };
   }
-  { __typeof__(({ __auto_type m9t1 = meta.b; int64_t m9t1a = INT64_C(0), m9t1n = meta.n; int64_t m9t1o = m9_chk_slice (m9t1a, m9t1n, m9t1.len, err); (__typeof__(m9t1)){ m9t1.p + m9t1o, err->exc ? 0 : m9t1n }; })) m9a143 = ({ __auto_type m9t1 = meta.b; int64_t m9t1a = INT64_C(0), m9t1n = meta.n; int64_t m9t1o = m9_chk_slice (m9t1a, m9t1n, m9t1.len, err); (__typeof__(m9t1)){ m9t1.p + m9t1o, err->exc ? 0 : m9t1n }; });
-    if (err->exc) { m9ln = 1388; goto L_ret; };
-  Parquet_PBytes (pool, &(out), err->res, m9a143, err);
-  if (err->exc) { m9ln = 1388; goto L_ret; };
+  { __typeof__(({ __auto_type m9t1 = meta.b; int64_t m9t1a = INT64_C(0), m9t1n = meta.n; int64_t m9t1o = m9_chk_slice (m9t1a, m9t1n, m9t1.len, err); (__typeof__(m9t1)){ m9t1.p + m9t1o, err->exc ? 0 : m9t1n }; })) m9a144 = ({ __auto_type m9t1 = meta.b; int64_t m9t1a = INT64_C(0), m9t1n = meta.n; int64_t m9t1o = m9_chk_slice (m9t1a, m9t1n, m9t1.len, err); (__typeof__(m9t1)){ m9t1.p + m9t1o, err->exc ? 0 : m9t1n }; });
+    if (err->exc) { m9ln = 1402; goto L_ret; };
+  Parquet_PBytes (pool, &(out), err->res, m9a144, err);
+  if (err->exc) { m9ln = 1402; goto L_ret; };
   }
   Parquet_PLE (pool, &(out), err->res, meta.n, INT64_C(4), err);
-  if (err->exc) { m9ln = 1389; goto L_ret; };
-  { __typeof__(Parquet_MagicBytes (err)) m9a144 = Parquet_MagicBytes (err);
-    if (err->exc) { m9ln = 1390; goto L_ret; };
-  Parquet_PBytes (pool, &(out), err->res, m9a144, err);
-  if (err->exc) { m9ln = 1390; goto L_ret; };
+  if (err->exc) { m9ln = 1403; goto L_ret; };
+  { __typeof__(Parquet_MagicBytes (err)) m9a145 = Parquet_MagicBytes (err);
+    if (err->exc) { m9ln = 1404; goto L_ret; };
+  Parquet_PBytes (pool, &(out), err->res, m9a145, err);
+  if (err->exc) { m9ln = 1404; goto L_ret; };
   }
   err->res = m9res;
   m9ret = ({ __auto_type m9t2 = out.b; int64_t m9t2a = INT64_C(0), m9t2n = out.n; int64_t m9t2o = m9_chk_slice (m9t2a, m9t2n, m9t2.len, err); (__typeof__(m9t2)){ m9t2.p + m9t2o, err->exc ? 0 : m9t2n }; });
-  if (err->exc) { m9ln = 1391; goto L_ret; };
+  if (err->exc) { m9ln = 1405; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -4421,7 +4464,7 @@ L_ret: ;
 
 static m9_sl_m9_sl_UTF8 Parquet_CopyStrs (m9_pool *pool, m9_sl_m9_sl_UTF8 xs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4431,21 +4474,21 @@ static m9_sl_m9_sl_UTF8 Parquet_CopyStrs (m9_pool *pool, m9_sl_m9_sl_UTF8 xs, m9
   m9_sl_m9_sl_UTF8 ys = {0}; (void) ys;
   int64_t i = 0; (void) i;
   { __typeof__(ys) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), (xs).len, err);
-    if (err->exc) { m9ln = 1401; goto L_ret; };
+    if (err->exc) { m9ln = 1415; goto L_ret; };
     ys = m9v;
   }
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 ((xs).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1402; goto L_ret; };
+  if (err->exc) { m9ln = 1416; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (xs.p, i, xs.len, sizeof (m9_sl_UTF8), err))) m9a145 = (*(m9_sl_UTF8 *) m9_at (xs.p, i, xs.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 1402; goto L_ret; };
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (ys.p, i, ys.len, sizeof (m9_sl_UTF8), err))) m9v = Text_KeepUtf (pool, m9a145, err);
-      if (err->exc) { m9ln = 1402; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (xs.p, i, xs.len, sizeof (m9_sl_UTF8), err))) m9a146 = (*(m9_sl_UTF8 *) m9_at (xs.p, i, xs.len, sizeof (m9_sl_UTF8), err));
+      if (err->exc) { m9ln = 1416; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (ys.p, i, ys.len, sizeof (m9_sl_UTF8), err))) m9v = Text_KeepUtf (pool, m9a146, err);
+      if (err->exc) { m9ln = 1416; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (ys.p, i, ys.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 1402; goto L_ret; };
+      if (err->exc) { m9ln = 1416; goto L_ret; };
     }
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
@@ -4464,7 +4507,7 @@ L_ret: ;
 
 static m9_sl_BYTE Parquet_MagicBytes (m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4473,17 +4516,17 @@ static m9_sl_BYTE Parquet_MagicBytes (m9_state *err)
   m9_sl_BYTE m9ret = {0};
   m9_sl_BYTE m = {0}; (void) m;
   { __typeof__(m) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, err->res, INT64_C(4), err);
-    if (err->exc) { m9ln = 1512; goto L_ret; };
+    if (err->exc) { m9ln = 1526; goto L_ret; };
     m = m9v;
   }
   (*(uint8_t *) m9_at (m.p, INT64_C(0), m.len, sizeof (uint8_t), err)) = INT64_C(80);
-  if (err->exc) { m9ln = 1513; goto L_ret; };
+  if (err->exc) { m9ln = 1527; goto L_ret; };
   (*(uint8_t *) m9_at (m.p, INT64_C(1), m.len, sizeof (uint8_t), err)) = INT64_C(65);
-  if (err->exc) { m9ln = 1513; goto L_ret; };
+  if (err->exc) { m9ln = 1527; goto L_ret; };
   (*(uint8_t *) m9_at (m.p, INT64_C(2), m.len, sizeof (uint8_t), err)) = INT64_C(82);
-  if (err->exc) { m9ln = 1513; goto L_ret; };
+  if (err->exc) { m9ln = 1527; goto L_ret; };
   (*(uint8_t *) m9_at (m.p, INT64_C(3), m.len, sizeof (uint8_t), err)) = INT64_C(49);
-  if (err->exc) { m9ln = 1513; goto L_ret; };
+  if (err->exc) { m9ln = 1527; goto L_ret; };
   err->res = m9res;
   m9ret = m;
   goto L_ret;
@@ -4497,7 +4540,7 @@ L_ret: ;
 
 static Frame_Ts * Parquet_NIL9 (m9_pool *pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -4507,37 +4550,37 @@ static Frame_Ts * Parquet_NIL9 (m9_pool *pool, m9_state *err)
   Frame_Fr * f = NULL; (void) f;
   m9_sl_I64 t = {0}; (void) t;
   { __typeof__(f) m9v = Frame_New (pool, INT64_C(1), err);
-    if (err->exc) { m9ln = 1558; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1572; goto L_hdl_m9t1; };
     f = m9v;
   }
   { __typeof__(t) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 1559; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1573; goto L_hdl_m9t1; };
     t = m9v;
   }
   err->res = m9res;
   m9ret = Frame_NewTs (pool, f, t, INT64_C(1), ((Frame_Conv){ .tag = Frame_Conv_AtStart }), ((m9_sl_UTF8){ NULL, 0 }), err);
-  if (err->exc) { m9ln = 1560; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1574; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Faults_SizeError) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_Overflow);
-    m9_site (err, 1562, m9pn);
+    m9_site (err, 1576, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &Frame_Disorder) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_Overflow);
-    m9_site (err, 1563, m9pn);
+    m9_site (err, 1577, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &Faults_BadArg) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_Overflow);
-    m9_site (err, 1564, m9pn);
+    m9_site (err, 1578, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -4553,7 +4596,7 @@ L_ret: ;
 
 static void Parquet_AddCopy (m9_pool *pool, Frame_Fr * *dst, m9_pool *dst_pool, Frame_Fr * src, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4561,80 +4604,80 @@ static void Parquet_AddCopy (m9_pool *pool, Frame_Fr * *dst, m9_pool *dst_pool, 
   int32_t m9ln = 0; (void) m9ln;
   int64_t k = 0; (void) k;
   { __typeof__(k) m9v = Parquet_KindQ (src, name, err);
-    if (err->exc) { m9ln = 1593; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1607; goto L_hdl_m9t1; };
     k = m9v;
   }
   if ((k == Parquet_KF64)) {
-    { __typeof__(Frame_ColF64 (src, name, err)) m9a146 = Frame_ColF64 (src, name, err);
-      if (err->exc) { m9ln = 1595; goto L_hdl_m9t1; };
-    { __typeof__(Frame_MissF64 (src, name, err)) m9a147 = Frame_MissF64 (src, name, err);
-      if (err->exc) { m9ln = 1595; goto L_hdl_m9t1; };
-    Frame_AddF64 (pool, dst, dst_pool, name, m9a146, m9a147, err);
-    if (err->exc) { m9ln = 1595; goto L_hdl_m9t1; };
+    { __typeof__(Frame_ColF64 (src, name, err)) m9a147 = Frame_ColF64 (src, name, err);
+      if (err->exc) { m9ln = 1609; goto L_hdl_m9t1; };
+    { __typeof__(Frame_MissF64 (src, name, err)) m9a148 = Frame_MissF64 (src, name, err);
+      if (err->exc) { m9ln = 1609; goto L_hdl_m9t1; };
+    Frame_AddF64 (pool, dst, m9_pool_of ((const void *) ((*dst)), dst_pool), name, m9a147, m9a148, err);
+    if (err->exc) { m9ln = 1609; goto L_hdl_m9t1; };
     }
     }
   } else {
     if ((k == Parquet_KF32)) {
-      { __typeof__(Frame_ColF32 (src, name, err)) m9a148 = Frame_ColF32 (src, name, err);
-        if (err->exc) { m9ln = 1598; goto L_hdl_m9t1; };
-      { __typeof__(Frame_MissF32 (src, name, err)) m9a149 = Frame_MissF32 (src, name, err);
-        if (err->exc) { m9ln = 1598; goto L_hdl_m9t1; };
-      Frame_AddF32 (pool, dst, dst_pool, name, m9a148, m9a149, err);
-      if (err->exc) { m9ln = 1598; goto L_hdl_m9t1; };
+      { __typeof__(Frame_ColF32 (src, name, err)) m9a149 = Frame_ColF32 (src, name, err);
+        if (err->exc) { m9ln = 1612; goto L_hdl_m9t1; };
+      { __typeof__(Frame_MissF32 (src, name, err)) m9a150 = Frame_MissF32 (src, name, err);
+        if (err->exc) { m9ln = 1612; goto L_hdl_m9t1; };
+      Frame_AddF32 (pool, dst, m9_pool_of ((const void *) ((*dst)), dst_pool), name, m9a149, m9a150, err);
+      if (err->exc) { m9ln = 1612; goto L_hdl_m9t1; };
       }
       }
   } else {
     if ((k == Parquet_KI64)) {
-      { __typeof__(Frame_ColI64 (src, name, err)) m9a150 = Frame_ColI64 (src, name, err);
-        if (err->exc) { m9ln = 1601; goto L_hdl_m9t1; };
-      { __typeof__(Frame_MissI64 (src, name, err)) m9a151 = Frame_MissI64 (src, name, err);
-        if (err->exc) { m9ln = 1601; goto L_hdl_m9t1; };
-      Frame_AddI64 (pool, dst, dst_pool, name, m9a150, m9a151, err);
-      if (err->exc) { m9ln = 1601; goto L_hdl_m9t1; };
+      { __typeof__(Frame_ColI64 (src, name, err)) m9a151 = Frame_ColI64 (src, name, err);
+        if (err->exc) { m9ln = 1615; goto L_hdl_m9t1; };
+      { __typeof__(Frame_MissI64 (src, name, err)) m9a152 = Frame_MissI64 (src, name, err);
+        if (err->exc) { m9ln = 1615; goto L_hdl_m9t1; };
+      Frame_AddI64 (pool, dst, m9_pool_of ((const void *) ((*dst)), dst_pool), name, m9a151, m9a152, err);
+      if (err->exc) { m9ln = 1615; goto L_hdl_m9t1; };
       }
       }
   } else {
     if ((k == Parquet_KI32)) {
-      { __typeof__(Frame_ColI32 (src, name, err)) m9a152 = Frame_ColI32 (src, name, err);
-        if (err->exc) { m9ln = 1604; goto L_hdl_m9t1; };
-      { __typeof__(Frame_MissI32 (src, name, err)) m9a153 = Frame_MissI32 (src, name, err);
-        if (err->exc) { m9ln = 1604; goto L_hdl_m9t1; };
-      Frame_AddI32 (pool, dst, dst_pool, name, m9a152, m9a153, err);
-      if (err->exc) { m9ln = 1604; goto L_hdl_m9t1; };
+      { __typeof__(Frame_ColI32 (src, name, err)) m9a153 = Frame_ColI32 (src, name, err);
+        if (err->exc) { m9ln = 1618; goto L_hdl_m9t1; };
+      { __typeof__(Frame_MissI32 (src, name, err)) m9a154 = Frame_MissI32 (src, name, err);
+        if (err->exc) { m9ln = 1618; goto L_hdl_m9t1; };
+      Frame_AddI32 (pool, dst, m9_pool_of ((const void *) ((*dst)), dst_pool), name, m9a153, m9a154, err);
+      if (err->exc) { m9ln = 1618; goto L_hdl_m9t1; };
       }
       }
   } else {
     if ((k == Parquet_KI16)) {
-      { __typeof__(Frame_ColI16 (src, name, err)) m9a154 = Frame_ColI16 (src, name, err);
-        if (err->exc) { m9ln = 1607; goto L_hdl_m9t1; };
-      { __typeof__(Frame_MissI16 (src, name, err)) m9a155 = Frame_MissI16 (src, name, err);
-        if (err->exc) { m9ln = 1607; goto L_hdl_m9t1; };
-      Frame_AddI16 (pool, dst, dst_pool, name, m9a154, m9a155, err);
-      if (err->exc) { m9ln = 1607; goto L_hdl_m9t1; };
+      { __typeof__(Frame_ColI16 (src, name, err)) m9a155 = Frame_ColI16 (src, name, err);
+        if (err->exc) { m9ln = 1621; goto L_hdl_m9t1; };
+      { __typeof__(Frame_MissI16 (src, name, err)) m9a156 = Frame_MissI16 (src, name, err);
+        if (err->exc) { m9ln = 1621; goto L_hdl_m9t1; };
+      Frame_AddI16 (pool, dst, m9_pool_of ((const void *) ((*dst)), dst_pool), name, m9a155, m9a156, err);
+      if (err->exc) { m9ln = 1621; goto L_hdl_m9t1; };
       }
       }
   } else {
     if ((k == Parquet_KByte)) {
-      { __typeof__(Frame_ColBytes (src, name, err)) m9a156 = Frame_ColBytes (src, name, err);
-        if (err->exc) { m9ln = 1610; goto L_hdl_m9t1; };
-      { __typeof__(Frame_MissByte (src, name, err)) m9a157 = Frame_MissByte (src, name, err);
-        if (err->exc) { m9ln = 1610; goto L_hdl_m9t1; };
-      Frame_AddBytes (pool, dst, dst_pool, name, m9a156, m9a157, err);
-      if (err->exc) { m9ln = 1610; goto L_hdl_m9t1; };
+      { __typeof__(Frame_ColBytes (src, name, err)) m9a157 = Frame_ColBytes (src, name, err);
+        if (err->exc) { m9ln = 1624; goto L_hdl_m9t1; };
+      { __typeof__(Frame_MissByte (src, name, err)) m9a158 = Frame_MissByte (src, name, err);
+        if (err->exc) { m9ln = 1624; goto L_hdl_m9t1; };
+      Frame_AddBytes (pool, dst, m9_pool_of ((const void *) ((*dst)), dst_pool), name, m9a157, m9a158, err);
+      if (err->exc) { m9ln = 1624; goto L_hdl_m9t1; };
       }
       }
   } else {
     if ((k == Parquet_KBool)) {
-      { __typeof__(Frame_ColBools (src, name, err)) m9a158 = Frame_ColBools (src, name, err);
-        if (err->exc) { m9ln = 1613; goto L_hdl_m9t1; };
-      Frame_AddBools (pool, dst, dst_pool, name, m9a158, err);
-      if (err->exc) { m9ln = 1613; goto L_hdl_m9t1; };
+      { __typeof__(Frame_ColBools (src, name, err)) m9a159 = Frame_ColBools (src, name, err);
+        if (err->exc) { m9ln = 1627; goto L_hdl_m9t1; };
+      Frame_AddBools (pool, dst, m9_pool_of ((const void *) ((*dst)), dst_pool), name, m9a159, err);
+      if (err->exc) { m9ln = 1627; goto L_hdl_m9t1; };
       }
   } else {
-    { __typeof__(Frame_ColStrs (src, name, err)) m9a159 = Frame_ColStrs (src, name, err);
-      if (err->exc) { m9ln = 1615; goto L_hdl_m9t1; };
-    Frame_AddStrs (pool, dst, dst_pool, name, m9a159, err);
-    if (err->exc) { m9ln = 1615; goto L_hdl_m9t1; };
+    { __typeof__(Frame_ColStrs (src, name, err)) m9a160 = Frame_ColStrs (src, name, err);
+      if (err->exc) { m9ln = 1629; goto L_hdl_m9t1; };
+    Frame_AddStrs (pool, dst, m9_pool_of ((const void *) ((*dst)), dst_pool), name, m9a160, err);
+    if (err->exc) { m9ln = 1629; goto L_hdl_m9t1; };
     }
   } } } } } } }
   goto L_dn_m9t2;
@@ -4643,7 +4686,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s55, 25 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s55, 25 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1618, m9pn);
+    m9_site (err, 1632, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -4651,7 +4694,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s56, 29 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s56, 29 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1619, m9pn);
+    m9_site (err, 1633, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -4667,7 +4710,7 @@ L_ret: ;
 
 static int64_t Parquet_KindQ (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4676,7 +4719,7 @@ static int64_t Parquet_KindQ (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   int64_t m9ret = 0;
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 1626; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1640; goto L_hdl_m9t1; };
     c = m9v;
   }
   { __typeof__(c.data) m9t3 = c.data;
@@ -4743,7 +4786,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s57, 25 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s57, 25 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1638, m9pn);
+    m9_site (err, 1652, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -4758,7 +4801,7 @@ L_ret: ;
 
 static int64_t Parquet_R8 (Parquet_Rd *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4768,16 +4811,16 @@ static int64_t Parquet_R8 (Parquet_Rd *r, m9_pool *r_pool, m9_state *err)
   if (((*r).at >= ((*r).b).len)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s58, 18 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s58, 18 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1651, m9pn);
+    m9_site (err, 1665, m9pn);
     goto L_ret;
   }
   { __typeof__((*r).at) m9v = m9_add_i64 ((*r).at, INT64_C(1), err);
-    if (err->exc) { m9ln = 1652; goto L_ret; };
+    if (err->exc) { m9ln = 1666; goto L_ret; };
     (*r).at = m9v;
   }
   err->res = m9res;
   m9ret = (int64_t)((*(uint8_t *) m9_at ((*r).b.p, m9_sub_i64 ((*r).at, INT64_C(1), err), (*r).b.len, sizeof (uint8_t), err)));
-  if (err->exc) { m9ln = 1653; goto L_ret; };
+  if (err->exc) { m9ln = 1667; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -4789,7 +4832,7 @@ L_ret: ;
 
 static int64_t Parquet_RVar (Parquet_Rd *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4802,27 +4845,27 @@ static int64_t Parquet_RVar (Parquet_Rd *r, m9_pool *r_pool, m9_state *err)
   v = INT64_C(0);
   m = INT64_C(1);
   { __typeof__(b) m9v = Parquet_R8 (r, r_pool, err);
-    if (err->exc) { m9ln = 1661; goto L_ret; };
+    if (err->exc) { m9ln = 1675; goto L_ret; };
     b = m9v;
   }
   for (;;) {
     if (!((b >= INT64_C(128)))) break;
     { __typeof__(v) m9v = m9_add_i64 (v, m9_mul_i64 ((m9_sub_i64 (b, INT64_C(128), err)), m, err), err);
-      if (err->exc) { m9ln = 1663; goto L_ret; };
+      if (err->exc) { m9ln = 1677; goto L_ret; };
       v = m9v;
     }
     { __typeof__(m) m9v = m9_mul_i64 (m, INT64_C(128), err);
-      if (err->exc) { m9ln = 1664; goto L_ret; };
+      if (err->exc) { m9ln = 1678; goto L_ret; };
       m = m9v;
     }
     { __typeof__(b) m9v = Parquet_R8 (r, r_pool, err);
-      if (err->exc) { m9ln = 1665; goto L_ret; };
+      if (err->exc) { m9ln = 1679; goto L_ret; };
       b = m9v;
     }
   }
   err->res = m9res;
   m9ret = m9_add_i64 (v, m9_mul_i64 (b, m, err), err);
-  if (err->exc) { m9ln = 1667; goto L_ret; };
+  if (err->exc) { m9ln = 1681; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -4834,7 +4877,7 @@ L_ret: ;
 
 static int64_t Parquet_RZig (Parquet_Rd *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4843,20 +4886,20 @@ static int64_t Parquet_RZig (Parquet_Rd *r, m9_pool *r_pool, m9_state *err)
   int64_t m9ret = 0;
   int64_t k = 0; (void) k;
   { __typeof__(k) m9v = Parquet_RVar (r, r_pool, err);
-    if (err->exc) { m9ln = 1673; goto L_ret; };
+    if (err->exc) { m9ln = 1687; goto L_ret; };
     k = m9v;
   }
   bool m9t1 = (m9_mod_i64 (k, INT64_C(2), err) == INT64_C(0));
-  if (err->exc) { m9ln = 1674; goto L_ret; };
+  if (err->exc) { m9ln = 1688; goto L_ret; };
   if (m9t1) {
     err->res = m9res;
     m9ret = m9_div_i64 (k, INT64_C(2), err);
-    if (err->exc) { m9ln = 1674; goto L_ret; };
+    if (err->exc) { m9ln = 1688; goto L_ret; };
     goto L_ret;
   }
   err->res = m9res;
   m9ret = m9_sub_i64 (m9_neg_i64 ((m9_div_i64 (k, INT64_C(2), err)), err), INT64_C(1), err);
-  if (err->exc) { m9ln = 1675; goto L_ret; };
+  if (err->exc) { m9ln = 1689; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -4868,22 +4911,22 @@ L_ret: ;
 
 static void Parquet_RSkipBytes (Parquet_Rd *r, m9_pool *r_pool, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.RSkipBytes"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9t1 = (m9_add_i64 ((*r).at, k, err) > ((*r).b).len);
-  if (err->exc) { m9ln = 1680; goto L_ret; };
+  if (err->exc) { m9ln = 1694; goto L_ret; };
   if (m9t1) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s59, 18 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s59, 18 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1680, m9pn);
+    m9_site (err, 1694, m9pn);
     goto L_ret;
   }
   { __typeof__((*r).at) m9v = m9_add_i64 ((*r).at, k, err);
-    if (err->exc) { m9ln = 1681; goto L_ret; };
+    if (err->exc) { m9ln = 1695; goto L_ret; };
     (*r).at = m9v;
   }
 L_ret: ;
@@ -4896,7 +4939,7 @@ L_ret: ;
 
 static void Parquet_RSkip (Parquet_Rd *r, m9_pool *r_pool, int64_t ct, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4911,42 +4954,42 @@ static void Parquet_RSkip (Parquet_Rd *r, m9_pool *r_pool, int64_t ct, m9_state 
   } else {
     if ((ct == Parquet_CtByte)) {
       Parquet_RSkipBytes (r, r_pool, INT64_C(1), err);
-      if (err->exc) { m9ln = 1691; goto L_ret; };
+      if (err->exc) { m9ln = 1705; goto L_ret; };
   } else {
     if ((((ct == Parquet_CtI16) || (ct == Parquet_CtI32)) || (ct == Parquet_CtI64))) {
       { __typeof__(n) m9v = Parquet_RVar (r, r_pool, err);
-        if (err->exc) { m9ln = 1693; goto L_ret; };
+        if (err->exc) { m9ln = 1707; goto L_ret; };
         n = m9v;
       }
   } else {
     if ((ct == Parquet_CtDouble)) {
       Parquet_RSkipBytes (r, r_pool, INT64_C(8), err);
-      if (err->exc) { m9ln = 1695; goto L_ret; };
+      if (err->exc) { m9ln = 1709; goto L_ret; };
   } else {
     if ((ct == Parquet_CtBinary)) {
       { __typeof__(n) m9v = Parquet_RVar (r, r_pool, err);
-        if (err->exc) { m9ln = 1697; goto L_ret; };
+        if (err->exc) { m9ln = 1711; goto L_ret; };
         n = m9v;
       }
       Parquet_RSkipBytes (r, r_pool, n, err);
-      if (err->exc) { m9ln = 1698; goto L_ret; };
+      if (err->exc) { m9ln = 1712; goto L_ret; };
   } else {
     if (((ct == Parquet_CtList) || (ct == Parquet_CtSet))) {
       { __typeof__(hdr) m9v = Parquet_R8 (r, r_pool, err);
-        if (err->exc) { m9ln = 1700; goto L_ret; };
+        if (err->exc) { m9ln = 1714; goto L_ret; };
         hdr = m9v;
       }
       { __typeof__(n) m9v = m9_div_i64 (hdr, INT64_C(16), err);
-        if (err->exc) { m9ln = 1701; goto L_ret; };
+        if (err->exc) { m9ln = 1715; goto L_ret; };
         n = m9v;
       }
       { __typeof__(et) m9v = m9_mod_i64 (hdr, INT64_C(16), err);
-        if (err->exc) { m9ln = 1702; goto L_ret; };
+        if (err->exc) { m9ln = 1716; goto L_ret; };
         et = m9v;
       }
       if ((n == INT64_C(15))) {
         { __typeof__(n) m9v = Parquet_RVar (r, r_pool, err);
-          if (err->exc) { m9ln = 1703; goto L_ret; };
+          if (err->exc) { m9ln = 1717; goto L_ret; };
           n = m9v;
         }
       }
@@ -4956,18 +4999,18 @@ static void Parquet_RSkip (Parquet_Rd *r, m9_pool *r_pool, int64_t ct, m9_state 
       if (i <= m9t1to) for (;;) {
         M9_YCHK ();
         Parquet_RSkip (r, r_pool, et, err);
-        if (err->exc) { m9ln = 1705; goto L_ret; };
+        if (err->exc) { m9ln = 1719; goto L_ret; };
         if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
   } else {
     if ((ct == Parquet_CtStruct)) {
       Parquet_RSkipStruct (r, r_pool, err);
-      if (err->exc) { m9ln = 1708; goto L_ret; };
+      if (err->exc) { m9ln = 1722; goto L_ret; };
   } else {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s60, 23 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s60, 23 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1710, m9pn);
+    m9_site (err, 1724, m9pn);
     goto L_ret;
   } } } } } } }
 L_ret: ;
@@ -4980,7 +5023,7 @@ L_ret: ;
 
 static void Parquet_RSkipStruct (Parquet_Rd *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -4991,30 +5034,30 @@ static void Parquet_RSkipStruct (Parquet_Rd *r, m9_pool *r_pool, m9_state *err)
   int64_t delta = 0; (void) delta;
   int64_t dummy = 0; (void) dummy;
   { __typeof__(b) m9v = Parquet_R8 (r, r_pool, err);
-    if (err->exc) { m9ln = 1717; goto L_ret; };
+    if (err->exc) { m9ln = 1731; goto L_ret; };
     b = m9v;
   }
   for (;;) {
     if (!((b != Parquet_CtStop))) break;
     M9_YCHK ();
     { __typeof__(delta) m9v = m9_div_i64 (b, INT64_C(16), err);
-      if (err->exc) { m9ln = 1719; goto L_ret; };
+      if (err->exc) { m9ln = 1733; goto L_ret; };
       delta = m9v;
     }
     { __typeof__(ct) m9v = m9_mod_i64 (b, INT64_C(16), err);
-      if (err->exc) { m9ln = 1720; goto L_ret; };
+      if (err->exc) { m9ln = 1734; goto L_ret; };
       ct = m9v;
     }
     if ((delta == INT64_C(0))) {
       { __typeof__(dummy) m9v = Parquet_RZig (r, r_pool, err);
-        if (err->exc) { m9ln = 1722; goto L_ret; };
+        if (err->exc) { m9ln = 1736; goto L_ret; };
         dummy = m9v;
       }
     }
     Parquet_RSkip (r, r_pool, ct, err);
-    if (err->exc) { m9ln = 1724; goto L_ret; };
+    if (err->exc) { m9ln = 1738; goto L_ret; };
     { __typeof__(b) m9v = Parquet_R8 (r, r_pool, err);
-      if (err->exc) { m9ln = 1725; goto L_ret; };
+      if (err->exc) { m9ln = 1739; goto L_ret; };
       b = m9v;
     }
   }
@@ -5028,7 +5071,7 @@ L_ret: ;
 
 static bool Parquet_RField (Parquet_Rd *r, m9_pool *r_pool, int64_t *last, int64_t *id, int64_t *ct, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5038,7 +5081,7 @@ static bool Parquet_RField (Parquet_Rd *r, m9_pool *r_pool, int64_t *last, int64
   int64_t b = 0; (void) b;
   int64_t delta = 0; (void) delta;
   { __typeof__(b) m9v = Parquet_R8 (r, r_pool, err);
-    if (err->exc) { m9ln = 1734; goto L_ret; };
+    if (err->exc) { m9ln = 1748; goto L_ret; };
     b = m9v;
   }
   if ((b == Parquet_CtStop)) {
@@ -5047,21 +5090,21 @@ static bool Parquet_RField (Parquet_Rd *r, m9_pool *r_pool, int64_t *last, int64
     goto L_ret;
   }
   { __typeof__(delta) m9v = m9_div_i64 (b, INT64_C(16), err);
-    if (err->exc) { m9ln = 1736; goto L_ret; };
+    if (err->exc) { m9ln = 1750; goto L_ret; };
     delta = m9v;
   }
   { __typeof__((*ct)) m9v = m9_mod_i64 (b, INT64_C(16), err);
-    if (err->exc) { m9ln = 1737; goto L_ret; };
+    if (err->exc) { m9ln = 1751; goto L_ret; };
     (*ct) = m9v;
   }
   if ((delta == INT64_C(0))) {
     { __typeof__((*id)) m9v = Parquet_RZig (r, r_pool, err);
-      if (err->exc) { m9ln = 1739; goto L_ret; };
+      if (err->exc) { m9ln = 1753; goto L_ret; };
       (*id) = m9v;
     }
   } else {
     { __typeof__((*id)) m9v = m9_add_i64 ((*last), delta, err);
-      if (err->exc) { m9ln = 1741; goto L_ret; };
+      if (err->exc) { m9ln = 1755; goto L_ret; };
       (*id) = m9v;
     }
   }
@@ -5079,7 +5122,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Parquet_RStr (m9_pool *pool, Parquet_Rd *r, m9_pool *r_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5090,23 +5133,23 @@ static m9_sl_UTF8 Parquet_RStr (m9_pool *pool, Parquet_Rd *r, m9_pool *r_pool, m
   int64_t i = 0; (void) i;
   m9_sl_UTF8 s = {0}; (void) s;
   { __typeof__(n) m9v = Parquet_RVar (r, r_pool, err);
-    if (err->exc) { m9ln = 1753; goto L_ret; };
+    if (err->exc) { m9ln = 1767; goto L_ret; };
     n = m9v;
   }
   bool m9t1 = (m9_add_i64 ((*r).at, n, err) > ((*r).b).len);
-  if (err->exc) { m9ln = 1754; goto L_ret; };
+  if (err->exc) { m9ln = 1768; goto L_ret; };
   if (m9t1) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s61, 16 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s61, 16 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1754, m9pn);
+    m9_site (err, 1768, m9pn);
     goto L_ret;
   }
   { __typeof__(s) m9v = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t3 = (*r).b; int64_t m9t3a = (*r).at, m9t3n = n; int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; }), err);
-    if (err->exc) { m9ln = 1755; goto L_ret; };
+    if (err->exc) { m9ln = 1769; goto L_ret; };
     s = m9v;
   }
   { __typeof__((*r).at) m9v = m9_add_i64 ((*r).at, n, err);
-    if (err->exc) { m9ln = 1756; goto L_ret; };
+    if (err->exc) { m9ln = 1770; goto L_ret; };
     (*r).at = m9v;
   }
   err->res = m9res;
@@ -5123,7 +5166,7 @@ L_ret: ;
 
 static void Parquet_ReadSchema (m9_pool *pool, Parquet_Rd *r, m9_pool *r_pool, Parquet_Footing *m, m9_pool *m_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5140,29 +5183,29 @@ static void Parquet_ReadSchema (m9_pool *pool, Parquet_Rd *r, m9_pool *r_pool, P
   bool first = false; (void) first;
   Parquet_ColInfo ci = {0}; (void) ci;
   { __typeof__(hdr) m9v = Parquet_R8 (r, r_pool, err);
-    if (err->exc) { m9ln = 1767; goto L_ret; };
+    if (err->exc) { m9ln = 1781; goto L_ret; };
     hdr = m9v;
   }
   { __typeof__(n) m9v = m9_div_i64 (hdr, INT64_C(16), err);
-    if (err->exc) { m9ln = 1768; goto L_ret; };
+    if (err->exc) { m9ln = 1782; goto L_ret; };
     n = m9v;
   }
   if ((n == INT64_C(15))) {
     { __typeof__(n) m9v = Parquet_RVar (r, r_pool, err);
-      if (err->exc) { m9ln = 1769; goto L_ret; };
+      if (err->exc) { m9ln = 1783; goto L_ret; };
       n = m9v;
     }
   }
   bool m9t1 = (m9_mod_i64 (hdr, INT64_C(16), err) != Parquet_CtStruct);
-  if (err->exc) { m9ln = 1770; goto L_ret; };
+  if (err->exc) { m9ln = 1784; goto L_ret; };
   if (m9t1) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s62, 12 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s62, 12 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1770, m9pn);
+    m9_site (err, 1784, m9pn);
     goto L_ret;
   }
   { __typeof__((*m).cols) m9v = M9_POOL_SL (m9_sl_Parquet_ColInfo, Parquet_ColInfo, &((*pool)), n, err);
-    if (err->exc) { m9ln = 1771; goto L_ret; };
+    if (err->exc) { m9ln = 1785; goto L_ret; };
     (*m).cols = m9v;
   }
   (*m).ncols = INT64_C(0);
@@ -5174,11 +5217,11 @@ static void Parquet_ReadSchema (m9_pool *pool, Parquet_Rd *r, m9_pool *r_pool, P
     M9_YCHK ();
     ci.name = ((m9_sl_UTF8){ NULL, 0 });
     { __typeof__(ci.phys) m9v = m9_neg_i64 (INT64_C(1), err);
-      if (err->exc) { m9ln = 1776; goto L_ret; };
+      if (err->exc) { m9ln = 1790; goto L_ret; };
       ci.phys = m9v;
     }
     { __typeof__(ci.conv) m9v = m9_neg_i64 (INT64_C(1), err);
-      if (err->exc) { m9ln = 1777; goto L_ret; };
+      if (err->exc) { m9ln = 1791; goto L_ret; };
       ci.conv = m9v;
     }
     ci.optional = false;
@@ -5187,42 +5230,42 @@ static void Parquet_ReadSchema (m9_pool *pool, Parquet_Rd *r, m9_pool *r_pool, P
     last = INT64_C(0);
     for (;;) {
       bool m9t4 = Parquet_RField (r, r_pool, &(last), &(id), &(ct), err);
-      if (err->exc) { m9ln = 1782; goto L_ret; };
+      if (err->exc) { m9ln = 1796; goto L_ret; };
       if (!(m9t4)) break;
       M9_YCHK ();
       if (((id == INT64_C(1)) && (ct == Parquet_CtI32))) {
         { __typeof__(ci.phys) m9v = Parquet_RZig (r, r_pool, err);
-          if (err->exc) { m9ln = 1784; goto L_ret; };
+          if (err->exc) { m9ln = 1798; goto L_ret; };
           ci.phys = m9v;
         }
       } else {
         if (((id == INT64_C(3)) && (ct == Parquet_CtI32))) {
           { __typeof__(rep) m9v = Parquet_RZig (r, r_pool, err);
-            if (err->exc) { m9ln = 1786; goto L_ret; };
+            if (err->exc) { m9ln = 1800; goto L_ret; };
             rep = m9v;
           }
           ci.optional = (rep == INT64_C(1));
       } else {
         if (((id == INT64_C(4)) && (ct == Parquet_CtBinary))) {
           { __typeof__(ci.name) m9v = Parquet_RStr (pool, r, r_pool, err);
-            if (err->exc) { m9ln = 1789; goto L_ret; };
+            if (err->exc) { m9ln = 1803; goto L_ret; };
             ci.name = m9v;
           }
       } else {
         if (((id == INT64_C(5)) && (ct == Parquet_CtI32))) {
           { __typeof__(children) m9v = Parquet_RZig (r, r_pool, err);
-            if (err->exc) { m9ln = 1791; goto L_ret; };
+            if (err->exc) { m9ln = 1805; goto L_ret; };
             children = m9v;
           }
       } else {
         if (((id == INT64_C(6)) && (ct == Parquet_CtI32))) {
           { __typeof__(ci.conv) m9v = Parquet_RZig (r, r_pool, err);
-            if (err->exc) { m9ln = 1793; goto L_ret; };
+            if (err->exc) { m9ln = 1807; goto L_ret; };
             ci.conv = m9v;
           }
       } else {
         Parquet_RSkip (r, r_pool, ct, err);
-        if (err->exc) { m9ln = 1795; goto L_ret; };
+        if (err->exc) { m9ln = 1809; goto L_ret; };
       } } } } }
     }
     if (first) {
@@ -5231,19 +5274,19 @@ static void Parquet_ReadSchema (m9_pool *pool, Parquet_Rd *r, m9_pool *r_pool, P
       if ((children > INT64_C(0))) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s63, 13 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s63, 13 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 1802, m9pn);
+        m9_site (err, 1816, m9pn);
         goto L_ret;
       }
       if ((rep == INT64_C(2))) {
         { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s64, 19 }), ci.name, err)) m9t6 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s64, 19 }), ci.name, err); err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 1803, m9pn);
+        m9_site (err, 1817, m9pn);
         goto L_ret;
       }
       (*(Parquet_ColInfo *) m9_at ((*m).cols.p, (*m).ncols, (*m).cols.len, sizeof (Parquet_ColInfo), err)) = ci;
-      if (err->exc) { m9ln = 1804; goto L_ret; };
+      if (err->exc) { m9ln = 1818; goto L_ret; };
       { __typeof__((*m).ncols) m9v = m9_add_i64 ((*m).ncols, INT64_C(1), err);
-        if (err->exc) { m9ln = 1805; goto L_ret; };
+        if (err->exc) { m9ln = 1819; goto L_ret; };
         (*m).ncols = m9v;
       }
     }
@@ -5264,7 +5307,7 @@ L_ret: ;
 
 static Parquet_Footing Parquet_ReadMeta (m9_pool *pool, m9_sl_BYTE whole, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5284,123 +5327,123 @@ static Parquet_Footing Parquet_ReadMeta (m9_pool *pool, m9_sl_BYTE whole, m9_sta
   if (((whole).len < INT64_C(12))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s65, 18 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s65, 18 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1818, m9pn);
+    m9_site (err, 1832, m9pn);
     goto L_ret;
   }
   bool m9t2 = (!((((((int64_t)((*(uint8_t *) m9_at (whole.p, INT64_C(0), whole.len, sizeof (uint8_t), err))) == INT64_C(80)) && ((int64_t)((*(uint8_t *) m9_at (whole.p, INT64_C(1), whole.len, sizeof (uint8_t), err))) == INT64_C(65))) && ((int64_t)((*(uint8_t *) m9_at (whole.p, INT64_C(2), whole.len, sizeof (uint8_t), err))) == INT64_C(82))) && ((int64_t)((*(uint8_t *) m9_at (whole.p, INT64_C(3), whole.len, sizeof (uint8_t), err))) == INT64_C(49)))));
-  if (err->exc) { m9ln = 1819; goto L_ret; };
+  if (err->exc) { m9ln = 1833; goto L_ret; };
   if (m9t2) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s66, 18 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s66, 18 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1821, m9pn);
+    m9_site (err, 1835, m9pn);
     goto L_ret;
   }
   { __typeof__(mlen) m9v = m9_add_i64 (m9_add_i64 (m9_add_i64 ((int64_t)((*(uint8_t *) m9_at (whole.p, m9_sub_i64 ((whole).len, INT64_C(8), err), whole.len, sizeof (uint8_t), err))), m9_mul_i64 (INT64_C(256), (int64_t)((*(uint8_t *) m9_at (whole.p, m9_sub_i64 ((whole).len, INT64_C(7), err), whole.len, sizeof (uint8_t), err))), err), err), m9_mul_i64 (INT64_C(65536), (int64_t)((*(uint8_t *) m9_at (whole.p, m9_sub_i64 ((whole).len, INT64_C(6), err), whole.len, sizeof (uint8_t), err))), err), err), m9_mul_i64 (INT64_C(16777216), (int64_t)((*(uint8_t *) m9_at (whole.p, m9_sub_i64 ((whole).len, INT64_C(5), err), whole.len, sizeof (uint8_t), err))), err), err);
-    if (err->exc) { m9ln = 1823; goto L_ret; };
+    if (err->exc) { m9ln = 1837; goto L_ret; };
     mlen = m9v;
   }
   bool m9t4 = (mlen > m9_sub_i64 ((whole).len, INT64_C(12), err));
-  if (err->exc) { m9ln = 1827; goto L_ret; };
+  if (err->exc) { m9ln = 1841; goto L_ret; };
   if (m9t4) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s67, 18 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s67, 18 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1827, m9pn);
+    m9_site (err, 1841, m9pn);
     goto L_ret;
   }
   { __typeof__(r.b) m9v = ({ __auto_type m9t6 = whole; int64_t m9t6a = m9_sub_i64 (m9_sub_i64 ((whole).len, INT64_C(8), err), mlen, err), m9t6n = mlen; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, m9t6.len, err); (__typeof__(m9t6)){ m9t6.p + m9t6o, err->exc ? 0 : m9t6n }; });
-    if (err->exc) { m9ln = 1828; goto L_ret; };
+    if (err->exc) { m9ln = 1842; goto L_ret; };
     r.b = m9v;
   }
   r.at = INT64_C(0);
   m.rows = INT64_C(0);
   m.ncols = INT64_C(0);
   { __typeof__(m.cols) m9v = M9_POOL_SL (m9_sl_Parquet_ColInfo, Parquet_ColInfo, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 1832; goto L_ret; };
+    if (err->exc) { m9ln = 1846; goto L_ret; };
     m.cols = m9v;
   }
   m.ngroups = INT64_C(0);
   { __typeof__(m.chunks) m9v = M9_POOL_SL (m9_sl_Parquet_Chunk, Parquet_Chunk, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 1834; goto L_ret; };
+    if (err->exc) { m9ln = 1848; goto L_ret; };
     m.chunks = m9v;
   }
   m.nkv = INT64_C(0);
   { __typeof__(m.kvKeys) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 1836; goto L_ret; };
+    if (err->exc) { m9ln = 1850; goto L_ret; };
     m.kvKeys = m9v;
   }
   { __typeof__(m.kvVals) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 1837; goto L_ret; };
+    if (err->exc) { m9ln = 1851; goto L_ret; };
     m.kvVals = m9v;
   }
   last = INT64_C(0);
   for (;;) {
     bool m9t7 = Parquet_RField (&(r), err->res, &(last), &(id), &(ct), err);
-    if (err->exc) { m9ln = 1839; goto L_ret; };
+    if (err->exc) { m9ln = 1853; goto L_ret; };
     if (!(m9t7)) break;
     M9_YCHK ();
     if (((id == INT64_C(2)) && (ct == Parquet_CtList))) {
       Parquet_ReadSchema (pool, &(r), err->res, &(m), err->res, err);
-      if (err->exc) { m9ln = 1841; goto L_ret; };
+      if (err->exc) { m9ln = 1855; goto L_ret; };
     } else {
       if (((id == INT64_C(3)) && (ct == Parquet_CtI64))) {
         { __typeof__(m.rows) m9v = Parquet_RZig (&(r), err->res, err);
-          if (err->exc) { m9ln = 1843; goto L_ret; };
+          if (err->exc) { m9ln = 1857; goto L_ret; };
           m.rows = m9v;
         }
     } else {
       if (((id == INT64_C(4)) && (ct == Parquet_CtList))) {
         { __typeof__(hdr) m9v = Parquet_R8 (&(r), err->res, err);
-          if (err->exc) { m9ln = 1847; goto L_ret; };
+          if (err->exc) { m9ln = 1861; goto L_ret; };
           hdr = m9v;
         }
         { __typeof__(n) m9v = m9_div_i64 (hdr, INT64_C(16), err);
-          if (err->exc) { m9ln = 1848; goto L_ret; };
+          if (err->exc) { m9ln = 1862; goto L_ret; };
           n = m9v;
         }
         if ((n == INT64_C(15))) {
           { __typeof__(n) m9v = Parquet_RVar (&(r), err->res, err);
-            if (err->exc) { m9ln = 1849; goto L_ret; };
+            if (err->exc) { m9ln = 1863; goto L_ret; };
             n = m9v;
           }
         }
         m.ngroups = n;
         { __typeof__(m.chunks) m9v = M9_POOL_SL (m9_sl_Parquet_Chunk, Parquet_Chunk, &((*pool)), m9_mul_i64 (n, m.ncols, err), err);
-          if (err->exc) { m9ln = 1851; goto L_ret; };
+          if (err->exc) { m9ln = 1865; goto L_ret; };
           m.chunks = m9v;
         }
         { __typeof__(g) m9t8to;
         g = INT64_C(0);
         m9t8to = m9_sub_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 1852; goto L_ret; };
+        if (err->exc) { m9ln = 1866; goto L_ret; };
         if (g <= m9t8to) for (;;) {
           M9_YCHK ();
           Parquet_ReadRowGroup (&(r), err->res, &(m), err->res, g, err);
-          if (err->exc) { m9ln = 1853; goto L_ret; };
+          if (err->exc) { m9ln = 1867; goto L_ret; };
           if ((uint64_t) m9t8to - (uint64_t) g < (uint64_t) 1) break;
           g += 1;
         } }
     } else {
       if (((id == INT64_C(5)) && (ct == Parquet_CtList))) {
         { __typeof__(hdr) m9v = Parquet_R8 (&(r), err->res, err);
-          if (err->exc) { m9ln = 1856; goto L_ret; };
+          if (err->exc) { m9ln = 1870; goto L_ret; };
           hdr = m9v;
         }
         { __typeof__(n) m9v = m9_div_i64 (hdr, INT64_C(16), err);
-          if (err->exc) { m9ln = 1857; goto L_ret; };
+          if (err->exc) { m9ln = 1871; goto L_ret; };
           n = m9v;
         }
         if ((n == INT64_C(15))) {
           { __typeof__(n) m9v = Parquet_RVar (&(r), err->res, err);
-            if (err->exc) { m9ln = 1858; goto L_ret; };
+            if (err->exc) { m9ln = 1872; goto L_ret; };
             n = m9v;
           }
         }
         { __typeof__(m.kvKeys) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), n, err);
-          if (err->exc) { m9ln = 1861; goto L_ret; };
+          if (err->exc) { m9ln = 1875; goto L_ret; };
           m.kvKeys = m9v;
         }
         { __typeof__(m.kvVals) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), n, err);
-          if (err->exc) { m9ln = 1862; goto L_ret; };
+          if (err->exc) { m9ln = 1876; goto L_ret; };
           m.kvVals = m9v;
         }
         { __typeof__(i) m9t9to;
@@ -5409,13 +5452,13 @@ static Parquet_Footing Parquet_ReadMeta (m9_pool *pool, m9_sl_BYTE whole, m9_sta
         if (i <= m9t9to) for (;;) {
           M9_YCHK ();
           Parquet_ReadKV (pool, &(r), err->res, &(m), err->res, err);
-          if (err->exc) { m9ln = 1864; goto L_ret; };
+          if (err->exc) { m9ln = 1878; goto L_ret; };
           if ((uint64_t) m9t9to - (uint64_t) i < (uint64_t) 1) break;
           i += 1;
         } }
     } else {
       Parquet_RSkip (&(r), err->res, ct, err);
-      if (err->exc) { m9ln = 1867; goto L_ret; };
+      if (err->exc) { m9ln = 1881; goto L_ret; };
     } } } }
   }
   err->res = m9res;
@@ -5434,7 +5477,7 @@ L_ret: ;
 
 static void Parquet_ReadKV (m9_pool *pool, Parquet_Rd *r, m9_pool *r_pool, Parquet_Footing *m, m9_pool *m_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5445,34 +5488,34 @@ static void Parquet_ReadKV (m9_pool *pool, Parquet_Rd *r, m9_pool *r_pool, Parqu
   int64_t ct = 0; (void) ct;
   last = INT64_C(0);
   (*(m9_sl_UTF8 *) m9_at ((*m).kvKeys.p, (*m).nkv, (*m).kvKeys.len, sizeof (m9_sl_UTF8), err)) = ((m9_sl_UTF8){ NULL, 0 });
-  if (err->exc) { m9ln = 1878; goto L_ret; };
+  if (err->exc) { m9ln = 1892; goto L_ret; };
   (*(m9_sl_UTF8 *) m9_at ((*m).kvVals.p, (*m).nkv, (*m).kvVals.len, sizeof (m9_sl_UTF8), err)) = ((m9_sl_UTF8){ NULL, 0 });
-  if (err->exc) { m9ln = 1879; goto L_ret; };
+  if (err->exc) { m9ln = 1893; goto L_ret; };
   for (;;) {
     bool m9t1 = Parquet_RField (r, r_pool, &(last), &(id), &(ct), err);
-    if (err->exc) { m9ln = 1880; goto L_ret; };
+    if (err->exc) { m9ln = 1894; goto L_ret; };
     if (!(m9t1)) break;
     M9_YCHK ();
     if (((id == INT64_C(1)) && (ct == Parquet_CtBinary))) {
       { __typeof__((*(m9_sl_UTF8 *) m9_at ((*m).kvKeys.p, (*m).nkv, (*m).kvKeys.len, sizeof (m9_sl_UTF8), err))) m9v = Parquet_RStr (pool, r, r_pool, err);
-        if (err->exc) { m9ln = 1882; goto L_ret; };
+        if (err->exc) { m9ln = 1896; goto L_ret; };
         (*(m9_sl_UTF8 *) m9_at ((*m).kvKeys.p, (*m).nkv, (*m).kvKeys.len, sizeof (m9_sl_UTF8), err)) = m9v;
-        if (err->exc) { m9ln = 1882; goto L_ret; };
+        if (err->exc) { m9ln = 1896; goto L_ret; };
       }
     } else {
       if (((id == INT64_C(2)) && (ct == Parquet_CtBinary))) {
         { __typeof__((*(m9_sl_UTF8 *) m9_at ((*m).kvVals.p, (*m).nkv, (*m).kvVals.len, sizeof (m9_sl_UTF8), err))) m9v = Parquet_RStr (pool, r, r_pool, err);
-          if (err->exc) { m9ln = 1884; goto L_ret; };
+          if (err->exc) { m9ln = 1898; goto L_ret; };
           (*(m9_sl_UTF8 *) m9_at ((*m).kvVals.p, (*m).nkv, (*m).kvVals.len, sizeof (m9_sl_UTF8), err)) = m9v;
-          if (err->exc) { m9ln = 1884; goto L_ret; };
+          if (err->exc) { m9ln = 1898; goto L_ret; };
         }
     } else {
       Parquet_RSkip (r, r_pool, ct, err);
-      if (err->exc) { m9ln = 1886; goto L_ret; };
+      if (err->exc) { m9ln = 1900; goto L_ret; };
     } }
   }
   { __typeof__((*m).nkv) m9v = m9_add_i64 ((*m).nkv, INT64_C(1), err);
-    if (err->exc) { m9ln = 1889; goto L_ret; };
+    if (err->exc) { m9ln = 1903; goto L_ret; };
     (*m).nkv = m9v;
   }
 L_ret: ;
@@ -5489,7 +5532,7 @@ L_ret: ;
 
 static void Parquet_ReadRowGroup (Parquet_Rd *r, m9_pool *r_pool, Parquet_Footing *m, m9_pool *m_pool, int64_t g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5504,47 +5547,47 @@ static void Parquet_ReadRowGroup (Parquet_Rd *r, m9_pool *r_pool, Parquet_Footin
   last = INT64_C(0);
   for (;;) {
     bool m9t1 = Parquet_RField (r, r_pool, &(last), &(id), &(ct), err);
-    if (err->exc) { m9ln = 1898; goto L_ret; };
+    if (err->exc) { m9ln = 1912; goto L_ret; };
     if (!(m9t1)) break;
     M9_YCHK ();
     if (((id == INT64_C(1)) && (ct == Parquet_CtList))) {
       { __typeof__(hdr) m9v = Parquet_R8 (r, r_pool, err);
-        if (err->exc) { m9ln = 1900; goto L_ret; };
+        if (err->exc) { m9ln = 1914; goto L_ret; };
         hdr = m9v;
       }
       { __typeof__(n) m9v = m9_div_i64 (hdr, INT64_C(16), err);
-        if (err->exc) { m9ln = 1901; goto L_ret; };
+        if (err->exc) { m9ln = 1915; goto L_ret; };
         n = m9v;
       }
       if ((n == INT64_C(15))) {
         { __typeof__(n) m9v = Parquet_RVar (r, r_pool, err);
-          if (err->exc) { m9ln = 1902; goto L_ret; };
+          if (err->exc) { m9ln = 1916; goto L_ret; };
           n = m9v;
         }
       }
       if ((n != (*m).ncols)) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s68, 21 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s68, 21 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 1903, m9pn);
+        m9_site (err, 1917, m9pn);
         goto L_ret;
       }
       { __typeof__(c) m9t3to;
       c = INT64_C(0);
       m9t3to = m9_sub_i64 (n, INT64_C(1), err);
-      if (err->exc) { m9ln = 1904; goto L_ret; };
+      if (err->exc) { m9ln = 1918; goto L_ret; };
       if (c <= m9t3to) for (;;) {
         M9_YCHK ();
-        { __typeof__(m9_add_i64 (m9_mul_i64 (g, (*m).ncols, err), c, err)) m9a160 = m9_add_i64 (m9_mul_i64 (g, (*m).ncols, err), c, err);
-          if (err->exc) { m9ln = 1905; goto L_ret; };
-        Parquet_ReadChunk (r, r_pool, m, m_pool, m9a160, err);
-        if (err->exc) { m9ln = 1905; goto L_ret; };
+        { __typeof__(m9_add_i64 (m9_mul_i64 (g, (*m).ncols, err), c, err)) m9a161 = m9_add_i64 (m9_mul_i64 (g, (*m).ncols, err), c, err);
+          if (err->exc) { m9ln = 1919; goto L_ret; };
+        Parquet_ReadChunk (r, r_pool, m, m_pool, m9a161, err);
+        if (err->exc) { m9ln = 1919; goto L_ret; };
         }
         if ((uint64_t) m9t3to - (uint64_t) c < (uint64_t) 1) break;
         c += 1;
       } }
     } else {
       Parquet_RSkip (r, r_pool, ct, err);
-      if (err->exc) { m9ln = 1908; goto L_ret; };
+      if (err->exc) { m9ln = 1922; goto L_ret; };
     }
   }
 L_ret: ;
@@ -5561,7 +5604,7 @@ L_ret: ;
 
 static void Parquet_ReadChunk (Parquet_Rd *r, m9_pool *r_pool, Parquet_Footing *m, m9_pool *m_pool, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5574,91 +5617,91 @@ static void Parquet_ReadChunk (Parquet_Rd *r, m9_pool *r_pool, Parquet_Footing *
   int64_t id2 = 0; (void) id2;
   int64_t ct2 = 0; (void) ct2;
   (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).codec = Parquet_CodecNone;
-  if (err->exc) { m9ln = 1918; goto L_ret; };
+  if (err->exc) { m9ln = 1932; goto L_ret; };
   (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).nvals = INT64_C(0);
-  if (err->exc) { m9ln = 1919; goto L_ret; };
+  if (err->exc) { m9ln = 1933; goto L_ret; };
   (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).off = INT64_C(0);
-  if (err->exc) { m9ln = 1920; goto L_ret; };
+  if (err->exc) { m9ln = 1934; goto L_ret; };
   { __typeof__((*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).dictOff) m9v = m9_neg_i64 (INT64_C(1), err);
-    if (err->exc) { m9ln = 1921; goto L_ret; };
+    if (err->exc) { m9ln = 1935; goto L_ret; };
     (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).dictOff = m9v;
-    if (err->exc) { m9ln = 1921; goto L_ret; };
+    if (err->exc) { m9ln = 1935; goto L_ret; };
   }
   { __typeof__((*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).size) m9v = m9_neg_i64 (INT64_C(1), err);
-    if (err->exc) { m9ln = 1922; goto L_ret; };
+    if (err->exc) { m9ln = 1936; goto L_ret; };
     (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).size = m9v;
-    if (err->exc) { m9ln = 1922; goto L_ret; };
+    if (err->exc) { m9ln = 1936; goto L_ret; };
   }
   (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).hasStat = false;
-  if (err->exc) { m9ln = 1923; goto L_ret; };
+  if (err->exc) { m9ln = 1937; goto L_ret; };
   (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).smin = INT64_C(0);
-  if (err->exc) { m9ln = 1924; goto L_ret; };
+  if (err->exc) { m9ln = 1938; goto L_ret; };
   (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).smax = INT64_C(0);
-  if (err->exc) { m9ln = 1925; goto L_ret; };
+  if (err->exc) { m9ln = 1939; goto L_ret; };
   { __typeof__((*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).snull) m9v = m9_neg_i64 (INT64_C(1), err);
-    if (err->exc) { m9ln = 1926; goto L_ret; };
+    if (err->exc) { m9ln = 1940; goto L_ret; };
     (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).snull = m9v;
-    if (err->exc) { m9ln = 1926; goto L_ret; };
+    if (err->exc) { m9ln = 1940; goto L_ret; };
   }
   last = INT64_C(0);
   for (;;) {
     bool m9t1 = Parquet_RField (r, r_pool, &(last), &(id), &(ct), err);
-    if (err->exc) { m9ln = 1928; goto L_ret; };
+    if (err->exc) { m9ln = 1942; goto L_ret; };
     if (!(m9t1)) break;
     M9_YCHK ();
     if (((id == INT64_C(3)) && (ct == Parquet_CtStruct))) {
       last2 = INT64_C(0);
       for (;;) {
         bool m9t2 = Parquet_RField (r, r_pool, &(last2), &(id2), &(ct2), err);
-        if (err->exc) { m9ln = 1931; goto L_ret; };
+        if (err->exc) { m9ln = 1945; goto L_ret; };
         if (!(m9t2)) break;
         M9_YCHK ();
         if (((id2 == INT64_C(4)) && (ct2 == Parquet_CtI32))) {
           { __typeof__((*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).codec) m9v = Parquet_RZig (r, r_pool, err);
-            if (err->exc) { m9ln = 1933; goto L_ret; };
+            if (err->exc) { m9ln = 1947; goto L_ret; };
             (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).codec = m9v;
-            if (err->exc) { m9ln = 1933; goto L_ret; };
+            if (err->exc) { m9ln = 1947; goto L_ret; };
           }
         } else {
           if (((id2 == INT64_C(5)) && (ct2 == Parquet_CtI64))) {
             { __typeof__((*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).nvals) m9v = Parquet_RZig (r, r_pool, err);
-              if (err->exc) { m9ln = 1935; goto L_ret; };
+              if (err->exc) { m9ln = 1949; goto L_ret; };
               (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).nvals = m9v;
-              if (err->exc) { m9ln = 1935; goto L_ret; };
+              if (err->exc) { m9ln = 1949; goto L_ret; };
             }
         } else {
           if (((id2 == INT64_C(7)) && (ct2 == Parquet_CtI64))) {
             { __typeof__((*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).size) m9v = Parquet_RZig (r, r_pool, err);
-              if (err->exc) { m9ln = 1937; goto L_ret; };
+              if (err->exc) { m9ln = 1951; goto L_ret; };
               (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).size = m9v;
-              if (err->exc) { m9ln = 1937; goto L_ret; };
+              if (err->exc) { m9ln = 1951; goto L_ret; };
             }
         } else {
           if (((id2 == INT64_C(9)) && (ct2 == Parquet_CtI64))) {
             { __typeof__((*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).off) m9v = Parquet_RZig (r, r_pool, err);
-              if (err->exc) { m9ln = 1939; goto L_ret; };
+              if (err->exc) { m9ln = 1953; goto L_ret; };
               (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).off = m9v;
-              if (err->exc) { m9ln = 1939; goto L_ret; };
+              if (err->exc) { m9ln = 1953; goto L_ret; };
             }
         } else {
           if (((id2 == INT64_C(11)) && (ct2 == Parquet_CtI64))) {
             { __typeof__((*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).dictOff) m9v = Parquet_RZig (r, r_pool, err);
-              if (err->exc) { m9ln = 1941; goto L_ret; };
+              if (err->exc) { m9ln = 1955; goto L_ret; };
               (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).dictOff = m9v;
-              if (err->exc) { m9ln = 1941; goto L_ret; };
+              if (err->exc) { m9ln = 1955; goto L_ret; };
             }
         } else {
           if (((id2 == INT64_C(12)) && (ct2 == Parquet_CtStruct))) {
             Parquet_ReadStats (r, r_pool, m, m_pool, k, err);
-            if (err->exc) { m9ln = 1943; goto L_ret; };
+            if (err->exc) { m9ln = 1957; goto L_ret; };
         } else {
           Parquet_RSkip (r, r_pool, ct2, err);
-          if (err->exc) { m9ln = 1945; goto L_ret; };
+          if (err->exc) { m9ln = 1959; goto L_ret; };
         } } } } } }
       }
     } else {
       Parquet_RSkip (r, r_pool, ct, err);
-      if (err->exc) { m9ln = 1949; goto L_ret; };
+      if (err->exc) { m9ln = 1963; goto L_ret; };
     }
   }
 L_ret: ;
@@ -5675,7 +5718,7 @@ L_ret: ;
 
 static void Parquet_ReadStats (Parquet_Rd *r, m9_pool *r_pool, Parquet_Footing *m, m9_pool *m_pool, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5696,7 +5739,7 @@ static void Parquet_ReadStats (Parquet_Rd *r, m9_pool *r_pool, Parquet_Footing *
   bool hasNewMin = false; (void) hasNewMin;
   bool hasNewMax = false; (void) hasNewMax;
   { __typeof__(int64) m9v = ((*(Parquet_ColInfo *) m9_at ((*m).cols.p, m9_mod_i64 (k, (*m).ncols, err), (*m).cols.len, sizeof (Parquet_ColInfo), err)).phys == Parquet_PtInt64);
-    if (err->exc) { m9ln = 1965; goto L_ret; };
+    if (err->exc) { m9ln = 1979; goto L_ret; };
     int64 = m9v;
   }
   hasOldMin = false;
@@ -5710,12 +5753,12 @@ static void Parquet_ReadStats (Parquet_Rd *r, m9_pool *r_pool, Parquet_Footing *
   last = INT64_C(0);
   for (;;) {
     bool m9t1 = Parquet_RField (r, r_pool, &(last), &(id), &(ct), err);
-    if (err->exc) { m9ln = 1969; goto L_ret; };
+    if (err->exc) { m9ln = 1983; goto L_ret; };
     if (!(m9t1)) break;
     M9_YCHK ();
     if (((ct == Parquet_CtBinary) && (((((id == INT64_C(1)) || (id == INT64_C(2))) || (id == INT64_C(5))) || (id == INT64_C(6)))))) {
       { __typeof__(v) m9v = Parquet_RI64Bin (r, r_pool, &(ok), err);
-        if (err->exc) { m9ln = 1971; goto L_ret; };
+        if (err->exc) { m9ln = 1985; goto L_ret; };
         v = m9v;
       }
       if ((ok && (id == INT64_C(1)))) {
@@ -5737,30 +5780,30 @@ static void Parquet_ReadStats (Parquet_Rd *r, m9_pool *r_pool, Parquet_Footing *
     } else {
       if (((id == INT64_C(3)) && (ct == Parquet_CtI64))) {
         { __typeof__((*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).snull) m9v = Parquet_RZig (r, r_pool, err);
-          if (err->exc) { m9ln = 1977; goto L_ret; };
+          if (err->exc) { m9ln = 1991; goto L_ret; };
           (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).snull = m9v;
-          if (err->exc) { m9ln = 1977; goto L_ret; };
+          if (err->exc) { m9ln = 1991; goto L_ret; };
         }
     } else {
       Parquet_RSkip (r, r_pool, ct, err);
-      if (err->exc) { m9ln = 1979; goto L_ret; };
+      if (err->exc) { m9ln = 1993; goto L_ret; };
     } }
   }
   if (((int64 && hasNewMin) && hasNewMax)) {
     (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).hasStat = true;
-    if (err->exc) { m9ln = 1983; goto L_ret; };
+    if (err->exc) { m9ln = 1997; goto L_ret; };
     (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).smin = newMin;
-    if (err->exc) { m9ln = 1984; goto L_ret; };
+    if (err->exc) { m9ln = 1998; goto L_ret; };
     (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).smax = newMax;
-    if (err->exc) { m9ln = 1985; goto L_ret; };
+    if (err->exc) { m9ln = 1999; goto L_ret; };
   } else {
     if (((int64 && hasOldMin) && hasOldMax)) {
       (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).hasStat = true;
-      if (err->exc) { m9ln = 1987; goto L_ret; };
+      if (err->exc) { m9ln = 2001; goto L_ret; };
       (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).smin = oldMin;
-      if (err->exc) { m9ln = 1988; goto L_ret; };
+      if (err->exc) { m9ln = 2002; goto L_ret; };
       (*(Parquet_Chunk *) m9_at ((*m).chunks.p, k, (*m).chunks.len, sizeof (Parquet_Chunk), err)).smax = oldMax;
-      if (err->exc) { m9ln = 1989; goto L_ret; };
+      if (err->exc) { m9ln = 2003; goto L_ret; };
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -5776,7 +5819,7 @@ L_ret: ;
 
 static int64_t Parquet_RI64Bin (Parquet_Rd *r, m9_pool *r_pool, bool *ok, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5787,43 +5830,43 @@ static int64_t Parquet_RI64Bin (Parquet_Rd *r, m9_pool *r_pool, bool *ok, m9_sta
   int64_t lo = 0; (void) lo;
   int64_t hi = 0; (void) hi;
   { __typeof__(n) m9v = Parquet_RVar (r, r_pool, err);
-    if (err->exc) { m9ln = 1999; goto L_ret; };
+    if (err->exc) { m9ln = 2013; goto L_ret; };
     n = m9v;
   }
   (*ok) = (n == INT64_C(8));
   if ((!(*ok))) {
     Parquet_RSkipBytes (r, r_pool, n, err);
-    if (err->exc) { m9ln = 2001; goto L_ret; };
+    if (err->exc) { m9ln = 2015; goto L_ret; };
     err->res = m9res;
     m9ret = INT64_C(0);
     goto L_ret;
   }
   Parquet_Need ((*r).b, (*r).at, INT64_C(8), err);
-  if (err->exc) { m9ln = 2002; goto L_ret; };
+  if (err->exc) { m9ln = 2016; goto L_ret; };
   { __typeof__(lo) m9v = Parquet_LEb ((*r).b, (*r).at, INT64_C(4), err);
-    if (err->exc) { m9ln = 2003; goto L_ret; };
+    if (err->exc) { m9ln = 2017; goto L_ret; };
     lo = m9v;
   }
-  { __typeof__(m9_add_i64 ((*r).at, INT64_C(4), err)) m9a161 = m9_add_i64 ((*r).at, INT64_C(4), err);
-    if (err->exc) { m9ln = 2004; goto L_ret; };
-  { __typeof__(hi) m9v = Parquet_LEb ((*r).b, m9a161, INT64_C(4), err);
-    if (err->exc) { m9ln = 2004; goto L_ret; };
+  { __typeof__(m9_add_i64 ((*r).at, INT64_C(4), err)) m9a162 = m9_add_i64 ((*r).at, INT64_C(4), err);
+    if (err->exc) { m9ln = 2018; goto L_ret; };
+  { __typeof__(hi) m9v = Parquet_LEb ((*r).b, m9a162, INT64_C(4), err);
+    if (err->exc) { m9ln = 2018; goto L_ret; };
     hi = m9v;
   }
   }
   { __typeof__((*r).at) m9v = m9_add_i64 ((*r).at, INT64_C(8), err);
-    if (err->exc) { m9ln = 2005; goto L_ret; };
+    if (err->exc) { m9ln = 2019; goto L_ret; };
     (*r).at = m9v;
   }
   if ((hi >= INT64_C(2147483648))) {
     err->res = m9res;
     m9ret = m9_add_i64 (m9_mul_i64 ((m9_sub_i64 (hi, INT64_C(4294967296), err)), INT64_C(4294967296), err), lo, err);
-    if (err->exc) { m9ln = 2006; goto L_ret; };
+    if (err->exc) { m9ln = 2020; goto L_ret; };
     goto L_ret;
   }
   err->res = m9res;
   m9ret = m9_add_i64 (m9_mul_i64 (hi, INT64_C(4294967296), err), lo, err);
-  if (err->exc) { m9ln = 2007; goto L_ret; };
+  if (err->exc) { m9ln = 2021; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -5835,7 +5878,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Parquet_CodecName (int64_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5875,7 +5918,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Parquet_EncName (int64_t e, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5920,7 +5963,7 @@ L_ret: ;
 
 static int64_t Parquet_LEb (m9_sl_BYTE b, int64_t at, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -5935,14 +5978,14 @@ static int64_t Parquet_LEb (m9_sl_BYTE b, int64_t at, int64_t k, m9_state *err)
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (k, INT64_C(1), err);
-  if (err->exc) { m9ln = 2039; goto L_ret; };
+  if (err->exc) { m9ln = 2053; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     { __typeof__(v) m9v = m9_add_i64 (v, m9_mul_i64 ((int64_t)((*(uint8_t *) m9_at (b.p, m9_add_i64 (at, i, err), b.len, sizeof (uint8_t), err))), m, err), err);
-      if (err->exc) { m9ln = 2040; goto L_ret; };
+      if (err->exc) { m9ln = 2054; goto L_ret; };
       v = m9v;
     }
     { __typeof__(m) m9v = m9_mul_i64 (m, INT64_C(256), err);
-      if (err->exc) { m9ln = 2041; goto L_ret; };
+      if (err->exc) { m9ln = 2055; goto L_ret; };
       m = m9v;
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
@@ -5960,18 +6003,18 @@ L_ret: ;
 
 static void Parquet_Need (m9_sl_BYTE b, int64_t at, int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.Need"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9t1 = (((k < INT64_C(0)) || (at < INT64_C(0))) || (m9_add_i64 (at, k, err) > (b).len));
-  if (err->exc) { m9ln = 2048; goto L_ret; };
+  if (err->exc) { m9ln = 2062; goto L_ret; };
   if (m9t1) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s80, 14 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s80, 14 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2049, m9pn);
+    m9_site (err, 2063, m9pn);
     goto L_ret;
   }
 L_ret: ;
@@ -5983,7 +6026,7 @@ L_ret: ;
 
 static m9_sl_BYTE Parquet_PageBytes (m9_pool *pool, int64_t codec, m9_sl_BYTE body, int64_t size, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -5993,31 +6036,31 @@ static m9_sl_BYTE Parquet_PageBytes (m9_pool *pool, int64_t codec, m9_sl_BYTE bo
   m9_sl_BYTE out = {0}; (void) out;
   if ((codec == Parquet_CodecSnappy)) {
     { __typeof__(out) m9v = Parquet_SnappyDecode (pool, body, err);
-      if (err->exc) { m9ln = 2062; goto L_ret; };
+      if (err->exc) { m9ln = 2076; goto L_ret; };
       out = m9v;
     }
   } else {
     if ((codec == Parquet_CodecGzip)) {
       { __typeof__(out) m9v = Parquet_GunzipQ (pool, body, err);
-        if (err->exc) { m9ln = 2064; goto L_ret; };
+        if (err->exc) { m9ln = 2078; goto L_ret; };
         out = m9v;
       }
   } else {
     if ((codec == Parquet_CodecZstd)) {
       { __typeof__(out) m9v = Parquet_ZstdDecode (pool, body, size, err);
-        if (err->exc) { m9ln = 2066; goto L_ret; };
+        if (err->exc) { m9ln = 2080; goto L_ret; };
         out = m9v;
       }
   } else {
     { __typeof__(Parquet_CodecName (codec, err)) m9t1 = Parquet_CodecName (codec, err); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2068, m9pn);
+    m9_site (err, 2082, m9pn);
     goto L_ret;
   } } }
   if (((out).len != size)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s81, 51 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s81, 51 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2071, m9pn);
+    m9_site (err, 2085, m9pn);
     goto L_ret;
   }
   err->res = m9res;
@@ -6033,7 +6076,7 @@ L_ret: ;
 
 static m9_sl_BYTE Parquet_GunzipQ (m9_pool *pool, m9_sl_BYTE body, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -6042,7 +6085,7 @@ static m9_sl_BYTE Parquet_GunzipQ (m9_pool *pool, m9_sl_BYTE body, m9_state *err
   m9_sl_BYTE m9ret = {0};
   err->res = m9res;
   m9ret = Zip_GunzipBytes (pool, body, err);
-  if (err->exc) { m9ln = 2080; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2094; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -6051,7 +6094,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s82, 13 }), msg, err)) m9t3 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s82, 13 }), msg, err); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2082, m9pn);
+    m9_site (err, 2096, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -6067,7 +6110,7 @@ L_ret: ;
 
 static m9_sl_BYTE Parquet_ZstdDecode (m9_pool *pool, m9_sl_BYTE body, int64_t size, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -6079,21 +6122,21 @@ static m9_sl_BYTE Parquet_ZstdDecode (m9_pool *pool, m9_sl_BYTE body, int64_t si
   if ((size < INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s83, 23 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s83, 23 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2092, m9pn);
+    m9_site (err, 2106, m9pn);
     goto L_hdl_m9t1;
   }
   { __typeof__(out) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), size, err);
-    if (err->exc) { m9ln = 2093; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2107; goto L_hdl_m9t1; };
     out = m9v;
   }
-  { __typeof__(got) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((void *)(out).p)); __auto_type m9_fam9t5 = (((size_t) m9_u64 (size, err))); if (err->exc) { m9ln = 2094; goto L_hdl_m9t1; }; __auto_type m9_fam9t6 = (((void *)(body).p)); __auto_type m9_fam9t7 = (((size_t) m9_u64 ((body).len, err))); if (err->exc) { m9ln = 2094; goto L_hdl_m9t1; }; ZSTD_decompress (m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7); }));
-    if (err->exc) { m9ln = 2094; goto L_hdl_m9t1; };
+  { __typeof__(got) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((void *)(out).p)); __auto_type m9_fam9t5 = (((size_t) m9_u64 (size, err))); if (err->exc) { m9ln = 2108; goto L_hdl_m9t1; }; __auto_type m9_fam9t6 = (((void *)(body).p)); __auto_type m9_fam9t7 = (((size_t) m9_u64 ((body).len, err))); if (err->exc) { m9ln = 2108; goto L_hdl_m9t1; }; ZSTD_decompress (m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7); }));
+    if (err->exc) { m9ln = 2108; goto L_hdl_m9t1; };
     got = m9v;
   }
   if ((got != size)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s84, 19 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s84, 19 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2095, m9pn);
+    m9_site (err, 2109, m9pn);
     goto L_hdl_m9t1;
   }
   err->res = m9res;
@@ -6105,7 +6148,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s85, 19 })) m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s85, 19 }); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2098, m9pn);
+    m9_site (err, 2112, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -6121,7 +6164,7 @@ L_ret: ;
 
 static m9_sl_BYTE Parquet_ZstdEncode (m9_pool *pool, m9_sl_BYTE d, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -6131,27 +6174,27 @@ static m9_sl_BYTE Parquet_ZstdEncode (m9_pool *pool, m9_sl_BYTE d, m9_state *err
   m9_sl_BYTE out = {0}; (void) out;
   int64_t cap = 0; (void) cap;
   int64_t got = 0; (void) got;
-  { __typeof__(cap) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((size_t) m9_u64 ((d).len, err))); if (err->exc) { m9ln = 2107; goto L_hdl_m9t1; }; ZSTD_compressBound (m9_fam9t3); }));
-    if (err->exc) { m9ln = 2107; goto L_hdl_m9t1; };
+  { __typeof__(cap) m9v = (int64_t)(({ __auto_type m9_fam9t3 = (((size_t) m9_u64 ((d).len, err))); if (err->exc) { m9ln = 2121; goto L_hdl_m9t1; }; ZSTD_compressBound (m9_fam9t3); }));
+    if (err->exc) { m9ln = 2121; goto L_hdl_m9t1; };
     cap = m9v;
   }
   { __typeof__(out) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), cap, err);
-    if (err->exc) { m9ln = 2108; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2122; goto L_hdl_m9t1; };
     out = m9v;
   }
-  { __typeof__(got) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((void *)(out).p)); __auto_type m9_fam9t5 = (((size_t) m9_u64 (cap, err))); if (err->exc) { m9ln = 2109; goto L_hdl_m9t1; }; __auto_type m9_fam9t6 = (((void *)(d).p)); __auto_type m9_fam9t7 = (((size_t) m9_u64 ((d).len, err))); if (err->exc) { m9ln = 2109; goto L_hdl_m9t1; }; __auto_type m9_fam9t8 = (((int)(INT64_C(3)))); ZSTD_compress (m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7, m9_fam9t8); }));
-    if (err->exc) { m9ln = 2109; goto L_hdl_m9t1; };
+  { __typeof__(got) m9v = (int64_t)(({ __auto_type m9_fam9t4 = (((void *)(out).p)); __auto_type m9_fam9t5 = (((size_t) m9_u64 (cap, err))); if (err->exc) { m9ln = 2123; goto L_hdl_m9t1; }; __auto_type m9_fam9t6 = (((void *)(d).p)); __auto_type m9_fam9t7 = (((size_t) m9_u64 ((d).len, err))); if (err->exc) { m9ln = 2123; goto L_hdl_m9t1; }; __auto_type m9_fam9t8 = (((int)(INT64_C(3)))); ZSTD_compress (m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7, m9_fam9t8); }));
+    if (err->exc) { m9ln = 2123; goto L_hdl_m9t1; };
     got = m9v;
   }
   if ((got > cap)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s86, 22 })) m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s86, 22 }); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2110, m9pn);
+    m9_site (err, 2124, m9pn);
     goto L_hdl_m9t1;
   }
   err->res = m9res;
   m9ret = ({ __auto_type m9t10 = out; int64_t m9t10a = INT64_C(0), m9t10n = got; int64_t m9t10o = m9_chk_slice (m9t10a, m9t10n, m9t10.len, err); (__typeof__(m9t10)){ m9t10.p + m9t10o, err->exc ? 0 : m9t10n }; });
-  if (err->exc) { m9ln = 2111; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2125; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -6159,7 +6202,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s87, 22 })) m9t11 = ((m9_sl_UTF8){ (uint8_t *) m9s87, 22 }); err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2113, m9pn);
+    m9_site (err, 2127, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -6175,7 +6218,7 @@ L_ret: ;
 
 static m9_sl_BYTE Parquet_SnappyDecode (m9_pool *pool, m9_sl_BYTE s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -6200,31 +6243,31 @@ static m9_sl_BYTE Parquet_SnappyDecode (m9_pool *pool, m9_sl_BYTE s, m9_state *e
     if (((at >= (s).len) || (m > INT64_C(34359738368)))) {
       { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s88, 21 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s88, 21 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 2136, m9pn);
+      m9_site (err, 2150, m9pn);
       goto L_ret;
     }
     { __typeof__(k) m9v = (int64_t)((*(uint8_t *) m9_at (s.p, at, s.len, sizeof (uint8_t), err)));
-      if (err->exc) { m9ln = 2137; goto L_ret; };
+      if (err->exc) { m9ln = 2151; goto L_ret; };
       k = m9v;
     }
     { __typeof__(at) m9v = m9_add_i64 (at, INT64_C(1), err);
-      if (err->exc) { m9ln = 2138; goto L_ret; };
+      if (err->exc) { m9ln = 2152; goto L_ret; };
       at = m9v;
     }
     { __typeof__(n) m9v = m9_add_i64 (n, m9_mul_i64 ((m9_mod_i64 (k, INT64_C(128), err)), m, err), err);
-      if (err->exc) { m9ln = 2139; goto L_ret; };
+      if (err->exc) { m9ln = 2153; goto L_ret; };
       n = m9v;
     }
     if ((k < INT64_C(128))) {
       break;
     }
     { __typeof__(m) m9v = m9_mul_i64 (m, INT64_C(128), err);
-      if (err->exc) { m9ln = 2141; goto L_ret; };
+      if (err->exc) { m9ln = 2155; goto L_ret; };
       m = m9v;
     }
   }
   { __typeof__(out) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), n, err);
-    if (err->exc) { m9ln = 2143; goto L_ret; };
+    if (err->exc) { m9ln = 2157; goto L_ret; };
     out = m9v;
   }
   o = INT64_C(0);
@@ -6232,162 +6275,162 @@ static m9_sl_BYTE Parquet_SnappyDecode (m9_pool *pool, m9_sl_BYTE s, m9_state *e
     if (!((at < (s).len))) break;
     M9_YCHK ();
     { __typeof__(tag) m9v = (int64_t)((*(uint8_t *) m9_at (s.p, at, s.len, sizeof (uint8_t), err)));
-      if (err->exc) { m9ln = 2146; goto L_ret; };
+      if (err->exc) { m9ln = 2160; goto L_ret; };
       tag = m9v;
     }
     { __typeof__(at) m9v = m9_add_i64 (at, INT64_C(1), err);
-      if (err->exc) { m9ln = 2147; goto L_ret; };
+      if (err->exc) { m9ln = 2161; goto L_ret; };
       at = m9v;
     }
     { __typeof__(kind) m9v = m9_mod_i64 (tag, INT64_C(4), err);
-      if (err->exc) { m9ln = 2148; goto L_ret; };
+      if (err->exc) { m9ln = 2162; goto L_ret; };
       kind = m9v;
     }
     if ((kind == INT64_C(0))) {
       { __typeof__(len) m9v = m9_add_i64 (m9_div_i64 (tag, INT64_C(4), err), INT64_C(1), err);
-        if (err->exc) { m9ln = 2150; goto L_ret; };
+        if (err->exc) { m9ln = 2164; goto L_ret; };
         len = m9v;
       }
       if ((len > INT64_C(60))) {
         { __typeof__(k) m9v = m9_sub_i64 (len, INT64_C(60), err);
-          if (err->exc) { m9ln = 2152; goto L_ret; };
+          if (err->exc) { m9ln = 2166; goto L_ret; };
           k = m9v;
         }
         bool m9t2 = (m9_add_i64 (at, k, err) > (s).len);
-        if (err->exc) { m9ln = 2153; goto L_ret; };
+        if (err->exc) { m9ln = 2167; goto L_ret; };
         if (m9t2) {
           { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s89, 21 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s89, 21 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
           m9_raise (err, &Faults_BadArg);
-          m9_site (err, 2153, m9pn);
+          m9_site (err, 2167, m9pn);
           goto L_ret;
         }
         { __typeof__(len) m9v = m9_add_i64 (Parquet_LEb (s, at, k, err), INT64_C(1), err);
-          if (err->exc) { m9ln = 2154; goto L_ret; };
+          if (err->exc) { m9ln = 2168; goto L_ret; };
           len = m9v;
         }
         { __typeof__(at) m9v = m9_add_i64 (at, k, err);
-          if (err->exc) { m9ln = 2155; goto L_ret; };
+          if (err->exc) { m9ln = 2169; goto L_ret; };
           at = m9v;
         }
       }
       bool m9t4 = ((m9_add_i64 (at, len, err) > (s).len) || (m9_add_i64 (o, len, err) > n));
-      if (err->exc) { m9ln = 2157; goto L_ret; };
+      if (err->exc) { m9ln = 2171; goto L_ret; };
       if (m9t4) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s90, 21 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s90, 21 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 2157, m9pn);
+        m9_site (err, 2171, m9pn);
         goto L_ret;
       }
       { __typeof__(i) m9t6to;
       i = INT64_C(0);
       m9t6to = m9_sub_i64 (len, INT64_C(1), err);
-      if (err->exc) { m9ln = 2158; goto L_ret; };
+      if (err->exc) { m9ln = 2172; goto L_ret; };
       if (i <= m9t6to) for (;;) {
         { __typeof__((*(uint8_t *) m9_at (out.p, m9_add_i64 (o, i, err), out.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (s.p, m9_add_i64 (at, i, err), s.len, sizeof (uint8_t), err));
-          if (err->exc) { m9ln = 2159; goto L_ret; };
+          if (err->exc) { m9ln = 2173; goto L_ret; };
           (*(uint8_t *) m9_at (out.p, m9_add_i64 (o, i, err), out.len, sizeof (uint8_t), err)) = m9v;
-          if (err->exc) { m9ln = 2159; goto L_ret; };
+          if (err->exc) { m9ln = 2173; goto L_ret; };
         }
         if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
       { __typeof__(at) m9v = m9_add_i64 (at, len, err);
-        if (err->exc) { m9ln = 2161; goto L_ret; };
+        if (err->exc) { m9ln = 2175; goto L_ret; };
         at = m9v;
       }
       { __typeof__(o) m9v = m9_add_i64 (o, len, err);
-        if (err->exc) { m9ln = 2162; goto L_ret; };
+        if (err->exc) { m9ln = 2176; goto L_ret; };
         o = m9v;
       }
     } else {
       if ((kind == INT64_C(1))) {
         bool m9t7 = (m9_add_i64 (at, INT64_C(1), err) > (s).len);
-        if (err->exc) { m9ln = 2165; goto L_ret; };
+        if (err->exc) { m9ln = 2179; goto L_ret; };
         if (m9t7) {
           { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s91, 21 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s91, 21 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
           m9_raise (err, &Faults_BadArg);
-          m9_site (err, 2165, m9pn);
+          m9_site (err, 2179, m9pn);
           goto L_ret;
         }
         { __typeof__(len) m9v = m9_add_i64 (m9_mod_i64 ((m9_div_i64 (tag, INT64_C(4), err)), INT64_C(8), err), INT64_C(4), err);
-          if (err->exc) { m9ln = 2166; goto L_ret; };
+          if (err->exc) { m9ln = 2180; goto L_ret; };
           len = m9v;
         }
         { __typeof__(off) m9v = m9_add_i64 (m9_mul_i64 ((m9_div_i64 (tag, INT64_C(32), err)), INT64_C(256), err), (int64_t)((*(uint8_t *) m9_at (s.p, at, s.len, sizeof (uint8_t), err))), err);
-          if (err->exc) { m9ln = 2167; goto L_ret; };
+          if (err->exc) { m9ln = 2181; goto L_ret; };
           off = m9v;
         }
         { __typeof__(at) m9v = m9_add_i64 (at, INT64_C(1), err);
-          if (err->exc) { m9ln = 2168; goto L_ret; };
+          if (err->exc) { m9ln = 2182; goto L_ret; };
           at = m9v;
         }
       } else {
         if ((kind == INT64_C(2))) {
           bool m9t9 = (m9_add_i64 (at, INT64_C(2), err) > (s).len);
-          if (err->exc) { m9ln = 2170; goto L_ret; };
+          if (err->exc) { m9ln = 2184; goto L_ret; };
           if (m9t9) {
             { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s92, 21 })) m9t10 = ((m9_sl_UTF8){ (uint8_t *) m9s92, 21 }); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
             m9_raise (err, &Faults_BadArg);
-            m9_site (err, 2170, m9pn);
+            m9_site (err, 2184, m9pn);
             goto L_ret;
           }
           { __typeof__(len) m9v = m9_add_i64 (m9_div_i64 (tag, INT64_C(4), err), INT64_C(1), err);
-            if (err->exc) { m9ln = 2171; goto L_ret; };
+            if (err->exc) { m9ln = 2185; goto L_ret; };
             len = m9v;
           }
           { __typeof__(off) m9v = Parquet_LEb (s, at, INT64_C(2), err);
-            if (err->exc) { m9ln = 2172; goto L_ret; };
+            if (err->exc) { m9ln = 2186; goto L_ret; };
             off = m9v;
           }
           { __typeof__(at) m9v = m9_add_i64 (at, INT64_C(2), err);
-            if (err->exc) { m9ln = 2173; goto L_ret; };
+            if (err->exc) { m9ln = 2187; goto L_ret; };
             at = m9v;
           }
       } else {
         bool m9t11 = (m9_add_i64 (at, INT64_C(4), err) > (s).len);
-        if (err->exc) { m9ln = 2175; goto L_ret; };
+        if (err->exc) { m9ln = 2189; goto L_ret; };
         if (m9t11) {
           { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s93, 21 })) m9t12 = ((m9_sl_UTF8){ (uint8_t *) m9s93, 21 }); err->s[0].p = m9t12.p; err->s[0].len = m9t12.len; m9_pay_keep (err, 0, sizeof (*m9t12.p)); }
           m9_raise (err, &Faults_BadArg);
-          m9_site (err, 2175, m9pn);
+          m9_site (err, 2189, m9pn);
           goto L_ret;
         }
         { __typeof__(len) m9v = m9_add_i64 (m9_div_i64 (tag, INT64_C(4), err), INT64_C(1), err);
-          if (err->exc) { m9ln = 2176; goto L_ret; };
+          if (err->exc) { m9ln = 2190; goto L_ret; };
           len = m9v;
         }
         { __typeof__(off) m9v = Parquet_LEb (s, at, INT64_C(4), err);
-          if (err->exc) { m9ln = 2177; goto L_ret; };
+          if (err->exc) { m9ln = 2191; goto L_ret; };
           off = m9v;
         }
         { __typeof__(at) m9v = m9_add_i64 (at, INT64_C(4), err);
-          if (err->exc) { m9ln = 2178; goto L_ret; };
+          if (err->exc) { m9ln = 2192; goto L_ret; };
           at = m9v;
         }
       } }
       bool m9t13 = (((off == INT64_C(0)) || (off > o)) || (m9_add_i64 (o, len, err) > n));
-      if (err->exc) { m9ln = 2180; goto L_ret; };
+      if (err->exc) { m9ln = 2194; goto L_ret; };
       if (m9t13) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s94, 21 })) m9t14 = ((m9_sl_UTF8){ (uint8_t *) m9s94, 21 }); err->s[0].p = m9t14.p; err->s[0].len = m9t14.len; m9_pay_keep (err, 0, sizeof (*m9t14.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 2180, m9pn);
+        m9_site (err, 2194, m9pn);
         goto L_ret;
       }
       { __typeof__(i) m9t15to;
       i = INT64_C(0);
       m9t15to = m9_sub_i64 (len, INT64_C(1), err);
-      if (err->exc) { m9ln = 2183; goto L_ret; };
+      if (err->exc) { m9ln = 2197; goto L_ret; };
       if (i <= m9t15to) for (;;) {
         { __typeof__((*(uint8_t *) m9_at (out.p, m9_add_i64 (o, i, err), out.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (out.p, m9_add_i64 (m9_sub_i64 (o, off, err), i, err), out.len, sizeof (uint8_t), err));
-          if (err->exc) { m9ln = 2184; goto L_ret; };
+          if (err->exc) { m9ln = 2198; goto L_ret; };
           (*(uint8_t *) m9_at (out.p, m9_add_i64 (o, i, err), out.len, sizeof (uint8_t), err)) = m9v;
-          if (err->exc) { m9ln = 2184; goto L_ret; };
+          if (err->exc) { m9ln = 2198; goto L_ret; };
         }
         if ((uint64_t) m9t15to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
       { __typeof__(o) m9v = m9_add_i64 (o, len, err);
-        if (err->exc) { m9ln = 2186; goto L_ret; };
+        if (err->exc) { m9ln = 2200; goto L_ret; };
         o = m9v;
       }
     }
@@ -6395,7 +6438,7 @@ static m9_sl_BYTE Parquet_SnappyDecode (m9_pool *pool, m9_sl_BYTE s, m9_state *e
   if ((o != n)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s95, 21 })) m9t16 = ((m9_sl_UTF8){ (uint8_t *) m9s95, 21 }); err->s[0].p = m9t16.p; err->s[0].len = m9t16.len; m9_pay_keep (err, 0, sizeof (*m9t16.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2189, m9pn);
+    m9_site (err, 2203, m9pn);
     goto L_ret;
   }
   err->res = m9res;
@@ -6411,7 +6454,7 @@ L_ret: ;
 
 static int64_t Parquet_HVar (m9_sl_BYTE b, int64_t *at, int64_t end, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6427,26 +6470,26 @@ static int64_t Parquet_HVar (m9_sl_BYTE b, int64_t *at, int64_t end, m9_state *e
     if ((((*at) >= end) || (m > INT64_C(34359738368)))) {
       { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s96, 36 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s96, 36 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 2205, m9pn);
+      m9_site (err, 2219, m9pn);
       goto L_ret;
     }
     { __typeof__(k) m9v = (int64_t)((*(uint8_t *) m9_at (b.p, (*at), b.len, sizeof (uint8_t), err)));
-      if (err->exc) { m9ln = 2206; goto L_ret; };
+      if (err->exc) { m9ln = 2220; goto L_ret; };
       k = m9v;
     }
     { __typeof__((*at)) m9v = m9_add_i64 ((*at), INT64_C(1), err);
-      if (err->exc) { m9ln = 2207; goto L_ret; };
+      if (err->exc) { m9ln = 2221; goto L_ret; };
       (*at) = m9v;
     }
     { __typeof__(v) m9v = m9_add_i64 (v, m9_mul_i64 ((m9_mod_i64 (k, INT64_C(128), err)), m, err), err);
-      if (err->exc) { m9ln = 2208; goto L_ret; };
+      if (err->exc) { m9ln = 2222; goto L_ret; };
       v = m9v;
     }
     if ((k < INT64_C(128))) {
       break;
     }
     { __typeof__(m) m9v = m9_mul_i64 (m, INT64_C(128), err);
-      if (err->exc) { m9ln = 2210; goto L_ret; };
+      if (err->exc) { m9ln = 2224; goto L_ret; };
       m = m9v;
     }
   }
@@ -6462,7 +6505,7 @@ L_ret: ;
 
 static m9_sl_I64 Parquet_Hybrid (m9_pool *pool, m9_sl_BYTE b, int64_t *at, int64_t end, int64_t width, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -6484,17 +6527,17 @@ static m9_sl_I64 Parquet_Hybrid (m9_pool *pool, m9_sl_BYTE b, int64_t *at, int64
   if (((width < INT64_C(0)) || (width > INT64_C(32)))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s97, 21 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s97, 21 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2224, m9pn);
+    m9_site (err, 2238, m9pn);
     goto L_ret;
   }
   if ((end > (b).len)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s98, 36 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s98, 36 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2225, m9pn);
+    m9_site (err, 2239, m9pn);
     goto L_ret;
   }
   { __typeof__(v) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-    if (err->exc) { m9ln = 2226; goto L_ret; };
+    if (err->exc) { m9ln = 2240; goto L_ret; };
     v = m9v;
   }
   top = INT64_C(1);
@@ -6503,14 +6546,14 @@ static m9_sl_I64 Parquet_Hybrid (m9_pool *pool, m9_sl_BYTE b, int64_t *at, int64
   m9t3to = width;
   if (i <= m9t3to) for (;;) {
     { __typeof__(top) m9v = m9_mul_i64 (top, INT64_C(2), err);
-      if (err->exc) { m9ln = 2228; goto L_ret; };
+      if (err->exc) { m9ln = 2242; goto L_ret; };
       top = m9v;
     }
     if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(nb) m9v = m9_div_i64 ((m9_add_i64 (width, INT64_C(7), err)), INT64_C(8), err);
-    if (err->exc) { m9ln = 2229; goto L_ret; };
+    if (err->exc) { m9ln = 2243; goto L_ret; };
     nb = m9v;
   }
   got = INT64_C(0);
@@ -6518,42 +6561,42 @@ static m9_sl_I64 Parquet_Hybrid (m9_pool *pool, m9_sl_BYTE b, int64_t *at, int64
     if (!((got < n))) break;
     M9_YCHK ();
     { __typeof__(hdr) m9v = Parquet_HVar (b, at, end, err);
-      if (err->exc) { m9ln = 2232; goto L_ret; };
+      if (err->exc) { m9ln = 2246; goto L_ret; };
       hdr = m9v;
     }
     if ((hdr < INT64_C(2))) {
       { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s99, 36 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s99, 36 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 2233, m9pn);
+      m9_site (err, 2247, m9pn);
       goto L_ret;
     }
     bool m9t5 = (m9_mod_i64 (hdr, INT64_C(2), err) == INT64_C(0));
-    if (err->exc) { m9ln = 2234; goto L_ret; };
+    if (err->exc) { m9ln = 2248; goto L_ret; };
     if (m9t5) {
       { __typeof__(cnt) m9v = m9_div_i64 (hdr, INT64_C(2), err);
-        if (err->exc) { m9ln = 2235; goto L_ret; };
+        if (err->exc) { m9ln = 2249; goto L_ret; };
         cnt = m9v;
       }
       bool m9t6 = (m9_add_i64 ((*at), nb, err) > end);
-      if (err->exc) { m9ln = 2236; goto L_ret; };
+      if (err->exc) { m9ln = 2250; goto L_ret; };
       if (m9t6) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s100, 36 })) m9t7 = ((m9_sl_UTF8){ (uint8_t *) m9s100, 36 }); err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 2236, m9pn);
+        m9_site (err, 2250, m9pn);
         goto L_ret;
       }
       { __typeof__(x) m9v = Parquet_LEb (b, (*at), nb, err);
-        if (err->exc) { m9ln = 2237; goto L_ret; };
+        if (err->exc) { m9ln = 2251; goto L_ret; };
         x = m9v;
       }
       { __typeof__((*at)) m9v = m9_add_i64 ((*at), nb, err);
-        if (err->exc) { m9ln = 2238; goto L_ret; };
+        if (err->exc) { m9ln = 2252; goto L_ret; };
         (*at) = m9v;
       }
       if ((x >= top)) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s101, 36 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s101, 36 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 2239, m9pn);
+        m9_site (err, 2253, m9pn);
         goto L_ret;
       }
       { __typeof__(i) m9t9to;
@@ -6562,9 +6605,9 @@ static m9_sl_I64 Parquet_Hybrid (m9_pool *pool, m9_sl_BYTE b, int64_t *at, int64
       if (i <= m9t9to) for (;;) {
         if ((got < n)) {
           (*(int64_t *) m9_at (v.p, got, v.len, sizeof (int64_t), err)) = x;
-          if (err->exc) { m9ln = 2242; goto L_ret; };
+          if (err->exc) { m9ln = 2256; goto L_ret; };
           { __typeof__(got) m9v = m9_add_i64 (got, INT64_C(1), err);
-            if (err->exc) { m9ln = 2243; goto L_ret; };
+            if (err->exc) { m9ln = 2257; goto L_ret; };
             got = m9v;
           }
         }
@@ -6573,7 +6616,7 @@ static m9_sl_I64 Parquet_Hybrid (m9_pool *pool, m9_sl_BYTE b, int64_t *at, int64
       } }
     } else {
       { __typeof__(groups) m9v = m9_div_i64 (hdr, INT64_C(2), err);
-        if (err->exc) { m9ln = 2247; goto L_ret; };
+        if (err->exc) { m9ln = 2261; goto L_ret; };
         groups = m9v;
       }
       if ((width == INT64_C(0))) {
@@ -6585,9 +6628,9 @@ static m9_sl_I64 Parquet_Hybrid (m9_pool *pool, m9_sl_BYTE b, int64_t *at, int64
           if (i <= m9t10to) for (;;) {
             if ((got < n)) {
               (*(int64_t *) m9_at (v.p, got, v.len, sizeof (int64_t), err)) = INT64_C(0);
-              if (err->exc) { m9ln = 2258; goto L_ret; };
+              if (err->exc) { m9ln = 2272; goto L_ret; };
               { __typeof__(got) m9v = m9_add_i64 (got, INT64_C(1), err);
-                if (err->exc) { m9ln = 2259; goto L_ret; };
+                if (err->exc) { m9ln = 2273; goto L_ret; };
                 got = m9v;
               }
             }
@@ -6595,26 +6638,26 @@ static m9_sl_I64 Parquet_Hybrid (m9_pool *pool, m9_sl_BYTE b, int64_t *at, int64
             i += 1;
           } }
           { __typeof__(groups) m9v = m9_sub_i64 (groups, INT64_C(1), err);
-            if (err->exc) { m9ln = 2262; goto L_ret; };
+            if (err->exc) { m9ln = 2276; goto L_ret; };
             groups = m9v;
           }
         }
         groups = INT64_C(0);
       }
       bool m9t11 = (groups > (m9_sub_i64 (end, (*at), err)));
-      if (err->exc) { m9ln = 2266; goto L_ret; };
+      if (err->exc) { m9ln = 2280; goto L_ret; };
       if (m9t11) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s102, 36 })) m9t12 = ((m9_sl_UTF8){ (uint8_t *) m9s102, 36 }); err->s[0].p = m9t12.p; err->s[0].len = m9t12.len; m9_pay_keep (err, 0, sizeof (*m9t12.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 2266, m9pn);
+        m9_site (err, 2280, m9pn);
         goto L_ret;
       }
       bool m9t13 = (m9_add_i64 ((*at), m9_mul_i64 (groups, width, err), err) > end);
-      if (err->exc) { m9ln = 2267; goto L_ret; };
+      if (err->exc) { m9ln = 2281; goto L_ret; };
       if (m9t13) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s103, 36 })) m9t14 = ((m9_sl_UTF8){ (uint8_t *) m9s103, 36 }); err->s[0].p = m9t14.p; err->s[0].len = m9t14.len; m9_pay_keep (err, 0, sizeof (*m9t14.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 2267, m9pn);
+        m9_site (err, 2281, m9pn);
         goto L_ret;
       }
       acc = INT64_C(0);
@@ -6623,48 +6666,48 @@ static m9_sl_I64 Parquet_Hybrid (m9_pool *pool, m9_sl_BYTE b, int64_t *at, int64
       { __typeof__(i) m9t15to;
       i = INT64_C(1);
       m9t15to = m9_mul_i64 (groups, INT64_C(8), err);
-      if (err->exc) { m9ln = 2271; goto L_ret; };
+      if (err->exc) { m9ln = 2285; goto L_ret; };
       if (i <= m9t15to) for (;;) {
         for (;;) {
           if (!((have < width))) break;
           { __typeof__(acc) m9v = m9_add_i64 (acc, m9_mul_i64 ((int64_t)((*(uint8_t *) m9_at (b.p, (*at), b.len, sizeof (uint8_t), err))), mul, err), err);
-            if (err->exc) { m9ln = 2273; goto L_ret; };
+            if (err->exc) { m9ln = 2287; goto L_ret; };
             acc = m9v;
           }
           { __typeof__((*at)) m9v = m9_add_i64 ((*at), INT64_C(1), err);
-            if (err->exc) { m9ln = 2274; goto L_ret; };
+            if (err->exc) { m9ln = 2288; goto L_ret; };
             (*at) = m9v;
           }
           { __typeof__(mul) m9v = m9_mul_i64 (mul, INT64_C(256), err);
-            if (err->exc) { m9ln = 2275; goto L_ret; };
+            if (err->exc) { m9ln = 2289; goto L_ret; };
             mul = m9v;
           }
           { __typeof__(have) m9v = m9_add_i64 (have, INT64_C(8), err);
-            if (err->exc) { m9ln = 2276; goto L_ret; };
+            if (err->exc) { m9ln = 2290; goto L_ret; };
             have = m9v;
           }
         }
         { __typeof__(x) m9v = m9_mod_i64 (acc, top, err);
-          if (err->exc) { m9ln = 2278; goto L_ret; };
+          if (err->exc) { m9ln = 2292; goto L_ret; };
           x = m9v;
         }
         { __typeof__(acc) m9v = m9_div_i64 (acc, top, err);
-          if (err->exc) { m9ln = 2279; goto L_ret; };
+          if (err->exc) { m9ln = 2293; goto L_ret; };
           acc = m9v;
         }
         { __typeof__(mul) m9v = m9_div_i64 (mul, top, err);
-          if (err->exc) { m9ln = 2280; goto L_ret; };
+          if (err->exc) { m9ln = 2294; goto L_ret; };
           mul = m9v;
         }
         { __typeof__(have) m9v = m9_sub_i64 (have, width, err);
-          if (err->exc) { m9ln = 2281; goto L_ret; };
+          if (err->exc) { m9ln = 2295; goto L_ret; };
           have = m9v;
         }
         if ((got < n)) {
           (*(int64_t *) m9_at (v.p, got, v.len, sizeof (int64_t), err)) = x;
-          if (err->exc) { m9ln = 2283; goto L_ret; };
+          if (err->exc) { m9ln = 2297; goto L_ret; };
           { __typeof__(got) m9v = m9_add_i64 (got, INT64_C(1), err);
-            if (err->exc) { m9ln = 2284; goto L_ret; };
+            if (err->exc) { m9ln = 2298; goto L_ret; };
             got = m9v;
           }
         }
@@ -6686,7 +6729,7 @@ L_ret: ;
 
 static Parquet_Sink Parquet_NewSink (m9_pool *pool, Parquet_ColInfo *ci, int64_t rows, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -6698,68 +6741,68 @@ static Parquet_Sink Parquet_NewSink (m9_pool *pool, Parquet_ColInfo *ci, int64_t
   k.at = INT64_C(0);
   k.masked = false;
   { __typeof__(k.nul) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 2318; goto L_ret; };
+    if (err->exc) { m9ln = 2332; goto L_ret; };
     k.nul = m9v;
   }
   if (((*ci).phys == Parquet_PtDouble)) {
     k.kind = Parquet_SkF64;
     { __typeof__(k.f64) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), rows, err);
-      if (err->exc) { m9ln = 2321; goto L_ret; };
+      if (err->exc) { m9ln = 2335; goto L_ret; };
       k.f64 = m9v;
     }
   } else {
     if (((*ci).phys == Parquet_PtFloat)) {
       k.kind = Parquet_SkF32;
       { __typeof__(k.f32) m9v = M9_POOL_SL (m9_sl_F32, float, &((*pool)), rows, err);
-        if (err->exc) { m9ln = 2324; goto L_ret; };
+        if (err->exc) { m9ln = 2338; goto L_ret; };
         k.f32 = m9v;
       }
   } else {
     if (((*ci).phys == Parquet_PtInt64)) {
       k.kind = Parquet_SkI64;
       { __typeof__(k.i64) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), rows, err);
-        if (err->exc) { m9ln = 2327; goto L_ret; };
+        if (err->exc) { m9ln = 2341; goto L_ret; };
         k.i64 = m9v;
       }
   } else {
     if ((((*ci).phys == Parquet_PtInt32) && ((*ci).conv == Parquet_CvInt16))) {
       k.kind = Parquet_SkI16;
       { __typeof__(k.i16) m9v = M9_POOL_SL (m9_sl_I16, int16_t, &((*pool)), rows, err);
-        if (err->exc) { m9ln = 2330; goto L_ret; };
+        if (err->exc) { m9ln = 2344; goto L_ret; };
         k.i16 = m9v;
       }
   } else {
     if ((((*ci).phys == Parquet_PtInt32) && ((*ci).conv == Parquet_CvUint8))) {
       k.kind = Parquet_SkByte;
       { __typeof__(k.by) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), rows, err);
-        if (err->exc) { m9ln = 2333; goto L_ret; };
+        if (err->exc) { m9ln = 2347; goto L_ret; };
         k.by = m9v;
       }
   } else {
     if (((*ci).phys == Parquet_PtInt32)) {
       k.kind = Parquet_SkI32;
       { __typeof__(k.i32) m9v = M9_POOL_SL (m9_sl_I32, int32_t, &((*pool)), rows, err);
-        if (err->exc) { m9ln = 2336; goto L_ret; };
+        if (err->exc) { m9ln = 2350; goto L_ret; };
         k.i32 = m9v;
       }
   } else {
     if (((*ci).phys == Parquet_PtBoolean)) {
       k.kind = Parquet_SkBool;
       { __typeof__(k.bo) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), rows, err);
-        if (err->exc) { m9ln = 2339; goto L_ret; };
+        if (err->exc) { m9ln = 2353; goto L_ret; };
         k.bo = m9v;
       }
   } else {
     if (((*ci).phys == Parquet_PtByteArray)) {
       k.kind = Parquet_SkStr;
       { __typeof__(k.s) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), rows, err);
-        if (err->exc) { m9ln = 2342; goto L_ret; };
+        if (err->exc) { m9ln = 2356; goto L_ret; };
         k.s = m9v;
       }
   } else {
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s104, 27 }), (*ci).name, err)) m9t1 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s104, 27 }), (*ci).name, err); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2344, m9pn);
+    m9_site (err, 2358, m9pn);
     goto L_ret;
   } } } } } } } }
   err->res = m9res;
@@ -6783,7 +6826,7 @@ L_ret: ;
 
 static void Parquet_Room1 (Parquet_Sink *k, m9_pool *k_pool, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6792,7 +6835,7 @@ static void Parquet_Room1 (Parquet_Sink *k, m9_pool *k_pool, m9_state *err)
   if (((*k).at >= (*k).n)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s105, 48 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s105, 48 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2352, m9pn);
+    m9_site (err, 2366, m9pn);
     goto L_ret;
   }
 L_ret: ;
@@ -6813,7 +6856,7 @@ L_ret: ;
 
 static void Parquet_Put (m9_pool *pool, Parquet_Sink *k, m9_pool *k_pool, m9_sl_BYTE b, int64_t *p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -6824,134 +6867,134 @@ static void Parquet_Put (m9_pool *pool, Parquet_Sink *k, m9_pool *k_pool, m9_sl_
   int64_t hi = 0; (void) hi;
   int64_t n = 0; (void) n;
   Parquet_Room1 (k, k_pool, err);
-  if (err->exc) { m9ln = 2363; goto L_ret; };
+  if (err->exc) { m9ln = 2377; goto L_ret; };
   if (((*k).kind == Parquet_SkF64)) {
     Parquet_Need (b, (*p), INT64_C(8), err);
-    if (err->exc) { m9ln = 2365; goto L_ret; };
+    if (err->exc) { m9ln = 2379; goto L_ret; };
     { __typeof__((*(double *) m9_at ((*k).f64.p, (*k).at, (*k).f64.len, sizeof (double), err))) m9v = m9_f64_from_le (({ __auto_type m9t1 = b; int64_t m9t1a = (*p), m9t1n = INT64_C(8); int64_t m9t1o = m9_chk_slice (m9t1a, m9t1n, m9t1.len, err); (__typeof__(m9t1)){ m9t1.p + m9t1o, err->exc ? 0 : m9t1n }; }), err);
-      if (err->exc) { m9ln = 2366; goto L_ret; };
+      if (err->exc) { m9ln = 2380; goto L_ret; };
       (*(double *) m9_at ((*k).f64.p, (*k).at, (*k).f64.len, sizeof (double), err)) = m9v;
-      if (err->exc) { m9ln = 2366; goto L_ret; };
+      if (err->exc) { m9ln = 2380; goto L_ret; };
     }
     { __typeof__((*p)) m9v = m9_add_i64 ((*p), INT64_C(8), err);
-      if (err->exc) { m9ln = 2367; goto L_ret; };
+      if (err->exc) { m9ln = 2381; goto L_ret; };
       (*p) = m9v;
     }
   } else {
     if (((*k).kind == Parquet_SkF32)) {
       Parquet_Need (b, (*p), INT64_C(4), err);
-      if (err->exc) { m9ln = 2369; goto L_ret; };
-      { __typeof__((*(float *) m9_at ((*k).f32.p, (*k).at, (*k).f32.len, sizeof (float), err))) m9v = m9_f32_from_le (({ __auto_type m9t2 = b; int64_t m9t2a = (*p), m9t2n = INT64_C(4); int64_t m9t2o = m9_chk_slice (m9t2a, m9t2n, m9t2.len, err); (__typeof__(m9t2)){ m9t2.p + m9t2o, err->exc ? 0 : m9t2n }; }), err);
-        if (err->exc) { m9ln = 2370; goto L_ret; };
-        (*(float *) m9_at ((*k).f32.p, (*k).at, (*k).f32.len, sizeof (float), err)) = m9v;
-        if (err->exc) { m9ln = 2370; goto L_ret; };
-      }
-      { __typeof__((*p)) m9v = m9_add_i64 ((*p), INT64_C(4), err);
-        if (err->exc) { m9ln = 2371; goto L_ret; };
-        (*p) = m9v;
-      }
-  } else {
-    if (((*k).kind == Parquet_SkI64)) {
-      Parquet_Need (b, (*p), INT64_C(8), err);
-      if (err->exc) { m9ln = 2373; goto L_ret; };
-      { __typeof__(lo) m9v = Parquet_LEb (b, (*p), INT64_C(4), err);
-        if (err->exc) { m9ln = 2374; goto L_ret; };
-        lo = m9v;
-      }
-      { __typeof__(m9_add_i64 ((*p), INT64_C(4), err)) m9a162 = m9_add_i64 ((*p), INT64_C(4), err);
-        if (err->exc) { m9ln = 2375; goto L_ret; };
-      { __typeof__(hi) m9v = Parquet_LEb (b, m9a162, INT64_C(4), err);
-        if (err->exc) { m9ln = 2375; goto L_ret; };
-        hi = m9v;
-      }
-      }
-      if ((hi >= INT64_C(2147483648))) {
-        { __typeof__((*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err))) m9v = m9_add_i64 (m9_mul_i64 ((m9_sub_i64 (hi, INT64_C(4294967296), err)), INT64_C(4294967296), err), lo, err);
-          if (err->exc) { m9ln = 2377; goto L_ret; };
-          (*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 2377; goto L_ret; };
-        }
-      } else {
-        { __typeof__((*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err))) m9v = m9_add_i64 (m9_mul_i64 (hi, INT64_C(4294967296), err), lo, err);
-          if (err->exc) { m9ln = 2379; goto L_ret; };
-          (*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 2379; goto L_ret; };
-        }
-      }
-      { __typeof__((*p)) m9v = m9_add_i64 ((*p), INT64_C(8), err);
-        if (err->exc) { m9ln = 2381; goto L_ret; };
-        (*p) = m9v;
-      }
-  } else {
-    if (((*k).kind == Parquet_SkStr)) {
-      Parquet_Need (b, (*p), INT64_C(4), err);
       if (err->exc) { m9ln = 2383; goto L_ret; };
-      { __typeof__(n) m9v = Parquet_LEb (b, (*p), INT64_C(4), err);
+      { __typeof__((*(float *) m9_at ((*k).f32.p, (*k).at, (*k).f32.len, sizeof (float), err))) m9v = m9_f32_from_le (({ __auto_type m9t2 = b; int64_t m9t2a = (*p), m9t2n = INT64_C(4); int64_t m9t2o = m9_chk_slice (m9t2a, m9t2n, m9t2.len, err); (__typeof__(m9t2)){ m9t2.p + m9t2o, err->exc ? 0 : m9t2n }; }), err);
         if (err->exc) { m9ln = 2384; goto L_ret; };
-        n = m9v;
+        (*(float *) m9_at ((*k).f32.p, (*k).at, (*k).f32.len, sizeof (float), err)) = m9v;
+        if (err->exc) { m9ln = 2384; goto L_ret; };
       }
       { __typeof__((*p)) m9v = m9_add_i64 ((*p), INT64_C(4), err);
         if (err->exc) { m9ln = 2385; goto L_ret; };
         (*p) = m9v;
       }
+  } else {
+    if (((*k).kind == Parquet_SkI64)) {
+      Parquet_Need (b, (*p), INT64_C(8), err);
+      if (err->exc) { m9ln = 2387; goto L_ret; };
+      { __typeof__(lo) m9v = Parquet_LEb (b, (*p), INT64_C(4), err);
+        if (err->exc) { m9ln = 2388; goto L_ret; };
+        lo = m9v;
+      }
+      { __typeof__(m9_add_i64 ((*p), INT64_C(4), err)) m9a163 = m9_add_i64 ((*p), INT64_C(4), err);
+        if (err->exc) { m9ln = 2389; goto L_ret; };
+      { __typeof__(hi) m9v = Parquet_LEb (b, m9a163, INT64_C(4), err);
+        if (err->exc) { m9ln = 2389; goto L_ret; };
+        hi = m9v;
+      }
+      }
+      if ((hi >= INT64_C(2147483648))) {
+        { __typeof__((*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err))) m9v = m9_add_i64 (m9_mul_i64 ((m9_sub_i64 (hi, INT64_C(4294967296), err)), INT64_C(4294967296), err), lo, err);
+          if (err->exc) { m9ln = 2391; goto L_ret; };
+          (*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err)) = m9v;
+          if (err->exc) { m9ln = 2391; goto L_ret; };
+        }
+      } else {
+        { __typeof__((*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err))) m9v = m9_add_i64 (m9_mul_i64 (hi, INT64_C(4294967296), err), lo, err);
+          if (err->exc) { m9ln = 2393; goto L_ret; };
+          (*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err)) = m9v;
+          if (err->exc) { m9ln = 2393; goto L_ret; };
+        }
+      }
+      { __typeof__((*p)) m9v = m9_add_i64 ((*p), INT64_C(8), err);
+        if (err->exc) { m9ln = 2395; goto L_ret; };
+        (*p) = m9v;
+      }
+  } else {
+    if (((*k).kind == Parquet_SkStr)) {
+      Parquet_Need (b, (*p), INT64_C(4), err);
+      if (err->exc) { m9ln = 2397; goto L_ret; };
+      { __typeof__(n) m9v = Parquet_LEb (b, (*p), INT64_C(4), err);
+        if (err->exc) { m9ln = 2398; goto L_ret; };
+        n = m9v;
+      }
+      { __typeof__((*p)) m9v = m9_add_i64 ((*p), INT64_C(4), err);
+        if (err->exc) { m9ln = 2399; goto L_ret; };
+        (*p) = m9v;
+      }
       Parquet_Need (b, (*p), n, err);
-      if (err->exc) { m9ln = 2386; goto L_ret; };
+      if (err->exc) { m9ln = 2400; goto L_ret; };
       { __typeof__((*(m9_sl_UTF8 *) m9_at ((*k).s.p, (*k).at, (*k).s.len, sizeof (m9_sl_UTF8), err))) m9v = m9_utf_from_bytes (&((*pool)), ({ __auto_type m9t3 = b; int64_t m9t3a = (*p), m9t3n = n; int64_t m9t3o = m9_chk_slice (m9t3a, m9t3n, m9t3.len, err); (__typeof__(m9t3)){ m9t3.p + m9t3o, err->exc ? 0 : m9t3n }; }), err);
-        if (err->exc) { m9ln = 2387; goto L_ret; };
+        if (err->exc) { m9ln = 2401; goto L_ret; };
         (*(m9_sl_UTF8 *) m9_at ((*k).s.p, (*k).at, (*k).s.len, sizeof (m9_sl_UTF8), err)) = m9v;
-        if (err->exc) { m9ln = 2387; goto L_ret; };
+        if (err->exc) { m9ln = 2401; goto L_ret; };
       }
       { __typeof__((*p)) m9v = m9_add_i64 ((*p), n, err);
-        if (err->exc) { m9ln = 2388; goto L_ret; };
+        if (err->exc) { m9ln = 2402; goto L_ret; };
         (*p) = m9v;
       }
   } else {
     if (((*k).kind == Parquet_SkBool)) {
       { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s106, 27 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s106, 27 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 2390, m9pn);
+      m9_site (err, 2404, m9pn);
       goto L_ret;
   } else {
     Parquet_Need (b, (*p), INT64_C(4), err);
-    if (err->exc) { m9ln = 2392; goto L_ret; };
+    if (err->exc) { m9ln = 2406; goto L_ret; };
     { __typeof__(x) m9v = Parquet_LEb (b, (*p), INT64_C(4), err);
-      if (err->exc) { m9ln = 2393; goto L_ret; };
+      if (err->exc) { m9ln = 2407; goto L_ret; };
       x = m9v;
     }
     { __typeof__((*p)) m9v = m9_add_i64 ((*p), INT64_C(4), err);
-      if (err->exc) { m9ln = 2394; goto L_ret; };
+      if (err->exc) { m9ln = 2408; goto L_ret; };
       (*p) = m9v;
     }
     if (((*k).kind == Parquet_SkByte)) {
       { __typeof__((*(uint8_t *) m9_at ((*k).by.p, (*k).at, (*k).by.len, sizeof (uint8_t), err))) m9v = m9_byte (x, err);
-        if (err->exc) { m9ln = 2396; goto L_ret; };
+        if (err->exc) { m9ln = 2410; goto L_ret; };
         (*(uint8_t *) m9_at ((*k).by.p, (*k).at, (*k).by.len, sizeof (uint8_t), err)) = m9v;
-        if (err->exc) { m9ln = 2396; goto L_ret; };
+        if (err->exc) { m9ln = 2410; goto L_ret; };
       }
     } else {
       if ((x >= INT64_C(2147483648))) {
         { __typeof__(x) m9v = m9_sub_i64 (x, INT64_C(4294967296), err);
-          if (err->exc) { m9ln = 2398; goto L_ret; };
+          if (err->exc) { m9ln = 2412; goto L_ret; };
           x = m9v;
         }
       }
       if (((*k).kind == Parquet_SkI16)) {
         { __typeof__((*(int16_t *) m9_at ((*k).i16.p, (*k).at, (*k).i16.len, sizeof (int16_t), err))) m9v = m9_i16 (x, err);
-          if (err->exc) { m9ln = 2400; goto L_ret; };
+          if (err->exc) { m9ln = 2414; goto L_ret; };
           (*(int16_t *) m9_at ((*k).i16.p, (*k).at, (*k).i16.len, sizeof (int16_t), err)) = m9v;
-          if (err->exc) { m9ln = 2400; goto L_ret; };
+          if (err->exc) { m9ln = 2414; goto L_ret; };
         }
       } else {
         { __typeof__((*(int32_t *) m9_at ((*k).i32.p, (*k).at, (*k).i32.len, sizeof (int32_t), err))) m9v = m9_i32 (x, err);
-          if (err->exc) { m9ln = 2402; goto L_ret; };
+          if (err->exc) { m9ln = 2416; goto L_ret; };
           (*(int32_t *) m9_at ((*k).i32.p, (*k).at, (*k).i32.len, sizeof (int32_t), err)) = m9v;
-          if (err->exc) { m9ln = 2402; goto L_ret; };
+          if (err->exc) { m9ln = 2416; goto L_ret; };
         }
       }
     }
   } } } } }
   { __typeof__((*k).at) m9v = m9_add_i64 ((*k).at, INT64_C(1), err);
-    if (err->exc) { m9ln = 2406; goto L_ret; };
+    if (err->exc) { m9ln = 2420; goto L_ret; };
     (*k).at = m9v;
   }
 L_ret: ;
@@ -6972,18 +7015,18 @@ L_ret: ;
 
 static void Parquet_PutBool (Parquet_Sink *k, m9_pool *k_pool, bool x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.PutBool"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Parquet_Room1 (k, k_pool, err);
-  if (err->exc) { m9ln = 2411; goto L_ret; };
+  if (err->exc) { m9ln = 2425; goto L_ret; };
   (*(bool *) m9_at ((*k).bo.p, (*k).at, (*k).bo.len, sizeof (bool), err)) = x;
-  if (err->exc) { m9ln = 2412; goto L_ret; };
+  if (err->exc) { m9ln = 2426; goto L_ret; };
   { __typeof__((*k).at) m9v = m9_add_i64 ((*k).at, INT64_C(1), err);
-    if (err->exc) { m9ln = 2413; goto L_ret; };
+    if (err->exc) { m9ln = 2427; goto L_ret; };
     (*k).at = m9v;
   }
 L_ret: ;
@@ -7004,98 +7047,98 @@ L_ret: ;
 
 static void Parquet_PutMissing (Parquet_Sink *k, m9_pool *k_pool, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.PutMissing"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Parquet_Room1 (k, k_pool, err);
-  if (err->exc) { m9ln = 2421; goto L_ret; };
+  if (err->exc) { m9ln = 2435; goto L_ret; };
   if ((*k).masked) {
     (*(bool *) m9_at ((*k).nul.p, (*k).at, (*k).nul.len, sizeof (bool), err)) = true;
-    if (err->exc) { m9ln = 2423; goto L_ret; };
+    if (err->exc) { m9ln = 2437; goto L_ret; };
     if (((*k).kind == Parquet_SkF64)) {
       (*(double *) m9_at ((*k).f64.p, (*k).at, (*k).f64.len, sizeof (double), err)) = 0.0;
-      if (err->exc) { m9ln = 2424; goto L_ret; };
+      if (err->exc) { m9ln = 2438; goto L_ret; };
     } else {
       if (((*k).kind == Parquet_SkF32)) {
         (*(float *) m9_at ((*k).f32.p, (*k).at, (*k).f32.len, sizeof (float), err)) = 0.0f;
-        if (err->exc) { m9ln = 2425; goto L_ret; };
+        if (err->exc) { m9ln = 2439; goto L_ret; };
     } else {
       if (((*k).kind == Parquet_SkI64)) {
         (*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err)) = INT64_C(0);
-        if (err->exc) { m9ln = 2426; goto L_ret; };
+        if (err->exc) { m9ln = 2440; goto L_ret; };
     } else {
       if (((*k).kind == Parquet_SkI32)) {
         (*(int32_t *) m9_at ((*k).i32.p, (*k).at, (*k).i32.len, sizeof (int32_t), err)) = INT64_C(0);
-        if (err->exc) { m9ln = 2427; goto L_ret; };
+        if (err->exc) { m9ln = 2441; goto L_ret; };
     } else {
       if (((*k).kind == Parquet_SkI16)) {
         (*(int16_t *) m9_at ((*k).i16.p, (*k).at, (*k).i16.len, sizeof (int16_t), err)) = INT64_C(0);
-        if (err->exc) { m9ln = 2428; goto L_ret; };
+        if (err->exc) { m9ln = 2442; goto L_ret; };
     } else {
       if (((*k).kind == Parquet_SkByte)) {
         (*(uint8_t *) m9_at ((*k).by.p, (*k).at, (*k).by.len, sizeof (uint8_t), err)) = INT64_C(0);
-        if (err->exc) { m9ln = 2429; goto L_ret; };
+        if (err->exc) { m9ln = 2443; goto L_ret; };
     } else {
       if (((*k).kind == Parquet_SkStr)) {
         (*(m9_sl_UTF8 *) m9_at ((*k).s.p, (*k).at, (*k).s.len, sizeof (m9_sl_UTF8), err)) = ((m9_sl_UTF8){ NULL, 0 });
-        if (err->exc) { m9ln = 2430; goto L_ret; };
+        if (err->exc) { m9ln = 2444; goto L_ret; };
     } else {
       (*(bool *) m9_at ((*k).bo.p, (*k).at, (*k).bo.len, sizeof (bool), err)) = false;
-      if (err->exc) { m9ln = 2431; goto L_ret; };
+      if (err->exc) { m9ln = 2445; goto L_ret; };
     } } } } } } }
     { __typeof__((*k).at) m9v = m9_add_i64 ((*k).at, INT64_C(1), err);
-      if (err->exc) { m9ln = 2433; goto L_ret; };
+      if (err->exc) { m9ln = 2447; goto L_ret; };
       (*k).at = m9v;
     }
     goto L_ret;
   }
   if (((*k).kind == Parquet_SkF64)) {
     (*(double *) m9_at ((*k).f64.p, (*k).at, (*k).f64.len, sizeof (double), err)) = NAN;
-    if (err->exc) { m9ln = 2437; goto L_ret; };
+    if (err->exc) { m9ln = 2451; goto L_ret; };
   } else {
     if (((*k).kind == Parquet_SkF32)) {
       (*(float *) m9_at ((*k).f32.p, (*k).at, (*k).f32.len, sizeof (float), err)) = NAN;
-      if (err->exc) { m9ln = 2439; goto L_ret; };
+      if (err->exc) { m9ln = 2453; goto L_ret; };
   } else {
     if (((*k).kind == Parquet_SkI64)) {
       { __typeof__((*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err))) m9v = m9_sub_i64 (m9_neg_i64 (INT64_C(9223372036854775807), err), INT64_C(1), err);
-        if (err->exc) { m9ln = 2441; goto L_ret; };
+        if (err->exc) { m9ln = 2455; goto L_ret; };
         (*(int64_t *) m9_at ((*k).i64.p, (*k).at, (*k).i64.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2441; goto L_ret; };
+        if (err->exc) { m9ln = 2455; goto L_ret; };
       }
   } else {
     if (((*k).kind == Parquet_SkI32)) {
       { __typeof__((*(int32_t *) m9_at ((*k).i32.p, (*k).at, (*k).i32.len, sizeof (int32_t), err))) m9v = m9_sub_i64 (m9_neg_i64 (INT64_C(2147483647), err), INT64_C(1), err);
-        if (err->exc) { m9ln = 2443; goto L_ret; };
+        if (err->exc) { m9ln = 2457; goto L_ret; };
         (*(int32_t *) m9_at ((*k).i32.p, (*k).at, (*k).i32.len, sizeof (int32_t), err)) = m9v;
-        if (err->exc) { m9ln = 2443; goto L_ret; };
+        if (err->exc) { m9ln = 2457; goto L_ret; };
       }
   } else {
     if (((*k).kind == Parquet_SkI16)) {
       { __typeof__((*(int16_t *) m9_at ((*k).i16.p, (*k).at, (*k).i16.len, sizeof (int16_t), err))) m9v = m9_neg_i64 (INT64_C(32768), err);
-        if (err->exc) { m9ln = 2445; goto L_ret; };
+        if (err->exc) { m9ln = 2459; goto L_ret; };
         (*(int16_t *) m9_at ((*k).i16.p, (*k).at, (*k).i16.len, sizeof (int16_t), err)) = m9v;
-        if (err->exc) { m9ln = 2445; goto L_ret; };
+        if (err->exc) { m9ln = 2459; goto L_ret; };
       }
   } else {
     if (((*k).kind == Parquet_SkByte)) {
       (*(uint8_t *) m9_at ((*k).by.p, (*k).at, (*k).by.len, sizeof (uint8_t), err)) = INT64_C(255);
-      if (err->exc) { m9ln = 2447; goto L_ret; };
+      if (err->exc) { m9ln = 2461; goto L_ret; };
   } else {
     if (((*k).kind == Parquet_SkStr)) {
       (*(m9_sl_UTF8 *) m9_at ((*k).s.p, (*k).at, (*k).s.len, sizeof (m9_sl_UTF8), err)) = ((m9_sl_UTF8){ NULL, 0 });
-      if (err->exc) { m9ln = 2449; goto L_ret; };
+      if (err->exc) { m9ln = 2463; goto L_ret; };
   } else {
     { __typeof__(name) m9t1 = name; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2452, m9pn);
+    m9_site (err, 2466, m9pn);
     goto L_ret;
   } } } } } } }
   { __typeof__((*k).at) m9v = m9_add_i64 ((*k).at, INT64_C(1), err);
-    if (err->exc) { m9ln = 2454; goto L_ret; };
+    if (err->exc) { m9ln = 2468; goto L_ret; };
     (*k).at = m9v;
   }
 L_ret: ;
@@ -7116,7 +7159,7 @@ L_ret: ;
 
 static m9_sl_I64 Parquet_DictPos (m9_pool *pool, m9_sl_BYTE d, Parquet_ColInfo *ci, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -7130,11 +7173,11 @@ static m9_sl_I64 Parquet_DictPos (m9_pool *pool, m9_sl_BYTE d, Parquet_ColInfo *
   if ((n < INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s107, 37 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s107, 37 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2466, m9pn);
+    m9_site (err, 2480, m9pn);
     goto L_ret;
   }
   { __typeof__(pos) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-    if (err->exc) { m9ln = 2467; goto L_ret; };
+    if (err->exc) { m9ln = 2481; goto L_ret; };
     pos = m9v;
   }
   w = INT64_C(0);
@@ -7147,28 +7190,28 @@ static m9_sl_I64 Parquet_DictPos (m9_pool *pool, m9_sl_BYTE d, Parquet_ColInfo *
     if (((*ci).phys != Parquet_PtByteArray)) {
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s108, 26 }), (*ci).name, err)) m9t2 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s108, 26 }), (*ci).name, err); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 2474, m9pn);
+      m9_site (err, 2488, m9pn);
       goto L_ret;
   } } }
   p = INT64_C(0);
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 2477; goto L_ret; };
+  if (err->exc) { m9ln = 2491; goto L_ret; };
   if (i <= m9t3to) for (;;) {
     M9_YCHK ();
     (*(int64_t *) m9_at (pos.p, i, pos.len, sizeof (int64_t), err)) = p;
-    if (err->exc) { m9ln = 2478; goto L_ret; };
+    if (err->exc) { m9ln = 2492; goto L_ret; };
     if ((w > INT64_C(0))) {
       { __typeof__(p) m9v = m9_add_i64 (p, w, err);
-        if (err->exc) { m9ln = 2480; goto L_ret; };
+        if (err->exc) { m9ln = 2494; goto L_ret; };
         p = m9v;
       }
     } else {
       Parquet_Need (d, p, INT64_C(4), err);
-      if (err->exc) { m9ln = 2482; goto L_ret; };
+      if (err->exc) { m9ln = 2496; goto L_ret; };
       { __typeof__(p) m9v = m9_add_i64 (m9_add_i64 (p, INT64_C(4), err), Parquet_LEb (d, p, INT64_C(4), err), err);
-        if (err->exc) { m9ln = 2483; goto L_ret; };
+        if (err->exc) { m9ln = 2497; goto L_ret; };
         p = m9v;
       }
     }
@@ -7176,7 +7219,7 @@ static m9_sl_I64 Parquet_DictPos (m9_pool *pool, m9_sl_BYTE d, Parquet_ColInfo *
     i += 1;
   } }
   Parquet_Need (d, INT64_C(0), p, err);
-  if (err->exc) { m9ln = 2486; goto L_ret; };
+  if (err->exc) { m9ln = 2500; goto L_ret; };
   err->res = m9res;
   m9ret = pos;
   goto L_ret;
@@ -7190,7 +7233,7 @@ L_ret: ;
 
 static void Parquet_ReadDph (Parquet_Rd *r, m9_pool *r_pool, int64_t *nvals, int64_t *enc, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -7202,23 +7245,23 @@ static void Parquet_ReadDph (Parquet_Rd *r, m9_pool *r_pool, int64_t *nvals, int
   last = INT64_C(0);
   for (;;) {
     bool m9t1 = Parquet_RField (r, r_pool, &(last), &(id), &(ct), err);
-    if (err->exc) { m9ln = 2497; goto L_ret; };
+    if (err->exc) { m9ln = 2511; goto L_ret; };
     if (!(m9t1)) break;
     M9_YCHK ();
     if (((id == INT64_C(1)) && (ct == Parquet_CtI32))) {
       { __typeof__((*nvals)) m9v = Parquet_RZig (r, r_pool, err);
-        if (err->exc) { m9ln = 2499; goto L_ret; };
+        if (err->exc) { m9ln = 2513; goto L_ret; };
         (*nvals) = m9v;
       }
     } else {
       if (((id == INT64_C(2)) && (ct == Parquet_CtI32))) {
         { __typeof__((*enc)) m9v = Parquet_RZig (r, r_pool, err);
-          if (err->exc) { m9ln = 2501; goto L_ret; };
+          if (err->exc) { m9ln = 2515; goto L_ret; };
           (*enc) = m9v;
         }
     } else {
       Parquet_RSkip (r, r_pool, ct, err);
-      if (err->exc) { m9ln = 2503; goto L_ret; };
+      if (err->exc) { m9ln = 2517; goto L_ret; };
     } }
   }
 L_ret: ;
@@ -7231,7 +7274,7 @@ L_ret: ;
 
 static void Parquet_ReadDph2 (Parquet_Rd *r, m9_pool *r_pool, int64_t *nvals, int64_t *enc, int64_t *defLen, int64_t *repLen, bool *packed, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -7243,30 +7286,30 @@ static void Parquet_ReadDph2 (Parquet_Rd *r, m9_pool *r_pool, int64_t *nvals, in
   last = INT64_C(0);
   for (;;) {
     bool m9t1 = Parquet_RField (r, r_pool, &(last), &(id), &(ct), err);
-    if (err->exc) { m9ln = 2517; goto L_ret; };
+    if (err->exc) { m9ln = 2531; goto L_ret; };
     if (!(m9t1)) break;
     M9_YCHK ();
     if (((id == INT64_C(1)) && (ct == Parquet_CtI32))) {
       { __typeof__((*nvals)) m9v = Parquet_RZig (r, r_pool, err);
-        if (err->exc) { m9ln = 2519; goto L_ret; };
+        if (err->exc) { m9ln = 2533; goto L_ret; };
         (*nvals) = m9v;
       }
     } else {
       if (((id == INT64_C(4)) && (ct == Parquet_CtI32))) {
         { __typeof__((*enc)) m9v = Parquet_RZig (r, r_pool, err);
-          if (err->exc) { m9ln = 2521; goto L_ret; };
+          if (err->exc) { m9ln = 2535; goto L_ret; };
           (*enc) = m9v;
         }
     } else {
       if (((id == INT64_C(5)) && (ct == Parquet_CtI32))) {
         { __typeof__((*defLen)) m9v = Parquet_RZig (r, r_pool, err);
-          if (err->exc) { m9ln = 2523; goto L_ret; };
+          if (err->exc) { m9ln = 2537; goto L_ret; };
           (*defLen) = m9v;
         }
     } else {
       if (((id == INT64_C(6)) && (ct == Parquet_CtI32))) {
         { __typeof__((*repLen)) m9v = Parquet_RZig (r, r_pool, err);
-          if (err->exc) { m9ln = 2525; goto L_ret; };
+          if (err->exc) { m9ln = 2539; goto L_ret; };
           (*repLen) = m9v;
         }
     } else {
@@ -7274,7 +7317,7 @@ static void Parquet_ReadDph2 (Parquet_Rd *r, m9_pool *r_pool, int64_t *nvals, in
         (*packed) = (ct == Parquet_CtTrue);
     } else {
       Parquet_RSkip (r, r_pool, ct, err);
-      if (err->exc) { m9ln = 2529; goto L_ret; };
+      if (err->exc) { m9ln = 2543; goto L_ret; };
     } } } } }
   }
 L_ret: ;
@@ -7287,7 +7330,7 @@ L_ret: ;
 
 static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_BYTE whole, m9_sl_UTF8 path, Parquet_Footing *m, int64_t c, int64_t g0, int64_t gn, int64_t rows, m9_sl_UTF8 nullSuffix, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -7328,38 +7371,38 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
   m9_sl_I64 idx = {0}; (void) idx;
   m9_sl_BOOL present = {0}; (void) present;
   { __typeof__(ci) m9v = (*(Parquet_ColInfo *) m9_at ((*m).cols.p, c, (*m).cols.len, sizeof (Parquet_ColInfo), err));
-    if (err->exc) { m9ln = 2560; goto L_ret; };
+    if (err->exc) { m9ln = 2574; goto L_ret; };
     ci = m9v;
   }
   { __typeof__(k) m9v = Parquet_NewSink (pool, &(ci), rows, err);
-    if (err->exc) { m9ln = 2561; goto L_ret; };
+    if (err->exc) { m9ln = 2575; goto L_ret; };
     k = m9v;
   }
   bool m9t1 = (ci.optional && (Text_BLen (nullSuffix, err) > INT64_C(0)));
-  if (err->exc) { m9ln = 2562; goto L_ret; };
+  if (err->exc) { m9ln = 2576; goto L_ret; };
   if (m9t1) {
     k.masked = true;
     { __typeof__(k.nul) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), rows, err);
-      if (err->exc) { m9ln = 2564; goto L_ret; };
+      if (err->exc) { m9ln = 2578; goto L_ret; };
       k.nul = m9v;
     }
   }
   { __typeof__(dict) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 2566; goto L_ret; };
+    if (err->exc) { m9ln = 2580; goto L_ret; };
     dict = m9v;
   }
   { __typeof__(dpos) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 2567; goto L_ret; };
+    if (err->exc) { m9ln = 2581; goto L_ret; };
     dpos = m9v;
   }
   { __typeof__(g) m9t2to;
   g = g0;
   m9t2to = m9_sub_i64 (m9_add_i64 (g0, gn, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 2568; goto L_ret; };
+  if (err->exc) { m9ln = 2582; goto L_ret; };
   if (g <= m9t2to) for (;;) {
     M9_YCHK ();
     { __typeof__(ch) m9v = (*(Parquet_Chunk *) m9_at ((*m).chunks.p, m9_add_i64 (m9_mul_i64 (g, (*m).ncols, err), c, err), (*m).chunks.len, sizeof (Parquet_Chunk), err));
-      if (err->exc) { m9ln = 2569; goto L_ret; };
+      if (err->exc) { m9ln = 2583; goto L_ret; };
       ch = m9v;
     }
     start = ch.off;
@@ -7373,17 +7416,17 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
       if ((ch.size < INT64_C(0))) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s109, 31 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s109, 31 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 2577, m9pn);
+        m9_site (err, 2591, m9pn);
         goto L_ret;
       }
       { __typeof__(r.b) m9v = Io_ReadFileAt (pool, path, start, ch.size, err);
-        if (err->exc) { m9ln = 2578; goto L_ret; };
+        if (err->exc) { m9ln = 2592; goto L_ret; };
         r.b = m9v;
       }
       if (((r.b).len != ch.size)) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s110, 24 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s110, 24 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 2579, m9pn);
+        m9_site (err, 2593, m9pn);
         goto L_ret;
       }
       r.at = INT64_C(0);
@@ -7394,23 +7437,23 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
       if (!((got < ch.nvals))) break;
       M9_YCHK ();
       { __typeof__(ptype) m9v = m9_neg_i64 (INT64_C(1), err);
-        if (err->exc) { m9ln = 2585; goto L_ret; };
+        if (err->exc) { m9ln = 2599; goto L_ret; };
         ptype = m9v;
       }
       { __typeof__(uncomp) m9v = m9_neg_i64 (INT64_C(1), err);
-        if (err->exc) { m9ln = 2586; goto L_ret; };
+        if (err->exc) { m9ln = 2600; goto L_ret; };
         uncomp = m9v;
       }
       { __typeof__(comp) m9v = m9_neg_i64 (INT64_C(1), err);
-        if (err->exc) { m9ln = 2587; goto L_ret; };
+        if (err->exc) { m9ln = 2601; goto L_ret; };
         comp = m9v;
       }
       { __typeof__(nv) m9v = m9_neg_i64 (INT64_C(1), err);
-        if (err->exc) { m9ln = 2588; goto L_ret; };
+        if (err->exc) { m9ln = 2602; goto L_ret; };
         nv = m9v;
       }
       { __typeof__(enc) m9v = m9_neg_i64 (INT64_C(1), err);
-        if (err->exc) { m9ln = 2589; goto L_ret; };
+        if (err->exc) { m9ln = 2603; goto L_ret; };
         enc = m9v;
       }
       defLen = INT64_C(0);
@@ -7419,72 +7462,72 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
       last = INT64_C(0);
       for (;;) {
         bool m9t5 = Parquet_RField (&(r), err->res, &(last), &(id), &(ct), err);
-        if (err->exc) { m9ln = 2594; goto L_ret; };
+        if (err->exc) { m9ln = 2608; goto L_ret; };
         if (!(m9t5)) break;
         M9_YCHK ();
         if (((id == INT64_C(1)) && (ct == Parquet_CtI32))) {
           { __typeof__(ptype) m9v = Parquet_RZig (&(r), err->res, err);
-            if (err->exc) { m9ln = 2596; goto L_ret; };
+            if (err->exc) { m9ln = 2610; goto L_ret; };
             ptype = m9v;
           }
         } else {
           if (((id == INT64_C(2)) && (ct == Parquet_CtI32))) {
             { __typeof__(uncomp) m9v = Parquet_RZig (&(r), err->res, err);
-              if (err->exc) { m9ln = 2598; goto L_ret; };
+              if (err->exc) { m9ln = 2612; goto L_ret; };
               uncomp = m9v;
             }
         } else {
           if (((id == INT64_C(3)) && (ct == Parquet_CtI32))) {
             { __typeof__(comp) m9v = Parquet_RZig (&(r), err->res, err);
-              if (err->exc) { m9ln = 2600; goto L_ret; };
+              if (err->exc) { m9ln = 2614; goto L_ret; };
               comp = m9v;
             }
         } else {
           if (((((id == INT64_C(5)) || (id == INT64_C(7)))) && (ct == Parquet_CtStruct))) {
             Parquet_ReadDph (&(r), err->res, &(nv), &(enc), err);
-            if (err->exc) { m9ln = 2602; goto L_ret; };
+            if (err->exc) { m9ln = 2616; goto L_ret; };
         } else {
           if (((id == INT64_C(8)) && (ct == Parquet_CtStruct))) {
             Parquet_ReadDph2 (&(r), err->res, &(nv), &(enc), &(defLen), &(repLen), &(packed), err);
-            if (err->exc) { m9ln = 2604; goto L_ret; };
+            if (err->exc) { m9ln = 2618; goto L_ret; };
         } else {
           Parquet_RSkip (&(r), err->res, ct, err);
-          if (err->exc) { m9ln = 2606; goto L_ret; };
+          if (err->exc) { m9ln = 2620; goto L_ret; };
         } } } } }
       }
       Parquet_Need (r.b, r.at, comp, err);
-      if (err->exc) { m9ln = 2609; goto L_ret; };
+      if (err->exc) { m9ln = 2623; goto L_ret; };
       if ((uncomp < INT64_C(0))) {
         { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s111, 23 })) m9t6 = ((m9_sl_UTF8){ (uint8_t *) m9s111, 23 }); err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
         m9_raise (err, &Faults_BadArg);
-        m9_site (err, 2610, m9pn);
+        m9_site (err, 2624, m9pn);
         goto L_ret;
       }
       { __typeof__(body) m9v = ({ __auto_type m9t7 = r.b; int64_t m9t7a = r.at, m9t7n = comp; int64_t m9t7o = m9_chk_slice (m9t7a, m9t7n, m9t7.len, err); (__typeof__(m9t7)){ m9t7.p + m9t7o, err->exc ? 0 : m9t7n }; });
-        if (err->exc) { m9ln = 2611; goto L_ret; };
+        if (err->exc) { m9ln = 2625; goto L_ret; };
         body = m9v;
       }
       { __typeof__(r.at) m9v = m9_add_i64 (r.at, comp, err);
-        if (err->exc) { m9ln = 2612; goto L_ret; };
+        if (err->exc) { m9ln = 2626; goto L_ret; };
         r.at = m9v;
       }
       if ((ptype == Parquet_PgDict)) {
         if (((enc != Parquet_EncPlain) && (enc != Parquet_EncPlainDict))) {
           { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s112, 35 })) m9t8 = ((m9_sl_UTF8){ (uint8_t *) m9s112, 35 }); err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
           m9_raise (err, &Faults_BadArg);
-          m9_site (err, 2616, m9pn);
+          m9_site (err, 2630, m9pn);
           goto L_ret;
         }
         if ((ch.codec == Parquet_CodecNone)) {
           dict = body;
         } else {
           { __typeof__(dict) m9v = Parquet_PageBytes (pool, ch.codec, body, uncomp, err);
-            if (err->exc) { m9ln = 2621; goto L_ret; };
+            if (err->exc) { m9ln = 2635; goto L_ret; };
             dict = m9v;
           }
         }
         { __typeof__(dpos) m9v = Parquet_DictPos (pool, dict, &(ci), nv, err);
-          if (err->exc) { m9ln = 2623; goto L_ret; };
+          if (err->exc) { m9ln = 2637; goto L_ret; };
           dpos = m9v;
         }
         haveDict = true;
@@ -7493,11 +7536,11 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
           if ((nv < INT64_C(0))) {
             { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s113, 29 })) m9t9 = ((m9_sl_UTF8){ (uint8_t *) m9s113, 29 }); err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
             m9_raise (err, &Faults_BadArg);
-            m9_site (err, 2627, m9pn);
+            m9_site (err, 2641, m9pn);
             goto L_ret;
           }
           { __typeof__(lv) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(0), err);
-            if (err->exc) { m9ln = 2628; goto L_ret; };
+            if (err->exc) { m9ln = 2642; goto L_ret; };
             lv = m9v;
           }
           if ((ptype == Parquet_PgData)) {
@@ -7505,30 +7548,30 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
               data = body;
             } else {
               { __typeof__(data) m9v = Parquet_PageBytes (pool, ch.codec, body, uncomp, err);
-                if (err->exc) { m9ln = 2633; goto L_ret; };
+                if (err->exc) { m9ln = 2647; goto L_ret; };
                 data = m9v;
               }
             }
             p = INT64_C(0);
             if (ci.optional) {
               Parquet_Need (data, INT64_C(0), INT64_C(4), err);
-              if (err->exc) { m9ln = 2637; goto L_ret; };
+              if (err->exc) { m9ln = 2651; goto L_ret; };
               { __typeof__(w) m9v = Parquet_LEb (data, INT64_C(0), INT64_C(4), err);
-                if (err->exc) { m9ln = 2638; goto L_ret; };
+                if (err->exc) { m9ln = 2652; goto L_ret; };
                 w = m9v;
               }
               Parquet_Need (data, INT64_C(4), w, err);
-              if (err->exc) { m9ln = 2639; goto L_ret; };
+              if (err->exc) { m9ln = 2653; goto L_ret; };
               q = INT64_C(4);
-              { __typeof__(m9_add_i64 (INT64_C(4), w, err)) m9a163 = m9_add_i64 (INT64_C(4), w, err);
-                if (err->exc) { m9ln = 2641; goto L_ret; };
-              { __typeof__(lv) m9v = Parquet_Hybrid (pool, data, &(q), m9a163, INT64_C(1), nv, err);
-                if (err->exc) { m9ln = 2641; goto L_ret; };
+              { __typeof__(m9_add_i64 (INT64_C(4), w, err)) m9a164 = m9_add_i64 (INT64_C(4), w, err);
+                if (err->exc) { m9ln = 2655; goto L_ret; };
+              { __typeof__(lv) m9v = Parquet_Hybrid (pool, data, &(q), m9a164, INT64_C(1), nv, err);
+                if (err->exc) { m9ln = 2655; goto L_ret; };
                 lv = m9v;
               }
               }
               { __typeof__(p) m9v = m9_add_i64 (INT64_C(4), w, err);
-                if (err->exc) { m9ln = 2642; goto L_ret; };
+                if (err->exc) { m9ln = 2656; goto L_ret; };
                 p = m9v;
               }
             }
@@ -7536,61 +7579,61 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
             if ((repLen != INT64_C(0))) {
               { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s114, 31 })) m9t10 = ((m9_sl_UTF8){ (uint8_t *) m9s114, 31 }); err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
               m9_raise (err, &Faults_BadArg);
-              m9_site (err, 2645, m9pn);
+              m9_site (err, 2659, m9pn);
               goto L_ret;
             }
             if ((((defLen < INT64_C(0)) || (defLen > comp)) || (uncomp < defLen))) {
               { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s115, 14 })) m9t11 = ((m9_sl_UTF8){ (uint8_t *) m9s115, 14 }); err->s[0].p = m9t11.p; err->s[0].len = m9t11.len; m9_pay_keep (err, 0, sizeof (*m9t11.p)); }
               m9_raise (err, &Faults_BadArg);
-              m9_site (err, 2647, m9pn);
+              m9_site (err, 2661, m9pn);
               goto L_ret;
             }
             if (ci.optional) {
               q = INT64_C(0);
               { __typeof__(lv) m9v = Parquet_Hybrid (pool, body, &(q), defLen, INT64_C(1), nv, err);
-                if (err->exc) { m9ln = 2651; goto L_ret; };
+                if (err->exc) { m9ln = 2665; goto L_ret; };
                 lv = m9v;
               }
             }
             if ((packed && (ch.codec != Parquet_CodecNone))) {
-              { __typeof__(({ __auto_type m9t12 = body; int64_t m9t12a = defLen, m9t12n = m9_sub_i64 (comp, defLen, err); int64_t m9t12o = m9_chk_slice (m9t12a, m9t12n, m9t12.len, err); (__typeof__(m9t12)){ m9t12.p + m9t12o, err->exc ? 0 : m9t12n }; })) m9a164 = ({ __auto_type m9t12 = body; int64_t m9t12a = defLen, m9t12n = m9_sub_i64 (comp, defLen, err); int64_t m9t12o = m9_chk_slice (m9t12a, m9t12n, m9t12.len, err); (__typeof__(m9t12)){ m9t12.p + m9t12o, err->exc ? 0 : m9t12n }; });
-                if (err->exc) { m9ln = 2654; goto L_ret; };
-              { __typeof__(m9_sub_i64 (uncomp, defLen, err)) m9a165 = m9_sub_i64 (uncomp, defLen, err);
-                if (err->exc) { m9ln = 2654; goto L_ret; };
-              { __typeof__(data) m9v = Parquet_PageBytes (pool, ch.codec, m9a164, m9a165, err);
-                if (err->exc) { m9ln = 2654; goto L_ret; };
+              { __typeof__(({ __auto_type m9t12 = body; int64_t m9t12a = defLen, m9t12n = m9_sub_i64 (comp, defLen, err); int64_t m9t12o = m9_chk_slice (m9t12a, m9t12n, m9t12.len, err); (__typeof__(m9t12)){ m9t12.p + m9t12o, err->exc ? 0 : m9t12n }; })) m9a165 = ({ __auto_type m9t12 = body; int64_t m9t12a = defLen, m9t12n = m9_sub_i64 (comp, defLen, err); int64_t m9t12o = m9_chk_slice (m9t12a, m9t12n, m9t12.len, err); (__typeof__(m9t12)){ m9t12.p + m9t12o, err->exc ? 0 : m9t12n }; });
+                if (err->exc) { m9ln = 2668; goto L_ret; };
+              { __typeof__(m9_sub_i64 (uncomp, defLen, err)) m9a166 = m9_sub_i64 (uncomp, defLen, err);
+                if (err->exc) { m9ln = 2668; goto L_ret; };
+              { __typeof__(data) m9v = Parquet_PageBytes (pool, ch.codec, m9a165, m9a166, err);
+                if (err->exc) { m9ln = 2668; goto L_ret; };
                 data = m9v;
               }
               }
               }
             } else {
               { __typeof__(data) m9v = ({ __auto_type m9t13 = body; int64_t m9t13a = defLen, m9t13n = m9_sub_i64 (comp, defLen, err); int64_t m9t13o = m9_chk_slice (m9t13a, m9t13n, m9t13.len, err); (__typeof__(m9t13)){ m9t13.p + m9t13o, err->exc ? 0 : m9t13n }; });
-                if (err->exc) { m9ln = 2657; goto L_ret; };
+                if (err->exc) { m9ln = 2671; goto L_ret; };
                 data = m9v;
               }
             }
             p = INT64_C(0);
           }
           { __typeof__(present) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), nv, err);
-            if (err->exc) { m9ln = 2661; goto L_ret; };
+            if (err->exc) { m9ln = 2675; goto L_ret; };
             present = m9v;
           }
           np = INT64_C(0);
           { __typeof__(i) m9t14to;
           i = INT64_C(0);
           m9t14to = m9_sub_i64 (nv, INT64_C(1), err);
-          if (err->exc) { m9ln = 2663; goto L_ret; };
+          if (err->exc) { m9ln = 2677; goto L_ret; };
           if (i <= m9t14to) for (;;) {
             { __typeof__((*(bool *) m9_at (present.p, i, present.len, sizeof (bool), err))) m9v = ((!ci.optional) || ((*(int64_t *) m9_at (lv.p, i, lv.len, sizeof (int64_t), err)) == INT64_C(1)));
-              if (err->exc) { m9ln = 2664; goto L_ret; };
+              if (err->exc) { m9ln = 2678; goto L_ret; };
               (*(bool *) m9_at (present.p, i, present.len, sizeof (bool), err)) = m9v;
-              if (err->exc) { m9ln = 2664; goto L_ret; };
+              if (err->exc) { m9ln = 2678; goto L_ret; };
             }
             bool m9t15 = (*(bool *) m9_at (present.p, i, present.len, sizeof (bool), err));
-            if (err->exc) { m9ln = 2665; goto L_ret; };
+            if (err->exc) { m9ln = 2679; goto L_ret; };
             if (m9t15) {
               { __typeof__(np) m9v = m9_add_i64 (np, INT64_C(1), err);
-                if (err->exc) { m9ln = 2665; goto L_ret; };
+                if (err->exc) { m9ln = 2679; goto L_ret; };
                 np = m9v;
               }
             }
@@ -7603,40 +7646,40 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
             { __typeof__(i) m9t16to;
             i = INT64_C(0);
             m9t16to = m9_sub_i64 (nv, INT64_C(1), err);
-            if (err->exc) { m9ln = 2671; goto L_ret; };
+            if (err->exc) { m9ln = 2685; goto L_ret; };
             if (i <= m9t16to) for (;;) {
               bool m9t17 = (*(bool *) m9_at (present.p, i, present.len, sizeof (bool), err));
-              if (err->exc) { m9ln = 2672; goto L_ret; };
+              if (err->exc) { m9ln = 2686; goto L_ret; };
               if (m9t17) {
                 if ((bleft == INT64_C(0))) {
                   Parquet_Need (data, p, INT64_C(1), err);
-                  if (err->exc) { m9ln = 2674; goto L_ret; };
+                  if (err->exc) { m9ln = 2688; goto L_ret; };
                   { __typeof__(bacc) m9v = (int64_t)((*(uint8_t *) m9_at (data.p, p, data.len, sizeof (uint8_t), err)));
-                    if (err->exc) { m9ln = 2675; goto L_ret; };
+                    if (err->exc) { m9ln = 2689; goto L_ret; };
                     bacc = m9v;
                   }
                   { __typeof__(p) m9v = m9_add_i64 (p, INT64_C(1), err);
-                    if (err->exc) { m9ln = 2676; goto L_ret; };
+                    if (err->exc) { m9ln = 2690; goto L_ret; };
                     p = m9v;
                   }
                   bleft = INT64_C(8);
                 }
-                { __typeof__((m9_mod_i64 (bacc, INT64_C(2), err) == INT64_C(1))) m9a166 = (m9_mod_i64 (bacc, INT64_C(2), err) == INT64_C(1));
-                  if (err->exc) { m9ln = 2679; goto L_ret; };
-                Parquet_PutBool (&(k), err->res, m9a166, err);
-                if (err->exc) { m9ln = 2679; goto L_ret; };
+                { __typeof__((m9_mod_i64 (bacc, INT64_C(2), err) == INT64_C(1))) m9a167 = (m9_mod_i64 (bacc, INT64_C(2), err) == INT64_C(1));
+                  if (err->exc) { m9ln = 2693; goto L_ret; };
+                Parquet_PutBool (&(k), err->res, m9a167, err);
+                if (err->exc) { m9ln = 2693; goto L_ret; };
                 }
                 { __typeof__(bacc) m9v = m9_div_i64 (bacc, INT64_C(2), err);
-                  if (err->exc) { m9ln = 2680; goto L_ret; };
+                  if (err->exc) { m9ln = 2694; goto L_ret; };
                   bacc = m9v;
                 }
                 { __typeof__(bleft) m9v = m9_sub_i64 (bleft, INT64_C(1), err);
-                  if (err->exc) { m9ln = 2681; goto L_ret; };
+                  if (err->exc) { m9ln = 2695; goto L_ret; };
                   bleft = m9v;
                 }
               } else {
                 Parquet_PutMissing (&(k), err->res, ci.name, err);
-                if (err->exc) { m9ln = 2683; goto L_ret; };
+                if (err->exc) { m9ln = 2697; goto L_ret; };
               }
               if ((uint64_t) m9t16to - (uint64_t) i < (uint64_t) 1) break;
               i += 1;
@@ -7646,17 +7689,17 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
               { __typeof__(i) m9t18to;
               i = INT64_C(0);
               m9t18to = m9_sub_i64 (nv, INT64_C(1), err);
-              if (err->exc) { m9ln = 2687; goto L_ret; };
+              if (err->exc) { m9ln = 2701; goto L_ret; };
               if (i <= m9t18to) for (;;) {
                 M9_YCHK ();
                 bool m9t19 = (*(bool *) m9_at (present.p, i, present.len, sizeof (bool), err));
-                if (err->exc) { m9ln = 2688; goto L_ret; };
+                if (err->exc) { m9ln = 2702; goto L_ret; };
                 if (m9t19) {
                   Parquet_Put (pool, &(k), err->res, data, &(p), err);
-                  if (err->exc) { m9ln = 2689; goto L_ret; };
+                  if (err->exc) { m9ln = 2703; goto L_ret; };
                 } else {
                   Parquet_PutMissing (&(k), err->res, ci.name, err);
-                  if (err->exc) { m9ln = 2691; goto L_ret; };
+                  if (err->exc) { m9ln = 2705; goto L_ret; };
                 }
                 if ((uint64_t) m9t18to - (uint64_t) i < (uint64_t) 1) break;
                 i += 1;
@@ -7666,26 +7709,26 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
               if ((!haveDict)) {
                 { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s116, 48 })) m9t20 = ((m9_sl_UTF8){ (uint8_t *) m9s116, 48 }); err->s[0].p = m9t20.p; err->s[0].len = m9t20.len; m9_pay_keep (err, 0, sizeof (*m9t20.p)); }
                 m9_raise (err, &Faults_BadArg);
-                m9_site (err, 2696, m9pn);
+                m9_site (err, 2710, m9pn);
                 goto L_ret;
               }
               { __typeof__(idx) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(0), err);
-                if (err->exc) { m9ln = 2698; goto L_ret; };
+                if (err->exc) { m9ln = 2712; goto L_ret; };
                 idx = m9v;
               }
               if ((np > INT64_C(0))) {
                 Parquet_Need (data, p, INT64_C(1), err);
-                if (err->exc) { m9ln = 2700; goto L_ret; };
+                if (err->exc) { m9ln = 2714; goto L_ret; };
                 { __typeof__(w) m9v = (int64_t)((*(uint8_t *) m9_at (data.p, p, data.len, sizeof (uint8_t), err)));
-                  if (err->exc) { m9ln = 2701; goto L_ret; };
+                  if (err->exc) { m9ln = 2715; goto L_ret; };
                   w = m9v;
                 }
                 { __typeof__(p) m9v = m9_add_i64 (p, INT64_C(1), err);
-                  if (err->exc) { m9ln = 2702; goto L_ret; };
+                  if (err->exc) { m9ln = 2716; goto L_ret; };
                   p = m9v;
                 }
                 { __typeof__(idx) m9v = Parquet_Hybrid (pool, data, &(p), (data).len, w, np, err);
-                  if (err->exc) { m9ln = 2703; goto L_ret; };
+                  if (err->exc) { m9ln = 2717; goto L_ret; };
                   idx = m9v;
                 }
               }
@@ -7693,33 +7736,33 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
               { __typeof__(i) m9t21to;
               i = INT64_C(0);
               m9t21to = m9_sub_i64 (nv, INT64_C(1), err);
-              if (err->exc) { m9ln = 2706; goto L_ret; };
+              if (err->exc) { m9ln = 2720; goto L_ret; };
               if (i <= m9t21to) for (;;) {
                 M9_YCHK ();
                 bool m9t22 = (*(bool *) m9_at (present.p, i, present.len, sizeof (bool), err));
-                if (err->exc) { m9ln = 2707; goto L_ret; };
+                if (err->exc) { m9ln = 2721; goto L_ret; };
                 if (m9t22) {
                   bool m9t23 = ((*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)) >= (dpos).len);
-                  if (err->exc) { m9ln = 2708; goto L_ret; };
+                  if (err->exc) { m9ln = 2722; goto L_ret; };
                   if (m9t23) {
                     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s117, 40 })) m9t24 = ((m9_sl_UTF8){ (uint8_t *) m9s117, 40 }); err->s[0].p = m9t24.p; err->s[0].len = m9t24.len; m9_pay_keep (err, 0, sizeof (*m9t24.p)); }
                     m9_raise (err, &Faults_BadArg);
-                    m9_site (err, 2709, m9pn);
+                    m9_site (err, 2723, m9pn);
                     goto L_ret;
                   }
                   { __typeof__(q) m9v = (*(int64_t *) m9_at (dpos.p, (*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)), dpos.len, sizeof (int64_t), err));
-                    if (err->exc) { m9ln = 2711; goto L_ret; };
+                    if (err->exc) { m9ln = 2725; goto L_ret; };
                     q = m9v;
                   }
                   Parquet_Put (pool, &(k), err->res, dict, &(q), err);
-                  if (err->exc) { m9ln = 2712; goto L_ret; };
+                  if (err->exc) { m9ln = 2726; goto L_ret; };
                   { __typeof__(j) m9v = m9_add_i64 (j, INT64_C(1), err);
-                    if (err->exc) { m9ln = 2713; goto L_ret; };
+                    if (err->exc) { m9ln = 2727; goto L_ret; };
                     j = m9v;
                   }
                 } else {
                   Parquet_PutMissing (&(k), err->res, ci.name, err);
-                  if (err->exc) { m9ln = 2715; goto L_ret; };
+                  if (err->exc) { m9ln = 2729; goto L_ret; };
                 }
                 if ((uint64_t) m9t21to - (uint64_t) i < (uint64_t) 1) break;
                 i += 1;
@@ -7727,24 +7770,24 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
           } else {
             if (((enc == Parquet_EncRle) && (ci.phys == Parquet_PtBoolean))) {
               Parquet_Need (data, p, INT64_C(4), err);
-              if (err->exc) { m9ln = 2720; goto L_ret; };
+              if (err->exc) { m9ln = 2734; goto L_ret; };
               { __typeof__(w) m9v = Parquet_LEb (data, p, INT64_C(4), err);
-                if (err->exc) { m9ln = 2721; goto L_ret; };
+                if (err->exc) { m9ln = 2735; goto L_ret; };
                 w = m9v;
               }
-              { __typeof__(m9_add_i64 (p, INT64_C(4), err)) m9a167 = m9_add_i64 (p, INT64_C(4), err);
-                if (err->exc) { m9ln = 2722; goto L_ret; };
-              Parquet_Need (data, m9a167, w, err);
-              if (err->exc) { m9ln = 2722; goto L_ret; };
+              { __typeof__(m9_add_i64 (p, INT64_C(4), err)) m9a168 = m9_add_i64 (p, INT64_C(4), err);
+                if (err->exc) { m9ln = 2736; goto L_ret; };
+              Parquet_Need (data, m9a168, w, err);
+              if (err->exc) { m9ln = 2736; goto L_ret; };
               }
               { __typeof__(q) m9v = m9_add_i64 (p, INT64_C(4), err);
-                if (err->exc) { m9ln = 2723; goto L_ret; };
+                if (err->exc) { m9ln = 2737; goto L_ret; };
                 q = m9v;
               }
-              { __typeof__(m9_add_i64 (m9_add_i64 (p, INT64_C(4), err), w, err)) m9a168 = m9_add_i64 (m9_add_i64 (p, INT64_C(4), err), w, err);
-                if (err->exc) { m9ln = 2724; goto L_ret; };
-              { __typeof__(idx) m9v = Parquet_Hybrid (pool, data, &(q), m9a168, INT64_C(1), np, err);
-                if (err->exc) { m9ln = 2724; goto L_ret; };
+              { __typeof__(m9_add_i64 (m9_add_i64 (p, INT64_C(4), err), w, err)) m9a169 = m9_add_i64 (m9_add_i64 (p, INT64_C(4), err), w, err);
+                if (err->exc) { m9ln = 2738; goto L_ret; };
+              { __typeof__(idx) m9v = Parquet_Hybrid (pool, data, &(q), m9a169, INT64_C(1), np, err);
+                if (err->exc) { m9ln = 2738; goto L_ret; };
                 idx = m9v;
               }
               }
@@ -7752,23 +7795,23 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
               { __typeof__(i) m9t25to;
               i = INT64_C(0);
               m9t25to = m9_sub_i64 (nv, INT64_C(1), err);
-              if (err->exc) { m9ln = 2726; goto L_ret; };
+              if (err->exc) { m9ln = 2740; goto L_ret; };
               if (i <= m9t25to) for (;;) {
                 bool m9t26 = (*(bool *) m9_at (present.p, i, present.len, sizeof (bool), err));
-                if (err->exc) { m9ln = 2727; goto L_ret; };
+                if (err->exc) { m9ln = 2741; goto L_ret; };
                 if (m9t26) {
-                  { __typeof__(((*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)) == INT64_C(1))) m9a169 = ((*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)) == INT64_C(1));
-                    if (err->exc) { m9ln = 2728; goto L_ret; };
-                  Parquet_PutBool (&(k), err->res, m9a169, err);
-                  if (err->exc) { m9ln = 2728; goto L_ret; };
+                  { __typeof__(((*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)) == INT64_C(1))) m9a170 = ((*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)) == INT64_C(1));
+                    if (err->exc) { m9ln = 2742; goto L_ret; };
+                  Parquet_PutBool (&(k), err->res, m9a170, err);
+                  if (err->exc) { m9ln = 2742; goto L_ret; };
                   }
                   { __typeof__(j) m9v = m9_add_i64 (j, INT64_C(1), err);
-                    if (err->exc) { m9ln = 2729; goto L_ret; };
+                    if (err->exc) { m9ln = 2743; goto L_ret; };
                     j = m9v;
                   }
                 } else {
                   Parquet_PutMissing (&(k), err->res, ci.name, err);
-                  if (err->exc) { m9ln = 2731; goto L_ret; };
+                  if (err->exc) { m9ln = 2745; goto L_ret; };
                 }
                 if ((uint64_t) m9t25to - (uint64_t) i < (uint64_t) 1) break;
                 i += 1;
@@ -7776,18 +7819,18 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
           } else {
             { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, Parquet_EncName (enc, err), ((m9_sl_UTF8){ (uint8_t *) m9s118, 11 }), err), ci.name, err)) m9t27 = m9_utf_cat (err->res, m9_utf_cat (err->res, Parquet_EncName (enc, err), ((m9_sl_UTF8){ (uint8_t *) m9s118, 11 }), err), ci.name, err); err->s[0].p = m9t27.p; err->s[0].len = m9t27.len; m9_pay_keep (err, 0, sizeof (*m9t27.p)); }
             m9_raise (err, &Faults_BadArg);
-            m9_site (err, 2735, m9pn);
+            m9_site (err, 2749, m9pn);
             goto L_ret;
           } } } }
           { __typeof__(got) m9v = m9_add_i64 (got, nv, err);
-            if (err->exc) { m9ln = 2737; goto L_ret; };
+            if (err->exc) { m9ln = 2751; goto L_ret; };
             got = m9v;
           }
       } else {
         if ((ptype != Parquet_PgIndex)) {
           { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s119, 21 })) m9t28 = ((m9_sl_UTF8){ (uint8_t *) m9s119, 21 }); err->s[0].p = m9t28.p; err->s[0].len = m9t28.len; m9_pay_keep (err, 0, sizeof (*m9t28.p)); }
           m9_raise (err, &Faults_BadArg);
-          m9_site (err, 2740, m9pn);
+          m9_site (err, 2754, m9pn);
           goto L_ret;
       } } }
     }
@@ -7797,16 +7840,16 @@ static void Parquet_ReadColumn (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m
   if ((k.at != rows)) {
     { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s120, 7 }), ci.name, err), ((m9_sl_UTF8){ (uint8_t *) m9s121, 54 }), err)) m9t29 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s120, 7 }), ci.name, err), ((m9_sl_UTF8){ (uint8_t *) m9s121, 54 }), err); err->s[0].p = m9t29.p; err->s[0].len = m9t29.len; m9_pay_keep (err, 0, sizeof (*m9t29.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2745, m9pn);
+    m9_site (err, 2759, m9pn);
     goto L_ret;
   }
-  Parquet_AddSink (pool, f, f_pool, ci.name, k, err);
-  if (err->exc) { m9ln = 2747; goto L_ret; };
+  Parquet_AddSink (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), ci.name, k, err);
+  if (err->exc) { m9ln = 2761; goto L_ret; };
   if (k.masked) {
-    { __typeof__(m9_utf_cat (err->res, ci.name, nullSuffix, err)) m9a170 = m9_utf_cat (err->res, ci.name, nullSuffix, err);
-      if (err->exc) { m9ln = 2748; goto L_ret; };
-    Parquet_AddBoolsQ (pool, f, f_pool, m9a170, k.nul, err);
-    if (err->exc) { m9ln = 2748; goto L_ret; };
+    { __typeof__(m9_utf_cat (err->res, ci.name, nullSuffix, err)) m9a171 = m9_utf_cat (err->res, ci.name, nullSuffix, err);
+      if (err->exc) { m9ln = 2762; goto L_ret; };
+    Parquet_AddBoolsQ (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), m9a171, k.nul, err);
+    if (err->exc) { m9ln = 2762; goto L_ret; };
     }
   }
 L_ret: ;
@@ -7819,42 +7862,42 @@ L_ret: ;
 
 static void Parquet_AddSink (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 name, Parquet_Sink k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.AddSink"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((k.kind == Parquet_SkF64)) {
-    Parquet_AddF64Q (pool, f, f_pool, name, k.f64, err);
-    if (err->exc) { m9ln = 2756; goto L_ret; };
+    Parquet_AddF64Q (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, k.f64, err);
+    if (err->exc) { m9ln = 2770; goto L_ret; };
   } else {
     if ((k.kind == Parquet_SkF32)) {
-      Parquet_AddF32Q (pool, f, f_pool, name, k.f32, err);
-      if (err->exc) { m9ln = 2758; goto L_ret; };
+      Parquet_AddF32Q (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, k.f32, err);
+      if (err->exc) { m9ln = 2772; goto L_ret; };
   } else {
     if ((k.kind == Parquet_SkI64)) {
-      Parquet_AddI64Q (pool, f, f_pool, name, k.i64, err);
-      if (err->exc) { m9ln = 2760; goto L_ret; };
+      Parquet_AddI64Q (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, k.i64, err);
+      if (err->exc) { m9ln = 2774; goto L_ret; };
   } else {
     if ((k.kind == Parquet_SkI32)) {
-      Parquet_AddI32Q (pool, f, f_pool, name, k.i32, err);
-      if (err->exc) { m9ln = 2762; goto L_ret; };
+      Parquet_AddI32Q (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, k.i32, err);
+      if (err->exc) { m9ln = 2776; goto L_ret; };
   } else {
     if ((k.kind == Parquet_SkI16)) {
-      Parquet_AddI16Q (pool, f, f_pool, name, k.i16, err);
-      if (err->exc) { m9ln = 2764; goto L_ret; };
+      Parquet_AddI16Q (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, k.i16, err);
+      if (err->exc) { m9ln = 2778; goto L_ret; };
   } else {
     if ((k.kind == Parquet_SkByte)) {
-      Parquet_AddBytesQ (pool, f, f_pool, name, k.by, err);
-      if (err->exc) { m9ln = 2766; goto L_ret; };
+      Parquet_AddBytesQ (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, k.by, err);
+      if (err->exc) { m9ln = 2780; goto L_ret; };
   } else {
     if ((k.kind == Parquet_SkBool)) {
-      Parquet_AddBoolsQ (pool, f, f_pool, name, k.bo, err);
-      if (err->exc) { m9ln = 2768; goto L_ret; };
+      Parquet_AddBoolsQ (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, k.bo, err);
+      if (err->exc) { m9ln = 2782; goto L_ret; };
   } else {
-    Parquet_AddStrsQ (pool, f, f_pool, name, k.s, err);
-    if (err->exc) { m9ln = 2770; goto L_ret; };
+    Parquet_AddStrsQ (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, k.s, err);
+    if (err->exc) { m9ln = 2784; goto L_ret; };
   } } } } } } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -7866,21 +7909,21 @@ L_ret: ;
 
 static void Parquet_AddF64Q (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 name, m9_sl_F64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.AddF64Q"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  Frame_AddF64 (pool, f, f_pool, name, v, NAN, err);
-  if (err->exc) { m9ln = 2780; goto L_hdl_m9t1; };
+  Frame_AddF64 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v, NAN, err);
+  if (err->exc) { m9ln = 2794; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Faults_SizeError) {
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s122, 22 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s122, 22 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2782, m9pn);
+    m9_site (err, 2796, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -7888,7 +7931,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2783, m9pn);
+    m9_site (err, 2797, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -7904,21 +7947,21 @@ L_ret: ;
 
 static void Parquet_AddF32Q (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 name, m9_sl_F32 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.AddF32Q"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  Frame_AddF32 (pool, f, f_pool, name, v, NAN, err);
-  if (err->exc) { m9ln = 2790; goto L_hdl_m9t1; };
+  Frame_AddF32 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v, NAN, err);
+  if (err->exc) { m9ln = 2804; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Faults_SizeError) {
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s123, 22 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s123, 22 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2792, m9pn);
+    m9_site (err, 2806, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -7926,7 +7969,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2793, m9pn);
+    m9_site (err, 2807, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -7942,16 +7985,16 @@ L_ret: ;
 
 static void Parquet_AddI64Q (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 name, m9_sl_I64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.AddI64Q"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__(m9_sub_i64 (m9_neg_i64 (INT64_C(9223372036854775807), err), INT64_C(1), err)) m9a171 = m9_sub_i64 (m9_neg_i64 (INT64_C(9223372036854775807), err), INT64_C(1), err);
-    if (err->exc) { m9ln = 2800; goto L_hdl_m9t1; };
-  Frame_AddI64 (pool, f, f_pool, name, v, m9a171, err);
-  if (err->exc) { m9ln = 2800; goto L_hdl_m9t1; };
+  { __typeof__(m9_sub_i64 (m9_neg_i64 (INT64_C(9223372036854775807), err), INT64_C(1), err)) m9a172 = m9_sub_i64 (m9_neg_i64 (INT64_C(9223372036854775807), err), INT64_C(1), err);
+    if (err->exc) { m9ln = 2814; goto L_hdl_m9t1; };
+  Frame_AddI64 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v, m9a172, err);
+  if (err->exc) { m9ln = 2814; goto L_hdl_m9t1; };
   }
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -7959,7 +8002,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s124, 22 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s124, 22 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2802, m9pn);
+    m9_site (err, 2816, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -7967,7 +8010,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2803, m9pn);
+    m9_site (err, 2817, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -7983,16 +8026,16 @@ L_ret: ;
 
 static void Parquet_AddI32Q (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 name, m9_sl_I32 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.AddI32Q"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__(m9_sub_i64 (m9_neg_i64 (INT64_C(2147483647), err), INT64_C(1), err)) m9a172 = m9_sub_i64 (m9_neg_i64 (INT64_C(2147483647), err), INT64_C(1), err);
-    if (err->exc) { m9ln = 2810; goto L_hdl_m9t1; };
-  Frame_AddI32 (pool, f, f_pool, name, v, m9a172, err);
-  if (err->exc) { m9ln = 2810; goto L_hdl_m9t1; };
+  { __typeof__(m9_sub_i64 (m9_neg_i64 (INT64_C(2147483647), err), INT64_C(1), err)) m9a173 = m9_sub_i64 (m9_neg_i64 (INT64_C(2147483647), err), INT64_C(1), err);
+    if (err->exc) { m9ln = 2824; goto L_hdl_m9t1; };
+  Frame_AddI32 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v, m9a173, err);
+  if (err->exc) { m9ln = 2824; goto L_hdl_m9t1; };
   }
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -8000,7 +8043,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s125, 22 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s125, 22 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2812, m9pn);
+    m9_site (err, 2826, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8008,7 +8051,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2813, m9pn);
+    m9_site (err, 2827, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8024,16 +8067,16 @@ L_ret: ;
 
 static void Parquet_AddI16Q (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 name, m9_sl_I16 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.AddI16Q"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__(m9_neg_i64 (INT64_C(32768), err)) m9a173 = m9_neg_i64 (INT64_C(32768), err);
-    if (err->exc) { m9ln = 2820; goto L_hdl_m9t1; };
-  Frame_AddI16 (pool, f, f_pool, name, v, m9a173, err);
-  if (err->exc) { m9ln = 2820; goto L_hdl_m9t1; };
+  { __typeof__(m9_neg_i64 (INT64_C(32768), err)) m9a174 = m9_neg_i64 (INT64_C(32768), err);
+    if (err->exc) { m9ln = 2834; goto L_hdl_m9t1; };
+  Frame_AddI16 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v, m9a174, err);
+  if (err->exc) { m9ln = 2834; goto L_hdl_m9t1; };
   }
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -8041,7 +8084,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s126, 22 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s126, 22 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2822, m9pn);
+    m9_site (err, 2836, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8049,7 +8092,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2823, m9pn);
+    m9_site (err, 2837, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8065,21 +8108,21 @@ L_ret: ;
 
 static void Parquet_AddBytesQ (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 name, m9_sl_BYTE v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.AddBytesQ"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  Frame_AddBytes (pool, f, f_pool, name, v, INT64_C(255), err);
-  if (err->exc) { m9ln = 2830; goto L_hdl_m9t1; };
+  Frame_AddBytes (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v, INT64_C(255), err);
+  if (err->exc) { m9ln = 2844; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Faults_SizeError) {
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s127, 22 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s127, 22 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2832, m9pn);
+    m9_site (err, 2846, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8087,7 +8130,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2833, m9pn);
+    m9_site (err, 2847, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8103,21 +8146,21 @@ L_ret: ;
 
 static void Parquet_AddBoolsQ (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 name, m9_sl_BOOL v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.AddBoolsQ"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  Frame_AddBools (pool, f, f_pool, name, v, err);
-  if (err->exc) { m9ln = 2840; goto L_hdl_m9t1; };
+  Frame_AddBools (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v, err);
+  if (err->exc) { m9ln = 2854; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Faults_SizeError) {
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s128, 22 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s128, 22 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2842, m9pn);
+    m9_site (err, 2856, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8125,7 +8168,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2843, m9pn);
+    m9_site (err, 2857, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8141,21 +8184,21 @@ L_ret: ;
 
 static void Parquet_AddStrsQ (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 name, m9_sl_m9_sl_UTF8 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "Parquet.AddStrsQ"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  Frame_AddStrs (pool, f, f_pool, name, v, err);
-  if (err->exc) { m9ln = 2850; goto L_hdl_m9t1; };
+  Frame_AddStrs (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v, err);
+  if (err->exc) { m9ln = 2864; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Faults_SizeError) {
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s129, 22 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s129, 22 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2852, m9pn);
+    m9_site (err, 2866, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8163,7 +8206,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2853, m9pn);
+    m9_site (err, 2867, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8179,7 +8222,7 @@ L_ret: ;
 
 static Parquet_Footing Parquet_MetaAt (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -8194,59 +8237,59 @@ static Parquet_Footing Parquet_MetaAt (m9_pool *pool, m9_sl_UTF8 path, m9_state 
   m9_sl_BYTE meta = {0}; (void) meta;
   m9_sl_BYTE buf = {0}; (void) buf;
   { __typeof__(size) m9v = Io_FileSizeUtf (path, err);
-    if (err->exc) { m9ln = 2894; goto L_ret; };
+    if (err->exc) { m9ln = 2908; goto L_ret; };
     size = m9v;
   }
   if ((size < INT64_C(12))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s130, 18 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s130, 18 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2895, m9pn);
+    m9_site (err, 2909, m9pn);
     goto L_ret;
   }
   { __typeof__(head) m9v = Io_ReadFileAt (pool, path, INT64_C(0), INT64_C(4), err);
-    if (err->exc) { m9ln = 2896; goto L_ret; };
+    if (err->exc) { m9ln = 2910; goto L_ret; };
     head = m9v;
   }
-  { __typeof__(m9_sub_i64 (size, INT64_C(8), err)) m9a174 = m9_sub_i64 (size, INT64_C(8), err);
-    if (err->exc) { m9ln = 2897; goto L_ret; };
-  { __typeof__(tail) m9v = Io_ReadFileAt (pool, path, m9a174, INT64_C(8), err);
-    if (err->exc) { m9ln = 2897; goto L_ret; };
+  { __typeof__(m9_sub_i64 (size, INT64_C(8), err)) m9a175 = m9_sub_i64 (size, INT64_C(8), err);
+    if (err->exc) { m9ln = 2911; goto L_ret; };
+  { __typeof__(tail) m9v = Io_ReadFileAt (pool, path, m9a175, INT64_C(8), err);
+    if (err->exc) { m9ln = 2911; goto L_ret; };
     tail = m9v;
   }
   }
   if ((((head).len != INT64_C(4)) || ((tail).len != INT64_C(8)))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s131, 36 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s131, 36 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2898, m9pn);
+    m9_site (err, 2912, m9pn);
     goto L_ret;
   }
   { __typeof__(mlen) m9v = m9_add_i64 (m9_add_i64 (m9_add_i64 ((int64_t)((*(uint8_t *) m9_at (tail.p, INT64_C(0), tail.len, sizeof (uint8_t), err))), m9_mul_i64 (INT64_C(256), (int64_t)((*(uint8_t *) m9_at (tail.p, INT64_C(1), tail.len, sizeof (uint8_t), err))), err), err), m9_mul_i64 (INT64_C(65536), (int64_t)((*(uint8_t *) m9_at (tail.p, INT64_C(2), tail.len, sizeof (uint8_t), err))), err), err), m9_mul_i64 (INT64_C(16777216), (int64_t)((*(uint8_t *) m9_at (tail.p, INT64_C(3), tail.len, sizeof (uint8_t), err))), err), err);
-    if (err->exc) { m9ln = 2899; goto L_ret; };
+    if (err->exc) { m9ln = 2913; goto L_ret; };
     mlen = m9v;
   }
   bool m9t3 = (mlen > m9_sub_i64 (size, INT64_C(12), err));
-  if (err->exc) { m9ln = 2900; goto L_ret; };
+  if (err->exc) { m9ln = 2914; goto L_ret; };
   if (m9t3) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s132, 18 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s132, 18 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2900, m9pn);
+    m9_site (err, 2914, m9pn);
     goto L_ret;
   }
-  { __typeof__(m9_sub_i64 (m9_sub_i64 (size, INT64_C(8), err), mlen, err)) m9a175 = m9_sub_i64 (m9_sub_i64 (size, INT64_C(8), err), mlen, err);
-    if (err->exc) { m9ln = 2901; goto L_ret; };
-  { __typeof__(meta) m9v = Io_ReadFileAt (pool, path, m9a175, mlen, err);
-    if (err->exc) { m9ln = 2901; goto L_ret; };
+  { __typeof__(m9_sub_i64 (m9_sub_i64 (size, INT64_C(8), err), mlen, err)) m9a176 = m9_sub_i64 (m9_sub_i64 (size, INT64_C(8), err), mlen, err);
+    if (err->exc) { m9ln = 2915; goto L_ret; };
+  { __typeof__(meta) m9v = Io_ReadFileAt (pool, path, m9a176, mlen, err);
+    if (err->exc) { m9ln = 2915; goto L_ret; };
     meta = m9v;
   }
   }
   if (((meta).len != mlen)) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s133, 36 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s133, 36 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 2902, m9pn);
+    m9_site (err, 2916, m9pn);
     goto L_ret;
   }
   { __typeof__(buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), m9_add_i64 (INT64_C(12), mlen, err), err);
-    if (err->exc) { m9ln = 2903; goto L_ret; };
+    if (err->exc) { m9ln = 2917; goto L_ret; };
     buf = m9v;
   }
   { __typeof__(i) m9t6to;
@@ -8254,9 +8297,9 @@ static Parquet_Footing Parquet_MetaAt (m9_pool *pool, m9_sl_UTF8 path, m9_state 
   m9t6to = INT64_C(3);
   if (i <= m9t6to) for (;;) {
     { __typeof__((*(uint8_t *) m9_at (buf.p, i, buf.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (head.p, i, head.len, sizeof (uint8_t), err));
-      if (err->exc) { m9ln = 2904; goto L_ret; };
+      if (err->exc) { m9ln = 2918; goto L_ret; };
       (*(uint8_t *) m9_at (buf.p, i, buf.len, sizeof (uint8_t), err)) = m9v;
-      if (err->exc) { m9ln = 2904; goto L_ret; };
+      if (err->exc) { m9ln = 2918; goto L_ret; };
     }
     if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
@@ -8264,12 +8307,12 @@ static Parquet_Footing Parquet_MetaAt (m9_pool *pool, m9_sl_UTF8 path, m9_state 
   { __typeof__(i) m9t7to;
   i = INT64_C(0);
   m9t7to = m9_sub_i64 (mlen, INT64_C(1), err);
-  if (err->exc) { m9ln = 2905; goto L_ret; };
+  if (err->exc) { m9ln = 2919; goto L_ret; };
   if (i <= m9t7to) for (;;) {
     { __typeof__((*(uint8_t *) m9_at (buf.p, m9_add_i64 (INT64_C(4), i, err), buf.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (meta.p, i, meta.len, sizeof (uint8_t), err));
-      if (err->exc) { m9ln = 2905; goto L_ret; };
+      if (err->exc) { m9ln = 2919; goto L_ret; };
       (*(uint8_t *) m9_at (buf.p, m9_add_i64 (INT64_C(4), i, err), buf.len, sizeof (uint8_t), err)) = m9v;
-      if (err->exc) { m9ln = 2905; goto L_ret; };
+      if (err->exc) { m9ln = 2919; goto L_ret; };
     }
     if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
@@ -8279,16 +8322,16 @@ static Parquet_Footing Parquet_MetaAt (m9_pool *pool, m9_sl_UTF8 path, m9_state 
   m9t8to = INT64_C(7);
   if (i <= m9t8to) for (;;) {
     { __typeof__((*(uint8_t *) m9_at (buf.p, m9_add_i64 (m9_add_i64 (INT64_C(4), mlen, err), i, err), buf.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (tail.p, i, tail.len, sizeof (uint8_t), err));
-      if (err->exc) { m9ln = 2906; goto L_ret; };
+      if (err->exc) { m9ln = 2920; goto L_ret; };
       (*(uint8_t *) m9_at (buf.p, m9_add_i64 (m9_add_i64 (INT64_C(4), mlen, err), i, err), buf.len, sizeof (uint8_t), err)) = m9v;
-      if (err->exc) { m9ln = 2906; goto L_ret; };
+      if (err->exc) { m9ln = 2920; goto L_ret; };
     }
     if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   err->res = m9res;
   m9ret = Parquet_ReadMeta (pool, buf, err);
-  if (err->exc) { m9ln = 2907; goto L_ret; };
+  if (err->exc) { m9ln = 2921; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -8303,7 +8346,7 @@ L_ret: ;
 
 static Frame_Fr * Parquet_NewQ (m9_pool *pool, int64_t rows, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -8312,7 +8355,7 @@ static Frame_Fr * Parquet_NewQ (m9_pool *pool, int64_t rows, m9_state *err)
   Frame_Fr * m9ret = NULL;
   err->res = m9res;
   m9ret = Frame_New (pool, rows, err);
-  if (err->exc) { m9ln = 3039; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 3053; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -8320,7 +8363,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s134, 18 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s134, 18 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 3041, m9pn);
+    m9_site (err, 3055, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8336,7 +8379,7 @@ L_ret: ;
 
 static Frame_Ts * Parquet_NewTsQ (m9_pool *pool, Frame_Fr * f, m9_sl_I64 t, int64_t res, Frame_Conv conv, m9_sl_UTF8 descr, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -8345,7 +8388,7 @@ static Frame_Ts * Parquet_NewTsQ (m9_pool *pool, Frame_Fr * f, m9_sl_I64 t, int6
   Frame_Ts * m9ret = NULL;
   err->res = m9res;
   m9ret = Frame_NewTs (pool, f, t, res, conv, descr, err);
-  if (err->exc) { m9ln = 3104; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 3118; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -8353,7 +8396,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s135, 20 })) m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s135, 20 }); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 3106, m9pn);
+    m9_site (err, 3120, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8361,7 +8404,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s136, 18 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s136, 18 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 3107, m9pn);
+    m9_site (err, 3121, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8369,7 +8412,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s137, 14 })) m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s137, 14 }); err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 3108, m9pn);
+    m9_site (err, 3122, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8385,7 +8428,7 @@ L_ret: ;
 
 static m9_sl_I64 Parquet_ColI64Q (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -8394,7 +8437,7 @@ static m9_sl_I64 Parquet_ColI64Q (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   m9_sl_I64 m9ret = {0};
   err->res = m9res;
   m9ret = Frame_ColI64 (f, name, err);
-  if (err->exc) { m9ln = 3114; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 3128; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -8402,7 +8445,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 3116, m9pn);
+    m9_site (err, 3130, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8410,7 +8453,7 @@ L_hdl_m9t1: ;
     err->exc = NULL;
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s138, 17 })) m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s138, 17 }); err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 3117, m9pn);
+    m9_site (err, 3131, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -8426,7 +8469,7 @@ L_ret: ;
 
 static bool Parquet_EqS (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8435,7 +8478,7 @@ static bool Parquet_EqS (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
   bool m9ret = false;
   int64_t i = 0; (void) i;
   bool m9t1 = (Text_BLen (a, err) != Text_BLen (b, err));
-  if (err->exc) { m9ln = 3123; goto L_ret; };
+  if (err->exc) { m9ln = 3137; goto L_ret; };
   if (m9t1) {
     err->res = m9res;
     m9ret = false;
@@ -8444,10 +8487,10 @@ static bool Parquet_EqS (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
   { __typeof__(i) m9t2to;
   i = INT64_C(0);
   m9t2to = m9_sub_i64 (Text_BLen (a, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 3124; goto L_ret; };
+  if (err->exc) { m9ln = 3138; goto L_ret; };
   if (i <= m9t2to) for (;;) {
     bool m9t3 = (Text_BAt (a, i, err) != Text_BAt (b, i, err));
-    if (err->exc) { m9ln = 3125; goto L_ret; };
+    if (err->exc) { m9ln = 3139; goto L_ret; };
     if (m9t3) {
       err->res = m9res;
       m9ret = false;
@@ -8468,7 +8511,7 @@ L_ret: ;
 
 static int64_t Parquet_TextI64 (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -8479,28 +8522,28 @@ static int64_t Parquet_TextI64 (m9_sl_UTF8 s, m9_state *err)
   int64_t v = 0; (void) v;
   v = INT64_C(0);
   bool m9t1 = (Text_BLen (s, err) == INT64_C(0));
-  if (err->exc) { m9ln = 3134; goto L_ret; };
+  if (err->exc) { m9ln = 3148; goto L_ret; };
   if (m9t1) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s139, 12 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s139, 12 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 3134, m9pn);
+    m9_site (err, 3148, m9pn);
     goto L_ret;
   }
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 (Text_BLen (s, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 3135; goto L_ret; };
+  if (err->exc) { m9ln = 3149; goto L_ret; };
   if (i <= m9t3to) for (;;) {
     bool m9t4 = (((int64_t)(Text_BAt (s, i, err)) < (int64_t)(48u)) || ((int64_t)(Text_BAt (s, i, err)) > (int64_t)(57u)));
-    if (err->exc) { m9ln = 3136; goto L_ret; };
+    if (err->exc) { m9ln = 3150; goto L_ret; };
     if (m9t4) {
       { __typeof__(s) m9t5 = s; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 3136, m9pn);
+      m9_site (err, 3150, m9pn);
       goto L_ret;
     }
     { __typeof__(v) m9v = m9_add_i64 (m9_mul_i64 (v, INT64_C(10), err), (m9_sub_i64 ((int64_t)(Text_BAt (s, i, err)), INT64_C(48), err)), err);
-      if (err->exc) { m9ln = 3137; goto L_ret; };
+      if (err->exc) { m9ln = 3151; goto L_ret; };
       v = m9v;
     }
     if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;

@@ -972,7 +972,7 @@ END Decide ;
 
 (* CallOfAnswer answers the candidate whose answer expression K is,
    or -1.  K may be a call, in parens or under SOME, or a local
-   assigned one (the shapes Sem.AnswersFrame reads). *)
+   assigned one. *)
 PROCEDURE CallOfAnswer (m: I64 ; k: Ast.Kid ; body: Ast.Kid ; depth: I64) : I64 =
 BEGIN
   IF k IS SOME e THEN
@@ -1010,7 +1010,7 @@ END AssignedCall ;
 
 (* a procedure that keeps its pool answers INTO it (docs/pools.md), so
    a candidate whose answer it RETURNs would move that answer to the
-   frame (Sem.AnswersFrame reads through the RETURN): the candidate
+   frame: the candidate
    keeps its pool too.  ReturnsElided answers TRUE when a candidate
    was kept. *)
 PROCEDURE ReturnsElided (pi: I64 ; k: Ast.Kid ; body: Ast.Kid) : BOOL =

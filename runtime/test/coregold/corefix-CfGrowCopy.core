@@ -1,0 +1,99 @@
+  proc CfGrowCopy.Add (<void>)
+15:    param VAR pool : POOL
+15:    param VAR t : CfGrowCopy.Tab   ; pool
+15:    param RO s : SLICE OF <u8>
+    local np : SLICE OF SLICE OF <u8>
+    local i : I64
+18:    t1 := call Text.KeepUtf (pool, s) : SLICE OF <u8>   ; proc
+18:    store t.last := t1 : SLICE OF <u8>
+19:    t2 := load t.n : I64
+19:    t3 := load t.names : SLICE OF SLICE OF <u8>
+19:    calc t3   ; LEN
+19:    calc t2 (#)   ; =
+19:    if #
+20:      t4 := load t.names : SLICE OF SLICE OF <u8>
+20:      calc t4   ; LEN
+20:      t5 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+20:      np := t5
+21:      t6 := load t.n : I64
+21:      calc t6 (#)   ; -
+21:      i := calc # (#)   ; FOR
+21:      loop   ; FOR
+21:        if #
+21:          t7 := load t^.names[] : SLICE OF <u8>
+21:          store np^[] := t7 : SLICE OF <u8>
+21:        else
+21:          exit
+21:        end
+21:      endloop
+22:      store t.names := np : SLICE OF SLICE OF <u8>
+19:    end
+24:    t8 := load t.last : SLICE OF <u8>
+24:    t9 := load t.n : I64
+24:    store t^.names[] := t8 : SLICE OF <u8>
+25:    t10 := load t.n : I64
+25:    calc t10 (#)   ; +
+25:    store t.n := # : I64
+  endproc
+  proc CfGrowCopy.Both (<void>)
+28:    param VAR pool : POOL
+28:    param VAR t : CfGrowCopy.Tab   ; pool
+28:    param VAR u : CfGrowCopy.Tab   ; pool
+    local np : SLICE OF SLICE OF <u8>
+    local i : I64
+31:    t1 := lit
+31:    t2 := call Text.KeepUtf (pool, t1) : SLICE OF <u8>   ; proc
+31:    store t.last := t2 : SLICE OF <u8>
+32:    t3 := lit
+32:    t4 := call Text.KeepUtf (pool, t3) : SLICE OF <u8>   ; proc
+32:    store u.last := t4 : SLICE OF <u8>
+33:    t5 := load t.names : SLICE OF SLICE OF <u8>
+33:    calc t5   ; LEN
+33:    t6 := alloc pool pool : SLICE OF SLICE OF <u8>   ; NEW
+33:    np := t6
+34:    t7 := load t.n : I64
+34:    calc t7 (#)   ; -
+34:    i := calc # (#)   ; FOR
+34:    loop   ; FOR
+34:      if #
+34:        t8 := load t^.names[] : SLICE OF <u8>
+34:        store np^[] := t8 : SLICE OF <u8>
+34:      else
+34:        exit
+34:      end
+34:    endloop
+35:    store t.names := np : SLICE OF SLICE OF <u8>
+  endproc
+  proc CfGrowCopy body (<void>)
+39:    try
+      global module a : CfGrowCopy.Tab
+40:      store a.n := # : I64
+40:      t1 := alloc pool mp   ; NEW
+      global module mp : POOL : SLICE OF SLICE OF <u8>
+40:      store a.names := t1 : SLICE OF SLICE OF <u8>
+      global module b : CfGrowCopy.Tab
+41:      store b.n := # : I64
+41:      t2 := alloc pool mp : SLICE OF SLICE OF <u8>   ; NEW
+41:      store b.names := t2 : SLICE OF SLICE OF <u8>
+      global module i : I64
+42:      i := calc # (#)   ; FOR
+42:      loop   ; FOR
+42:        if #
+42:          t3 := lit
+42:          t4 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+42:          t5 := alloc frame (t3, t4)   ; concat
+42:          call CfGrowCopy.Add -,module,- (mp, a, t5)   ; proc
+42:        else
+42:          exit
+42:        end
+42:      endloop
+43:      call CfGrowCopy.Both -,module,module (mp, a, b)   ; proc
+44:      t6 := load a^.names[] : SLICE OF <u8>
+44:      t7 := load b.last : SLICE OF <u8>
+44:      t8 := alloc frame (t6, t7)   ; concat
+44:      call Io.WriteLineUtf (t8)   ; proc
+46:    handler   ; IndexError
+46:      t9 := lit
+46:      call Io.WriteLineUtf (t9)   ; proc
+39:    endtry
+  endproc

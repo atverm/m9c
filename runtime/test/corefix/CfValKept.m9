@@ -1,0 +1,31 @@
+MODULE CfValKept ;
+(* The core's interpreter finds nothing here (coregold).  Run calls a
+   maker through a procedure value.  The maker keeps its name: Run
+   hands it a name that lives in the pool of the same call, and the
+   maker keeps it in an object of that pool. *)
+IMPORT Io, Text ;
+
+TYPE
+  Box = RECORD name : STR END ;
+  Maker = PROCEDURE (VAR pool: POOL ; RO KEPT name: STR ; VAR out: PTR Box) ;
+
+PROCEDURE Make (VAR pool: POOL ; RO KEPT name: STR ; VAR out: PTR Box) =
+BEGIN
+  out := NEW (pool, Box) ;
+  out.name := name
+END Make ;
+
+PROCEDURE Run (VAR pool: POOL ; m: Maker ; RO stem: STR ; VAR out: PTR Box) =
+VAR name : STR ;
+BEGIN
+  name := Text.Cat (pool, stem, '.zarr') ;
+  m (pool, name, out)
+END Run ;
+
+VAR mpool : POOL ; b : PTR Box IN mpool ;
+
+BEGIN
+  b := NEW (mpool, Box) ;
+  Run (mpool, Make, 'store', b) ;
+  Io.WriteLine (b.name)
+END CfValKept.

@@ -1,0 +1,35 @@
+MODULE CfOwnStash ;
+(* An owned object is moved into an OWN parameter that keeps it in the
+   module's state: the module owns it from there.  Moving it is no keep
+   of its storage, and the move ends nothing the caller still reads. *)
+IMPORT Io, Fmt ;
+TYPE Store = RECORD pool : POOL ; data : SLICE OF I64 END ;
+VAR gq : PTR Store ;
+
+PROCEDURE Mk () : PTR Store RAISES IndexError =
+VAR o : PTR Store ;
+BEGIN
+  o := NEW (OWN, Store) ;
+  o.data := NEW (o.pool, I64, 4) ;
+  o.data[0] := 41 ;
+  RETURN o
+END Mk ;
+
+PROCEDURE Stash (OWN p: PTR Store) =
+BEGIN
+  gq := p
+END Stash ;
+
+PROCEDURE Go () RAISES IndexError =
+VAR q : PTR Store ;
+BEGIN
+  q := Mk () ;
+  Stash (q)
+END Go ;
+
+BEGIN
+  Go () ;
+  Io.WriteLine (Fmt.I64Str (gq.data[0]))
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END CfOwnStash.

@@ -1,4 +1,4 @@
-(* EXPECT: argument 1 of Grow: a KEPT parameter cannot take the pool n.pool -- it dies with this frame *)
+(* EXPECT: the pool n^.pool dies with this frame, and m.Grow may keep it (KEPT) *)
 (* This is kept-pool-local-field with the record in a LOCAL pool.  `n :
    PTR Hold IN scratch' has its pool field handed to a KEPT parameter,
    an alias of storage the frame's pool frees (2026-10-28).  The rule

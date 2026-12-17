@@ -1,0 +1,38 @@
+MODULE R9BinderKeptArg ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-09 by reading what the core's
+   interpreter finds in the corpus (docs/checker-core-plan.md, step 3;
+   docs/soundness-map-2026-12-08.md, section 4). *)
+(* A hands a component of its borrowed parameter to a KEPT parameter,
+   through the binder of IS SOME.  `Put (t.name)' with t a pointer is
+   refused; through the binder it is not.  Go gives it a frame node. *)
+IMPORT Io, Fmt ;
+TYPE
+  Kid = OPT PTR Node ;
+  Node = RECORD name : STR ; kid : Kid END ;
+VAR saved : STR ;
+PROCEDURE Put (RO KEPT s: STR) =
+BEGIN
+  saved := s
+END Put ;
+PROCEDURE A (t: Kid) =
+BEGIN
+  IF t IS SOME tn THEN Put (tn.name) END
+END A ;
+PROCEDURE Go (i: I64) =
+VAR n : PTR Node ;
+BEGIN
+  n := NEW (Node) ;
+  n.name := 'node ' + Fmt.I64Str (i) ;
+  A (SOME (n))
+END Go ;
+PROCEDURE Churn () =
+VAR i : I64 ; s : STR ;
+BEGIN
+  FOR i := 0 TO 50 DO s := 'xxxxxxxxxxxxxxxx' + Fmt.I64Str (i) END
+END Churn ;
+BEGIN
+  Go (4242) ;
+  Churn () ;
+  Io.WriteLine (saved)
+END R9BinderKeptArg.

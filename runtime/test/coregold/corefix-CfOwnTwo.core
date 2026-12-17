@@ -1,0 +1,38 @@
+  proc CfOwnTwo.Mk (PTR CfOwnTwo.Store)
+11:    param n : I64
+    local o : PTR CfOwnTwo.Store
+14:    t1 := alloc own : PTR CfOwnTwo.Store   ; NEW
+14:    o := t1
+15:    t2 := alloc pool o^.pool : SLICE OF I64   ; NEW
+15:    store o^.data := t2 : SLICE OF I64   ; own
+16:    store o^.data[] := n : I64
+17:    return o
+  endproc
+  proc CfOwnTwo.Close (<void>)
+20:    param OWN o : PTR CfOwnTwo.Store
+22:    kill o   ; DISPOSE
+  endproc
+  proc CfOwnTwo.Go (<void>)
+    local a : PTR CfOwnTwo.Store
+    local b : PTR CfOwnTwo.Store
+    local s : SLICE OF I64
+28:    t1 := call CfOwnTwo.Mk (#) : PTR CfOwnTwo.Store   ; proc
+28:    a := t1
+29:    t2 := call CfOwnTwo.Mk (#) : PTR CfOwnTwo.Store   ; proc
+29:    b := t2
+30:    t3 := load b^.data : SLICE OF I64
+30:    s := t3
+31:    call CfOwnTwo.Close (a)   ; proc
+32:    t4 := load s^[] : I64
+32:    t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+32:    call Io.WriteLineUtf (t5)   ; proc
+33:    call CfOwnTwo.Close (b)   ; proc
+  endproc
+  proc CfOwnTwo body (<void>)
+36:    try
+37:      call CfOwnTwo.Go   ; proc
+39:    handler   ; IndexError
+39:      t1 := lit
+39:      call Io.WriteLineUtf (t1)   ; proc
+36:    endtry
+  endproc

@@ -1,4 +1,4 @@
-(* EXPECT: undeclared retention: borrowed name reaches the caller through h -- declare KEPT name (par 4.1) *)
+(* EXPECT: undeclared retention: borrowed name stored into what h leads to -- declare KEPT name *)
 (* This probe launders a borrow through a call's ANSWER of a RECORD
    type.  Blank keeps nothing: it puts its parameter in a record and
    answers the record.  Add stores that answer into a pool-held slice

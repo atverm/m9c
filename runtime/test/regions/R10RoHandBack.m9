@@ -1,0 +1,29 @@
+MODULE R10RoHandBack ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: the program
+   dies of a write into read-only memory.  Written on 2026-12-13. *)
+(* ToVar hands the storage its RO parameter lends back through a VAR
+   parameter.  The caller lent a CONST table, and writes through the
+   slice it got back. *)
+IMPORT Io, Fmt ;
+
+CONST Primes = [2, 3, 5, 7] ;
+
+PROCEDURE ToVar (RO p: SLICE OF I64 ; VAR out: SLICE OF I64) =
+BEGIN
+  out := p
+END ToVar ;
+
+PROCEDURE Main () RAISES IndexError =
+VAR b : SLICE OF I64 ;
+BEGIN
+  ToVar (Primes, b) ;
+  b[0] := 4 ;
+  Io.WriteLine (Fmt.I64Str (Primes[0] + b[1]))
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END R10RoHandBack.

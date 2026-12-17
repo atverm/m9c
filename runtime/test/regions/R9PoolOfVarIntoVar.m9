@@ -1,0 +1,40 @@
+MODULE R9PoolOfVarIntoVar ;
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Found on 2026-12-09 by reading what the core's
+   interpreter finds in the corpus (docs/checker-core-plan.md, step 3;
+   docs/soundness-map-2026-12-08.md, section 4). *)
+(* Link allocates a node in the pool of its VAR parameter root, and
+   stores it into the object of its VAR parameter c.  Nothing says the
+   two live in one pool.  Short hands a node of its own pool as root,
+   and the caller's node as c.  The body reads the kid after Short's
+   pool is gone.  Json.CopyInto has this shape; its callers hand one
+   tree as both. *)
+IMPORT Io, Fmt ;
+TYPE
+  Kid = OPT PTR Node ;
+  Node = RECORD n : I64 ; kid : Kid END ;
+VAR mp : POOL ;
+
+PROCEDURE Link (VAR root: PTR Node ; VAR c: PTR Node) =
+VAR cc : PTR Node ;
+BEGIN
+  cc := NEW (root, Node) ;
+  cc.n := 41 ;
+  c.kid := SOME (cc)
+END Link ;
+
+PROCEDURE Short (VAR c: PTR Node) =
+VAR
+  sp : POOL ;
+  r : PTR Node IN sp ;
+BEGIN
+  r := NEW (sp, Node) ;
+  Link (r, c)
+END Short ;
+
+VAR keep : PTR Node IN mp ;
+BEGIN
+  keep := NEW (mp, Node) ;
+  Short (keep) ;
+  IF keep.kid IS SOME k THEN Io.WriteLine (Fmt.I64Str (k.n + 1)) END
+END R9PoolOfVarIntoVar.

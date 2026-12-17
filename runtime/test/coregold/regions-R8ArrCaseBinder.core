@@ -1,0 +1,49 @@
+  proc R8ArrCaseBinder.Fill (<void>)
+    local r : ARRAY 4 OF I64
+    local v : R8ArrCaseBinder.V
+    local i : I64
+13:    i := calc # (#)   ; FOR
+13:    loop   ; FOR
+13:      if #
+13:        store r[] := # : I64
+13:      else
+13:        exit
+13:      end
+13:    endloop
+14:    t1 := alloc value (r)   ; ctor V.Arr
+14:    v := t1
+15:    case v
+16:    arm
+16:      x := load v.Arr.0 : ARRAY 4 OF I64   ; CASE
+16:      t2 := view x : SLICE OF I64   ; SLICE
+      global module gs : SLICE OF I64
+16:      gs := t2
+17:    arm
+17:      k := load v.Num.0 : I64   ; CASE
+17:      t3 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+17:      call Io.WriteLineUtf (t3)   ; proc
+15:    endcase
+  endproc
+  proc R8ArrCaseBinder.Churn (<void>)
+    local b : ARRAY 64 OF I64
+    local i : I64
+23:    i := calc # (#)   ; FOR
+23:    loop   ; FOR
+23:      if #
+23:        store b[] := # : I64
+23:      else
+23:        exit
+23:      end
+23:    endloop
+24:    t1 := load b[] : I64
+24:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+24:    call Io.WriteLineUtf (t2)   ; proc
+  endproc
+  proc R8ArrCaseBinder body (<void>)
+27:    call R8ArrCaseBinder.Fill   ; proc
+28:    call R8ArrCaseBinder.Churn   ; proc
+    global module gs : SLICE OF I64
+29:    t1 := load gs^[] : I64
+29:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+29:    call Io.WriteLineUtf (t2)   ; proc
+  endproc

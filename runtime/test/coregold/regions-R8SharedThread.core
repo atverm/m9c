@@ -1,0 +1,22 @@
+  proc R8SharedThread.Work (<void>)
+8:    param h : SHARED PTR R8SharedThread.R
+10:    call Time.Sleep (#)   ; proc
+11:    t1 := load h^.v : I64
+11:    t2 := call Fmt.I64Str (t1) : SLICE OF <u8>   ; proc
+11:    call Io.WriteLineUtf (t2)   ; proc
+  endproc
+  proc R8SharedThread.Run (<void>)
+    local p : PTR R8SharedThread.R
+    local h : SHARED PTR R8SharedThread.R
+16:    t1 := alloc own : PTR R8SharedThread.R   ; NEW
+16:    p := t1
+17:    store p^.v := # : I64   ; own
+18:    t2 := kill p   ; SHARED
+18:    h := t2
+19:    call Work (h)   ; THREAD
+20:    kill h   ; DISPOSE
+21:    call Time.Sleep (#)   ; proc
+  endproc
+  proc R8SharedThread body (<void>)
+24:    call R8SharedThread.Run   ; proc
+  endproc

@@ -87,7 +87,9 @@ counts both, and procedures over 60 lines, in its STYLE section
 the claim that their writes are disjoint (a band each, a MONITOR field
 dealing the bands out).  A THREAD handed a record it does not move --
 a pool pointer, a VAR parameter -- that is neither a monitor nor so
-marked is refused.
+marked is refused.  An owned pointer (`NEW (OWN, T)`) is moved into
+the thread whatever the mode of the target's parameter: the starter
+may not use it after (0.31; `thread-var-moves-its-argument`).
 
 **`FOR x IN s DO ... END`** (0.22) where the index is used only as
 `s[i]`: a slice, an array, a string or a constant table; `s` a NAME
@@ -107,9 +109,10 @@ is in `docs/diagnose.md` with its probe):
 
 | the checker says | write |
 |---|---|
-| `undeclared retention: borrowed v ... -- declare KEPT v` | `KEPT v` on that parameter, then on every caller that forwards it (it composes upward) |
-| `a KEPT parameter cannot take a concatenation` / `a frame allocation` | copy into a pool that lives long enough: `Text.Keep (pool, s)` |
-| `a frame allocation dies with this frame; it cannot be stored in module variable X` | allocate it in a module pool (`NEW (mpool, T)`), or keep the variable local |
+| `undeclared retention: borrowed v ... -- declare KEPT v` | copy what is kept into a pool that lives long enough (`Text.Keep (pool, s)`, `Json.CloneIn (pool, n)`), or `KEPT v` on that parameter and on every caller that forwards it (it composes upward) |
+| `storage of this activation (a concatenation) stored into the parameter 1 of m.Keep, which keeps it` (or `a frame allocation`) | copy into a pool that lives long enough: `Text.Keep (pool, s)` |
+| `storage of this activation (a frame allocation) stored into module variable X` | allocate it in a module pool (`NEW (mpool, T)`), or keep the variable local |
+| `storage of this activation (the answer of Parse) held by doc, which is declared IN pool p` | build it in that pool: `Json.ParseIn (p, text)`, or drop the `IN p` |
 | `unhandled RAISES X from call to P` | add `X` to this procedure's `RAISES`, or handle it in an `EXCEPT` arm |
 | `cannot assign I32 to I64` (any two types) | convert by name: `I64 (x)`; it RAISES ValueRange when narrowing |
 | `module M is named and not imported` | `IMPORT M` in THIS unit (an implementation's imports are its own) |
@@ -345,8 +348,13 @@ disagree is not evidence.
    write the original (a module variable, storage behind a pointer);
    up to 0.25.2 it copied at every call.
    A borrow STORED where it outlives the call needs `KEPT` on the
-   parameter, and KEPT composes upward: a caller forwarding its own
-   borrowed parameter to a KEPT one must say KEPT too.  Since
+   parameter, inside a module too (since 0.31; 0.30 inferred it
+   there), and KEPT composes upward: a caller forwarding its own
+   borrowed parameter to a KEPT one must say KEPT too, unless the
+   borrow only reaches its answer -- that is handed back, and the
+   caller that stores the answer durably is the one refused.
+   Copying what is kept (`Text.Keep`, `Json.CloneIn`) instead of
+   declaring KEPT leaves every caller as it was.  Since
    2026-10-08 a RECORD carries what its fields hold -- `c.data := v ;
    f.cols[n] := c`, `f.cell := Data.F64s (v, 0.0)` and a record
    handed by value and stored are retentions of `v` and the record
@@ -375,12 +383,16 @@ disagree is not evidence.
     pool` cannot be RETURNed past its pool's frame and cannot be
     DISPOSEd.  A VAR parameter of a pointer-bearing type brings its
     object's pool in with it, so a mutator takes no pool and grows
-    its object with `NEW (d, T)`; the pool is named from the ROOT of
-    the argument, and an OWN parameter, a value parameter's component
-    or a VAR slice as that root is refused (`pool-root-*` probes).  A
-    local declared `IN pool` may not hold a frame value
-    (`frame-ptr-in-pooled-local`), and a frame value stored into a
-    FIELD of a local taints the local, so copying it into a module
+    its object with `NEW (d, T)`; the checker names that pool from
+    the ROOT of the argument (report par 4.3 has the table), and a
+    bare pointer whose root names no pool is grown in the pool its
+    object was carved in.  An OWN parameter's object is in no pool
+    (`pool-root-own`), and what a value parameter points to cannot
+    be lent VAR at all (`pool-root-value`).  A local declared `IN
+    pool` may not hold a frame value (`frame-ptr-in-pooled-local`):
+    `Json.Parse (text)` builds in the frame, `Json.ParseIn (pool,
+    text)` in the pool.  A frame value stored into a FIELD of a
+    local goes with the local, so copying the local into a module
     variable is refused (`frame-ptr-record-copy`).  The library is
     migrated: `DynStr.Append (d, s)`, `Time.Iso (t, 0)`, `Plot.Render
     (title, x, y)` take no pool; a constructor that answers `PTR T

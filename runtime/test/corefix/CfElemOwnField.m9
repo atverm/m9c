@@ -1,0 +1,36 @@
+MODULE CfElemOwnField ;
+(* A job holds a record of settings by value, and the settings hold a
+   vector of numbers.  Work keeps the vector its RO parameter lends in
+   one field of a job, and gives the settings of the job a vector of
+   its own.  It writes that vector through the job: the write lands in
+   its own storage, and the lent vector is only read. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Floats = SLICE OF F64 ;
+  Settings = RECORD dt : F64 ; limits : Floats END ;
+  Job = RECORD s : Settings ; out : Floats END ;
+
+PROCEDURE Work (VAR pool: POOL ; RO KEPT v: Floats) : F64 RAISES IndexError =
+VAR jobs : SLICE OF Job ;
+BEGIN
+  jobs := NEW (pool, Job, 2) ;
+  jobs[0].out := v ;
+  jobs[0].s.limits := NEW (pool, F64, LEN (v)) ;
+  jobs[0].s.limits[0] := v[0] + 1.0 ;
+  RETURN jobs[0].s.limits[0] + jobs[0].out[0]
+END Work ;
+
+PROCEDURE Main () RAISES IndexError =
+VAR pool : POOL ; v : Floats ;
+BEGIN
+  v := NEW (pool, F64, 2) ;
+  v[0] := 1.0 ; v[1] := 2.0 ;
+  Io.WriteLine (Fmt.Short (Work (pool, v) + v[0]))
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CfElemOwnField.

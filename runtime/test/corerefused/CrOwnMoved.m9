@@ -1,0 +1,20 @@
+MODULE CrOwnMoved ;
+(* The interpreter must find this.  The assignment moves the object
+   from s to t, and DISPOSE (t) frees it.  The read through s after
+   that is a read of freed storage. *)
+IMPORT Io, Fmt ;
+
+TYPE R = RECORD v : I64 END ;
+
+PROCEDURE F () : I64 =
+VAR s, t : PTR R ;
+BEGIN
+  s := NEW (OWN, R) ; s.v := 4 ;
+  t := s ;
+  DISPOSE (t) ;
+  RETURN s.v
+END F ;
+
+BEGIN
+  Io.WriteLine (Fmt.I64Str (F ()))
+END CrOwnMoved.

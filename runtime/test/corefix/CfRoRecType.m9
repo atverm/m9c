@@ -1,0 +1,42 @@
+MODULE CfRoRecType ;
+(* The core's interpreter finds nothing here (coregold).  A read-only
+   record of settings is copied into a job that lives in a pool.  The
+   record holds numbers and a string, and no vector of numbers.  A
+   vector of numbers is loaded from the job and written: no such write
+   can land in what the record lends. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Settings = RECORD dt, scale : F64 ; name : STR ; steps : I64 END ;
+  Job = RECORD s : Settings ; out : SLICE OF F64 END ;
+
+PROCEDURE Work (VAR pool: POOL ; RO KEPT s: Settings) : F64 RAISES IndexError =
+VAR
+  jobs : SLICE OF Job ;
+  acc, o : SLICE OF F64 ;
+  i : I64 ;
+BEGIN
+  jobs := NEW (pool, Job, 2) ;
+  acc := NEW (pool, F64, 4) ;
+  jobs[0].s := s ;
+  jobs[0].out := NEW (pool, F64, 4) ;
+  o := jobs[0].out ;
+  FOR i := 0 TO 3 DO
+    acc[i] := s.dt * s.scale ;
+    o[i] := acc[i] + jobs[0].s.dt
+  END ;
+  RETURN jobs[0].out[3]
+END Work ;
+
+PROCEDURE Main () RAISES IndexError =
+VAR pool : POOL ; s : Settings ;
+BEGIN
+  s.dt := 0.5 ; s.scale := 4.0 ; s.name := 'run' ; s.steps := 3 ;
+  Io.WriteLine (Fmt.Short (Work (pool, s)))
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CfRoRecType.

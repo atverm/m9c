@@ -1,0 +1,38 @@
+MODULE CfTwoVec ;
+(* The core's interpreter finds nothing here (coregold).  Two vectors
+   lie in one local pool.  The first holds strings of the local pool,
+   the second holds strings of the caller's pool.  The answer is filled
+   from the second only.  A view of an element of the first is handed
+   to a callee: that is a view of the string, and the vector stays this
+   activation's alone. *)
+IMPORT Io, Text, Fmt ;
+
+PROCEDURE Build (VAR pool: POOL ; n: I64) : SLICE OF STR RAISES IndexError, ValueRange =
+VAR
+  sp : POOL ;
+  raw, key, out : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  raw := NEW (sp, STR, n) ;
+  key := NEW (sp, STR, n) ;
+  out := NEW (pool, STR, n) ;
+  FOR i := 0 TO n - 1 DO
+    raw[i] := Text.Cat (sp, 'key__', Fmt.I64Str (i)) ;
+    key[i] := Text.Keep (pool, SLICE (raw[i], 5, Text.BLen (raw[i]) - 5)) ;
+    out[i] := key[i]
+  END ;
+  RETURN out
+END Build ;
+
+PROCEDURE Main () RAISES IndexError, ValueRange =
+VAR p : POOL ; v : SLICE OF STR ;
+BEGIN
+  v := Build (p, 30) ;
+  Io.WriteLine (v[7] + v[29])
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError, ValueRange : Io.WriteLine ('fault')
+END CfTwoVec.

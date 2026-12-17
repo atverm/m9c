@@ -1,0 +1,62 @@
+MODULE CrRoRowWrite ;
+(* Bad puts the vector its RO parameter lends into a table of its own
+   as a row, and writes an element of that row through the table.  The
+   write lands in what the parameter lends.  Back does the same and
+   answers the table: until the answer the table is still its own.
+   Good makes the row itself and copies the numbers: its write lands in
+   its own row. *)
+IMPORT Io, Fmt ;
+
+TYPE
+  Floats = SLICE OF F64 ;
+
+PROCEDURE Bad (VAR pool: POOL ; RO v: Floats) : F64 RAISES IndexError =
+VAR rows : SLICE OF Floats ;
+BEGIN
+  rows := NEW (pool, Floats, 2) ;
+  rows[0] := v ;
+  rows[0][1] := 9.0 ;
+  RETURN rows[0][0]
+END Bad ;
+
+PROCEDURE Back (VAR pool: POOL ; RO KEPT v: Floats) : SLICE OF Floats RAISES IndexError =
+VAR rows : SLICE OF Floats ;
+BEGIN
+  rows := NEW (pool, Floats, 2) ;
+  rows[0] := v ;
+  rows[0][1] := 8.0 ;
+  RETURN rows
+END Back ;
+
+PROCEDURE Good (VAR pool: POOL ; RO v: Floats) : SLICE OF Floats RAISES IndexError =
+VAR
+  rows : SLICE OF Floats ;
+  row : Floats ;
+  i : I64 ;
+BEGIN
+  rows := NEW (pool, Floats, 2) ;
+  row := NEW (pool, F64, LEN (v)) ;
+  FOR i := 0 TO LEN (v) - 1 DO row[i] := v[i] END ;
+  rows[0] := row ;
+  rows[0][1] := 9.0 ;
+  RETURN rows
+END Good ;
+
+PROCEDURE Main () RAISES IndexError =
+VAR
+  pool : POOL ;
+  v : Floats ;
+  t : SLICE OF Floats ;
+BEGIN
+  v := NEW (pool, F64, 2) ;
+  v[0] := 1.0 ; v[1] := 2.0 ;
+  t := Back (pool, v) ;
+  t := Good (pool, v) ;
+  Io.WriteLine (Fmt.Short (Bad (pool, v) + v[1] + t[0][1]))
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CrRoRowWrite.

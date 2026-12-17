@@ -1,0 +1,35 @@
+MODULE CrViewWhole ;
+(* The interpreter must find this.  The vector v lies in the caller's
+   pool.  The module variable takes a view of the whole vector while
+   it is still empty.  The view is the same object as v, so v is no
+   longer private to Build.  The concatenations of the frame stored
+   into v afterwards outlive Build through the module variable. *)
+IMPORT Io, Fmt ;
+
+VAR
+  mpool : POOL ;
+  kept : SLICE OF STR ;
+
+PROCEDURE Build (VAR pool: POOL ; n: I64) RAISES IndexError =
+VAR
+  v : SLICE OF STR ;
+  i : I64 ;
+BEGIN
+  v := NEW (pool, STR, n) ;
+  kept := SLICE (v, 0, n) ;
+  FOR i := 0 TO n - 1 DO v[i] := 'row ' + Fmt.I64Str (i) END
+END Build ;
+
+PROCEDURE Noise () RAISES IndexError =
+VAR i : I64 ; s : STR ;
+BEGIN
+  FOR i := 0 TO 29 DO s := 'other text ' + Fmt.I64Str (1000 + i) END
+END Noise ;
+
+BEGIN
+  Build (mpool, 30) ;
+  Noise () ;
+  Io.WriteLine (kept[7] + kept[29])
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END CrViewWhole.

@@ -1,4 +1,4 @@
-(* EXPECT: undeclared retention: borrowed v (carried by c) reaches the caller through f -- declare KEPT v (par 4.1) *)
+(* EXPECT: undeclared retention: borrowed v stored into what f leads to -- declare KEPT v *)
 (* This probe keeps a borrow through a RECORD LOCAL.  `c.data := v'
    then `f.cols[n] := c' stores the caller's slice where it outlives
    the call.  Until 2026-10-08 the checker followed only a bare

@@ -1,0 +1,260 @@
+== concat-escapes-modvar
+m.Keep: 6: frame: storage of this activation (a concatenation) stored into module variable saved
+== concat-escapes-param
+m.Store: 16: frame: storage of this activation (a concatenation) stored into what r leads to
+== concat-non-string
+m.F: 6: frame: storage of this activation (a concatenation) stored into module variable t
+== conditional-move
+m.F: 8: dead: use of s after it was made SHARED at line 7
+== copy-into-readonly
+m.Fill: 16: readonly: a write into what an RO parameter lends, through s
+== dispose-a-borrow
+m.F: 4: own: DISPOSE of storage that p does not own
+== dispose-borrowed-answer
+m.Go: 37: own: DISPOSE of r, whose object another name owns
+== dispose-borrowed-via-call
+m.Go: 39: own: DISPOSE of c, whose object another name owns
+== dispose-module-variable
+m.Drop: 21: own: DISPOSE of g, which holds storage of the module
+== dispose-not-owned
+m.Copy: 38: own: DISPOSE of r, whose object another name owns
+== dispose-pool-interior
+m.F: 5: own: DISPOSE of p, which holds storage of this activation (an allocation in pool pool)
+== dispose-procval-answer
+m.Free: 26: own: DISPOSE of p, which a procedure value answered: it may be what the value was lent
+== dispose-through-field
+m.Twice: 16: own: DISPOSE through a field or an element of b: ownership is not followed into one
+== for-in-borrow-kept
+m.Keep: 25: kept: undeclared retention: borrowed rows stored into module variable kept -- declare KEPT rows
+== for-in-ro-written
+m.F: 25: readonly: a write into storage that may be a literal, through u
+m.F: 26: readonly: a write into what an RO parameter lends, through t
+m.F: 26: readonly: a write into storage that may be a literal, through t
+== frame-answer-conversion
+p.Bad: 51: frame: storage of this activation (the answer of View) stored into module variable kept
+== frame-answer-kept-arg
+m.F: 10: frame: storage of this activation (the answer of Label) stored into the parameter 1 of m.Keep, which keeps it
+== frame-answer-record-via-var
+m.Fill: 63: frame: storage of this activation (the answer of Make) stored into what out leads to
+== frame-answer-to-modvar
+m.Keep: 14: frame: storage of this activation (the answer of Make) stored into module variable saved
+== frame-ptr-dispose
+m.F: 5: own: DISPOSE of p, which holds storage of this activation (a frame allocation)
+== frame-ptr-in-pooled-local
+m.F: 7: frame: storage of this activation (a frame allocation) held by n, which is declared IN pool p
+== frame-ptr-kept-arg
+m.F: 6: frame: storage of this activation (a frame allocation) stored into the parameter 1 of m.Keep, which keeps it
+== frame-ptr-own-arg
+m.F: 6: own: storage that p does not own moved into an OWN parameter
+== frame-ptr-pooled-component
+m.F: 8: frame: storage of this activation (a frame allocation) stored through n, which is declared IN pool p
+== frame-ptr-record-copy
+m.F: 13: frame: storage of this activation stored into module variable tab
+== frame-ptr-shared
+m.F: 6: own: storage that s does not own made SHARED
+m.F: 6: frame: storage of this activation (a frame allocation) stored into module variable g
+== frame-ptr-to-modvar
+m.Keep: 9: frame: storage of this activation (a frame allocation) stored into module variable saved
+== frame-ptr-to-thread
+m.F: 7: own: storage that p does not own handed to a THREAD
+== frame-ptr-via-var-component
+m.Grow: 16: frame: storage of this activation (a frame allocation) stored into what n leads to
+== frame-str-via-var-slice-element
+m.Fill: 26: frame: storage of this activation (a concatenation) stored into what fs leads to
+== frame-view-kept-arg
+m.Bad: 26: frame: storage of this activation (a view of a concatenation) stored into the parameter 2 of m.Keep, which keeps it
+== frame-view-stored
+m.Bad: 33: frame: storage of this activation (the answer of Head) stored into module variable keep
+== grid-of-ro-written
+m.Fine: 18: readonly: a write into what an RO parameter lends, through g
+== hand-back-local-kept
+m.Make: 13: frame: storage of this activation stored into module variable last
+== interp-kept
+m.Bad: 21: frame: storage of this activation (a concatenation) stored into the parameter 1 of m.Keep, which keeps it
+== kept-borrow-arg
+m.Relay: 10: kept: undeclared retention: borrowed msg stored into the parameter 1 of m.Note, which keeps it -- declare KEPT msg
+== kept-concat-arg
+m.Go: 10: frame: storage of this activation (a concatenation) stored into the parameter 1 of m.Note, which keeps it
+== kept-constructor-arg
+m.Bad: 29: kept: undeclared retention: borrowed v stored into what f leads to, which the callee fills: m.Keep -- declare KEPT v
+== kept-pool-forward-local
+m.Fill: 28: frame: the pool scratch dies with this frame, and m.FwdKept may keep it (KEPT)
+== kept-pool-forward
+m.Fwd: 22: kept: undeclared retention: the pool p handed to m.Grow, which may keep it -- declare KEPT p
+== kept-pool-in-pooled-local
+m.Fill: 25: frame: the pool n^.pool dies with this frame, and m.Grow may keep it (KEPT)
+== kept-pool-local-field
+m.Fill: 25: frame: the pool r.pool dies with this frame, and m.Grow may keep it (KEPT)
+== kept-pool-local
+m.Fill: 39: frame: the pool scratch dies with this frame, and m.Grow may keep it (KEPT)
+== kept-pool-outer-keeper
+m.Bad: 39: frame: storage of this activation (an allocation in pool sp) stored into VAR parameter out, which the callee fills: m.Keep
+== kept-pool-owned-field
+m.Fill: 29: own: the pool h^.pool dies when its owner is disposed, and m.Grow may keep it (KEPT)
+== kept-pool-param-field
+m.Fill: 23: kept: undeclared retention: the pool o.pool handed to m.Grow, which may keep it -- declare KEPT o
+== kept-record-value
+m.Add: 14: kept: undeclared retention: borrowed p stored into what procs leads to -- declare KEPT p
+== kept-undeclared
+m.Note: 6: kept: undeclared retention: borrowed msg stored into module variable last -- declare KEPT msg
+== kept-via-answer-ctor
+m.Add: 29: kept: undeclared retention: borrowed name stored into what h leads to -- declare KEPT name
+== kept-via-answer-record
+m.Add: 22: kept: undeclared retention: borrowed name stored into what h leads to -- declare KEPT name
+== kept-via-answer
+m.Note: 19: caller: the caller's arena stored into module variable last
+m.Note: 19: kept: undeclared retention: borrowed msg stored into module variable last -- declare KEPT msg
+== kept-via-constructor
+m.Add: 21: kept: undeclared retention: borrowed v stored into what f leads to -- declare KEPT v
+== kept-via-local
+m.Note: 8: kept: undeclared retention: borrowed msg stored into module variable last -- declare KEPT msg
+== kept-via-record
+m.Add: 37: kept: undeclared retention: borrowed v stored into what f leads to -- declare KEPT v
+== kept-via-var
+m.Hold: 40: caller: the caller's arena stored into module variable saved, which the callee fills: m.Pick
+m.Hold: 40: kept: undeclared retention: borrowed items stored into module variable saved, which the callee fills: m.Pick -- declare KEPT items
+== lend-value-ptr-field-as-var
+m.C: 9: frame: storage of this activation stored into what q leads to
+== module-body-dead-read
+m body: 14: own: m.Show may read module variable g, which reaches storage of g after it was disposed at line 13
+== module-body-ro-write
+m body: 8: readonly: a write into storage that may be a literal, through rows
+== module-body-use-after-move
+m body: 35: dead: use of p after it was moved into an OWN parameter of m.Eat at line 35
+m body: 35: own: use of p, which reaches storage of p after it was moved into an OWN parameter at line 35
+== module-name-behind-local-move
+m.Moved: 11: own: storage that own does not own moved into an OWN parameter
+== module-name-behind-local-type
+m.Named: 13: kept: undeclared retention: borrowed cell__l stored into module variable cell -- declare KEPT cell__l
+== move-borrow-into-own
+m.F: 5: own: storage that q does not own moved into an OWN parameter
+== own-and-lent
+m.Go: 25: own: p is moved into an OWN parameter and lent to the same call
+== own-module-variable
+m.Take: 21: own: storage that g does not own moved into an OWN parameter
+== own-move-borrowed-answer
+m.Free: 32: own: storage that r does not own moved into an OWN parameter
+== own-move-procval-answer
+m.Free: 26: own: storage that p does not own moved into an OWN parameter
+== own-move-through-element
+m.Out: 25: own: storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one
+== own-move-through-field
+m.Twice: 32: own: storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one
+m.Twice: 33: own: use of t3, which reaches storage of t2 after it was moved into an OWN parameter at line 32
+m.Twice: 33: own: storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one
+== own-move-through-pointer
+m.Out: 33: own: storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one
+== own-move-through-var-field
+m.Steal: 25: own: storage reached through a field or an element moved into an OWN parameter: ownership is not followed into one
+== own-pool-answer-disposed
+m.Fill: 13: own: o is disposed here, and storage derived from it was kept at line 12
+== pool-clause-disagrees
+m.F: 9: pool: d is declared IN scratch but allocated in p
+m.Bad2: 16: pool: d is declared IN scratch but allocated in p
+== pool-escape-bare-var
+m.Bad: 25: frame: storage of this activation stored into VAR parameter r
+== pool-escape-by-component
+m.Raster: 24: return: storage of this activation answered to the caller
+m body: 29: unknown: storage nothing is known of stored into module variable s
+== pool-escape-by-shape
+m.F: 6: return: storage of this activation (an allocation in pool scratch) answered to the caller
+== pool-escape-on-return
+m.F: 6: return: storage of this activation (an allocation in pool pool) answered to the caller
+== pool-escape-via-callee
+m.F: 18: return: storage of this activation (the answer of Octets) answered to the caller
+== pool-into-local-returned
+m.Bad: 38: return: storage of this activation answered to the caller
+== pool-into-var-by-new
+m.Bad: 37: frame: storage of this activation stored into module variable g, which the callee fills: m.Fill
+== pool-into-var-outlives
+m.Bad: 40: frame: storage of this activation stored into module variable g, which the callee fills: m.Fill
+== pool-param-into-module
+m.Grow: 29: caller: the caller's arena stored into module variable last
+== pool-ptr-via-var
+m.Fill: 9: frame: storage of this activation (an allocation in pool scratch) stored into what v leads to
+== pool-root-own
+m.Take: 10: unknown: storage nothing is known of stored into what o leads to, which the callee fills: m.Grow
+== pool-view-via-var
+m.FillId: 11: frame: storage of this activation (the answer of View) stored into what v leads to
+== region-inline-field
+m.Keeps: 41: kept: undeclared retention: borrowed o stored into module variable g -- declare KEPT o
+== retention-module-view
+m.Pick: 19: caller: the caller's arena stored into module variable saved
+m.Pick: 19: kept: undeclared retention: borrowed items stored into module variable saved -- declare KEPT items
+== ro-answer-inferred
+m body: 27: readonly: a write into storage that may be a literal, through s
+== ro-copy-written
+m.Bad: 34: readonly: a write into storage that may be a literal, through t
+== ro-record-copy-written
+m.Bad: 27: readonly: a write into what an RO parameter lends, through t
+== shared-borrowed-answer
+m.Free: 22: own: storage that p does not own made SHARED
+m.Free: 23: own: DISPOSE of storage that s does not own
+== shared-paren-move
+m.After: 22: dead: use of q after it was made SHARED at line 21
+== shared-through-field
+m.Out: 23: own: storage reached through a field or an element made SHARED: ownership is not followed into one
+m.Out: 24: own: DISPOSE of s, whose object another name owns
+== slice-lit-in-record
+m.Bad: 16: frame: storage of this activation stored into module variable held
+== slice-lit-kept
+m.Bad: 22: frame: storage of this activation (a slice written in brackets) stored into the parameter 1 of m.Keep, which keeps it
+m.Bad: 22: kept: undeclared retention: borrowed a stored into the parameter 1 of m.Keep, which keeps it -- declare KEPT a
+m.Bad: 22: kept: undeclared retention: borrowed b stored into the parameter 1 of m.Keep, which keeps it -- declare KEPT b
+== slice-lit-view-stored
+m.Bad: 21: frame: storage of this activation (the answer of First) stored into module variable keep
+m.Bad: 21: kept: undeclared retention: borrowed a stored into module variable keep -- declare KEPT a
+m.Bad: 21: kept: undeclared retention: borrowed b stored into module variable keep -- declare KEPT b
+== task-moves-its-argument
+m.F: 9: dead: use of p after it was handed to a TASK running Work at line 9
+m.F: 9: own: use of p, which reaches storage of p after it was handed to a THREAD at line 9
+== task-sharable
+m body: 28: share: TASK (Work): both threads hold the m.Job handed over, and it is neither a MONITOR nor a RECORD marked [SHARABLE] -- mark it RECORD ... END [SHARABLE] if the threads' writes to it are disjoint, or move an owned value in (par 6)
+== thread-alloc-through-value
+m body: 41: share: THREAD (Grow): the target allocates through its parameter, in the pool of the record both threads hold, and the pool takes no lock -- give the worker a POOL of its own to allocate in, or move an owned value in (par 6)
+== thread-allocs-shared-pool
+m body: 36: share: THREAD (Grow): the target allocates through its parameter, in the pool of the record both threads hold, and the pool takes no lock -- give the worker a POOL of its own to allocate in, or move an owned value in (par 6)
+== thread-moved-shared-field
+m.Go: 48: share: THREAD (RunX): the value moved in holds a SHARED handle to m.Store which the starting thread may still hold, and it is neither a MONITOR nor a RECORD marked [SHARABLE] (par 6)
+== thread-moves-its-argument
+m.F: 7: dead: use of p after it was handed to a THREAD running Work at line 7
+m.F: 7: own: use of p, which reaches storage of p after it was handed to a THREAD at line 7
+== thread-not-sharable
+m body: 30: share: THREAD (Work): both threads hold the m.Job handed over, and it is neither a MONITOR nor a RECORD marked [SHARABLE] -- mark it RECORD ... END [SHARABLE] if the threads' writes to it are disjoint, or move an owned value in (par 6)
+== thread-own-borrow
+m.Start: 23: own: storage that p does not own handed to a THREAD
+== thread-own-borrowed-answer
+m.Start: 26: own: storage that p does not own handed to a THREAD
+== thread-own-through-field
+m.Out: 32: own: storage reached through a field or an element handed to a THREAD: ownership is not followed into one
+== thread-paren-move
+m.After: 25: dead: use of q after it was handed to a THREAD running Work at line 24
+m.After: 25: own: use of q, which reaches storage of q after it was handed to a THREAD at line 24
+== thread-pool-field-in-loop
+m body: 57: share: THREAD (Own): the target allocates through its parameter, in the pool of the record both threads hold, and the pool takes no lock -- give the worker a POOL of its own to allocate in, or move an owned value in (par 6)
+== thread-utf-shared-pool
+m body: 49: share: THREAD (Name): the target allocates through its parameter, in the pool of the record both threads hold, and the pool takes no lock -- give the worker a POOL of its own to allocate in, or move an owned value in (par 6)
+== thread-var-moves-its-argument
+m.F: 9: dead: use of p after it was handed to a THREAD running Work at line 9
+== use-after-dispose
+m.F: 6: dead: use of s after it was DISPOSEd at line 6
+m.F: 6: own: use of s, which reaches storage of s after it was disposed at line 6
+== use-after-move-assign
+m.F: 6: dead: use of s after it was moved to t at line 6
+== use-after-move-loop
+m.Run: 19: own: use of p, which reaches storage of p after it was moved into an OWN parameter at line 19
+m.Run: 23: own: use of p, which reaches storage of p after it was moved into an OWN parameter at line 19
+m.Run: 27: dead: use of p after it was moved into an OWN parameter of m.Eat at line 27
+m.Run: 27: own: use of p, which reaches storage of p after it was moved into an OWN parameter at line 27
+== use-after-move-paren
+m.F: 19: dead: use of s after it was moved to t at line 18
+== use-after-shared
+m.F: 6: dead: use of s after it was made SHARED at line 6
+== utf-pool-first
+m body: 17: unknown: storage nothing is known of stored into module variable kept
+== view-of-ro-written
+m.Lent: 14: readonly: a write into what an RO parameter lends, through r
+== write-through-readonly-slice
+m.F: 3: readonly: a write into what an RO parameter lends, through s
+== write-through-readonly-str
+m.F: 3: readonly: a write into what an RO parameter lends, through s

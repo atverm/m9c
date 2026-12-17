@@ -1,0 +1,12 @@
+  proc GfExprLabel body (<void>)
+    global module i : I64
+11:    i := #
+12:    case i
+13:    arm
+13:      t1 := lit
+13:      call Io.WriteLineUtf (t1)   ; proc
+14:    arm   ; ELSE
+14:      t2 := lit
+14:      call Io.WriteLineUtf (t2)   ; proc
+12:    endcase
+  endproc

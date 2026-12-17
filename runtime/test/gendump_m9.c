@@ -117,6 +117,10 @@ int main (int argc, char **argv)
      generator reads (the typed tree, 2026-10-09).  Its diagnostics
      are not this tool's business: semdiff holds them. */
   Sem_LoadFile (&root, &pool, &err);
+  /* The core's lowering records the pool word of each argument, which
+     the generator reads (Gen.WordPoolC, step 5 of
+     docs/checker-core-plan.md). */
+  Sem_SetCore (true, &err);
   Sem_CheckFile (&root, &pool, &err);
   if (err.exc) { fprintf (stderr, "the checker raised %s\n",
                           err.exc->name); return 3; }
@@ -149,6 +153,10 @@ int main (int argc, char **argv)
   if (Gen_Errs (&err) > 0)
     {
       fprintf (stderr, "%lld gen errors\n", (long long) Gen_Errs (&err));
+      for (long long q = 0; q < Gen_Errs (&err) && q < 20; q++)
+        { m9_sl_UTF8 m = Gen_ErrMsgAt (q, &err);
+          fprintf (stderr, "  %lld: %.*s\n", (long long) Gen_ErrLineAt (q, &err),
+                   (int) m.len, (const char *) m.p); }
       return 1;
     }
   return 0;

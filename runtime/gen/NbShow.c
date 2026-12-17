@@ -157,7 +157,7 @@ static void NbShow_Rich (m9_sl_UTF8 text, m9_sl_UTF8 html, m9_state *err);
 
 void NbShow_Int (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -177,7 +177,7 @@ L_ret: ;
 
 void NbShow_Real (double v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -197,7 +197,7 @@ L_ret: ;
 
 void NbShow_Bool (bool v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -217,7 +217,7 @@ L_ret: ;
 
 void NbShow_Char (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -240,7 +240,7 @@ L_ret: ;
 
 void NbShow_Str (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -260,7 +260,7 @@ L_ret: ;
 
 void NbShow_Ints (m9_sl_I64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -280,7 +280,7 @@ L_ret: ;
 
 void NbShow_Reals (m9_sl_F64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -300,7 +300,7 @@ L_ret: ;
 
 void NbShow_Bools (m9_sl_BOOL v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -320,7 +320,7 @@ L_ret: ;
 
 void NbShow_Strs (m9_sl_m9_sl_UTF8 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -340,7 +340,7 @@ L_ret: ;
 
 void NbShow_Grid (m9_gd2_double g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -363,7 +363,7 @@ L_ret: ;
 
 void NbShow_Table (Frame_Fr * f, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -386,7 +386,7 @@ L_ret: ;
 
 void NbShow_Series (Frame_Ts * ts, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -409,7 +409,7 @@ L_ret: ;
 
 void NbShow_Raised (m9_sl_UTF8 what, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -431,7 +431,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_StrText (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -478,7 +478,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_IntsText (m9_sl_I64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -537,7 +537,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_RealsText (m9_sl_F64 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -596,7 +596,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_BoolsText (m9_sl_BOOL v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -655,7 +655,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_StrsText (m9_sl_m9_sl_UTF8 v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -714,7 +714,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_GridText (m9_gd2_double g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -831,7 +831,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_GridHtml (m9_gd2_double g, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -952,7 +952,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_TableText (Frame_Fr * f, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -974,7 +974,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_TableHtml (Frame_Fr * f, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -996,7 +996,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_SeriesText (Frame_Ts * ts, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1023,7 +1023,7 @@ L_ret: ;
 
 m9_sl_UTF8 NbShow_SeriesHtml (Frame_Ts * ts, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1050,7 +1050,7 @@ L_ret: ;
 
 static m9_sl_UTF8 NbShow_BoolWord (bool b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1075,7 +1075,7 @@ L_ret: ;
 
 static bool NbShow_Shown (int64_t i, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1095,7 +1095,7 @@ L_ret: ;
 
 static bool NbShow_Gap (int64_t i, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1115,14 +1115,14 @@ L_ret: ;
 
 static void NbShow_OpenItem (DynStr_DString * *d, m9_pool *d_pool, int64_t i, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "NbShow.OpenItem"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((i > INT64_C(0))) {
-    DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s33, 2 }), err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s33, 2 }), err);
     if (err->exc) { m9ln = 138; goto L_ret; };
   }
   bool m9t1 = NbShow_Gap (i, n, err);
@@ -1132,7 +1132,7 @@ static void NbShow_OpenItem (DynStr_DString * *d, m9_pool *d_pool, int64_t i, in
       if (err->exc) { m9ln = 140; goto L_ret; };
     { __typeof__(m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s34, 4 }); m9_utf_cat (err->res, m9t2, Fmt_I64Str (m9a44, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s35, 11 }), err)) m9a45 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s34, 4 }); m9_utf_cat (err->res, m9t2, Fmt_I64Str (m9a44, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s35, 11 }), err);
       if (err->exc) { m9ln = 140; goto L_ret; };
-    DynStr_Append (d, d_pool, m9a45, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a45, err);
     if (err->exc) { m9ln = 140; goto L_ret; };
     }
     }
@@ -1147,18 +1147,18 @@ L_ret: ;
 
 static void NbShow_CloseList (DynStr_DString * *d, m9_pool *d_pool, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
   static const char m9pn[] = "NbShow.CloseList"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  DynStr_AppendChar (d, d_pool, 93u, err);
+  DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 93u, err);
   if (err->exc) { m9ln = 146; goto L_ret; };
   if ((n > NbShow_MaxList)) {
     { __typeof__(m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s36, 3 }); m9_utf_cat (err->res, m9t1, Fmt_I64Str (n, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s37, 8 }), err)) m9a46 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s36, 3 }); m9_utf_cat (err->res, m9t1, Fmt_I64Str (n, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s37, 8 }), err);
       if (err->exc) { m9ln = 148; goto L_ret; };
-    DynStr_Append (d, d_pool, m9a46, err);
+    DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a46, err);
     if (err->exc) { m9ln = 148; goto L_ret; };
     }
   }
@@ -1172,7 +1172,7 @@ L_ret: ;
 
 static m9_sl_UTF8 NbShow_Esc (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1202,7 +1202,7 @@ L_ret: ;
 
 static m9_sl_UTF8 NbShow_PadLeft (m9_sl_UTF8 s, int64_t w, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1234,7 +1234,7 @@ L_ret: ;
 
 static m9_sl_UTF8 NbShow_PadRight (m9_sl_UTF8 s, int64_t w, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1266,7 +1266,7 @@ L_ret: ;
 
 static bool NbShow_RowShown (int64_t r, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1286,7 +1286,7 @@ L_ret: ;
 
 static bool NbShow_RowGap (int64_t r, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1306,7 +1306,7 @@ L_ret: ;
 
 static int64_t NbShow_ColKind (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1385,7 +1385,7 @@ L_ret: ;
 
 static m9_sl_UTF8 NbShow_KindName (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1440,7 +1440,7 @@ L_ret: ;
 
 static m9_sl_m9_sl_UTF8 NbShow_Cells (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, m9_sl_I64 rows, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1746,7 +1746,7 @@ L_ret: ;
 
 static m9_sl_I64 NbShow_RowsShown (m9_pool *pool, int64_t n, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = m9res;
@@ -1809,7 +1809,7 @@ L_ret: ;
 
 static m9_sl_UTF8 NbShow_Render (Frame_Fr * f, m9_sl_I64 times, bool html, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2321,7 +2321,7 @@ L_ret: ;
 
 static void NbShow_Rich (m9_sl_UTF8 text, m9_sl_UTF8 html, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

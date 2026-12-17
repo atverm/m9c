@@ -1,0 +1,37 @@
+MODULE CfPrivHolder ;
+(* The core's interpreter finds nothing here (coregold).  Count gives a
+   local name a new vector in HEAP and stores texts of its own frame in
+   it.  Nobody else is shown the vector before the frame ends, so no
+   text is reached after its storage is gone.  A module variable is
+   given another text in HEAP: that says nothing of the vector.  On the other
+   path the name holds a list a library procedure answered, and
+   hands it on to be sorted. *)
+IMPORT Io, Fmt, Text, Sort ;
+
+VAR dir : STR ;
+
+PROCEDURE Count (n: I64) : I64 RAISES IndexError, IOError, ValueRange =
+VAR
+  names : SLICE OF STR ;
+  i, total : I64 ;
+BEGIN
+  dir := Io.Env (HEAP, 'DIR') ;
+  IF n > 0 THEN
+    names := NEW (HEAP, STR, n) ;
+    FOR i := 0 TO n - 1 DO names[i] := Fmt.I64Str (i) + '.csv' END
+  ELSE
+    names := Io.ListDir (HEAP, '.') ;
+    Sort.Strs (names)
+  END ;
+  total := 0 ;
+  FOR i := 0 TO LEN (names) - 1 DO total := total + Text.BLen (names[i]) END ;
+  RETURN total
+END Count ;
+
+BEGIN
+  Io.WriteLine (Fmt.I64Str (Count (3)))
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+| IOError : Io.WriteLine ('io')
+| ValueRange : Io.WriteLine ('range')
+END CfPrivHolder.

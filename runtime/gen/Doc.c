@@ -194,7 +194,7 @@ static m9_sl_UTF8 Doc_KindJson (int64_t k, m9_state *err);
 
 m9_sl_UTF8 Doc_Json (m9_pool *pool, Ast_Node * root, m9_sl_UTF8 modName, Doc_Stats *st, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -429,7 +429,7 @@ L_ret: ;
 
 m9_sl_UTF8 Doc_Text (m9_pool *pool, Ast_Node * root, m9_sl_UTF8 modName, Doc_Stats *st, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -713,7 +713,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_Qual (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -748,7 +748,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_SigText (m9_pool *pool, Ast_Node * p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -846,7 +846,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_ParamNames (m9_pool *pool, Ast_Node * p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -912,7 +912,7 @@ L_ret: ;
 
 static uint32_t Doc_HexDigit (int64_t v, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -932,7 +932,7 @@ L_ret: ;
 
 static int64_t Doc_B (m9_sl_UTF8 u, int64_t i, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -952,7 +952,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_Quoted (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1043,7 +1043,7 @@ L_ret: ;
 
 static void Doc_JsonStr (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1051,7 +1051,7 @@ static void Doc_JsonStr (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__(Doc_Quoted (s, err)) m9a35 = Doc_Quoted (s, err);
     if (err->exc) { m9ln = 296; goto L_ret; };
-  DynStr_Append (d, d_pool, m9a35, err);
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a35, err);
   if (err->exc) { m9ln = 296; goto L_ret; };
   }
 L_ret: ;
@@ -1064,7 +1064,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_FieldsJson (m9_pool *pool, Ast_Node * x, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1097,7 +1097,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_FieldSeqJson (m9_pool *pool, Ast_Node * fs, m9_sl_m9_sl_UTF8 docs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1198,7 +1198,7 @@ L_ret: ;
 
 static void Doc_FieldLines (m9_pool *pool, Ast_Node * n, m9_sl_I64 *lines, m9_sl_m9_sl_UTF8 *docs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1257,7 +1257,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_FieldList (m9_pool *pool, Ast_Node * n, m9_sl_m9_sl_UTF8 docs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1367,7 +1367,7 @@ L_ret: ;
 
 static int64_t Doc_FieldAt (Doc_Anchor *a, int64_t line, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1419,7 +1419,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_TypeJson (m9_pool *pool, Ast_Node * n, m9_sl_m9_sl_UTF8 docs, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1504,7 +1504,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_ParamsJson (m9_pool *pool, Ast_Node * p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1642,7 +1642,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_ResultText (m9_pool *pool, Ast_Node * p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1675,7 +1675,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_RaisesJson (m9_pool *pool, Ast_Node * p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1733,7 +1733,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_AttribText (Ast_Node * p, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1766,7 +1766,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_DepText (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1796,7 +1796,7 @@ L_ret: ;
 
 static bool Doc_IsDecl (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -1815,7 +1815,7 @@ L_ret: ;
 
 static void Doc_Collect (m9_pool *pool, Ast_Node * n, m9_sl_Doc_Anchor *anch, int64_t *nanch, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2043,7 +2043,7 @@ L_ret: ;
 
 static int64_t Doc_Owner (m9_sl_Doc_Anchor anch, int64_t nanch, int64_t line, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2081,7 +2081,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_Body (m9_pool *pool, m9_sl_UTF8 t, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2207,7 +2207,7 @@ L_ret: ;
 
 static bool Doc_IsIdentList (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2286,7 +2286,7 @@ L_ret: ;
 
 static bool Doc_IsParamLine (m9_sl_UTF8 ln, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2324,7 +2324,7 @@ L_ret: ;
 
 static int64_t Doc_ParamStart (m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2409,7 +2409,7 @@ L_ret: ;
 
 static void Doc_CheckParams (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 b, int64_t start, m9_sl_UTF8 names, Doc_Stats *st, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2471,15 +2471,15 @@ static void Doc_CheckParams (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 b,
               if (err->exc) { m9ln = 851; goto L_ret; };
               (*st).unknownParam = m9v;
             }
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s102, 10 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s102, 10 }), err);
             if (err->exc) { m9ln = 856; goto L_ret; };
-            DynStr_Append (d, d_pool, nm, err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), nm, err);
             if (err->exc) { m9ln = 857; goto L_ret; };
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s103, 29 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s103, 29 }), err);
             if (err->exc) { m9ln = 858; goto L_ret; };
-            DynStr_Append (d, d_pool, ((m9_sl_UTF8){ (uint8_t *) m9s104, 16 }), err);
+            DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), ((m9_sl_UTF8){ (uint8_t *) m9s104, 16 }), err);
             if (err->exc) { m9ln = 859; goto L_ret; };
-            DynStr_AppendChar (d, d_pool, 10u, err);
+            DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 10u, err);
             if (err->exc) { m9ln = 860; goto L_ret; };
           } }
         }
@@ -2504,7 +2504,7 @@ L_ret: ;
 
 static int64_t Doc_CountWords (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2554,7 +2554,7 @@ L_ret: ;
 
 static bool Doc_HasUtfTwin (m9_sl_Doc_Anchor anch, int64_t nanch, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2623,7 +2623,7 @@ L_ret: ;
 
 static void Doc_TwinOver (m9_pool *pool, m9_sl_Doc_Anchor *anch, int64_t nanch, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2742,7 +2742,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_KindWord (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2782,7 +2782,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_GroupParams (m9_sl_Doc_Anchor anch, int64_t nanch, int64_t owner, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2832,7 +2832,7 @@ L_ret: ;
 
 static int64_t Doc_UpTo (Ast_Node * root, int64_t u, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -2872,7 +2872,7 @@ L_ret: ;
 
 static void Doc_Gather (m9_pool *pool, Ast_Node * unit, int64_t upTo, m9_sl_Doc_Anchor *anch, int64_t *nanch, m9_sl_UTF8 *modDoc, bool *haveMod, Doc_Stats *st, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3098,7 +3098,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_OrNull (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3126,7 +3126,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_Truth (bool b, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;
@@ -3151,7 +3151,7 @@ L_ret: ;
 
 static m9_sl_UTF8 Doc_KindJson (int64_t k, m9_state *err)
 {
-  m9_pool m9frame = {0};
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
   err->res = &m9frame;

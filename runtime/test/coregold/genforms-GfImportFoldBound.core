@@ -1,0 +1,14 @@
+  proc GfImportFoldBound body (<void>)
+12:    t1 := lit
+    global module a : ARRAY 7 OF I64
+13:    calc a   ; LEN
+13:    t2 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+13:    t3 := alloc frame (t1, t2)   ; concat
+13:    t4 := lit
+13:    t5 := alloc frame (t3, t4)   ; concat
+    global module b : ARRAY 16 OF I64
+13:    calc b   ; LEN
+13:    t6 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+13:    t7 := alloc frame (t5, t6)   ; concat
+12:    call Io.WriteLineUtf (t7)   ; proc
+  endproc

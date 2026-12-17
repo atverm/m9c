@@ -1,0 +1,66 @@
+MODULE R10RoElemField ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: the program
+   dies of a write into read-only memory.  Written on 2026-12-13. *)
+(* A job holds a record of settings by value, and the settings hold a
+   vector of numbers.  Around copies the settings its RO parameter
+   lends into a job of its own vector.  It writes an element of the
+   settings' vector through the job.  Whole does it through a job
+   copied in as a whole.  At stores the lent vector itself into the
+   field.  Each write lands in what the parameter lends, and the
+   caller of At lent a CONST table. *)
+IMPORT Io, Fmt ;
+
+CONST Primes = [2.0, 3.0, 5.0, 7.0] ;
+
+TYPE
+  Floats = SLICE OF F64 ;
+  Settings = RECORD dt : F64 ; limits : Floats END ;
+  Job = RECORD s : Settings ; out : Floats END ;
+
+PROCEDURE Around (VAR pool: POOL ; RO KEPT s: Settings) : F64 RAISES IndexError =
+VAR jobs : SLICE OF Job ;
+BEGIN
+  jobs := NEW (pool, Job, 2) ;
+  jobs[0].s := s ;
+  jobs[0].s.limits[0] := 9.0 ;
+  RETURN jobs[0].s.dt
+END Around ;
+
+PROCEDURE Whole (VAR pool: POOL ; RO KEPT s: Settings) : F64 RAISES IndexError =
+VAR jobs : SLICE OF Job ; j : Job ;
+BEGIN
+  jobs := NEW (pool, Job, 2) ;
+  j.s := s ;
+  jobs[1] := j ;
+  jobs[1].s.limits[0] := 8.0 ;
+  RETURN jobs[1].s.dt
+END Whole ;
+
+PROCEDURE At (VAR pool: POOL ; RO KEPT v: Floats) : F64 RAISES IndexError =
+VAR jobs : SLICE OF Job ;
+BEGIN
+  jobs := NEW (pool, Job, 2) ;
+  jobs[0].s.limits := v ;
+  jobs[0].s.limits[1] := 7.0 ;
+  RETURN jobs[0].s.limits[0]
+END At ;
+
+PROCEDURE Main () RAISES IndexError =
+VAR
+  pool : POOL ;
+  s : Settings ;
+  a : F64 ;
+BEGIN
+  s.dt := 0.5 ;
+  s.limits := NEW (pool, F64, 2) ;
+  a := Around (pool, s) + Whole (pool, s) ;
+  Io.WriteLine (Fmt.Short (a + s.limits[0])) ;
+  Io.WriteLine (Fmt.Short (At (pool, Primes)))
+END Main ;
+
+BEGIN
+  Main ()
+EXCEPT
+| IndexError : Io.WriteLine ('fault')
+END R10RoElemField.

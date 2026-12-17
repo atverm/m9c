@@ -1,0 +1,19 @@
+  proc GfCasePtrField body (<void>)
+11:    t1 := alloc frame : PTR GfJv.Node   ; NEW
+    global module q : PTR GfJv.Node
+11:    q := t1
+12:    t2 := load GfJv.Kind.Arr : GfJv.Kind
+12:    store q^.kind := t2 : GfJv.Kind   ; own
+13:    t3 := load q^.kind : GfJv.Kind
+13:    case t3
+14:    arm
+14:      t4 := lit
+14:      call Io.WriteLineUtf (t4)   ; proc
+15:    arm
+15:      t5 := lit
+15:      call Io.WriteLineUtf (t5)   ; proc
+16:    arm
+16:      t6 := lit
+16:      call Io.WriteLineUtf (t6)   ; proc
+13:    endcase
+  endproc

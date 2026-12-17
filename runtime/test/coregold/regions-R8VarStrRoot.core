@@ -1,0 +1,40 @@
+  proc R8VarStrRoot.SetIt (<void>)
+8:    param VAR s : SLICE OF <u8>
+8:    param k : I64
+10:    t1 := lit
+10:    t2 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+10:    t3 := alloc frame (t1, t2)   ; concat
+10:    s := t3
+  endproc
+  proc R8VarStrRoot.Outer (<void>)
+12:    param VAR ss : SLICE OF SLICE OF <u8>
+14:    t1 := load ss^[] : SLICE OF <u8>
+14:    call R8VarStrRoot.SetIt (t1, #)   ; proc
+14:    store ss^[] := t1 : SLICE OF <u8>   ; VAR
+  endproc
+  proc R8VarStrRoot.Churn (<void>)
+    local i : I64
+    local t : SLICE OF <u8>
+19:    i := calc # (#)   ; FOR
+19:    loop   ; FOR
+19:      if #
+19:        t1 := lit
+19:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+19:        t3 := alloc frame (t1, t2)   ; concat
+19:        t := t3
+19:      else
+19:        exit
+19:      end
+19:    endloop
+20:    call Io.WriteLineUtf (t)   ; proc
+  endproc
+  proc R8VarStrRoot body (<void>)
+23:    t1 := alloc pool mp   ; NEW
+    global module mp : POOL : SLICE OF SLICE OF <u8>
+    global module gs : SLICE OF SLICE OF <u8>
+23:    gs := t1
+24:    call R8VarStrRoot.Outer (gs)   ; proc
+25:    call R8VarStrRoot.Churn   ; proc
+26:    t2 := load gs^[] : SLICE OF <u8>
+26:    call Io.WriteLineUtf (t2)   ; proc
+  endproc

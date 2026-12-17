@@ -1,0 +1,62 @@
+  proc CfReplyType.Answer (HttpServer.Response)
+11:    param k : I64
+    local ct : SLICE OF <u8>
+    local scratch : POOL
+14:    t1 := lit
+14:    t2 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+14:    t3 := alloc frame (t1, t2)   ; concat
+14:    t4 := call Text.KeepUtf (scratch, t3) : SLICE OF <u8>   ; proc
+14:    ct := t4
+15:    t5 := lit
+15:    t6 := call HttpServer.Reply (#, ct, t5) : HttpServer.Response   ; proc
+15:    return t6
+  endproc
+  proc CfReplyType.AnswerBytes (HttpServer.Response)
+18:    param k : I64
+    local ct : SLICE OF <u8>
+    local b : SLICE OF BYTE
+    local scratch : POOL
+21:    t1 := lit
+21:    t2 := call Fmt.I64Str (k) : SLICE OF <u8>   ; proc
+21:    t3 := alloc frame (t1, t2)   ; concat
+21:    t4 := call Text.KeepUtf (scratch, t3) : SLICE OF <u8>   ; proc
+21:    ct := t4
+22:    t5 := alloc frame : SLICE OF BYTE   ; NEW
+22:    b := t5
+23:    t6 := call HttpServer.ReplyBytes (#, ct, b) : HttpServer.Response   ; proc
+23:    return t6
+  endproc
+  proc CfReplyType.Churn (<void>)
+    local i : I64
+    local s : SLICE OF <u8>
+29:    i := calc # (#)   ; FOR
+29:    loop   ; FOR
+29:      if #
+29:        t1 := lit
+29:        t2 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+29:        t3 := alloc frame (t1, t2)   ; concat
+29:        s := t3
+29:      else
+29:        exit
+29:      end
+29:    endloop
+30:    t4 := call Text.BLen (s) : I64   ; proc
+30:    calc t4 (#)   ; =
+30:    if #
+30:      t5 := lit
+30:      call Io.WriteLineUtf (t5)   ; proc
+30:    end
+  endproc
+  proc CfReplyType body (<void>)
+35:    t1 := call CfReplyType.Answer (#) : HttpServer.Response   ; proc
+    global module r : HttpServer.Response
+35:    r := t1
+36:    t2 := call CfReplyType.AnswerBytes (#) : HttpServer.Response   ; proc
+    global module rb : HttpServer.Response
+36:    rb := t2
+37:    call CfReplyType.Churn   ; proc
+38:    t3 := load r.ctype : SLICE OF <u8>
+38:    call Io.WriteLineUtf (t3)   ; proc
+39:    t4 := load rb.ctype : SLICE OF <u8>
+39:    call Io.WriteLineUtf (t4)   ; proc
+  endproc

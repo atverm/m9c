@@ -1,0 +1,29 @@
+  proc GfSerialGuard.Try (<void>)
+14:    try
+      global module h : GfSerialGuard.H
+15:      t1 := load h^.r.x : F64
+15:      calc t1   ; C.Double
+15:      t2 := call cm.CFabs (#) : C.Double   ; foreign
+15:      calc t2   ; F64
+      global module y : F64
+15:      y := #
+17:    handler   ; IndexError
+17:      t3 := lit
+17:      call Io.WriteLineUtf (t3)   ; proc
+14:    endtry
+  endproc
+  proc GfSerialGuard body (<void>)
+20:    call GfSerialGuard.Try   ; proc
+21:    t1 := alloc pool mp   ; NEW
+    global module mp : POOL : PTR GfSerialGuard.R
+    global module h : GfSerialGuard.H
+21:    store h.r := t1 : PTR GfSerialGuard.R
+21:    store h^.r.x := # : F64
+22:    call GfSerialGuard.Try   ; proc
+    global module y : F64
+23:    calc y (#)   ; =
+23:    if #
+23:      t2 := lit
+23:      call Io.WriteLineUtf (t2)   ; proc
+23:    end
+  endproc

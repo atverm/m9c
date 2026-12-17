@@ -1,0 +1,63 @@
+  proc CfCalleeFields.NewCanvas (<void>)
+18:    param VAR pool : POOL
+18:    param VAR scratch : POOL
+18:    param w : I64
+18:    param VAR c : CfCalleeFields.Canvas   ; pool
+    local k : I64
+22:    store c.w := w : I64
+23:    calc # (w)   ; *
+23:    t1 := alloc pool pool : SLICE OF BYTE   ; NEW
+23:    store c.pix := t1 : SLICE OF BYTE
+24:    calc # (w)   ; *
+24:    k := calc # (#)   ; FOR
+24:    loop   ; FOR
+24:      if #
+24:        store c^.pix[] := # : BYTE
+24:      else
+24:        exit
+24:      end
+24:    endloop
+25:    t2 := alloc pool scratch : SLICE OF BYTE   ; NEW
+25:    store c.mask := t2 : SLICE OF BYTE
+26:    calc w (#)   ; +
+26:    t3 := alloc pool scratch : SLICE OF F64   ; NEW
+26:    store c.cover := t3 : SLICE OF F64
+  endproc
+  proc CfCalleeFields.Raster (SLICE OF BYTE)
+29:    param VAR pool : POOL
+29:    param w : I64
+    local scratch : POOL
+    local c : CfCalleeFields.Canvas
+34:    call CfCalleeFields.NewCanvas -,-,-,frame (pool, scratch, w, c)   ; proc
+35:    t1 := load c^.pix[] : BYTE
+35:    store c^.mask[] := t1 : BYTE
+36:    t2 := load c.pix : SLICE OF BYTE
+36:    return t2
+  endproc
+  proc CfCalleeFields.Mask (SLICE OF BYTE)
+39:    param VAR pool : POOL
+39:    param w : I64
+    local scratch : POOL
+    local c : CfCalleeFields.Canvas
+44:    call CfCalleeFields.NewCanvas -,-,-,frame (pool, scratch, w, c)   ; proc
+45:    t1 := load c.mask : SLICE OF BYTE
+45:    return t1
+  endproc
+  proc CfCalleeFields body (<void>)
+49:    try
+      global module mp : POOL
+50:      t1 := call CfCalleeFields.Raster (mp, #) : SLICE OF BYTE   ; proc
+      global module p : SLICE OF BYTE
+50:      p := t1
+51:      t2 := call CfCalleeFields.Mask (mp, #) : SLICE OF BYTE   ; proc
+      global module m : SLICE OF BYTE
+51:      m := t2
+52:      calc p   ; LEN
+52:      calc m   ; LEN
+52:      t3 := call Fmt.I64Str (#) : SLICE OF <u8>   ; proc
+52:      call Io.WriteLineUtf (t3)   ; proc
+54:    handler   ; IndexError, ValueRange
+54:      t4 := lit
+54:      call Io.WriteLineUtf (t4)   ; proc
+49:    endtry
+  endproc

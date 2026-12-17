@@ -1,0 +1,40 @@
+MODULE R9LocalNoInGrow ;
+
+(* This is safe since the block map (2026-12-11).  The checker refused
+   it until 2026-12-16 as a local without IN lent to a callee that
+   grows it (the probe pool-root-local-no-in).  The call now asks the
+   block map where n was carved: the module's pool. *)
+IMPORT Io, Fmt ;
+TYPE
+  Node = RECORD name : SLICE OF BYTE END ;
+VAR
+  pool : POOL ;
+  shared : PTR Node ;
+PROCEDURE SetName (VAR n: PTR Node ; RO s: SLICE OF BYTE) =
+VAR c : SLICE OF BYTE ;
+BEGIN
+  c := NEW (n, BYTE, LEN (s)) ;
+  COPY (c, s) ;
+  n.name := c
+END SetName ;
+PROCEDURE Bad (RO s: SLICE OF BYTE) =
+VAR n : PTR Node ;
+BEGIN
+  n := NEW (pool, Node) ;
+  SetName (n, s) ;
+  shared := n
+END Bad ;
+PROCEDURE Churn () =
+VAR i : I64 ; t : SLICE OF BYTE ;
+BEGIN
+  FOR i := 0 TO 99 DO t := NEW (BYTE, 64) ; t[0] := 7 END
+END Churn ;
+VAR k, sum : I64 ;
+BEGIN
+  sum := 0 ;
+  shared := NEW (pool, Node) ;
+  Bad (OCTETS ('hello')) ;
+  Churn () ;
+  FOR k := 0 TO LEN (shared.name) - 1 DO sum := sum + I64 (shared.name[k]) END ;
+  Io.WriteLine (Fmt.I64Str (sum))
+END R9LocalNoInGrow.

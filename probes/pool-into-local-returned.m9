@@ -1,4 +1,4 @@
-(* EXPECT: an allocation in pool scratch escapes its pool, which dies with this frame (par 4.3) *)
+(* EXPECT: storage of this activation answered to the caller *)
 (* A callee fills a LOCAL record from the caller's local pool, and the
    caller returns the record.  The answer holds a slice of a pool that
    dies at the RETURN.  Until 2026-11-30 the call left the local

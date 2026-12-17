@@ -1,0 +1,38 @@
+MODULE R10ValKeepsModule ;
+
+(* The checker accepts this (m9c 0.30.1), and it is unsafe: ASan reports
+   heap-use-after-free.  Written on 2026-12-13. *)
+(* Run calls a maker through a procedure value and hands it a name that
+   lives in the pool of the same call, a pool of Run's own.  The maker
+   behind the value keeps the name in a module variable.  The body
+   reads it after Run's pool is gone. *)
+IMPORT Io, Fmt, Text ;
+
+TYPE Maker = PROCEDURE (VAR pool: POOL ; RO KEPT name: STR) ;
+
+VAR kept : STR ;
+
+PROCEDURE Stash (VAR pool: POOL ; RO KEPT name: STR) =
+BEGIN
+  kept := name
+END Stash ;
+
+PROCEDURE Run (m: Maker ; n: I64) =
+VAR lp : POOL ; name : STR ;
+BEGIN
+  name := Text.Cat (lp, 'a name that is long enough to see ', Fmt.I64Str (n)) ;
+  m (lp, name)
+END Run ;
+
+PROCEDURE Churn () =
+VAR i : I64 ; t : STR ; lp : POOL ;
+BEGIN
+  FOR i := 1 TO 50 DO t := Text.Cat (lp, 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', Fmt.I64Str (i)) END ;
+  Io.WriteLine (t)
+END Churn ;
+
+BEGIN
+  Run (Stash, 7) ;
+  Churn () ;
+  Io.WriteLine (kept)
+END R10ValKeepsModule.

@@ -1,0 +1,51 @@
+  proc CfRoType.Add (PTR CfRoType.Col)   ; IN pool
+14:    param VAR pool : POOL
+14:    param VAR t : CfRoType.Tab   ; pool
+14:    param RO KEPT name : SLICE OF <u8>
+    local c : PTR CfRoType.Col   ; IN pool
+17:    t1 := alloc pool pool : PTR CfRoType.Col   ; NEW
+17:    c := t1
+18:    store c^.name := name : SLICE OF <u8>   ; own
+19:    t2 := alloc pool pool : SLICE OF I64   ; NEW
+19:    store c^.cnt := t2 : SLICE OF I64   ; own
+20:    t3 := load t.n : I64
+20:    store t^.cols[] := c : PTR CfRoType.Col
+20:    t4 := load t.n : I64
+20:    calc t4 (#)   ; +
+20:    store t.n := # : I64
+21:    return c
+  endproc
+  proc CfRoType.Fill (<void>)
+24:    param VAR pool : POOL
+24:    param VAR t : CfRoType.Tab   ; pool
+24:    param RO KEPT name : SLICE OF <u8>
+    local c : PTR CfRoType.Col   ; IN pool
+    local i : I64
+27:    t1 := call CfRoType.Add -,of:t,- (pool, t, name) : PTR CfRoType.Col   ; proc
+27:    c := t1
+28:    i := calc # (#)   ; FOR
+28:    loop   ; FOR
+28:      if #
+28:        store c^.cnt[] := i : I64
+28:      else
+28:        exit
+28:      end
+28:    endloop
+  endproc
+  proc CfRoType body (<void>)
+35:    try
+36:      t1 := alloc pool mpool   ; NEW
+      global module mpool : POOL : SLICE OF PTR CfRoType.Col
+      global module tab : CfRoType.Tab
+36:      store tab.cols := t1 : SLICE OF PTR CfRoType.Col
+36:      store tab.n := # : I64
+37:      t2 := lit
+37:      call CfRoType.Fill -,module,- (mpool, tab, t2)   ; proc
+38:      t3 := load tab.n : I64
+38:      t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+38:      call Io.WriteLineUtf (t4)   ; proc
+40:    handler   ; IndexError
+40:      t5 := lit
+40:      call Io.WriteLineUtf (t5)   ; proc
+35:    endtry
+  endproc

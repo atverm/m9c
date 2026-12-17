@@ -1,0 +1,75 @@
+  proc CfIdxBack.Grow (<void>)
+16:    param VAR cell : POOL
+16:    param VAR rows : SLICE OF CfIdxBack.Row
+16:    param n : I64
+    local i : I64
+    global module pool : POOL
+19:    t1 := alloc pool cell : SLICE OF CfIdxBack.Row   ; NEW
+19:    rows := t1
+20:    calc n (#)   ; -
+20:    i := calc # (#)   ; FOR
+20:    loop   ; FOR
+20:      if #
+21:        t2 := alloc pool cell : SLICE OF F64   ; NEW
+21:        store rows^[].v := t2 : SLICE OF F64
+22:        store rows^[].v[] := # : F64
+20:      else
+20:        exit
+20:      end
+20:    endloop
+  endproc
+  proc CfIdxBack.RunCell (F64)
+26:    param VAR KEPT pp : PTR CfIdxBack.Params   ; pool
+    local cell : POOL
+    local w : ARRAY 2 OF PTR CfIdxBack.Day
+    local m : I64
+31:    try
+32:      m := calc # (#)   ; FOR
+32:      loop   ; FOR
+32:        if #
+          global module pool : POOL
+33:          t1 := alloc pool cell : PTR CfIdxBack.Day   ; NEW
+33:          store w[] := t1 : PTR CfIdxBack.Day
+34:          store w^[].pp := pp : PTR CfIdxBack.Params
+32:        else
+32:          exit
+32:        end
+32:      endloop
+36:      m := calc # (#)   ; FOR
+36:      loop   ; FOR
+36:        if #
+36:          t2 := load w^[].rows : SLICE OF CfIdxBack.Row
+36:          t3 := load pp^.n : I64
+36:          call CfIdxBack.Grow (cell, t2, t3)   ; proc
+36:          store w^[].rows := t2 : SLICE OF CfIdxBack.Row   ; VAR
+36:        else
+36:          exit
+36:        end
+36:      endloop
+37:      t4 := load w^[].rows[].v[] : F64
+37:      t5 := load w^[].rows : SLICE OF CfIdxBack.Row
+37:      calc t5   ; LEN
+37:      calc t4 (#)   ; +
+37:      return #
+39:    handler   ; ValueRange
+39:      return #
+31:    endtry
+  endproc
+  proc CfIdxBack body (<void>)
+    global module pool : POOL
+47:    t1 := alloc pool pool : PTR CfIdxBack.Params   ; NEW
+    global module pp : PTR CfIdxBack.Params
+47:    pp := t1
+48:    store pp^.n := # : I64   ; own
+49:    t2 := call CfIdxBack.RunCell in:pool (pp) : F64   ; proc
+    global module x : F64
+49:    x := t2
+50:    calc x (#)   ; >
+50:    if #
+50:      t3 := lit
+50:      t4 := load pp^.n : I64
+50:      t5 := call Fmt.I64Str (t4) : SLICE OF <u8>   ; proc
+50:      t6 := alloc frame (t3, t5)   ; concat
+50:      call Io.WriteLineUtf (t6)   ; proc
+50:    end
+  endproc
