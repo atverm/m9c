@@ -441,3 +441,131 @@ FilterBy answers the rows for which test is TRUE of their values
 in the columns cols, in their order: Filter, with the mask
 computed here.  It is polars' filter over an expression, where a
 null is not a yes.
+
+### TYPE Cond
+
+A Cond is made by the constructors below.  Nothing outside this
+module reads its fields.
+
+- `kind : I64` -- which test
+- `col : STR`
+- `lo, hi : F64` -- real bounds
+- `ilo, ihi : I64` -- integer bounds
+- `hasLo, hasHi : BOOL` -- a bound is there
+- `loIn, hiIn : BOOL` -- a bound is included
+- `set : SLICE OF STR` -- IsIn's and StrEquals' strings
+
+### Between (RO col: STR ; lo, hi: F64) : Cond
+
+Between holds for lo <= v <= hi: both ends included, as in
+polars' is_between.
+
+### Above (RO col: STR ; x: F64) : Cond
+
+Above holds for v > x.
+
+### AtLeast (RO col: STR ; x: F64) : Cond
+
+AtLeast holds for v >= x.
+
+### Below (RO col: STR ; x: F64) : Cond
+
+Below holds for v < x.
+
+### AtMost (RO col: STR ; x: F64) : Cond
+
+AtMost holds for v <= x.
+
+### Equals (RO col: STR ; x: F64) : Cond
+
+Equals holds for v = x.
+
+### BetweenI (RO col: STR ; lo, hi: I64) : Cond
+
+_(documented with the group below)_
+
+### AboveI (RO col: STR ; x: I64) : Cond
+
+_(documented with the group below)_
+
+### AtLeastI (RO col: STR ; x: I64) : Cond
+
+_(documented with the group below)_
+
+### BelowI (RO col: STR ; x: I64) : Cond
+
+_(documented with the group below)_
+
+### AtMostI (RO col: STR ; x: I64) : Cond
+
+_(documented with the group below)_
+
+### EqualsI (RO col: STR ; x: I64) : Cond
+
+The I forms are the real ones with I64 bounds.
+
+### IsIn (RO col: STR ; RO set: SLICE OF STR) : Cond
+
+IsIn holds when a Strs value is one of set, compared as text:
+polars' is_in.  The condition views set, so it lives no longer
+than set does.
+
+### StrEquals (RO col: STR ; RO s: STR) : Cond
+
+StrEquals holds when a Strs value is s.
+
+### Missing (RO col: STR) : Cond
+
+Missing holds when the row has no value in the column: polars'
+is_null.
+
+### NotMissing (RO col: STR) : Cond
+
+NotMissing holds when it has one: polars' is_not_null.
+
+### Mask (f: PTR Fr ; RO c: Cond) : SLICE OF BOOL RAISES Unknown, WrongType, IndexError
+
+Mask answers, for every row, whether c holds there.
+
+### And (RO a, b: SLICE OF BOOL) : SLICE OF BOOL RAISES Faults.SizeError
+
+_(documented with the group below)_
+
+### Or (RO a, b: SLICE OF BOOL) : SLICE OF BOOL RAISES Faults.SizeError
+
+And and Or combine two masks of one length, row by row; masks of
+two lengths are Faults.SizeError.
+
+### Not (RO a: SLICE OF BOOL) : SLICE OF BOOL
+
+Not answers the mask turned over, row by row.  A row whose value
+was missing did not pass the condition, so Not keeps it, where
+polars' ~ drops a null.  For polars' answer, And the result with
+Mask (f, NotMissing (col)).
+
+### Where (VAR pool: POOL ; KEPT f: PTR Fr ; RO conds: SLICE OF Cond) : PTR Fr IN pool RAISES Unknown, WrongType, Duplicate, Faults.SizeError, IndexError
+
+Where answers the rows of f for which every condition holds, in
+their order: polars' filter over the conditions joined with &.  No
+condition keeps every row.
+
+### TsWindow (VAR pool: POOL ; KEPT ts: PTR Ts ; from, to: I64) : PTR Ts IN pool RAISES IndexError, Faults.SizeError, Duplicate
+
+TsWindow answers the rows of ts stamped from <= t < to, epoch
+seconds, with their time axis, resolution, convention and
+description.  The end is left out, so consecutive windows tile
+the axis with no row twice.  A window with no stamp in it answers
+a frame of no rows.  The axis is sorted, so the rows are found by
+binary search.
+
+### TsWindowIso (VAR pool: POOL ; KEPT ts: PTR Ts ; RO from, to: STR) : PTR Ts IN pool RAISES ValueRange, IndexError, Faults.SizeError, Duplicate
+
+TsWindowIso is TsWindow with the ends as RFC 3339 text,
+'2025-06-01T00:00:00Z', read by Time.ParseRfc3339.  Text it
+refuses is ValueRange.  A fraction of a second is honoured: from
+.5 keeps the stamps from the next whole second on.
+
+### TsWhere (VAR pool: POOL ; KEPT ts: PTR Ts ; RO conds: SLICE OF Cond) : PTR Ts IN pool RAISES Unknown, WrongType, Duplicate, Faults.SizeError, IndexError
+
+TsWhere is Where on a timeseries frame, answering one: the rows
+kept bring their stamps along.

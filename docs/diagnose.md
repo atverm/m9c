@@ -297,7 +297,7 @@ line (`m9c: 4 parse errors in FILE`): run `host/fpc/g1 FILE` for
 | `use of q after it was made SHARED at line 21` | a name used after SHARED consumed it, the argument written in parentheses (par 4.2) | use the handle SHARED answered, not the name it consumed | `shared-paren-move` |
 | `storage reached through a field or an element made SHARED: ownership is not followed into one` | SHARED (x) of a field or an element: SHARED consumes an owned pointer, and the field still names what the last handle frees (par 4.2) | make the handle from a local or an OWN parameter that owns the pointer: SHARED (q), parentheses or not | `shared-through-field` |
 | `signature differs from definition` | the IMPLEMENTATION's procedure heading is not the DEFINITION's, printed canonically (modes, types, RAISES all count) | copy the definition's heading exactly; the IMPLEMENTATION adds only '=' | `signature-differs-from-definition` |
-| `a slice written in brackets holds strings, numbers, characters or booleans, not m.Row` | a slice in brackets holds records or pointers; the form is for values with no owner to follow: strings, numbers, characters and booleans | fill a slice from NEW (T, n) and pass it by name (par 2.2.5) | `slice-lit-element` |
+| `a slice written in brackets holds strings, numbers, characters, booleans or records that hold no pointer, not m.Ref` | a slice in brackets holds pointers, or records that hold one; the form is for values with no owner to follow: strings, numbers, characters, booleans and records of those | fill a slice from NEW (T, n) and pass it by name (par 2.2.5) | `slice-lit-element` |
 | `storage of this activation stored into module variable held` | a record built over a slice in brackets is stored in a module variable; the record carries the slice, and the slice dies with the frame | keep the record in a local, or build its slice with NEW (pool, T, n) in a pool that lives as long as the module variable (par 4) | `slice-lit-in-record` |
 | `storage of this activation (a slice written in brackets) stored into the parameter 1 of m.Keep, which keeps it` | a slice written in brackets is handed to a KEPT parameter; it is built in the frame of the call, and the keeper would hold it after the frame is gone | build the slice where it may stay: NEW (pool, T, n) in a pool that outlives the call, filled element by element (par 2.2.5, par 4.1) | `slice-lit-kept` |
 | `element 2 of the slice in brackets: cannot give I32 where I64 is expected` | the elements of a slice in brackets do not have one type; a numeric literal adapts to the others, and nothing else converts | convert the element by name, I64 (w), or write the literal in the type of the others (par 2.2.5) | `slice-lit-mixed` |
@@ -7644,29 +7644,42 @@ END m.
 
 ### slice-lit-element
 
-`a slice written in brackets holds strings, numbers, characters or booleans, not m.Row`
+`a slice written in brackets holds strings, numbers, characters, booleans or records that hold no pointer, not m.Ref`
 
 ```
 (* A slice in brackets holds values with no owner to follow: strings,
-   numbers, characters and booleans.  A slice of records or pointers
-   is filled from NEW, where each element has a name. *)
+   numbers, characters, booleans, and records that hold no pointer
+   (2026-12-23).  A slice of records that hold a pointer is filled
+   from NEW, where each element has a name. *)
 MODULE m ;
-TYPE Row = RECORD a : I64 END ;
+TYPE
+  Row = RECORD a : I64 ; name : STR END ;
+  Cell = RECORD v : I64 END ;
+  Ref = RECORD c : PTR Cell END ;
 PROCEDURE Count (RO v: SLICE OF Row) : I64 =
 BEGIN
   RETURN LEN (v)
 END Count ;
-PROCEDURE Fine () : I64 RAISES IndexError =
-VAR v : SLICE OF Row ;
+PROCEDURE CountRefs (RO v: SLICE OF Ref) : I64 =
 BEGIN
-  v := NEW (Row, 2) ;
-  v[0] := Row (1) ;
-  v[1] := Row (2) ;
-  RETURN Count (v)
+  RETURN LEN (v)
+END CountRefs ;
+PROCEDURE Values () : I64 =
+BEGIN
+  RETURN Count ([Row (1, 'one'), Row (2, 'two')])
+END Values ;
+PROCEDURE Fine () : I64 RAISES IndexError =
+VAR v : SLICE OF Ref ;
+BEGIN
+  v := NEW (Ref, 1) ;
+  v[0].c := NEW (Cell) ;
+  RETURN CountRefs (v)
 END Fine ;
 PROCEDURE Bad () : I64 =
+VAR c : PTR Cell ;
 BEGIN
-  RETURN Count ([Row (1), Row (2)])
+  c := NEW (Cell) ;
+  RETURN CountRefs ([Ref (c)])
 END Bad ;
 BEGIN
 END m.

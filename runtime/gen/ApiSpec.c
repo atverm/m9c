@@ -308,27 +308,21 @@ L_ret: ;
 
 static uint32_t ApiSpec_HexD (int64_t v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ApiSpec.HexD"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   uint32_t m9ret = 0;
   if ((v < INT64_C(10))) {
-    err->res = m9res;
     m9ret = m9_chr (m9_add_i64 (INT64_C(48), v, err), err);
     if (err->exc) { m9ln = 174; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_chr (m9_add_i64 (INT64_C(87), v, err), err);
   if (err->exc) { m9ln = 175; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

@@ -409,10 +409,24 @@ int tls_connect_ms (const char *host, int port, int64_t ms)
    handshake alone.  The handle then owns the fd as after tls_connect,
    and tls_close closes it.  -1 leaves the fd the caller's, still
    open.                                                             */
+int tls_wrap_ms (int fd, const char *host, int64_t ms);
+
 int tls_wrap (int fd, const char *host)
 {
-  int h, nb;
+  return tls_wrap_ms (fd, host, 0);
+}
+
+/* tls_wrap_ms is tls_wrap with a limit of ms for the handshake (ms <= 0:
+   no limit), for Tcp.ConnectTls (2026-12-23).  A peer that takes the
+   connection and then says nothing held tls_wrap for ever.  A thread's
+   socket is made non-blocking for the handshake alone, as tls_accept
+   does.  It answers -2 when the limit ran out, -1 for a failure; on
+   both the fd is the caller's, open, as it came. */
+int tls_wrap_ms (int fd, const char *host, int64_t ms)
+{
+  int h, nb, tmp = 0, ok;
   SSL *ssl;
+  int64_t end = ms > 0 ? now_ms () + ms : -1;
 
   ctx_init ();
   if (shared_ctx == NULL || fd < 0) return -1;
@@ -421,19 +435,35 @@ int tls_wrap (int fd, const char *host)
   ssl = SSL_new (shared_ctx);
   if (ssl == NULL) { release (h); return -1; }
   nb = go_nonblocking (fd);
+#ifndef _WIN32
+  if (!nb && end >= 0) {
+    int f = fcntl (fd, F_GETFL);
+    if (f >= 0 && fcntl (fd, F_SETFL, f | O_NONBLOCK) == 0) tmp = 1;
+  }
+#else
+  if (!nb && end >= 0) tcp_rcvtimeo (fd, ms);
+#endif
   SSL_set_fd (ssl, fd);
   SSL_set_tlsext_host_name (ssl, host);
   expect_host (ssl, host);
-  if (!handshake (ssl, fd, nb, -1))
+  ok = handshake (ssl, fd, nb || tmp, nb || tmp ? end : -1);
+#ifdef _WIN32
+  if (!nb && end >= 0) tcp_rcvtimeo (fd, 0);
+#endif
+  if (!ok)
   {
+    int timed = end >= 0 && now_ms () >= end;
     SSL_free (ssl);
 #ifndef _WIN32
     /* the fd goes back to the caller as it came */
-    if (nb) fcntl (fd, F_SETFL, fcntl (fd, F_GETFL) & ~O_NONBLOCK);
+    if (nb || tmp) fcntl (fd, F_SETFL, fcntl (fd, F_GETFL) & ~O_NONBLOCK);
 #endif
     release (h);
-    return -1;
+    return timed ? -2 : -1;
   }
+#ifndef _WIN32
+  if (tmp) fcntl (fd, F_SETFL, fcntl (fd, F_GETFL) & ~O_NONBLOCK);
+#endif
   slots[h].ssl = ssl;
   slots[h].fd = fd;
   slots[h].nb = nb;

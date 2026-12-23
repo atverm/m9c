@@ -441,20 +441,15 @@ L_ret: ;
 
 int64_t Sparql_Vars (Sparql_Results * r, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sparql.Vars"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = r->nvars;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -492,29 +487,22 @@ L_ret: ;
 
 int64_t Sparql_Rows (Sparql_Results * r, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sparql.Rows"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = r->nrows;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Sparql_Column (Sparql_Results * r, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sparql.Column"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -530,21 +518,17 @@ int64_t Sparql_Column (Sparql_Results * r, m9_sl_UTF8 name, m9_state *err)
     bool m9t2 = Text_EqUtf (m9a4, name, err);
     if (err->exc) { m9ln = 316; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = j;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) j < (uint64_t) 1) break;
     j += 1;
   } }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 318; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

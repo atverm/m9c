@@ -1,0 +1,455 @@
+MODULE FlockServer ;
+
+(* FlockServer flies a flock of sparrows and shows it to a browser.
+
+       flockserver [PORT [WEBDIR [BIRDS]]]     default 8002, web, 3000
+       flockserver --ticks N [BIRDS]           no server: fly N ticks,
+                                               print the count, end
+
+   EVERY BIRD IS A TASK.  A bird owns its place and its speed, and
+   nothing else reads them.  What the others know of it is what it
+   SAID: after each move it writes its place and speed into the cell
+   of air it is in.  Before each move it hears the nine cells around
+   it, and steers by the seven nearest birds it heard (Flock.Steer).
+   So a bird speaks only with its neighbours, and no part of the
+   program holds the whole flock while it moves.
+
+   A CELL OF AIR IS A MONITOR.  The sky is 32 by 18 of them.  A bird
+   that crosses into another cell leaves the one and enters the
+   other.  A cell carries Flock.CellCap birds.  A bird that finds its
+   cell full flies on unheard and asks again at its next move.
+
+   THE CLOCK IS A THREAD.  It opens a tick, waits until every bird
+   has moved and sleeps again, copies their places into the frame the
+   browser asks for, and sleeps until the next tick is due.  A bird
+   waits for its tick in one of 64 buckets, so a tick wakes the birds
+   bucket by bucket and not as one herd (examples/traffic).  Within a
+   tick the birds move in whatever order the carriers run them, so a
+   bird hears some neighbours before their move and some after it.
+   The flock is not the same from run to run.  Its invariants are:
+   the --ticks run prints them and the flock gate holds them.
+
+   The males are the even birds and the females the odd ones.  They
+   start as two flocks, in the west and in the east, and meet. *)
+
+IMPORT Io, Fmt, Text, Time, Math, DynStr, HttpServer, Flock ;
+
+CONST
+  Window = 64 ;                 (* the buckets of the clock *)
+  TickMs = 33 ;                 (* 30 ticks a second *)
+  Quarter = 4.0 ;               (* a frame gives places in quarter units *)
+
+TYPE
+  (* Air is one cell of sky: what the birds in it last said. *)
+  Air = MONITOR RECORD
+    n : I64 ;
+    who : ARRAY Flock.CellCap OF I64 ;
+    x, y, vx, vy : ARRAY Flock.CellCap OF F64 ;
+  END ;
+
+  (* Bucket holds the birds asleep until the next tick. *)
+  Bucket = MONITOR RECORD
+    now : I64 ;
+    stop : BOOL ;
+  END ;
+
+  (* Quiet counts the birds still moving in this tick, the birds that
+     fell out of the sky on a fault, and the birds gone after the
+     stop. *)
+  Quiet = MONITOR RECORD
+    awake, lost, finished : I64 ;
+  END ;
+
+  Ids = MONITOR RECORD
+    n : I64 ;
+  END ;
+
+  (* Tally is what a --ticks run answers. *)
+  Tally = MONITOR RECORD
+    done : BOOL ;
+    ticks, listed, lost, outside : I64 ;
+  END ;
+
+  Sky = RECORD
+    air : ARRAY Flock.Cells OF Air ;
+    buckets : ARRAY Window OF Bucket ;
+    quiet : Quiet ;
+    ids : Ids ;
+    tally : Tally ;
+    birds : I64 ;
+    ticks : I64 ;               (* 0: fly until the program ends *)
+    px, py : SLICE OF F64 ;     (* bird k writes element k, in its tick *)
+    hx, hy : F64 ;              (* the hawk; the clock writes it between ticks *)
+  END [SHARABLE] ;
+
+  (* Frame is the picture the browser asks for: every bird's place at
+     the end of a tick, in quarter units. *)
+  Frame = MONITOR RECORD
+    tick, n, hx, hy : I64 ;
+    x, y : ARRAY Flock.MaxBirds OF I64 ;
+  END ;
+
+VAR
+  frame : Frame ;
+  pool : POOL ;
+  sky : PTR Sky ;              (* the one sky; Clock starts the birds on it *)
+
+(* ---- a cell of air ------------------------------------------------ *)
+
+PROCEDURE Enter (VAR a: Air ; k: I64 ; x, y, vx, vy: F64) : BOOL RAISES IndexError =
+BEGIN
+  IF a.n >= Flock.CellCap THEN RETURN FALSE END ;
+  a.who[a.n] := k ;
+  a.x[a.n] := x ;
+  a.y[a.n] := y ;
+  a.vx[a.n] := vx ;
+  a.vy[a.n] := vy ;
+  a.n := a.n + 1 ;
+  RETURN TRUE
+END Enter ;
+
+PROCEDURE Leave (VAR a: Air ; k: I64) RAISES IndexError =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO a.n - 1 DO
+    IF a.who[i] = k THEN
+      a.n := a.n - 1 ;
+      a.who[i] := a.who[a.n] ;
+      a.x[i] := a.x[a.n] ;
+      a.y[i] := a.y[a.n] ;
+      a.vx[i] := a.vx[a.n] ;
+      a.vy[i] := a.vy[a.n] ;
+      RETURN
+    END
+  END
+END Leave ;
+
+PROCEDURE Say (VAR a: Air ; k: I64 ; x, y, vx, vy: F64) RAISES IndexError =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO a.n - 1 DO
+    IF a.who[i] = k THEN
+      a.x[i] := x ;
+      a.y[i] := y ;
+      a.vx[i] := vx ;
+      a.vy[i] := vy ;
+      RETURN
+    END
+  END
+END Say ;
+
+PROCEDURE Hear (VAR a: Air ; VAR e: Flock.Ears) RAISES IndexError =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO a.n - 1 DO Flock.Heard (e, a.x[i], a.y[i], a.vx[i], a.vy[i]) END
+END Hear ;
+
+PROCEDURE Holds (VAR a: Air) : I64 =
+BEGIN
+  RETURN a.n
+END Holds ;
+
+(* ---- the clock ---------------------------------------------------- *)
+
+PROCEDURE AwaitTick (VAR b: Bucket ; t: I64) : BOOL =
+  (* AwaitTick waits until the bucket is opened for tick t.  It answers
+     FALSE when the flock has been stopped. *)
+BEGIN
+  WHILE b.now < t AND NOT b.stop DO WAIT (b) END ;
+  RETURN NOT b.stop
+END AwaitTick ;
+
+PROCEDURE Open (VAR b: Bucket ; t: I64) =
+BEGIN
+  b.now := t ;
+  SIGNAL (b)
+END Open ;
+
+PROCEDURE Halt (VAR b: Bucket) =
+BEGIN
+  b.stop := TRUE ;
+  SIGNAL (b)
+END Halt ;
+
+PROCEDURE Dozes (VAR q: Quiet) =
+BEGIN
+  q.awake := q.awake - 1 ;
+  IF q.awake = 0 THEN SIGNAL (q) END
+END Dozes ;
+
+(* Fell counts a bird whose task ended on a fault.  The clock no
+   longer waits for it. *)
+PROCEDURE Fell (VAR q: Quiet) =
+BEGIN
+  q.lost := q.lost + 1 ;
+  q.awake := q.awake - 1 ;
+  SIGNAL (q)
+END Fell ;
+
+PROCEDURE Gone (VAR q: Quiet) =
+BEGIN
+  q.finished := q.finished + 1 ;
+  SIGNAL (q)
+END Gone ;
+
+PROCEDURE SetAwake (VAR q: Quiet ; birds: I64) =
+BEGIN
+  q.awake := birds - q.lost
+END SetAwake ;
+
+PROCEDURE AwaitQuiet (VAR q: Quiet) : I64 =
+  (* AwaitQuiet waits until no bird moves, and answers the birds lost. *)
+BEGIN
+  WHILE q.awake > 0 DO WAIT (q) END ;
+  RETURN q.lost
+END AwaitQuiet ;
+
+PROCEDURE AwaitGone (VAR q: Quiet ; birds: I64) =
+BEGIN
+  WHILE q.finished + q.lost < birds DO WAIT (q) END
+END AwaitGone ;
+
+PROCEDURE NextId (VAR d: Ids) : I64 =
+BEGIN
+  d.n := d.n + 1 ;
+  RETURN d.n - 1
+END NextId ;
+
+(* ---- a bird ------------------------------------------------------- *)
+
+(* Fly is one bird.  It takes its number, goes to its start, and then
+   moves once a tick until the clock stops: hear, steer, say. *)
+PROCEDURE Fly (VAR s: Sky) =
+VAR
+  k, t, cell, was, m, i : I64 ;
+  b : Flock.Bird ;
+  e : Flock.Ears ;
+  near : ARRAY 9 OF I64 ;
+  listed, going : BOOL ;
+BEGIN
+  k := NextId (s.ids) ;
+  BEGIN
+    Flock.Place (k, s.birds, b) ;
+    cell := Flock.CellOf (b.x, b.y) ;
+    listed := Enter (s.air[cell], k, b.x, b.y, b.vx, b.vy) ;
+    s.px[k] := b.x ;
+    s.py[k] := b.y ;
+    t := 0 ;
+    going := TRUE ;
+    WHILE going DO
+      t := t + 1 ;
+      Dozes (s.quiet) ;
+      going := AwaitTick (s.buckets[k MOD Window], t) ;
+      IF going THEN
+        e.n := 0 ;
+        m := Flock.Around (cell, near) ;
+        FOR i := 0 TO m - 1 DO Hear (s.air[near[i]], e) END ;
+        Flock.Steer (b, e, s.hx, s.hy) ;
+        was := cell ;
+        cell := Flock.CellOf (b.x, b.y) ;
+        IF listed AND cell = was THEN
+          Say (s.air[cell], k, b.x, b.y, b.vx, b.vy)
+        ELSE
+          IF listed THEN Leave (s.air[was], k) END ;
+          listed := Enter (s.air[cell], k, b.x, b.y, b.vx, b.vy)
+        END ;
+        s.px[k] := b.x ;
+        s.py[k] := b.y
+      END
+    END ;
+    Gone (s.quiet)
+  EXCEPT
+  | IndexError : Fell (s.quiet)
+  | ValueRange : Fell (s.quiet)
+  END
+END Fly ;
+
+(* ---- the frame ---------------------------------------------------- *)
+
+PROCEDURE Publish (VAR f: Frame ; RO px, py: SLICE OF F64 ; n, tick: I64 ; hx, hy: F64)
+  RAISES IndexError, ValueRange =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO n - 1 DO
+    f.x[i] := Math.Trunc (px[i] * Quarter) ;
+    f.y[i] := Math.Trunc (py[i] * Quarter)
+  END ;
+  f.n := n ;
+  f.tick := tick ;
+  f.hx := Math.Trunc (hx * Quarter) ;
+  f.hy := Math.Trunc (hy * Quarter)
+END Publish ;
+
+(* Snap writes the frame as JSON: the tick, the hawk, and the places
+   as one flat list x0, y0, x1, y1, ...  Bird k is a male when k is
+   even. *)
+PROCEDURE Snap (VAR f: Frame ; VAR d: PTR DynStr.DString) RAISES IndexError =
+VAR i : I64 ;
+BEGIN
+  DynStr.Append (d, '{"tick":') ;
+  DynStr.AppendI64 (d, f.tick) ;
+  DynStr.Append (d, ',"hawk":[') ;
+  DynStr.AppendI64 (d, f.hx) ;
+  DynStr.Append (d, ',') ;
+  DynStr.AppendI64 (d, f.hy) ;
+  DynStr.Append (d, '],"p":[') ;
+  FOR i := 0 TO f.n - 1 DO
+    IF i > 0 THEN DynStr.Append (d, ',') END ;
+    DynStr.AppendI64 (d, f.x[i]) ;
+    DynStr.Append (d, ',') ;
+    DynStr.AppendI64 (d, f.y[i])
+  END ;
+  DynStr.Append (d, ']}')
+END Snap ;
+
+PROCEDURE FrameJson () : STR RAISES IndexError =
+VAR
+  scratch : POOL ;
+  d : PTR DynStr.DString IN scratch ;
+BEGIN
+  d := DynStr.New (scratch) ;
+  Snap (frame, d) ;
+  RETURN DynStr.View (d)
+END FrameJson ;
+
+PROCEDURE FrameHandler (RO req: HttpServer.Request) : HttpServer.Response =
+BEGIN
+  RETURN HttpServer.Reply (200, 'application/json', FrameJson ())
+EXCEPT
+| IndexError : RETURN HttpServer.ReplyError (500, 'the frame could not be written')
+END FrameHandler ;
+
+(* ---- the clock thread --------------------------------------------- *)
+
+PROCEDURE Report (VAR y: Tally ; ticks, listed, lost, outside: I64) =
+BEGIN
+  y.ticks := ticks ;
+  y.listed := listed ;
+  y.lost := lost ;
+  y.outside := outside ;
+  y.done := TRUE ;
+  SIGNAL (y)
+END Report ;
+
+PROCEDURE AwaitTally (VAR y: Tally ; VAR ticks, listed, lost, outside: I64) =
+BEGIN
+  WHILE NOT y.done DO WAIT (y) END ;
+  ticks := y.ticks ;
+  listed := y.listed ;
+  lost := y.lost ;
+  outside := y.outside
+END AwaitTally ;
+
+(* Clock starts the birds and runs the ticks.  It is a THREAD, so its
+   sleep between two ticks holds no carrier of the tasks. *)
+PROCEDURE Clock (VAR s: Sky) =
+VAR
+  k, t, b, lost, listed, outside : I64 ;
+  began : F64 ;
+  left : I64 ;
+BEGIN
+  lost := 0 ;
+  t := 0 ;
+  BEGIN
+    SetAwake (s.quiet, s.birds) ;
+    FOR k := 1 TO s.birds DO TASK (Fly, sky) END ;
+    WHILE s.ticks = 0 OR t < s.ticks DO
+      began := Time.Now ().t ;
+      lost := AwaitQuiet (s.quiet) ;
+      (* Every bird sleeps: the frame and the hawk are the clock's. *)
+      Publish (frame, s.px, s.py, s.birds, t, s.hx, s.hy) ;
+      t := t + 1 ;
+      Flock.Hawk (t, s.hx, s.hy) ;
+      SetAwake (s.quiet, s.birds) ;
+      FOR b := 0 TO Window - 1 DO Open (s.buckets[b], t) END ;
+      IF s.ticks = 0 THEN
+        left := TickMs - Math.Trunc ((Time.Now ().t - began) * 1000.0) ;
+        IF left > 0 THEN Time.Sleep (left) END
+      END
+    END ;
+    lost := AwaitQuiet (s.quiet) ;
+    Publish (frame, s.px, s.py, s.birds, t, s.hx, s.hy) ;
+    FOR b := 0 TO Window - 1 DO Halt (s.buckets[b]) END ;
+    AwaitGone (s.quiet, s.birds) ;
+    listed := 0 ;
+    FOR k := 0 TO Flock.Cells - 1 DO listed := listed + Holds (s.air[k]) END ;
+    outside := 0 ;
+    FOR k := 0 TO s.birds - 1 DO
+      IF s.px[k] < 0.0 OR s.px[k] >= F64 (Flock.Wide) OR
+         s.py[k] < 0.0 OR s.py[k] >= F64 (Flock.High) THEN
+        outside := outside + 1
+      END
+    END ;
+    Report (s.tally, t, listed, lost, outside)
+  EXCEPT
+  | IndexError : Io.ErrLine ('flock: the clock stopped on an IndexError') ; Report (s.tally, t, 0, lost, -1)
+  | ValueRange : Io.ErrLine ('flock: the clock stopped on a ValueRange') ; Report (s.tally, t, 0, lost, -1)
+  | OutOfMemory : Io.ErrLine ('flock: a bird could not be started') ; Report (s.tally, t, 0, lost, -1)
+  END
+END Clock ;
+
+(* ---- the program -------------------------------------------------- *)
+
+VAR
+  r : PTR HttpServer.Router ;
+  cfg : HttpServer.Config ;
+  stats : HttpServer.Stats ;
+  rc, birds, ticks, listed, lost, outside, at : I64 ;
+  web : STR ;
+  headless : BOOL ;
+
+BEGIN
+  cfg := HttpServer.Defaults () ;
+  cfg.port := 8002 ;
+  web := 'web' ;
+  birds := 3000 ;
+  ticks := 0 ;
+  headless := FALSE ;
+  at := 1 ;
+  IF Io.ArgCount () > 1 THEN
+    IF Text.Eq (Io.Arg (pool, 1), '--ticks') THEN
+      headless := TRUE ;
+      IF Io.ArgCount () > 2 THEN ticks := Io.ParseI64 (Io.Arg (pool, 2)) END ;
+      IF Io.ArgCount () > 3 THEN birds := Io.ParseI64 (Io.Arg (pool, 3)) END
+    ELSE
+      cfg.port := Io.ParseI64 (Io.Arg (pool, 1)) ;
+      IF Io.ArgCount () > 2 THEN web := Text.Keep (pool, Io.Arg (pool, 2)) END ;
+      IF Io.ArgCount () > 3 THEN birds := Io.ParseI64 (Io.Arg (pool, 3)) END
+    END
+  END ;
+  IF birds < 2 OR birds > Flock.MaxBirds OR (headless AND ticks < 1) THEN
+    Io.ErrLine ('usage: flockserver [PORT [WEBDIR [BIRDS]]]  or  flockserver --ticks N [BIRDS]; 2 to ' +
+                Fmt.I64Str (Flock.MaxBirds) + ' birds') ;
+    Io.Halt (2)
+  END ;
+  sky := NEW (pool, Sky) ;
+  sky.birds := birds ;
+  sky.ticks := ticks ;
+  sky.px := NEW (pool, F64, birds) ;
+  sky.py := NEW (pool, F64, birds) ;
+  Flock.Hawk (0, sky.hx, sky.hy) ;
+  THREAD (Clock, sky) ;
+  IF headless THEN
+    AwaitTally (sky.tally, ticks, listed, lost, outside) ;
+    Io.WriteLine ('flock: birds ' + Fmt.I64Str (birds) + ' ticks ' + Fmt.I64Str (ticks) +
+                  ' heard ' + Fmt.I64Str (listed) + ' lost ' + Fmt.I64Str (lost) +
+                  ' outside ' + Fmt.I64Str (outside)) ;
+    IF lost # 0 OR outside # 0 THEN Io.Halt (1) END
+  ELSE
+    r := HttpServer.NewRouter (HEAP) ;
+    (* The frame route comes first: the file route takes every path. *)
+    HttpServer.AddHandler (r, 'GET', '/frame', FrameHandler,
+                           'application/json', 'the flock at its last tick') ;
+    HttpServer.AddFiles (r, '/', web, 'the page') ;
+    HttpServer.Freeze (r) ;
+    Io.WriteLine ('Sparrows on http://127.0.0.1:' + Fmt.I64Str (cfg.port) + ', ' +
+                  Fmt.I64Str (birds) + ' birds, a task each') ;
+    Io.Flush () ;
+    rc := HttpServer.Run (cfg, r, stats) ;
+    Io.WriteLine ('server stopped: ' + Fmt.I64Str (rc))
+  END
+EXCEPT
+| HttpServer.Frozen (path) : Io.ErrLine ('route added after freeze: ' + path)
+| ValueRange : Io.ErrLine ('usage: flockserver [PORT [WEBDIR [BIRDS]]]  or  flockserver --ticks N [BIRDS]')
+| OutOfMemory : Io.ErrLine ('flock: the clock could not be started')
+END FlockServer.

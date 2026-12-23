@@ -126,6 +126,8 @@ VAR
   doToM9f   : BOOL ;      (* --to-m9f : write NAME.m9f from NAME.m9 *)
   debug     : BOOL ;      (* -g : debug info, and keep the C it names *)
   doMake    : BOOL ;      (* --make : rebuild stale dependencies first *)
+  devBuild  : BOOL ;      (* --dev : -O0 and no -flto, for the edit loop *)
+  devRt     : UTF ;       (* --dev : the folder of the cached runtime objects *)
   doRun     : BOOL ;      (* --run FILE.m9 ARG... : build into the
                              cache, then BECOME the program *)
   runAt     : I64 ;       (* argv index of FILE.m9 after --run; its
@@ -264,7 +266,7 @@ CONST
      compiler is the one artifact that cannot read its own package
      version, and a generated file would drag the build system into
      the bootstrap. *)
-  Version = '0.31.0' ;
+  Version = '0.32.0' ;
   (* StdInclude is where its runtime lives, which --help quotes so
      that the example a user copies out of it actually compiles. *)
   StdInclude = '/usr/include/m9' ;
@@ -1410,8 +1412,16 @@ END Cat ;
    contains and a program should not behave differently depending on
    which of the two m9c happened to find. *)
 PROCEDURE AddRuntime (RO rt: UTF) : BOOL RAISES ValueRange =
-VAR a : UTF ;
+VAR
+  a : UTF ;
+  i : I64 ;
 BEGIN
+  IF Text.BLen (devRt) > 0 THEN
+    FOR i := 0 TO 3 DO
+      IF RtWanted (rt, i) THEN Word (Join (devRt, Suffix (RtSource (i), '.o'))) END
+    END ;
+    RETURN TRUE
+  END ;
   IF Io.Exists (Cat (rt, '/m9rt.c')) THEN
     Word (Cat (rt, '/m9rt.c')) ;
     IF Io.Exists (Cat (rt, '/tcpshim.c')) THEN
@@ -1865,6 +1875,30 @@ END Older ;
    in a directory a plain build had left took the plain Fmt.h as
    current, and cc refused the importers (2026-10-25).  A header that
    cannot be read is left to the tests beside this one. *)
+(* DevStamp names the file that says an object was built by --dev.
+   The object itself does not say it, and --make must rebuild an
+   object of the other mode: a -O0 object left in a build for a
+   benchmark or a test deploy makes it slow and nobody is told. *)
+PROCEDURE DevStamp (RO o: UTF) : UTF =
+BEGIN
+  RETURN Cat (o, '.dev')
+END DevStamp ;
+
+(* MarkMode writes the stamp beside an object built by --dev, and
+   removes it beside one built without.  A stamp that cannot be
+   written costs a rebuild later, never a wrong mix. *)
+PROCEDURE MarkMode (RO o: UTF) RAISES ValueRange =
+VAR gone : BOOL ;
+BEGIN
+  IF devBuild THEN
+    Io.WriteFile (DevStamp (o), '')
+  ELSIF Io.Exists (DevStamp (o)) THEN
+    gone := Io.Remove (DevStamp (o))
+  END
+EXCEPT
+| Io.IOError : RETURN
+END MarkMode ;
+
 PROCEDURE SameMode (RO h: UTF) : BOOL =
 VAR first : UTF ; nl : I64 ;
 BEGIN
@@ -1937,6 +1971,7 @@ BEGIN
      module's C for other flags, 2026-11-14). *)
   IF keepC THEN Word ('-k') END ;
   IF doPic THEN Word ('--pic') END ;
+  IF devBuild THEN Word ('--dev') END ;
   IF utfStr THEN Word ('--utf-str') END ;   (* the dependency is compiled the same way *)
   IF vclaims THEN Word ('--verify-claims') END ;
   FOR i := 0 TO ndirs - 1 DO Word (Cat ('-I', dirs[i])) END ;
@@ -1968,16 +2003,40 @@ END MakeDep ;
    the previous kind pass's Random.h is a float against a double, and
    the only reason that was not a wrong ANSWER is that -flto happened
    to catch it at link time. *)
+(* ImportStale says whether module order[at] must be rebuilt for its
+   imports' sake: one of them was rebuilt in this run, or holds an
+   object newer than o.  An import is found in order[] before at,
+   because order[] is post-order outside a cycle. *)
+PROCEDURE ImportStale (at: I64 ; RO o: UTF ; RO rebuilt: SLICE OF BOOL) : BOOL
+  RAISES ValueRange, IndexError =
+VAR
+  e, j : I64 ;
+BEGIN
+  FOR e := 0 TO nedge - 1 DO
+    IF Text.Eq (edgeFrom[e], order[at]) THEN
+      FOR j := 0 TO at - 1 DO
+        IF Text.Eq (order[j], edgeTo[e]) THEN
+          IF rebuilt[j] THEN RETURN TRUE END ;
+          IF Io.ModTime (o) < Io.ModTime (Cat (order[j], '.o')) THEN RETURN TRUE END
+        END
+      END
+    END
+  END ;
+  RETURN FALSE
+END ImportStale ;
+
 PROCEDURE MakeAll () : BOOL
   RAISES ValueRange, IndexError =
 VAR
   trustDummy : BOOL ;
   i, newest, t : I64 ;
   nm, path, src, o : UTF ;
-  found, ok, dirty : BOOL ;
+  found, ok, dirty, below : BOOL ;
+  rebuilt : SLICE OF BOOL ;
 BEGIN
   ok := TRUE ;
-  (* ONCE ANYTHING HAS BEEN REBUILT, EVERYTHING AFTER IT IS TOO.
+  rebuilt := NEW (pool, BOOL, norder + 1) ;
+  (* A MODULE IS REBUILT WHEN ONE OF ITS OWN IMPORTS WAS.
 
      Staleness is not transitive on its own: change Base.m9 and the
      module in the MIDDLE of Base -> Mid -> Top is still newer than
@@ -1987,22 +2046,23 @@ BEGIN
      Top.o were rebuilt and Mid.o was not.
 
      This loop runs in dependency order -- deepest first, which is
-     what order[] is -- so anything that could depend on a rebuilt
-     module comes after it, and a rebuild of the rest of the closure
-     is enough.  It is CONSERVATIVE, deliberately:
-     a module later in the closure that does NOT depend on the changed
-     one is rebuilt anyway.  An exact rule would need a per-module
-     import list rather than the flat closure, and the cost of being
-     wrong here is a stale object, while the cost of being
-     over-eager is a second of cc.
+     what order[] is -- so the imports of a module are settled before
+     the module.  A module is rebuilt when an import of its own was
+     rebuilt in this run (ImportStale).  That reaches every module
+     above the changed one, through any chain of imports.  Until
+     2026-12-18 every module after the first rebuilt one was rebuilt,
+     importer or not: an edit of m9bus's Admin.m9 rebuilt Tcp, Mat and
+     Plot too, eight compiles where four were needed.  Inside an
+     import cycle the order does not settle a module's imports first,
+     so there the old rule stays.
 
      A REBUILD OUTSIDE THIS RUN COUNTS TOO.  dirty sees only what this
      run rebuilt.  A dependency compiled on its own (`m9c -c Base.m9`,
      a gate's plain compile) leaves a fresh Base.o, so nothing looked
      stale and Mid.o kept the old layout.  The LPJ-GUESS port read a
      record field from the wrong offset and got wrong numbers
-     (2026-10-31).  So a module whose object is older than any object
-     before it in the order is rebuilt as well.  The comparison is in
+     (2026-10-31).  So a module whose object is older than the object
+     of one of its imports is rebuilt as well.  The comparison is in
      whole seconds, as Older's is. *)
   dirty := FALSE ;
   newest := -1 ;
@@ -2039,11 +2099,17 @@ BEGIN
            generated headers were deleted but whose objects stayed
            regenerated only the stale module and failed on a fresh
            one's missing DynStr.h (2026-10-09) *)
-        IF Text.BLen (src) >= 0 AND (dirty OR Older (o, path) OR
-                               Io.ModTime (o) < newest OR
+        IF importCycle THEN
+          below := dirty OR Io.ModTime (o) < newest
+        ELSE
+          below := ImportStale (i, o, rebuilt)
+        END ;
+        IF Text.BLen (src) >= 0 AND (below OR Older (o, path) OR
                                NOT Io.Exists (Join (outDir, Cat (nm, '.h'))) OR
-                               NOT SameMode (Join (outDir, Cat (nm, '.h')))) THEN
+                               NOT SameMode (Join (outDir, Cat (nm, '.h'))) OR
+                               Io.Exists (DevStamp (o)) # devBuild) THEN
           dirty := TRUE ;
+          rebuilt[i] := TRUE ;
           IF NOT MakeDep (nm, path) THEN ok := FALSE END
         END ;
         t := Io.ModTime (o) ;
@@ -2083,16 +2149,129 @@ BEGIN
   RETURN nmiss = 0
 END AddObjects ;
 
+(* FileStamp answers a file's time and size as text, or `-' when it
+   is missing. *)
+PROCEDURE FileStamp (RO path: UTF) : UTF RAISES ValueRange =
+VAR d : PTR DynStr.DString IN pool ;
+BEGIN
+  IF NOT Io.Exists (path) THEN RETURN '-' END ;
+  d := DynStr.New (pool) ;
+  DynStr.AppendI64 (d, Io.ModTime (path)) ;
+  DynStr.AppendChar (d, ' ') ;
+  DynStr.AppendI64 (d, Io.FileSizeUtf (path)) ;
+  RETURN DynStr.ViewIn (pool, d)
+EXCEPT
+| Io.IOError (p) : RETURN '-'
+END FileStamp ;
+
+(* LinkKey answers what a link reads, as one text: this compiler, the
+   whole command line, the main module's C by its content, and every
+   other input by its time and size.  The inputs are the files the
+   line names (objects, runtime sources, archives; not a directory
+   and not out itself), every header of the closure and every header
+   of the runtime.  The main module's C
+   and header are written again on every run, so their times say
+   nothing and their text is hashed. *)
+PROCEDURE LinkKey (RO prog, cfile, rt, out: UTF) : UTF RAISES ValueRange =
+VAR
+  d : PTR DynStr.DString IN pool ;
+  hs : SLICE OF UTF ;
+  h : UTF ;
+  i : I64 ;
+BEGIN
+  d := DynStr.New (pool) ;
+  DynStr.Append (d, Ident ()) ;
+  DynStr.AppendChar (d, 0AC) ;
+  DynStr.Append (d, Line (prog)) ;
+  DynStr.AppendChar (d, 0AC) ;
+  FOR i := 0 TO nwords - 1 DO
+    IF Text.Eq (words[i], cfile) THEN
+      DynStr.Append (d, Hash (TextOf (cfile)))
+    ELSIF Io.Exists (words[i]) AND NOT Io.IsDir (words[i])
+          AND NOT Text.Eq (words[i], out) THEN
+      DynStr.Append (d, words[i]) ;
+      DynStr.AppendChar (d, '=') ;
+      DynStr.Append (d, FileStamp (words[i]))
+    END ;
+    DynStr.AppendChar (d, 0AC)
+  END ;
+  FOR i := 0 TO nloaded - 1 DO
+    h := Join (outDir, Cat (loaded[i], '.h')) ;
+    DynStr.Append (d, loaded[i]) ;
+    DynStr.Append (d, '.h=') ;
+    (* The main module's header is written again on every run too. *)
+    IF Text.Eq (loaded[i], modName) THEN
+      DynStr.Append (d, Hash (TextOf (h)))
+    ELSE
+      DynStr.Append (d, FileStamp (h))
+    END ;
+    DynStr.AppendChar (d, 0AC)
+  END ;
+  IF Text.BLen (rt) > 0 THEN
+    hs := System.GlobUtf (Join (rt, '*.h')) ;
+    FOR i := 0 TO LEN (hs) - 1 DO
+      DynStr.Append (d, hs[i]) ;
+      DynStr.AppendChar (d, '=') ;
+      DynStr.Append (d, FileStamp (hs[i])) ;
+      DynStr.AppendChar (d, 0AC)
+    END
+  END ;
+  RETURN DynStr.ViewIn (pool, d)
+END LinkKey ;
+
+(* LinkFile answers where the key of the last link of out is kept:
+   under the cache, by the hash of the working directory and out, so
+   nothing is written beside the program.  It answers empty when
+   there is no cache directory. *)
+PROCEDURE LinkFile (RO out: UTF) : UTF RAISES ValueRange =
+VAR root : UTF ;
+BEGIN
+  root := CacheRoot () ;
+  IF Text.BLen (root) = 0 THEN RETURN '' END ;
+  RETURN Join (Join (root, 'link'),
+               Hash (Cat (Io.EnvUtf (pool, 'PWD'), Cat ('/', out))))
+END LinkFile ;
+
+(* LinkCurrent says whether out was linked from the same key and has
+   not changed since.  The file holds the key and out's time and size
+   after that link. *)
+PROCEDURE LinkCurrent (RO out, key: UTF) : BOOL RAISES ValueRange =
+VAR f, want : UTF ;
+BEGIN
+  f := LinkFile (out) ;
+  IF Text.BLen (f) = 0 OR NOT Io.Exists (out) THEN RETURN FALSE END ;
+  want := Cat (FileStamp (out), Cat (' | ', key)) ;
+  RETURN Io.Exists (f) AND Text.Eq (TextOf (f), want)
+END LinkCurrent ;
+
+(* SaveLink records the key of a link that succeeded.  A failure to
+   write it costs only the next link. *)
+PROCEDURE SaveLink (RO out, key: UTF) RAISES ValueRange =
+VAR f : UTF ;
+BEGIN
+  f := LinkFile (out) ;
+  IF Text.BLen (f) = 0 THEN RETURN END ;
+  IF NOT Io.Exists (Join (CacheRoot (), 'link')) THEN MkDirs (Join (CacheRoot (), 'link')) END ;
+  Io.WriteFileUtf (Cat (f, '.tmp'), Cat (FileStamp (out), Cat (' | ', key))) ;
+  Io.RenameUtf (Cat (f, '.tmp'), f)
+EXCEPT
+| Io.IOError (p) : RETURN
+END SaveLink ;
+
 PROCEDURE Compile (RO name: UTF) : BOOL
   RAISES ValueRange, IndexError =
 VAR
-  cfile, out, rt : UTF ;
+  cfile, out, rt, key : UTF ;
   i, rc : I64 ;
 BEGIN
   cfile := Suffix (name, '.c') ;
   (* a library run compiles like -c: the object is a member, and the
      library itself is built by the step after this one *)
   IF doLink THEN out := exe ELSE out := Suffix (name, '.o') END ;
+  (* --dev links the runtime's cached objects.  They are fetched
+     before the line is begun: a missing one is compiled by a command
+     of its own. *)
+  IF doLink AND devBuild AND ccFrom = 0 THEN devRt := DevRuntime (RtDir ()) END ;
   NewCommand () ;
   IF NOT doLink THEN Word ('-c') END ;
 
@@ -2121,7 +2300,7 @@ BEGIN
        number in docs/bench.md was measured with cc invoked by hand.
        A program built by m9c should not be slower than the same
        program built by the same compiler by somebody who knew. *)
-    Word ('-O2') ;
+    IF devBuild THEN Word ('-O0') ELSE Word ('-O2') END ;
     FpWords () ;
     (* This adds -flto, for the same reason and with a bigger number.
        An M9
@@ -2149,7 +2328,12 @@ BEGIN
        gcc warns about serial LTRANS jobs on every link of two
        partitions without it (measured 2026-09-29: 1.25 s and the
        warning, 1.03 s and quiet).  Apple's cc takes the spelling. *)
-    IF macos THEN Word ('-flto=auto') ELSE Word ('-flto') END ;
+    IF devBuild THEN
+      (* --dev drops it: the link of a program with LTO compiles
+         every object again, and that link is most of an edit's
+         wait (m9bus, one module changed: 11.9 s with it, 0.74 s
+         without; docs/arm64-backend-plan.md, step 0). *)
+    ELSIF macos THEN Word ('-flto=auto') ELSE Word ('-flto') END ;
     (* Windows gets ONE LTO PARTITION.  gcc runs its LTRANS stage in
        parallel through a Makefile it writes and a `make` it looks
        for on PATH; the bundled ucrt64\ carries no make (MSYS2 ships
@@ -2185,7 +2369,7 @@ BEGIN
        and it is in the owed ledger.  The tutor gate's log has been
        carrying that warning unnoticed for as long as it has existed,
        which is the other half of the finding. *)
-    IF windows THEN Word ('-flto-partition=one') END ;
+    IF windows AND NOT devBuild THEN Word ('-flto-partition=one') END ;
     (* It also raises THE INLINER'S BUDGET, because the checks spend
        it.  gcc
        auto-inlines only functions under max-inline-insns-auto,
@@ -2205,7 +2389,7 @@ BEGIN
     (* The system's cc on macOS does not get it: it is clang and says
        so on every build.  The bundled gcc, and a $CC, get it as
        ever. *)
-    IF NOT (macos AND Text.Eq (CcName (), 'cc')) THEN
+    IF NOT devBuild AND NOT (macos AND Text.Eq (CcName (), 'cc')) THEN
       Word ('--param') ;
       Word ('max-inline-insns-auto=200')
     END ;
@@ -2244,11 +2428,24 @@ BEGIN
 
   Word ('-o') ;
   Word (out) ;
+  (* A link whose inputs are the last link's is not run again.  With
+     -flto the link compiles every object again: about 5 s for m9c
+     itself, with nothing changed. *)
+  key := '' ;
+  IF doLink THEN
+    key := LinkKey (CcName (), cfile, rt, out) ;
+    IF LinkCurrent (out, key) THEN
+      IF verbose THEN Diag ('m9c: ', out, ' is current: not linked again') END ;
+      RETURN TRUE
+    END
+  END ;
   rc := Run (CcName ()) ;
   IF rc # 0 THEN
     Io.ErrLine ('m9c: the C compiler reported errors') ;
     RETURN FALSE
   END ;
+  IF doLink THEN SaveLink (out, key) END ;
+  IF NOT doLink THEN MarkMode (out) END ;
   RETURN TRUE
 END Compile ;
 
@@ -2306,10 +2503,15 @@ BEGIN
            relocation R_X86_64_PC32 against `stderr@@GLIBC_2.2.5'
          out of a temporary object nobody named.  This was measured,
          not guessed: that is exactly what the first --so run said. *)
-      Word ('-O2') ;
-      FpWords () ;
-      IF macos THEN Word ('-flto=auto') ELSE Word ('-flto') END ;
-      IF windows THEN Word ('-flto-partition=one') END ;
+      IF devBuild THEN
+        Word ('-O0') ;
+        FpWords ()
+      ELSE
+        Word ('-O2') ;
+        FpWords () ;
+        IF macos THEN Word ('-flto=auto') ELSE Word ('-flto') END ;
+        IF windows THEN Word ('-flto-partition=one') END
+      END ;
       MacFlags () ;
       Word ('-fPIC') ;
       Word ('-iquote') ;
@@ -2469,6 +2671,10 @@ BEGIN
   Io.WriteLine ('                   import closure, deepest first:') ;
   Io.WriteLine ('                   older than its source, or') ;
   Io.WriteLine ('                   downstream of something rebuilt') ;
+  Io.WriteLine ('  --dev            -O0 and no -flto, for the edit loop;') ;
+  Io.WriteLine ('                   with --make, an object of the other') ;
+  Io.WriteLine ('                   mode is rebuilt.  Never for a') ;
+  Io.WriteLine ('                   benchmark or a deploy') ;
   Io.WriteLine ('  --run FILE.m9 [ARG ...]') ;
   Io.WriteLine ('                   build FILE.m9 into the cache and') ;
   Io.WriteLine ('                   run it with the ARGs.  -I, -v and') ;
@@ -2820,6 +3026,8 @@ BEGIN
       doToM9f := TRUE
     ELSIF Text.Eq (a, '--make') THEN
       doMake := TRUE
+    ELSIF Text.Eq (a, '--dev') THEN
+      devBuild := TRUE
     ELSIF Text.Eq (a, '--show') THEN
       doShow := TRUE
     ELSIF Text.Eq (a, '--type-of') THEN
@@ -2961,7 +3169,7 @@ BEGIN
           Text.Eq (a, '--review') OR Text.Eq (a, '--to-m9f') OR
           Text.Eq (a, '--core') OR Text.Eq (a, '--core-refuse') OR
           Text.Eq (a, '--no-core-refuse') OR
-          Text.Eq (a, '--make') OR
+          Text.Eq (a, '--make') OR Text.Eq (a, '--dev') OR
           Text.Eq (a, '--show') OR Text.Eq (a, '--type-of') OR
           Text.Eq (a, '--no-unsafe') OR Text.Eq (a, '--utf-str') OR
           Text.Eq (a, '--verify-claims') OR
@@ -3869,6 +4077,37 @@ BEGIN
   END ;
   RETURN dir
 END CacheRuntime ;
+
+(* DevRuntime answers the folder of the runtime's objects for a --dev
+   link, compiled once into --run's cache under the same key.  A link
+   from a source tree compiled m9rt.c and the shims every time: 0.85 s
+   of an m9bus edit's 3.4 s (2026-12-19).  It answers empty when there
+   are no runtime sources or no cache, and then the link compiles the
+   sources as before.  Only --dev does this: the -flto link inlines
+   the runtime into the program, and these objects are not -flto
+   ones. *)
+PROCEDURE DevRuntime (RO KEPT rt: UTF) : UTF RAISES ValueRange =
+VAR
+  d : PTR DynStr.DString IN pool ;
+  dir : UTF ;
+  ok : BOOL ;
+BEGIN
+  IF NOT Io.Exists (Cat (rt, '/m9rt.c')) THEN RETURN '' END ;
+  cacheRoot := CacheRoot () ;
+  IF Text.BLen (cacheRoot) = 0 THEN RETURN '' END ;
+  ident := Ident () ;
+  d := DynStr.New (pool) ;
+  DynStr.Append (d, 'tmp/dev') ;
+  DynStr.AppendI64 (d, System.ProcessId ()) ;
+  work := Join (cacheRoot, DynStr.ViewIn (pool, d)) ;
+  MkDirs (work) ;
+  dir := CacheRuntime (rt, ok) ;
+  Io.RemoveDir (work) ;
+  IF NOT ok THEN RETURN '' END ;
+  RETURN dir
+EXCEPT
+| Io.IOError : RETURN ''
+END DevRuntime ;
 
 (* CacheSession builds --cell's runtime: one shared object of the
    runtime's objects and the system libraries they need, loaded first;
@@ -4928,7 +5167,7 @@ BEGIN
       Io.Halt (1)
     END ;
     IF (doRun OR doCell) AND (doCompile OR doLink OR Text.BLen (lib) > 0 OR doDoc OR
-                  doCheck OR doMake OR debug OR keepC OR ccFrom > 0 OR
+                  doCheck OR doMake OR devBuild OR debug OR keepC OR ccFrom > 0 OR
                   Text.BLen (outDir) > 0) THEN
       Io.ErrLine ('m9c: --run builds into its cache and runs the program;') ;
       Io.ErrLine ('  only -I, -v and --no-unsafe may come before it') ;

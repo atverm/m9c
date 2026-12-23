@@ -918,10 +918,8 @@ L_ret: ;
 
 void Lex_Collect (bool on, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.Collect"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Lex__comOn = on;
@@ -930,27 +928,20 @@ void Lex_Collect (bool on, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 int64_t Lex_ComCount (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.ComCount"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = Lex__ncom;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1450,10 +1441,8 @@ L_ret: ;
 
 static uint32_t Lex_At (m9_sl_UTF8 u, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.At"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   uint32_t m9ret = 0;
@@ -1463,27 +1452,21 @@ static uint32_t Lex_At (m9_sl_UTF8 u, int64_t i, m9_state *err)
     b = m9v;
   }
   if ((b < INT64_C(128))) {
-    err->res = m9res;
     m9ret = (*(uint32_t *) m9_at ((*Ascii).v, b, INT64_C(128), sizeof (uint32_t), err));
     if (err->exc) { m9ln = 361; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = 0u;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Lex_SpellsKw (m9_sl_UTF8 u, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.SpellsKw"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1491,7 +1474,6 @@ static bool Lex_SpellsKw (m9_sl_UTF8 u, m9_sl_UTF8 s, m9_state *err)
   bool m9t1 = (Text_BLen (u, err) != Text_BLen (s, err));
   if (err->exc) { m9ln = 370; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -1503,20 +1485,16 @@ static bool Lex_SpellsKw (m9_sl_UTF8 u, m9_sl_UTF8 s, m9_state *err)
     bool m9t3 = (Lex_At (u, i, err) != Text_BChar (s, i, err));
     if (err->exc) { m9ln = 372; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1664,79 +1642,59 @@ L_ret: ;
 
 static bool Lex_IsLetter (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.IsLetter"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((c >= 65u) && (c <= 90u))) || (((c >= 97u) && (c <= 122u))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Lex_IsDigit (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.IsDigit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((c >= 48u) && (c <= 57u));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Lex_IsHexAny (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.IsHexAny"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((Lex_IsDigit (c, err) || (((c >= 65u) && (c <= 70u)))) || (((c >= 97u) && (c <= 102u))));
   if (err->exc) { m9ln = 476; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Lex_IsHexUp (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.IsHexUp"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (Lex_IsDigit (c, err) || (((c >= 65u) && (c <= 70u))));
   if (err->exc) { m9ln = 482; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2101,10 +2059,8 @@ L_ret: ;
 
 static int64_t Lex_Significant (m9_sl_UTF8 run, int64_t from, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.Significant"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2119,22 +2075,17 @@ static int64_t Lex_Significant (m9_sl_UTF8 run, int64_t from, m9_state *err)
       i = m9v;
     }
   }
-  err->res = m9res;
   m9ret = i;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Lex_IntPast64 (m9_sl_UTF8 run, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.IntPast64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -2152,7 +2103,6 @@ static bool Lex_IntPast64 (m9_sl_UTF8 run, m9_state *err)
   bool m9t1 = (n != Text_BLen (((m9_sl_UTF8){ (uint8_t *) m9s137, 20 }), err));
   if (err->exc) { m9ln = 636; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = (n > Text_BLen (((m9_sl_UTF8){ (uint8_t *) m9s138, 20 }), err));
     if (err->exc) { m9ln = 636; goto L_ret; };
     goto L_ret;
@@ -2167,7 +2117,6 @@ static bool Lex_IntPast64 (m9_sl_UTF8 run, m9_state *err)
     bool m9t3 = (Lex_At (run, m9a13, err) != Text_BChar (((m9_sl_UTF8){ (uint8_t *) m9s139, 20 }), k, err));
     if (err->exc) { m9ln = 638; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       { __typeof__(m9_add_i64 (i, k, err)) m9a14 = m9_add_i64 (i, k, err);
         if (err->exc) { m9ln = 638; goto L_ret; };
       m9ret = (Lex_At (run, m9a14, err) > Text_BChar (((m9_sl_UTF8){ (uint8_t *) m9s140, 20 }), k, err));
@@ -2178,22 +2127,17 @@ static bool Lex_IntPast64 (m9_sl_UTF8 run, m9_state *err)
     if ((uint64_t) m9t2to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Lex_RealTooBig (m9_sl_UTF8 run, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Lex.RealTooBig"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -2293,7 +2237,6 @@ static bool Lex_RealTooBig (m9_sl_UTF8 run, m9_state *err)
     }
   }
   if ((i == m)) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -2304,7 +2247,6 @@ static bool Lex_RealTooBig (m9_sl_UTF8 run, m9_state *err)
   bool m9t9 = (n != Text_BLen (((m9_sl_UTF8){ (uint8_t *) m9s141, 309 }), err));
   if (err->exc) { m9ln = 682; goto L_ret; };
   if (m9t9) {
-    err->res = m9res;
     m9ret = (n > Text_BLen (((m9_sl_UTF8){ (uint8_t *) m9s142, 309 }), err));
     if (err->exc) { m9ln = 682; goto L_ret; };
     goto L_ret;
@@ -2318,14 +2260,12 @@ static bool Lex_RealTooBig (m9_sl_UTF8 run, m9_state *err)
       bool m9t11 = (j == Text_BLen (((m9_sl_UTF8){ (uint8_t *) m9s143, 309 }), err));
       if (err->exc) { m9ln = 686; goto L_ret; };
       if (m9t11) {
-        err->res = m9res;
         m9ret = true;
         goto L_ret;
       }
       bool m9t12 = (Lex_At (run, i, err) != Text_BChar (((m9_sl_UTF8){ (uint8_t *) m9s144, 309 }), j, err));
       if (err->exc) { m9ln = 687; goto L_ret; };
       if (m9t12) {
-        err->res = m9res;
         m9ret = (Lex_At (run, i, err) > Text_BChar (((m9_sl_UTF8){ (uint8_t *) m9s145, 309 }), j, err));
         if (err->exc) { m9ln = 687; goto L_ret; };
         goto L_ret;
@@ -2347,7 +2287,6 @@ static bool Lex_RealTooBig (m9_sl_UTF8 run, m9_state *err)
     bool m9t14 = (!Text_BIs (((m9_sl_UTF8){ (uint8_t *) m9s147, 309 }), j, 48u, err));
     if (err->exc) { m9ln = 695; goto L_ret; };
     if (m9t14) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
@@ -2356,13 +2295,10 @@ static bool Lex_RealTooBig (m9_sl_UTF8 run, m9_state *err)
       j = m9v;
     }
   }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

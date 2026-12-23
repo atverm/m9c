@@ -805,10 +805,8 @@ static bool Plot_NumAt (m9_sl_UTF8 s, int64_t *i, double *v, m9_state *err);
 
 void Plot_ClearFigure (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.ClearFigure"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
@@ -839,8 +837,6 @@ void Plot_ClearFigure (m9_state *err)
   Plot__heatFixed = false;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -1012,10 +1008,8 @@ L_ret: ;
 
 void Plot_SetBarStyle (int64_t dir, int64_t mode, int64_t place, bool filled, double width, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.SetBarStyle"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Plot__barDir = dir;
@@ -1029,17 +1023,13 @@ void Plot_SetBarStyle (int64_t dir, int64_t mode, int64_t place, bool filled, do
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 void Plot_SetBarErrors (int64_t series, m9_sl_F64 err_, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.SetBarErrors"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t n = 0; (void) n;
@@ -1070,8 +1060,6 @@ void Plot_SetBarErrors (int64_t series, m9_sl_F64 err_, m9_state *err)
   if (err->exc) { m9ln = 724; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -1154,33 +1142,25 @@ L_ret: ;
 
 void Plot_SetLogX (bool on, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.SetLogX"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Plot__logX = on;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 void Plot_SetLogY (bool on, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.SetLogY"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Plot__logY = on;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -2368,10 +2348,8 @@ L_ret: ;
 
 void Plot_SetHeatRange (double lo, double hi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.SetHeatRange"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((lo < hi)) {
@@ -2381,23 +2359,18 @@ void Plot_SetHeatRange (double lo, double hi, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 bool Plot_TaylorXY (double ratio, double corr, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.TaylorXY"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   double up = 0; (void) up;
   if ((!(((((ratio >= 0.0) && (ratio <= Plot_TaylorMax)) && (corr >= 0.0)) && (corr <= 1.0))))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -2407,13 +2380,10 @@ bool Plot_TaylorXY (double ratio, double corr, double *x, double *y, m9_state *e
   }
   (*x) = (Plot_TOx + ((Plot_TScale * ratio) * corr));
   (*y) = (Plot_TOy - ((Plot_TScale * ratio) * up));
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3119,10 +3089,8 @@ L_ret: ;
 
 void Plot_SetZone (m9_sl_I64 at, m9_sl_I64 off, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.SetZone"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
@@ -3153,8 +3121,6 @@ void Plot_SetZone (m9_sl_I64 at, m9_sl_I64 off, m9_state *err)
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -3435,20 +3401,15 @@ L_ret: ;
 
 static bool Plot_IsNaN (double v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.IsNaN"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (!((v == v)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3531,10 +3492,8 @@ L_ret: ;
 
 static void Plot_CmapPt (Plot_Cmap cmap, int64_t i, int64_t *r, int64_t *g, int64_t *b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.CmapPt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__(cmap) m9t1 = cmap;
@@ -3613,8 +3572,6 @@ static void Plot_CmapPt (Plot_Cmap cmap, int64_t i, int64_t *r, int64_t *g, int6
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -3715,10 +3672,8 @@ L_ret: ;
 
 static double Plot_NiceStep (double span, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.NiceStep"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -3735,32 +3690,25 @@ static double Plot_NiceStep (double span, m9_state *err)
     mag = (mag / 10.0);
   }
   if ((s <= (mag / 5.0))) {
-    err->res = m9res;
     m9ret = (mag / 5.0);
     goto L_ret;
   } else {
     if ((s <= (mag / 2.0))) {
-      err->res = m9res;
       m9ret = (mag / 2.0);
       goto L_ret;
   } else {
-    err->res = m9res;
     m9ret = mag;
     goto L_ret;
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Plot_FloorMul (double v, double step, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.FloorMul"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -3775,66 +3723,50 @@ static double Plot_FloorMul (double v, double step, m9_state *err)
     k = m9v;
   }
   if ((v >= 0.0)) {
-    err->res = m9res;
     m9ret = (step * (double)(k));
     goto L_ret;
   } else {
-    err->res = m9res;
     m9ret = (- ((step * (double)(m9_add_i64 (k, INT64_C(1), err)))));
     if (err->exc) { m9ln = 548; goto L_ret; };
     goto L_ret;
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Plot_PXof (double x, double xmin, double xmax, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.PXof"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = (Plot_MLeft + ((((x - xmin)) / ((xmax - xmin))) * (((Plot_FigW - Plot_MLeft) - Plot_MRight))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Plot_PYof (double y, double ymin, double ymax, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.PYof"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = ((Plot_FigH - Plot_MBottom) - ((((y - ymin)) / ((ymax - ymin))) * (((Plot_FigH - Plot_MTop) - Plot_MBottom))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Plot_Log10 (double v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Log10"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -3871,69 +3803,53 @@ static double Plot_Log10 (double v, m9_state *err)
     num = ((num * t) * t);
     den = (den + 2.0);
   }
-  err->res = m9res;
   m9ret = ((double)(k) + ((2.0 * y) / 2.302585092994046));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Plot_Loggable (double v, bool lg, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Loggable"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   bool m9t1 = Plot_IsNaN (v, err);
   if (err->exc) { m9ln = 623; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   if (lg) {
-    err->res = m9res;
     m9ret = (v > 0.0);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Plot_Axis (double v, bool lg, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Axis"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if (lg) {
-    err->res = m9res;
     m9ret = Plot_Log10 (v, err);
     if (err->exc) { m9ln = 634; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4257,10 +4173,8 @@ L_ret: ;
 
 static double Plot_DecadeFloor (double v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.DecadeFloor"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4272,22 +4186,17 @@ static double Plot_DecadeFloor (double v, m9_state *err)
   if ((k > v)) {
     k = (k - 1.0);
   }
-  err->res = m9res;
   m9ret = k;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Plot_Pow10 (double k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Pow10"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4314,22 +4223,17 @@ static double Plot_Pow10 (double k, m9_state *err)
       n = m9v;
     }
   }
-  err->res = m9res;
   m9ret = r;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Plot_ExtendRange (double *cmin, double *cmax, double *vmin, double *vmax, bool *seen, double c0, double c1, double v0, double v1, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.ExtendRange"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((!(*seen))) {
@@ -4354,42 +4258,32 @@ static void Plot_ExtendRange (double *cmin, double *cmax, double *vmin, double *
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double Plot_BarPos (int64_t s, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.BarPos"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if ((Plot__barPlace == Plot_BarDiscrete)) {
-    err->res = m9res;
     m9ret = (double)(i);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (*(double *) m9_at (Plot__barAt.v, m9_add_i64 (m9_mul_i64 (s, Plot_MaxPts, err), i, err), INT64_C(32768), sizeof (double), err));
   if (err->exc) { m9ln = 890; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Plot_SlotWidth (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.SlotWidth"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4401,7 +4295,6 @@ static double Plot_SlotWidth (m9_state *err)
   double b = 0; (void) b;
   bool seen = false; (void) seen;
   if ((Plot__barPlace == Plot_BarDiscrete)) {
-    err->res = m9res;
     m9ret = 1.0;
     goto L_ret;
   }
@@ -4449,22 +4342,17 @@ static double Plot_SlotWidth (m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) s < (uint64_t) 1) break;
     s += 1;
   } }
-  err->res = m9res;
   m9ret = gap;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Plot_StackBase (int64_t s, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.StackBase"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4473,7 +4361,6 @@ static double Plot_StackBase (int64_t s, int64_t i, m9_state *err)
   double v = 0; (void) v;
   acc = 0.0;
   if ((Plot__barMode != Plot_BarStacked)) {
-    err->res = m9res;
     m9ret = acc;
     goto L_ret;
   }
@@ -4498,13 +4385,10 @@ static double Plot_StackBase (int64_t s, int64_t i, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
-  err->res = m9res;
   m9ret = acc;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4632,10 +4516,8 @@ L_ret: ;
 
 static double Plot_Exp10 (double k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Exp10"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4644,14 +4526,11 @@ static double Plot_Exp10 (double k, m9_state *err)
     if (err->exc) { m9ln = 1033; goto L_ret; };
     f = m9v;
   }
-  err->res = m9res;
   m9ret = (Plot_Pow10 (f, err) * Math_Exp ((((k - f)) * 2.302585092994046), err));
   if (err->exc) { m9ln = 1034; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -5042,48 +4921,36 @@ L_ret: ;
 
 static double Plot_Px (Plot_Geo *g, double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Px"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = ((*g).left + ((((x - (*g).x0)) / (((*g).x1 - (*g).x0))) * (((*g).right - (*g).left))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Plot_Py (Plot_Geo *g, double y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Py"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = ((*g).bottom - ((((y - (*g).y0_)) / (((*g).y1_ - (*g).y0_))) * (((*g).bottom - (*g).top))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Plot_Span (m9_sl_F64 x, m9_sl_F64 y, double lo, double hi, double *mn, double *mx, bool *seen, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Span"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
@@ -5129,17 +4996,13 @@ static void Plot_Span (m9_sl_F64 x, m9_sl_F64 y, double lo, double hi, double *m
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double Plot_NiceStepC (double range, int64_t target, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.NiceStepC"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -5159,61 +5022,47 @@ static double Plot_NiceStepC (double range, int64_t target, m9_state *err)
   }
   f = (raw / mag);
   if ((f < 1.5)) {
-    err->res = m9res;
     m9ret = mag;
     goto L_ret;
   }
   if ((f < 3.0)) {
-    err->res = m9res;
     m9ret = (2.0 * mag);
     goto L_ret;
   }
   if ((f < 7.0)) {
-    err->res = m9res;
     m9ret = (5.0 * mag);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (10.0 * mag);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Plot_Decimals (double step, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Decimals"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if ((step >= 1.0)) {
-    err->res = m9res;
     m9ret = INT64_C(0);
     goto L_ret;
   }
   if ((step >= 0.1)) {
-    err->res = m9res;
     m9ret = INT64_C(1);
     goto L_ret;
   }
   if ((step >= 0.01)) {
-    err->res = m9res;
     m9ret = INT64_C(2);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = INT64_C(3);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -6222,10 +6071,8 @@ L_ret: ;
 
 static int64_t Plot_Visible (Plot_Geo *g, Plot_Trace *l, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Visible"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -6248,13 +6095,10 @@ static int64_t Plot_Visible (Plot_Geo *g, Plot_Trace *l, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -6385,10 +6229,8 @@ L_ret: ;
 
 static bool Plot_EndOf (Plot_Geo *g, Plot_Trace *l, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.EndOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -6415,29 +6257,23 @@ static bool Plot_EndOf (Plot_Geo *g, Plot_Trace *l, double *x, double *y, m9_sta
         (*y) = m9v;
       }
       }
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     }
     if ((uint64_t) i - (uint64_t) m9t1to < (uint64_t) 1) break;
     i += -1;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Plot_EndsFit (Plot_Geo *g, Plot_ChartSpec *s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.EndsFit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -6471,12 +6307,10 @@ static bool Plot_EndsFit (Plot_Geo *g, Plot_ChartSpec *s, m9_state *err)
       bool m9t3 = (!Plot_EndOf (g, &m9a143, &(xi), &(yi), err));
       if (err->exc) { m9ln = 2452; goto L_ret; };
       if (m9t3) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
       } }
       if ((xi < ((*g).right - 40.0))) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
       }
@@ -6498,7 +6332,6 @@ static bool Plot_EndsFit (Plot_Geo *g, Plot_ChartSpec *s, m9_state *err)
           bool m9t6 = (Plot_EndOf (g, &m9a145, &(xj), &(yj), err) && (Math_Fabs ((yi - yj), err) < 14.0));
           if (err->exc) { m9ln = 2460; goto L_ret; };
           if (m9t6) {
-            err->res = m9res;
             m9ret = false;
             goto L_ret;
           } }
@@ -6510,13 +6343,10 @@ static bool Plot_EndsFit (Plot_Geo *g, Plot_ChartSpec *s, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = ((n > INT64_C(0)) && (n <= INT64_C(4)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -6740,10 +6570,8 @@ L_ret: ;
 
 static bool Plot_OctetsAt (m9_sl_UTF8 s, int64_t k, m9_sl_UTF8 lit, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.OctetsAt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -6751,7 +6579,6 @@ static bool Plot_OctetsAt (m9_sl_UTF8 s, int64_t k, m9_sl_UTF8 lit, m9_state *er
   bool m9t1 = ((k < INT64_C(0)) || (m9_add_i64 (k, Text_BLen (lit, err), err) > Text_BLen (s, err)));
   if (err->exc) { m9ln = 2694; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -6765,29 +6592,23 @@ static bool Plot_OctetsAt (m9_sl_UTF8 s, int64_t k, m9_sl_UTF8 lit, m9_state *er
     bool m9t3 = (Text_BAt (s, m9a157, err) != Text_BAt (lit, j, err));
     if (err->exc) { m9ln = 2696; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     } }
     if ((uint64_t) m9t2to - (uint64_t) j < (uint64_t) 1) break;
     j += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Plot_Frame (m9_sl_UTF8 svg, double *vw, double *vh, int64_t *bodyAt, int64_t *bodyEnd, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.Frame"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
@@ -6898,17 +6719,13 @@ static void Plot_Frame (m9_sl_UTF8 svg, double *vw, double *vh, int64_t *bodyAt,
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static bool Plot_NumAt (m9_sl_UTF8 s, int64_t *i, double *v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Plot.NumAt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -6931,7 +6748,6 @@ static bool Plot_NumAt (m9_sl_UTF8 s, int64_t *i, double *v, m9_state *err)
     }
   }
   if (((*i) >= n)) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -6992,7 +6808,6 @@ static bool Plot_NumAt (m9_sl_UTF8 s, int64_t *i, double *v, m9_state *err)
     }
   }
   if ((digits == INT64_C(0))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -7000,13 +6815,10 @@ static bool Plot_NumAt (m9_sl_UTF8 s, int64_t *i, double *v, m9_state *err)
     f = (- f);
   }
   (*v) = f;
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

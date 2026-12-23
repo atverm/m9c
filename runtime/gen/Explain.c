@@ -200,10 +200,8 @@ L_ret: ;
 
 int64_t Explain_Score (m9_sl_UTF8 pat, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Explain.Score"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -226,13 +224,10 @@ int64_t Explain_Score (m9_sl_UTF8 pat, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = s;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -676,59 +671,44 @@ L_ret: ;
 
 static bool Explain_IsLetter (int64_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Explain.IsLetter"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((((b >= (int64_t)(97u)) && (b <= (int64_t)(122u)))) || (((b >= (int64_t)(65u)) && (b <= (int64_t)(90u))))) || (b == (int64_t)(95u)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Explain_IsDigit (int64_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Explain.IsDigit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((b >= (int64_t)(48u)) && (b <= (int64_t)(57u)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Explain_B (m9_sl_UTF8 s, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Explain.B"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = (int64_t)(Text_BAt (s, i, err));
   if (err->exc) { m9ln = 101; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -769,10 +749,8 @@ L_ret: ;
 
 static bool Explain_Named (m9_sl_UTF8 w, m9_sl_m9_sl_UTF8 names, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Explain.Named"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -780,14 +758,12 @@ static bool Explain_Named (m9_sl_UTF8 w, m9_sl_m9_sl_UTF8 names, m9_state *err)
   bool m9t1 = Text_OneOfUtf (w, ((m9_sl_m9_sl_UTF8){ ((*Builtins)).v, INT64_C(16) }), err);
   if (err->exc) { m9ln = 118; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   bool m9t2 = Text_OneOfUtf (w, names, err);
   if (err->exc) { m9ln = 119; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
@@ -796,7 +772,6 @@ static bool Explain_Named (m9_sl_UTF8 w, m9_sl_m9_sl_UTF8 names, m9_state *err)
     k = m9v;
   }
   if ((k > INT64_C(0))) {
-    err->res = m9res;
     { __typeof__(m9_utf_slice (w, INT64_C(0), k, err)) m9a25 = m9_utf_slice (w, INT64_C(0), k, err);
       if (err->exc) { m9ln = 121; goto L_ret; };
     m9ret = Text_OneOfUtf (m9a25, names, err);
@@ -804,22 +779,17 @@ static bool Explain_Named (m9_sl_UTF8 w, m9_sl_m9_sl_UTF8 names, m9_state *err)
     }
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Explain_FindFrom (m9_sl_UTF8 hay, m9_sl_UTF8 needle, int64_t from, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Explain.FindFrom"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -827,7 +797,6 @@ static int64_t Explain_FindFrom (m9_sl_UTF8 hay, m9_sl_UTF8 needle, int64_t from
   bool m9t1 = (from > Text_BLen (hay, err));
   if (err->exc) { m9ln = 180; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 180; goto L_ret; };
     goto L_ret;
@@ -840,19 +809,15 @@ static int64_t Explain_FindFrom (m9_sl_UTF8 hay, m9_sl_UTF8 needle, int64_t from
   }
   }
   if ((k < INT64_C(0))) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 182; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_add_i64 (from, k, err);
   if (err->exc) { m9ln = 183; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

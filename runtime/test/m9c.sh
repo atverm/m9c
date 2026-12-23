@@ -276,6 +276,44 @@ grep -q 'make Io' stale/third.txt || { echo "FAIL: a newer compiler binary did n
   { echo "FAIL: the missing-header build did not run"; exit 1; }
 grep -q 'make Io' stale/fourth.txt || { echo "FAIL: a missing generated header did not make its module again"; exit 1; }
 [ -f stale/Io.h ] || { echo "FAIL: the header was not written back"; exit 1; }
+# --dev BUILDS AT -O0 WITHOUT -flto, AND A MODE SWITCH REBUILDS
+# (2026-12-18).  The objects above were built without --dev.  A --dev
+# build must make them again, and a build without --dev after it must
+# make them again too: a -O0 object kept in a benchmark's build makes
+# it slow, and nothing says so.
+( cd stale &&
+  M9LIBRARY="$SRC" M9RUNTIME="$RT" ./m9c-newer --dev --make -c -v "$SRC/Hello.m9" > dev1.txt 2>&1 &&
+  { [ ! -f Io.o.dev ] || touch devstamp.seen ; } &&
+  M9LIBRARY="$SRC" M9RUNTIME="$RT" ./m9c-newer --dev --make -c -v "$SRC/Hello.m9" > dev2.txt 2>&1 &&
+  M9LIBRARY="$SRC" M9RUNTIME="$RT" ./m9c-newer --make -c -v "$SRC/Hello.m9" > dev3.txt 2>&1 ) ||
+  { echo "FAIL: the --dev builds did not run"; exit 1; }
+grep -q 'make Io' stale/dev1.txt || { echo "FAIL: --dev did not make an -O2 object again"; exit 1; }
+grep -q -- ' -O0 .* Hello.c ' stale/dev1.txt || { echo "FAIL: --dev did not compile at -O0:"; cat stale/dev1.txt; exit 1; }
+grep -q -- '-flto' stale/dev1.txt && { echo "FAIL: --dev compiled with -flto"; exit 1; }
+[ -f stale/devstamp.seen ] || { echo "FAIL: a dependency was not built by --dev"; exit 1; }
+grep -q 'make Io' stale/dev2.txt && { echo "FAIL: an unchanged --dev tree was made twice"; exit 1; }
+grep -q 'make Io' stale/dev3.txt || { echo "FAIL: a build without --dev kept the -O0 objects"; exit 1; }
+[ -f stale/Io.o.dev ] && { echo "FAIL: the --dev stamp outlived an -O2 build"; exit 1; }
+echo "m9c: --dev builds at -O0 without -flto, and a switch of mode makes the objects again"
+# A --dev LINK TAKES THE RUNTIME'S CACHED OBJECTS (2026-12-19).  A link
+# from a source tree compiled m9rt.c and the shims every time.  Under
+# --dev the objects come from the cache (M9CACHE, here the gate's own
+# folder), compiled once.  A link without --dev still compiles the
+# sources, so the -flto link can inline the runtime.
+( cd stale &&
+  M9CACHE="$BLD/stale/cache" M9LIBRARY="$SRC" M9RUNTIME="$RT" ./m9c-newer --dev --make -v -o hello "$SRC/Hello.m9" > devlink.txt 2>&1 &&
+  ./hello > devhello.txt &&
+  M9CACHE="$BLD/stale/cache" M9LIBRARY="$SRC" M9RUNTIME="$RT" ./m9c-newer --make -v -o hello "$SRC/Hello.m9" > rellink.txt 2>&1 ) ||
+  { echo "FAIL: the --dev link did not run"; cat stale/devlink.txt; exit 1; }
+grep -q -- "stale/cache/rt-[^ ]*/m9rt\.o" stale/devlink.txt ||
+  { echo "FAIL: a --dev link did not take the cached runtime objects:"; grep -- '-o hello' stale/devlink.txt; exit 1; }
+grep -- ' -O0 .*-o hello' stale/devlink.txt | grep -q 'm9rt\.c' &&
+  { echo "FAIL: a --dev link compiled m9rt.c"; exit 1; }
+grep -- ' -O2 .*-o hello' stale/rellink.txt | grep -q 'm9rt\.c' ||
+  { echo "FAIL: a link without --dev did not compile m9rt.c"; exit 1; }
+[ -s stale/devhello.txt ] || { echo "FAIL: the --dev hello printed nothing"; exit 1; }
+[ -z "$(ls stale/cache/tmp 2>/dev/null)" ] || { echo "FAIL: the --dev link left its scratch folder"; exit 1; }
+echo "m9c: a --dev link takes the runtime's cached objects; a link without it compiles the sources"
 
 # A C compiler that fails must fail m9c, and must not be reported as
 # success just because the M9 half went fine.
@@ -1111,6 +1149,68 @@ t2=$(ls -l --time-style=+%s Get.o 2>/dev/null | awk '{print $6}')
 [ "$t1" = "$t2" ] ||
   { echo "FAIL: a --make with nothing changed rebuilt Get.o"; exit 1; }
 echo "m9c: --make rebuilds an importer after an outside compile of its dependency, and keeps it when nothing moved"
+
+# --make REBUILDS THE IMPORTERS OF A CHANGED MODULE, AND ONLY THEM
+# (2026-12-18).  Until then every module after the first rebuilt one
+# in the order was rebuilt.  Chain imports Up, Side and Io; Up imports
+# Mid2; Mid2 imports Bot.  Side and Io come after Bot in the order
+# and import nothing of the chain.  An edit of Bot must rebuild Mid2
+# and Up, through the chain, and the answer must move.  Side and Io
+# must stay.
+printf 'DEFINITION MODULE Bot ;\nPROCEDURE K () : I64 ;\nEND Bot.\nIMPLEMENTATION MODULE Bot ;\nPROCEDURE K () : I64 =\nBEGIN\n  RETURN 2\nEND K ;\nEND Bot.\n' > Bot.m9
+printf 'DEFINITION MODULE Mid2 ;\nPROCEDURE Twice () : I64 ;\nEND Mid2.\nIMPLEMENTATION MODULE Mid2 ;\nIMPORT Bot ;\nPROCEDURE Twice () : I64 =\nBEGIN\n  RETURN 2 * Bot.K ()\nEND Twice ;\nEND Mid2.\n' > Mid2.m9
+printf 'DEFINITION MODULE Up ;\nPROCEDURE F () : I64 ;\nEND Up.\nIMPLEMENTATION MODULE Up ;\nIMPORT Mid2 ;\nPROCEDURE F () : I64 =\nBEGIN\n  RETURN Mid2.Twice () + 1\nEND F ;\nEND Up.\n' > Up.m9
+printf 'DEFINITION MODULE Side ;\nPROCEDURE S () : I64 ;\nEND Side.\nIMPLEMENTATION MODULE Side ;\nPROCEDURE S () : I64 =\nBEGIN\n  RETURN 100\nEND S ;\nEND Side.\n' > Side.m9
+printf 'MODULE Chain ;\nIMPORT Up ;\nIMPORT Side ;\nIMPORT Io ;\nIMPORT Fmt ;\nBEGIN\n  Io.WriteLine (Fmt.I64Str (Up.F () + Side.S ()))\nEND Chain.\n' > Chain.m9
+rm -f Bot.o Bot.h Mid2.o Mid2.h Up.o Up.h Side.o Side.h chain
+M9LIBRARY="$SRC" "$M9C" --make -v -o chain Chain.m9 >ch1.txt 2>&1 ||
+  { echo "FAIL: --make could not build Chain:"; head -5 ch1.txt; exit 1; }
+[ "$(./chain)" = "105" ] || { echo "FAIL: Chain answered $(./chain), not 105"; exit 1; }
+grep -q 'make Side$' ch1.txt ||
+  { echo "FAIL: the first Chain build did not make Side:";grep 'm9c: make' ch1.txt; exit 1; }
+sleep 1
+sed 's/RETURN 2$/RETURN 5/' Bot.m9 > Bot.new && mv Bot.new Bot.m9
+M9LIBRARY="$SRC" "$M9C" --make -v -o chain Chain.m9 >ch2.txt 2>&1 ||
+  { echo "FAIL: --make after an edit of Bot:"; head -5 ch2.txt; exit 1; }
+[ "$(./chain)" = "111" ] ||
+  { echo "FAIL: an edit of Bot did not reach Chain through Mid2 and Up: $(./chain)"; exit 1; }
+for m in Bot Mid2 Up; do
+  grep -q "make $m\$" ch2.txt || { echo "FAIL: an edit of Bot did not make $m:"; grep 'm9c: make' ch2.txt; exit 1; }
+done
+for m in Side Io; do
+  grep -q "make $m\$" ch2.txt && { echo "FAIL: an edit of Bot made $m, which does not import it"; exit 1; }
+done
+echo "m9c: --make rebuilds the importers of a changed module through a chain, and no other"
+
+# A LINK WHOSE INPUTS DID NOT MOVE IS NOT RUN AGAIN (2026-12-23).  With
+# -flto the link compiles every object again: about 5 s for m9c itself.
+# The key is kept under the cache, so this section has a cache of its
+# own.  Nothing changed: no link.  An edit of Bot: a link, and the new
+# answer.  Bot.o touched alone, its header not: a link.  The program
+# removed, or replaced by another file: a link.
+# --dev and back: a link each way.
+LC="$PWD/linkcache"
+lk () { M9CACHE="$LC" M9LIBRARY="$SRC" "$M9C" --make -v "$@" -o chain Chain.m9 > lk.txt 2>&1 ||
+          { echo "FAIL: --make $*:"; head -5 lk.txt; exit 1; } ; }
+linked () { grep -q -- '-o chain' lk.txt && ! grep -q 'chain is current' lk.txt ; }
+lk ; linked || { echo "FAIL: the first build with a new cache did not link"; exit 1; }
+lk ; linked && { echo "FAIL: a build with nothing changed linked again:"; grep -- '-o chain' lk.txt | cut -c1-80; exit 1; }
+grep -q 'chain is current' lk.txt || { echo "FAIL: -v did not say the program is current"; exit 1; }
+sleep 1
+sed 's/RETURN 5$/RETURN 7/' Bot.m9 > Bot.new && mv Bot.new Bot.m9
+lk ; linked || { echo "FAIL: an edit of Bot did not link again"; exit 1; }
+[ "$(./chain)" = "115" ] || { echo "FAIL: after the edit Chain answered $(./chain), not 115"; exit 1; }
+sleep 1 ; touch Bot.o
+lk ; linked || { echo "FAIL: an object that changed alone (its header did not) did not link again"; exit 1; }
+mv chain chain.old
+lk ; linked || { echo "FAIL: a removed program was not linked again"; exit 1; }
+cat chain.old > chain ; touch -t 202601010000 chain
+lk ; linked || { echo "FAIL: a program replaced by another file was not linked again"; exit 1; }
+lk --dev ; linked || { echo "FAIL: --dev did not link again"; exit 1; }
+lk --dev ; linked && { echo "FAIL: a second --dev build linked again"; exit 1; }
+lk ; linked || { echo "FAIL: a build without --dev kept the --dev program"; exit 1; }
+[ "$(./chain)" = "115" ] || { echo "FAIL: Chain answered $(./chain) at the end"; exit 1; }
+echo "m9c: a link whose inputs did not move is not run again, and every change of an input links"
 
 # An object older than the runtime header it was compiled against is
 # stale too.  A change to m9_pool's layout (2026-11-22, the grow slots)

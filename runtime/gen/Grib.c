@@ -601,18 +601,14 @@ L_ret: ;
 
 void Grib_Values (Grib_Message * m, m9_sl_F64 out, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Grib.Values"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Grib_Doubles (m, ((m9_sl_UTF8){ (uint8_t *) m9s15, 6 }), out, err);
   if (err->exc) { m9ln = 601; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -938,10 +934,8 @@ L_ret: ;
 
 static void Grib_Check (m9_sl_UTF8 op, m9_sl_UTF8 key, int64_t code, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Grib.Check"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((code != INT64_C(0))) {
@@ -950,8 +944,6 @@ static void Grib_Check (m9_sl_UTF8 op, m9_sl_UTF8 key, int64_t code, m9_state *e
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -976,30 +968,23 @@ L_ret: ;
 
 static int64_t Grib_Byte (m9_sl_BYTE d, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Grib.Byte"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = (int64_t)((*(uint8_t *) m9_at (d.p, i, d.len, sizeof (uint8_t), err)));
   if (err->exc) { m9ln = 410; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Grib_MsgAt (m9_sl_BYTE d, int64_t p, int64_t *len, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Grib.MsgAt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1009,14 +994,12 @@ static bool Grib_MsgAt (m9_sl_BYTE d, int64_t p, int64_t *len, m9_state *err)
   bool m9t1 = (m9_add_i64 (p, INT64_C(16), err) > (d).len);
   if (err->exc) { m9ln = 424; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   bool m9t2 = (Grib_Byte (d, p, err) != INT64_C(71));
   if (err->exc) { m9ln = 425; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -1025,7 +1008,6 @@ static bool Grib_MsgAt (m9_sl_BYTE d, int64_t p, int64_t *len, m9_state *err)
   bool m9t3 = (Grib_Byte (d, m9a5, err) != INT64_C(82));
   if (err->exc) { m9ln = 426; goto L_ret; };
   if (m9t3) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
@@ -1034,7 +1016,6 @@ static bool Grib_MsgAt (m9_sl_BYTE d, int64_t p, int64_t *len, m9_state *err)
   bool m9t4 = (Grib_Byte (d, m9a6, err) != INT64_C(73));
   if (err->exc) { m9ln = 427; goto L_ret; };
   if (m9t4) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
@@ -1043,7 +1024,6 @@ static bool Grib_MsgAt (m9_sl_BYTE d, int64_t p, int64_t *len, m9_state *err)
   bool m9t5 = (Grib_Byte (d, m9a7, err) != INT64_C(66));
   if (err->exc) { m9ln = 428; goto L_ret; };
   if (m9t5) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
@@ -1086,19 +1066,16 @@ static bool Grib_MsgAt (m9_sl_BYTE d, int64_t p, int64_t *len, m9_state *err)
         i += 1;
       } }
   } else {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
   if (((*len) < INT64_C(16))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   bool m9t8 = (m9_add_i64 (p, (*len), err) > (d).len);
   if (err->exc) { m9ln = 438; goto L_ret; };
   if (m9t8) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -1107,7 +1084,6 @@ static bool Grib_MsgAt (m9_sl_BYTE d, int64_t p, int64_t *len, m9_state *err)
   bool m9t9 = (Grib_Byte (d, m9a11, err) != INT64_C(55));
   if (err->exc) { m9ln = 439; goto L_ret; };
   if (m9t9) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
@@ -1116,7 +1092,6 @@ static bool Grib_MsgAt (m9_sl_BYTE d, int64_t p, int64_t *len, m9_state *err)
   bool m9t10 = (Grib_Byte (d, m9a12, err) != INT64_C(55));
   if (err->exc) { m9ln = 440; goto L_ret; };
   if (m9t10) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
@@ -1125,7 +1100,6 @@ static bool Grib_MsgAt (m9_sl_BYTE d, int64_t p, int64_t *len, m9_state *err)
   bool m9t11 = (Grib_Byte (d, m9a13, err) != INT64_C(55));
   if (err->exc) { m9ln = 441; goto L_ret; };
   if (m9t11) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
@@ -1134,26 +1108,20 @@ static bool Grib_MsgAt (m9_sl_BYTE d, int64_t p, int64_t *len, m9_state *err)
   bool m9t12 = (Grib_Byte (d, m9a14, err) != INT64_C(55));
   if (err->exc) { m9ln = 442; goto L_ret; };
   if (m9t12) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Grib_Dead (m9_sl_UTF8 op, m9_sl_UTF8 key, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Grib.Dead"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__(m9_neg_i64 (INT64_C(1), err)) m9a15 = m9_neg_i64 (INT64_C(1), err);
@@ -1163,8 +1131,6 @@ static void Grib_Dead (m9_sl_UTF8 op, m9_sl_UTF8 key, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

@@ -1347,10 +1347,8 @@ L_ret: ;
 
 static bool Smtp_IsAscii (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Smtp.IsAscii"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1363,29 +1361,23 @@ static bool Smtp_IsAscii (m9_sl_UTF8 s, m9_state *err)
     bool m9t2 = (((int64_t)(Text_BAt (s, i, err)) > INT64_C(126)) || ((int64_t)(Text_BAt (s, i, err)) < INT64_C(32)));
     if (err->exc) { m9ln = 409; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Smtp_QpLen (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Smtp.QpLen"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1415,34 +1407,26 @@ static int64_t Smtp_QpLen (m9_sl_BYTE b, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Smtp_QpSafe (uint8_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Smtp.QpSafe"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   int64_t v = 0; (void) v;
   v = (int64_t)(b);
-  err->res = m9res;
   m9ret = (((((((((((v >= INT64_C(48)) && (v <= INT64_C(57)))) || (((v >= INT64_C(65)) && (v <= INT64_C(90))))) || (((v >= INT64_C(97)) && (v <= INT64_C(122))))) || (v == INT64_C(32))) || (v == INT64_C(45))) || (v == INT64_C(33))) || (v == INT64_C(42))) || (v == INT64_C(43))) || (v == INT64_C(47)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1528,21 +1512,16 @@ L_ret: ;
 
 static int64_t Smtp_B64Len (int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Smtp.B64Len"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = m9_mul_i64 ((m9_div_i64 ((m9_add_i64 (n, INT64_C(2), err)), INT64_C(3), err)), INT64_C(4), err);
   if (err->exc) { m9ln = 460; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1941,11 +1920,13 @@ static void Smtp_Cmd (Smtp_Conn *c, m9_sl_UTF8 s, m9_state *err)
   err->res = &m9frame;
   static const char m9pn[] = "Smtp.Cmd"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
+  m9_mark m9t1 = m9_pool_mark (err->res);
   { __typeof__(m9_utf_octets (m9_utf_cat (err->res, m9_utf_cat (err->res, s, m9_utf_of_char (err->res, 13u, err), err), m9_utf_of_char (err->res, 10u, err), err))) m9a36 = m9_utf_octets (m9_utf_cat (err->res, m9_utf_cat (err->res, s, m9_utf_of_char (err->res, 13u, err), err), m9_utf_of_char (err->res, 10u, err), err));
     if (err->exc) { m9ln = 682; goto L_ret; };
   Smtp_WrAll (c, m9a36, err);
   if (err->exc) { m9ln = 682; goto L_ret; };
   }
+  m9_pool_release (err->res, m9t1);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -2078,20 +2059,15 @@ L_ret: ;
 
 static bool Smtp_IsDigit (uint8_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Smtp.IsDigit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((int64_t)(b) >= INT64_C(48)) && ((int64_t)(b) <= INT64_C(57)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2241,11 +2217,13 @@ static void Smtp_Auth (Smtp_Conn *c, m9_sl_UTF8 ehlo, m9_sl_UTF8 user, m9_sl_UTF
       if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    { __typeof__(({ m9_sl_UTF8 m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s66, 11 }); m9_utf_cat (err->res, m9t4, Text_ToBase64Utf (ident, err), err); })) m9a44 = ({ m9_sl_UTF8 m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s66, 11 }); m9_utf_cat (err->res, m9t4, Text_ToBase64Utf (ident, err), err); });
+    m9_mark m9t4 = m9_pool_mark (err->res);
+    { __typeof__(({ m9_sl_UTF8 m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s66, 11 }); m9_utf_cat (err->res, m9t5, Text_ToBase64Utf (ident, err), err); })) m9a44 = ({ m9_sl_UTF8 m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s66, 11 }); m9_utf_cat (err->res, m9t5, Text_ToBase64Utf (ident, err), err); });
       if (err->exc) { m9ln = 792; goto L_ret; };
     Smtp_Cmd (c, m9a44, err);
     if (err->exc) { m9ln = 792; goto L_ret; };
     }
+    m9_pool_release (err->res, m9t4);
     Smtp_Need (c, INT64_C(235), ((m9_sl_UTF8){ (uint8_t *) m9s67, 10 }), &(text), err);
     if (err->exc) { m9ln = 793; goto L_ret; };
   } else {
@@ -2278,10 +2256,8 @@ L_ret: ;
 
 static bool Smtp_HasHigh (m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Smtp.HasHigh"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -2289,18 +2265,14 @@ static bool Smtp_HasHigh (m9_sl_BYTE b, m9_state *err)
   { __typeof__(b) m9t1s = b;
   for (int64_t m9t1i = 0; m9t1i < m9t1s.len; m9t1i++) { x = m9t1s.p[m9t1i];
     if (((int64_t)(x) > INT64_C(127))) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     }
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

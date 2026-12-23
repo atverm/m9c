@@ -1,0 +1,144 @@
+MODULE FlockTest ;
+
+(* FlockTest holds the rules of Flock.m9 without a task or a server:
+   where the two flocks start, the cells of air, and what Steer does
+   to one bird given what it heard. *)
+
+IMPORT Io, Check, Flock, Math ;
+
+VAR
+  t : Check.T ;
+  b, c : Flock.Bird ;
+  e : Flock.Ears ;
+  out : ARRAY 9 OF I64 ;
+  k, n, i, males, females, east, west : I64 ;
+  hx, hy, v, before, after : F64 ;
+  inside, slow, fast : BOOL ;
+
+BEGIN
+  (* The CONSTs are computed from each other. *)
+  Check.EqI64 (t, 'cols', Flock.Cols, 32) ;
+  Check.EqI64 (t, 'rows', Flock.Rows, 18) ;
+  Check.EqI64 (t, 'cells', Flock.Cells, 576) ;
+  Check.EqI64 (t, 'ear cap', Flock.EarCap, 720) ;
+
+  (* The start: males in the west flying east, females the other way. *)
+  males := 0 ; females := 0 ; east := 0 ; west := 0 ;
+  inside := TRUE ;
+  FOR k := 0 TO 999 DO
+    Flock.Place (k, 1000, b) ;
+    IF b.female THEN
+      females := females + 1 ;
+      IF b.x > 800.0 AND b.vx < 0.0 THEN east := east + 1 END
+    ELSE
+      males := males + 1 ;
+      IF b.x < 800.0 AND b.vx > 0.0 THEN west := west + 1 END
+    END ;
+    IF b.x < 0.0 OR b.x >= 1600.0 OR b.y < 0.0 OR b.y >= 900.0 THEN inside := FALSE END
+  END ;
+  Check.EqI64 (t, 'males', males, 500) ;
+  Check.EqI64 (t, 'females', females, 500) ;
+  Check.EqI64 (t, 'males start west, flying east', west, 500) ;
+  Check.EqI64 (t, 'females start east, flying west', east, 500) ;
+  Check.That (t, 'every start is inside the sky', inside) ;
+  Flock.Place (0, 1000, b) ;
+  Check.That (t, 'bird 0 is a male, in the west', NOT b.female AND b.x < 800.0) ;
+  Flock.Place (1, 1000, b) ;
+  Check.That (t, 'bird 1 is a female, in the east', b.female AND b.x > 800.0) ;
+  Flock.Place (7, 1000, b) ;
+  Flock.Place (7, 1000, c) ;
+  Check.That (t, 'a start is the same every time', b.x = c.x AND b.y = c.y) ;
+
+  (* The cells. *)
+  Check.EqI64 (t, 'cell of the origin', Flock.CellOf (0.0, 0.0), 0) ;
+  Check.EqI64 (t, 'cell of the far corner', Flock.CellOf (1599.9, 899.9), 575) ;
+  Check.EqI64 (t, 'cell past the edge is the edge', Flock.CellOf (5000.0, -3.0), 31) ;
+  Check.EqI64 (t, 'cell of (125, 60)', Flock.CellOf (125.0, 60.0), 34) ;
+  Check.EqI64 (t, 'a corner touches 4', Flock.Around (0, out), 4) ;
+  Check.EqI64 (t, 'an edge touches 6', Flock.Around (5, out), 6) ;
+  n := Flock.Around (34, out) ;
+  Check.EqI64 (t, 'inside touches 9', n, 9) ;
+  Check.EqI64 (t, 'the first is up and left', out[0], 1) ;
+  Check.EqI64 (t, 'the middle is the cell', out[4], 34) ;
+  Check.EqI64 (t, 'the last is down and right', out[8], 67) ;
+
+  (* A bird alone keeps its heading, give or take its whim. *)
+  b.x := 800.0 ; b.y := 450.0 ; b.vx := 3.0 ; b.vy := 0.0 ; b.seed := 5 ; b.female := FALSE ;
+  e.n := 0 ;
+  Flock.Steer (b, e, -1000.0, -1000.0) ;
+  Check.That (t, 'alone: flies on east', b.x > 802.0 AND Math.Abs (b.vy) < 0.2) ;
+
+  (* It turns toward neighbours on one side. *)
+  b.x := 800.0 ; b.y := 450.0 ; b.vx := 3.0 ; b.vy := 0.0 ;
+  e.n := 0 ;
+  FOR i := 0 TO 5 DO Flock.Heard (e, 800.0 + F64 (i), 490.0, 3.0, 0.0) END ;
+  Flock.Steer (b, e, -1000.0, -1000.0) ;
+  Check.That (t, 'neighbours to the south pull it south', b.vy > 0.2) ;
+
+  (* It takes on their heading. *)
+  b.x := 800.0 ; b.y := 450.0 ; b.vx := 3.0 ; b.vy := 0.0 ;
+  e.n := 0 ;
+  FOR i := 0 TO 6 DO Flock.Heard (e, 780.0 + 6.0 * F64 (i), 450.0, 0.0, -3.0) END ;
+  before := b.vy ;
+  Flock.Steer (b, e, -1000.0, -1000.0) ;
+  Check.That (t, 'neighbours flying north turn it north', b.vy < before - 0.05) ;
+
+  (* It gives way to a bird that is too close. *)
+  b.x := 800.0 ; b.y := 450.0 ; b.vx := 3.0 ; b.vy := 0.0 ;
+  e.n := 0 ;
+  Flock.Heard (e, 800.0, 453.0, 3.0, 0.0) ;
+  Flock.Steer (b, e, -1000.0, -1000.0) ;
+  Check.That (t, 'a bird 3 units south pushes it north', b.vy < -0.3) ;
+
+  (* Only the seven nearest count: a far crowd does not outvote them. *)
+  b.x := 800.0 ; b.y := 450.0 ; b.vx := 3.0 ; b.vy := 0.0 ;
+  e.n := 0 ;
+  FOR i := 0 TO 6 DO Flock.Heard (e, 790.0 + 3.0 * F64 (i), 450.0 - 15.0, 3.0, 0.0) END ;
+  FOR i := 0 TO 99 DO Flock.Heard (e, 760.0 + F64 (i), 450.0 + 45.0, 3.0, 0.0) END ;
+  Flock.Steer (b, e, -1000.0, -1000.0) ;
+  Check.That (t, 'seven near in the north beat a hundred far in the south', b.vy < 0.0) ;
+
+  (* It hears no more than its ears hold. *)
+  e.n := 0 ;
+  FOR i := 0 TO 999 DO Flock.Heard (e, 1.0, 1.0, 0.0, 0.0) END ;
+  Check.EqI64 (t, 'ears are full at EarCap', e.n, Flock.EarCap) ;
+
+  (* It flees the hawk. *)
+  b.x := 800.0 ; b.y := 450.0 ; b.vx := 3.0 ; b.vy := 0.0 ;
+  e.n := 0 ;
+  Flock.Steer (b, e, 800.0, 490.0) ;
+  Check.That (t, 'a hawk 40 units south drives it north', b.vy < -1.0) ;
+
+  (* The edge of the sky turns it back, and nothing leaves the sky. *)
+  b.x := 5.0 ; b.y := 450.0 ; b.vx := -4.0 ; b.vy := 0.0 ;
+  e.n := 0 ;
+  after := b.vx ;
+  Flock.Steer (b, e, -1000.0, -1000.0) ;
+  Check.That (t, 'the west edge turns it east', b.vx > after) ;
+  inside := TRUE ; slow := FALSE ; fast := FALSE ;
+  b.x := 3.0 ; b.y := 3.0 ; b.vx := -5.0 ; b.vy := -5.0 ; b.seed := 99 ;
+  FOR i := 1 TO 2000 DO
+    Flock.Hawk (i, hx, hy) ;
+    Flock.Steer (b, e, hx, hy) ;
+    IF b.x < 0.0 OR b.x >= 1600.0 OR b.y < 0.0 OR b.y >= 900.0 THEN inside := FALSE END ;
+    v := Flock.Speed (b) ;
+    IF v < 2.39 THEN slow := TRUE END ;
+    IF v > 5.01 THEN fast := TRUE END
+  END ;
+  Check.That (t, '2,000 ticks alone with the hawk: never outside the sky', inside) ;
+  Check.That (t, 'never slower than the least speed', NOT slow) ;
+  Check.That (t, 'never faster than the greatest', NOT fast) ;
+
+  (* The hawk stays in the sky too. *)
+  inside := TRUE ;
+  FOR i := 0 TO 5000 DO
+    Flock.Hawk (i, hx, hy) ;
+    IF hx < 0.0 OR hx > 1600.0 OR hy < 0.0 OR hy > 900.0 THEN inside := FALSE END
+  END ;
+  Check.That (t, 'the hawk stays in the sky', inside) ;
+
+  Io.Halt (Check.Done (t, 'Flock'))
+EXCEPT
+| IndexError : Io.ErrLine ('FlockTest: IndexError') ; Io.Halt (1)
+| ValueRange : Io.ErrLine ('FlockTest: ValueRange') ; Io.Halt (1)
+END FlockTest.

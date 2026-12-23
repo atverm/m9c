@@ -628,6 +628,106 @@ def tls_identity_case(name):
           a is not None and a.startswith("tls first error:"), "(%r)" % a)
 
 
+# ---- TLS (the client's side; Tcp.ConnectTls, 2026-12-23) ----------------
+
+def tls_server(port, cert, key, n):
+    """tls_server serves one TLS connection with Python's ssl module: it
+    reads n octets and sends them back.  It answers the listener and
+    the thread."""
+    import ssl
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.load_cert_chain(cert, key)
+    ls = py_listener(port)
+
+    def serve():
+        try:
+            raw, _ = ls.accept()
+            raw.settimeout(20)
+            c = ctx.wrap_socket(raw, server_side=True)
+            got = b""
+            while len(got) < n:
+                b = c.recv(65536)
+                if not b:
+                    break
+                got += b
+            c.sendall(got)
+            c.close()
+        except (OSError, ssl.SSLError):
+            pass
+    t = threading.Thread(target=serve, daemon=True)
+    t.start()
+    return ls, t
+
+
+def tls_client_case(name, port, tasks, n):
+    """The client mode through ConnectTls, against Python's ssl server,
+    in a THREAD and in a TASK.  The certificate is trusted through
+    $SSL_CERT_FILE and names localhost."""
+    files = tls_files()
+    if files is None:
+        print("tcp: SKIP %s -- no openssl command for a test certificate" % name)
+        return
+    cert, key = files
+    ls, t = tls_server(port, cert, key, n)
+    args = ["--mode=client", "--tls", "--port=%d" % port, "--n=%d" % n]
+    if tasks:
+        args.append("--tasks")
+    f = Fix(*args, env={"SSL_CERT_FILE": cert})
+    l = f.line("client")
+    t.join(30)
+    ls.close()
+    want = hashlib.sha256(bytes(k % 251 for k in range(n))).hexdigest()
+    check(name + ": ConnectTls verifies the server, and Write and ReadFull carry the octets through TLS",
+          l == "client sha256 " + want, "(%r)" % l)
+    f.finish()
+
+
+def tls_untrusted_case(name, port):
+    """A server whose certificate is not trusted: ConnectTls refuses it.
+    SSL_CERT_FILE names a file of no certificate, so the test does not
+    depend on what the machine trusts."""
+    files = tls_files()
+    if files is None:
+        return
+    cert, key = files
+    ls, t = tls_server(port, cert, key, 1)
+    f = Fix("--mode=tlsconnect", "--port=%d" % port, "--ms=5000",
+            env={"SSL_CERT_FILE": os.devnull, "SSL_CERT_DIR": os.devnull})
+    l = f.line("tlsconnect")
+    f.finish()
+    ls.close()
+    check(name + ": a server not trusted is refused",
+          l is not None and l.startswith("tlsconnect error:") and "not verified" in l, "(%r)" % l)
+
+
+def tls_silent_case(name, port):
+    """A peer that takes the connection and then says nothing: the
+    handshake ends at its limit with Error, and not later than twice
+    the limit."""
+    ls = py_listener(port)
+    held = []
+
+    def take():
+        try:
+            c, _ = ls.accept()
+            held.append(c)
+        except OSError:
+            pass
+    t = threading.Thread(target=take, daemon=True)
+    t.start()
+    t0 = time.monotonic()
+    f = Fix("--mode=tlsconnect", "--port=%d" % port, "--ms=500")
+    l = f.line("tlsconnect", 20)
+    took = time.monotonic() - t0
+    f.finish()
+    for c in held:
+        c.close()
+    ls.close()
+    check(name + ": a silent peer ends the handshake at its limit",
+          l is not None and l.startswith("tlsconnect error:") and "did not end within 500 ms" in l, "(%r)" % l)
+    check(name + ": and not long after it", took < 5.0, "(%.1f s)" % took)
+
+
 def main():
     echo_case("tasks", BASE, CLIENTS, True, 2048)
     echo_case("threads", BASE + 1, 50, False, 2048)
@@ -650,6 +750,10 @@ def main():
     tls_big_case("tls big", BASE + 19, 8 * 1024 * 1024)
     tls_plain_case("tls plain client", BASE + 20)
     tls_identity_case("tls identity")
+    tls_client_case("tls client (thread)", BASE + 21, False, 300000)
+    tls_client_case("tls client (task)", BASE + 22, True, 1024 * 1024)
+    tls_untrusted_case("tls client untrusted", BASE + 23)
+    tls_silent_case("tls client silent peer", BASE + 24)
     if failures:
         print("tcp: %d checks passed, %d FAILED: %s"
               % (passed, len(failures), "; ".join(failures)))

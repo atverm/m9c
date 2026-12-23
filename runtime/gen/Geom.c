@@ -78,68 +78,51 @@ L_ret: ;
 
 bool Geom_IsLine (Geom_Shape *s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Geom.IsLine"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((*s).kind == Geom_LineString) || ((*s).kind == Geom_MultiLineString));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 bool Geom_IsPoly (Geom_Shape *s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Geom.IsPoly"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((*s).kind == Geom_Polygon) || ((*s).kind == Geom_MultiPolygon));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 bool Geom_IsEmpty (Geom_Shape *s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Geom.IsEmpty"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if (((*s).kind == Geom_None)) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
   if (((*s).kind == Geom_Point)) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (((*s).paths).len == INT64_C(0));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

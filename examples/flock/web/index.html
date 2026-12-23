@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparrow flock</title>
+<style>
+  :root { --ink: #e9e4da; --dim: #9aa3b5; --male: #ffb84d; --female: #7fd6ff; --hawk: #ff5a4a; }
+  html, body { margin: 0; height: 100%; background: #0b1020; color: var(--ink);
+               font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  header { position: fixed; left: 16px; top: 12px; right: 16px; display: flex; gap: 18px;
+           align-items: baseline; flex-wrap: wrap; pointer-events: none;
+           text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+  h1 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+  .key { color: var(--dim); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  footer { position: fixed; left: 16px; bottom: 10px; right: 16px; color: var(--dim);
+           display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+           pointer-events: none; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<header>
+  <h1>Sparrow flock brought to you by Modula-9</h1>
+  <span class="key"><span class="dot" style="background: var(--male)"></span><span id="males">0</span> males</span>
+  <span class="key"><span class="dot" style="background: var(--female)"></span><span id="females">0</span> females</span>
+  <span class="key"><span class="dot" style="background: var(--hawk)"></span>the hawk</span>
+</header>
+<footer>
+  <span>One task a bird. A bird hears only the air around it and steers by its seven nearest neighbours.</span>
+  <span id="stat">waiting for the flock</span>
+</footer>
+<script>
+// The server decides everything: this page asks GET /frame, and draws
+// what comes back.  Places are in quarter units of a 1600 by 900 sky.
+// Bird k is a male when k is even.
+const W = 1600, H = 900, Q = 4, TICK = 33;
+const cv = document.getElementById('sky'), g = cv.getContext('2d');
+const css = getComputedStyle(document.documentElement);
+const MALE = css.getPropertyValue('--male').trim(), FEMALE = css.getPropertyValue('--female').trim();
+const HAWK = css.getPropertyValue('--hawk').trim();
+let prev = null, cur = null, curAt = 0, frames = 0, shown = 0, lastStat = 0, failed = 0;
+let scale = 1, ox = 0, oy = 0;
+
+function fit() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(innerWidth * dpr);
+  cv.height = Math.round(innerHeight * dpr);
+  scale = Math.min(cv.width / W, cv.height / H);
+  ox = (cv.width - W * scale) / 2;
+  oy = (cv.height - H * scale) / 2;
+  sky(1);
+}
+
+// The dusk: a wash of the whole canvas.  A wash that does not cover
+// leaves each bird a short trail.
+function sky(alpha) {
+  const grad = g.createLinearGradient(0, 0, 0, cv.height);
+  grad.addColorStop(0, '#0b1020');
+  grad.addColorStop(0.55, '#27264a');
+  grad.addColorStop(0.85, '#6b3f5c');
+  grad.addColorStop(1, '#c9684a');
+  g.globalAlpha = alpha;
+  g.fillStyle = grad;
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.globalAlpha = 1;
+}
+
+async function poll() {
+  for (;;) {
+    const began = performance.now();
+    try {
+      const r = await fetch('/frame', { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      const f = await r.json();
+      if (!cur || f.tick !== cur.tick) {
+        prev = cur && cur.p.length === f.p.length ? cur : f;
+        cur = f;
+        curAt = performance.now();
+        frames++;
+      }
+      failed = 0;
+    } catch (e) {
+      failed++;
+    }
+    const wait = (failed ? 500 : TICK) - (performance.now() - began);
+    await new Promise(ok => setTimeout(ok, Math.max(4, wait)));
+  }
+}
+
+// One sex in one path: a short stroke from a bird's tail to its head.
+function strokes(first, colour, a) {
+  const p = cur.p, q = prev.p, len = 5 * scale;
+  g.beginPath();
+  for (let i = first * 2; i < p.length; i += 4) {
+    const dx = p[i] - q[i], dy = p[i + 1] - q[i + 1];
+    const x = (q[i] + dx * a) / Q * scale + ox, y = (q[i + 1] + dy * a) / Q * scale + oy;
+    const d = Math.hypot(dx, dy) || 1;
+    g.moveTo(x - dx / d * len, y - dy / d * len);
+    g.lineTo(x, y);
+  }
+  g.strokeStyle = colour;
+  g.stroke();
+}
+
+function draw(now) {
+  requestAnimationFrame(draw);
+  if (!cur) return;
+  const a = Math.min(1, (now - curAt) / TICK);
+  sky(0.32);
+  g.lineWidth = Math.max(1, 1.35 * scale);
+  g.lineCap = 'round';
+  strokes(0, MALE, a);
+  strokes(1, FEMALE, a);
+  const hx = (prev.hawk[0] + (cur.hawk[0] - prev.hawk[0]) * a) / Q * scale + ox;
+  const hy = (prev.hawk[1] + (cur.hawk[1] - prev.hawk[1]) * a) / Q * scale + oy;
+  g.beginPath();
+  g.arc(hx, hy, 5 * scale, 0, 2 * Math.PI);
+  g.fillStyle = HAWK;
+  g.fill();
+  shown++;
+  if (now - lastStat > 1000) {
+    const n = cur.p.length / 2;
+    document.getElementById('males').textContent = Math.ceil(n / 2).toLocaleString();
+    document.getElementById('females').textContent = Math.floor(n / 2).toLocaleString();
+    document.getElementById('stat').textContent = failed
+      ? 'the server does not answer'
+      : n.toLocaleString() + ' tasks, tick ' + cur.tick.toLocaleString() + ', ' + frames + ' ticks a second';
+    frames = 0; shown = 0; lastStat = now;
+  }
+}
+
+addEventListener('resize', fit);
+fit();
+poll();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

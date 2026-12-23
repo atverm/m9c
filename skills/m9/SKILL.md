@@ -64,7 +64,9 @@ heading with `m9c --json MODULE`):
 | "every character is a digit / a-z / ..." | `Text.AllDigits/AllLower/AllUpper/AllAlnum`, `Text.AllIn (s, 'a-z-')` |
 | remove a folder and what is in it, test for a folder or a link | `Io.RemoveTree` (never follows a link, refuses a root), `Io.RemoveDir`, `Io.IsDir`, `Io.IsLink`, `Io.ReadLink`, `Io.Symlink` (0.30) |
 | one member of a ZIP on a web server, without fetching the archive | `Zip.OpenUrl` (by byte ranges, 0.30) |
-| a socket for a protocol that is not HTTP | `Tcp` (Listen, Accept, Connect, Read with a limit; a task parks on each wait, 0.30); a TLS server: `Tcp.ServeTls (cert, key)` once, `Tcp.StartTls (c, ms)` on an accepted connection (0.30.1) |
+| a socket for a protocol that is not HTTP | `Tcp` (Listen, Accept, Connect, Read with a limit; a task parks on each wait, 0.30); a TLS server: `Tcp.ServeTls (cert, key)` once, `Tcp.StartTls (c, ms)` on an accepted connection (0.30.1); a TLS client: `Tcp.ConnectTls (host, port, ms)`, the server verified (0.32) |
+| a loop over a frame's column building a mask, or a `RowTest` for a range | `Frame.Where (pool, f, [Frame.Between ('TA', 0.0, 25.0), Frame.NotMissing ('NEE')])`; `Frame.Mask`, `And`, `Or`, `Not` for OR and NOT (0.32) |
+| the rows of a timeseries frame between two times | `Frame.TsWindowIso (pool, ts, '2025-06-01T00:00:00Z', '2025-07-01T00:00:00Z')` (from <= t < to), `Frame.TsWindow` in epoch seconds, `Frame.TsWhere` (0.32) |
 | an instant with nanoseconds, ISO 8601 with an offset | `Time.Nanos`, `Time.ParseNanos`, `Time.IsoNanos` |
 | a check that a time is `YYYY-MM-DDThh:mm:ss[.f]` with `Z` or `+hh:mm` (RFC 3339, nothing looser) | `Time.ParseRfc3339`; it raises ValueRange for anything else |
 | a queue of work, a mailbox and a supervisor that gives a dead worker's job out again | `Jobs.Board`: `Jobs.Add`, `Take`, `Done`, `GiveBack` (to the back of the line), and `Failed (b, id)` to end a job that fails every time (the worker loop is in the module's header) |
@@ -128,10 +130,12 @@ report par 2.2.5): `Pg.Query (pool, c, sql, [id, Fmt.I64Str (seq)])`,
 `Text.Join ([a, b, 'c'], ', ')`.  Do not declare a slice, `NEW` it and
 fill it line by line for one call.  The brackets are a WHOLE argument
 only, to an `RO` parameter that is not `KEPT`; the elements are
-strings, numbers, characters or booleans of one type (a literal
-adapts, an `I32` beside an `I64` is `I64 (w)`); there is no `[]`
-(`NEW (T, 0)`).  Anywhere else -- an assignment, a RETURN, a slice of
-records -- name a slice and fill it from `NEW`.
+strings, numbers, characters, booleans, or records that hold no
+pointer (0.32: `[Frame.Between (...), Frame.NotMissing (...)]`), of
+one type (a literal adapts, an `I32` beside an `I64` is `I64 (w)`);
+there is no `[]` (`NEW (T, 0)`).  Anywhere else -- an assignment, a
+RETURN, a slice of pointers or of records holding one -- name a slice
+and fill it from `NEW`.
 
 **An octet is compared with a character literal** (0.29, report par 2.1): `b[i] = ','`, `'0' <= b[i]`, `b[i] = 0AC`,
 and `CASE b[i] OF | '0' .. '9' : ...`.  Do not write `b[i] = 44` or a

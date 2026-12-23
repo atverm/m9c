@@ -196,59 +196,44 @@ L_ret: ;
 
 int64_t Mat_Rows (Mat_Matrix * m, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.Rows"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = (m->d).n[INT64_C(0)];
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Mat_Cols (Mat_Matrix * m, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.Cols"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = (m->d).n[INT64_C(1)];
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Mat_Get (Mat_Matrix * m, int64_t r, int64_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.Get"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = (*(double *) m9_gat2 (m->d.p, sizeof (double), m->d.n[0], m->d.n[1], m->d.s[0], m->d.s[1], r, c, err));
   if (err->exc) { m9ln = 352; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -272,10 +257,8 @@ L_ret: ;
 
 void Mat_ColReduce (Mat_Matrix * m, Mat_ReduceOp op, m9_sl_F64 out, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.ColReduce"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t r = 0; (void) r;
@@ -392,8 +375,6 @@ void Mat_ColReduce (Mat_Matrix * m, Mat_ReduceOp op, m9_sl_F64 out, m9_state *er
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -459,10 +440,8 @@ L_ret: ;
 
 void Mat_MinMax (Mat_Matrix * m, double *mn, double *mx, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.MinMax"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t r = 0; (void) r;
@@ -511,8 +490,6 @@ void Mat_MinMax (Mat_Matrix * m, double *mn, double *mx, m9_state *err)
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -2657,29 +2634,22 @@ L_ret: ;
 
 static bool Mat_Square (Mat_Matrix * m, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.Square"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((m->d).n[INT64_C(0)] == n) && ((m->d).n[INT64_C(1)] == n));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Mat_Same (Mat_Matrix * a, Mat_Matrix * b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.Same"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9t1 = (Mat_Rows (a, err) != Mat_Rows (b, err));
@@ -2710,17 +2680,13 @@ static void Mat_Same (Mat_Matrix * a, Mat_Matrix * b, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static int64_t Mat_Claim (Mat_Work *w, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.Claim"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2732,24 +2698,19 @@ static int64_t Mat_Claim (Mat_Work *w, m9_state *err)
     if (err->exc) { m9ln = 690; goto L_ret; };
     (*w).next = m9v;
   }
-  err->res = m9res;
   m9ret = b;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*w).m9mon, err);
   m9_mon_leave (&(*w).m9mon);
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Mat_Finish (Mat_Work *w, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.Finish"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_mon_enter (&(*w).m9mon);
@@ -2761,19 +2722,15 @@ static void Mat_Finish (Mat_Work *w, m9_state *err)
   m9_mon_signal (&((*w)).m9mon);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*w).m9mon, err);
   m9_mon_leave (&(*w).m9mon);
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void Mat_AwaitAll (Mat_Work *w, int64_t want, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.AwaitAll"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_mon_enter (&(*w).m9mon);
@@ -2784,19 +2741,15 @@ static void Mat_AwaitAll (Mat_Work *w, int64_t want, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*w).m9mon, err);
   m9_mon_leave (&(*w).m9mon);
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void Mat_ResetWork (Mat_Work *w, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.ResetWork"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_mon_enter (&(*w).m9mon);
@@ -2805,10 +2758,8 @@ static void Mat_ResetWork (Mat_Work *w, m9_state *err)
   (*w).next = INT64_C(0);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*w).m9mon, err);
   m9_mon_leave (&(*w).m9mon);
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -3349,7 +3300,7 @@ static void Mat_RunInv (Mat_InvJob * *j, m9_pool *j_pool, int64_t threads, m9_st
   t = INT64_C(1);
   m9t1to = threads;
   if (t <= m9t1to) for (;;) {
-    { void *m9tv = (void *) (*j);
+    { void *m9tv = (void *) ({ __auto_type m9n = ((*j)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 811; goto L_ret; };
     m9_thread_start2 (m9_thr_Mat_InvWorker, (void *) m9tv, j_pool, err);
     if (err->exc) { m9ln = 811; goto L_ret; };
@@ -3601,7 +3552,7 @@ static void Mat_RunChol (Mat_CholJob * *j, m9_pool *j_pool, int64_t threads, m9_
   t = INT64_C(1);
   m9t1to = threads;
   if (t <= m9t1to) for (;;) {
-    { void *m9tv = (void *) (*j);
+    { void *m9tv = (void *) ({ __auto_type m9n = ((*j)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 885; goto L_ret; };
     m9_thread_start2 (m9_thr_Mat_CholWorker, (void *) m9tv, j_pool, err);
     if (err->exc) { m9ln = 885; goto L_ret; };
@@ -4272,10 +4223,8 @@ L_ret: ;
 
 static void Mat_Rotation (double gap, double g, double *c, double *s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.Rotation"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double zeta = 0; (void) zeta;
@@ -4299,8 +4248,6 @@ static void Mat_Rotation (double gap, double g, double *c, double *s, m9_state *
   (*s) = ((*c) * t);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -4462,10 +4409,8 @@ L_ret: ;
 
 static double Mat_RowSign (Mat_Matrix * m, int64_t r, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Mat.RowSign"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4502,13 +4447,10 @@ static double Mat_RowSign (Mat_Matrix * m, int64_t r, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) j < (uint64_t) 1) break;
     j += 1;
   } }
-  err->res = m9res;
   m9ret = pick;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

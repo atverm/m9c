@@ -45,29 +45,22 @@ static m9_pool m9mframe = {0};
 
 Palette_Hue Palette_Warmest (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Palette.Warmest"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Palette_Hue m9ret = {0};
-  err->res = m9res;
   m9ret = ((Palette_Hue){ .tag = Palette_Hue_Warm });
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 Palette_Weights Palette_MakeWeights (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Palette.MakeWeights"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Palette_Weights m9ret = {0};
@@ -82,13 +75,10 @@ Palette_Weights Palette_MakeWeights (m9_state *err)
       (wt.w.v[(h).tag]) = m9v;
     }
   } }
-  err->res = m9res;
   m9ret = wt;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

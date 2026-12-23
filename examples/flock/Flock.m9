@@ -1,0 +1,255 @@
+DEFINITION MODULE Flock ;
+
+(* Flock holds the rules one sparrow flies by.  A bird knows its own
+   place and speed, and what it HEARD: the place and speed of the
+   birds in the air around it.  It steers by the seven nearest of
+   them, as starlings in a murmuration do, and it flees the hawk.
+
+   Nothing here knows of tasks, monitors or a server.  FlockServer
+   gives every bird a task of its own and a sky to speak into, and
+   FlockTest holds these rules without either. *)
+
+CONST
+  Wide = 1600 ;                 (* the sky, in units *)
+  High = 900 ;
+  Reach = 50 ;                  (* how far a bird hears: one cell *)
+  Cols = Wide DIV Reach ;
+  Rows = High DIV Reach ;
+  Cells = Cols * Rows ;
+  CellCap = 80 ;                (* birds one cell of air can carry *)
+  EarCap = 9 * CellCap ;        (* a bird hears its cell and the 8 around *)
+  Near = 7 ;                    (* the neighbours it steers by *)
+  MaxBirds = 20000 ;
+
+TYPE
+  Bird = RECORD
+    x, y : F64 ;                (* 0 <= x < Wide, 0 <= y < High *)
+    vx, vy : F64 ;              (* units a tick *)
+    seed : I64 ;                (* the bird's own generator *)
+    female : BOOL ;
+  END ;
+
+  (* Ears is what a bird heard this tick, itself among it. *)
+  Ears = RECORD
+    n : I64 ;
+    x, y, vx, vy : ARRAY EarCap OF F64 ;
+  END ;
+
+PROCEDURE Place (k, birds: I64 ; VAR b: Bird) RAISES ValueRange ;
+  (* Place puts bird k of birds at its start.  The males are the even
+     birds: they start as one flock in the west and fly east.  The
+     females start in the east and fly west. *)
+
+PROCEDURE CellOf (x, y: F64) : I64 RAISES ValueRange ;
+  (* CellOf answers the cell of air a place is in, 0 .. Cells - 1. *)
+
+PROCEDURE Around (cell: I64 ; VAR out: ARRAY 9 OF I64) : I64
+  RAISES IndexError ;
+  (* Around fills out with the cell and the cells that touch it, and
+     answers how many there are: 4 in a corner, 9 inside. *)
+
+PROCEDURE Heard (VAR e: Ears ; x, y, vx, vy: F64) RAISES IndexError ;
+  (* Heard adds one bird to e.  A bird past EarCap is not heard. *)
+
+PROCEDURE Hawk (tick: I64 ; VAR hx, hy: F64) RAISES ValueRange ;
+  (* Hawk answers where the hawk is at a tick.  It circles the sky on
+     a path that does not close for a long time. *)
+
+PROCEDURE Steer (VAR b: Bird ; VAR e: Ears ; hx, hy: F64)
+  RAISES IndexError, ValueRange ;
+  (* Steer moves b by one tick.  It turns toward the centre of its
+     Near nearest neighbours in e, takes on their heading, keeps its
+     distance from the closest, flees the hawk at (hx, hy), turns back
+     from the edge of the sky and drifts toward the roost.  The bird stays inside the sky
+     and its speed stays between MinSpeed and MaxSpeed.  e is read
+     only; it is VAR so that it is not copied. *)
+
+PROCEDURE Speed (RO b: Bird) : F64 RAISES ValueRange ;
+
+END Flock.
+
+IMPLEMENTATION MODULE Flock ;
+
+IMPORT Math ;
+
+CONST
+  MinSpeed = 2.4 ;
+  MaxSpeed = 5.0 ;
+  Apart = 12.5 ;                (* closer than this, a bird gives way *)
+  Fear = 170.0 ;                (* the hawk is seen from here *)
+  Edge = 150.0 ;                (* the sky's edge is felt from here *)
+  ToCentre = 0.010 ;
+  ToHeading = 0.075 ;
+  Away = 1.4 ;
+  Flee = 2.2 ;
+  Back = 0.010 ;
+  Home = 0.0004 ;               (* the roost under the middle of the sky *)
+  Whim = 0.14 ;
+  TwoPi = 6.283185307179586 ;
+
+PROCEDURE Draw (VAR seed: I64 ; n: I64) : I64 =
+  (* Draw answers 0 .. n - 1 from Park and Miller's generator. *)
+BEGIN
+  seed := (seed * 48271) MOD 2147483647 ;
+  RETURN seed MOD n
+END Draw ;
+
+PROCEDURE Place (k, birds: I64 ; VAR b: Bird) RAISES ValueRange =
+VAR r, a, radius : F64 ;
+BEGIN
+  b.seed := k MOD 2147483646 + 1 ;
+  b.female := k MOD 2 = 1 ;
+  (* A flock is a disc that grows with the number of birds in it. *)
+  radius := 6.5 * Math.Sqrt (F64 (birds) / 2.0 + 1.0) ;
+  r := radius * Math.Sqrt (F64 (Draw (b.seed, 10000)) / 10000.0) ;
+  a := TwoPi * F64 (Draw (b.seed, 10000)) / 10000.0 ;
+  IF b.female THEN
+    b.x := 1270.0 + r * Math.Cos (a) ;
+    b.y := 560.0 + r * Math.Sin (a) ;
+    b.vx := -3.4 ;
+    b.vy := -0.5
+  ELSE
+    b.x := 330.0 + r * Math.Cos (a) ;
+    b.y := 340.0 + r * Math.Sin (a) ;
+    b.vx := 3.4 ;
+    b.vy := 0.5
+  END ;
+  b.x := Math.Clamp (b.x, 0.0, F64 (Wide) - 0.01) ;
+  b.y := Math.Clamp (b.y, 0.0, F64 (High) - 0.01)
+END Place ;
+
+PROCEDURE CellOf (x, y: F64) : I64 RAISES ValueRange =
+VAR c, r : I64 ;
+BEGIN
+  c := Math.ClampI64 (Math.Trunc (x) DIV Reach, 0, Cols - 1) ;
+  r := Math.ClampI64 (Math.Trunc (y) DIV Reach, 0, Rows - 1) ;
+  RETURN r * Cols + c
+END CellOf ;
+
+PROCEDURE Around (cell: I64 ; VAR out: ARRAY 9 OF I64) : I64
+  RAISES IndexError =
+VAR c, r, dc, dr, n : I64 ;
+BEGIN
+  c := cell MOD Cols ;
+  r := cell DIV Cols ;
+  n := 0 ;
+  FOR dr := -1 TO 1 DO
+    FOR dc := -1 TO 1 DO
+      IF r + dr >= 0 AND r + dr < Rows AND c + dc >= 0 AND c + dc < Cols THEN
+        out[n] := (r + dr) * Cols + c + dc ;
+        n := n + 1
+      END
+    END
+  END ;
+  RETURN n
+END Around ;
+
+PROCEDURE Heard (VAR e: Ears ; x, y, vx, vy: F64) RAISES IndexError =
+BEGIN
+  IF e.n < EarCap THEN
+    e.x[e.n] := x ;
+    e.y[e.n] := y ;
+    e.vx[e.n] := vx ;
+    e.vy[e.n] := vy ;
+    e.n := e.n + 1
+  END
+END Heard ;
+
+PROCEDURE Hawk (tick: I64 ; VAR hx, hy: F64) RAISES ValueRange =
+VAR t : F64 ;
+BEGIN
+  t := F64 (tick) ;
+  hx := 800.0 + 620.0 * Math.Sin (t * 0.0113) ;
+  hy := 450.0 + 330.0 * Math.Sin (t * 0.0171 + 1.3)
+END Hawk ;
+
+PROCEDURE Speed (RO b: Bird) : F64 RAISES ValueRange =
+BEGIN
+  RETURN Math.Sqrt (b.vx * b.vx + b.vy * b.vy)
+END Speed ;
+
+PROCEDURE Steer (VAR b: Bird ; VAR e: Ears ; hx, hy: F64)
+  RAISES IndexError, ValueRange =
+VAR
+  best : ARRAY Near OF F64 ;    (* squared distances, nearest first *)
+  who : ARRAY Near OF I64 ;
+  nb, i, j, at : I64 ;
+  dx, dy, d2, d, ax, ay, cx, cy, hvx, hvy, v, far : F64 ;
+BEGIN
+  (* The Near nearest of what the bird heard, itself left out. *)
+  nb := 0 ;
+  far := F64 (Reach) * F64 (Reach) ;
+  FOR i := 0 TO e.n - 1 DO
+    dx := e.x[i] - b.x ;
+    dy := e.y[i] - b.y ;
+    d2 := dx * dx + dy * dy ;
+    IF d2 > 1.0E-9 AND d2 <= far AND (nb < Near OR d2 < best[nb - 1]) THEN
+      IF nb < Near THEN nb := nb + 1 END ;
+      at := nb - 1 ;
+      WHILE at > 0 AND best[at - 1] > d2 DO
+        best[at] := best[at - 1] ;
+        who[at] := who[at - 1] ;
+        at := at - 1
+      END ;
+      best[at] := d2 ;
+      who[at] := i
+    END
+  END ;
+  ax := 0.0 ;
+  ay := 0.0 ;
+  IF nb > 0 THEN
+    cx := 0.0 ; cy := 0.0 ; hvx := 0.0 ; hvy := 0.0 ;
+    FOR j := 0 TO nb - 1 DO
+      i := who[j] ;
+      cx := cx + e.x[i] ;
+      cy := cy + e.y[i] ;
+      hvx := hvx + e.vx[i] ;
+      hvy := hvy + e.vy[i] ;
+      IF best[j] < Apart * Apart THEN
+        d := Math.Sqrt (best[j]) ;
+        ax := ax + (b.x - e.x[i]) / d * (Apart - d) / Apart * Away ;
+        ay := ay + (b.y - e.y[i]) / d * (Apart - d) / Apart * Away
+      END
+    END ;
+    ax := ax + (cx / F64 (nb) - b.x) * ToCentre + (hvx / F64 (nb) - b.vx) * ToHeading ;
+    ay := ay + (cy / F64 (nb) - b.y) * ToCentre + (hvy / F64 (nb) - b.vy) * ToHeading
+  END ;
+  (* The hawk. *)
+  dx := b.x - hx ;
+  dy := b.y - hy ;
+  d2 := dx * dx + dy * dy ;
+  IF d2 < Fear * Fear AND d2 > 1.0E-9 THEN
+    d := Math.Sqrt (d2) ;
+    ax := ax + dx / d * (Fear - d) / Fear * Flee ;
+    ay := ay + dy / d * (Fear - d) / Fear * Flee
+  END ;
+  (* The edge of the sky. *)
+  IF b.x < Edge THEN ax := ax + (Edge - b.x) * Back END ;
+  IF b.x > F64 (Wide) - Edge THEN ax := ax - (b.x - (F64 (Wide) - Edge)) * Back END ;
+  IF b.y < Edge THEN ay := ay + (Edge - b.y) * Back END ;
+  IF b.y > F64 (High) - Edge THEN ay := ay - (b.y - (F64 (High) - Edge)) * Back END ;
+  (* The roost: a flock that has left the middle drifts back over it. *)
+  ax := ax + (F64 (Wide) / 2.0 - b.x) * Home ;
+  ay := ay + (F64 (High) / 2.0 - b.y) * Home ;
+  (* A whim of its own, so that no two birds fly as one. *)
+  ax := ax + (F64 (Draw (b.seed, 1000)) / 1000.0 - 0.5) * Whim ;
+  ay := ay + (F64 (Draw (b.seed, 1000)) / 1000.0 - 0.5) * Whim ;
+  b.vx := b.vx + ax ;
+  b.vy := b.vy + ay ;
+  v := Math.Sqrt (b.vx * b.vx + b.vy * b.vy) ;
+  IF v < 1.0E-6 THEN
+    b.vx := MinSpeed ;
+    b.vy := 0.0
+  ELSIF v < MinSpeed THEN
+    b.vx := b.vx / v * MinSpeed ;
+    b.vy := b.vy / v * MinSpeed
+  ELSIF v > MaxSpeed THEN
+    b.vx := b.vx / v * MaxSpeed ;
+    b.vy := b.vy / v * MaxSpeed
+  END ;
+  b.x := Math.Clamp (b.x + b.vx, 0.0, F64 (Wide) - 0.01) ;
+  b.y := Math.Clamp (b.y + b.vy, 0.0, F64 (High) - 0.01)
+END Steer ;
+
+BEGIN
+END Flock.

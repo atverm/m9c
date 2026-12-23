@@ -1444,8 +1444,9 @@ BEGIN
   Check ('nc_inq_attlen',
     I64 (NcInqAttLen (C.Int (f.ncid), C.Int (varid), ADR (nb),
                       ADR (n)))) ;
+  (* Size the buffer by the length netCDF stated.  A CF file carries
+     text attributes past 18,000 octets, and a fixed cap refused them. *)
   len := I64 (n[0]) ;
-  IF len > MaxAtt THEN RAISE ValueRange END ;
   buf := NEW (scratch, BYTE, len + 1) ;
   Check ('nc_get_att_text',
     I64 (NcGetAttText (C.Int (f.ncid), C.Int (varid), ADR (nb),
@@ -1512,8 +1513,11 @@ BEGIN
   Check ('nc_get_att_string',
     I64 (NcGetAttString (C.Int (f.ncid), C.Int (varid), ADR (nb),
                          ADR (ptrs)))) ;
-  buf := NEW (scratch, BYTE, MaxAtt) ;
-  got := I64 (CStrCopy (ptrs[0], ADR (buf), C.SSizeT (MaxAtt))) ;
+  (* Size the buffer by the string itself: nc_inq_att counts an
+     NC_STRING attribute in strings, not octets.  CLen answers 0 for
+     a NULL string, and CStrCopy answers -1 for it, which refuses. *)
+  buf := NEW (scratch, BYTE, I64 (CLen (ptrs[0])) + 1) ;
+  got := I64 (CStrCopy (ptrs[0], ADR (buf), C.SSizeT (LEN (buf)))) ;
   Check ('nc_free_string',
     I64 (NcFreeString (C.SizeT (len), ADR (ptrs)))) ;
   IF got < 0 THEN RAISE ValueRange END ;

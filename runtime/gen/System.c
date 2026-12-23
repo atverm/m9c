@@ -339,17 +339,13 @@ L_ret: ;
 
 void System_ReleaseKept (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "System.ReleaseKept"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_release_kept ();
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -1162,21 +1158,16 @@ L_ret: ;
 
 static bool System_IsOption (m9_sl_UTF8 a, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "System.IsOption"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((Text_BLen (a, err) > INT64_C(1)) && Text_BIs (a, INT64_C(0), 45u, err));
   if (err->exc) { m9ln = 456; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1220,10 +1211,8 @@ L_ret: ;
 
 static bool System_HasMagic (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "System.HasMagic"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1231,18 +1220,14 @@ static bool System_HasMagic (m9_sl_UTF8 s, m9_state *err)
   { __typeof__(s) m9t1s = s;
   for (int64_t m9t1i = 0; m9t1i < m9t1s.len; ) { c = m9_utf_next (m9t1s, &m9t1i);
     if ((((c == 42u) || (c == 63u)) || (c == 91u))) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     }
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1380,10 +1365,8 @@ L_ret: ;
 
 static bool System_Fits (m9_sl_UTF8 piece, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "System.Fits"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1393,19 +1376,15 @@ static bool System_Fits (m9_sl_UTF8 piece, m9_sl_UTF8 name, m9_state *err)
     bool m9t2 = ((Text_BLen (piece, err) == INT64_C(0)) || (!Text_BIs (piece, INT64_C(0), 46u, err)));
     if (err->exc) { m9ln = 584; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
   }
-  err->res = m9res;
   m9ret = Text_MatchUtf (piece, name, err);
   if (err->exc) { m9ln = 586; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1552,10 +1531,8 @@ L_ret: ;
 
 static bool System_Before (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "System.Before"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1581,28 +1558,23 @@ static bool System_Before (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
     bool m9t3 = (Text_BAt (a, i, err) < Text_BAt (b, i, err));
     if (err->exc) { m9ln = 636; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     }
     bool m9t4 = (Text_BAt (a, i, err) > Text_BAt (b, i, err));
     if (err->exc) { m9ln = 637; goto L_ret; };
     if (m9t4) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = (Text_BLen (a, err) < Text_BLen (b, err));
   if (err->exc) { m9ln = 639; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

@@ -459,6 +459,119 @@ PROCEDURE FilterBy (VAR pool: POOL ; KEPT f: PTR Fr ; RO cols: SLICE OF STR ;
      computed here.  It is polars' filter over an expression, where a
      null is not a yes. *)
 
+(* ---- conditions: rows by value range and by time ----
+
+   (2026-12-23, docs/frame-filter-plan.md.)  A Cond tests one column's
+   value in a row.  It is built by its constructor and judged by Mask,
+   Where and TsWhere:
+
+     hot := Frame.Where (pool, f, [Frame.Between ('TA', 20.0, 35.0),
+                                   Frame.NotMissing ('NEE')]) ;
+
+   A condition holds when the row has a value in the column and the
+   value passes.  A missing value passes none, as a null is not a yes
+   in polars, and in a real column a NaN is missing.  A real bound
+   applies to every numeric column, the value compared as F64.  An I64
+   bound (the forms ending in I) compares an integer column exactly,
+   past 2^53 too, and a real column as F64.  IsIn and StrEquals test a
+   Strs column; Missing and NotMissing any column, and a Bools column
+   is never missing.  A column of another kind is WrongType and a
+   column the frame does not have is Unknown, when the condition is
+   judged.  For OR and NOT, a condition is made a mask (Mask) and the
+   masks combined (And, Or, Not) and handed to Filter.  The oracle is
+   polars, in corpus/FrameTest.m9. *)
+
+TYPE
+  Cond = RECORD
+    kind : I64 ;               (* which test *)
+    col : STR ;
+    lo, hi : F64 ;             (* real bounds *)
+    ilo, ihi : I64 ;           (* integer bounds *)
+    hasLo, hasHi : BOOL ;      (* a bound is there *)
+    loIn, hiIn : BOOL ;        (* a bound is included *)
+    set : SLICE OF STR ;       (* IsIn's and StrEquals' strings *)
+  END ;
+    (* A Cond is made by the constructors below.  Nothing outside this
+       module reads its fields. *)
+
+PROCEDURE Between (RO col: STR ; lo, hi: F64) : Cond ;
+  (* Between holds for lo <= v <= hi: both ends included, as in
+     polars' is_between. *)
+PROCEDURE Above (RO col: STR ; x: F64) : Cond ;
+  (* Above holds for v > x. *)
+PROCEDURE AtLeast (RO col: STR ; x: F64) : Cond ;
+  (* AtLeast holds for v >= x. *)
+PROCEDURE Below (RO col: STR ; x: F64) : Cond ;
+  (* Below holds for v < x. *)
+PROCEDURE AtMost (RO col: STR ; x: F64) : Cond ;
+  (* AtMost holds for v <= x. *)
+PROCEDURE Equals (RO col: STR ; x: F64) : Cond ;
+  (* Equals holds for v = x. *)
+
+PROCEDURE BetweenI (RO col: STR ; lo, hi: I64) : Cond ;
+PROCEDURE AboveI (RO col: STR ; x: I64) : Cond ;
+PROCEDURE AtLeastI (RO col: STR ; x: I64) : Cond ;
+PROCEDURE BelowI (RO col: STR ; x: I64) : Cond ;
+PROCEDURE AtMostI (RO col: STR ; x: I64) : Cond ;
+PROCEDURE EqualsI (RO col: STR ; x: I64) : Cond ;
+  (* The I forms are the real ones with I64 bounds. *)
+
+PROCEDURE IsIn (RO col: STR ; RO set: SLICE OF STR) : Cond ;
+  (* IsIn holds when a Strs value is one of set, compared as text:
+     polars' is_in.  The condition views set, so it lives no longer
+     than set does. *)
+PROCEDURE StrEquals (RO col: STR ; RO s: STR) : Cond ;
+  (* StrEquals holds when a Strs value is s. *)
+PROCEDURE Missing (RO col: STR) : Cond ;
+  (* Missing holds when the row has no value in the column: polars'
+     is_null. *)
+PROCEDURE NotMissing (RO col: STR) : Cond ;
+  (* NotMissing holds when it has one: polars' is_not_null. *)
+
+PROCEDURE Mask (f: PTR Fr ; RO c: Cond) : SLICE OF BOOL
+  RAISES Unknown, WrongType, IndexError ;
+  (* Mask answers, for every row, whether c holds there. *)
+PROCEDURE And (RO a, b: SLICE OF BOOL) : SLICE OF BOOL
+  RAISES Faults.SizeError ;
+PROCEDURE Or (RO a, b: SLICE OF BOOL) : SLICE OF BOOL
+  RAISES Faults.SizeError ;
+  (* And and Or combine two masks of one length, row by row; masks of
+     two lengths are Faults.SizeError. *)
+PROCEDURE Not (RO a: SLICE OF BOOL) : SLICE OF BOOL ;
+  (* Not answers the mask turned over, row by row.  A row whose value
+     was missing did not pass the condition, so Not keeps it, where
+     polars' ~ drops a null.  For polars' answer, And the result with
+     Mask (f, NotMissing (col)). *)
+
+PROCEDURE Where (VAR pool: POOL ; KEPT f: PTR Fr ; RO conds: SLICE OF Cond)
+  : PTR Fr IN pool
+  RAISES Unknown, WrongType, Duplicate, Faults.SizeError, IndexError ;
+  (* Where answers the rows of f for which every condition holds, in
+     their order: polars' filter over the conditions joined with &.  No
+     condition keeps every row. *)
+
+PROCEDURE TsWindow (VAR pool: POOL ; KEPT ts: PTR Ts ; from, to: I64)
+  : PTR Ts IN pool
+  RAISES IndexError, Faults.SizeError, Duplicate ;
+  (* TsWindow answers the rows of ts stamped from <= t < to, epoch
+     seconds, with their time axis, resolution, convention and
+     description.  The end is left out, so consecutive windows tile
+     the axis with no row twice.  A window with no stamp in it answers
+     a frame of no rows.  The axis is sorted, so the rows are found by
+     binary search. *)
+PROCEDURE TsWindowIso (VAR pool: POOL ; KEPT ts: PTR Ts ; RO from, to: STR)
+  : PTR Ts IN pool
+  RAISES ValueRange, IndexError, Faults.SizeError, Duplicate ;
+  (* TsWindowIso is TsWindow with the ends as RFC 3339 text,
+     '2025-06-01T00:00:00Z', read by Time.ParseRfc3339.  Text it
+     refuses is ValueRange.  A fraction of a second is honoured: from
+     .5 keeps the stamps from the next whole second on. *)
+PROCEDURE TsWhere (VAR pool: POOL ; KEPT ts: PTR Ts ; RO conds: SLICE OF Cond)
+  : PTR Ts IN pool
+  RAISES Unknown, WrongType, Duplicate, Faults.SizeError, IndexError ;
+  (* TsWhere is Where on a timeseries frame, answering one: the rows
+     kept bring their stamps along. *)
+
 END Frame.
 
 
@@ -3023,5 +3136,375 @@ BEGIN
   END ;
   RETURN Filter (pool, f, mask)
 END FilterBy ;
+
+(* ---- conditions: rows by value range and by time ---- *)
+
+CONST
+  CReal = 0 ;                  (* a real bound *)
+  CInt = 1 ;                   (* an integer bound *)
+  CSet = 2 ;                   (* IsIn, StrEquals *)
+  CMiss = 3 ;                  (* Missing *)
+  CLive = 4 ;                  (* NotMissing *)
+
+(* Bound answers a condition of kind CReal or CInt over col with no
+   bound yet. *)
+PROCEDURE Bound (RO col: STR ; kind: I64) : Cond =
+VAR c : Cond ;
+BEGIN
+  c.kind := kind ;
+  c.col := col ;
+  c.set := NEW (STR, 0) ;
+  RETURN c
+END Bound ;
+
+PROCEDURE RealCond (RO col: STR ; hasLo: BOOL ; lo: F64 ; loIn: BOOL ;
+                    hasHi: BOOL ; hi: F64 ; hiIn: BOOL) : Cond =
+VAR c : Cond ;
+BEGIN
+  c := Bound (col, CReal) ;
+  c.hasLo := hasLo ;
+  c.lo := lo ;
+  c.loIn := loIn ;
+  c.hasHi := hasHi ;
+  c.hi := hi ;
+  c.hiIn := hiIn ;
+  RETURN c
+END RealCond ;
+
+PROCEDURE IntCond (RO col: STR ; hasLo: BOOL ; lo: I64 ; loIn: BOOL ;
+                   hasHi: BOOL ; hi: I64 ; hiIn: BOOL) : Cond =
+VAR c : Cond ;
+BEGIN
+  c := Bound (col, CInt) ;
+  c.hasLo := hasLo ;
+  c.ilo := lo ;
+  c.loIn := loIn ;
+  c.hasHi := hasHi ;
+  c.ihi := hi ;
+  c.hiIn := hiIn ;
+  RETURN c
+END IntCond ;
+
+PROCEDURE Between (RO col: STR ; lo, hi: F64) : Cond =
+BEGIN
+  RETURN RealCond (col, TRUE, lo, TRUE, TRUE, hi, TRUE)
+END Between ;
+
+PROCEDURE Above (RO col: STR ; x: F64) : Cond =
+BEGIN
+  RETURN RealCond (col, TRUE, x, FALSE, FALSE, 0.0, FALSE)
+END Above ;
+
+PROCEDURE AtLeast (RO col: STR ; x: F64) : Cond =
+BEGIN
+  RETURN RealCond (col, TRUE, x, TRUE, FALSE, 0.0, FALSE)
+END AtLeast ;
+
+PROCEDURE Below (RO col: STR ; x: F64) : Cond =
+BEGIN
+  RETURN RealCond (col, FALSE, 0.0, FALSE, TRUE, x, FALSE)
+END Below ;
+
+PROCEDURE AtMost (RO col: STR ; x: F64) : Cond =
+BEGIN
+  RETURN RealCond (col, FALSE, 0.0, FALSE, TRUE, x, TRUE)
+END AtMost ;
+
+PROCEDURE Equals (RO col: STR ; x: F64) : Cond =
+BEGIN
+  RETURN RealCond (col, TRUE, x, TRUE, TRUE, x, TRUE)
+END Equals ;
+
+PROCEDURE BetweenI (RO col: STR ; lo, hi: I64) : Cond =
+BEGIN
+  RETURN IntCond (col, TRUE, lo, TRUE, TRUE, hi, TRUE)
+END BetweenI ;
+
+PROCEDURE AboveI (RO col: STR ; x: I64) : Cond =
+BEGIN
+  RETURN IntCond (col, TRUE, x, FALSE, FALSE, 0, FALSE)
+END AboveI ;
+
+PROCEDURE AtLeastI (RO col: STR ; x: I64) : Cond =
+BEGIN
+  RETURN IntCond (col, TRUE, x, TRUE, FALSE, 0, FALSE)
+END AtLeastI ;
+
+PROCEDURE BelowI (RO col: STR ; x: I64) : Cond =
+BEGIN
+  RETURN IntCond (col, FALSE, 0, FALSE, TRUE, x, FALSE)
+END BelowI ;
+
+PROCEDURE AtMostI (RO col: STR ; x: I64) : Cond =
+BEGIN
+  RETURN IntCond (col, FALSE, 0, FALSE, TRUE, x, TRUE)
+END AtMostI ;
+
+PROCEDURE EqualsI (RO col: STR ; x: I64) : Cond =
+BEGIN
+  RETURN IntCond (col, TRUE, x, TRUE, TRUE, x, TRUE)
+END EqualsI ;
+
+PROCEDURE IsIn (RO col: STR ; RO set: SLICE OF STR) : Cond =
+VAR c : Cond ;
+BEGIN
+  c := Bound (col, CSet) ;
+  c.set := set ;
+  RETURN c
+END IsIn ;
+
+PROCEDURE StrEquals (RO col: STR ; RO s: STR) : Cond =
+VAR c : Cond ;
+BEGIN
+  c := Bound (col, CSet) ;
+  c.set := NEW (STR, 1) ;
+  c.set[0] := s ;
+  RETURN c
+END StrEquals ;
+
+PROCEDURE Missing (RO col: STR) : Cond =
+BEGIN
+  RETURN Bound (col, CMiss)
+END Missing ;
+
+PROCEDURE NotMissing (RO col: STR) : Cond =
+BEGIN
+  RETURN Bound (col, CLive)
+END NotMissing ;
+
+(* InReal says whether v lies inside c's real bounds. *)
+PROCEDURE InReal (RO c: Cond ; v: F64) : BOOL =
+BEGIN
+  IF c.hasLo THEN
+    IF c.loIn THEN
+      IF v < c.lo THEN RETURN FALSE END
+    ELSIF v <= c.lo THEN
+      RETURN FALSE
+    END
+  END ;
+  IF c.hasHi THEN
+    IF c.hiIn THEN
+      IF v > c.hi THEN RETURN FALSE END
+    ELSIF v >= c.hi THEN
+      RETURN FALSE
+    END
+  END ;
+  RETURN TRUE
+END InReal ;
+
+(* InInt says whether v lies inside c's integer bounds, exactly. *)
+PROCEDURE InInt (RO c: Cond ; v: I64) : BOOL =
+BEGIN
+  IF c.hasLo THEN
+    IF c.loIn THEN
+      IF v < c.ilo THEN RETURN FALSE END
+    ELSIF v <= c.ilo THEN
+      RETURN FALSE
+    END
+  END ;
+  IF c.hasHi THEN
+    IF c.hiIn THEN
+      IF v > c.ihi THEN RETURN FALSE END
+    ELSIF v >= c.ihi THEN
+      RETURN FALSE
+    END
+  END ;
+  RETURN TRUE
+END InInt ;
+
+(* AsRealBounds answers c's integer bounds as real ones, for a real
+   column. *)
+PROCEDURE AsRealBounds (RO c: Cond) : Cond =
+VAR r : Cond ;
+BEGIN
+  r := c ;
+  r.kind := CReal ;
+  r.lo := F64 (c.ilo) ;
+  r.hi := F64 (c.ihi) ;
+  RETURN r
+END AsRealBounds ;
+
+PROCEDURE Mask (f: PTR Fr ; RO c: Cond) : SLICE OF BOOL
+  RAISES Unknown, WrongType, IndexError =
+VAR
+  scratch : POOL ;
+  k : Keys ;
+  m : SLICE OF BOOL ;
+  rc : Cond ;
+  i, j : I64 ;
+BEGIN
+  k := KeysOf (scratch, f, c.col) ;
+  m := NEW (BOOL, f.rows) ;
+  CASE c.kind OF
+  | CMiss :
+      FOR i := 0 TO f.rows - 1 DO m[i] := NOT k.live[i] END
+  | CLive :
+      FOR i := 0 TO f.rows - 1 DO m[i] := k.live[i] END
+  | CSet :
+      IF k.family # KeyStr THEN RAISE WrongType (c.col) END ;
+      FOR i := 0 TO f.rows - 1 DO
+        IF k.live[i] THEN
+          FOR j := 0 TO LEN (c.set) - 1 DO
+            IF Text.Eq (k.s[i], c.set[j]) THEN m[i] := TRUE END
+          END
+        END
+      END
+  | CReal, CInt :
+      IF k.family = KeyStr OR k.family = KeyBool THEN RAISE WrongType (c.col) END ;
+      rc := c ;
+      IF c.kind = CInt THEN rc := AsRealBounds (c) END ;
+      FOR i := 0 TO f.rows - 1 DO
+        IF k.live[i] THEN
+          IF k.family = KeyReal THEN
+            m[i] := InReal (rc, k.f[i])
+          ELSIF c.kind = CInt THEN
+            m[i] := InInt (c, k.i[i])
+          ELSE
+            m[i] := InReal (rc, F64 (k.i[i]))
+          END
+        END
+      END
+  ELSE
+    RAISE WrongType (c.col)
+  END ;
+  RETURN m
+END Mask ;
+
+PROCEDURE And (RO a, b: SLICE OF BOOL) : SLICE OF BOOL
+  RAISES Faults.SizeError =
+VAR
+  m : SLICE OF BOOL ;
+  i : I64 ;
+BEGIN
+  IF LEN (a) # LEN (b) THEN RAISE Faults.SizeError (LEN (b), LEN (a)) END ;
+  m := NEW (BOOL, LEN (a)) ;
+  FOR i := 0 TO LEN (a) - 1 DO m[i] := a[i] AND b[i] END ;
+  RETURN m
+END And ;
+
+PROCEDURE Or (RO a, b: SLICE OF BOOL) : SLICE OF BOOL
+  RAISES Faults.SizeError =
+VAR
+  m : SLICE OF BOOL ;
+  i : I64 ;
+BEGIN
+  IF LEN (a) # LEN (b) THEN RAISE Faults.SizeError (LEN (b), LEN (a)) END ;
+  m := NEW (BOOL, LEN (a)) ;
+  FOR i := 0 TO LEN (a) - 1 DO m[i] := a[i] OR b[i] END ;
+  RETURN m
+END Or ;
+
+PROCEDURE Not (RO a: SLICE OF BOOL) : SLICE OF BOOL =
+VAR
+  m : SLICE OF BOOL ;
+  i : I64 ;
+BEGIN
+  m := NEW (BOOL, LEN (a)) ;
+  FOR i := 0 TO LEN (a) - 1 DO m[i] := NOT a[i] END ;
+  RETURN m
+END Not ;
+
+(* AllOf answers the mask of the rows for which every condition
+   holds. *)
+PROCEDURE AllOf (f: PTR Fr ; RO conds: SLICE OF Cond) : SLICE OF BOOL
+  RAISES Unknown, WrongType, IndexError =
+VAR
+  m, c : SLICE OF BOOL ;
+  i, j : I64 ;
+BEGIN
+  m := NEW (BOOL, f.rows) ;
+  FOR i := 0 TO f.rows - 1 DO m[i] := TRUE END ;
+  FOR j := 0 TO LEN (conds) - 1 DO
+    c := Mask (f, conds[j]) ;
+    FOR i := 0 TO f.rows - 1 DO m[i] := m[i] AND c[i] END
+  END ;
+  RETURN m
+END AllOf ;
+
+PROCEDURE Where (VAR pool: POOL ; KEPT f: PTR Fr ; RO conds: SLICE OF Cond)
+  : PTR Fr IN pool
+  RAISES Unknown, WrongType, Duplicate, Faults.SizeError, IndexError =
+BEGIN
+  RETURN Filter (pool, f, AllOf (f, conds))
+END Where ;
+
+(* TsRows answers the rows of ts named in rows, ascending, with their
+   stamps, as a timeseries frame of ts's resolution, convention and
+   description. *)
+PROCEDURE TsRows (VAR pool: POOL ; KEPT ts: PTR Ts ; RO rows: SLICE OF I64)
+  : PTR Ts IN pool
+  RAISES IndexError, Faults.SizeError, Duplicate =
+VAR
+  r : PTR Ts IN pool ;
+  i : I64 ;
+BEGIN
+  r := NEW (pool, Ts) ;
+  r.f := Take (pool, ts.f, rows) ;
+  r.time := NEW (pool, I64, LEN (rows)) ;
+  FOR i := 0 TO LEN (rows) - 1 DO r.time[i] := ts.time[rows[i]] END ;
+  r.res := ts.res ;
+  r.conv := ts.conv ;
+  r.descr := Copy (pool, ts.descr) ;
+  RETURN r
+END TsRows ;
+
+PROCEDURE TsWindow (VAR pool: POOL ; KEPT ts: PTR Ts ; from, to: I64)
+  : PTR Ts IN pool
+  RAISES IndexError, Faults.SizeError, Duplicate =
+VAR
+  rows : SLICE OF I64 ;
+  lo, hi, i : I64 ;
+BEGIN
+  lo := Sort.LowerI64 (ts.time, from) ;
+  hi := Sort.LowerI64 (ts.time, to) ;
+  IF hi < lo THEN hi := lo END ;
+  rows := NEW (I64, hi - lo) ;
+  FOR i := lo TO hi - 1 DO rows[i - lo] := i END ;
+  RETURN TsRows (pool, ts, rows)
+END TsWindow ;
+
+(* FirstSecond answers the first whole second at or after the instant
+   s names. *)
+PROCEDURE FirstSecond (RO s: STR) : I64 RAISES ValueRange =
+VAR t : Time.Nanos ;
+BEGIN
+  t := Time.ParseRfc3339 (s) ;
+  IF t.nanos > 0 THEN RETURN t.secs + 1 END ;
+  RETURN t.secs
+END FirstSecond ;
+
+PROCEDURE TsWindowIso (VAR pool: POOL ; KEPT ts: PTR Ts ; RO from, to: STR)
+  : PTR Ts IN pool
+  RAISES ValueRange, IndexError, Faults.SizeError, Duplicate =
+BEGIN
+  (* A stamp t is a whole second, so t >= from is t >= the first whole
+     second at or after from, and t < to is t < the first whole second
+     at or after to. *)
+  RETURN TsWindow (pool, ts, FirstSecond (from), FirstSecond (to))
+END TsWindowIso ;
+
+PROCEDURE TsWhere (VAR pool: POOL ; KEPT ts: PTR Ts ; RO conds: SLICE OF Cond)
+  : PTR Ts IN pool
+  RAISES Unknown, WrongType, Duplicate, Faults.SizeError, IndexError =
+VAR
+  m : SLICE OF BOOL ;
+  rows : SLICE OF I64 ;
+  i, n : I64 ;
+BEGIN
+  m := AllOf (ts.f, conds) ;
+  n := 0 ;
+  FOR i := 0 TO LEN (m) - 1 DO
+    IF m[i] THEN n := n + 1 END
+  END ;
+  rows := NEW (I64, n) ;
+  n := 0 ;
+  FOR i := 0 TO LEN (m) - 1 DO
+    IF m[i] THEN
+      rows[n] := i ;
+      n := n + 1
+    END
+  END ;
+  RETURN TsRows (pool, ts, rows)
+END TsWhere ;
 
 END Frame.

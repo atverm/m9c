@@ -1,0 +1,54 @@
+MODULE GfThreadZeroArg ;
+
+(* WANT: copy IndexError -1 0, thread IndexError -1 0, field IndexError -1 0 *)
+
+(* A zero pointer read out of an element is tested where it is read:
+   copied, or handed to a THREAD, it raises IndexError (-1, 0) before
+   anything goes through it.  The THREAD form passed the NULL on, and
+   the thread wrote through it (soundfuzz, GfThreadForeignArg with its
+   NEW line deleted, 2026-12-18). *)
+IMPORT Io, Fmt, Time ;
+TYPE
+  Worker = RECORD n : I64 END [SHARABLE] ;
+  WorkerP = PTR Worker ;
+  Holder = RECORD w : WorkerP END ;
+VAR
+  mpool : POOL ;
+  ws : SLICE OF WorkerP ;
+  p : WorkerP ;
+  said : STR ;
+  h : Holder ;
+
+PROCEDURE Work (VAR w: Worker) =
+BEGIN
+  w.n := 1
+END Work ;
+
+BEGIN
+  ws := NEW (mpool, WorkerP, 1) ;
+  said := 'copy none' ;
+  BEGIN
+    p := ws[0]
+  EXCEPT
+  | IndexError (i, n) : said := 'copy IndexError ' + Fmt.I64Str (i) + ' ' + Fmt.I64Str (n)
+  END ;
+  BEGIN
+    THREAD (Work, ws[0]) ;
+    said := said + ', thread started'
+  EXCEPT
+  | IndexError (i, n) : said := said + ', thread IndexError ' + Fmt.I64Str (i) + ' ' + Fmt.I64Str (n)
+  END ;
+  (* a field: no bounds test raises here, so the zero test alone must
+     keep the thread from starting *)
+  BEGIN
+    THREAD (Work, h.w) ;
+    said := said + ', field started'
+  EXCEPT
+  | IndexError (i, n) : said := said + ', field IndexError ' + Fmt.I64Str (i) + ' ' + Fmt.I64Str (n)
+  END ;
+  (* A thread started on NULL would fault within microseconds; the
+     pause lets it, so a missing test is seen here and not only by a
+     sanitizer. *)
+  Time.Sleep (200) ;
+  Io.WriteLine (said)
+END GfThreadZeroArg.

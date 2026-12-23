@@ -1,24 +1,37 @@
-(* EXPECT: a slice written in brackets holds strings, numbers, characters or booleans, not m.Row *)
+(* EXPECT: a slice written in brackets holds strings, numbers, characters, booleans or records that hold no pointer, not m.Ref *)
 (* A slice in brackets holds values with no owner to follow: strings,
-   numbers, characters and booleans.  A slice of records or pointers
-   is filled from NEW, where each element has a name. *)
+   numbers, characters, booleans, and records that hold no pointer
+   (2026-12-23).  A slice of records that hold a pointer is filled
+   from NEW, where each element has a name. *)
 MODULE m ;
-TYPE Row = RECORD a : I64 END ;
+TYPE
+  Row = RECORD a : I64 ; name : STR END ;
+  Cell = RECORD v : I64 END ;
+  Ref = RECORD c : PTR Cell END ;
 PROCEDURE Count (RO v: SLICE OF Row) : I64 =
 BEGIN
   RETURN LEN (v)
 END Count ;
-PROCEDURE Fine () : I64 RAISES IndexError =
-VAR v : SLICE OF Row ;
+PROCEDURE CountRefs (RO v: SLICE OF Ref) : I64 =
 BEGIN
-  v := NEW (Row, 2) ;
-  v[0] := Row (1) ;
-  v[1] := Row (2) ;
-  RETURN Count (v)
+  RETURN LEN (v)
+END CountRefs ;
+PROCEDURE Values () : I64 =
+BEGIN
+  RETURN Count ([Row (1, 'one'), Row (2, 'two')])
+END Values ;
+PROCEDURE Fine () : I64 RAISES IndexError =
+VAR v : SLICE OF Ref ;
+BEGIN
+  v := NEW (Ref, 1) ;
+  v[0].c := NEW (Cell) ;
+  RETURN CountRefs (v)
 END Fine ;
 PROCEDURE Bad () : I64 =
+VAR c : PTR Cell ;
 BEGIN
-  RETURN Count ([Row (1), Row (2)])
+  c := NEW (Cell) ;
+  RETURN CountRefs ([Ref (c)])
 END Bad ;
 BEGIN
 END m.

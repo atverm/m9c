@@ -912,41 +912,31 @@ L_ret: ;
 
 static uint32_t Doc_HexDigit (int64_t v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Doc.HexDigit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   uint32_t m9ret = 0;
-  err->res = m9res;
   m9ret = Text_CpAt (((m9_sl_UTF8){ (uint8_t *) m9s43, 16 }), v, err);
   if (err->exc) { m9ln = 249; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Doc_B (m9_sl_UTF8 u, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Doc.B"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = (int64_t)(Text_BAt (u, i, err));
   if (err->exc) { m9ln = 257; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1367,10 +1357,8 @@ L_ret: ;
 
 static int64_t Doc_FieldAt (Doc_Anchor *a, int64_t line, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Doc.FieldAt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1381,7 +1369,6 @@ static int64_t Doc_FieldAt (Doc_Anchor *a, int64_t line, m9_state *err)
     k = m9v;
   }
   if ((((*a).fieldLines).len == INT64_C(0))) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 415; goto L_ret; };
     goto L_ret;
@@ -1389,7 +1376,6 @@ static int64_t Doc_FieldAt (Doc_Anchor *a, int64_t line, m9_state *err)
   bool m9t1 = ((line < (*(int64_t *) m9_at ((*a).fieldLines.p, INT64_C(0), (*a).fieldLines.len, sizeof (int64_t), err))) || (line > (*(int64_t *) m9_at ((*a).fieldLines.p, m9_sub_i64 (((*a).fieldLines).len, INT64_C(1), err), (*a).fieldLines.len, sizeof (int64_t), err))));
   if (err->exc) { m9ln = 416; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 416; goto L_ret; };
     goto L_ret;
@@ -1407,13 +1393,10 @@ static int64_t Doc_FieldAt (Doc_Anchor *a, int64_t line, m9_state *err)
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = k;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1796,20 +1779,15 @@ L_ret: ;
 
 static bool Doc_IsDecl (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Doc.IsDecl"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((((k == Ast_NProcDecl) || (k == Ast_NTypeDecl)) || (k == Ast_NConstDecl)) || (k == Ast_NVarDecl)) || (k == Ast_NExcDecl));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2043,10 +2021,8 @@ L_ret: ;
 
 static int64_t Doc_Owner (m9_sl_Doc_Anchor anch, int64_t nanch, int64_t line, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Doc.Owner"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2069,13 +2045,10 @@ static int64_t Doc_Owner (m9_sl_Doc_Anchor anch, int64_t nanch, int64_t line, m9
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = best;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2207,10 +2180,8 @@ L_ret: ;
 
 static bool Doc_IsIdentList (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Doc.IsIdentList"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -2222,7 +2193,6 @@ static bool Doc_IsIdentList (m9_sl_UTF8 s, m9_state *err)
     n = m9v;
   }
   if ((n == INT64_C(0))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -2236,7 +2206,6 @@ static bool Doc_IsIdentList (m9_sl_UTF8 s, m9_state *err)
       bool m9t2 = (!(((((Doc_B (s, i, err) >= (int64_t)(65u)) && (Doc_B (s, i, err) <= (int64_t)(90u)))) || (((Doc_B (s, i, err) >= (int64_t)(97u)) && (Doc_B (s, i, err) <= (int64_t)(122u)))))));
       if (err->exc) { m9ln = 745; goto L_ret; };
       if (m9t2) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
       }
@@ -2258,7 +2227,6 @@ static bool Doc_IsIdentList (m9_sl_UTF8 s, m9_state *err)
           bool m9t6 = (Doc_B (s, m9a60, err) != (int64_t)(44u));
           if (err->exc) { m9ln = 754; goto L_ret; };
           if (m9t6) {
-            err->res = m9res;
             m9ret = false;
             goto L_ret;
           } }
@@ -2267,20 +2235,16 @@ static bool Doc_IsIdentList (m9_sl_UTF8 s, m9_state *err)
       bool m9t7 = (!((((((Doc_B (s, i, err) >= (int64_t)(65u)) && (Doc_B (s, i, err) <= (int64_t)(90u)))) || (((Doc_B (s, i, err) >= (int64_t)(97u)) && (Doc_B (s, i, err) <= (int64_t)(122u))))) || (((Doc_B (s, i, err) >= (int64_t)(48u)) && (Doc_B (s, i, err) <= (int64_t)(57u)))))));
       if (err->exc) { m9ln = 754; goto L_ret; };
       if (m9t7) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
     } } } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = (!fresh);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2504,10 +2468,8 @@ L_ret: ;
 
 static int64_t Doc_CountWords (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Doc.CountWords"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2542,13 +2504,10 @@ static int64_t Doc_CountWords (m9_sl_UTF8 s, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2832,10 +2791,8 @@ L_ret: ;
 
 static int64_t Doc_UpTo (Ast_Node * root, int64_t u, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Doc.UpTo"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2860,13 +2817,10 @@ static int64_t Doc_UpTo (Ast_Node * root, int64_t u, m9_state *err)
   if ((upTo == INT64_C(0))) {
     upTo = INT64_C(1000000000);
   }
-  err->res = m9res;
   m9ret = upTo;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

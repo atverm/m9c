@@ -516,17 +516,14 @@ L_ret: ;
 
 bool Hash_Equal (m9_sl_BYTE a, m9_sl_BYTE b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Hash.Equal"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   int64_t diff = 0; (void) diff;
   int64_t i = 0; (void) i;
   if (((a).len != (b).len)) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -552,13 +549,10 @@ bool Hash_Equal (m9_sl_BYTE a, m9_sl_BYTE b, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = (diff == INT64_C(0));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

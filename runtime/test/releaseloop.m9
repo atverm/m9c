@@ -9,10 +9,14 @@ MODULE ReleaseLoop ;
    `+` in the IF's condition costs the arena one line's worth however
    many turns run.
 
-   Two shapes, chosen by the second argument:
+   Three shapes, chosen by the second argument:
      release  the comparison in the condition -- released each turn
      sink     the same string assigned to a local first -- a SINK, so
               frame-lived, and the arena grows with the turns
+     word     release's loop with a literal of three characters, which
+              is a UTF where one character is not: released too
+              (2026-12-23; the release had missed every UTF `+' since
+              the UTF switch)
    The gate runs each at N and at 4N and reads the two numbers printed:
    the arena capacity live at the end of the loop (System.PoolBytes,
    measured INSIDE the procedure whose frame holds it) and the process's
@@ -26,21 +30,25 @@ IMPORT System ;
 
 CONST Ids = 50 ;
 
-PROCEDURE Run (rows: I64 ; sink: BOOL) : I64 RAISES ValueRange, IndexError =
+PROCEDURE Run (rows: I64 ; sink, word: BOOL) : I64 RAISES ValueRange, IndexError =
 VAR
   pool : POOL ;
-  ids : SLICE OF STR ;
+  ids, words : SLICE OF STR ;
   s : STR ;
   i, j, hits : I64 ;
 BEGIN
   ids := NEW (pool, STR, Ids) ;
+  words := NEW (pool, STR, Ids) ;
   FOR j := 0 TO Ids - 1 DO ids[j] := Text.Keep (pool, '<' + Fmt.I64Str (j) + '>') END ;
+  FOR j := 0 TO Ids - 1 DO words[j] := Text.Keep (pool, 'id-' + Fmt.I64Str (j)) END ;
   hits := 0 ;
   FOR i := 1 TO rows DO
     FOR j := 0 TO Ids - 1 DO
       IF sink THEN
         s := '<' + Fmt.I64Str ((i + j) MOD Ids) + '>' ;
         IF Text.Eq (ids[j], s) THEN hits := hits + 1 END
+      ELSIF word THEN
+        IF Text.Eq (words[j], 'id-' + Fmt.I64Str ((i + j) MOD Ids)) THEN hits := hits + 1 END
       ELSE
         IF Text.Eq (ids[j], '<' + Fmt.I64Str ((i + j) MOD Ids) + '>') THEN hits := hits + 1 END
       END
@@ -60,7 +68,8 @@ BEGIN
   BEGIN
     rows := 2000 ;
     IF Io.ArgCount () > 1 THEN rows := Io.ParseI64 (Io.Arg (pool, 1)) END ;
-    hits := Run (rows, Io.ArgCount () > 2 AND Text.Eq (Io.Arg (pool, 2), 'sink')) ;
+    hits := Run (rows, Io.ArgCount () > 2 AND Text.Eq (Io.Arg (pool, 2), 'sink'),
+                 Io.ArgCount () > 2 AND Text.Eq (Io.Arg (pool, 2), 'word')) ;
     Io.Write ('hits ') ; Io.WriteI64 (hits) ; Io.WriteLine ('') ;
     m := System.Mem () ;
     Io.Write ('peak-kb ') ; Io.WriteI64 (m.peak DIV 1024) ; Io.WriteLine ('')

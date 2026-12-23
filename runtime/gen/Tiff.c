@@ -862,41 +862,32 @@ L_ret: ;
 
 static int64_t Tiff_Get16 (Tiff_Raster *r, int64_t at, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tiff.Get16"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if ((*r).big) {
-    err->res = m9res;
     m9ret = m9_add_i64 (m9_mul_i64 (INT64_C(256), (int64_t)((*(uint8_t *) m9_at ((*r).data.p, at, (*r).data.len, sizeof (uint8_t), err))), err), (int64_t)((*(uint8_t *) m9_at ((*r).data.p, m9_add_i64 (at, INT64_C(1), err), (*r).data.len, sizeof (uint8_t), err))), err);
     if (err->exc) { m9ln = 100; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_add_i64 ((int64_t)((*(uint8_t *) m9_at ((*r).data.p, at, (*r).data.len, sizeof (uint8_t), err))), m9_mul_i64 (INT64_C(256), (int64_t)((*(uint8_t *) m9_at ((*r).data.p, m9_add_i64 (at, INT64_C(1), err), (*r).data.len, sizeof (uint8_t), err))), err), err);
   if (err->exc) { m9ln = 101; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Tiff_Get32 (Tiff_Raster *r, int64_t at, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tiff.Get32"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if ((*r).big) {
-    err->res = m9res;
     { __typeof__(m9_add_i64 (at, INT64_C(2), err)) m9a6 = m9_add_i64 (at, INT64_C(2), err);
       if (err->exc) { m9ln = 106; goto L_ret; };
     m9ret = m9_add_i64 (m9_mul_i64 (INT64_C(65536), Tiff_Get16 (r, at, err), err), Tiff_Get16 (r, m9a6, err), err);
@@ -904,7 +895,6 @@ static int64_t Tiff_Get32 (Tiff_Raster *r, int64_t at, m9_state *err)
     }
     goto L_ret;
   }
-  err->res = m9res;
   { __typeof__(m9_add_i64 (at, INT64_C(2), err)) m9a7 = m9_add_i64 (at, INT64_C(2), err);
     if (err->exc) { m9ln = 107; goto L_ret; };
   m9ret = m9_add_i64 (Tiff_Get16 (r, at, err), m9_mul_i64 (INT64_C(65536), Tiff_Get16 (r, m9a7, err), err), err);
@@ -913,17 +903,13 @@ static int64_t Tiff_Get32 (Tiff_Raster *r, int64_t at, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Tiff_GetF64 (Tiff_Raster *r, int64_t at, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tiff.GetF64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -949,14 +935,11 @@ static double Tiff_GetF64 (Tiff_Raster *r, int64_t at, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = m9_f64_from_le (((m9_sl_BYTE){ (b).v, (int64_t) sizeof ((b).v) }), err);
   if (err->exc) { m9ln = 119; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1286,22 +1269,18 @@ L_ret: ;
 
 static double Tiff_ValueAt (Tiff_Raster *r, int64_t at, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tiff.ValueAt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   int64_t v = 0; (void) v;
   if (((*r).format == Tiff_Float)) {
     if (((*r).bits == INT64_C(32))) {
-      err->res = m9res;
       m9ret = (double)(m9_f32_from_le (({ __auto_type m9t1 = (*r).block; int64_t m9t1a = at, m9t1n = INT64_C(4); int64_t m9t1o = m9_chk_slice (m9t1a, m9t1n, m9t1.len, err); (__typeof__(m9t1)){ m9t1.p + m9t1o, err->exc ? 0 : m9t1n }; }), err));
       if (err->exc) { m9ln = 341; goto L_ret; };
       goto L_ret;
     }
-    err->res = m9res;
     m9ret = m9_f64_from_le (({ __auto_type m9t2 = (*r).block; int64_t m9t2a = at, m9t2n = INT64_C(8); int64_t m9t2o = m9_chk_slice (m9t2a, m9t2n, m9t2.len, err); (__typeof__(m9t2)){ m9t2.p + m9t2o, err->exc ? 0 : m9t2n }; }), err);
     if (err->exc) { m9ln = 342; goto L_ret; };
     goto L_ret;
@@ -1347,37 +1326,28 @@ static double Tiff_ValueAt (Tiff_Raster *r, int64_t at, m9_state *err)
     }
   } break;
   } }
-  err->res = m9res;
   m9ret = (double)(v);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Tiff_Outside (Tiff_Raster *r, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tiff.Outside"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if ((*r).hasNodata) {
-    err->res = m9res;
     m9ret = (*r).nodata;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = 0.0;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2093,10 +2063,8 @@ L_ret: ;
 
 static void Tiff_Add (m9_arr_4096_int64_t *prefix, m9_arr_4096_int64_t *suffix, m9_arr_4096_int64_t *first, m9_arr_4096_int64_t *length, int64_t *next, int64_t old, int64_t ch, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tiff.Add"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if (((*next) < INT64_C(4096))) {
@@ -2121,8 +2089,6 @@ static void Tiff_Add (m9_arr_4096_int64_t *prefix, m9_arr_4096_int64_t *suffix, 
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

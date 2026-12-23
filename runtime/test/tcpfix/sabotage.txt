@@ -204,3 +204,49 @@
 @new
   IF h >= 0 THEN c.tls := h + 1 END
 @end
+
+# TLS, the client's side (2026-12-23): Tcp.ConnectTls and
+# runtime/tlsshim.c's tls_wrap_ms.
+
+@name ConnectTls runs no handshake -- tls client (thread): ConnectTls verifies the server, and Write and ReadFull carry the octets through TLS
+@old
+  c.tls := h + 1 ;
+  RETURN c
+END ConnectTls ;
+@new
+  IF h >= 0 THEN h := I64 (TlsClose (C.Int (h))) END ;
+  RETURN Connect (host, port, ms)
+END ConnectTls ;
+@end
+
+@name the client's handshake verifies nothing -- tls client untrusted: a server not trusted is refused
+@file runtime/tlsshim.c
+@old
+  SSL_set_fd (ssl, fd);
+  SSL_set_tlsext_host_name (ssl, host);
+  expect_host (ssl, host);
+  ok = handshake (ssl, fd, nb || tmp, nb || tmp ? end : -1);
+#ifdef _WIN32
+  if (!nb && end >= 0) tcp_rcvtimeo (fd, 0);
+@new
+  SSL_set_fd (ssl, fd);
+  SSL_set_tlsext_host_name (ssl, host);
+  SSL_set_verify (ssl, SSL_VERIFY_NONE, NULL);
+  ok = handshake (ssl, fd, nb || tmp, nb || tmp ? end : -1);
+#ifdef _WIN32
+  if (!nb && end >= 0) tcp_rcvtimeo (fd, 0);
+@end
+
+@name the client's handshake has no limit -- tls client silent peer: a silent peer ends the handshake at its limit
+@file runtime/tlsshim.c
+@old
+  int64_t end = ms > 0 ? now_ms () + ms : -1;
+
+  ctx_init ();
+  if (shared_ctx == NULL || fd < 0) return -1;
+@new
+  int64_t end = -1;
+
+  ctx_init ();
+  if (shared_ctx == NULL || fd < 0) return -1;
+@end

@@ -314,6 +314,15 @@ static double Frame_StdOr (m9_sl_F64 x, m9_state *err);
 static double Frame_PctOr (m9_sl_F64 x, double p, m9_state *err);
 static bool Frame_AsReals (Frame_Fr * f, Frame_Col *c, m9_sl_F64 *x, m9_state *err);
 static m9_sl_F64 Frame_Reals (Frame_Fr * f, m9_sl_m9_sl_UTF8 cols, m9_state *err);
+static Frame_Cond Frame_Bound (m9_sl_UTF8 col, int64_t kind, m9_state *err);
+static Frame_Cond Frame_RealCond (m9_sl_UTF8 col, bool hasLo, double lo, bool loIn, bool hasHi, double hi, bool hiIn, m9_state *err);
+static Frame_Cond Frame_IntCond (m9_sl_UTF8 col, bool hasLo, int64_t lo, bool loIn, bool hasHi, int64_t hi, bool hiIn, m9_state *err);
+static bool Frame_InReal (Frame_Cond *c, double v, m9_state *err);
+static bool Frame_InInt (Frame_Cond *c, int64_t v, m9_state *err);
+static Frame_Cond Frame_AsRealBounds (Frame_Cond *c, m9_state *err);
+static m9_sl_BOOL Frame_AllOf (Frame_Fr * f, m9_sl_Frame_Cond conds, m9_state *err);
+static Frame_Ts * Frame_TsRows (m9_pool *pool, Frame_Ts * ts, m9_sl_I64 rows, m9_state *err);
+static int64_t Frame_FirstSecond (m9_sl_UTF8 s, m9_state *err);
 
 
 Frame_Fr * Frame_New (m9_pool *pool, int64_t rows, m9_state *err)
@@ -334,21 +343,21 @@ Frame_Fr * Frame_New (m9_pool *pool, int64_t rows, m9_state *err)
     err->i[1] = m9t2;
     }
     m9_raise (err, &Faults_SizeError);
-    m9_site (err, 514, m9pn);
+    m9_site (err, 627, m9pn);
     goto L_ret;
   }
   { __typeof__(f) m9v = (Frame_Fr *) m9_pool_alloc (&((*pool)), sizeof (Frame_Fr), 1, err);
-    if (err->exc) { m9ln = 515; goto L_ret; };
+    if (err->exc) { m9ln = 628; goto L_ret; };
     f = m9v;
   }
   { __typeof__(f->cols) m9v = M9_POOL_SL (m9_sl_Frame_Col, Frame_Col, &((*pool)), INT64_C(4), err);
-    if (err->exc) { m9ln = 516; goto L_ret; };
+    if (err->exc) { m9ln = 629; goto L_ret; };
     f->cols = m9v;
   }
   f->ncols = INT64_C(0);
   f->rows = rows;
   { __typeof__(f->strs) m9v = M9_POOL_SL (m9_sl_Frame_StrTab, Frame_StrTab, &((*pool)), INT64_C(4), err);
-    if (err->exc) { m9ln = 519; goto L_ret; };
+    if (err->exc) { m9ln = 632; goto L_ret; };
     f->strs = m9v;
   }
   f->nstr = INT64_C(0);
@@ -373,16 +382,16 @@ void Frame_AddF64 (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 nam
   int32_t m9ln = 0; (void) m9ln;
   Frame_Col c = {0}; (void) c;
   Frame_Admit (f, m9_pool_of ((const void *) ((*f)), f_pool), name, (v).len, err);
-  if (err->exc) { m9ln = 567; goto L_ret; };
+  if (err->exc) { m9ln = 680; goto L_ret; };
   { __typeof__(c) m9v = Frame_Blank (pool, name, err);
-    if (err->exc) { m9ln = 568; goto L_ret; };
+    if (err->exc) { m9ln = 681; goto L_ret; };
     c = m9v;
   }
   c.data = ((Frame_Data){ .tag = Frame_Data_F64s, .u.F64s = { v, miss } });
   (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)) = c;
-  if (err->exc) { m9ln = 570; goto L_ret; };
+  if (err->exc) { m9ln = 683; goto L_ret; };
   { __typeof__(({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols) m9v = m9_add_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 571; goto L_ret; };
+    if (err->exc) { m9ln = 684; goto L_ret; };
     ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols = m9v;
   }
 L_ret: ;
@@ -403,16 +412,16 @@ void Frame_AddF32 (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 nam
   int32_t m9ln = 0; (void) m9ln;
   Frame_Col c = {0}; (void) c;
   Frame_Admit (f, m9_pool_of ((const void *) ((*f)), f_pool), name, (v).len, err);
-  if (err->exc) { m9ln = 579; goto L_ret; };
+  if (err->exc) { m9ln = 692; goto L_ret; };
   { __typeof__(c) m9v = Frame_Blank (pool, name, err);
-    if (err->exc) { m9ln = 580; goto L_ret; };
+    if (err->exc) { m9ln = 693; goto L_ret; };
     c = m9v;
   }
   c.data = ((Frame_Data){ .tag = Frame_Data_F32s, .u.F32s = { v, miss } });
   (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)) = c;
-  if (err->exc) { m9ln = 582; goto L_ret; };
+  if (err->exc) { m9ln = 695; goto L_ret; };
   { __typeof__(({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols) m9v = m9_add_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 583; goto L_ret; };
+    if (err->exc) { m9ln = 696; goto L_ret; };
     ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols = m9v;
   }
 L_ret: ;
@@ -433,16 +442,16 @@ void Frame_AddI64 (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 nam
   int32_t m9ln = 0; (void) m9ln;
   Frame_Col c = {0}; (void) c;
   Frame_Admit (f, m9_pool_of ((const void *) ((*f)), f_pool), name, (v).len, err);
-  if (err->exc) { m9ln = 591; goto L_ret; };
+  if (err->exc) { m9ln = 704; goto L_ret; };
   { __typeof__(c) m9v = Frame_Blank (pool, name, err);
-    if (err->exc) { m9ln = 592; goto L_ret; };
+    if (err->exc) { m9ln = 705; goto L_ret; };
     c = m9v;
   }
   c.data = ((Frame_Data){ .tag = Frame_Data_I64s, .u.I64s = { v, miss } });
   (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)) = c;
-  if (err->exc) { m9ln = 594; goto L_ret; };
+  if (err->exc) { m9ln = 707; goto L_ret; };
   { __typeof__(({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols) m9v = m9_add_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 595; goto L_ret; };
+    if (err->exc) { m9ln = 708; goto L_ret; };
     ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols = m9v;
   }
 L_ret: ;
@@ -463,16 +472,16 @@ void Frame_AddI32 (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 nam
   int32_t m9ln = 0; (void) m9ln;
   Frame_Col c = {0}; (void) c;
   Frame_Admit (f, m9_pool_of ((const void *) ((*f)), f_pool), name, (v).len, err);
-  if (err->exc) { m9ln = 603; goto L_ret; };
+  if (err->exc) { m9ln = 716; goto L_ret; };
   { __typeof__(c) m9v = Frame_Blank (pool, name, err);
-    if (err->exc) { m9ln = 604; goto L_ret; };
+    if (err->exc) { m9ln = 717; goto L_ret; };
     c = m9v;
   }
   c.data = ((Frame_Data){ .tag = Frame_Data_I32s, .u.I32s = { v, miss } });
   (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)) = c;
-  if (err->exc) { m9ln = 606; goto L_ret; };
+  if (err->exc) { m9ln = 719; goto L_ret; };
   { __typeof__(({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols) m9v = m9_add_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 607; goto L_ret; };
+    if (err->exc) { m9ln = 720; goto L_ret; };
     ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols = m9v;
   }
 L_ret: ;
@@ -493,16 +502,16 @@ void Frame_AddI16 (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 nam
   int32_t m9ln = 0; (void) m9ln;
   Frame_Col c = {0}; (void) c;
   Frame_Admit (f, m9_pool_of ((const void *) ((*f)), f_pool), name, (v).len, err);
-  if (err->exc) { m9ln = 615; goto L_ret; };
+  if (err->exc) { m9ln = 728; goto L_ret; };
   { __typeof__(c) m9v = Frame_Blank (pool, name, err);
-    if (err->exc) { m9ln = 616; goto L_ret; };
+    if (err->exc) { m9ln = 729; goto L_ret; };
     c = m9v;
   }
   c.data = ((Frame_Data){ .tag = Frame_Data_I16s, .u.I16s = { v, miss } });
   (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)) = c;
-  if (err->exc) { m9ln = 618; goto L_ret; };
+  if (err->exc) { m9ln = 731; goto L_ret; };
   { __typeof__(({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols) m9v = m9_add_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 619; goto L_ret; };
+    if (err->exc) { m9ln = 732; goto L_ret; };
     ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols = m9v;
   }
 L_ret: ;
@@ -523,16 +532,16 @@ void Frame_AddBytes (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 n
   int32_t m9ln = 0; (void) m9ln;
   Frame_Col c = {0}; (void) c;
   Frame_Admit (f, m9_pool_of ((const void *) ((*f)), f_pool), name, (v).len, err);
-  if (err->exc) { m9ln = 627; goto L_ret; };
+  if (err->exc) { m9ln = 740; goto L_ret; };
   { __typeof__(c) m9v = Frame_Blank (pool, name, err);
-    if (err->exc) { m9ln = 628; goto L_ret; };
+    if (err->exc) { m9ln = 741; goto L_ret; };
     c = m9v;
   }
   c.data = ((Frame_Data){ .tag = Frame_Data_Bytes, .u.Bytes = { v, miss } });
   (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)) = c;
-  if (err->exc) { m9ln = 630; goto L_ret; };
+  if (err->exc) { m9ln = 743; goto L_ret; };
   { __typeof__(({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols) m9v = m9_add_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 631; goto L_ret; };
+    if (err->exc) { m9ln = 744; goto L_ret; };
     ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols = m9v;
   }
 L_ret: ;
@@ -553,16 +562,16 @@ void Frame_AddBools (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 n
   int32_t m9ln = 0; (void) m9ln;
   Frame_Col c = {0}; (void) c;
   Frame_Admit (f, m9_pool_of ((const void *) ((*f)), f_pool), name, (v).len, err);
-  if (err->exc) { m9ln = 639; goto L_ret; };
+  if (err->exc) { m9ln = 752; goto L_ret; };
   { __typeof__(c) m9v = Frame_Blank (pool, name, err);
-    if (err->exc) { m9ln = 640; goto L_ret; };
+    if (err->exc) { m9ln = 753; goto L_ret; };
     c = m9v;
   }
   c.data = ((Frame_Data){ .tag = Frame_Data_Bools, .u.Bools = { v } });
   (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)) = c;
-  if (err->exc) { m9ln = 642; goto L_ret; };
+  if (err->exc) { m9ln = 755; goto L_ret; };
   { __typeof__(({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols) m9v = m9_add_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 643; goto L_ret; };
+    if (err->exc) { m9ln = 756; goto L_ret; };
     ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols = m9v;
   }
 L_ret: ;
@@ -585,21 +594,21 @@ void Frame_AddStrs (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 na
   m9_sl_Frame_StrTab bigger = {0}; (void) bigger;
   int64_t i = 0; (void) i;
   Frame_Admit (f, m9_pool_of ((const void *) ((*f)), f_pool), name, (v).len, err);
-  if (err->exc) { m9ln = 654; goto L_ret; };
+  if (err->exc) { m9ln = 767; goto L_ret; };
   if ((({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nstr >= (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->strs).len)) {
     { __typeof__(bigger) m9v = M9_POOL_SL (m9_sl_Frame_StrTab, Frame_StrTab, &((*pool)), m9_mul_i64 (INT64_C(2), (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->strs).len, err), err);
-      if (err->exc) { m9ln = 656; goto L_ret; };
+      if (err->exc) { m9ln = 769; goto L_ret; };
       bigger = m9v;
     }
     { __typeof__(i) m9t1to;
     i = INT64_C(0);
     m9t1to = m9_sub_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nstr, INT64_C(1), err);
-    if (err->exc) { m9ln = 657; goto L_ret; };
+    if (err->exc) { m9ln = 770; goto L_ret; };
     if (i <= m9t1to) for (;;) {
       { __typeof__((*(Frame_StrTab *) m9_at (bigger.p, i, bigger.len, sizeof (Frame_StrTab), err))) m9v = (*(Frame_StrTab *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->strs.p, i, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->strs.len, sizeof (Frame_StrTab), err));
-        if (err->exc) { m9ln = 658; goto L_ret; };
+        if (err->exc) { m9ln = 771; goto L_ret; };
         (*(Frame_StrTab *) m9_at (bigger.p, i, bigger.len, sizeof (Frame_StrTab), err)) = m9v;
-        if (err->exc) { m9ln = 658; goto L_ret; };
+        if (err->exc) { m9ln = 771; goto L_ret; };
       }
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -607,20 +616,20 @@ void Frame_AddStrs (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 na
     ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->strs = bigger;
   }
   (*(Frame_StrTab *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->strs.p, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nstr, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->strs.len, sizeof (Frame_StrTab), err)).v = v;
-  if (err->exc) { m9ln = 662; goto L_ret; };
+  if (err->exc) { m9ln = 775; goto L_ret; };
   { __typeof__(c) m9v = Frame_Blank (pool, name, err);
-    if (err->exc) { m9ln = 663; goto L_ret; };
+    if (err->exc) { m9ln = 776; goto L_ret; };
     c = m9v;
   }
   c.data = ((Frame_Data){ .tag = Frame_Data_Strs, .u.Strs = { ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nstr } });
   { __typeof__(({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nstr) m9v = m9_add_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nstr, INT64_C(1), err);
-    if (err->exc) { m9ln = 665; goto L_ret; };
+    if (err->exc) { m9ln = 778; goto L_ret; };
     ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->nstr = m9v;
   }
   (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)) = c;
-  if (err->exc) { m9ln = 666; goto L_ret; };
+  if (err->exc) { m9ln = 779; goto L_ret; };
   { __typeof__(({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols) m9v = m9_add_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 667; goto L_ret; };
+    if (err->exc) { m9ln = 780; goto L_ret; };
     ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols = m9v;
   }
 L_ret: ;
@@ -641,43 +650,43 @@ void Frame_SetMeta (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 na
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
   { __typeof__(({ __auto_type m9n = ((*f)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a1 = ({ __auto_type m9n = ((*f)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-    if (err->exc) { m9ln = 675; goto L_ret; };
+    if (err->exc) { m9ln = 788; goto L_ret; };
   { __typeof__(i) m9v = Frame_Find (m9a1, name, err);
-    if (err->exc) { m9ln = 675; goto L_ret; };
+    if (err->exc) { m9ln = 788; goto L_ret; };
     i = m9v;
   }
   }
   if ((i < INT64_C(0))) {
     { __typeof__(name) m9t1 = name; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Frame_Unknown);
-    m9_site (err, 676, m9pn);
+    m9_site (err, 789, m9pn);
     goto L_ret;
   }
   bool m9t2 = (Text_BLen (long_, err) > INT64_C(0));
-  if (err->exc) { m9ln = 677; goto L_ret; };
+  if (err->exc) { m9ln = 790; goto L_ret; };
   if (m9t2) {
     { __typeof__((*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, i, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)).long_) m9v = Frame_Copy (pool, long_, err);
-      if (err->exc) { m9ln = 677; goto L_ret; };
+      if (err->exc) { m9ln = 790; goto L_ret; };
       (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, i, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)).long_ = m9v;
-      if (err->exc) { m9ln = 677; goto L_ret; };
+      if (err->exc) { m9ln = 790; goto L_ret; };
     }
   }
   bool m9t3 = (Text_BLen (cf, err) > INT64_C(0));
-  if (err->exc) { m9ln = 678; goto L_ret; };
+  if (err->exc) { m9ln = 791; goto L_ret; };
   if (m9t3) {
     { __typeof__((*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, i, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)).cf) m9v = Frame_Copy (pool, cf, err);
-      if (err->exc) { m9ln = 678; goto L_ret; };
+      if (err->exc) { m9ln = 791; goto L_ret; };
       (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, i, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)).cf = m9v;
-      if (err->exc) { m9ln = 678; goto L_ret; };
+      if (err->exc) { m9ln = 791; goto L_ret; };
     }
   }
   bool m9t4 = (Text_BLen (unit, err) > INT64_C(0));
-  if (err->exc) { m9ln = 679; goto L_ret; };
+  if (err->exc) { m9ln = 792; goto L_ret; };
   if (m9t4) {
     { __typeof__((*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, i, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)).unit) m9v = Frame_Copy (pool, unit, err);
-      if (err->exc) { m9ln = 679; goto L_ret; };
+      if (err->exc) { m9ln = 792; goto L_ret; };
       (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, i, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err)).unit = m9v;
-      if (err->exc) { m9ln = 679; goto L_ret; };
+      if (err->exc) { m9ln = 792; goto L_ret; };
     }
   }
 L_ret: ;
@@ -690,39 +699,29 @@ L_ret: ;
 
 int64_t Frame_Rows (Frame_Fr * f, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.Rows"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = f->rows;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Frame_Cols (Frame_Fr * f, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.Cols"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = f->ncols;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -737,12 +736,12 @@ m9_sl_UTF8 Frame_NameAt (Frame_Fr * f, int64_t c, m9_state *err)
   m9_sl_UTF8 m9ret = {0};
   if (((c < INT64_C(0)) || (c >= f->ncols))) {
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 696, m9pn);
+    m9_site (err, 809, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = (*(Frame_Col *) m9_at (f->cols.p, c, f->cols.len, sizeof (Frame_Col), err)).name;
-  if (err->exc) { m9ln = 697; goto L_ret; };
+  if (err->exc) { m9ln = 810; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -754,10 +753,8 @@ L_ret: ;
 
 int64_t Frame_Find (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.Find"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -765,29 +762,25 @@ int64_t Frame_Find (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (f->ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 703; goto L_ret; };
+  if (err->exc) { m9ln = 816; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(Frame_Col *) m9_at (f->cols.p, i, f->cols.len, sizeof (Frame_Col), err)).name) m9a2 = (*(Frame_Col *) m9_at (f->cols.p, i, f->cols.len, sizeof (Frame_Col), err)).name;
-      if (err->exc) { m9ln = 704; goto L_ret; };
+      if (err->exc) { m9ln = 817; goto L_ret; };
     bool m9t2 = Text_EqUtf (m9a2, name, err);
-    if (err->exc) { m9ln = 704; goto L_ret; };
+    if (err->exc) { m9ln = 817; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = i;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
-  if (err->exc) { m9ln = 706; goto L_ret; };
+  if (err->exc) { m9ln = 819; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -802,18 +795,18 @@ Frame_Col Frame_GetCol (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   Frame_Col m9ret = {0};
   int64_t i = 0; (void) i;
   { __typeof__(i) m9v = Frame_Find (f, name, err);
-    if (err->exc) { m9ln = 712; goto L_ret; };
+    if (err->exc) { m9ln = 825; goto L_ret; };
     i = m9v;
   }
   if ((i < INT64_C(0))) {
     { __typeof__(name) m9t1 = name; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Frame_Unknown);
-    m9_site (err, 713, m9pn);
+    m9_site (err, 826, m9pn);
     goto L_ret;
   }
   err->res = m9res;
   m9ret = (*(Frame_Col *) m9_at (f->cols.p, i, f->cols.len, sizeof (Frame_Col), err));
-  if (err->exc) { m9ln = 714; goto L_ret; };
+  if (err->exc) { m9ln = 827; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -844,7 +837,7 @@ m9_sl_F64 Frame_ColF64 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   m9_sl_F64 m9ret = {0};
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 721; goto L_ret; };
+    if (err->exc) { m9ln = 834; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -860,49 +853,49 @@ m9_sl_F64 Frame_ColF64 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 724, m9pn);
+    m9_site (err, 837, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 725, m9pn);
+    m9_site (err, 838, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 726, m9pn);
+    m9_site (err, 839, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 727, m9pn);
+    m9_site (err, 840, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 728, m9pn);
+    m9_site (err, 841, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 729, m9pn);
+    m9_site (err, 842, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 730, m9pn);
+    m9_site (err, 843, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -926,7 +919,7 @@ m9_sl_F32 Frame_ColF32 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   m9_sl_F32 m9ret = {0};
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 738; goto L_ret; };
+    if (err->exc) { m9ln = 851; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -942,49 +935,49 @@ m9_sl_F32 Frame_ColF32 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 741, m9pn);
+    m9_site (err, 854, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 742, m9pn);
+    m9_site (err, 855, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 743, m9pn);
+    m9_site (err, 856, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 744, m9pn);
+    m9_site (err, 857, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 745, m9pn);
+    m9_site (err, 858, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 746, m9pn);
+    m9_site (err, 859, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 747, m9pn);
+    m9_site (err, 860, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -1008,7 +1001,7 @@ m9_sl_I64 Frame_ColI64 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   m9_sl_I64 m9ret = {0};
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 755; goto L_ret; };
+    if (err->exc) { m9ln = 868; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -1024,49 +1017,49 @@ m9_sl_I64 Frame_ColI64 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 758, m9pn);
+    m9_site (err, 871, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 759, m9pn);
+    m9_site (err, 872, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 760, m9pn);
+    m9_site (err, 873, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 761, m9pn);
+    m9_site (err, 874, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 762, m9pn);
+    m9_site (err, 875, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 763, m9pn);
+    m9_site (err, 876, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 764, m9pn);
+    m9_site (err, 877, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -1090,7 +1083,7 @@ m9_sl_m9_sl_UTF8 Frame_ColStrs (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   m9_sl_m9_sl_UTF8 m9ret = {0};
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 772; goto L_ret; };
+    if (err->exc) { m9ln = 885; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -1099,56 +1092,56 @@ m9_sl_m9_sl_UTF8 Frame_ColStrs (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
     int64_t si = m9t1.u.Strs.si; (void) si;
     err->res = m9res;
     m9ret = (*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v;
-    if (err->exc) { m9ln = 774; goto L_ret; };
+    if (err->exc) { m9ln = 887; goto L_ret; };
     goto L_ret;
   } break;
   case Frame_Data_Bools:
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 775, m9pn);
+    m9_site (err, 888, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 776, m9pn);
+    m9_site (err, 889, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 777, m9pn);
+    m9_site (err, 890, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 778, m9pn);
+    m9_site (err, 891, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 779, m9pn);
+    m9_site (err, 892, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 780, m9pn);
+    m9_site (err, 893, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 781, m9pn);
+    m9_site (err, 894, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -1172,7 +1165,7 @@ m9_sl_BOOL Frame_ColBools (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   m9_sl_BOOL m9ret = {0};
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2098; goto L_ret; };
+    if (err->exc) { m9ln = 2211; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -1187,49 +1180,49 @@ m9_sl_BOOL Frame_ColBools (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2101, m9pn);
+    m9_site (err, 2214, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2102, m9pn);
+    m9_site (err, 2215, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2103, m9pn);
+    m9_site (err, 2216, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2104, m9pn);
+    m9_site (err, 2217, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2105, m9pn);
+    m9_site (err, 2218, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2106, m9pn);
+    m9_site (err, 2219, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2107, m9pn);
+    m9_site (err, 2220, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -1259,20 +1252,20 @@ Frame_Fr * Frame_FromCsv (m9_pool *pool, Csv_Table * t, m9_state *err)
   m9_sl_I64 epoch = {0}; (void) epoch;
   m9_sl_m9_sl_UTF8 texts = {0}; (void) texts;
   { __typeof__(Csv_Rows (t, err)) m9a3 = Csv_Rows (t, err);
-    if (err->exc) { m9ln = 797; goto L_ret; };
+    if (err->exc) { m9ln = 910; goto L_ret; };
   { __typeof__(f) m9v = Frame_New (pool, m9a3, err);
-    if (err->exc) { m9ln = 797; goto L_ret; };
+    if (err->exc) { m9ln = 910; goto L_ret; };
     f = m9v;
   }
   }
   { __typeof__(c) m9t1to;
   c = INT64_C(0);
   m9t1to = m9_sub_i64 (Csv_Cols (t, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 798; goto L_ret; };
+  if (err->exc) { m9ln = 911; goto L_ret; };
   if (c <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__(k) m9v = Csv_KindAt (t, c, err);
-      if (err->exc) { m9ln = 799; goto L_ret; };
+      if (err->exc) { m9ln = 912; goto L_ret; };
       k = m9v;
     }
     { __typeof__(k) m9t2 = k;
@@ -1280,24 +1273,24 @@ Frame_Fr * Frame_FromCsv (m9_pool *pool, Csv_Table * t, m9_state *err)
     case Csv_Kind_Real:
     {
       { __typeof__(Csv_NameUtf (pool, t, c, err)) m9a4 = Csv_NameUtf (pool, t, c, err);
-        if (err->exc) { m9ln = 802; goto L_ret; };
+        if (err->exc) { m9ln = 915; goto L_ret; };
       { __typeof__(Csv_ColF32 (t, c, err)) m9a5 = Csv_ColF32 (t, c, err);
-        if (err->exc) { m9ln = 802; goto L_ret; };
+        if (err->exc) { m9ln = 915; goto L_ret; };
       Frame_AddF32 (pool, &(f), &((*pool)), m9a4, m9a5, NAN, err);
-      if (err->exc) { m9ln = 802; goto L_ret; };
+      if (err->exc) { m9ln = 915; goto L_ret; };
       }
       }
     } break;
     case Csv_Kind_Int:
     {
       { __typeof__(Csv_NameUtf (pool, t, c, err)) m9a6 = Csv_NameUtf (pool, t, c, err);
-        if (err->exc) { m9ln = 805; goto L_ret; };
+        if (err->exc) { m9ln = 918; goto L_ret; };
       { __typeof__(Csv_ColI64 (t, c, err)) m9a7 = Csv_ColI64 (t, c, err);
-        if (err->exc) { m9ln = 805; goto L_ret; };
+        if (err->exc) { m9ln = 918; goto L_ret; };
       { __typeof__(Frame_MissI (err)) m9a8 = Frame_MissI (err);
-        if (err->exc) { m9ln = 805; goto L_ret; };
+        if (err->exc) { m9ln = 918; goto L_ret; };
       Frame_AddI64 (pool, &(f), &((*pool)), m9a6, m9a7, m9a8, err);
-      if (err->exc) { m9ln = 805; goto L_ret; };
+      if (err->exc) { m9ln = 918; goto L_ret; };
       }
       }
       }
@@ -1305,62 +1298,62 @@ Frame_Fr * Frame_FromCsv (m9_pool *pool, Csv_Table * t, m9_state *err)
     case Csv_Kind_Stamp:
     {
       { __typeof__(stamps) m9v = Csv_ColStamp (t, c, err);
-        if (err->exc) { m9ln = 808; goto L_ret; };
+        if (err->exc) { m9ln = 921; goto L_ret; };
         stamps = m9v;
       }
       { __typeof__(epoch) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), (stamps).len, err);
-        if (err->exc) { m9ln = 809; goto L_ret; };
+        if (err->exc) { m9ln = 922; goto L_ret; };
         epoch = m9v;
       }
       { __typeof__(r) m9t3to;
       r = INT64_C(0);
       m9t3to = m9_sub_i64 ((stamps).len, INT64_C(1), err);
-      if (err->exc) { m9ln = 810; goto L_ret; };
+      if (err->exc) { m9ln = 923; goto L_ret; };
       if (r <= m9t3to) for (;;) {
         { __typeof__(((*(Time_Instant *) m9_at (stamps.p, r, stamps.len, sizeof (Time_Instant), err)).t + 0.5)) m9a9 = ((*(Time_Instant *) m9_at (stamps.p, r, stamps.len, sizeof (Time_Instant), err)).t + 0.5);
-          if (err->exc) { m9ln = 811; goto L_ret; };
+          if (err->exc) { m9ln = 924; goto L_ret; };
         { __typeof__((*(int64_t *) m9_at (epoch.p, r, epoch.len, sizeof (int64_t), err))) m9v = m9_i64_f64 ((double)(Math_Floor (m9a9, err)), err);
-          if (err->exc) { m9ln = 811; goto L_ret; };
+          if (err->exc) { m9ln = 924; goto L_ret; };
           (*(int64_t *) m9_at (epoch.p, r, epoch.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 811; goto L_ret; };
+          if (err->exc) { m9ln = 924; goto L_ret; };
         }
         }
         if ((uint64_t) m9t3to - (uint64_t) r < (uint64_t) 1) break;
         r += 1;
       } }
       { __typeof__(Csv_NameUtf (pool, t, c, err)) m9a10 = Csv_NameUtf (pool, t, c, err);
-        if (err->exc) { m9ln = 813; goto L_ret; };
+        if (err->exc) { m9ln = 926; goto L_ret; };
       { __typeof__(Frame_MissI (err)) m9a11 = Frame_MissI (err);
-        if (err->exc) { m9ln = 813; goto L_ret; };
+        if (err->exc) { m9ln = 926; goto L_ret; };
       Frame_AddI64 (pool, &(f), &((*pool)), m9a10, epoch, m9a11, err);
-      if (err->exc) { m9ln = 813; goto L_ret; };
+      if (err->exc) { m9ln = 926; goto L_ret; };
       }
       }
     } break;
     case Csv_Kind_Text:
     {
       { __typeof__(texts) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), Csv_Rows (t, err), err);
-        if (err->exc) { m9ln = 815; goto L_ret; };
+        if (err->exc) { m9ln = 928; goto L_ret; };
         texts = m9v;
       }
       { __typeof__(r) m9t4to;
       r = INT64_C(0);
       m9t4to = m9_sub_i64 (Csv_Rows (t, err), INT64_C(1), err);
-      if (err->exc) { m9ln = 816; goto L_ret; };
+      if (err->exc) { m9ln = 929; goto L_ret; };
       if (r <= m9t4to) for (;;) {
         M9_YCHK ();
         { __typeof__((*(m9_sl_UTF8 *) m9_at (texts.p, r, texts.len, sizeof (m9_sl_UTF8), err))) m9v = Csv_TextAtUtf (pool, t, c, r, err);
-          if (err->exc) { m9ln = 817; goto L_ret; };
+          if (err->exc) { m9ln = 930; goto L_ret; };
           (*(m9_sl_UTF8 *) m9_at (texts.p, r, texts.len, sizeof (m9_sl_UTF8), err)) = m9v;
-          if (err->exc) { m9ln = 817; goto L_ret; };
+          if (err->exc) { m9ln = 930; goto L_ret; };
         }
         if ((uint64_t) m9t4to - (uint64_t) r < (uint64_t) 1) break;
         r += 1;
       } }
       { __typeof__(Csv_NameUtf (pool, t, c, err)) m9a12 = Csv_NameUtf (pool, t, c, err);
-        if (err->exc) { m9ln = 819; goto L_ret; };
+        if (err->exc) { m9ln = 932; goto L_ret; };
       Frame_AddStrs (pool, &(f), &((*pool)), m9a12, texts, err);
-      if (err->exc) { m9ln = 819; goto L_ret; };
+      if (err->exc) { m9ln = 932; goto L_ret; };
       }
     } break;
     case Csv_Kind_Skip:
@@ -1369,11 +1362,11 @@ Frame_Fr * Frame_FromCsv (m9_pool *pool, Csv_Table * t, m9_state *err)
     case Csv_Kind_Real64:
     {
       { __typeof__(Csv_NameUtf (pool, t, c, err)) m9a13 = Csv_NameUtf (pool, t, c, err);
-        if (err->exc) { m9ln = 826; goto L_ret; };
+        if (err->exc) { m9ln = 939; goto L_ret; };
       { __typeof__(Csv_ColF64 (t, c, err)) m9a14 = Csv_ColF64 (t, c, err);
-        if (err->exc) { m9ln = 826; goto L_ret; };
+        if (err->exc) { m9ln = 939; goto L_ret; };
       Frame_AddF64 (pool, &(f), &((*pool)), m9a13, m9a14, NAN, err);
-      if (err->exc) { m9ln = 826; goto L_ret; };
+      if (err->exc) { m9ln = 939; goto L_ret; };
       }
       }
     } break;
@@ -1406,76 +1399,76 @@ void Frame_WriteCsv (Frame_Fr * f, m9_sl_UTF8 path, m9_state *err)
   int64_t c = 0; (void) c;
   int64_t r = 0; (void) r;
   { __typeof__(d) m9v = DynStr_New (&(pool), err);
-    if (err->exc) { m9ln = 891; goto L_ret; };
+    if (err->exc) { m9ln = 1004; goto L_ret; };
     d = m9v;
   }
   { __typeof__(c) m9t1to;
   c = INT64_C(0);
   m9t1to = m9_sub_i64 (f->ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 892; goto L_ret; };
+  if (err->exc) { m9ln = 1005; goto L_ret; };
   if (c <= m9t1to) for (;;) {
     M9_YCHK ();
     if ((c > INT64_C(0))) {
       DynStr_AppendChar (&(d), &(pool), 44u, err);
-      if (err->exc) { m9ln = 893; goto L_ret; };
+      if (err->exc) { m9ln = 1006; goto L_ret; };
     }
     { __typeof__((*(Frame_Col *) m9_at (f->cols.p, c, f->cols.len, sizeof (Frame_Col), err)).name) m9a15 = (*(Frame_Col *) m9_at (f->cols.p, c, f->cols.len, sizeof (Frame_Col), err)).name;
-      if (err->exc) { m9ln = 894; goto L_ret; };
+      if (err->exc) { m9ln = 1007; goto L_ret; };
     Frame_PutStr (&(d), &(pool), m9a15, err);
-    if (err->exc) { m9ln = 894; goto L_ret; };
+    if (err->exc) { m9ln = 1007; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
   } }
   DynStr_AppendChar (&(d), &(pool), 10u, err);
-  if (err->exc) { m9ln = 896; goto L_ret; };
+  if (err->exc) { m9ln = 1009; goto L_ret; };
   { __typeof__(r) m9t2to;
   r = INT64_C(0);
   m9t2to = m9_sub_i64 (f->rows, INT64_C(1), err);
-  if (err->exc) { m9ln = 897; goto L_ret; };
+  if (err->exc) { m9ln = 1010; goto L_ret; };
   if (r <= m9t2to) for (;;) {
     M9_YCHK ();
     { __typeof__(c) m9t3to;
     c = INT64_C(0);
     m9t3to = m9_sub_i64 (f->ncols, INT64_C(1), err);
-    if (err->exc) { m9ln = 898; goto L_ret; };
+    if (err->exc) { m9ln = 1011; goto L_ret; };
     if (c <= m9t3to) for (;;) {
       M9_YCHK ();
       if ((c > INT64_C(0))) {
         DynStr_AppendChar (&(d), &(pool), 44u, err);
-        if (err->exc) { m9ln = 899; goto L_ret; };
+        if (err->exc) { m9ln = 1012; goto L_ret; };
       }
       { __typeof__((*(Frame_Col *) m9_at (f->cols.p, c, f->cols.len, sizeof (Frame_Col), err)).data) m9t4 = (*(Frame_Col *) m9_at (f->cols.p, c, f->cols.len, sizeof (Frame_Col), err)).data;
-      if (err->exc) { m9ln = 900; goto L_ret; };
+      if (err->exc) { m9ln = 1013; goto L_ret; };
       switch (m9t4.tag) {
       case Frame_Data_F64s: {
         m9_sl_F64 v = m9t4.u.F64s.v64; (void) v;
         double m = m9t4.u.F64s.m64; (void) m;
         { __typeof__((*(double *) m9_at (v.p, r, v.len, sizeof (double), err))) m9a16 = (*(double *) m9_at (v.p, r, v.len, sizeof (double), err));
-          if (err->exc) { m9ln = 901; goto L_ret; };
+          if (err->exc) { m9ln = 1014; goto L_ret; };
         Frame_PutF64 (&(d), &(pool), m9a16, m, err);
-        if (err->exc) { m9ln = 901; goto L_ret; };
+        if (err->exc) { m9ln = 1014; goto L_ret; };
         }
       } break;
       case Frame_Data_F32s: {
         m9_sl_F32 v = m9t4.u.F32s.v32; (void) v;
         float m = m9t4.u.F32s.m32; (void) m;
         { __typeof__((*(float *) m9_at (v.p, r, v.len, sizeof (float), err))) m9a17 = (*(float *) m9_at (v.p, r, v.len, sizeof (float), err));
-          if (err->exc) { m9ln = 902; goto L_ret; };
+          if (err->exc) { m9ln = 1015; goto L_ret; };
         Frame_PutF32 (&(d), &(pool), m9a17, m, err);
-        if (err->exc) { m9ln = 902; goto L_ret; };
+        if (err->exc) { m9ln = 1015; goto L_ret; };
         }
       } break;
       case Frame_Data_I64s: {
         m9_sl_I64 v = m9t4.u.I64s.vi64; (void) v;
         int64_t m = m9t4.u.I64s.mi64; (void) m;
         bool m9t5 = ((*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err)) != m);
-        if (err->exc) { m9ln = 904; goto L_ret; };
+        if (err->exc) { m9ln = 1017; goto L_ret; };
         if (m9t5) {
           { __typeof__((*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err))) m9a18 = (*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err));
-            if (err->exc) { m9ln = 904; goto L_ret; };
+            if (err->exc) { m9ln = 1017; goto L_ret; };
           DynStr_AppendI64 (&(d), &(pool), m9a18, err);
-          if (err->exc) { m9ln = 904; goto L_ret; };
+          if (err->exc) { m9ln = 1017; goto L_ret; };
           }
         }
       } break;
@@ -1483,12 +1476,12 @@ void Frame_WriteCsv (Frame_Fr * f, m9_sl_UTF8 path, m9_state *err)
         m9_sl_I32 v = m9t4.u.I32s.vi32; (void) v;
         int32_t m = m9t4.u.I32s.mi32; (void) m;
         bool m9t6 = ((*(int32_t *) m9_at (v.p, r, v.len, sizeof (int32_t), err)) != m);
-        if (err->exc) { m9ln = 906; goto L_ret; };
+        if (err->exc) { m9ln = 1019; goto L_ret; };
         if (m9t6) {
           { __typeof__((int64_t)((*(int32_t *) m9_at (v.p, r, v.len, sizeof (int32_t), err)))) m9a19 = (int64_t)((*(int32_t *) m9_at (v.p, r, v.len, sizeof (int32_t), err)));
-            if (err->exc) { m9ln = 906; goto L_ret; };
+            if (err->exc) { m9ln = 1019; goto L_ret; };
           DynStr_AppendI64 (&(d), &(pool), m9a19, err);
-          if (err->exc) { m9ln = 906; goto L_ret; };
+          if (err->exc) { m9ln = 1019; goto L_ret; };
           }
         }
       } break;
@@ -1496,12 +1489,12 @@ void Frame_WriteCsv (Frame_Fr * f, m9_sl_UTF8 path, m9_state *err)
         m9_sl_I16 v = m9t4.u.I16s.vi16; (void) v;
         int16_t m = m9t4.u.I16s.mi16; (void) m;
         bool m9t7 = ((*(int16_t *) m9_at (v.p, r, v.len, sizeof (int16_t), err)) != m);
-        if (err->exc) { m9ln = 908; goto L_ret; };
+        if (err->exc) { m9ln = 1021; goto L_ret; };
         if (m9t7) {
           { __typeof__((int64_t)((*(int16_t *) m9_at (v.p, r, v.len, sizeof (int16_t), err)))) m9a20 = (int64_t)((*(int16_t *) m9_at (v.p, r, v.len, sizeof (int16_t), err)));
-            if (err->exc) { m9ln = 908; goto L_ret; };
+            if (err->exc) { m9ln = 1021; goto L_ret; };
           DynStr_AppendI64 (&(d), &(pool), m9a20, err);
-          if (err->exc) { m9ln = 908; goto L_ret; };
+          if (err->exc) { m9ln = 1021; goto L_ret; };
           }
         }
       } break;
@@ -1509,33 +1502,33 @@ void Frame_WriteCsv (Frame_Fr * f, m9_sl_UTF8 path, m9_state *err)
         m9_sl_BYTE v = m9t4.u.Bytes.vb; (void) v;
         uint8_t m = m9t4.u.Bytes.mb; (void) m;
         bool m9t8 = ((*(uint8_t *) m9_at (v.p, r, v.len, sizeof (uint8_t), err)) != m);
-        if (err->exc) { m9ln = 910; goto L_ret; };
+        if (err->exc) { m9ln = 1023; goto L_ret; };
         if (m9t8) {
           { __typeof__((int64_t)((*(uint8_t *) m9_at (v.p, r, v.len, sizeof (uint8_t), err)))) m9a21 = (int64_t)((*(uint8_t *) m9_at (v.p, r, v.len, sizeof (uint8_t), err)));
-            if (err->exc) { m9ln = 910; goto L_ret; };
+            if (err->exc) { m9ln = 1023; goto L_ret; };
           DynStr_AppendI64 (&(d), &(pool), m9a21, err);
-          if (err->exc) { m9ln = 910; goto L_ret; };
+          if (err->exc) { m9ln = 1023; goto L_ret; };
           }
         }
       } break;
       case Frame_Data_Bools: {
         m9_sl_BOOL v = m9t4.u.Bools.vbo; (void) v;
         bool m9t9 = (*(bool *) m9_at (v.p, r, v.len, sizeof (bool), err));
-        if (err->exc) { m9ln = 912; goto L_ret; };
+        if (err->exc) { m9ln = 1025; goto L_ret; };
         if (m9t9) {
           DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s0, 4 }), err);
-          if (err->exc) { m9ln = 913; goto L_ret; };
+          if (err->exc) { m9ln = 1026; goto L_ret; };
         } else {
           DynStr_Append (&(d), &(pool), ((m9_sl_UTF8){ (uint8_t *) m9s1, 5 }), err);
-          if (err->exc) { m9ln = 915; goto L_ret; };
+          if (err->exc) { m9ln = 1028; goto L_ret; };
         }
       } break;
       case Frame_Data_Strs: {
         int64_t si = m9t4.u.Strs.si; (void) si;
-        { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 917; goto L_ret; }; m9g; }).p, r, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 917; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a22 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 917; goto L_ret; }; m9g; }).p, r, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 917; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 917; goto L_ret; };
+        { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1030; goto L_ret; }; m9g; }).p, r, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1030; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a22 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1030; goto L_ret; }; m9g; }).p, r, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1030; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
+          if (err->exc) { m9ln = 1030; goto L_ret; };
         Frame_PutStr (&(d), &(pool), m9a22, err);
-        if (err->exc) { m9ln = 917; goto L_ret; };
+        if (err->exc) { m9ln = 1030; goto L_ret; };
         }
       } break;
       default: m9_trap_tag ();
@@ -1544,14 +1537,14 @@ void Frame_WriteCsv (Frame_Fr * f, m9_sl_UTF8 path, m9_state *err)
       c += 1;
     } }
     DynStr_AppendChar (&(d), &(pool), 10u, err);
-    if (err->exc) { m9ln = 920; goto L_ret; };
+    if (err->exc) { m9ln = 1033; goto L_ret; };
     if ((uint64_t) m9t2to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   { __typeof__(DynStr_View (d, err)) m9a23 = DynStr_View (d, err);
-    if (err->exc) { m9ln = 922; goto L_ret; };
+    if (err->exc) { m9ln = 1035; goto L_ret; };
   Io_WriteFileUtf (path, m9a23, err);
-  if (err->exc) { m9ln = 922; goto L_ret; };
+  if (err->exc) { m9ln = 1035; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1572,7 +1565,7 @@ m9_sl_I32 Frame_ColI32 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   m9_sl_I32 m9ret = {0};
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2115; goto L_ret; };
+    if (err->exc) { m9ln = 2228; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -1588,49 +1581,49 @@ m9_sl_I32 Frame_ColI32 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2118, m9pn);
+    m9_site (err, 2231, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2119, m9pn);
+    m9_site (err, 2232, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2120, m9pn);
+    m9_site (err, 2233, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2121, m9pn);
+    m9_site (err, 2234, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2122, m9pn);
+    m9_site (err, 2235, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2123, m9pn);
+    m9_site (err, 2236, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2124, m9pn);
+    m9_site (err, 2237, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -1654,7 +1647,7 @@ m9_sl_I16 Frame_ColI16 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   m9_sl_I16 m9ret = {0};
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2132; goto L_ret; };
+    if (err->exc) { m9ln = 2245; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -1670,49 +1663,49 @@ m9_sl_I16 Frame_ColI16 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2135, m9pn);
+    m9_site (err, 2248, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2136, m9pn);
+    m9_site (err, 2249, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2137, m9pn);
+    m9_site (err, 2250, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2138, m9pn);
+    m9_site (err, 2251, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2139, m9pn);
+    m9_site (err, 2252, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2140, m9pn);
+    m9_site (err, 2253, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2141, m9pn);
+    m9_site (err, 2254, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -1736,7 +1729,7 @@ m9_sl_BYTE Frame_ColBytes (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   m9_sl_BYTE m9ret = {0};
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2149; goto L_ret; };
+    if (err->exc) { m9ln = 2262; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -1752,49 +1745,49 @@ m9_sl_BYTE Frame_ColBytes (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2152, m9pn);
+    m9_site (err, 2265, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2153, m9pn);
+    m9_site (err, 2266, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2154, m9pn);
+    m9_site (err, 2267, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2155, m9pn);
+    m9_site (err, 2268, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2156, m9pn);
+    m9_site (err, 2269, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2157, m9pn);
+    m9_site (err, 2270, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2158, m9pn);
+    m9_site (err, 2271, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -1818,7 +1811,7 @@ double Frame_MissF64 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   double m9ret = 0;
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2166; goto L_ret; };
+    if (err->exc) { m9ln = 2279; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -1834,49 +1827,49 @@ double Frame_MissF64 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2169, m9pn);
+    m9_site (err, 2282, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2170, m9pn);
+    m9_site (err, 2283, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2171, m9pn);
+    m9_site (err, 2284, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2172, m9pn);
+    m9_site (err, 2285, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2173, m9pn);
+    m9_site (err, 2286, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2174, m9pn);
+    m9_site (err, 2287, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2175, m9pn);
+    m9_site (err, 2288, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -1899,7 +1892,7 @@ float Frame_MissF32 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   float m9ret = 0;
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2183; goto L_ret; };
+    if (err->exc) { m9ln = 2296; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -1915,49 +1908,49 @@ float Frame_MissF32 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2186, m9pn);
+    m9_site (err, 2299, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2187, m9pn);
+    m9_site (err, 2300, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2188, m9pn);
+    m9_site (err, 2301, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2189, m9pn);
+    m9_site (err, 2302, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2190, m9pn);
+    m9_site (err, 2303, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2191, m9pn);
+    m9_site (err, 2304, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2192, m9pn);
+    m9_site (err, 2305, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -1980,7 +1973,7 @@ int64_t Frame_MissI64 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   int64_t m9ret = 0;
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2200; goto L_ret; };
+    if (err->exc) { m9ln = 2313; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -1996,49 +1989,49 @@ int64_t Frame_MissI64 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2203, m9pn);
+    m9_site (err, 2316, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2204, m9pn);
+    m9_site (err, 2317, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2205, m9pn);
+    m9_site (err, 2318, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2206, m9pn);
+    m9_site (err, 2319, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2207, m9pn);
+    m9_site (err, 2320, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2208, m9pn);
+    m9_site (err, 2321, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2209, m9pn);
+    m9_site (err, 2322, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -2061,7 +2054,7 @@ int32_t Frame_MissI32 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   int32_t m9ret = 0;
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2217; goto L_ret; };
+    if (err->exc) { m9ln = 2330; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -2077,49 +2070,49 @@ int32_t Frame_MissI32 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2220, m9pn);
+    m9_site (err, 2333, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2221, m9pn);
+    m9_site (err, 2334, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2222, m9pn);
+    m9_site (err, 2335, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2223, m9pn);
+    m9_site (err, 2336, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2224, m9pn);
+    m9_site (err, 2337, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2225, m9pn);
+    m9_site (err, 2338, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2226, m9pn);
+    m9_site (err, 2339, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -2142,7 +2135,7 @@ int16_t Frame_MissI16 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   int16_t m9ret = 0;
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2234; goto L_ret; };
+    if (err->exc) { m9ln = 2347; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -2158,49 +2151,49 @@ int16_t Frame_MissI16 (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2237, m9pn);
+    m9_site (err, 2350, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2238, m9pn);
+    m9_site (err, 2351, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2239, m9pn);
+    m9_site (err, 2352, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2240, m9pn);
+    m9_site (err, 2353, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2241, m9pn);
+    m9_site (err, 2354, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Bytes:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2242, m9pn);
+    m9_site (err, 2355, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2243, m9pn);
+    m9_site (err, 2356, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -2223,7 +2216,7 @@ uint8_t Frame_MissByte (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   uint8_t m9ret = 0;
   Frame_Col c = {0}; (void) c;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2251; goto L_ret; };
+    if (err->exc) { m9ln = 2364; goto L_ret; };
     c = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -2239,49 +2232,49 @@ uint8_t Frame_MissByte (Frame_Fr * f, m9_sl_UTF8 name, m9_state *err)
   {
     { __typeof__(name) m9t2 = name; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2254, m9pn);
+    m9_site (err, 2367, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F64s:
   {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2255, m9pn);
+    m9_site (err, 2368, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_F32s:
   {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2256, m9pn);
+    m9_site (err, 2369, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I64s:
   {
     { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2257, m9pn);
+    m9_site (err, 2370, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I32s:
   {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2258, m9pn);
+    m9_site (err, 2371, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_I16s:
   {
     { __typeof__(name) m9t7 = name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2259, m9pn);
+    m9_site (err, 2372, m9pn);
     goto L_ret;
   } break;
   case Frame_Data_Strs:
   {
     { __typeof__(name) m9t8 = name; err->s[0].p = m9t8.p; err->s[0].len = m9t8.len; m9_pay_keep (err, 0, sizeof (*m9t8.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2260, m9pn);
+    m9_site (err, 2373, m9pn);
     goto L_ret;
   } break;
   default: m9_trap_tag ();
@@ -2344,25 +2337,25 @@ void Frame_WriteNc (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 path, m9_sl_UTF8 dim
   int64_t did = 0; (void) did;
   m9_sl_I64 vids = {0}; (void) vids;
   { __typeof__(nc) m9v = NetCDF_Create4 (pool, path, true, err);
-    if (err->exc) { m9ln = 1676; goto L_ret; };
+    if (err->exc) { m9ln = 1789; goto L_ret; };
     nc = m9v;
   }
   { __typeof__(did) m9v = NetCDF_DefDim (nc, dim, f->rows, err);
-    if (err->exc) { m9ln = 1677; goto L_ret; };
+    if (err->exc) { m9ln = 1790; goto L_ret; };
     did = m9v;
   }
   { __typeof__(vids) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), f->ncols, err);
-    if (err->exc) { m9ln = 1678; goto L_ret; };
+    if (err->exc) { m9ln = 1791; goto L_ret; };
     vids = m9v;
   }
   Frame_DefCols (pool, f, nc, did, vids, err);
-  if (err->exc) { m9ln = 1679; goto L_ret; };
+  if (err->exc) { m9ln = 1792; goto L_ret; };
   NetCDF_EndDef (nc, err);
-  if (err->exc) { m9ln = 1680; goto L_ret; };
+  if (err->exc) { m9ln = 1793; goto L_ret; };
   Frame_PutCols (pool, f, nc, vids, err);
-  if (err->exc) { m9ln = 1681; goto L_ret; };
+  if (err->exc) { m9ln = 1794; goto L_ret; };
   NetCDF_Close (&(nc), &((*pool)), err);
-  if (err->exc) { m9ln = 1682; goto L_ret; };
+  if (err->exc) { m9ln = 1795; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -2392,155 +2385,155 @@ void Frame_WriteTsNc (m9_pool *pool, Frame_Ts * ts, m9_sl_UTF8 path, m9_state *e
   m9_sl_F64 bnds = {0}; (void) bnds;
   m9_sl_F64 tf = {0}; (void) tf;
   { __typeof__(nc) m9v = NetCDF_Create4 (pool, path, true, err);
-    if (err->exc) { m9ln = 1703; goto L_ret; };
+    if (err->exc) { m9ln = 1816; goto L_ret; };
     nc = m9v;
   }
   { __typeof__(did) m9v = NetCDF_DefDim (nc, ((m9_sl_UTF8){ (uint8_t *) m9s5, 4 }), ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->rows, err);
-    if (err->exc) { m9ln = 1704; goto L_ret; };
+    if (err->exc) { m9ln = 1817; goto L_ret; };
     did = m9v;
   }
   { __typeof__(bdid) m9v = NetCDF_DefDim (nc, ((m9_sl_UTF8){ (uint8_t *) m9s6, 4 }), INT64_C(2), err);
-    if (err->exc) { m9ln = 1705; goto L_ret; };
+    if (err->exc) { m9ln = 1818; goto L_ret; };
     bdid = m9v;
   }
   { __typeof__(dims) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 1706; goto L_ret; };
+    if (err->exc) { m9ln = 1819; goto L_ret; };
     dims = m9v;
   }
   (*(int64_t *) m9_at (dims.p, INT64_C(0), dims.len, sizeof (int64_t), err)) = did;
-  if (err->exc) { m9ln = 1707; goto L_ret; };
+  if (err->exc) { m9ln = 1820; goto L_ret; };
   { __typeof__(tvid) m9v = NetCDF_DefVar (nc, ((m9_sl_UTF8){ (uint8_t *) m9s7, 4 }), NetCDF_TypeDouble, dims, err);
-    if (err->exc) { m9ln = 1711; goto L_ret; };
+    if (err->exc) { m9ln = 1824; goto L_ret; };
     tvid = m9v;
   }
   NetCDF_PutAttStr (nc, tvid, ((m9_sl_UTF8){ (uint8_t *) m9s8, 5 }), ((m9_sl_UTF8){ (uint8_t *) m9s9, 40 }), err);
-  if (err->exc) { m9ln = 1712; goto L_ret; };
+  if (err->exc) { m9ln = 1825; goto L_ret; };
   NetCDF_PutAttStr (nc, tvid, ((m9_sl_UTF8){ (uint8_t *) m9s10, 13 }), ((m9_sl_UTF8){ (uint8_t *) m9s11, 4 }), err);
-  if (err->exc) { m9ln = 1714; goto L_ret; };
+  if (err->exc) { m9ln = 1827; goto L_ret; };
   NetCDF_PutAttStr (nc, tvid, ((m9_sl_UTF8){ (uint8_t *) m9s12, 6 }), ((m9_sl_UTF8){ (uint8_t *) m9s13, 9 }), err);
-  if (err->exc) { m9ln = 1715; goto L_ret; };
+  if (err->exc) { m9ln = 1828; goto L_ret; };
   { __typeof__(dims2) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(2), err);
-    if (err->exc) { m9ln = 1716; goto L_ret; };
+    if (err->exc) { m9ln = 1829; goto L_ret; };
     dims2 = m9v;
   }
   (*(int64_t *) m9_at (dims2.p, INT64_C(0), dims2.len, sizeof (int64_t), err)) = did;
-  if (err->exc) { m9ln = 1717; goto L_ret; };
+  if (err->exc) { m9ln = 1830; goto L_ret; };
   (*(int64_t *) m9_at (dims2.p, INT64_C(1), dims2.len, sizeof (int64_t), err)) = bdid;
-  if (err->exc) { m9ln = 1718; goto L_ret; };
+  if (err->exc) { m9ln = 1831; goto L_ret; };
   { __typeof__(bvid) m9v = NetCDF_DefVar (nc, ((m9_sl_UTF8){ (uint8_t *) m9s14, 9 }), NetCDF_TypeDouble, dims2, err);
-    if (err->exc) { m9ln = 1719; goto L_ret; };
+    if (err->exc) { m9ln = 1832; goto L_ret; };
     bvid = m9v;
   }
   { __typeof__(vids) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, err);
-    if (err->exc) { m9ln = 1720; goto L_ret; };
+    if (err->exc) { m9ln = 1833; goto L_ret; };
     vids = m9v;
   }
   { __typeof__(({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a24 = ({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-    if (err->exc) { m9ln = 1721; goto L_ret; };
+    if (err->exc) { m9ln = 1834; goto L_ret; };
   Frame_DefCols (pool, m9a24, nc, did, vids, err);
-  if (err->exc) { m9ln = 1721; goto L_ret; };
+  if (err->exc) { m9ln = 1834; goto L_ret; };
   }
   NetCDF_PutAttStr (nc, NetCDF_Global, ((m9_sl_UTF8){ (uint8_t *) m9s15, 11 }), ((m9_sl_UTF8){ (uint8_t *) m9s16, 6 }), err);
-  if (err->exc) { m9ln = 1722; goto L_ret; };
+  if (err->exc) { m9ln = 1835; goto L_ret; };
   { __typeof__(Frame_ConvName (ts->conv, err)) m9a25 = Frame_ConvName (ts->conv, err);
-    if (err->exc) { m9ln = 1723; goto L_ret; };
+    if (err->exc) { m9ln = 1836; goto L_ret; };
   NetCDF_PutAttStr (nc, NetCDF_Global, ((m9_sl_UTF8){ (uint8_t *) m9s17, 21 }), m9a25, err);
-  if (err->exc) { m9ln = 1723; goto L_ret; };
+  if (err->exc) { m9ln = 1836; goto L_ret; };
   }
   NetCDF_PutAttF64 (nc, NetCDF_Global, ((m9_sl_UTF8){ (uint8_t *) m9s18, 24 }), (double)(ts->res), err);
-  if (err->exc) { m9ln = 1725; goto L_ret; };
+  if (err->exc) { m9ln = 1838; goto L_ret; };
   bool m9t1 = (Text_BLen (ts->descr, err) > INT64_C(0));
-  if (err->exc) { m9ln = 1727; goto L_ret; };
+  if (err->exc) { m9ln = 1840; goto L_ret; };
   if (m9t1) {
     NetCDF_PutAttStr (nc, NetCDF_Global, ((m9_sl_UTF8){ (uint8_t *) m9s19, 11 }), ts->descr, err);
-    if (err->exc) { m9ln = 1728; goto L_ret; };
+    if (err->exc) { m9ln = 1841; goto L_ret; };
   }
   NetCDF_EndDef (nc, err);
-  if (err->exc) { m9ln = 1730; goto L_ret; };
+  if (err->exc) { m9ln = 1843; goto L_ret; };
   { __typeof__(st) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 1731; goto L_ret; };
+    if (err->exc) { m9ln = 1844; goto L_ret; };
     st = m9v;
   }
   { __typeof__(ct) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 1732; goto L_ret; };
+    if (err->exc) { m9ln = 1845; goto L_ret; };
     ct = m9v;
   }
   (*(int64_t *) m9_at (st.p, INT64_C(0), st.len, sizeof (int64_t), err)) = INT64_C(0);
-  if (err->exc) { m9ln = 1733; goto L_ret; };
+  if (err->exc) { m9ln = 1846; goto L_ret; };
   (*(int64_t *) m9_at (ct.p, INT64_C(0), ct.len, sizeof (int64_t), err)) = ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->rows;
-  if (err->exc) { m9ln = 1734; goto L_ret; };
+  if (err->exc) { m9ln = 1847; goto L_ret; };
   { __typeof__(tf) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->rows, err);
-    if (err->exc) { m9ln = 1735; goto L_ret; };
+    if (err->exc) { m9ln = 1848; goto L_ret; };
     tf = m9v;
   }
   { __typeof__(r) m9t2to;
   r = INT64_C(0);
   m9t2to = m9_sub_i64 (({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->rows, INT64_C(1), err);
-  if (err->exc) { m9ln = 1736; goto L_ret; };
+  if (err->exc) { m9ln = 1849; goto L_ret; };
   if (r <= m9t2to) for (;;) {
     { __typeof__((*(double *) m9_at (tf.p, r, tf.len, sizeof (double), err))) m9v = (double)((*(int64_t *) m9_at (ts->time.p, r, ts->time.len, sizeof (int64_t), err)));
-      if (err->exc) { m9ln = 1737; goto L_ret; };
+      if (err->exc) { m9ln = 1850; goto L_ret; };
       (*(double *) m9_at (tf.p, r, tf.len, sizeof (double), err)) = m9v;
-      if (err->exc) { m9ln = 1737; goto L_ret; };
+      if (err->exc) { m9ln = 1850; goto L_ret; };
     }
     if ((uint64_t) m9t2to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   NetCDF_PutF64 (nc, tvid, st, ct, tf, err);
-  if (err->exc) { m9ln = 1739; goto L_ret; };
+  if (err->exc) { m9ln = 1852; goto L_ret; };
   { __typeof__(bnds) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), m9_mul_i64 (INT64_C(2), ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->rows, err), err);
-    if (err->exc) { m9ln = 1740; goto L_ret; };
+    if (err->exc) { m9ln = 1853; goto L_ret; };
     bnds = m9v;
   }
   { __typeof__(r) m9t3to;
   r = INT64_C(0);
   m9t3to = m9_sub_i64 (({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->rows, INT64_C(1), err);
-  if (err->exc) { m9ln = 1741; goto L_ret; };
+  if (err->exc) { m9ln = 1854; goto L_ret; };
   if (r <= m9t3to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (ts->time.p, r, ts->time.len, sizeof (int64_t), err))) m9a26 = (*(int64_t *) m9_at (ts->time.p, r, ts->time.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 1742; goto L_ret; };
+      if (err->exc) { m9ln = 1855; goto L_ret; };
     { __typeof__((*(double *) m9_at (bnds.p, m9_mul_i64 (INT64_C(2), r, err), bnds.len, sizeof (double), err))) m9v = (double)(Frame_StartOf (ts, m9a26, err));
-      if (err->exc) { m9ln = 1742; goto L_ret; };
+      if (err->exc) { m9ln = 1855; goto L_ret; };
       (*(double *) m9_at (bnds.p, m9_mul_i64 (INT64_C(2), r, err), bnds.len, sizeof (double), err)) = m9v;
-      if (err->exc) { m9ln = 1742; goto L_ret; };
+      if (err->exc) { m9ln = 1855; goto L_ret; };
     }
     }
     { __typeof__((*(int64_t *) m9_at (ts->time.p, r, ts->time.len, sizeof (int64_t), err))) m9a27 = (*(int64_t *) m9_at (ts->time.p, r, ts->time.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 1743; goto L_ret; };
+      if (err->exc) { m9ln = 1856; goto L_ret; };
     { __typeof__((*(double *) m9_at (bnds.p, m9_add_i64 (m9_mul_i64 (INT64_C(2), r, err), INT64_C(1), err), bnds.len, sizeof (double), err))) m9v = (double)(m9_add_i64 (Frame_StartOf (ts, m9a27, err), ts->res, err));
-      if (err->exc) { m9ln = 1743; goto L_ret; };
+      if (err->exc) { m9ln = 1856; goto L_ret; };
       (*(double *) m9_at (bnds.p, m9_add_i64 (m9_mul_i64 (INT64_C(2), r, err), INT64_C(1), err), bnds.len, sizeof (double), err)) = m9v;
-      if (err->exc) { m9ln = 1743; goto L_ret; };
+      if (err->exc) { m9ln = 1856; goto L_ret; };
     }
     }
     if ((uint64_t) m9t3to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   { __typeof__(st) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(2), err);
-    if (err->exc) { m9ln = 1745; goto L_ret; };
+    if (err->exc) { m9ln = 1858; goto L_ret; };
     st = m9v;
   }
   { __typeof__(ct) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(2), err);
-    if (err->exc) { m9ln = 1746; goto L_ret; };
+    if (err->exc) { m9ln = 1859; goto L_ret; };
     ct = m9v;
   }
   (*(int64_t *) m9_at (st.p, INT64_C(0), st.len, sizeof (int64_t), err)) = INT64_C(0);
-  if (err->exc) { m9ln = 1747; goto L_ret; };
+  if (err->exc) { m9ln = 1860; goto L_ret; };
   (*(int64_t *) m9_at (st.p, INT64_C(1), st.len, sizeof (int64_t), err)) = INT64_C(0);
-  if (err->exc) { m9ln = 1747; goto L_ret; };
+  if (err->exc) { m9ln = 1860; goto L_ret; };
   (*(int64_t *) m9_at (ct.p, INT64_C(0), ct.len, sizeof (int64_t), err)) = ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->rows;
-  if (err->exc) { m9ln = 1748; goto L_ret; };
+  if (err->exc) { m9ln = 1861; goto L_ret; };
   (*(int64_t *) m9_at (ct.p, INT64_C(1), ct.len, sizeof (int64_t), err)) = INT64_C(2);
-  if (err->exc) { m9ln = 1748; goto L_ret; };
+  if (err->exc) { m9ln = 1861; goto L_ret; };
   NetCDF_PutF64 (nc, bvid, st, ct, bnds, err);
-  if (err->exc) { m9ln = 1749; goto L_ret; };
+  if (err->exc) { m9ln = 1862; goto L_ret; };
   { __typeof__(({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a28 = ({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-    if (err->exc) { m9ln = 1750; goto L_ret; };
+    if (err->exc) { m9ln = 1863; goto L_ret; };
   Frame_PutCols (pool, m9a28, nc, vids, err);
-  if (err->exc) { m9ln = 1750; goto L_ret; };
+  if (err->exc) { m9ln = 1863; goto L_ret; };
   }
   NetCDF_Close (&(nc), &((*pool)), err);
-  if (err->exc) { m9ln = 1751; goto L_ret; };
+  if (err->exc) { m9ln = 1864; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -2566,53 +2559,53 @@ Frame_Fr * Frame_FromNc (m9_pool *pool, m9_sl_UTF8 path, m9_sl_UTF8 dim, m9_stat
   int64_t rank = 0; (void) rank;
   m9_sl_I64 vdims = {0}; (void) vdims;
   { __typeof__(nc) m9v = NetCDF_Open (pool, path, err);
-    if (err->exc) { m9ln = 1889; goto L_ret; };
+    if (err->exc) { m9ln = 2002; goto L_ret; };
     nc = m9v;
   }
   { __typeof__(did) m9v = NetCDF_DimId (nc, dim, err);
-    if (err->exc) { m9ln = 1890; goto L_ret; };
+    if (err->exc) { m9ln = 2003; goto L_ret; };
     did = m9v;
   }
   { __typeof__(n) m9v = NetCDF_DimLen (nc, did, err);
-    if (err->exc) { m9ln = 1891; goto L_ret; };
+    if (err->exc) { m9ln = 2004; goto L_ret; };
     n = m9v;
   }
   { __typeof__(f) m9v = Frame_New (pool, n, err);
-    if (err->exc) { m9ln = 1892; goto L_ret; };
+    if (err->exc) { m9ln = 2005; goto L_ret; };
     f = m9v;
   }
   { __typeof__(nv) m9v = NetCDF_VarCount (nc, err);
-    if (err->exc) { m9ln = 1893; goto L_ret; };
+    if (err->exc) { m9ln = 2006; goto L_ret; };
     nv = m9v;
   }
   { __typeof__(vid) m9t1to;
   vid = INT64_C(0);
   m9t1to = m9_sub_i64 (nv, INT64_C(1), err);
-  if (err->exc) { m9ln = 1894; goto L_ret; };
+  if (err->exc) { m9ln = 2007; goto L_ret; };
   if (vid <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__(rank) m9v = NetCDF_VarRank (nc, vid, err);
-      if (err->exc) { m9ln = 1895; goto L_ret; };
+      if (err->exc) { m9ln = 2008; goto L_ret; };
       rank = m9v;
     }
     { __typeof__(vdims) m9v = NetCDF_VarDims (nc, vid, err);
-      if (err->exc) { m9ln = 1896; goto L_ret; };
+      if (err->exc) { m9ln = 2009; goto L_ret; };
       vdims = m9v;
     }
     bool m9t2 = (((rank >= INT64_C(1)) && ((*(int64_t *) m9_at (vdims.p, INT64_C(0), vdims.len, sizeof (int64_t), err)) == did)) && (((rank == INT64_C(1)) || (((rank == INT64_C(2)) && (NetCDF_VarType (nc, vid, err) == NetCDF_TypeChar))))));
-    if (err->exc) { m9ln = 1897; goto L_ret; };
+    if (err->exc) { m9ln = 2010; goto L_ret; };
     if (m9t2) {
       { __typeof__(NetCDF_VarName (pool, nc, vid, err)) m9a29 = NetCDF_VarName (pool, nc, vid, err);
-        if (err->exc) { m9ln = 1901; goto L_ret; };
+        if (err->exc) { m9ln = 2014; goto L_ret; };
       Frame_ReadCol (pool, &(f), &((*pool)), nc, vid, n, m9a29, err);
-      if (err->exc) { m9ln = 1901; goto L_ret; };
+      if (err->exc) { m9ln = 2014; goto L_ret; };
       }
     }
     if ((uint64_t) m9t1to - (uint64_t) vid < (uint64_t) 1) break;
     vid += 1;
   } }
   NetCDF_Close (&(nc), &((*pool)), err);
-  if (err->exc) { m9ln = 1904; goto L_ret; };
+  if (err->exc) { m9ln = 2017; goto L_ret; };
   err->res = m9res;
   m9ret = f;
   goto L_ret;
@@ -2656,153 +2649,153 @@ Frame_Ts * Frame_TsFromNc (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   Frame_Conv conv = {0}; (void) conv;
   m9_sl_UTF8 cn = {0}; (void) cn;
   { __typeof__(nc) m9v = NetCDF_Open (pool, path, err);
-    if (err->exc) { m9ln = 2012; goto L_ret; };
+    if (err->exc) { m9ln = 2125; goto L_ret; };
     nc = m9v;
   }
   { __typeof__(did) m9v = NetCDF_DimId (nc, ((m9_sl_UTF8){ (uint8_t *) m9s20, 4 }), err);
-    if (err->exc) { m9ln = 2013; goto L_ret; };
+    if (err->exc) { m9ln = 2126; goto L_ret; };
     did = m9v;
   }
   { __typeof__(n) m9v = NetCDF_DimLen (nc, did, err);
-    if (err->exc) { m9ln = 2014; goto L_ret; };
+    if (err->exc) { m9ln = 2127; goto L_ret; };
     n = m9v;
   }
   { __typeof__(tvid) m9v = NetCDF_VarId (nc, ((m9_sl_UTF8){ (uint8_t *) m9s21, 4 }), err);
-    if (err->exc) { m9ln = 2015; goto L_ret; };
+    if (err->exc) { m9ln = 2128; goto L_ret; };
     tvid = m9v;
   }
   { __typeof__(NetCDF_GetAttStr (pool, nc, tvid, ((m9_sl_UTF8){ (uint8_t *) m9s22, 5 }), err)) m9a30 = NetCDF_GetAttStr (pool, nc, tvid, ((m9_sl_UTF8){ (uint8_t *) m9s22, 5 }), err);
-    if (err->exc) { m9ln = 2017; goto L_ret; };
+    if (err->exc) { m9ln = 2130; goto L_ret; };
   Frame_ParseSince (m9a30, &(mult), &(base), err);
-  if (err->exc) { m9ln = 2017; goto L_ret; };
+  if (err->exc) { m9ln = 2130; goto L_ret; };
   }
   { __typeof__(st) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 2019; goto L_ret; };
+    if (err->exc) { m9ln = 2132; goto L_ret; };
     st = m9v;
   }
   { __typeof__(ct) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 2020; goto L_ret; };
+    if (err->exc) { m9ln = 2133; goto L_ret; };
     ct = m9v;
   }
   (*(int64_t *) m9_at (st.p, INT64_C(0), st.len, sizeof (int64_t), err)) = INT64_C(0);
-  if (err->exc) { m9ln = 2021; goto L_ret; };
+  if (err->exc) { m9ln = 2134; goto L_ret; };
   (*(int64_t *) m9_at (ct.p, INT64_C(0), ct.len, sizeof (int64_t), err)) = n;
-  if (err->exc) { m9ln = 2022; goto L_ret; };
+  if (err->exc) { m9ln = 2135; goto L_ret; };
   { __typeof__(tsec) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-    if (err->exc) { m9ln = 2023; goto L_ret; };
+    if (err->exc) { m9ln = 2136; goto L_ret; };
     tsec = m9v;
   }
   bool m9t1 = ((NetCDF_VarType (nc, tvid, err) == NetCDF_TypeInt64) || (NetCDF_VarType (nc, tvid, err) == NetCDF_TypeInt));
-  if (err->exc) { m9ln = 2024; goto L_ret; };
+  if (err->exc) { m9ln = 2137; goto L_ret; };
   if (m9t1) {
     { __typeof__(raw) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-      if (err->exc) { m9ln = 2026; goto L_ret; };
+      if (err->exc) { m9ln = 2139; goto L_ret; };
       raw = m9v;
     }
     NetCDF_GetI64 (nc, tvid, st, ct, raw, err);
-    if (err->exc) { m9ln = 2027; goto L_ret; };
+    if (err->exc) { m9ln = 2140; goto L_ret; };
     { __typeof__(r) m9t2to;
     r = INT64_C(0);
     m9t2to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2028; goto L_ret; };
+    if (err->exc) { m9ln = 2141; goto L_ret; };
     if (r <= m9t2to) for (;;) {
       { __typeof__((*(int64_t *) m9_at (tsec.p, r, tsec.len, sizeof (int64_t), err))) m9v = m9_add_i64 (base, m9_mul_i64 ((*(int64_t *) m9_at (raw.p, r, raw.len, sizeof (int64_t), err)), mult, err), err);
-        if (err->exc) { m9ln = 2029; goto L_ret; };
+        if (err->exc) { m9ln = 2142; goto L_ret; };
         (*(int64_t *) m9_at (tsec.p, r, tsec.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2029; goto L_ret; };
+        if (err->exc) { m9ln = 2142; goto L_ret; };
       }
       if ((uint64_t) m9t2to - (uint64_t) r < (uint64_t) 1) break;
       r += 1;
     } }
   } else {
     { __typeof__(rawd) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), n, err);
-      if (err->exc) { m9ln = 2034; goto L_ret; };
+      if (err->exc) { m9ln = 2147; goto L_ret; };
       rawd = m9v;
     }
     NetCDF_GetF64 (nc, tvid, st, ct, rawd, err);
-    if (err->exc) { m9ln = 2035; goto L_ret; };
+    if (err->exc) { m9ln = 2148; goto L_ret; };
     { __typeof__(r) m9t3to;
     r = INT64_C(0);
     m9t3to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2036; goto L_ret; };
+    if (err->exc) { m9ln = 2149; goto L_ret; };
     if (r <= m9t3to) for (;;) {
       { __typeof__(((*(double *) m9_at (rawd.p, r, rawd.len, sizeof (double), err)) * (double)(mult))) m9a31 = ((*(double *) m9_at (rawd.p, r, rawd.len, sizeof (double), err)) * (double)(mult));
-        if (err->exc) { m9ln = 2037; goto L_ret; };
+        if (err->exc) { m9ln = 2150; goto L_ret; };
       bool m9t4 = (Math_Floor (m9a31, err) != ((*(double *) m9_at (rawd.p, r, rawd.len, sizeof (double), err)) * (double)(mult)));
-      if (err->exc) { m9ln = 2037; goto L_ret; };
+      if (err->exc) { m9ln = 2150; goto L_ret; };
       if (m9t4) {
         m9_raise (err, &m9_exc_ValueRange);
-        m9_site (err, 2038, m9pn);
+        m9_site (err, 2151, m9pn);
         goto L_ret;
       } }
       { __typeof__((*(int64_t *) m9_at (tsec.p, r, tsec.len, sizeof (int64_t), err))) m9v = m9_add_i64 (base, m9_i64_f64 ((double)(((*(double *) m9_at (rawd.p, r, rawd.len, sizeof (double), err)) * (double)(mult))), err), err);
-        if (err->exc) { m9ln = 2040; goto L_ret; };
+        if (err->exc) { m9ln = 2153; goto L_ret; };
         (*(int64_t *) m9_at (tsec.p, r, tsec.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2040; goto L_ret; };
+        if (err->exc) { m9ln = 2153; goto L_ret; };
       }
       if ((uint64_t) m9t3to - (uint64_t) r < (uint64_t) 1) break;
       r += 1;
     } }
   }
   { __typeof__(f) m9v = Frame_New (pool, n, err);
-    if (err->exc) { m9ln = 2045; goto L_ret; };
+    if (err->exc) { m9ln = 2158; goto L_ret; };
     f = m9v;
   }
   { __typeof__(nv) m9v = NetCDF_VarCount (nc, err);
-    if (err->exc) { m9ln = 2046; goto L_ret; };
+    if (err->exc) { m9ln = 2159; goto L_ret; };
     nv = m9v;
   }
   { __typeof__(vid) m9t5to;
   vid = INT64_C(0);
   m9t5to = m9_sub_i64 (nv, INT64_C(1), err);
-  if (err->exc) { m9ln = 2047; goto L_ret; };
+  if (err->exc) { m9ln = 2160; goto L_ret; };
   if (vid <= m9t5to) for (;;) {
     M9_YCHK ();
     { __typeof__(rank) m9v = NetCDF_VarRank (nc, vid, err);
-      if (err->exc) { m9ln = 2048; goto L_ret; };
+      if (err->exc) { m9ln = 2161; goto L_ret; };
       rank = m9v;
     }
     { __typeof__(vdims) m9v = NetCDF_VarDims (nc, vid, err);
-      if (err->exc) { m9ln = 2049; goto L_ret; };
+      if (err->exc) { m9ln = 2162; goto L_ret; };
       vdims = m9v;
     }
     { __typeof__(nm) m9v = NetCDF_VarName (pool, nc, vid, err);
-      if (err->exc) { m9ln = 2050; goto L_ret; };
+      if (err->exc) { m9ln = 2163; goto L_ret; };
       nm = m9v;
     }
     bool m9t6 = (((((vid != tvid) && (!Text_EqUtf (nm, ((m9_sl_UTF8){ (uint8_t *) m9s23, 9 }), err))) && (rank >= INT64_C(1))) && ((*(int64_t *) m9_at (vdims.p, INT64_C(0), vdims.len, sizeof (int64_t), err)) == did)) && (((rank == INT64_C(1)) || (((rank == INT64_C(2)) && (NetCDF_VarType (nc, vid, err) == NetCDF_TypeChar))))));
-    if (err->exc) { m9ln = 2051; goto L_ret; };
+    if (err->exc) { m9ln = 2164; goto L_ret; };
     if (m9t6) {
       Frame_ReadCol (pool, &(f), &((*pool)), nc, vid, n, nm, err);
-      if (err->exc) { m9ln = 2056; goto L_ret; };
+      if (err->exc) { m9ln = 2169; goto L_ret; };
     }
     if ((uint64_t) m9t5to - (uint64_t) vid < (uint64_t) 1) break;
     vid += 1;
   } }
   conv = ((Frame_Conv){ .tag = Frame_Conv_AtStart });
   bool m9t7 = NetCDF_HasAtt (nc, NetCDF_Global, ((m9_sl_UTF8){ (uint8_t *) m9s24, 21 }), err);
-  if (err->exc) { m9ln = 2062; goto L_ret; };
+  if (err->exc) { m9ln = 2175; goto L_ret; };
   if (m9t7) {
     { __typeof__(cn) m9v = NetCDF_GetAttStr (pool, nc, NetCDF_Global, ((m9_sl_UTF8){ (uint8_t *) m9s25, 21 }), err);
-      if (err->exc) { m9ln = 2063; goto L_ret; };
+      if (err->exc) { m9ln = 2176; goto L_ret; };
       cn = m9v;
     }
     bool m9t8 = Text_EqUtf (cn, ((m9_sl_UTF8){ (uint8_t *) m9s26, 3 }), err);
-    if (err->exc) { m9ln = 2065; goto L_ret; };
+    if (err->exc) { m9ln = 2178; goto L_ret; };
     if (m9t8) {
       conv = ((Frame_Conv){ .tag = Frame_Conv_AtEnd });
     } else {
       bool m9t9 = Text_EqUtf (cn, ((m9_sl_UTF8){ (uint8_t *) m9s27, 3 }), err);
-      if (err->exc) { m9ln = 2066; goto L_ret; };
+      if (err->exc) { m9ln = 2179; goto L_ret; };
       if (m9t9) {
         conv = ((Frame_Conv){ .tag = Frame_Conv_AtMid });
     } }
   }
   bool m9t10 = NetCDF_HasAtt (nc, NetCDF_Global, ((m9_sl_UTF8){ (uint8_t *) m9s28, 24 }), err);
-  if (err->exc) { m9ln = 2071; goto L_ret; };
+  if (err->exc) { m9ln = 2184; goto L_ret; };
   if (m9t10) {
     { __typeof__(res) m9v = m9_i64_f64 ((double)(NetCDF_GetAttF64 (nc, NetCDF_Global, ((m9_sl_UTF8){ (uint8_t *) m9s29, 24 }), err)), err);
-      if (err->exc) { m9ln = 2072; goto L_ret; };
+      if (err->exc) { m9ln = 2185; goto L_ret; };
       res = m9v;
     }
   } else {
@@ -2810,10 +2803,10 @@ Frame_Ts * Frame_TsFromNc (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
     { __typeof__(r) m9t11to;
     r = INT64_C(1);
     m9t11to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2078; goto L_ret; };
+    if (err->exc) { m9ln = 2191; goto L_ret; };
     if (r <= m9t11to) for (;;) {
       { __typeof__(g) m9v = m9_sub_i64 ((*(int64_t *) m9_at (tsec.p, r, tsec.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (tsec.p, m9_sub_i64 (r, INT64_C(1), err), tsec.len, sizeof (int64_t), err)), err);
-        if (err->exc) { m9ln = 2079; goto L_ret; };
+        if (err->exc) { m9ln = 2192; goto L_ret; };
         g = m9v;
       }
       if (((g > INT64_C(0)) && (((res == INT64_C(0)) || (g < res))))) {
@@ -2828,18 +2821,18 @@ Frame_Ts * Frame_TsFromNc (m9_pool *pool, m9_sl_UTF8 path, m9_state *err)
   }
   cn = ((m9_sl_UTF8){ NULL, 0 });
   bool m9t12 = NetCDF_HasAtt (nc, NetCDF_Global, ((m9_sl_UTF8){ (uint8_t *) m9s30, 11 }), err);
-  if (err->exc) { m9ln = 2085; goto L_ret; };
+  if (err->exc) { m9ln = 2198; goto L_ret; };
   if (m9t12) {
     { __typeof__(cn) m9v = NetCDF_GetAttStr (pool, nc, NetCDF_Global, ((m9_sl_UTF8){ (uint8_t *) m9s31, 11 }), err);
-      if (err->exc) { m9ln = 2086; goto L_ret; };
+      if (err->exc) { m9ln = 2199; goto L_ret; };
       cn = m9v;
     }
   }
   NetCDF_Close (&(nc), &((*pool)), err);
-  if (err->exc) { m9ln = 2088; goto L_ret; };
+  if (err->exc) { m9ln = 2201; goto L_ret; };
   err->res = m9res;
   m9ret = Frame_NewTs (pool, f, tsec, res, conv, cn, err);
-  if (err->exc) { m9ln = 2089; goto L_ret; };
+  if (err->exc) { m9ln = 2202; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -2863,7 +2856,7 @@ Frame_Ts * Frame_NewTs (m9_pool *pool, Frame_Fr * f, m9_sl_I64 time, int64_t res
   if ((res <= INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s32, 27 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s32, 27 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 935, m9pn);
+    m9_site (err, 1048, m9pn);
     goto L_ret;
   }
   if (((time).len != f->rows)) {
@@ -2874,35 +2867,35 @@ Frame_Ts * Frame_NewTs (m9_pool *pool, Frame_Fr * f, m9_sl_I64 time, int64_t res
     err->i[1] = m9t3;
     }
     m9_raise (err, &Faults_SizeError);
-    m9_site (err, 937, m9pn);
+    m9_site (err, 1050, m9pn);
     goto L_ret;
   }
   { __typeof__(i) m9t4to;
   i = INT64_C(1);
   m9t4to = m9_sub_i64 ((time).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 939; goto L_ret; };
+  if (err->exc) { m9ln = 1052; goto L_ret; };
   if (i <= m9t4to) for (;;) {
     bool m9t5 = ((*(int64_t *) m9_at (time.p, i, time.len, sizeof (int64_t), err)) <= (*(int64_t *) m9_at (time.p, m9_sub_i64 (i, INT64_C(1), err), time.len, sizeof (int64_t), err)));
-    if (err->exc) { m9ln = 940; goto L_ret; };
+    if (err->exc) { m9ln = 1053; goto L_ret; };
     if (m9t5) {
       err->i[0] = i;
       m9_raise (err, &Frame_Disorder);
-      m9_site (err, 940, m9pn);
+      m9_site (err, 1053, m9pn);
       goto L_ret;
     }
     bool m9t6 = (m9_mod_i64 ((m9_sub_i64 ((*(int64_t *) m9_at (time.p, i, time.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (time.p, INT64_C(0), time.len, sizeof (int64_t), err)), err)), res, err) != INT64_C(0));
-    if (err->exc) { m9ln = 941; goto L_ret; };
+    if (err->exc) { m9ln = 1054; goto L_ret; };
     if (m9t6) {
       err->i[0] = i;
       m9_raise (err, &Frame_Disorder);
-      m9_site (err, 941, m9pn);
+      m9_site (err, 1054, m9pn);
       goto L_ret;
     }
     if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(ts) m9v = (Frame_Ts *) m9_pool_alloc (&((*pool)), sizeof (Frame_Ts), 1, err);
-    if (err->exc) { m9ln = 943; goto L_ret; };
+    if (err->exc) { m9ln = 1056; goto L_ret; };
     ts = m9v;
   }
   ts->f = f;
@@ -2910,7 +2903,7 @@ Frame_Ts * Frame_NewTs (m9_pool *pool, Frame_Fr * f, m9_sl_I64 time, int64_t res
   ts->res = res;
   ts->conv = conv;
   { __typeof__(ts->descr) m9v = Frame_Copy (pool, descr, err);
-    if (err->exc) { m9ln = 948; goto L_ret; };
+    if (err->exc) { m9ln = 1061; goto L_ret; };
     ts->descr = m9v;
   }
   err->res = m9res;
@@ -2935,7 +2928,7 @@ Frame_Fr * Frame_TsFrame (Frame_Ts * ts, m9_state *err)
   Frame_Fr * m9ret = NULL;
   err->res = m9res;
   m9ret = ({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-  if (err->exc) { m9ln = 954; goto L_ret; };
+  if (err->exc) { m9ln = 1067; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -2967,39 +2960,29 @@ L_ret: ;
 
 int64_t Frame_TsRes (Frame_Ts * ts, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.TsRes"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = ts->res;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 Frame_Conv Frame_TsConv (Frame_Ts * ts, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.TsConv"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Frame_Conv m9ret = {0};
-  err->res = m9res;
   m9ret = ts->conv;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3044,11 +3027,11 @@ Frame_Ts * Frame_Average (m9_pool *pool, Frame_Ts * ts, int64_t toRes, m9_sl_Fra
   int64_t prev = 0; (void) prev;
   int64_t ws = 0; (void) ws;
   bool m9t1 = ((toRes <= INT64_C(0)) || (m9_mod_i64 (toRes, ts->res, err) != INT64_C(0)));
-  if (err->exc) { m9ln = 1018; goto L_ret; };
+  if (err->exc) { m9ln = 1131; goto L_ret; };
   if (m9t1) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s33, 51 })) m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s33, 51 }); err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1019, m9pn);
+    m9_site (err, 1132, m9pn);
     goto L_ret;
   }
   if (((how).len != ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols)) {
@@ -3059,12 +3042,12 @@ Frame_Ts * Frame_Average (m9_pool *pool, Frame_Ts * ts, int64_t toRes, m9_sl_Fra
     err->i[1] = m9t4;
     }
     m9_raise (err, &Faults_SizeError);
-    m9_site (err, 1022, m9pn);
+    m9_site (err, 1135, m9pn);
     goto L_ret;
   }
   n = ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->rows;
   { __typeof__(win) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-    if (err->exc) { m9ln = 1026; goto L_ret; };
+    if (err->exc) { m9ln = 1139; goto L_ret; };
     win = m9v;
   }
   nwin = INT64_C(0);
@@ -3072,59 +3055,59 @@ Frame_Ts * Frame_Average (m9_pool *pool, Frame_Ts * ts, int64_t toRes, m9_sl_Fra
   { __typeof__(r) m9t5to;
   r = INT64_C(0);
   m9t5to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 1029; goto L_ret; };
+  if (err->exc) { m9ln = 1142; goto L_ret; };
   if (r <= m9t5to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (ts->time.p, r, ts->time.len, sizeof (int64_t), err))) m9a32 = (*(int64_t *) m9_at (ts->time.p, r, ts->time.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 1030; goto L_ret; };
+      if (err->exc) { m9ln = 1143; goto L_ret; };
     { __typeof__(Frame_StartOf (ts, m9a32, err)) m9a33 = Frame_StartOf (ts, m9a32, err);
-      if (err->exc) { m9ln = 1030; goto L_ret; };
+      if (err->exc) { m9ln = 1143; goto L_ret; };
     { __typeof__(w) m9v = Frame_FloorDiv (m9a33, toRes, err);
-      if (err->exc) { m9ln = 1030; goto L_ret; };
+      if (err->exc) { m9ln = 1143; goto L_ret; };
       w = m9v;
     }
     }
     }
     if (((r == INT64_C(0)) || (w != prev))) {
       { __typeof__(nwin) m9v = m9_add_i64 (nwin, INT64_C(1), err);
-        if (err->exc) { m9ln = 1032; goto L_ret; };
+        if (err->exc) { m9ln = 1145; goto L_ret; };
         nwin = m9v;
       }
     }
     prev = w;
     { __typeof__((*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err))) m9v = m9_sub_i64 (nwin, INT64_C(1), err);
-      if (err->exc) { m9ln = 1035; goto L_ret; };
+      if (err->exc) { m9ln = 1148; goto L_ret; };
       (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 1035; goto L_ret; };
+      if (err->exc) { m9ln = 1148; goto L_ret; };
     }
     if ((uint64_t) m9t5to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   { __typeof__(otime) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1037; goto L_ret; };
+    if (err->exc) { m9ln = 1150; goto L_ret; };
     otime = m9v;
   }
   prev = INT64_C(0);
   { __typeof__(r) m9t6to;
   r = INT64_C(0);
   m9t6to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 1039; goto L_ret; };
+  if (err->exc) { m9ln = 1152; goto L_ret; };
   if (r <= m9t6to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (ts->time.p, r, ts->time.len, sizeof (int64_t), err))) m9a34 = (*(int64_t *) m9_at (ts->time.p, r, ts->time.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 1040; goto L_ret; };
+      if (err->exc) { m9ln = 1153; goto L_ret; };
     { __typeof__(Frame_StartOf (ts, m9a34, err)) m9a35 = Frame_StartOf (ts, m9a34, err);
-      if (err->exc) { m9ln = 1040; goto L_ret; };
+      if (err->exc) { m9ln = 1153; goto L_ret; };
     { __typeof__(w) m9v = Frame_FloorDiv (m9a35, toRes, err);
-      if (err->exc) { m9ln = 1040; goto L_ret; };
+      if (err->exc) { m9ln = 1153; goto L_ret; };
       w = m9v;
     }
     }
     }
     { __typeof__(m9_mul_i64 (w, toRes, err)) m9a36 = m9_mul_i64 (w, toRes, err);
-      if (err->exc) { m9ln = 1041; goto L_ret; };
+      if (err->exc) { m9ln = 1154; goto L_ret; };
     { __typeof__((*(int64_t *) m9_at (otime.p, (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err)), otime.len, sizeof (int64_t), err))) m9v = Frame_LabelOf (ts->conv, m9a36, toRes, err);
-      if (err->exc) { m9ln = 1041; goto L_ret; };
+      if (err->exc) { m9ln = 1154; goto L_ret; };
       (*(int64_t *) m9_at (otime.p, (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err)), otime.len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 1041; goto L_ret; };
+      if (err->exc) { m9ln = 1154; goto L_ret; };
     }
     }
     prev = w;
@@ -3132,23 +3115,23 @@ Frame_Ts * Frame_Average (m9_pool *pool, Frame_Ts * ts, int64_t toRes, m9_sl_Fra
     r += 1;
   } }
   { __typeof__(out) m9v = Frame_New (pool, nwin, err);
-    if (err->exc) { m9ln = 1044; goto L_ret; };
+    if (err->exc) { m9ln = 1157; goto L_ret; };
     out = m9v;
   }
   { __typeof__(c) m9t7to;
   c = INT64_C(0);
   m9t7to = m9_sub_i64 (({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 1045; goto L_ret; };
+  if (err->exc) { m9ln = 1158; goto L_ret; };
   if (c <= m9t7to) for (;;) {
     M9_YCHK ();
     { __typeof__(({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a37 = ({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-      if (err->exc) { m9ln = 1046; goto L_ret; };
+      if (err->exc) { m9ln = 1159; goto L_ret; };
     { __typeof__((*(Frame_Col *) m9_at (({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, c, ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err))) m9a38 = (*(Frame_Col *) m9_at (({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, c, ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err));
-      if (err->exc) { m9ln = 1046; goto L_ret; };
+      if (err->exc) { m9ln = 1159; goto L_ret; };
     { __typeof__((*(Frame_How *) m9_at (how.p, c, how.len, sizeof (Frame_How), err))) m9a39 = (*(Frame_How *) m9_at (how.p, c, how.len, sizeof (Frame_How), err));
-      if (err->exc) { m9ln = 1046; goto L_ret; };
+      if (err->exc) { m9ln = 1159; goto L_ret; };
     Frame_Reduce (pool, m9a37, &(out), &((*pool)), &m9a38, m9a39, win, nwin, minCount, err);
-    if (err->exc) { m9ln = 1046; goto L_ret; };
+    if (err->exc) { m9ln = 1159; goto L_ret; };
     }
     }
     }
@@ -3156,7 +3139,7 @@ Frame_Ts * Frame_Average (m9_pool *pool, Frame_Ts * ts, int64_t toRes, m9_sl_Fra
     c += 1;
   } }
   { __typeof__(result) m9v = (Frame_Ts *) m9_pool_alloc (&((*pool)), sizeof (Frame_Ts), 1, err);
-    if (err->exc) { m9ln = 1049; goto L_ret; };
+    if (err->exc) { m9ln = 1162; goto L_ret; };
     result = m9v;
   }
   result->f = out;
@@ -3197,35 +3180,35 @@ Frame_Ts * Frame_MakeContiguous (m9_pool *pool, Frame_Ts * ts, m9_state *err)
   if ((n == INT64_C(0))) {
     { __typeof__(((m9_sl_UTF8){ (uint8_t *) m9s34, 34 })) m9t1 = ((m9_sl_UTF8){ (uint8_t *) m9s34, 34 }); err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1446, m9pn);
+    m9_site (err, 1559, m9pn);
     goto L_ret;
   }
   { __typeof__(total) m9v = m9_add_i64 (m9_div_i64 ((m9_sub_i64 ((*(int64_t *) m9_at (ts->time.p, m9_sub_i64 (n, INT64_C(1), err), ts->time.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (ts->time.p, INT64_C(0), ts->time.len, sizeof (int64_t), err)), err)), ts->res, err), INT64_C(1), err);
-    if (err->exc) { m9ln = 1447; goto L_ret; };
+    if (err->exc) { m9ln = 1560; goto L_ret; };
     total = m9v;
   }
   { __typeof__(otime) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), total, err);
-    if (err->exc) { m9ln = 1448; goto L_ret; };
+    if (err->exc) { m9ln = 1561; goto L_ret; };
     otime = m9v;
   }
   { __typeof__(at) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), total, err);
-    if (err->exc) { m9ln = 1449; goto L_ret; };
+    if (err->exc) { m9ln = 1562; goto L_ret; };
     at = m9v;
   }
   { __typeof__(i) m9t2to;
   i = INT64_C(0);
   m9t2to = m9_sub_i64 (total, INT64_C(1), err);
-  if (err->exc) { m9ln = 1450; goto L_ret; };
+  if (err->exc) { m9ln = 1563; goto L_ret; };
   if (i <= m9t2to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (otime.p, i, otime.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (ts->time.p, INT64_C(0), ts->time.len, sizeof (int64_t), err)), m9_mul_i64 (i, ts->res, err), err);
-      if (err->exc) { m9ln = 1451; goto L_ret; };
+      if (err->exc) { m9ln = 1564; goto L_ret; };
       (*(int64_t *) m9_at (otime.p, i, otime.len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 1451; goto L_ret; };
+      if (err->exc) { m9ln = 1564; goto L_ret; };
     }
     { __typeof__((*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err))) m9v = m9_neg_i64 (INT64_C(1), err);
-      if (err->exc) { m9ln = 1452; goto L_ret; };
+      if (err->exc) { m9ln = 1565; goto L_ret; };
       (*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 1452; goto L_ret; };
+      if (err->exc) { m9ln = 1565; goto L_ret; };
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
@@ -3233,36 +3216,36 @@ Frame_Ts * Frame_MakeContiguous (m9_pool *pool, Frame_Ts * ts, m9_state *err)
   { __typeof__(r) m9t3to;
   r = INT64_C(0);
   m9t3to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 1454; goto L_ret; };
+  if (err->exc) { m9ln = 1567; goto L_ret; };
   if (r <= m9t3to) for (;;) {
     (*(int64_t *) m9_at (at.p, m9_div_i64 ((m9_sub_i64 ((*(int64_t *) m9_at (ts->time.p, r, ts->time.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (ts->time.p, INT64_C(0), ts->time.len, sizeof (int64_t), err)), err)), ts->res, err), at.len, sizeof (int64_t), err)) = r;
-    if (err->exc) { m9ln = 1455; goto L_ret; };
+    if (err->exc) { m9ln = 1568; goto L_ret; };
     if ((uint64_t) m9t3to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   { __typeof__(out) m9v = Frame_New (pool, total, err);
-    if (err->exc) { m9ln = 1457; goto L_ret; };
+    if (err->exc) { m9ln = 1570; goto L_ret; };
     out = m9v;
   }
   { __typeof__(c) m9t4to;
   c = INT64_C(0);
   m9t4to = m9_sub_i64 (({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 1458; goto L_ret; };
+  if (err->exc) { m9ln = 1571; goto L_ret; };
   if (c <= m9t4to) for (;;) {
     M9_YCHK ();
     { __typeof__(({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a40 = ({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-      if (err->exc) { m9ln = 1459; goto L_ret; };
+      if (err->exc) { m9ln = 1572; goto L_ret; };
     { __typeof__((*(Frame_Col *) m9_at (({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, c, ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err))) m9a41 = (*(Frame_Col *) m9_at (({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, c, ({ __auto_type m9g = (ts->f); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err));
-      if (err->exc) { m9ln = 1459; goto L_ret; };
+      if (err->exc) { m9ln = 1572; goto L_ret; };
     Frame_Fill (pool, m9a40, &(out), &((*pool)), &m9a41, at, total, err);
-    if (err->exc) { m9ln = 1459; goto L_ret; };
+    if (err->exc) { m9ln = 1572; goto L_ret; };
     }
     }
     if ((uint64_t) m9t4to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
   } }
   { __typeof__(result) m9v = (Frame_Ts *) m9_pool_alloc (&((*pool)), sizeof (Frame_Ts), 1, err);
-    if (err->exc) { m9ln = 1461; goto L_ret; };
+    if (err->exc) { m9ln = 1574; goto L_ret; };
     result = m9v;
   }
   result->f = out;
@@ -3295,24 +3278,24 @@ Frame_Fr * Frame_Take (m9_pool *pool, Frame_Fr * f, m9_sl_I64 rows, m9_state *er
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 ((rows).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 2353; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2466; goto L_hdl_m9t1; };
   if (i <= m9t3to) for (;;) {
     bool m9t4 = (((*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)) < INT64_C(0)) || ((*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)) >= f->rows));
-    if (err->exc) { m9ln = 2354; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2467; goto L_hdl_m9t1; };
     if (m9t4) {
       m9_raise (err, &m9_exc_IndexError);
-      m9_site (err, 2354, m9pn);
+      m9_site (err, 2467, m9pn);
       goto L_hdl_m9t1;
     }
     if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(out) m9v = Frame_New (pool, (rows).len, err);
-    if (err->exc) { m9ln = 2356; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 2469; goto L_hdl_m9t1; };
     out = m9v;
   }
   Frame_Gather (pool, &(out), &((*pool)), f, rows, ((m9_sl_UTF8){ NULL, 0 }), err);
-  if (err->exc) { m9ln = 2357; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2470; goto L_hdl_m9t1; };
   err->res = m9res;
   m9ret = out;
   goto L_ret;
@@ -3321,7 +3304,7 @@ L_hdl_m9t1: ;
   if (err->exc == &Frame_WrongType) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 2360, m9pn);
+    m9_site (err, 2473, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -3356,20 +3339,20 @@ Frame_Fr * Frame_Filter (m9_pool *pool, Frame_Fr * f, m9_sl_BOOL mask, m9_state 
     err->i[1] = m9t2;
     }
     m9_raise (err, &Faults_SizeError);
-    m9_site (err, 2370, m9pn);
+    m9_site (err, 2483, m9pn);
     goto L_ret;
   }
   n = INT64_C(0);
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 (f->rows, INT64_C(1), err);
-  if (err->exc) { m9ln = 2372; goto L_ret; };
+  if (err->exc) { m9ln = 2485; goto L_ret; };
   if (i <= m9t3to) for (;;) {
     bool m9t4 = (*(bool *) m9_at (mask.p, i, mask.len, sizeof (bool), err));
-    if (err->exc) { m9ln = 2373; goto L_ret; };
+    if (err->exc) { m9ln = 2486; goto L_ret; };
     if (m9t4) {
       { __typeof__(n) m9v = m9_add_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 2373; goto L_ret; };
+        if (err->exc) { m9ln = 2486; goto L_ret; };
         n = m9v;
       }
     }
@@ -3377,22 +3360,22 @@ Frame_Fr * Frame_Filter (m9_pool *pool, Frame_Fr * f, m9_sl_BOOL mask, m9_state 
     i += 1;
   } }
   { __typeof__(rows) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), n, err);
-    if (err->exc) { m9ln = 2375; goto L_ret; };
+    if (err->exc) { m9ln = 2488; goto L_ret; };
     rows = m9v;
   }
   n = INT64_C(0);
   { __typeof__(i) m9t5to;
   i = INT64_C(0);
   m9t5to = m9_sub_i64 (f->rows, INT64_C(1), err);
-  if (err->exc) { m9ln = 2377; goto L_ret; };
+  if (err->exc) { m9ln = 2490; goto L_ret; };
   if (i <= m9t5to) for (;;) {
     bool m9t6 = (*(bool *) m9_at (mask.p, i, mask.len, sizeof (bool), err));
-    if (err->exc) { m9ln = 2378; goto L_ret; };
+    if (err->exc) { m9ln = 2491; goto L_ret; };
     if (m9t6) {
       (*(int64_t *) m9_at (rows.p, n, rows.len, sizeof (int64_t), err)) = i;
-      if (err->exc) { m9ln = 2379; goto L_ret; };
+      if (err->exc) { m9ln = 2492; goto L_ret; };
       { __typeof__(n) m9v = m9_add_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 2380; goto L_ret; };
+        if (err->exc) { m9ln = 2493; goto L_ret; };
         n = m9v;
       }
     }
@@ -3401,7 +3384,7 @@ Frame_Fr * Frame_Filter (m9_pool *pool, Frame_Fr * f, m9_sl_BOOL mask, m9_state 
   } }
   err->res = m9res;
   m9ret = Frame_Take (pool, f, rows, err);
-  if (err->exc) { m9ln = 2383; goto L_ret; };
+  if (err->exc) { m9ln = 2496; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -3432,7 +3415,7 @@ m9_sl_I64 Frame_OrderBy (Frame_Fr * f, m9_sl_UTF8 name, bool descending, m9_stat
   m9_sl_I64 idx = {0}; (void) idx;
   m9_sl_I64 out = {0}; (void) out;
   { __typeof__(k) m9v = Frame_KeysOf (&(scratch), f, name, err);
-    if (err->exc) { m9ln = 2569; goto L_ret; };
+    if (err->exc) { m9ln = 2682; goto L_ret; };
     k = m9v;
   }
   n = f->rows;
@@ -3440,13 +3423,13 @@ m9_sl_I64 Frame_OrderBy (Frame_Fr * f, m9_sl_UTF8 name, bool descending, m9_stat
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 2576; goto L_ret; };
+  if (err->exc) { m9ln = 2689; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     bool m9t2 = (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err));
-    if (err->exc) { m9ln = 2577; goto L_ret; };
+    if (err->exc) { m9ln = 2690; goto L_ret; };
     if (m9t2) {
       { __typeof__(nv) m9v = m9_add_i64 (nv, INT64_C(1), err);
-        if (err->exc) { m9ln = 2577; goto L_ret; };
+        if (err->exc) { m9ln = 2690; goto L_ret; };
         nv = m9v;
       }
     }
@@ -3454,30 +3437,30 @@ m9_sl_I64 Frame_OrderBy (Frame_Fr * f, m9_sl_UTF8 name, bool descending, m9_stat
     i += 1;
   } }
   { __typeof__(rows) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), nv, err);
-    if (err->exc) { m9ln = 2579; goto L_ret; };
+    if (err->exc) { m9ln = 2692; goto L_ret; };
     rows = m9v;
   }
   j = INT64_C(0);
   { __typeof__(i) m9t3to;
   i = INT64_C(0);
   m9t3to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 2581; goto L_ret; };
+  if (err->exc) { m9ln = 2694; goto L_ret; };
   if (i <= m9t3to) for (;;) {
     if (descending) {
       { __typeof__(at) m9v = m9_sub_i64 (m9_sub_i64 (n, INT64_C(1), err), i, err);
-        if (err->exc) { m9ln = 2582; goto L_ret; };
+        if (err->exc) { m9ln = 2695; goto L_ret; };
         at = m9v;
       }
     } else {
       at = i;
     }
     bool m9t4 = (*(bool *) m9_at (k.live.p, at, k.live.len, sizeof (bool), err));
-    if (err->exc) { m9ln = 2583; goto L_ret; };
+    if (err->exc) { m9ln = 2696; goto L_ret; };
     if (m9t4) {
       (*(int64_t *) m9_at (rows.p, j, rows.len, sizeof (int64_t), err)) = at;
-      if (err->exc) { m9ln = 2584; goto L_ret; };
+      if (err->exc) { m9ln = 2697; goto L_ret; };
       { __typeof__(j) m9v = m9_add_i64 (j, INT64_C(1), err);
-        if (err->exc) { m9ln = 2585; goto L_ret; };
+        if (err->exc) { m9ln = 2698; goto L_ret; };
         j = m9v;
       }
     }
@@ -3485,28 +3468,28 @@ m9_sl_I64 Frame_OrderBy (Frame_Fr * f, m9_sl_UTF8 name, bool descending, m9_stat
     i += 1;
   } }
   { __typeof__(idx) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), nv, err);
-    if (err->exc) { m9ln = 2588; goto L_ret; };
+    if (err->exc) { m9ln = 2701; goto L_ret; };
     idx = m9v;
   }
   Frame_ArgKeys (&(k), rows, &(idx), err);
-  if (err->exc) { m9ln = 2589; goto L_ret; };
+  if (err->exc) { m9ln = 2702; goto L_ret; };
   { __typeof__(out) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, n, err);
-    if (err->exc) { m9ln = 2593; goto L_ret; };
+    if (err->exc) { m9ln = 2706; goto L_ret; };
     out = m9v;
   }
   at = INT64_C(0);
   { __typeof__(i) m9t5to;
   i = INT64_C(0);
   m9t5to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 2595; goto L_ret; };
+  if (err->exc) { m9ln = 2708; goto L_ret; };
   if (i <= m9t5to) for (;;) {
     bool m9t6 = (!(*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)));
-    if (err->exc) { m9ln = 2596; goto L_ret; };
+    if (err->exc) { m9ln = 2709; goto L_ret; };
     if (m9t6) {
       (*(int64_t *) m9_at (out.p, at, out.len, sizeof (int64_t), err)) = i;
-      if (err->exc) { m9ln = 2597; goto L_ret; };
+      if (err->exc) { m9ln = 2710; goto L_ret; };
       { __typeof__(at) m9v = m9_add_i64 (at, INT64_C(1), err);
-        if (err->exc) { m9ln = 2598; goto L_ret; };
+        if (err->exc) { m9ln = 2711; goto L_ret; };
         at = m9v;
       }
     }
@@ -3516,23 +3499,23 @@ m9_sl_I64 Frame_OrderBy (Frame_Fr * f, m9_sl_UTF8 name, bool descending, m9_stat
   { __typeof__(j) m9t7to;
   j = INT64_C(0);
   m9t7to = m9_sub_i64 (nv, INT64_C(1), err);
-  if (err->exc) { m9ln = 2601; goto L_ret; };
+  if (err->exc) { m9ln = 2714; goto L_ret; };
   if (j <= m9t7to) for (;;) {
     if (descending) {
       { __typeof__((*(int64_t *) m9_at (out.p, at, out.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, m9_sub_i64 (m9_sub_i64 (nv, INT64_C(1), err), j, err), idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 2603; goto L_ret; };
+        if (err->exc) { m9ln = 2716; goto L_ret; };
         (*(int64_t *) m9_at (out.p, at, out.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2603; goto L_ret; };
+        if (err->exc) { m9ln = 2716; goto L_ret; };
       }
     } else {
       { __typeof__((*(int64_t *) m9_at (out.p, at, out.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 2605; goto L_ret; };
+        if (err->exc) { m9ln = 2718; goto L_ret; };
         (*(int64_t *) m9_at (out.p, at, out.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2605; goto L_ret; };
+        if (err->exc) { m9ln = 2718; goto L_ret; };
       }
     }
     { __typeof__(at) m9v = m9_add_i64 (at, INT64_C(1), err);
-      if (err->exc) { m9ln = 2607; goto L_ret; };
+      if (err->exc) { m9ln = 2720; goto L_ret; };
       at = m9v;
     }
     if ((uint64_t) m9t7to - (uint64_t) j < (uint64_t) 1) break;
@@ -3561,9 +3544,9 @@ Frame_Fr * Frame_SortBy (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, bool desc
   Frame_Fr * m9ret = NULL;
   err->res = m9res;
   { __typeof__(Frame_OrderBy (f, name, descending, err)) m9a42 = Frame_OrderBy (f, name, descending, err);
-    if (err->exc) { m9ln = 2616; goto L_ret; };
+    if (err->exc) { m9ln = 2729; goto L_ret; };
   m9ret = Frame_Take (pool, f, m9a42, err);
-  if (err->exc) { m9ln = 2616; goto L_ret; };
+  if (err->exc) { m9ln = 2729; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -3597,49 +3580,49 @@ Frame_Fr * Frame_GroupBy (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 key, m9_sl_Fra
     err->i[1] = m9t2;
     }
     m9_raise (err, &Faults_SizeError);
-    m9_site (err, 2652, m9pn);
+    m9_site (err, 2765, m9pn);
     goto L_ret;
   }
   { __typeof__(kc) m9v = Frame_Find (f, key, err);
-    if (err->exc) { m9ln = 2654; goto L_ret; };
+    if (err->exc) { m9ln = 2767; goto L_ret; };
     kc = m9v;
   }
   if ((kc < INT64_C(0))) {
     { __typeof__(key) m9t3 = key; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_Unknown);
-    m9_site (err, 2655, m9pn);
+    m9_site (err, 2768, m9pn);
     goto L_ret;
   }
   { __typeof__(win) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, f->rows, err);
-    if (err->exc) { m9ln = 2656; goto L_ret; };
+    if (err->exc) { m9ln = 2769; goto L_ret; };
     win = m9v;
   }
   { __typeof__(ng) m9v = Frame_Groups (f, key, &(win), err);
-    if (err->exc) { m9ln = 2657; goto L_ret; };
+    if (err->exc) { m9ln = 2770; goto L_ret; };
     ng = m9v;
   }
   { __typeof__(out) m9v = Frame_New (pool, ng, err);
-    if (err->exc) { m9ln = 2658; goto L_ret; };
+    if (err->exc) { m9ln = 2771; goto L_ret; };
     out = m9v;
   }
   { __typeof__(c) m9t4to;
   c = INT64_C(0);
   m9t4to = m9_sub_i64 (f->ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 2659; goto L_ret; };
+  if (err->exc) { m9ln = 2772; goto L_ret; };
   if (c <= m9t4to) for (;;) {
     M9_YCHK ();
     if ((c == kc)) {
       h = ((Frame_How){ .tag = Frame_How_First });
     } else {
       { __typeof__(h) m9v = (*(Frame_How *) m9_at (how.p, c, how.len, sizeof (Frame_How), err));
-        if (err->exc) { m9ln = 2661; goto L_ret; };
+        if (err->exc) { m9ln = 2774; goto L_ret; };
         h = m9v;
       }
     }
     { __typeof__((*(Frame_Col *) m9_at (f->cols.p, c, f->cols.len, sizeof (Frame_Col), err))) m9a43 = (*(Frame_Col *) m9_at (f->cols.p, c, f->cols.len, sizeof (Frame_Col), err));
-      if (err->exc) { m9ln = 2662; goto L_ret; };
+      if (err->exc) { m9ln = 2775; goto L_ret; };
     Frame_Reduce (pool, f, &(out), &((*pool)), &m9a43, h, win, ng, minCount, err);
-    if (err->exc) { m9ln = 2662; goto L_ret; };
+    if (err->exc) { m9ln = 2775; goto L_ret; };
     }
     if ((uint64_t) m9t4to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
@@ -3669,26 +3652,26 @@ m9_sl_I64 Frame_GroupSizes (Frame_Fr * f, m9_sl_UTF8 key, m9_state *err)
   int64_t ng = 0; (void) ng;
   int64_t r = 0; (void) r;
   { __typeof__(win) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, f->rows, err);
-    if (err->exc) { m9ln = 2673; goto L_ret; };
+    if (err->exc) { m9ln = 2786; goto L_ret; };
     win = m9v;
   }
   { __typeof__(ng) m9v = Frame_Groups (f, key, &(win), err);
-    if (err->exc) { m9ln = 2674; goto L_ret; };
+    if (err->exc) { m9ln = 2787; goto L_ret; };
     ng = m9v;
   }
   { __typeof__(n) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, ng, err);
-    if (err->exc) { m9ln = 2675; goto L_ret; };
+    if (err->exc) { m9ln = 2788; goto L_ret; };
     n = m9v;
   }
   { __typeof__(r) m9t1to;
   r = INT64_C(0);
   m9t1to = m9_sub_i64 (f->rows, INT64_C(1), err);
-  if (err->exc) { m9ln = 2676; goto L_ret; };
+  if (err->exc) { m9ln = 2789; goto L_ret; };
   if (r <= m9t1to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (n.p, (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err)), n.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (n.p, (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err)), n.len, sizeof (int64_t), err)), INT64_C(1), err);
-      if (err->exc) { m9ln = 2676; goto L_ret; };
+      if (err->exc) { m9ln = 2789; goto L_ret; };
       (*(int64_t *) m9_at (n.p, (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err)), n.len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 2676; goto L_ret; };
+      if (err->exc) { m9ln = 2789; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
@@ -3715,7 +3698,7 @@ Frame_Fr * Frame_Join (m9_pool *pool, Frame_Fr * a, Frame_Fr * b, m9_sl_UTF8 key
   Frame_Fr * m9ret = NULL;
   err->res = m9res;
   m9ret = Frame_JoinOn (pool, a, b, key, false, err);
-  if (err->exc) { m9ln = 2793; goto L_ret; };
+  if (err->exc) { m9ln = 2906; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -3736,7 +3719,7 @@ Frame_Fr * Frame_JoinLeft (m9_pool *pool, Frame_Fr * a, Frame_Fr * b, m9_sl_UTF8
   Frame_Fr * m9ret = NULL;
   err->res = m9res;
   m9ret = Frame_JoinOn (pool, a, b, key, true, err);
-  if (err->exc) { m9ln = 2800; goto L_ret; };
+  if (err->exc) { m9ln = 2913; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -3764,97 +3747,97 @@ Frame_Fr * Frame_Describe (m9_pool *pool, Frame_Fr * f, m9_state *err)
   int64_t i = 0; (void) i;
   int64_t live = 0; (void) live;
   { __typeof__(out) m9v = Frame_New (pool, INT64_C(9), err);
-    if (err->exc) { m9ln = 2885; goto L_ret; };
+    if (err->exc) { m9ln = 2998; goto L_ret; };
     out = m9v;
   }
   { __typeof__(labels) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), INT64_C(9), err);
-    if (err->exc) { m9ln = 2886; goto L_ret; };
+    if (err->exc) { m9ln = 2999; goto L_ret; };
     labels = m9v;
   }
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (INT64_C(9), INT64_C(1), err);
-  if (err->exc) { m9ln = 2887; goto L_ret; };
+  if (err->exc) { m9ln = 3000; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     { __typeof__((*(m9_sl_UTF8 *) m9_at (labels.p, i, labels.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at ((*Statistics).v, i, INT64_C(9), sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 2887; goto L_ret; };
+      if (err->exc) { m9ln = 3000; goto L_ret; };
       (*(m9_sl_UTF8 *) m9_at (labels.p, i, labels.len, sizeof (m9_sl_UTF8), err)) = m9v;
-      if (err->exc) { m9ln = 2887; goto L_ret; };
+      if (err->exc) { m9ln = 3000; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   Frame_AddStrs (pool, &(out), &((*pool)), ((m9_sl_UTF8){ (uint8_t *) m9s35, 9 }), labels, err);
-  if (err->exc) { m9ln = 2888; goto L_ret; };
+  if (err->exc) { m9ln = 3001; goto L_ret; };
   { __typeof__(x) m9v = M9_POOL_SL (m9_sl_F64, double, err->res, f->rows, err);
-    if (err->exc) { m9ln = 2889; goto L_ret; };
+    if (err->exc) { m9ln = 3002; goto L_ret; };
     x = m9v;
   }
   { __typeof__(k) m9t2to;
   k = INT64_C(0);
   m9t2to = m9_sub_i64 (f->ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 2890; goto L_ret; };
+  if (err->exc) { m9ln = 3003; goto L_ret; };
   if (k <= m9t2to) for (;;) {
     M9_YCHK ();
     { __typeof__(c) m9v = (*(Frame_Col *) m9_at (f->cols.p, k, f->cols.len, sizeof (Frame_Col), err));
-      if (err->exc) { m9ln = 2891; goto L_ret; };
+      if (err->exc) { m9ln = 3004; goto L_ret; };
       c = m9v;
     }
     bool m9t3 = Frame_AsReals (f, &(c), &(x), err);
-    if (err->exc) { m9ln = 2892; goto L_ret; };
+    if (err->exc) { m9ln = 3005; goto L_ret; };
     if (m9t3) {
       { __typeof__(live) m9v = Stats_Count (x, err);
-        if (err->exc) { m9ln = 2893; goto L_ret; };
+        if (err->exc) { m9ln = 3006; goto L_ret; };
         live = m9v;
       }
       { __typeof__(o) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), INT64_C(9), err);
-        if (err->exc) { m9ln = 2894; goto L_ret; };
+        if (err->exc) { m9ln = 3007; goto L_ret; };
         o = m9v;
       }
       (*(double *) m9_at (o.p, INT64_C(0), o.len, sizeof (double), err)) = (double)(live);
-      if (err->exc) { m9ln = 2895; goto L_ret; };
+      if (err->exc) { m9ln = 3008; goto L_ret; };
       { __typeof__((*(double *) m9_at (o.p, INT64_C(1), o.len, sizeof (double), err))) m9v = (double)(m9_sub_i64 (f->rows, live, err));
-        if (err->exc) { m9ln = 2896; goto L_ret; };
+        if (err->exc) { m9ln = 3009; goto L_ret; };
         (*(double *) m9_at (o.p, INT64_C(1), o.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2896; goto L_ret; };
+        if (err->exc) { m9ln = 3009; goto L_ret; };
       }
       { __typeof__((*(double *) m9_at (o.p, INT64_C(2), o.len, sizeof (double), err))) m9v = Frame_MeanOr (x, err);
-        if (err->exc) { m9ln = 2897; goto L_ret; };
+        if (err->exc) { m9ln = 3010; goto L_ret; };
         (*(double *) m9_at (o.p, INT64_C(2), o.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2897; goto L_ret; };
+        if (err->exc) { m9ln = 3010; goto L_ret; };
       }
       { __typeof__((*(double *) m9_at (o.p, INT64_C(3), o.len, sizeof (double), err))) m9v = Frame_StdOr (x, err);
-        if (err->exc) { m9ln = 2898; goto L_ret; };
+        if (err->exc) { m9ln = 3011; goto L_ret; };
         (*(double *) m9_at (o.p, INT64_C(3), o.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2898; goto L_ret; };
+        if (err->exc) { m9ln = 3011; goto L_ret; };
       }
       { __typeof__((*(double *) m9_at (o.p, INT64_C(4), o.len, sizeof (double), err))) m9v = Frame_PctOr (x, 0.0, err);
-        if (err->exc) { m9ln = 2899; goto L_ret; };
+        if (err->exc) { m9ln = 3012; goto L_ret; };
         (*(double *) m9_at (o.p, INT64_C(4), o.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2899; goto L_ret; };
+        if (err->exc) { m9ln = 3012; goto L_ret; };
       }
       { __typeof__((*(double *) m9_at (o.p, INT64_C(5), o.len, sizeof (double), err))) m9v = Frame_PctOr (x, 25.0, err);
-        if (err->exc) { m9ln = 2900; goto L_ret; };
+        if (err->exc) { m9ln = 3013; goto L_ret; };
         (*(double *) m9_at (o.p, INT64_C(5), o.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2900; goto L_ret; };
+        if (err->exc) { m9ln = 3013; goto L_ret; };
       }
       { __typeof__((*(double *) m9_at (o.p, INT64_C(6), o.len, sizeof (double), err))) m9v = Frame_PctOr (x, 50.0, err);
-        if (err->exc) { m9ln = 2901; goto L_ret; };
+        if (err->exc) { m9ln = 3014; goto L_ret; };
         (*(double *) m9_at (o.p, INT64_C(6), o.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2901; goto L_ret; };
+        if (err->exc) { m9ln = 3014; goto L_ret; };
       }
       { __typeof__((*(double *) m9_at (o.p, INT64_C(7), o.len, sizeof (double), err))) m9v = Frame_PctOr (x, 75.0, err);
-        if (err->exc) { m9ln = 2902; goto L_ret; };
+        if (err->exc) { m9ln = 3015; goto L_ret; };
         (*(double *) m9_at (o.p, INT64_C(7), o.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2902; goto L_ret; };
+        if (err->exc) { m9ln = 3015; goto L_ret; };
       }
       { __typeof__((*(double *) m9_at (o.p, INT64_C(8), o.len, sizeof (double), err))) m9v = Frame_PctOr (x, 100.0, err);
-        if (err->exc) { m9ln = 2903; goto L_ret; };
+        if (err->exc) { m9ln = 3016; goto L_ret; };
         (*(double *) m9_at (o.p, INT64_C(8), o.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2903; goto L_ret; };
+        if (err->exc) { m9ln = 3016; goto L_ret; };
       }
       Frame_AddF64 (pool, &(out), &((*pool)), c.name, o, NAN, err);
-      if (err->exc) { m9ln = 2904; goto L_ret; };
+      if (err->exc) { m9ln = 3017; goto L_ret; };
     }
     if ((uint64_t) m9t2to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
@@ -3894,58 +3877,58 @@ Frame_Fr * Frame_Aggregate (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 key, m9_sl_U
   int64_t kc = 0; (void) kc;
   double v = 0; (void) v;
   { __typeof__(kc) m9v = Frame_Find (f, key, err);
-    if (err->exc) { m9ln = 2924; goto L_ret; };
+    if (err->exc) { m9ln = 3037; goto L_ret; };
     kc = m9v;
   }
   if ((kc < INT64_C(0))) {
     { __typeof__(key) m9t1 = key; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Frame_Unknown);
-    m9_site (err, 2925, m9pn);
+    m9_site (err, 3038, m9pn);
     goto L_ret;
   }
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2926; goto L_ret; };
+    if (err->exc) { m9ln = 3039; goto L_ret; };
     c = m9v;
   }
   n = f->rows;
   { __typeof__(x) m9v = M9_POOL_SL (m9_sl_F64, double, err->res, n, err);
-    if (err->exc) { m9ln = 2928; goto L_ret; };
+    if (err->exc) { m9ln = 3041; goto L_ret; };
     x = m9v;
   }
   bool m9t2 = (!Frame_AsReals (f, &(c), &(x), err));
-  if (err->exc) { m9ln = 2929; goto L_ret; };
+  if (err->exc) { m9ln = 3042; goto L_ret; };
   if (m9t2) {
     { __typeof__(name) m9t3 = name; err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2929, m9pn);
+    m9_site (err, 3042, m9pn);
     goto L_ret;
   }
   { __typeof__(win) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, n, err);
-    if (err->exc) { m9ln = 2930; goto L_ret; };
+    if (err->exc) { m9ln = 3043; goto L_ret; };
     win = m9v;
   }
   { __typeof__(ng) m9v = Frame_Groups (f, key, &(win), err);
-    if (err->exc) { m9ln = 2931; goto L_ret; };
+    if (err->exc) { m9ln = 3044; goto L_ret; };
     ng = m9v;
   }
   { __typeof__(start) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, m9_add_i64 (ng, INT64_C(1), err), err);
-    if (err->exc) { m9ln = 2934; goto L_ret; };
+    if (err->exc) { m9ln = 3047; goto L_ret; };
     start = m9v;
   }
   { __typeof__(r) m9t4to;
   r = INT64_C(0);
   m9t4to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 2935; goto L_ret; };
+  if (err->exc) { m9ln = 3048; goto L_ret; };
   if (r <= m9t4to) for (;;) {
     { __typeof__((*(double *) m9_at (x.p, r, x.len, sizeof (double), err))) m9a44 = (*(double *) m9_at (x.p, r, x.len, sizeof (double), err));
-      if (err->exc) { m9ln = 2936; goto L_ret; };
+      if (err->exc) { m9ln = 3049; goto L_ret; };
     bool m9t5 = (!Frame_IsNaN64 (m9a44, err));
-    if (err->exc) { m9ln = 2936; goto L_ret; };
+    if (err->exc) { m9ln = 3049; goto L_ret; };
     if (m9t5) {
       { __typeof__((*(int64_t *) m9_at (start.p, m9_add_i64 ((*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err)), INT64_C(1), err), start.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (start.p, m9_add_i64 ((*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err)), INT64_C(1), err), start.len, sizeof (int64_t), err)), INT64_C(1), err);
-        if (err->exc) { m9ln = 2937; goto L_ret; };
+        if (err->exc) { m9ln = 3050; goto L_ret; };
         (*(int64_t *) m9_at (start.p, m9_add_i64 ((*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err)), INT64_C(1), err), start.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2937; goto L_ret; };
+        if (err->exc) { m9ln = 3050; goto L_ret; };
       }
     } }
     if ((uint64_t) m9t4to - (uint64_t) r < (uint64_t) 1) break;
@@ -3954,85 +3937,85 @@ Frame_Fr * Frame_Aggregate (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 key, m9_sl_U
   { __typeof__(g) m9t6to;
   g = INT64_C(0);
   m9t6to = m9_sub_i64 (ng, INT64_C(1), err);
-  if (err->exc) { m9ln = 2940; goto L_ret; };
+  if (err->exc) { m9ln = 3053; goto L_ret; };
   if (g <= m9t6to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 2940; goto L_ret; };
+      if (err->exc) { m9ln = 3053; goto L_ret; };
       (*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 2940; goto L_ret; };
+      if (err->exc) { m9ln = 3053; goto L_ret; };
     }
     if ((uint64_t) m9t6to - (uint64_t) g < (uint64_t) 1) break;
     g += 1;
   } }
   { __typeof__(fill) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, ng, err);
-    if (err->exc) { m9ln = 2941; goto L_ret; };
+    if (err->exc) { m9ln = 3054; goto L_ret; };
     fill = m9v;
   }
   { __typeof__(vals) m9v = M9_POOL_SL (m9_sl_F64, double, err->res, (*(int64_t *) m9_at (start.p, ng, start.len, sizeof (int64_t), err)), err);
-    if (err->exc) { m9ln = 2942; goto L_ret; };
+    if (err->exc) { m9ln = 3055; goto L_ret; };
     vals = m9v;
   }
   { __typeof__(r) m9t7to;
   r = INT64_C(0);
   m9t7to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 2943; goto L_ret; };
+  if (err->exc) { m9ln = 3056; goto L_ret; };
   if (r <= m9t7to) for (;;) {
     { __typeof__((*(double *) m9_at (x.p, r, x.len, sizeof (double), err))) m9a45 = (*(double *) m9_at (x.p, r, x.len, sizeof (double), err));
-      if (err->exc) { m9ln = 2944; goto L_ret; };
+      if (err->exc) { m9ln = 3057; goto L_ret; };
     bool m9t8 = (!Frame_IsNaN64 (m9a45, err));
-    if (err->exc) { m9ln = 2944; goto L_ret; };
+    if (err->exc) { m9ln = 3057; goto L_ret; };
     if (m9t8) {
       { __typeof__(g) m9v = (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 2945; goto L_ret; };
+        if (err->exc) { m9ln = 3058; goto L_ret; };
         g = m9v;
       }
       { __typeof__((*(double *) m9_at (vals.p, m9_add_i64 ((*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (fill.p, g, fill.len, sizeof (int64_t), err)), err), vals.len, sizeof (double), err))) m9v = (*(double *) m9_at (x.p, r, x.len, sizeof (double), err));
-        if (err->exc) { m9ln = 2946; goto L_ret; };
+        if (err->exc) { m9ln = 3059; goto L_ret; };
         (*(double *) m9_at (vals.p, m9_add_i64 ((*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (fill.p, g, fill.len, sizeof (int64_t), err)), err), vals.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2946; goto L_ret; };
+        if (err->exc) { m9ln = 3059; goto L_ret; };
       }
       { __typeof__((*(int64_t *) m9_at (fill.p, g, fill.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (fill.p, g, fill.len, sizeof (int64_t), err)), INT64_C(1), err);
-        if (err->exc) { m9ln = 2947; goto L_ret; };
+        if (err->exc) { m9ln = 3060; goto L_ret; };
         (*(int64_t *) m9_at (fill.p, g, fill.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2947; goto L_ret; };
+        if (err->exc) { m9ln = 3060; goto L_ret; };
       }
     } }
     if ((uint64_t) m9t7to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   { __typeof__(o) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), ng, err);
-    if (err->exc) { m9ln = 2950; goto L_ret; };
+    if (err->exc) { m9ln = 3063; goto L_ret; };
     o = m9v;
   }
   { __typeof__(g) m9t9to;
   g = INT64_C(0);
   m9t9to = m9_sub_i64 (ng, INT64_C(1), err);
-  if (err->exc) { m9ln = 2951; goto L_ret; };
+  if (err->exc) { m9ln = 3064; goto L_ret; };
   if (g <= m9t9to) for (;;) {
     M9_YCHK ();
     { __typeof__(({ __auto_type m9t10 = vals; int64_t m9t10a = (*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), m9t10n = m9_sub_i64 ((*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), err); int64_t m9t10o = m9_chk_slice (m9t10a, m9t10n, m9t10.len, err); (__typeof__(m9t10)){ m9t10.p + m9t10o, err->exc ? 0 : m9t10n }; })) m9a46 = ({ __auto_type m9t10 = vals; int64_t m9t10a = (*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), m9t10n = m9_sub_i64 ((*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), err); int64_t m9t10o = m9_chk_slice (m9t10a, m9t10n, m9t10.len, err); (__typeof__(m9t10)){ m9t10.p + m9t10o, err->exc ? 0 : m9t10n }; });
-      if (err->exc) { m9ln = 2952; goto L_ret; };
+      if (err->exc) { m9ln = 3065; goto L_ret; };
     { __typeof__(v) m9v = agg (m9a46, p, err);
-      if (err->exc) { m9ln = 2952; goto L_ret; };
+      if (err->exc) { m9ln = 3065; goto L_ret; };
       v = m9v;
     }
     }
     (*(double *) m9_at (o.p, g, o.len, sizeof (double), err)) = v;
-    if (err->exc) { m9ln = 2953; goto L_ret; };
+    if (err->exc) { m9ln = 3066; goto L_ret; };
     if ((uint64_t) m9t9to - (uint64_t) g < (uint64_t) 1) break;
     g += 1;
   } }
   { __typeof__(out) m9v = Frame_New (pool, ng, err);
-    if (err->exc) { m9ln = 2955; goto L_ret; };
+    if (err->exc) { m9ln = 3068; goto L_ret; };
     out = m9v;
   }
   { __typeof__((*(Frame_Col *) m9_at (f->cols.p, kc, f->cols.len, sizeof (Frame_Col), err))) m9a47 = (*(Frame_Col *) m9_at (f->cols.p, kc, f->cols.len, sizeof (Frame_Col), err));
-    if (err->exc) { m9ln = 2956; goto L_ret; };
+    if (err->exc) { m9ln = 3069; goto L_ret; };
   Frame_Reduce (pool, f, &(out), &((*pool)), &m9a47, ((Frame_How){ .tag = Frame_How_First }), win, ng, INT64_C(1), err);
-  if (err->exc) { m9ln = 2956; goto L_ret; };
+  if (err->exc) { m9ln = 3069; goto L_ret; };
   }
   Frame_AddF64 (pool, &(out), &((*pool)), name, o, NAN, err);
-  if (err->exc) { m9ln = 2957; goto L_ret; };
+  if (err->exc) { m9ln = 3070; goto L_ret; };
   err->res = m9res;
   m9ret = out;
   goto L_ret;
@@ -4063,50 +4046,50 @@ void Frame_Compute (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_m9_sl_U
   n = ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->rows;
   k = (cols).len;
   { __typeof__(({ __auto_type m9n = ((*f)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a48 = ({ __auto_type m9n = ((*f)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-    if (err->exc) { m9ln = 2993; goto L_ret; };
+    if (err->exc) { m9ln = 3106; goto L_ret; };
   { __typeof__(all) m9v = Frame_Reals (m9a48, cols, err);
-    if (err->exc) { m9ln = 2993; goto L_ret; };
+    if (err->exc) { m9ln = 3106; goto L_ret; };
     all = m9v;
   }
   }
   { __typeof__(row) m9v = M9_POOL_SL (m9_sl_F64, double, err->res, k, err);
-    if (err->exc) { m9ln = 2994; goto L_ret; };
+    if (err->exc) { m9ln = 3107; goto L_ret; };
     row = m9v;
   }
   { __typeof__(o) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), n, err);
-    if (err->exc) { m9ln = 2995; goto L_ret; };
+    if (err->exc) { m9ln = 3108; goto L_ret; };
     o = m9v;
   }
   { __typeof__(r) m9t1to;
   r = INT64_C(0);
   m9t1to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 2996; goto L_ret; };
+  if (err->exc) { m9ln = 3109; goto L_ret; };
   if (r <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__(j) m9t2to;
     j = INT64_C(0);
     m9t2to = m9_sub_i64 (k, INT64_C(1), err);
-    if (err->exc) { m9ln = 2997; goto L_ret; };
+    if (err->exc) { m9ln = 3110; goto L_ret; };
     if (j <= m9t2to) for (;;) {
       { __typeof__((*(double *) m9_at (row.p, j, row.len, sizeof (double), err))) m9v = (*(double *) m9_at (all.p, m9_add_i64 (m9_mul_i64 (j, n, err), r, err), all.len, sizeof (double), err));
-        if (err->exc) { m9ln = 2997; goto L_ret; };
+        if (err->exc) { m9ln = 3110; goto L_ret; };
         (*(double *) m9_at (row.p, j, row.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2997; goto L_ret; };
+        if (err->exc) { m9ln = 3110; goto L_ret; };
       }
       if ((uint64_t) m9t2to - (uint64_t) j < (uint64_t) 1) break;
       j += 1;
     } }
     { __typeof__(v) m9v = fn (row, p, err);
-      if (err->exc) { m9ln = 2998; goto L_ret; };
+      if (err->exc) { m9ln = 3111; goto L_ret; };
       v = m9v;
     }
     (*(double *) m9_at (o.p, r, o.len, sizeof (double), err)) = v;
-    if (err->exc) { m9ln = 2999; goto L_ret; };
+    if (err->exc) { m9ln = 3112; goto L_ret; };
     if ((uint64_t) m9t1to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   Frame_AddF64 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, o, NAN, err);
-  if (err->exc) { m9ln = 3001; goto L_ret; };
+  if (err->exc) { m9ln = 3114; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -4135,48 +4118,902 @@ Frame_Fr * Frame_FilterBy (m9_pool *pool, Frame_Fr * f, m9_sl_m9_sl_UTF8 cols, F
   n = f->rows;
   k = (cols).len;
   { __typeof__(all) m9v = Frame_Reals (f, cols, err);
-    if (err->exc) { m9ln = 3016; goto L_ret; };
+    if (err->exc) { m9ln = 3129; goto L_ret; };
     all = m9v;
   }
   { __typeof__(row) m9v = M9_POOL_SL (m9_sl_F64, double, err->res, k, err);
-    if (err->exc) { m9ln = 3017; goto L_ret; };
+    if (err->exc) { m9ln = 3130; goto L_ret; };
     row = m9v;
   }
   { __typeof__(mask) m9v = M9_POOL_SL (m9_sl_BOOL, bool, err->res, n, err);
-    if (err->exc) { m9ln = 3018; goto L_ret; };
+    if (err->exc) { m9ln = 3131; goto L_ret; };
     mask = m9v;
   }
   { __typeof__(r) m9t1to;
   r = INT64_C(0);
   m9t1to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 3019; goto L_ret; };
+  if (err->exc) { m9ln = 3132; goto L_ret; };
   if (r <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__(j) m9t2to;
     j = INT64_C(0);
     m9t2to = m9_sub_i64 (k, INT64_C(1), err);
-    if (err->exc) { m9ln = 3020; goto L_ret; };
+    if (err->exc) { m9ln = 3133; goto L_ret; };
     if (j <= m9t2to) for (;;) {
       { __typeof__((*(double *) m9_at (row.p, j, row.len, sizeof (double), err))) m9v = (*(double *) m9_at (all.p, m9_add_i64 (m9_mul_i64 (j, n, err), r, err), all.len, sizeof (double), err));
-        if (err->exc) { m9ln = 3020; goto L_ret; };
+        if (err->exc) { m9ln = 3133; goto L_ret; };
         (*(double *) m9_at (row.p, j, row.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 3020; goto L_ret; };
+        if (err->exc) { m9ln = 3133; goto L_ret; };
       }
       if ((uint64_t) m9t2to - (uint64_t) j < (uint64_t) 1) break;
       j += 1;
     } }
     { __typeof__(yes) m9v = test (row, p, err);
-      if (err->exc) { m9ln = 3021; goto L_ret; };
+      if (err->exc) { m9ln = 3134; goto L_ret; };
       yes = m9v;
     }
     (*(bool *) m9_at (mask.p, r, mask.len, sizeof (bool), err)) = yes;
-    if (err->exc) { m9ln = 3022; goto L_ret; };
+    if (err->exc) { m9ln = 3135; goto L_ret; };
     if ((uint64_t) m9t1to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   err->res = m9res;
   m9ret = Frame_Filter (pool, f, mask, err);
-  if (err->exc) { m9ln = 3024; goto L_ret; };
+  if (err->exc) { m9ln = 3137; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_Between (m9_sl_UTF8 col, double lo, double hi, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.Between"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_RealCond (col, true, lo, true, true, hi, true, err);
+  if (err->exc) { m9ln = 3190; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_Above (m9_sl_UTF8 col, double x, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.Above"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_RealCond (col, true, x, false, false, 0.0, false, err);
+  if (err->exc) { m9ln = 3195; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_AtLeast (m9_sl_UTF8 col, double x, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.AtLeast"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_RealCond (col, true, x, true, false, 0.0, false, err);
+  if (err->exc) { m9ln = 3200; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_Below (m9_sl_UTF8 col, double x, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.Below"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_RealCond (col, false, 0.0, false, true, x, false, err);
+  if (err->exc) { m9ln = 3205; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_AtMost (m9_sl_UTF8 col, double x, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.AtMost"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_RealCond (col, false, 0.0, false, true, x, true, err);
+  if (err->exc) { m9ln = 3210; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_Equals (m9_sl_UTF8 col, double x, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.Equals"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_RealCond (col, true, x, true, true, x, true, err);
+  if (err->exc) { m9ln = 3215; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_BetweenI (m9_sl_UTF8 col, int64_t lo, int64_t hi, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.BetweenI"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_IntCond (col, true, lo, true, true, hi, true, err);
+  if (err->exc) { m9ln = 3220; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_AboveI (m9_sl_UTF8 col, int64_t x, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.AboveI"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_IntCond (col, true, x, false, false, INT64_C(0), false, err);
+  if (err->exc) { m9ln = 3225; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_AtLeastI (m9_sl_UTF8 col, int64_t x, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.AtLeastI"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_IntCond (col, true, x, true, false, INT64_C(0), false, err);
+  if (err->exc) { m9ln = 3230; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_BelowI (m9_sl_UTF8 col, int64_t x, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.BelowI"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_IntCond (col, false, INT64_C(0), false, true, x, false, err);
+  if (err->exc) { m9ln = 3235; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_AtMostI (m9_sl_UTF8 col, int64_t x, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.AtMostI"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_IntCond (col, false, INT64_C(0), false, true, x, true, err);
+  if (err->exc) { m9ln = 3240; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_EqualsI (m9_sl_UTF8 col, int64_t x, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.EqualsI"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_IntCond (col, true, x, true, true, x, true, err);
+  if (err->exc) { m9ln = 3245; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_IsIn (m9_sl_UTF8 col, m9_sl_m9_sl_UTF8 set, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.IsIn"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  Frame_Cond c = {0}; (void) c;
+  { __typeof__(c) m9v = Frame_Bound (col, Frame_CSet, err);
+    if (err->exc) { m9ln = 3251; goto L_ret; };
+    c = m9v;
+  }
+  c.set = set;
+  err->res = m9res;
+  m9ret = c;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_StrEquals (m9_sl_UTF8 col, m9_sl_UTF8 s, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.StrEquals"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  Frame_Cond c = {0}; (void) c;
+  { __typeof__(c) m9v = Frame_Bound (col, Frame_CSet, err);
+    if (err->exc) { m9ln = 3259; goto L_ret; };
+    c = m9v;
+  }
+  { __typeof__(c.set) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, err->res, INT64_C(1), err);
+    if (err->exc) { m9ln = 3260; goto L_ret; };
+    c.set = m9v;
+  }
+  (*(m9_sl_UTF8 *) m9_at (c.set.p, INT64_C(0), c.set.len, sizeof (m9_sl_UTF8), err)) = s;
+  if (err->exc) { m9ln = 3261; goto L_ret; };
+  err->res = m9res;
+  m9ret = c;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_Missing (m9_sl_UTF8 col, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.Missing"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_Bound (col, Frame_CMiss, err);
+  if (err->exc) { m9ln = 3267; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Cond Frame_NotMissing (m9_sl_UTF8 col, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.NotMissing"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  err->res = m9res;
+  m9ret = Frame_Bound (col, Frame_CLive, err);
+  if (err->exc) { m9ln = 3272; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+m9_sl_BOOL Frame_Mask (Frame_Fr * f, Frame_Cond *c, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.Mask"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_sl_BOOL m9ret = {0};
+  m9_pool scratch = {0}; (void) scratch;
+  Frame_Keys k = {0}; (void) k;
+  m9_sl_BOOL m = {0}; (void) m;
+  Frame_Cond rc = {0}; (void) rc;
+  int64_t i = 0; (void) i;
+  int64_t j = 0; (void) j;
+  { __typeof__(k) m9v = Frame_KeysOf (&(scratch), f, (*c).col, err);
+    if (err->exc) { m9ln = 3336; goto L_ret; };
+    k = m9v;
+  }
+  { __typeof__(m) m9v = M9_POOL_SL (m9_sl_BOOL, bool, err->res, f->rows, err);
+    if (err->exc) { m9ln = 3337; goto L_ret; };
+    m = m9v;
+  }
+  { __typeof__((*c).kind) m9t1 = (*c).kind;
+  switch (m9t1) {
+  case INT64_C(3):
+  {
+    { __typeof__(i) m9t2to;
+    i = INT64_C(0);
+    m9t2to = m9_sub_i64 (f->rows, INT64_C(1), err);
+    if (err->exc) { m9ln = 3340; goto L_ret; };
+    if (i <= m9t2to) for (;;) {
+      { __typeof__((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err))) m9v = (!(*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)));
+        if (err->exc) { m9ln = 3340; goto L_ret; };
+        (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = m9v;
+        if (err->exc) { m9ln = 3340; goto L_ret; };
+      }
+      if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+      i += 1;
+    } }
+  } break;
+  case INT64_C(4):
+  {
+    { __typeof__(i) m9t3to;
+    i = INT64_C(0);
+    m9t3to = m9_sub_i64 (f->rows, INT64_C(1), err);
+    if (err->exc) { m9ln = 3342; goto L_ret; };
+    if (i <= m9t3to) for (;;) {
+      { __typeof__((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err))) m9v = (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err));
+        if (err->exc) { m9ln = 3342; goto L_ret; };
+        (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = m9v;
+        if (err->exc) { m9ln = 3342; goto L_ret; };
+      }
+      if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+      i += 1;
+    } }
+  } break;
+  case INT64_C(2):
+  {
+    if ((k.family != Frame_KeyStr)) {
+      { __typeof__((*c).col) m9t4 = (*c).col; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
+      m9_raise (err, &Frame_WrongType);
+      m9_site (err, 3344, m9pn);
+      goto L_ret;
+    }
+    { __typeof__(i) m9t5to;
+    i = INT64_C(0);
+    m9t5to = m9_sub_i64 (f->rows, INT64_C(1), err);
+    if (err->exc) { m9ln = 3345; goto L_ret; };
+    if (i <= m9t5to) for (;;) {
+      M9_YCHK ();
+      bool m9t6 = (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err));
+      if (err->exc) { m9ln = 3346; goto L_ret; };
+      if (m9t6) {
+        { __typeof__(j) m9t7to;
+        j = INT64_C(0);
+        m9t7to = m9_sub_i64 (((*c).set).len, INT64_C(1), err);
+        if (err->exc) { m9ln = 3347; goto L_ret; };
+        if (j <= m9t7to) for (;;) {
+          M9_YCHK ();
+          { __typeof__((*(m9_sl_UTF8 *) m9_at (k.s.p, i, k.s.len, sizeof (m9_sl_UTF8), err))) m9a49 = (*(m9_sl_UTF8 *) m9_at (k.s.p, i, k.s.len, sizeof (m9_sl_UTF8), err));
+            if (err->exc) { m9ln = 3348; goto L_ret; };
+          { __typeof__((*(m9_sl_UTF8 *) m9_at ((*c).set.p, j, (*c).set.len, sizeof (m9_sl_UTF8), err))) m9a50 = (*(m9_sl_UTF8 *) m9_at ((*c).set.p, j, (*c).set.len, sizeof (m9_sl_UTF8), err));
+            if (err->exc) { m9ln = 3348; goto L_ret; };
+          bool m9t8 = Text_EqUtf (m9a49, m9a50, err);
+          if (err->exc) { m9ln = 3348; goto L_ret; };
+          if (m9t8) {
+            (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = true;
+            if (err->exc) { m9ln = 3348; goto L_ret; };
+          } } }
+          if ((uint64_t) m9t7to - (uint64_t) j < (uint64_t) 1) break;
+          j += 1;
+        } }
+      }
+      if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
+      i += 1;
+    } }
+  } break;
+  case INT64_C(0):
+  case INT64_C(1):
+  {
+    if (((k.family == Frame_KeyStr) || (k.family == Frame_KeyBool))) {
+      { __typeof__((*c).col) m9t9 = (*c).col; err->s[0].p = m9t9.p; err->s[0].len = m9t9.len; m9_pay_keep (err, 0, sizeof (*m9t9.p)); }
+      m9_raise (err, &Frame_WrongType);
+      m9_site (err, 3353, m9pn);
+      goto L_ret;
+    }
+    rc = (*c);
+    if (((*c).kind == Frame_CInt)) {
+      { __typeof__(rc) m9v = Frame_AsRealBounds (c, err);
+        if (err->exc) { m9ln = 3355; goto L_ret; };
+        rc = m9v;
+      }
+    }
+    { __typeof__(i) m9t10to;
+    i = INT64_C(0);
+    m9t10to = m9_sub_i64 (f->rows, INT64_C(1), err);
+    if (err->exc) { m9ln = 3356; goto L_ret; };
+    if (i <= m9t10to) for (;;) {
+      bool m9t11 = (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err));
+      if (err->exc) { m9ln = 3357; goto L_ret; };
+      if (m9t11) {
+        if ((k.family == Frame_KeyReal)) {
+          { __typeof__((*(double *) m9_at (k.f.p, i, k.f.len, sizeof (double), err))) m9a51 = (*(double *) m9_at (k.f.p, i, k.f.len, sizeof (double), err));
+            if (err->exc) { m9ln = 3359; goto L_ret; };
+          { __typeof__((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err))) m9v = Frame_InReal (&(rc), m9a51, err);
+            if (err->exc) { m9ln = 3359; goto L_ret; };
+            (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = m9v;
+            if (err->exc) { m9ln = 3359; goto L_ret; };
+          }
+          }
+        } else {
+          if (((*c).kind == Frame_CInt)) {
+            { __typeof__((*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err))) m9a52 = (*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err));
+              if (err->exc) { m9ln = 3361; goto L_ret; };
+            { __typeof__((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err))) m9v = Frame_InInt (c, m9a52, err);
+              if (err->exc) { m9ln = 3361; goto L_ret; };
+              (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = m9v;
+              if (err->exc) { m9ln = 3361; goto L_ret; };
+            }
+            }
+        } else {
+          { __typeof__((double)((*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err)))) m9a53 = (double)((*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err)));
+            if (err->exc) { m9ln = 3363; goto L_ret; };
+          { __typeof__((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err))) m9v = Frame_InReal (&(rc), m9a53, err);
+            if (err->exc) { m9ln = 3363; goto L_ret; };
+            (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = m9v;
+            if (err->exc) { m9ln = 3363; goto L_ret; };
+          }
+          }
+        } }
+      }
+      if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
+      i += 1;
+    } }
+  } break;
+  default: {
+    { __typeof__((*c).col) m9t12 = (*c).col; err->s[0].p = m9t12.p; err->s[0].len = m9t12.len; m9_pay_keep (err, 0, sizeof (*m9t12.p)); }
+    m9_raise (err, &Frame_WrongType);
+    m9_site (err, 3368, m9pn);
+    goto L_ret;
+  } break;
+  } }
+  err->res = m9res;
+  m9ret = m;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.p);
+  m9_pool_free (&m9frame);
+  m9_pool_free (&scratch);
+  return m9ret;
+}
+
+m9_sl_BOOL Frame_And (m9_sl_BOOL a, m9_sl_BOOL b, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.And"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_sl_BOOL m9ret = {0};
+  m9_sl_BOOL m = {0}; (void) m;
+  int64_t i = 0; (void) i;
+  if (((a).len != (b).len)) {
+    {
+      __auto_type m9t1 = (b).len;
+      __auto_type m9t2 = (a).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
+    m9_raise (err, &Faults_SizeError);
+    m9_site (err, 3379, m9pn);
+    goto L_ret;
+  }
+  { __typeof__(m) m9v = M9_POOL_SL (m9_sl_BOOL, bool, err->res, (a).len, err);
+    if (err->exc) { m9ln = 3380; goto L_ret; };
+    m = m9v;
+  }
+  { __typeof__(i) m9t3to;
+  i = INT64_C(0);
+  m9t3to = m9_sub_i64 ((a).len, INT64_C(1), err);
+  if (err->exc) { m9ln = 3381; goto L_ret; };
+  if (i <= m9t3to) for (;;) {
+    { __typeof__((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err))) m9v = ((*(bool *) m9_at (a.p, i, a.len, sizeof (bool), err)) && (*(bool *) m9_at (b.p, i, b.len, sizeof (bool), err)));
+      if (err->exc) { m9ln = 3381; goto L_ret; };
+      (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = m9v;
+      if (err->exc) { m9ln = 3381; goto L_ret; };
+    }
+    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  err->res = m9res;
+  m9ret = m;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+m9_sl_BOOL Frame_Or (m9_sl_BOOL a, m9_sl_BOOL b, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.Or"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_sl_BOOL m9ret = {0};
+  m9_sl_BOOL m = {0}; (void) m;
+  int64_t i = 0; (void) i;
+  if (((a).len != (b).len)) {
+    {
+      __auto_type m9t1 = (b).len;
+      __auto_type m9t2 = (a).len;
+    err->i[0] = m9t1;
+    err->i[1] = m9t2;
+    }
+    m9_raise (err, &Faults_SizeError);
+    m9_site (err, 3391, m9pn);
+    goto L_ret;
+  }
+  { __typeof__(m) m9v = M9_POOL_SL (m9_sl_BOOL, bool, err->res, (a).len, err);
+    if (err->exc) { m9ln = 3392; goto L_ret; };
+    m = m9v;
+  }
+  { __typeof__(i) m9t3to;
+  i = INT64_C(0);
+  m9t3to = m9_sub_i64 ((a).len, INT64_C(1), err);
+  if (err->exc) { m9ln = 3393; goto L_ret; };
+  if (i <= m9t3to) for (;;) {
+    { __typeof__((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err))) m9v = ((*(bool *) m9_at (a.p, i, a.len, sizeof (bool), err)) || (*(bool *) m9_at (b.p, i, b.len, sizeof (bool), err)));
+      if (err->exc) { m9ln = 3393; goto L_ret; };
+      (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = m9v;
+      if (err->exc) { m9ln = 3393; goto L_ret; };
+    }
+    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  err->res = m9res;
+  m9ret = m;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+m9_sl_BOOL Frame_Not (m9_sl_BOOL a, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.Not"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_sl_BOOL m9ret = {0};
+  m9_sl_BOOL m = {0}; (void) m;
+  int64_t i = 0; (void) i;
+  { __typeof__(m) m9v = M9_POOL_SL (m9_sl_BOOL, bool, err->res, (a).len, err);
+    if (err->exc) { m9ln = 3402; goto L_ret; };
+    m = m9v;
+  }
+  { __typeof__(i) m9t1to;
+  i = INT64_C(0);
+  m9t1to = m9_sub_i64 ((a).len, INT64_C(1), err);
+  if (err->exc) { m9ln = 3403; goto L_ret; };
+  if (i <= m9t1to) for (;;) {
+    { __typeof__((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err))) m9v = (!(*(bool *) m9_at (a.p, i, a.len, sizeof (bool), err)));
+      if (err->exc) { m9ln = 3403; goto L_ret; };
+      (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = m9v;
+      if (err->exc) { m9ln = 3403; goto L_ret; };
+    }
+    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  err->res = m9res;
+  m9ret = m;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Fr * Frame_Where (m9_pool *pool, Frame_Fr * f, m9_sl_Frame_Cond conds, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.Where"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Fr * m9ret = NULL;
+  err->res = m9res;
+  { __typeof__(Frame_AllOf (f, conds, err)) m9a54 = Frame_AllOf (f, conds, err);
+    if (err->exc) { m9ln = 3428; goto L_ret; };
+  m9ret = Frame_Filter (pool, f, m9a54, err);
+  if (err->exc) { m9ln = 3428; goto L_ret; };
+  }
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Ts * Frame_TsWindow (m9_pool *pool, Frame_Ts * ts, int64_t from, int64_t to, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.TsWindow"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Ts * m9ret = NULL;
+  m9_sl_I64 rows = {0}; (void) rows;
+  int64_t lo = 0; (void) lo;
+  int64_t hi = 0; (void) hi;
+  int64_t i = 0; (void) i;
+  { __typeof__(lo) m9v = Sort_LowerI64 (ts->time, from, err);
+    if (err->exc) { m9ln = 3458; goto L_ret; };
+    lo = m9v;
+  }
+  { __typeof__(hi) m9v = Sort_LowerI64 (ts->time, to, err);
+    if (err->exc) { m9ln = 3459; goto L_ret; };
+    hi = m9v;
+  }
+  if ((hi < lo)) {
+    hi = lo;
+  }
+  { __typeof__(rows) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, m9_sub_i64 (hi, lo, err), err);
+    if (err->exc) { m9ln = 3461; goto L_ret; };
+    rows = m9v;
+  }
+  { __typeof__(i) m9t1to;
+  i = lo;
+  m9t1to = m9_sub_i64 (hi, INT64_C(1), err);
+  if (err->exc) { m9ln = 3462; goto L_ret; };
+  if (i <= m9t1to) for (;;) {
+    (*(int64_t *) m9_at (rows.p, m9_sub_i64 (i, lo, err), rows.len, sizeof (int64_t), err)) = i;
+    if (err->exc) { m9ln = 3462; goto L_ret; };
+    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  err->res = m9res;
+  m9ret = Frame_TsRows (pool, ts, rows, err);
+  if (err->exc) { m9ln = 3463; goto L_ret; };
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Ts * Frame_TsWindowIso (m9_pool *pool, Frame_Ts * ts, m9_sl_UTF8 from, m9_sl_UTF8 to, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.TsWindowIso"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Ts * m9ret = NULL;
+  err->res = m9res;
+  { __typeof__(Frame_FirstSecond (from, err)) m9a55 = Frame_FirstSecond (from, err);
+    if (err->exc) { m9ln = 3483; goto L_ret; };
+  { __typeof__(Frame_FirstSecond (to, err)) m9a56 = Frame_FirstSecond (to, err);
+    if (err->exc) { m9ln = 3483; goto L_ret; };
+  m9ret = Frame_TsWindow (pool, ts, m9a55, m9a56, err);
+  if (err->exc) { m9ln = 3483; goto L_ret; };
+  }
+  }
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+Frame_Ts * Frame_TsWhere (m9_pool *pool, Frame_Ts * ts, m9_sl_Frame_Cond conds, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.TsWhere"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Ts * m9ret = NULL;
+  m9_sl_BOOL m = {0}; (void) m;
+  m9_sl_I64 rows = {0}; (void) rows;
+  int64_t i = 0; (void) i;
+  int64_t n = 0; (void) n;
+  { __typeof__(({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a57 = ({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
+    if (err->exc) { m9ln = 3494; goto L_ret; };
+  { __typeof__(m) m9v = Frame_AllOf (m9a57, conds, err);
+    if (err->exc) { m9ln = 3494; goto L_ret; };
+    m = m9v;
+  }
+  }
+  n = INT64_C(0);
+  { __typeof__(i) m9t1to;
+  i = INT64_C(0);
+  m9t1to = m9_sub_i64 ((m).len, INT64_C(1), err);
+  if (err->exc) { m9ln = 3496; goto L_ret; };
+  if (i <= m9t1to) for (;;) {
+    bool m9t2 = (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err));
+    if (err->exc) { m9ln = 3497; goto L_ret; };
+    if (m9t2) {
+      { __typeof__(n) m9v = m9_add_i64 (n, INT64_C(1), err);
+        if (err->exc) { m9ln = 3497; goto L_ret; };
+        n = m9v;
+      }
+    }
+    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  { __typeof__(rows) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, n, err);
+    if (err->exc) { m9ln = 3499; goto L_ret; };
+    rows = m9v;
+  }
+  n = INT64_C(0);
+  { __typeof__(i) m9t3to;
+  i = INT64_C(0);
+  m9t3to = m9_sub_i64 ((m).len, INT64_C(1), err);
+  if (err->exc) { m9ln = 3501; goto L_ret; };
+  if (i <= m9t3to) for (;;) {
+    bool m9t4 = (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err));
+    if (err->exc) { m9ln = 3502; goto L_ret; };
+    if (m9t4) {
+      (*(int64_t *) m9_at (rows.p, n, rows.len, sizeof (int64_t), err)) = i;
+      if (err->exc) { m9ln = 3503; goto L_ret; };
+      { __typeof__(n) m9v = m9_add_i64 (n, INT64_C(1), err);
+        if (err->exc) { m9ln = 3504; goto L_ret; };
+        n = m9v;
+      }
+    }
+    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  err->res = m9res;
+  m9ret = Frame_TsRows (pool, ts, rows, err);
+  if (err->exc) { m9ln = 3507; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -4188,21 +5025,16 @@ L_ret: ;
 
 static int64_t Frame_MissI (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.MissI"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = m9_sub_i64 (m9_neg_i64 (INT64_C(9223372036854775807), err), INT64_C(1), err);
-  if (err->exc) { m9ln = 505; goto L_ret; };
+  if (err->exc) { m9ln = 618; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4220,18 +5052,18 @@ static void Frame_Grow (Frame_Fr * *f, m9_pool *f_pool, m9_state *err)
     goto L_ret;
   }
   { __typeof__(bigger) m9v = M9_POOL_SL (m9_sl_Frame_Col, Frame_Col, f_pool, m9_mul_i64 (INT64_C(2), (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols).len, err), err);
-    if (err->exc) { m9ln = 530; goto L_ret; };
+    if (err->exc) { m9ln = 643; goto L_ret; };
     bigger = m9v;
   }
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 531; goto L_ret; };
+  if (err->exc) { m9ln = 644; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     { __typeof__((*(Frame_Col *) m9_at (bigger.p, i, bigger.len, sizeof (Frame_Col), err))) m9v = (*(Frame_Col *) m9_at (({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.p, i, ({ __auto_type m9g = ((*f)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->cols.len, sizeof (Frame_Col), err));
-      if (err->exc) { m9ln = 532; goto L_ret; };
+      if (err->exc) { m9ln = 645; goto L_ret; };
       (*(Frame_Col *) m9_at (bigger.p, i, bigger.len, sizeof (Frame_Col), err)) = m9v;
-      if (err->exc) { m9ln = 532; goto L_ret; };
+      if (err->exc) { m9ln = 645; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
@@ -4261,21 +5093,21 @@ static void Frame_Admit (Frame_Fr * *f, m9_pool *f_pool, m9_sl_UTF8 name, int64_
     err->i[1] = m9t2;
     }
     m9_raise (err, &Faults_SizeError);
-    m9_site (err, 541, m9pn);
+    m9_site (err, 654, m9pn);
     goto L_ret;
   }
-  { __typeof__(({ __auto_type m9n = ((*f)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a49 = ({ __auto_type m9n = ((*f)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
-    if (err->exc) { m9ln = 542; goto L_ret; };
-  bool m9t3 = (Frame_Find (m9a49, name, err) >= INT64_C(0));
-  if (err->exc) { m9ln = 542; goto L_ret; };
+  { __typeof__(({ __auto_type m9n = ((*f)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a58 = ({ __auto_type m9n = ((*f)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
+    if (err->exc) { m9ln = 655; goto L_ret; };
+  bool m9t3 = (Frame_Find (m9a58, name, err) >= INT64_C(0));
+  if (err->exc) { m9ln = 655; goto L_ret; };
   if (m9t3) {
     { __typeof__(name) m9t4 = name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_Duplicate);
-    m9_site (err, 542, m9pn);
+    m9_site (err, 655, m9pn);
     goto L_ret;
   } }
   Frame_Grow (f, m9_pool_of ((const void *) ((*f)), f_pool), err);
-  if (err->exc) { m9ln = 543; goto L_ret; };
+  if (err->exc) { m9ln = 656; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -4295,7 +5127,7 @@ static Frame_Col Frame_Blank (m9_pool *pool, m9_sl_UTF8 name, m9_state *err)
   Frame_Col m9ret = {0};
   Frame_Col c = {0}; (void) c;
   { __typeof__(c.name) m9v = Frame_Copy (pool, name, err);
-    if (err->exc) { m9ln = 549; goto L_ret; };
+    if (err->exc) { m9ln = 662; goto L_ret; };
     c.name = m9v;
   }
   c.long_ = ((m9_sl_UTF8){ NULL, 0 });
@@ -4333,7 +5165,7 @@ static m9_sl_UTF8 Frame_Copy (m9_pool *pool, m9_sl_UTF8 s, m9_state *err)
   m9_sl_UTF8 m9ret = {0};
   err->res = m9res;
   m9ret = m9_utf_from_bytes (&((*pool)), m9_utf_octets (s), err);
-  if (err->exc) { m9ln = 559; goto L_ret; };
+  if (err->exc) { m9ln = 672; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -4345,39 +5177,29 @@ L_ret: ;
 
 static bool Frame_IsNaN64 (double v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.IsNaN64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (!((v == v)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Frame_IsNaN32 (float v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.IsNaN32"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (!((v == v)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4390,14 +5212,14 @@ static void Frame_PutF64 (DynStr_DString * *d, m9_pool *d_pool, double v, double
   static const char m9pn[] = "Frame.PutF64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9t1 = (Frame_IsNaN64 (v, err) || (v == miss));
-  if (err->exc) { m9ln = 847; goto L_ret; };
+  if (err->exc) { m9ln = 960; goto L_ret; };
   if (m9t1) {
     goto L_ret;
   }
-  { __typeof__(Fmt_Sci (v, INT64_C(16), err)) m9a50 = Fmt_Sci (v, INT64_C(16), err);
-    if (err->exc) { m9ln = 848; goto L_ret; };
-  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a50, err);
-  if (err->exc) { m9ln = 848; goto L_ret; };
+  { __typeof__(Fmt_Sci (v, INT64_C(16), err)) m9a59 = Fmt_Sci (v, INT64_C(16), err);
+    if (err->exc) { m9ln = 961; goto L_ret; };
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a59, err);
+  if (err->exc) { m9ln = 961; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -4416,14 +5238,14 @@ static void Frame_PutF32 (DynStr_DString * *d, m9_pool *d_pool, float v, float m
   static const char m9pn[] = "Frame.PutF32"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9t1 = (Frame_IsNaN32 (v, err) || (v == miss));
-  if (err->exc) { m9ln = 855; goto L_ret; };
+  if (err->exc) { m9ln = 968; goto L_ret; };
   if (m9t1) {
     goto L_ret;
   }
-  { __typeof__(Fmt_Sci ((double)(v), INT64_C(8), err)) m9a51 = Fmt_Sci ((double)(v), INT64_C(8), err);
-    if (err->exc) { m9ln = 857; goto L_ret; };
-  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a51, err);
-  if (err->exc) { m9ln = 857; goto L_ret; };
+  { __typeof__(Fmt_Sci ((double)(v), INT64_C(8), err)) m9a60 = Fmt_Sci ((double)(v), INT64_C(8), err);
+    if (err->exc) { m9ln = 970; goto L_ret; };
+  DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), m9a60, err);
+  if (err->exc) { m9ln = 970; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -4452,23 +5274,23 @@ static void Frame_PutStr (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9
   } }
   if ((!needs)) {
     DynStr_Append (d, m9_pool_of ((const void *) ((*d)), d_pool), s, err);
-    if (err->exc) { m9ln = 873; goto L_ret; };
+    if (err->exc) { m9ln = 986; goto L_ret; };
     goto L_ret;
   }
   DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
-  if (err->exc) { m9ln = 876; goto L_ret; };
+  if (err->exc) { m9ln = 989; goto L_ret; };
   { __typeof__(s) m9t2s = s;
   for (int64_t m9t2i = 0; m9t2i < m9t2s.len; ) { c = m9_utf_next (m9t2s, &m9t2i);
     M9_YCHK ();
     if ((c == 34u)) {
       DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
-      if (err->exc) { m9ln = 878; goto L_ret; };
+      if (err->exc) { m9ln = 991; goto L_ret; };
     }
     DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), c, err);
-    if (err->exc) { m9ln = 879; goto L_ret; };
+    if (err->exc) { m9ln = 992; goto L_ret; };
   } }
   DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 34u, err);
-  if (err->exc) { m9ln = 881; goto L_ret; };
+  if (err->exc) { m9ln = 994; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -4479,36 +5301,28 @@ L_ret: ;
 
 static int64_t Frame_FloorDiv (int64_t a, int64_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.FloorDiv"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if ((a >= INT64_C(0))) {
-    err->res = m9res;
     m9ret = m9_div_i64 (a, b, err);
-    if (err->exc) { m9ln = 982; goto L_ret; };
+    if (err->exc) { m9ln = 1095; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_neg_i64 ((m9_div_i64 ((m9_sub_i64 (m9_sub_i64 (b, INT64_C(1), err), a, err)), b, err)), err);
-  if (err->exc) { m9ln = 983; goto L_ret; };
+  if (err->exc) { m9ln = 1096; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Frame_StartOf (Frame_Ts * ts, int64_t t, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.StartOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -4516,39 +5330,32 @@ static int64_t Frame_StartOf (Frame_Ts * ts, int64_t t, m9_state *err)
   switch (m9t1.tag) {
   case Frame_Conv_AtStart:
   {
-    err->res = m9res;
     m9ret = t;
     goto L_ret;
   } break;
   case Frame_Conv_AtEnd:
   {
-    err->res = m9res;
     m9ret = m9_sub_i64 (t, ts->res, err);
-    if (err->exc) { m9ln = 992; goto L_ret; };
+    if (err->exc) { m9ln = 1105; goto L_ret; };
     goto L_ret;
   } break;
   case Frame_Conv_AtMid:
   {
-    err->res = m9res;
     m9ret = m9_sub_i64 (t, m9_div_i64 (ts->res, INT64_C(2), err), err);
-    if (err->exc) { m9ln = 993; goto L_ret; };
+    if (err->exc) { m9ln = 1106; goto L_ret; };
     goto L_ret;
   } break;
   default: m9_trap_tag ();
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Frame_LabelOf (Frame_Conv conv, int64_t start, int64_t res, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.LabelOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -4556,30 +5363,25 @@ static int64_t Frame_LabelOf (Frame_Conv conv, int64_t start, int64_t res, m9_st
   switch (m9t1.tag) {
   case Frame_Conv_AtStart:
   {
-    err->res = m9res;
     m9ret = start;
     goto L_ret;
   } break;
   case Frame_Conv_AtEnd:
   {
-    err->res = m9res;
     m9ret = m9_add_i64 (start, res, err);
-    if (err->exc) { m9ln = 1001; goto L_ret; };
+    if (err->exc) { m9ln = 1114; goto L_ret; };
     goto L_ret;
   } break;
   case Frame_Conv_AtMid:
   {
-    err->res = m9res;
     m9ret = m9_add_i64 (start, m9_div_i64 (res, INT64_C(2), err), err);
-    if (err->exc) { m9ln = 1002; goto L_ret; };
+    if (err->exc) { m9ln = 1115; goto L_ret; };
     goto L_ret;
   } break;
   default: m9_trap_tag ();
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4597,49 +5399,49 @@ static void Frame_Reduce (m9_pool *pool, Frame_Fr * src, Frame_Fr * *out, m9_poo
     m9_sl_F64 v = m9t1.u.F64s.v64; (void) v;
     double m = m9t1.u.F64s.m64; (void) m;
     Frame_ReduceF64 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, v, m, h, win, nwin, minCount, err);
-    if (err->exc) { m9ln = 1067; goto L_ret; };
+    if (err->exc) { m9ln = 1180; goto L_ret; };
   } break;
   case Frame_Data_F32s: {
     m9_sl_F32 v = m9t1.u.F32s.v32; (void) v;
     float m = m9t1.u.F32s.m32; (void) m;
     Frame_ReduceF32 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, v, m, h, win, nwin, minCount, err);
-    if (err->exc) { m9ln = 1068; goto L_ret; };
+    if (err->exc) { m9ln = 1181; goto L_ret; };
   } break;
   case Frame_Data_I64s: {
     m9_sl_I64 v = m9t1.u.I64s.vi64; (void) v;
     int64_t m = m9t1.u.I64s.mi64; (void) m;
     Frame_ReduceI64 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, v, m, h, win, nwin, minCount, err);
-    if (err->exc) { m9ln = 1069; goto L_ret; };
+    if (err->exc) { m9ln = 1182; goto L_ret; };
   } break;
   case Frame_Data_I32s: {
     m9_sl_I32 v = m9t1.u.I32s.vi32; (void) v;
     int32_t m = m9t1.u.I32s.mi32; (void) m;
     Frame_ReduceI32 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, v, m, h, win, nwin, minCount, err);
-    if (err->exc) { m9ln = 1070; goto L_ret; };
+    if (err->exc) { m9ln = 1183; goto L_ret; };
   } break;
   case Frame_Data_I16s: {
     m9_sl_I16 v = m9t1.u.I16s.vi16; (void) v;
     int16_t m = m9t1.u.I16s.mi16; (void) m;
     Frame_ReduceI16 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, v, m, h, win, nwin, minCount, err);
-    if (err->exc) { m9ln = 1071; goto L_ret; };
+    if (err->exc) { m9ln = 1184; goto L_ret; };
   } break;
   case Frame_Data_Bytes: {
     m9_sl_BYTE v = m9t1.u.Bytes.vb; (void) v;
     uint8_t m = m9t1.u.Bytes.mb; (void) m;
     Frame_ReduceBytes (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, v, m, h, win, nwin, minCount, err);
-    if (err->exc) { m9ln = 1072; goto L_ret; };
+    if (err->exc) { m9ln = 1185; goto L_ret; };
   } break;
   case Frame_Data_Bools: {
     m9_sl_BOOL v = m9t1.u.Bools.vbo; (void) v;
     Frame_ReduceBools (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, v, h, win, nwin, err);
-    if (err->exc) { m9ln = 1073; goto L_ret; };
+    if (err->exc) { m9ln = 1186; goto L_ret; };
   } break;
   case Frame_Data_Strs: {
     int64_t si = m9t1.u.Strs.si; (void) si;
-    { __typeof__((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v) m9a52 = (*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v;
-      if (err->exc) { m9ln = 1074; goto L_ret; };
-    Frame_ReduceStrs (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, m9a52, h, win, nwin, err);
-    if (err->exc) { m9ln = 1074; goto L_ret; };
+    { __typeof__((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v) m9a61 = (*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v;
+      if (err->exc) { m9ln = 1187; goto L_ret; };
+    Frame_ReduceStrs (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, m9a61, h, win, nwin, err);
+    if (err->exc) { m9ln = 1187; goto L_ret; };
     }
   } break;
   default: m9_trap_tag ();
@@ -4661,7 +5463,7 @@ static void Frame_Carry (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, Fram
   static const char m9pn[] = "Frame.Carry"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Frame_SetMeta (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, (*c).long_, (*c).cf, (*c).unit, err);
-  if (err->exc) { m9ln = 1082; goto L_ret; };
+  if (err->exc) { m9ln = 1195; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -4686,30 +5488,30 @@ static void Frame_ReduceF64 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
   int64_t w = 0; (void) w;
   bool live = false; (void) live;
   { __typeof__(acc) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1096; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1209; goto L_hdl_m9t1; };
     acc = m9v;
   }
   { __typeof__(cnt) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1097; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1210; goto L_hdl_m9t1; };
     cnt = m9v;
   }
   { __typeof__(first) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1098; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1211; goto L_hdl_m9t1; };
     first = m9v;
   }
   { __typeof__(r) m9t3to;
   r = INT64_C(0);
   m9t3to = m9_sub_i64 ((v).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1099; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1212; goto L_hdl_m9t1; };
   if (r <= m9t3to) for (;;) {
     { __typeof__(w) m9v = (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 1100; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1213; goto L_hdl_m9t1; };
       w = m9v;
     }
-    { __typeof__((*(double *) m9_at (v.p, r, v.len, sizeof (double), err))) m9a53 = (*(double *) m9_at (v.p, r, v.len, sizeof (double), err));
-      if (err->exc) { m9ln = 1101; goto L_hdl_m9t1; };
-    { __typeof__(live) m9v = (!((Frame_IsNaN64 (m9a53, err) || ((*(double *) m9_at (v.p, r, v.len, sizeof (double), err)) == miss))));
-      if (err->exc) { m9ln = 1101; goto L_hdl_m9t1; };
+    { __typeof__((*(double *) m9_at (v.p, r, v.len, sizeof (double), err))) m9a62 = (*(double *) m9_at (v.p, r, v.len, sizeof (double), err));
+      if (err->exc) { m9ln = 1214; goto L_hdl_m9t1; };
+    { __typeof__(live) m9v = (!((Frame_IsNaN64 (m9a62, err) || ((*(double *) m9_at (v.p, r, v.len, sizeof (double), err)) == miss))));
+      if (err->exc) { m9ln = 1214; goto L_hdl_m9t1; };
       live = m9v;
     }
     }
@@ -4719,14 +5521,14 @@ static void Frame_ReduceF64 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
     {
       if (live) {
         { __typeof__((*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err))) m9v = ((*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err)) + (*(double *) m9_at (v.p, r, v.len, sizeof (double), err)));
-          if (err->exc) { m9ln = 1105; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
           (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1105; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
         }
         { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-          if (err->exc) { m9ln = 1106; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1219; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1106; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1219; goto L_hdl_m9t1; };
         }
       }
     } break;
@@ -4734,90 +5536,90 @@ static void Frame_ReduceF64 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
     {
       if (live) {
         { __typeof__((*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err))) m9v = ((*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err)) + (*(double *) m9_at (v.p, r, v.len, sizeof (double), err)));
-          if (err->exc) { m9ln = 1110; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1223; goto L_hdl_m9t1; };
           (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1110; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1223; goto L_hdl_m9t1; };
         }
         { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-          if (err->exc) { m9ln = 1111; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1224; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1111; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1224; goto L_hdl_m9t1; };
         }
       }
     } break;
     case Frame_How_Lo:
     {
       bool m9t5 = (live && ((((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) == INT64_C(0)) || ((*(double *) m9_at (v.p, r, v.len, sizeof (double), err)) < (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err))))));
-      if (err->exc) { m9ln = 1114; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1227; goto L_hdl_m9t1; };
       if (m9t5) {
         { __typeof__((*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err))) m9v = (*(double *) m9_at (v.p, r, v.len, sizeof (double), err));
-          if (err->exc) { m9ln = 1115; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1228; goto L_hdl_m9t1; };
           (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1115; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1228; goto L_hdl_m9t1; };
         }
         { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-          if (err->exc) { m9ln = 1116; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1229; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1116; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1229; goto L_hdl_m9t1; };
         }
       } else {
         if (live) {
           { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-            if (err->exc) { m9ln = 1118; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1231; goto L_hdl_m9t1; };
             (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-            if (err->exc) { m9ln = 1118; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1231; goto L_hdl_m9t1; };
           }
       } }
     } break;
     case Frame_How_Hi:
     {
       bool m9t6 = (live && ((((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) == INT64_C(0)) || ((*(double *) m9_at (v.p, r, v.len, sizeof (double), err)) > (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err))))));
-      if (err->exc) { m9ln = 1121; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1234; goto L_hdl_m9t1; };
       if (m9t6) {
         { __typeof__((*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err))) m9v = (*(double *) m9_at (v.p, r, v.len, sizeof (double), err));
-          if (err->exc) { m9ln = 1122; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1235; goto L_hdl_m9t1; };
           (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1122; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1235; goto L_hdl_m9t1; };
         }
         { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-          if (err->exc) { m9ln = 1123; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1236; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1123; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1236; goto L_hdl_m9t1; };
         }
       } else {
         if (live) {
           { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-            if (err->exc) { m9ln = 1125; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1238; goto L_hdl_m9t1; };
             (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-            if (err->exc) { m9ln = 1125; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1238; goto L_hdl_m9t1; };
           }
       } }
     } break;
     case Frame_How_First:
     {
       bool m9t7 = (!(*(bool *) m9_at (first.p, w, first.len, sizeof (bool), err)));
-      if (err->exc) { m9ln = 1128; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1241; goto L_hdl_m9t1; };
       if (m9t7) {
         { __typeof__((*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err))) m9v = (*(double *) m9_at (v.p, r, v.len, sizeof (double), err));
-          if (err->exc) { m9ln = 1129; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1242; goto L_hdl_m9t1; };
           (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1129; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1242; goto L_hdl_m9t1; };
         }
         (*(bool *) m9_at (first.p, w, first.len, sizeof (bool), err)) = true;
-        if (err->exc) { m9ln = 1130; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1243; goto L_hdl_m9t1; };
         (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = minCount;
-        if (err->exc) { m9ln = 1131; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1244; goto L_hdl_m9t1; };
       }
     } break;
     case Frame_How_Last:
     {
       { __typeof__((*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err))) m9v = (*(double *) m9_at (v.p, r, v.len, sizeof (double), err));
-        if (err->exc) { m9ln = 1134; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1247; goto L_hdl_m9t1; };
         (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 1134; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1247; goto L_hdl_m9t1; };
       }
       (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = minCount;
-      if (err->exc) { m9ln = 1135; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1248; goto L_hdl_m9t1; };
     } break;
     default: m9_trap_tag ();
     } }
@@ -4825,68 +5627,68 @@ static void Frame_ReduceF64 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
     r += 1;
   } }
   { __typeof__(o64) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1138; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1251; goto L_hdl_m9t1; };
     o64 = m9v;
   }
   { __typeof__(w) m9t8to;
   w = INT64_C(0);
   m9t8to = m9_sub_i64 (nwin, INT64_C(1), err);
-  if (err->exc) { m9ln = 1139; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1252; goto L_hdl_m9t1; };
   if (w <= m9t8to) for (;;) {
     bool m9t9 = ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) < minCount);
-    if (err->exc) { m9ln = 1140; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1253; goto L_hdl_m9t1; };
     if (m9t9) {
       (*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err)) = miss;
-      if (err->exc) { m9ln = 1141; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1254; goto L_hdl_m9t1; };
     } else {
       { __typeof__(h) m9t10 = h;
       switch (m9t10.tag) {
       case Frame_How_Mean:
       {
         { __typeof__((*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err))) m9v = ((*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err)) / (double)((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))));
-          if (err->exc) { m9ln = 1144; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1257; goto L_hdl_m9t1; };
           (*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1144; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1257; goto L_hdl_m9t1; };
         }
       } break;
       case Frame_How_Sum:
       {
         { __typeof__((*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err))) m9v = (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err));
-          if (err->exc) { m9ln = 1145; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1258; goto L_hdl_m9t1; };
           (*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1145; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1258; goto L_hdl_m9t1; };
         }
       } break;
       case Frame_How_Lo:
       {
         { __typeof__((*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err))) m9v = (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err));
-          if (err->exc) { m9ln = 1146; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1259; goto L_hdl_m9t1; };
           (*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1146; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1259; goto L_hdl_m9t1; };
         }
       } break;
       case Frame_How_Hi:
       {
         { __typeof__((*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err))) m9v = (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err));
-          if (err->exc) { m9ln = 1147; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1260; goto L_hdl_m9t1; };
           (*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1147; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1260; goto L_hdl_m9t1; };
         }
       } break;
       case Frame_How_First:
       {
         { __typeof__((*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err))) m9v = (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err));
-          if (err->exc) { m9ln = 1148; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1261; goto L_hdl_m9t1; };
           (*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1148; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1261; goto L_hdl_m9t1; };
         }
       } break;
       case Frame_How_Last:
       {
         { __typeof__((*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err))) m9v = (*(double *) m9_at (acc.p, w, acc.len, sizeof (double), err));
-          if (err->exc) { m9ln = 1149; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1262; goto L_hdl_m9t1; };
           (*(double *) m9_at (o64.p, w, o64.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1149; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1262; goto L_hdl_m9t1; };
         }
       } break;
       default: m9_trap_tag ();
@@ -4896,22 +5698,22 @@ static void Frame_ReduceF64 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
     w += 1;
   } }
   Frame_AddF64 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, o64, miss, err);
-  if (err->exc) { m9ln = 1153; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1266; goto L_hdl_m9t1; };
   Frame_Carry (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, err);
-  if (err->exc) { m9ln = 1154; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1267; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Frame_Unknown) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1156, m9pn);
+    m9_site (err, 1269, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &Frame_Duplicate) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1157, m9pn);
+    m9_site (err, 1270, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -4937,25 +5739,25 @@ static void Frame_ReduceF32 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
   int64_t r = 0; (void) r;
   double wmiss = 0; (void) wmiss;
   { __typeof__(wide) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), (v).len, err);
-    if (err->exc) { m9ln = 1171; goto L_ret; };
+    if (err->exc) { m9ln = 1284; goto L_ret; };
     wide = m9v;
   }
   { __typeof__(r) m9t1to;
   r = INT64_C(0);
   m9t1to = m9_sub_i64 ((v).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1172; goto L_ret; };
+  if (err->exc) { m9ln = 1285; goto L_ret; };
   if (r <= m9t1to) for (;;) {
     { __typeof__((*(double *) m9_at (wide.p, r, wide.len, sizeof (double), err))) m9v = (double)((*(float *) m9_at (v.p, r, v.len, sizeof (float), err)));
-      if (err->exc) { m9ln = 1173; goto L_ret; };
+      if (err->exc) { m9ln = 1286; goto L_ret; };
       (*(double *) m9_at (wide.p, r, wide.len, sizeof (double), err)) = m9v;
-      if (err->exc) { m9ln = 1173; goto L_ret; };
+      if (err->exc) { m9ln = 1286; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   wmiss = (double)(miss);
   Frame_ReduceF64 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, wide, wmiss, h, win, nwin, minCount, err);
-  if (err->exc) { m9ln = 1176; goto L_ret; };
+  if (err->exc) { m9ln = 1289; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -4985,7 +5787,7 @@ static void Frame_ReduceI64 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
   {
     { __typeof__((*c).name) m9t4 = (*c).name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 1191, m9pn);
+    m9_site (err, 1304, m9pn);
     goto L_hdl_m9t1;
   } break;
   case Frame_How_Sum:
@@ -5006,28 +5808,28 @@ static void Frame_ReduceI64 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
   default: m9_trap_tag ();
   } }
   { __typeof__(acc) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1199; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1312; goto L_hdl_m9t1; };
     acc = m9v;
   }
   { __typeof__(cnt) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1200; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1313; goto L_hdl_m9t1; };
     cnt = m9v;
   }
   { __typeof__(first) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1201; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1314; goto L_hdl_m9t1; };
     first = m9v;
   }
   { __typeof__(r) m9t5to;
   r = INT64_C(0);
   m9t5to = m9_sub_i64 ((v).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1202; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1315; goto L_hdl_m9t1; };
   if (r <= m9t5to) for (;;) {
     { __typeof__(w) m9v = (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 1203; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1316; goto L_hdl_m9t1; };
       w = m9v;
     }
     { __typeof__(live) m9v = ((*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err)) != miss);
-      if (err->exc) { m9ln = 1204; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1317; goto L_hdl_m9t1; };
       live = m9v;
     }
     { __typeof__(h) m9t6 = h;
@@ -5039,90 +5841,90 @@ static void Frame_ReduceI64 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
     {
       if (live) {
         { __typeof__((*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err)), err);
-          if (err->exc) { m9ln = 1209; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1322; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1209; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1322; goto L_hdl_m9t1; };
         }
         { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-          if (err->exc) { m9ln = 1210; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1323; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1210; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1323; goto L_hdl_m9t1; };
         }
       }
     } break;
     case Frame_How_Lo:
     {
       bool m9t7 = (live && ((((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) == INT64_C(0)) || ((*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err)) < (*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err))))));
-      if (err->exc) { m9ln = 1213; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1326; goto L_hdl_m9t1; };
       if (m9t7) {
         { __typeof__((*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err));
-          if (err->exc) { m9ln = 1214; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1327; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1214; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1327; goto L_hdl_m9t1; };
         }
         { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-          if (err->exc) { m9ln = 1214; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1327; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1214; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1327; goto L_hdl_m9t1; };
         }
       } else {
         if (live) {
           { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-            if (err->exc) { m9ln = 1215; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1328; goto L_hdl_m9t1; };
             (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-            if (err->exc) { m9ln = 1215; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1328; goto L_hdl_m9t1; };
           }
       } }
     } break;
     case Frame_How_Hi:
     {
       bool m9t8 = (live && ((((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) == INT64_C(0)) || ((*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err)) > (*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err))))));
-      if (err->exc) { m9ln = 1217; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1330; goto L_hdl_m9t1; };
       if (m9t8) {
         { __typeof__((*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err));
-          if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1331; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1331; goto L_hdl_m9t1; };
         }
         { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-          if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1331; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1218; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1331; goto L_hdl_m9t1; };
         }
       } else {
         if (live) {
           { __typeof__((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)), INT64_C(1), err);
-            if (err->exc) { m9ln = 1219; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1332; goto L_hdl_m9t1; };
             (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = m9v;
-            if (err->exc) { m9ln = 1219; goto L_hdl_m9t1; };
+            if (err->exc) { m9ln = 1332; goto L_hdl_m9t1; };
           }
       } }
     } break;
     case Frame_How_First:
     {
       bool m9t9 = (!(*(bool *) m9_at (first.p, w, first.len, sizeof (bool), err)));
-      if (err->exc) { m9ln = 1221; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1334; goto L_hdl_m9t1; };
       if (m9t9) {
         { __typeof__((*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err));
-          if (err->exc) { m9ln = 1222; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1335; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1222; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1335; goto L_hdl_m9t1; };
         }
         (*(bool *) m9_at (first.p, w, first.len, sizeof (bool), err)) = true;
-        if (err->exc) { m9ln = 1222; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1335; goto L_hdl_m9t1; };
         (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = minCount;
-        if (err->exc) { m9ln = 1222; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1335; goto L_hdl_m9t1; };
       }
     } break;
     case Frame_How_Last:
     {
       { __typeof__((*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (v.p, r, v.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1225; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1338; goto L_hdl_m9t1; };
         (*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 1225; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1338; goto L_hdl_m9t1; };
       }
       (*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) = minCount;
-      if (err->exc) { m9ln = 1225; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1338; goto L_hdl_m9t1; };
     } break;
     default: m9_trap_tag ();
     } }
@@ -5130,46 +5932,46 @@ static void Frame_ReduceI64 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
     r += 1;
   } }
   { __typeof__(oi) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1228; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1341; goto L_hdl_m9t1; };
     oi = m9v;
   }
   { __typeof__(w) m9t10to;
   w = INT64_C(0);
   m9t10to = m9_sub_i64 (nwin, INT64_C(1), err);
-  if (err->exc) { m9ln = 1229; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1342; goto L_hdl_m9t1; };
   if (w <= m9t10to) for (;;) {
     bool m9t11 = ((*(int64_t *) m9_at (cnt.p, w, cnt.len, sizeof (int64_t), err)) < minCount);
-    if (err->exc) { m9ln = 1230; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1343; goto L_hdl_m9t1; };
     if (m9t11) {
       (*(int64_t *) m9_at (oi.p, w, oi.len, sizeof (int64_t), err)) = miss;
-      if (err->exc) { m9ln = 1230; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1343; goto L_hdl_m9t1; };
     } else {
       { __typeof__((*(int64_t *) m9_at (oi.p, w, oi.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (acc.p, w, acc.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1230; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1343; goto L_hdl_m9t1; };
         (*(int64_t *) m9_at (oi.p, w, oi.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 1230; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1343; goto L_hdl_m9t1; };
       }
     }
     if ((uint64_t) m9t10to - (uint64_t) w < (uint64_t) 1) break;
     w += 1;
   } }
   Frame_AddI64 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, oi, miss, err);
-  if (err->exc) { m9ln = 1232; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1345; goto L_hdl_m9t1; };
   Frame_Carry (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, err);
-  if (err->exc) { m9ln = 1233; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1346; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Frame_Unknown) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1235, m9pn);
+    m9_site (err, 1348, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &Frame_Duplicate) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1236, m9pn);
+    m9_site (err, 1349, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -5197,66 +5999,66 @@ static void Frame_ReduceI32 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
   Frame_Fr * tmp = NULL; (void) tmp;
   m9_sl_I64 got = {0}; (void) got;
   { __typeof__(wide) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), (v).len, err);
-    if (err->exc) { m9ln = 1250; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1363; goto L_hdl_m9t1; };
     wide = m9v;
   }
   { __typeof__(r) m9t3to;
   r = INT64_C(0);
   m9t3to = m9_sub_i64 ((v).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1251; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1364; goto L_hdl_m9t1; };
   if (r <= m9t3to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (wide.p, r, wide.len, sizeof (int64_t), err))) m9v = (int64_t)((*(int32_t *) m9_at (v.p, r, v.len, sizeof (int32_t), err)));
-      if (err->exc) { m9ln = 1252; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1365; goto L_hdl_m9t1; };
       (*(int64_t *) m9_at (wide.p, r, wide.len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 1252; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1365; goto L_hdl_m9t1; };
     }
     if ((uint64_t) m9t3to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   { __typeof__(tmp) m9v = Frame_New (pool, nwin, err);
-    if (err->exc) { m9ln = 1254; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1367; goto L_hdl_m9t1; };
     tmp = m9v;
   }
   Frame_ReduceI64 (pool, &(tmp), &((*pool)), c, wide, (int64_t)(miss), h, win, nwin, minCount, err);
-  if (err->exc) { m9ln = 1255; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1368; goto L_hdl_m9t1; };
   { __typeof__(got) m9v = Frame_ColI64 (tmp, (*c).name, err);
-    if (err->exc) { m9ln = 1256; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1369; goto L_hdl_m9t1; };
     got = m9v;
   }
   { __typeof__(narrow) m9v = M9_POOL_SL (m9_sl_I32, int32_t, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1257; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1370; goto L_hdl_m9t1; };
     narrow = m9v;
   }
   { __typeof__(r) m9t4to;
   r = INT64_C(0);
   m9t4to = m9_sub_i64 (nwin, INT64_C(1), err);
-  if (err->exc) { m9ln = 1258; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1371; goto L_hdl_m9t1; };
   if (r <= m9t4to) for (;;) {
     { __typeof__((*(int32_t *) m9_at (narrow.p, r, narrow.len, sizeof (int32_t), err))) m9v = m9_i32 ((*(int64_t *) m9_at (got.p, r, got.len, sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 1259; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1372; goto L_hdl_m9t1; };
       (*(int32_t *) m9_at (narrow.p, r, narrow.len, sizeof (int32_t), err)) = m9v;
-      if (err->exc) { m9ln = 1259; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1372; goto L_hdl_m9t1; };
     }
     if ((uint64_t) m9t4to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   Frame_AddI32 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, narrow, miss, err);
-  if (err->exc) { m9ln = 1262; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1375; goto L_hdl_m9t1; };
   Frame_Carry (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, err);
-  if (err->exc) { m9ln = 1263; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1376; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Frame_Unknown) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1265, m9pn);
+    m9_site (err, 1378, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &Frame_Duplicate) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1266, m9pn);
+    m9_site (err, 1379, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -5284,66 +6086,66 @@ static void Frame_ReduceI16 (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, 
   Frame_Fr * tmp = NULL; (void) tmp;
   m9_sl_I64 got = {0}; (void) got;
   { __typeof__(wide) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), (v).len, err);
-    if (err->exc) { m9ln = 1280; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1393; goto L_hdl_m9t1; };
     wide = m9v;
   }
   { __typeof__(r) m9t3to;
   r = INT64_C(0);
   m9t3to = m9_sub_i64 ((v).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1281; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1394; goto L_hdl_m9t1; };
   if (r <= m9t3to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (wide.p, r, wide.len, sizeof (int64_t), err))) m9v = (int64_t)((*(int16_t *) m9_at (v.p, r, v.len, sizeof (int16_t), err)));
-      if (err->exc) { m9ln = 1282; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1395; goto L_hdl_m9t1; };
       (*(int64_t *) m9_at (wide.p, r, wide.len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 1282; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1395; goto L_hdl_m9t1; };
     }
     if ((uint64_t) m9t3to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   { __typeof__(tmp) m9v = Frame_New (pool, nwin, err);
-    if (err->exc) { m9ln = 1284; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1397; goto L_hdl_m9t1; };
     tmp = m9v;
   }
   Frame_ReduceI64 (pool, &(tmp), &((*pool)), c, wide, (int64_t)(miss), h, win, nwin, minCount, err);
-  if (err->exc) { m9ln = 1285; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1398; goto L_hdl_m9t1; };
   { __typeof__(got) m9v = Frame_ColI64 (tmp, (*c).name, err);
-    if (err->exc) { m9ln = 1286; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1399; goto L_hdl_m9t1; };
     got = m9v;
   }
   { __typeof__(narrow) m9v = M9_POOL_SL (m9_sl_I16, int16_t, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1287; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1400; goto L_hdl_m9t1; };
     narrow = m9v;
   }
   { __typeof__(r) m9t4to;
   r = INT64_C(0);
   m9t4to = m9_sub_i64 (nwin, INT64_C(1), err);
-  if (err->exc) { m9ln = 1288; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1401; goto L_hdl_m9t1; };
   if (r <= m9t4to) for (;;) {
     { __typeof__((*(int16_t *) m9_at (narrow.p, r, narrow.len, sizeof (int16_t), err))) m9v = m9_i16 ((*(int64_t *) m9_at (got.p, r, got.len, sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 1289; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1402; goto L_hdl_m9t1; };
       (*(int16_t *) m9_at (narrow.p, r, narrow.len, sizeof (int16_t), err)) = m9v;
-      if (err->exc) { m9ln = 1289; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1402; goto L_hdl_m9t1; };
     }
     if ((uint64_t) m9t4to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   Frame_AddI16 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, narrow, miss, err);
-  if (err->exc) { m9ln = 1291; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1404; goto L_hdl_m9t1; };
   Frame_Carry (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, err);
-  if (err->exc) { m9ln = 1292; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1405; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Frame_Unknown) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1294, m9pn);
+    m9_site (err, 1407, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &Frame_Duplicate) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1295, m9pn);
+    m9_site (err, 1408, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -5376,14 +6178,14 @@ static void Frame_ReduceBytes (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool
   {
     { __typeof__((*c).name) m9t4 = (*c).name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 1310, m9pn);
+    m9_site (err, 1423, m9pn);
     goto L_hdl_m9t1;
   } break;
   case Frame_How_Sum:
   {
     { __typeof__((*c).name) m9t5 = (*c).name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 1311, m9pn);
+    m9_site (err, 1424, m9pn);
     goto L_hdl_m9t1;
   } break;
   case Frame_How_Lo:
@@ -5401,66 +6203,66 @@ static void Frame_ReduceBytes (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool
   default: m9_trap_tag ();
   } }
   { __typeof__(wide) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), (v).len, err);
-    if (err->exc) { m9ln = 1317; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1430; goto L_hdl_m9t1; };
     wide = m9v;
   }
   { __typeof__(r) m9t6to;
   r = INT64_C(0);
   m9t6to = m9_sub_i64 ((v).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1318; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1431; goto L_hdl_m9t1; };
   if (r <= m9t6to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (wide.p, r, wide.len, sizeof (int64_t), err))) m9v = (int64_t)((*(uint8_t *) m9_at (v.p, r, v.len, sizeof (uint8_t), err)));
-      if (err->exc) { m9ln = 1319; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1432; goto L_hdl_m9t1; };
       (*(int64_t *) m9_at (wide.p, r, wide.len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 1319; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1432; goto L_hdl_m9t1; };
     }
     if ((uint64_t) m9t6to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   { __typeof__(tmp) m9v = Frame_New (pool, nwin, err);
-    if (err->exc) { m9ln = 1321; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1434; goto L_hdl_m9t1; };
     tmp = m9v;
   }
   Frame_ReduceI64 (pool, &(tmp), &((*pool)), c, wide, (int64_t)(miss), h, win, nwin, minCount, err);
-  if (err->exc) { m9ln = 1322; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1435; goto L_hdl_m9t1; };
   { __typeof__(got) m9v = Frame_ColI64 (tmp, (*c).name, err);
-    if (err->exc) { m9ln = 1323; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1436; goto L_hdl_m9t1; };
     got = m9v;
   }
   { __typeof__(narrow) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1324; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1437; goto L_hdl_m9t1; };
     narrow = m9v;
   }
   { __typeof__(r) m9t7to;
   r = INT64_C(0);
   m9t7to = m9_sub_i64 (nwin, INT64_C(1), err);
-  if (err->exc) { m9ln = 1325; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1438; goto L_hdl_m9t1; };
   if (r <= m9t7to) for (;;) {
     { __typeof__((*(uint8_t *) m9_at (narrow.p, r, narrow.len, sizeof (uint8_t), err))) m9v = m9_byte ((*(int64_t *) m9_at (got.p, r, got.len, sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 1326; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1439; goto L_hdl_m9t1; };
       (*(uint8_t *) m9_at (narrow.p, r, narrow.len, sizeof (uint8_t), err)) = m9v;
-      if (err->exc) { m9ln = 1326; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1439; goto L_hdl_m9t1; };
     }
     if ((uint64_t) m9t7to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   Frame_AddBytes (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, narrow, miss, err);
-  if (err->exc) { m9ln = 1328; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1441; goto L_hdl_m9t1; };
   Frame_Carry (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, err);
-  if (err->exc) { m9ln = 1329; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1442; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Frame_Unknown) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1331, m9pn);
+    m9_site (err, 1444, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &Frame_Duplicate) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1332, m9pn);
+    m9_site (err, 1445, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -5492,14 +6294,14 @@ static void Frame_ReduceBools (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool
   {
     { __typeof__((*c).name) m9t4 = (*c).name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 1348, m9pn);
+    m9_site (err, 1461, m9pn);
     goto L_hdl_m9t1;
   } break;
   case Frame_How_Sum:
   {
     { __typeof__((*c).name) m9t5 = (*c).name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 1349, m9pn);
+    m9_site (err, 1462, m9pn);
     goto L_hdl_m9t1;
   } break;
   case Frame_How_Lo:
@@ -5517,17 +6319,17 @@ static void Frame_ReduceBools (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool
   default: m9_trap_tag ();
   } }
   { __typeof__(o) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1355; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1468; goto L_hdl_m9t1; };
     o = m9v;
   }
   { __typeof__(first) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1356; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1469; goto L_hdl_m9t1; };
     first = m9v;
   }
   { __typeof__(w) m9t6to;
   w = INT64_C(0);
   m9t6to = m9_sub_i64 (nwin, INT64_C(1), err);
-  if (err->exc) { m9ln = 1357; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1470; goto L_hdl_m9t1; };
   if (w <= m9t6to) for (;;) {
     { __typeof__(h) m9t7 = h;
     switch (m9t7.tag) {
@@ -5540,12 +6342,12 @@ static void Frame_ReduceBools (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool
     case Frame_How_Lo:
     {
       (*(bool *) m9_at (o.p, w, o.len, sizeof (bool), err)) = true;
-      if (err->exc) { m9ln = 1361; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1474; goto L_hdl_m9t1; };
     } break;
     case Frame_How_Hi:
     {
       (*(bool *) m9_at (o.p, w, o.len, sizeof (bool), err)) = false;
-      if (err->exc) { m9ln = 1362; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1475; goto L_hdl_m9t1; };
     } break;
     case Frame_How_First:
     {
@@ -5561,10 +6363,10 @@ static void Frame_ReduceBools (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool
   { __typeof__(r) m9t8to;
   r = INT64_C(0);
   m9t8to = m9_sub_i64 ((v).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1367; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1480; goto L_hdl_m9t1; };
   if (r <= m9t8to) for (;;) {
     { __typeof__(w) m9v = (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 1368; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1481; goto L_hdl_m9t1; };
       w = m9v;
     }
     { __typeof__(h) m9t9 = h;
@@ -5578,41 +6380,41 @@ static void Frame_ReduceBools (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool
     case Frame_How_Lo:
     {
       bool m9t10 = (!(*(bool *) m9_at (v.p, r, v.len, sizeof (bool), err)));
-      if (err->exc) { m9ln = 1372; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1485; goto L_hdl_m9t1; };
       if (m9t10) {
         (*(bool *) m9_at (o.p, w, o.len, sizeof (bool), err)) = false;
-        if (err->exc) { m9ln = 1372; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1485; goto L_hdl_m9t1; };
       }
     } break;
     case Frame_How_Hi:
     {
       bool m9t11 = (*(bool *) m9_at (v.p, r, v.len, sizeof (bool), err));
-      if (err->exc) { m9ln = 1373; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1486; goto L_hdl_m9t1; };
       if (m9t11) {
         (*(bool *) m9_at (o.p, w, o.len, sizeof (bool), err)) = true;
-        if (err->exc) { m9ln = 1373; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1486; goto L_hdl_m9t1; };
       }
     } break;
     case Frame_How_First:
     {
       bool m9t12 = (!(*(bool *) m9_at (first.p, w, first.len, sizeof (bool), err)));
-      if (err->exc) { m9ln = 1375; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1488; goto L_hdl_m9t1; };
       if (m9t12) {
         { __typeof__((*(bool *) m9_at (o.p, w, o.len, sizeof (bool), err))) m9v = (*(bool *) m9_at (v.p, r, v.len, sizeof (bool), err));
-          if (err->exc) { m9ln = 1376; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1489; goto L_hdl_m9t1; };
           (*(bool *) m9_at (o.p, w, o.len, sizeof (bool), err)) = m9v;
-          if (err->exc) { m9ln = 1376; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1489; goto L_hdl_m9t1; };
         }
         (*(bool *) m9_at (first.p, w, first.len, sizeof (bool), err)) = true;
-        if (err->exc) { m9ln = 1377; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1490; goto L_hdl_m9t1; };
       }
     } break;
     case Frame_How_Last:
     {
       { __typeof__((*(bool *) m9_at (o.p, w, o.len, sizeof (bool), err))) m9v = (*(bool *) m9_at (v.p, r, v.len, sizeof (bool), err));
-        if (err->exc) { m9ln = 1379; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1492; goto L_hdl_m9t1; };
         (*(bool *) m9_at (o.p, w, o.len, sizeof (bool), err)) = m9v;
-        if (err->exc) { m9ln = 1379; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1492; goto L_hdl_m9t1; };
       }
     } break;
     default: m9_trap_tag ();
@@ -5621,22 +6423,22 @@ static void Frame_ReduceBools (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool
     r += 1;
   } }
   Frame_AddBools (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, o, err);
-  if (err->exc) { m9ln = 1382; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1495; goto L_hdl_m9t1; };
   Frame_Carry (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, err);
-  if (err->exc) { m9ln = 1383; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1496; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Frame_Unknown) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1385, m9pn);
+    m9_site (err, 1498, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &Frame_Duplicate) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1386, m9pn);
+    m9_site (err, 1499, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -5668,28 +6470,28 @@ static void Frame_ReduceStrs (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool,
   {
     { __typeof__((*c).name) m9t4 = (*c).name; err->s[0].p = m9t4.p; err->s[0].len = m9t4.len; m9_pay_keep (err, 0, sizeof (*m9t4.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 1399, m9pn);
+    m9_site (err, 1512, m9pn);
     goto L_hdl_m9t1;
   } break;
   case Frame_How_Sum:
   {
     { __typeof__((*c).name) m9t5 = (*c).name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 1400, m9pn);
+    m9_site (err, 1513, m9pn);
     goto L_hdl_m9t1;
   } break;
   case Frame_How_Lo:
   {
     { __typeof__((*c).name) m9t6 = (*c).name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 1401, m9pn);
+    m9_site (err, 1514, m9pn);
     goto L_hdl_m9t1;
   } break;
   case Frame_How_Hi:
   {
     { __typeof__((*c).name) m9t7 = (*c).name; err->s[0].p = m9t7.p; err->s[0].len = m9t7.len; m9_pay_keep (err, 0, sizeof (*m9t7.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 1402, m9pn);
+    m9_site (err, 1515, m9pn);
     goto L_hdl_m9t1;
   } break;
   case Frame_How_First:
@@ -5701,30 +6503,30 @@ static void Frame_ReduceStrs (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool,
   default: m9_trap_tag ();
   } }
   { __typeof__(o) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1406; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1519; goto L_hdl_m9t1; };
     o = m9v;
   }
   { __typeof__(first) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), nwin, err);
-    if (err->exc) { m9ln = 1407; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1520; goto L_hdl_m9t1; };
     first = m9v;
   }
   { __typeof__(w) m9t8to;
   w = INT64_C(0);
   m9t8to = m9_sub_i64 (nwin, INT64_C(1), err);
-  if (err->exc) { m9ln = 1408; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1521; goto L_hdl_m9t1; };
   if (w <= m9t8to) for (;;) {
     (*(m9_sl_UTF8 *) m9_at (o.p, w, o.len, sizeof (m9_sl_UTF8), err)) = ((m9_sl_UTF8){ NULL, 0 });
-    if (err->exc) { m9ln = 1409; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1522; goto L_hdl_m9t1; };
     if ((uint64_t) m9t8to - (uint64_t) w < (uint64_t) 1) break;
     w += 1;
   } }
   { __typeof__(r) m9t9to;
   r = INT64_C(0);
   m9t9to = m9_sub_i64 ((v).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1411; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1524; goto L_hdl_m9t1; };
   if (r <= m9t9to) for (;;) {
     { __typeof__(w) m9v = (*(int64_t *) m9_at (win.p, r, win.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 1412; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1525; goto L_hdl_m9t1; };
       w = m9v;
     }
     { __typeof__(h) m9t10 = h;
@@ -5744,23 +6546,23 @@ static void Frame_ReduceStrs (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool,
     case Frame_How_First:
     {
       bool m9t11 = (!(*(bool *) m9_at (first.p, w, first.len, sizeof (bool), err)));
-      if (err->exc) { m9ln = 1419; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1532; goto L_hdl_m9t1; };
       if (m9t11) {
         { __typeof__((*(m9_sl_UTF8 *) m9_at (o.p, w, o.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at (v.p, r, v.len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 1420; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1533; goto L_hdl_m9t1; };
           (*(m9_sl_UTF8 *) m9_at (o.p, w, o.len, sizeof (m9_sl_UTF8), err)) = m9v;
-          if (err->exc) { m9ln = 1420; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1533; goto L_hdl_m9t1; };
         }
         (*(bool *) m9_at (first.p, w, first.len, sizeof (bool), err)) = true;
-        if (err->exc) { m9ln = 1421; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1534; goto L_hdl_m9t1; };
       }
     } break;
     case Frame_How_Last:
     {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (o.p, w, o.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at (v.p, r, v.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 1423; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1536; goto L_hdl_m9t1; };
         (*(m9_sl_UTF8 *) m9_at (o.p, w, o.len, sizeof (m9_sl_UTF8), err)) = m9v;
-        if (err->exc) { m9ln = 1423; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1536; goto L_hdl_m9t1; };
       }
     } break;
     default: m9_trap_tag ();
@@ -5769,22 +6571,22 @@ static void Frame_ReduceStrs (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool,
     r += 1;
   } }
   Frame_AddStrs (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, o, err);
-  if (err->exc) { m9ln = 1426; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1539; goto L_hdl_m9t1; };
   Frame_Carry (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c, err);
-  if (err->exc) { m9ln = 1427; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1540; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Frame_Unknown) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1429, m9pn);
+    m9_site (err, 1542, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
   if (err->exc == &Frame_Duplicate) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1430, m9pn);
+    m9_site (err, 1543, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -5820,228 +6622,228 @@ static void Frame_Fill (m9_pool *pool, Frame_Fr * src, Frame_Fr * *out, m9_pool 
     m9_sl_F64 v = m9t3.u.F64s.v64; (void) v;
     double m = m9t3.u.F64s.m64; (void) m;
     { __typeof__(o64) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), total, err);
-      if (err->exc) { m9ln = 1487; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1600; goto L_hdl_m9t1; };
       o64 = m9v;
     }
     { __typeof__(i) m9t4to;
     i = INT64_C(0);
     m9t4to = m9_sub_i64 (total, INT64_C(1), err);
-    if (err->exc) { m9ln = 1488; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1601; goto L_hdl_m9t1; };
     if (i <= m9t4to) for (;;) {
       bool m9t5 = ((*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)) < INT64_C(0));
-      if (err->exc) { m9ln = 1489; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1602; goto L_hdl_m9t1; };
       if (m9t5) {
         (*(double *) m9_at (o64.p, i, o64.len, sizeof (double), err)) = m;
-        if (err->exc) { m9ln = 1489; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1602; goto L_hdl_m9t1; };
       } else {
         { __typeof__((*(double *) m9_at (o64.p, i, o64.len, sizeof (double), err))) m9v = (*(double *) m9_at (v.p, (*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)), v.len, sizeof (double), err));
-          if (err->exc) { m9ln = 1489; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1602; goto L_hdl_m9t1; };
           (*(double *) m9_at (o64.p, i, o64.len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 1489; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1602; goto L_hdl_m9t1; };
         }
       }
       if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     Frame_AddF64 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, o64, m, err);
-    if (err->exc) { m9ln = 1491; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1604; goto L_hdl_m9t1; };
   } break;
   case Frame_Data_F32s: {
     m9_sl_F32 v = m9t3.u.F32s.v32; (void) v;
     float m = m9t3.u.F32s.m32; (void) m;
     { __typeof__(o32) m9v = M9_POOL_SL (m9_sl_F32, float, &((*pool)), total, err);
-      if (err->exc) { m9ln = 1493; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1606; goto L_hdl_m9t1; };
       o32 = m9v;
     }
     { __typeof__(i) m9t6to;
     i = INT64_C(0);
     m9t6to = m9_sub_i64 (total, INT64_C(1), err);
-    if (err->exc) { m9ln = 1494; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1607; goto L_hdl_m9t1; };
     if (i <= m9t6to) for (;;) {
       bool m9t7 = ((*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)) < INT64_C(0));
-      if (err->exc) { m9ln = 1495; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1608; goto L_hdl_m9t1; };
       if (m9t7) {
         (*(float *) m9_at (o32.p, i, o32.len, sizeof (float), err)) = m;
-        if (err->exc) { m9ln = 1495; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1608; goto L_hdl_m9t1; };
       } else {
         { __typeof__((*(float *) m9_at (o32.p, i, o32.len, sizeof (float), err))) m9v = (*(float *) m9_at (v.p, (*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)), v.len, sizeof (float), err));
-          if (err->exc) { m9ln = 1495; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1608; goto L_hdl_m9t1; };
           (*(float *) m9_at (o32.p, i, o32.len, sizeof (float), err)) = m9v;
-          if (err->exc) { m9ln = 1495; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1608; goto L_hdl_m9t1; };
         }
       }
       if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     Frame_AddF32 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, o32, m, err);
-    if (err->exc) { m9ln = 1497; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1610; goto L_hdl_m9t1; };
   } break;
   case Frame_Data_I64s: {
     m9_sl_I64 v = m9t3.u.I64s.vi64; (void) v;
     int64_t m = m9t3.u.I64s.mi64; (void) m;
     { __typeof__(oi64) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), total, err);
-      if (err->exc) { m9ln = 1499; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1612; goto L_hdl_m9t1; };
       oi64 = m9v;
     }
     { __typeof__(i) m9t8to;
     i = INT64_C(0);
     m9t8to = m9_sub_i64 (total, INT64_C(1), err);
-    if (err->exc) { m9ln = 1500; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1613; goto L_hdl_m9t1; };
     if (i <= m9t8to) for (;;) {
       bool m9t9 = ((*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)) < INT64_C(0));
-      if (err->exc) { m9ln = 1501; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1614; goto L_hdl_m9t1; };
       if (m9t9) {
         (*(int64_t *) m9_at (oi64.p, i, oi64.len, sizeof (int64_t), err)) = m;
-        if (err->exc) { m9ln = 1501; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1614; goto L_hdl_m9t1; };
       } else {
         { __typeof__((*(int64_t *) m9_at (oi64.p, i, oi64.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (v.p, (*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)), v.len, sizeof (int64_t), err));
-          if (err->exc) { m9ln = 1501; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1614; goto L_hdl_m9t1; };
           (*(int64_t *) m9_at (oi64.p, i, oi64.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 1501; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1614; goto L_hdl_m9t1; };
         }
       }
       if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     Frame_AddI64 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, oi64, m, err);
-    if (err->exc) { m9ln = 1503; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1616; goto L_hdl_m9t1; };
   } break;
   case Frame_Data_I32s: {
     m9_sl_I32 v = m9t3.u.I32s.vi32; (void) v;
     int32_t m = m9t3.u.I32s.mi32; (void) m;
     { __typeof__(oi32) m9v = M9_POOL_SL (m9_sl_I32, int32_t, &((*pool)), total, err);
-      if (err->exc) { m9ln = 1505; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1618; goto L_hdl_m9t1; };
       oi32 = m9v;
     }
     { __typeof__(i) m9t10to;
     i = INT64_C(0);
     m9t10to = m9_sub_i64 (total, INT64_C(1), err);
-    if (err->exc) { m9ln = 1506; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1619; goto L_hdl_m9t1; };
     if (i <= m9t10to) for (;;) {
       bool m9t11 = ((*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)) < INT64_C(0));
-      if (err->exc) { m9ln = 1507; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1620; goto L_hdl_m9t1; };
       if (m9t11) {
         (*(int32_t *) m9_at (oi32.p, i, oi32.len, sizeof (int32_t), err)) = m;
-        if (err->exc) { m9ln = 1507; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1620; goto L_hdl_m9t1; };
       } else {
         { __typeof__((*(int32_t *) m9_at (oi32.p, i, oi32.len, sizeof (int32_t), err))) m9v = (*(int32_t *) m9_at (v.p, (*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)), v.len, sizeof (int32_t), err));
-          if (err->exc) { m9ln = 1507; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1620; goto L_hdl_m9t1; };
           (*(int32_t *) m9_at (oi32.p, i, oi32.len, sizeof (int32_t), err)) = m9v;
-          if (err->exc) { m9ln = 1507; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1620; goto L_hdl_m9t1; };
         }
       }
       if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     Frame_AddI32 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, oi32, m, err);
-    if (err->exc) { m9ln = 1509; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1622; goto L_hdl_m9t1; };
   } break;
   case Frame_Data_I16s: {
     m9_sl_I16 v = m9t3.u.I16s.vi16; (void) v;
     int16_t m = m9t3.u.I16s.mi16; (void) m;
     { __typeof__(oi16) m9v = M9_POOL_SL (m9_sl_I16, int16_t, &((*pool)), total, err);
-      if (err->exc) { m9ln = 1511; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1624; goto L_hdl_m9t1; };
       oi16 = m9v;
     }
     { __typeof__(i) m9t12to;
     i = INT64_C(0);
     m9t12to = m9_sub_i64 (total, INT64_C(1), err);
-    if (err->exc) { m9ln = 1512; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1625; goto L_hdl_m9t1; };
     if (i <= m9t12to) for (;;) {
       bool m9t13 = ((*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)) < INT64_C(0));
-      if (err->exc) { m9ln = 1513; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1626; goto L_hdl_m9t1; };
       if (m9t13) {
         (*(int16_t *) m9_at (oi16.p, i, oi16.len, sizeof (int16_t), err)) = m;
-        if (err->exc) { m9ln = 1513; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1626; goto L_hdl_m9t1; };
       } else {
         { __typeof__((*(int16_t *) m9_at (oi16.p, i, oi16.len, sizeof (int16_t), err))) m9v = (*(int16_t *) m9_at (v.p, (*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)), v.len, sizeof (int16_t), err));
-          if (err->exc) { m9ln = 1513; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1626; goto L_hdl_m9t1; };
           (*(int16_t *) m9_at (oi16.p, i, oi16.len, sizeof (int16_t), err)) = m9v;
-          if (err->exc) { m9ln = 1513; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1626; goto L_hdl_m9t1; };
         }
       }
       if ((uint64_t) m9t12to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     Frame_AddI16 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, oi16, m, err);
-    if (err->exc) { m9ln = 1515; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1628; goto L_hdl_m9t1; };
   } break;
   case Frame_Data_Bytes: {
     m9_sl_BYTE v = m9t3.u.Bytes.vb; (void) v;
     uint8_t m = m9t3.u.Bytes.mb; (void) m;
     { __typeof__(ob) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), total, err);
-      if (err->exc) { m9ln = 1517; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1630; goto L_hdl_m9t1; };
       ob = m9v;
     }
     { __typeof__(i) m9t14to;
     i = INT64_C(0);
     m9t14to = m9_sub_i64 (total, INT64_C(1), err);
-    if (err->exc) { m9ln = 1518; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1631; goto L_hdl_m9t1; };
     if (i <= m9t14to) for (;;) {
       bool m9t15 = ((*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)) < INT64_C(0));
-      if (err->exc) { m9ln = 1519; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1632; goto L_hdl_m9t1; };
       if (m9t15) {
         (*(uint8_t *) m9_at (ob.p, i, ob.len, sizeof (uint8_t), err)) = m;
-        if (err->exc) { m9ln = 1519; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1632; goto L_hdl_m9t1; };
       } else {
         { __typeof__((*(uint8_t *) m9_at (ob.p, i, ob.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (v.p, (*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)), v.len, sizeof (uint8_t), err));
-          if (err->exc) { m9ln = 1519; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1632; goto L_hdl_m9t1; };
           (*(uint8_t *) m9_at (ob.p, i, ob.len, sizeof (uint8_t), err)) = m9v;
-          if (err->exc) { m9ln = 1519; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1632; goto L_hdl_m9t1; };
         }
       }
       if ((uint64_t) m9t14to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     Frame_AddBytes (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, ob, m, err);
-    if (err->exc) { m9ln = 1521; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1634; goto L_hdl_m9t1; };
   } break;
   case Frame_Data_Bools: {
     m9_sl_BOOL v = m9t3.u.Bools.vbo; (void) v;
     { __typeof__((*c).name) m9t16 = (*c).name; err->s[0].p = m9t16.p; err->s[0].len = m9t16.len; m9_pay_keep (err, 0, sizeof (*m9t16.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 1526, m9pn);
+    m9_site (err, 1639, m9pn);
     goto L_hdl_m9t1;
   } break;
   case Frame_Data_Strs: {
     int64_t si = m9t3.u.Strs.si; (void) si;
     { __typeof__(os) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), total, err);
-      if (err->exc) { m9ln = 1528; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1641; goto L_hdl_m9t1; };
       os = m9v;
     }
     { __typeof__(i) m9t17to;
     i = INT64_C(0);
     m9t17to = m9_sub_i64 (total, INT64_C(1), err);
-    if (err->exc) { m9ln = 1529; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1642; goto L_hdl_m9t1; };
     if (i <= m9t17to) for (;;) {
       bool m9t18 = ((*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)) < INT64_C(0));
-      if (err->exc) { m9ln = 1530; goto L_hdl_m9t1; };
+      if (err->exc) { m9ln = 1643; goto L_hdl_m9t1; };
       if (m9t18) {
         (*(m9_sl_UTF8 *) m9_at (os.p, i, os.len, sizeof (m9_sl_UTF8), err)) = ((m9_sl_UTF8){ NULL, 0 });
-        if (err->exc) { m9ln = 1531; goto L_hdl_m9t1; };
+        if (err->exc) { m9ln = 1644; goto L_hdl_m9t1; };
       } else {
-        { __typeof__((*(m9_sl_UTF8 *) m9_at (os.p, i, os.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1533; goto L_hdl_m9t1; }; m9g; }).p, (*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)), ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1533; goto L_hdl_m9t1; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 1533; goto L_hdl_m9t1; };
+        { __typeof__((*(m9_sl_UTF8 *) m9_at (os.p, i, os.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1646; goto L_hdl_m9t1; }; m9g; }).p, (*(int64_t *) m9_at (at.p, i, at.len, sizeof (int64_t), err)), ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1646; goto L_hdl_m9t1; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
+          if (err->exc) { m9ln = 1646; goto L_hdl_m9t1; };
           (*(m9_sl_UTF8 *) m9_at (os.p, i, os.len, sizeof (m9_sl_UTF8), err)) = m9v;
-          if (err->exc) { m9ln = 1533; goto L_hdl_m9t1; };
+          if (err->exc) { m9ln = 1646; goto L_hdl_m9t1; };
         }
       }
       if ((uint64_t) m9t17to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     Frame_AddStrs (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, os, err);
-    if (err->exc) { m9ln = 1536; goto L_hdl_m9t1; };
+    if (err->exc) { m9ln = 1649; goto L_hdl_m9t1; };
   } break;
   default: m9_trap_tag ();
   } }
   Frame_SetMeta (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), (*c).name, (*c).long_, (*c).cf, (*c).unit, err);
-  if (err->exc) { m9ln = 1538; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1651; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Frame_Unknown) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1540, m9pn);
+    m9_site (err, 1653, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -6057,34 +6859,30 @@ L_ret: ;
 
 static void Frame_NcMeta (NetCDF_File * f, int64_t vid, Frame_Col *c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.NcMeta"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9t1 = (Text_BLen ((*c).unit, err) > INT64_C(0));
-  if (err->exc) { m9ln = 1549; goto L_ret; };
+  if (err->exc) { m9ln = 1662; goto L_ret; };
   if (m9t1) {
     NetCDF_PutAttStr (f, vid, ((m9_sl_UTF8){ (uint8_t *) m9s36, 5 }), (*c).unit, err);
-    if (err->exc) { m9ln = 1550; goto L_ret; };
+    if (err->exc) { m9ln = 1663; goto L_ret; };
   }
   bool m9t2 = (Text_BLen ((*c).long_, err) > INT64_C(0));
-  if (err->exc) { m9ln = 1552; goto L_ret; };
+  if (err->exc) { m9ln = 1665; goto L_ret; };
   if (m9t2) {
     NetCDF_PutAttStr (f, vid, ((m9_sl_UTF8){ (uint8_t *) m9s37, 9 }), (*c).long_, err);
-    if (err->exc) { m9ln = 1553; goto L_ret; };
+    if (err->exc) { m9ln = 1666; goto L_ret; };
   }
   bool m9t3 = (Text_BLen ((*c).cf, err) > INT64_C(0));
-  if (err->exc) { m9ln = 1555; goto L_ret; };
+  if (err->exc) { m9ln = 1668; goto L_ret; };
   if (m9t3) {
     NetCDF_PutAttStr (f, vid, ((m9_sl_UTF8){ (uint8_t *) m9s38, 13 }), (*c).cf, err);
-    if (err->exc) { m9ln = 1556; goto L_ret; };
+    if (err->exc) { m9ln = 1669; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -6104,109 +6902,109 @@ static void Frame_DefCols (m9_pool *pool, Frame_Fr * src, NetCDF_File * nc, int6
   m9_sl_I64 dims = {0}; (void) dims;
   m9_sl_I64 dims2 = {0}; (void) dims2;
   { __typeof__(dims) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 1568; goto L_ret; };
+    if (err->exc) { m9ln = 1681; goto L_ret; };
     dims = m9v;
   }
   (*(int64_t *) m9_at (dims.p, INT64_C(0), dims.len, sizeof (int64_t), err)) = did;
-  if (err->exc) { m9ln = 1569; goto L_ret; };
+  if (err->exc) { m9ln = 1682; goto L_ret; };
   { __typeof__(c) m9t1to;
   c = INT64_C(0);
   m9t1to = m9_sub_i64 (src->ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 1570; goto L_ret; };
+  if (err->exc) { m9ln = 1683; goto L_ret; };
   if (c <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).data) m9t2 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).data;
-    if (err->exc) { m9ln = 1571; goto L_ret; };
+    if (err->exc) { m9ln = 1684; goto L_ret; };
     switch (m9t2.tag) {
     case Frame_Data_F64s: {
       m9_sl_F64 v = m9t2.u.F64s.v64; (void) v;
       double m = m9t2.u.F64s.m64; (void) m;
-      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a54 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
-        if (err->exc) { m9ln = 1573; goto L_ret; };
-      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a54, NetCDF_TypeDouble, dims, err);
-        if (err->exc) { m9ln = 1573; goto L_ret; };
+      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a63 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
+        if (err->exc) { m9ln = 1686; goto L_ret; };
+      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a63, NetCDF_TypeDouble, dims, err);
+        if (err->exc) { m9ln = 1686; goto L_ret; };
         vid = m9v;
       }
       }
       NetCDF_FillF64 (nc, vid, m, err);
-      if (err->exc) { m9ln = 1575; goto L_ret; };
+      if (err->exc) { m9ln = 1688; goto L_ret; };
     } break;
     case Frame_Data_F32s: {
       m9_sl_F32 v = m9t2.u.F32s.v32; (void) v;
       float m = m9t2.u.F32s.m32; (void) m;
-      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a55 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
-        if (err->exc) { m9ln = 1577; goto L_ret; };
-      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a55, NetCDF_TypeFloat, dims, err);
-        if (err->exc) { m9ln = 1577; goto L_ret; };
+      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a64 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
+        if (err->exc) { m9ln = 1690; goto L_ret; };
+      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a64, NetCDF_TypeFloat, dims, err);
+        if (err->exc) { m9ln = 1690; goto L_ret; };
         vid = m9v;
       }
       }
       NetCDF_FillF32 (nc, vid, m, err);
-      if (err->exc) { m9ln = 1579; goto L_ret; };
+      if (err->exc) { m9ln = 1692; goto L_ret; };
     } break;
     case Frame_Data_I64s: {
       m9_sl_I64 v = m9t2.u.I64s.vi64; (void) v;
       int64_t m = m9t2.u.I64s.mi64; (void) m;
-      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a56 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
-        if (err->exc) { m9ln = 1581; goto L_ret; };
-      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a56, NetCDF_TypeInt64, dims, err);
-        if (err->exc) { m9ln = 1581; goto L_ret; };
+      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a65 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
+        if (err->exc) { m9ln = 1694; goto L_ret; };
+      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a65, NetCDF_TypeInt64, dims, err);
+        if (err->exc) { m9ln = 1694; goto L_ret; };
         vid = m9v;
       }
       }
       NetCDF_FillI64 (nc, vid, m, err);
-      if (err->exc) { m9ln = 1583; goto L_ret; };
+      if (err->exc) { m9ln = 1696; goto L_ret; };
     } break;
     case Frame_Data_I32s: {
       m9_sl_I32 v = m9t2.u.I32s.vi32; (void) v;
       int32_t m = m9t2.u.I32s.mi32; (void) m;
-      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a57 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
-        if (err->exc) { m9ln = 1585; goto L_ret; };
-      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a57, NetCDF_TypeInt, dims, err);
-        if (err->exc) { m9ln = 1585; goto L_ret; };
+      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a66 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
+        if (err->exc) { m9ln = 1698; goto L_ret; };
+      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a66, NetCDF_TypeInt, dims, err);
+        if (err->exc) { m9ln = 1698; goto L_ret; };
         vid = m9v;
       }
       }
       NetCDF_FillI32 (nc, vid, m, err);
-      if (err->exc) { m9ln = 1587; goto L_ret; };
+      if (err->exc) { m9ln = 1700; goto L_ret; };
     } break;
     case Frame_Data_I16s: {
       m9_sl_I16 v = m9t2.u.I16s.vi16; (void) v;
       int16_t m = m9t2.u.I16s.mi16; (void) m;
-      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a58 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
-        if (err->exc) { m9ln = 1589; goto L_ret; };
-      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a58, NetCDF_TypeShort, dims, err);
-        if (err->exc) { m9ln = 1589; goto L_ret; };
+      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a67 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
+        if (err->exc) { m9ln = 1702; goto L_ret; };
+      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a67, NetCDF_TypeShort, dims, err);
+        if (err->exc) { m9ln = 1702; goto L_ret; };
         vid = m9v;
       }
       }
       NetCDF_FillI16 (nc, vid, m, err);
-      if (err->exc) { m9ln = 1591; goto L_ret; };
+      if (err->exc) { m9ln = 1704; goto L_ret; };
     } break;
     case Frame_Data_Bytes: {
       m9_sl_BYTE v = m9t2.u.Bytes.vb; (void) v;
       uint8_t m = m9t2.u.Bytes.mb; (void) m;
-      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a59 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
-        if (err->exc) { m9ln = 1593; goto L_ret; };
-      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a59, NetCDF_TypeUByte, dims, err);
-        if (err->exc) { m9ln = 1593; goto L_ret; };
+      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a68 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
+        if (err->exc) { m9ln = 1706; goto L_ret; };
+      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a68, NetCDF_TypeUByte, dims, err);
+        if (err->exc) { m9ln = 1706; goto L_ret; };
         vid = m9v;
       }
       }
       NetCDF_FillByte (nc, vid, m, err);
-      if (err->exc) { m9ln = 1595; goto L_ret; };
+      if (err->exc) { m9ln = 1708; goto L_ret; };
     } break;
     case Frame_Data_Bools: {
       m9_sl_BOOL v = m9t2.u.Bools.vbo; (void) v;
-      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a60 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
-        if (err->exc) { m9ln = 1597; goto L_ret; };
-      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a60, NetCDF_TypeUByte, dims, err);
-        if (err->exc) { m9ln = 1597; goto L_ret; };
+      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a69 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
+        if (err->exc) { m9ln = 1710; goto L_ret; };
+      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a69, NetCDF_TypeUByte, dims, err);
+        if (err->exc) { m9ln = 1710; goto L_ret; };
         vid = m9v;
       }
       }
       NetCDF_PutAttStr (nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s39, 10 }), ((m9_sl_UTF8){ (uint8_t *) m9s40, 4 }), err);
-      if (err->exc) { m9ln = 1602; goto L_ret; };
+      if (err->exc) { m9ln = 1715; goto L_ret; };
     } break;
     case Frame_Data_Strs: {
       int64_t si = m9t2.u.Strs.si; (void) si;
@@ -6214,17 +7012,17 @@ static void Frame_DefCols (m9_pool *pool, Frame_Fr * src, NetCDF_File * nc, int6
       { __typeof__(i) m9t3to;
       i = INT64_C(0);
       m9t3to = m9_sub_i64 (((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v).len, INT64_C(1), err);
-      if (err->exc) { m9ln = 1605; goto L_ret; };
+      if (err->exc) { m9ln = 1718; goto L_ret; };
       if (i <= m9t3to) for (;;) {
-        { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1606; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1606; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a61 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1606; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1606; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 1606; goto L_ret; };
-        bool m9t4 = (Text_BLen (m9a61, err) > w);
-        if (err->exc) { m9ln = 1606; goto L_ret; };
+        { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1719; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1719; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a70 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1719; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1719; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
+          if (err->exc) { m9ln = 1719; goto L_ret; };
+        bool m9t4 = (Text_BLen (m9a70, err) > w);
+        if (err->exc) { m9ln = 1719; goto L_ret; };
         if (m9t4) {
-          { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1607; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1607; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a62 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1607; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1607; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
-            if (err->exc) { m9ln = 1607; goto L_ret; };
-          { __typeof__(w) m9v = Text_BLen (m9a62, err);
-            if (err->exc) { m9ln = 1607; goto L_ret; };
+          { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1720; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1720; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a71 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1720; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1720; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
+            if (err->exc) { m9ln = 1720; goto L_ret; };
+          { __typeof__(w) m9v = Text_BLen (m9a71, err);
+            if (err->exc) { m9ln = 1720; goto L_ret; };
             w = m9v;
           }
           }
@@ -6232,38 +7030,38 @@ static void Frame_DefCols (m9_pool *pool, Frame_Fr * src, NetCDF_File * nc, int6
         if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
-      { __typeof__(m9_utf_cat (err->res, (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name, ((m9_sl_UTF8){ (uint8_t *) m9s41, 4 }), err)) m9a63 = m9_utf_cat (err->res, (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name, ((m9_sl_UTF8){ (uint8_t *) m9s41, 4 }), err);
-        if (err->exc) { m9ln = 1610; goto L_ret; };
-      { __typeof__(wdid) m9v = NetCDF_DefDim (nc, m9a63, w, err);
-        if (err->exc) { m9ln = 1610; goto L_ret; };
+      { __typeof__(m9_utf_cat (err->res, (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name, ((m9_sl_UTF8){ (uint8_t *) m9s41, 4 }), err)) m9a72 = m9_utf_cat (err->res, (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name, ((m9_sl_UTF8){ (uint8_t *) m9s41, 4 }), err);
+        if (err->exc) { m9ln = 1723; goto L_ret; };
+      { __typeof__(wdid) m9v = NetCDF_DefDim (nc, m9a72, w, err);
+        if (err->exc) { m9ln = 1723; goto L_ret; };
         wdid = m9v;
       }
       }
       { __typeof__(dims2) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(2), err);
-        if (err->exc) { m9ln = 1611; goto L_ret; };
+        if (err->exc) { m9ln = 1724; goto L_ret; };
         dims2 = m9v;
       }
       (*(int64_t *) m9_at (dims2.p, INT64_C(0), dims2.len, sizeof (int64_t), err)) = did;
-      if (err->exc) { m9ln = 1612; goto L_ret; };
+      if (err->exc) { m9ln = 1725; goto L_ret; };
       (*(int64_t *) m9_at (dims2.p, INT64_C(1), dims2.len, sizeof (int64_t), err)) = wdid;
-      if (err->exc) { m9ln = 1613; goto L_ret; };
-      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a64 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
-        if (err->exc) { m9ln = 1614; goto L_ret; };
-      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a64, NetCDF_TypeChar, dims2, err);
-        if (err->exc) { m9ln = 1614; goto L_ret; };
+      if (err->exc) { m9ln = 1726; goto L_ret; };
+      { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name) m9a73 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).name;
+        if (err->exc) { m9ln = 1727; goto L_ret; };
+      { __typeof__(vid) m9v = NetCDF_DefVar (nc, m9a73, NetCDF_TypeChar, dims2, err);
+        if (err->exc) { m9ln = 1727; goto L_ret; };
         vid = m9v;
       }
       }
     } break;
     default: m9_trap_tag ();
     } }
-    { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err))) m9a65 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err));
-      if (err->exc) { m9ln = 1617; goto L_ret; };
-    Frame_NcMeta (nc, vid, &m9a65, err);
-    if (err->exc) { m9ln = 1617; goto L_ret; };
+    { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err))) m9a74 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err));
+      if (err->exc) { m9ln = 1730; goto L_ret; };
+    Frame_NcMeta (nc, vid, &m9a74, err);
+    if (err->exc) { m9ln = 1730; goto L_ret; };
     }
     (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err)) = vid;
-    if (err->exc) { m9ln = 1618; goto L_ret; };
+    if (err->exc) { m9ln = 1731; goto L_ret; };
     if ((uint64_t) m9t1to - (uint64_t) c < (uint64_t) 1) break;
     c += 1;
   } }
@@ -6276,10 +7074,8 @@ L_ret: ;
 
 static void Frame_PutCols (m9_pool *pool, Frame_Fr * src, NetCDF_File * nc, m9_sl_I64 vids, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.PutCols"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t c = 0; (void) c;
@@ -6291,115 +7087,115 @@ static void Frame_PutCols (m9_pool *pool, Frame_Fr * src, NetCDF_File * nc, m9_s
   m9_sl_I64 ct2 = {0}; (void) ct2;
   m9_sl_BYTE vb2 = {0}; (void) vb2;
   { __typeof__(st) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 1630; goto L_ret; };
+    if (err->exc) { m9ln = 1743; goto L_ret; };
     st = m9v;
   }
   { __typeof__(ct) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 1631; goto L_ret; };
+    if (err->exc) { m9ln = 1744; goto L_ret; };
     ct = m9v;
   }
   (*(int64_t *) m9_at (st.p, INT64_C(0), st.len, sizeof (int64_t), err)) = INT64_C(0);
-  if (err->exc) { m9ln = 1632; goto L_ret; };
+  if (err->exc) { m9ln = 1745; goto L_ret; };
   (*(int64_t *) m9_at (ct.p, INT64_C(0), ct.len, sizeof (int64_t), err)) = src->rows;
-  if (err->exc) { m9ln = 1633; goto L_ret; };
+  if (err->exc) { m9ln = 1746; goto L_ret; };
   { __typeof__(st2) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(2), err);
-    if (err->exc) { m9ln = 1634; goto L_ret; };
+    if (err->exc) { m9ln = 1747; goto L_ret; };
     st2 = m9v;
   }
   { __typeof__(ct2) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(2), err);
-    if (err->exc) { m9ln = 1635; goto L_ret; };
+    if (err->exc) { m9ln = 1748; goto L_ret; };
     ct2 = m9v;
   }
   { __typeof__(c) m9t1to;
   c = INT64_C(0);
   m9t1to = m9_sub_i64 (src->ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 1636; goto L_ret; };
+  if (err->exc) { m9ln = 1749; goto L_ret; };
   if (c <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).data) m9t2 = (*(Frame_Col *) m9_at (src->cols.p, c, src->cols.len, sizeof (Frame_Col), err)).data;
-    if (err->exc) { m9ln = 1637; goto L_ret; };
+    if (err->exc) { m9ln = 1750; goto L_ret; };
     switch (m9t2.tag) {
     case Frame_Data_F64s: {
       m9_sl_F64 v = m9t2.u.F64s.v64; (void) v;
       double m = m9t2.u.F64s.m64; (void) m;
-      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a66 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1638; goto L_ret; };
-      NetCDF_PutF64 (nc, m9a66, st, ct, v, err);
-      if (err->exc) { m9ln = 1638; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a75 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1751; goto L_ret; };
+      NetCDF_PutF64 (nc, m9a75, st, ct, v, err);
+      if (err->exc) { m9ln = 1751; goto L_ret; };
       }
     } break;
     case Frame_Data_F32s: {
       m9_sl_F32 v = m9t2.u.F32s.v32; (void) v;
       float m = m9t2.u.F32s.m32; (void) m;
-      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a67 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1639; goto L_ret; };
-      NetCDF_PutF32 (nc, m9a67, st, ct, v, err);
-      if (err->exc) { m9ln = 1639; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a76 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1752; goto L_ret; };
+      NetCDF_PutF32 (nc, m9a76, st, ct, v, err);
+      if (err->exc) { m9ln = 1752; goto L_ret; };
       }
     } break;
     case Frame_Data_I64s: {
       m9_sl_I64 v = m9t2.u.I64s.vi64; (void) v;
       int64_t m = m9t2.u.I64s.mi64; (void) m;
-      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a68 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1640; goto L_ret; };
-      NetCDF_PutI64 (nc, m9a68, st, ct, v, err);
-      if (err->exc) { m9ln = 1640; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a77 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1753; goto L_ret; };
+      NetCDF_PutI64 (nc, m9a77, st, ct, v, err);
+      if (err->exc) { m9ln = 1753; goto L_ret; };
       }
     } break;
     case Frame_Data_I32s: {
       m9_sl_I32 v = m9t2.u.I32s.vi32; (void) v;
       int32_t m = m9t2.u.I32s.mi32; (void) m;
-      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a69 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1641; goto L_ret; };
-      NetCDF_PutI32 (nc, m9a69, st, ct, v, err);
-      if (err->exc) { m9ln = 1641; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a78 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1754; goto L_ret; };
+      NetCDF_PutI32 (nc, m9a78, st, ct, v, err);
+      if (err->exc) { m9ln = 1754; goto L_ret; };
       }
     } break;
     case Frame_Data_I16s: {
       m9_sl_I16 v = m9t2.u.I16s.vi16; (void) v;
       int16_t m = m9t2.u.I16s.mi16; (void) m;
-      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a70 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1642; goto L_ret; };
-      NetCDF_PutI16 (nc, m9a70, st, ct, v, err);
-      if (err->exc) { m9ln = 1642; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a79 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1755; goto L_ret; };
+      NetCDF_PutI16 (nc, m9a79, st, ct, v, err);
+      if (err->exc) { m9ln = 1755; goto L_ret; };
       }
     } break;
     case Frame_Data_Bytes: {
       m9_sl_BYTE v = m9t2.u.Bytes.vb; (void) v;
       uint8_t m = m9t2.u.Bytes.mb; (void) m;
-      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a71 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1643; goto L_ret; };
-      NetCDF_PutBytes (nc, m9a71, st, ct, v, err);
-      if (err->exc) { m9ln = 1643; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a80 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1756; goto L_ret; };
+      NetCDF_PutBytes (nc, m9a80, st, ct, v, err);
+      if (err->exc) { m9ln = 1756; goto L_ret; };
       }
     } break;
     case Frame_Data_Bools: {
       m9_sl_BOOL v = m9t2.u.Bools.vbo; (void) v;
       { __typeof__(vb2) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), (v).len, err);
-        if (err->exc) { m9ln = 1645; goto L_ret; };
+        if (err->exc) { m9ln = 1758; goto L_ret; };
         vb2 = m9v;
       }
       { __typeof__(i) m9t3to;
       i = INT64_C(0);
       m9t3to = m9_sub_i64 ((v).len, INT64_C(1), err);
-      if (err->exc) { m9ln = 1646; goto L_ret; };
+      if (err->exc) { m9ln = 1759; goto L_ret; };
       if (i <= m9t3to) for (;;) {
         bool m9t4 = (*(bool *) m9_at (v.p, i, v.len, sizeof (bool), err));
-        if (err->exc) { m9ln = 1647; goto L_ret; };
+        if (err->exc) { m9ln = 1760; goto L_ret; };
         if (m9t4) {
           (*(uint8_t *) m9_at (vb2.p, i, vb2.len, sizeof (uint8_t), err)) = INT64_C(1);
-          if (err->exc) { m9ln = 1647; goto L_ret; };
+          if (err->exc) { m9ln = 1760; goto L_ret; };
         } else {
           (*(uint8_t *) m9_at (vb2.p, i, vb2.len, sizeof (uint8_t), err)) = INT64_C(0);
-          if (err->exc) { m9ln = 1647; goto L_ret; };
+          if (err->exc) { m9ln = 1760; goto L_ret; };
         }
         if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
-      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a72 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1649; goto L_ret; };
-      NetCDF_PutBytes (nc, m9a72, st, ct, vb2, err);
-      if (err->exc) { m9ln = 1649; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a81 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 1762; goto L_ret; };
+      NetCDF_PutBytes (nc, m9a81, st, ct, vb2, err);
+      if (err->exc) { m9ln = 1762; goto L_ret; };
       }
     } break;
     case Frame_Data_Strs: {
@@ -6408,17 +7204,17 @@ static void Frame_PutCols (m9_pool *pool, Frame_Fr * src, NetCDF_File * nc, m9_s
       { __typeof__(i) m9t5to;
       i = INT64_C(0);
       m9t5to = m9_sub_i64 (((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v).len, INT64_C(1), err);
-      if (err->exc) { m9ln = 1654; goto L_ret; };
+      if (err->exc) { m9ln = 1767; goto L_ret; };
       if (i <= m9t5to) for (;;) {
-        { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1655; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1655; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a73 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1655; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1655; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 1655; goto L_ret; };
-        bool m9t6 = (Text_BLen (m9a73, err) > w);
-        if (err->exc) { m9ln = 1655; goto L_ret; };
+        { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1768; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1768; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a82 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1768; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1768; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
+          if (err->exc) { m9ln = 1768; goto L_ret; };
+        bool m9t6 = (Text_BLen (m9a82, err) > w);
+        if (err->exc) { m9ln = 1768; goto L_ret; };
         if (m9t6) {
-          { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1656; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1656; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a74 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1656; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1656; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
-            if (err->exc) { m9ln = 1656; goto L_ret; };
-          { __typeof__(w) m9v = Text_BLen (m9a74, err);
-            if (err->exc) { m9ln = 1656; goto L_ret; };
+          { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1769; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1769; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a83 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1769; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1769; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
+            if (err->exc) { m9ln = 1769; goto L_ret; };
+          { __typeof__(w) m9v = Text_BLen (m9a83, err);
+            if (err->exc) { m9ln = 1769; goto L_ret; };
             w = m9v;
           }
           }
@@ -6429,23 +7225,23 @@ static void Frame_PutCols (m9_pool *pool, Frame_Fr * src, NetCDF_File * nc, m9_s
       { __typeof__(i) m9t7to;
       i = INT64_C(0);
       m9t7to = m9_sub_i64 (src->rows, INT64_C(1), err);
-      if (err->exc) { m9ln = 1659; goto L_ret; };
+      if (err->exc) { m9ln = 1772; goto L_ret; };
       if (i <= m9t7to) for (;;) {
         M9_YCHK ();
         (*(int64_t *) m9_at (st2.p, INT64_C(0), st2.len, sizeof (int64_t), err)) = i;
-        if (err->exc) { m9ln = 1660; goto L_ret; };
+        if (err->exc) { m9ln = 1773; goto L_ret; };
         (*(int64_t *) m9_at (st2.p, INT64_C(1), st2.len, sizeof (int64_t), err)) = INT64_C(0);
-        if (err->exc) { m9ln = 1660; goto L_ret; };
+        if (err->exc) { m9ln = 1773; goto L_ret; };
         (*(int64_t *) m9_at (ct2.p, INT64_C(0), ct2.len, sizeof (int64_t), err)) = INT64_C(1);
-        if (err->exc) { m9ln = 1661; goto L_ret; };
+        if (err->exc) { m9ln = 1774; goto L_ret; };
         (*(int64_t *) m9_at (ct2.p, INT64_C(1), ct2.len, sizeof (int64_t), err)) = w;
-        if (err->exc) { m9ln = 1661; goto L_ret; };
-        { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a75 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
-          if (err->exc) { m9ln = 1662; goto L_ret; };
-        { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1662; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1662; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a76 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1662; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1662; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 1662; goto L_ret; };
-        NetCDF_PutChars (nc, m9a75, st2, ct2, m9a76, err);
-        if (err->exc) { m9ln = 1662; goto L_ret; };
+        if (err->exc) { m9ln = 1774; goto L_ret; };
+        { __typeof__((*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err))) m9a84 = (*(int64_t *) m9_at (vids.p, c, vids.len, sizeof (int64_t), err));
+          if (err->exc) { m9ln = 1775; goto L_ret; };
+        { __typeof__((*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1775; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1775; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err))) m9a85 = (*(m9_sl_UTF8 *) m9_at (({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1775; goto L_ret; }; m9g; }).p, i, ({ m9_sl_m9_sl_UTF8 m9g = ((*(Frame_StrTab *) m9_at (src->strs.p, si, src->strs.len, sizeof (Frame_StrTab), err)).v); if (err->exc) { m9ln = 1775; goto L_ret; }; m9g; }).len, sizeof (m9_sl_UTF8), err));
+          if (err->exc) { m9ln = 1775; goto L_ret; };
+        NetCDF_PutChars (nc, m9a84, st2, ct2, m9a85, err);
+        if (err->exc) { m9ln = 1775; goto L_ret; };
         }
         }
         if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
@@ -6459,8 +7255,6 @@ static void Frame_PutCols (m9_pool *pool, Frame_Fr * src, NetCDF_File * nc, m9_s
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -6489,227 +7283,227 @@ static void Frame_ReadCol (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, NetCDF
   double fill = 0; (void) fill;
   bool hasFill = false; (void) hasFill;
   { __typeof__(t) m9v = NetCDF_VarType (nc, vid, err);
-    if (err->exc) { m9ln = 1773; goto L_ret; };
+    if (err->exc) { m9ln = 1886; goto L_ret; };
     t = m9v;
   }
   { __typeof__(hasFill) m9v = NetCDF_HasAtt (nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s42, 10 }), err);
-    if (err->exc) { m9ln = 1774; goto L_ret; };
+    if (err->exc) { m9ln = 1887; goto L_ret; };
     hasFill = m9v;
   }
   fill = 0.0;
   if (hasFill) {
     { __typeof__(fill) m9v = NetCDF_GetAttF64 (nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s43, 10 }), err);
-      if (err->exc) { m9ln = 1777; goto L_ret; };
+      if (err->exc) { m9ln = 1890; goto L_ret; };
       fill = m9v;
     }
   }
   { __typeof__(st) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 1779; goto L_ret; };
+    if (err->exc) { m9ln = 1892; goto L_ret; };
     st = m9v;
   }
   { __typeof__(ct) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(1), err);
-    if (err->exc) { m9ln = 1780; goto L_ret; };
+    if (err->exc) { m9ln = 1893; goto L_ret; };
     ct = m9v;
   }
   (*(int64_t *) m9_at (st.p, INT64_C(0), st.len, sizeof (int64_t), err)) = INT64_C(0);
-  if (err->exc) { m9ln = 1781; goto L_ret; };
+  if (err->exc) { m9ln = 1894; goto L_ret; };
   (*(int64_t *) m9_at (ct.p, INT64_C(0), ct.len, sizeof (int64_t), err)) = n;
-  if (err->exc) { m9ln = 1782; goto L_ret; };
+  if (err->exc) { m9ln = 1895; goto L_ret; };
   if ((t == NetCDF_TypeDouble)) {
     { __typeof__(v64) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), n, err);
-      if (err->exc) { m9ln = 1784; goto L_ret; };
+      if (err->exc) { m9ln = 1897; goto L_ret; };
       v64 = m9v;
     }
     NetCDF_GetF64 (nc, vid, st, ct, v64, err);
-    if (err->exc) { m9ln = 1785; goto L_ret; };
+    if (err->exc) { m9ln = 1898; goto L_ret; };
     if (hasFill) {
       Frame_AddF64 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v64, fill, err);
-      if (err->exc) { m9ln = 1787; goto L_ret; };
+      if (err->exc) { m9ln = 1900; goto L_ret; };
     } else {
       Frame_AddF64 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v64, NAN, err);
-      if (err->exc) { m9ln = 1789; goto L_ret; };
+      if (err->exc) { m9ln = 1902; goto L_ret; };
     }
   } else {
     if ((t == NetCDF_TypeFloat)) {
       { __typeof__(v32) m9v = M9_POOL_SL (m9_sl_F32, float, &((*pool)), n, err);
-        if (err->exc) { m9ln = 1792; goto L_ret; };
+        if (err->exc) { m9ln = 1905; goto L_ret; };
         v32 = m9v;
       }
       NetCDF_GetF32 (nc, vid, st, ct, v32, err);
-      if (err->exc) { m9ln = 1793; goto L_ret; };
+      if (err->exc) { m9ln = 1906; goto L_ret; };
       if (hasFill) {
-        { __typeof__(m9_f32_f64 (fill, err)) m9a77 = m9_f32_f64 (fill, err);
-          if (err->exc) { m9ln = 1795; goto L_ret; };
-        Frame_AddF32 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v32, m9a77, err);
-        if (err->exc) { m9ln = 1795; goto L_ret; };
+        { __typeof__(m9_f32_f64 (fill, err)) m9a86 = m9_f32_f64 (fill, err);
+          if (err->exc) { m9ln = 1908; goto L_ret; };
+        Frame_AddF32 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v32, m9a86, err);
+        if (err->exc) { m9ln = 1908; goto L_ret; };
         }
       } else {
         Frame_AddF32 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, v32, NAN, err);
-        if (err->exc) { m9ln = 1797; goto L_ret; };
+        if (err->exc) { m9ln = 1910; goto L_ret; };
       }
   } else {
     if ((t == NetCDF_TypeInt64)) {
       { __typeof__(vi64) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-        if (err->exc) { m9ln = 1800; goto L_ret; };
+        if (err->exc) { m9ln = 1913; goto L_ret; };
         vi64 = m9v;
       }
       NetCDF_GetI64 (nc, vid, st, ct, vi64, err);
-      if (err->exc) { m9ln = 1801; goto L_ret; };
+      if (err->exc) { m9ln = 1914; goto L_ret; };
       if (hasFill) {
-        { __typeof__(m9_i64_f64 ((double)(fill), err)) m9a78 = m9_i64_f64 ((double)(fill), err);
-          if (err->exc) { m9ln = 1803; goto L_ret; };
-        Frame_AddI64 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi64, m9a78, err);
-        if (err->exc) { m9ln = 1803; goto L_ret; };
+        { __typeof__(m9_i64_f64 ((double)(fill), err)) m9a87 = m9_i64_f64 ((double)(fill), err);
+          if (err->exc) { m9ln = 1916; goto L_ret; };
+        Frame_AddI64 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi64, m9a87, err);
+        if (err->exc) { m9ln = 1916; goto L_ret; };
         }
       } else {
-        { __typeof__(Frame_MissI (err)) m9a79 = Frame_MissI (err);
-          if (err->exc) { m9ln = 1805; goto L_ret; };
-        Frame_AddI64 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi64, m9a79, err);
-        if (err->exc) { m9ln = 1805; goto L_ret; };
+        { __typeof__(Frame_MissI (err)) m9a88 = Frame_MissI (err);
+          if (err->exc) { m9ln = 1918; goto L_ret; };
+        Frame_AddI64 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi64, m9a88, err);
+        if (err->exc) { m9ln = 1918; goto L_ret; };
         }
       }
   } else {
     if ((t == NetCDF_TypeInt)) {
       { __typeof__(vi32) m9v = M9_POOL_SL (m9_sl_I32, int32_t, &((*pool)), n, err);
-        if (err->exc) { m9ln = 1808; goto L_ret; };
+        if (err->exc) { m9ln = 1921; goto L_ret; };
         vi32 = m9v;
       }
       NetCDF_GetI32 (nc, vid, st, ct, vi32, err);
-      if (err->exc) { m9ln = 1809; goto L_ret; };
+      if (err->exc) { m9ln = 1922; goto L_ret; };
       if (hasFill) {
-        { __typeof__(m9_i32 (m9_i64_f64 ((double)(fill), err), err)) m9a80 = m9_i32 (m9_i64_f64 ((double)(fill), err), err);
-          if (err->exc) { m9ln = 1811; goto L_ret; };
-        Frame_AddI32 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi32, m9a80, err);
-        if (err->exc) { m9ln = 1811; goto L_ret; };
+        { __typeof__(m9_i32 (m9_i64_f64 ((double)(fill), err), err)) m9a89 = m9_i32 (m9_i64_f64 ((double)(fill), err), err);
+          if (err->exc) { m9ln = 1924; goto L_ret; };
+        Frame_AddI32 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi32, m9a89, err);
+        if (err->exc) { m9ln = 1924; goto L_ret; };
         }
       } else {
-        { __typeof__(m9_sub_i64 (m9_neg_i64 (INT64_C(2147483647), err), INT64_C(1), err)) m9a81 = m9_sub_i64 (m9_neg_i64 (INT64_C(2147483647), err), INT64_C(1), err);
-          if (err->exc) { m9ln = 1813; goto L_ret; };
-        Frame_AddI32 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi32, m9a81, err);
-        if (err->exc) { m9ln = 1813; goto L_ret; };
+        { __typeof__(m9_sub_i64 (m9_neg_i64 (INT64_C(2147483647), err), INT64_C(1), err)) m9a90 = m9_sub_i64 (m9_neg_i64 (INT64_C(2147483647), err), INT64_C(1), err);
+          if (err->exc) { m9ln = 1926; goto L_ret; };
+        Frame_AddI32 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi32, m9a90, err);
+        if (err->exc) { m9ln = 1926; goto L_ret; };
         }
       }
   } else {
     if ((t == NetCDF_TypeShort)) {
       { __typeof__(vi16) m9v = M9_POOL_SL (m9_sl_I16, int16_t, &((*pool)), n, err);
-        if (err->exc) { m9ln = 1816; goto L_ret; };
+        if (err->exc) { m9ln = 1929; goto L_ret; };
         vi16 = m9v;
       }
       NetCDF_GetI16 (nc, vid, st, ct, vi16, err);
-      if (err->exc) { m9ln = 1817; goto L_ret; };
+      if (err->exc) { m9ln = 1930; goto L_ret; };
       if (hasFill) {
-        { __typeof__(m9_i16 (m9_i64_f64 ((double)(fill), err), err)) m9a82 = m9_i16 (m9_i64_f64 ((double)(fill), err), err);
-          if (err->exc) { m9ln = 1819; goto L_ret; };
-        Frame_AddI16 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi16, m9a82, err);
-        if (err->exc) { m9ln = 1819; goto L_ret; };
+        { __typeof__(m9_i16 (m9_i64_f64 ((double)(fill), err), err)) m9a91 = m9_i16 (m9_i64_f64 ((double)(fill), err), err);
+          if (err->exc) { m9ln = 1932; goto L_ret; };
+        Frame_AddI16 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi16, m9a91, err);
+        if (err->exc) { m9ln = 1932; goto L_ret; };
         }
       } else {
-        { __typeof__(m9_neg_i64 (INT64_C(32768), err)) m9a83 = m9_neg_i64 (INT64_C(32768), err);
-          if (err->exc) { m9ln = 1821; goto L_ret; };
-        Frame_AddI16 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi16, m9a83, err);
-        if (err->exc) { m9ln = 1821; goto L_ret; };
+        { __typeof__(m9_neg_i64 (INT64_C(32768), err)) m9a92 = m9_neg_i64 (INT64_C(32768), err);
+          if (err->exc) { m9ln = 1934; goto L_ret; };
+        Frame_AddI16 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vi16, m9a92, err);
+        if (err->exc) { m9ln = 1934; goto L_ret; };
         }
       }
   } else {
     if (((t == NetCDF_TypeUByte) || (t == NetCDF_TypeByte))) {
       { __typeof__(vb) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), n, err);
-        if (err->exc) { m9ln = 1824; goto L_ret; };
+        if (err->exc) { m9ln = 1937; goto L_ret; };
         vb = m9v;
       }
       NetCDF_GetBytes (nc, vid, st, ct, vb, err);
-      if (err->exc) { m9ln = 1825; goto L_ret; };
+      if (err->exc) { m9ln = 1938; goto L_ret; };
       bool m9t1 = NetCDF_HasAtt (nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s44, 10 }), err);
-      if (err->exc) { m9ln = 1826; goto L_ret; };
+      if (err->exc) { m9ln = 1939; goto L_ret; };
       if (m9t1) {
         { __typeof__(vbo) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), n, err);
-          if (err->exc) { m9ln = 1829; goto L_ret; };
+          if (err->exc) { m9ln = 1942; goto L_ret; };
           vbo = m9v;
         }
         { __typeof__(i) m9t2to;
         i = INT64_C(0);
         m9t2to = m9_sub_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 1830; goto L_ret; };
+        if (err->exc) { m9ln = 1943; goto L_ret; };
         if (i <= m9t2to) for (;;) {
           bool m9t3 = ((int64_t)((*(uint8_t *) m9_at (vb.p, i, vb.len, sizeof (uint8_t), err))) == INT64_C(1));
-          if (err->exc) { m9ln = 1831; goto L_ret; };
+          if (err->exc) { m9ln = 1944; goto L_ret; };
           if (m9t3) {
             (*(bool *) m9_at (vbo.p, i, vbo.len, sizeof (bool), err)) = true;
-            if (err->exc) { m9ln = 1832; goto L_ret; };
+            if (err->exc) { m9ln = 1945; goto L_ret; };
           } else {
             bool m9t4 = ((int64_t)((*(uint8_t *) m9_at (vb.p, i, vb.len, sizeof (uint8_t), err))) == INT64_C(0));
-            if (err->exc) { m9ln = 1832; goto L_ret; };
+            if (err->exc) { m9ln = 1945; goto L_ret; };
             if (m9t4) {
               (*(bool *) m9_at (vbo.p, i, vbo.len, sizeof (bool), err)) = false;
-              if (err->exc) { m9ln = 1834; goto L_ret; };
+              if (err->exc) { m9ln = 1947; goto L_ret; };
           } else {
             { __typeof__(name) m9t5 = name; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
             m9_raise (err, &Faults_BadArg);
-            m9_site (err, 1836, m9pn);
+            m9_site (err, 1949, m9pn);
             goto L_ret;
           } }
           if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
           i += 1;
         } }
         Frame_AddBools (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vbo, err);
-        if (err->exc) { m9ln = 1839; goto L_ret; };
+        if (err->exc) { m9ln = 1952; goto L_ret; };
       } else {
         if (hasFill) {
-          { __typeof__(m9_byte (m9_i64_f64 ((double)(fill), err), err)) m9a84 = m9_byte (m9_i64_f64 ((double)(fill), err), err);
-            if (err->exc) { m9ln = 1841; goto L_ret; };
-          Frame_AddBytes (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vb, m9a84, err);
-          if (err->exc) { m9ln = 1841; goto L_ret; };
+          { __typeof__(m9_byte (m9_i64_f64 ((double)(fill), err), err)) m9a93 = m9_byte (m9_i64_f64 ((double)(fill), err), err);
+            if (err->exc) { m9ln = 1954; goto L_ret; };
+          Frame_AddBytes (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vb, m9a93, err);
+          if (err->exc) { m9ln = 1954; goto L_ret; };
           }
       } else {
         Frame_AddBytes (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vb, INT64_C(255), err);
-        if (err->exc) { m9ln = 1843; goto L_ret; };
+        if (err->exc) { m9ln = 1956; goto L_ret; };
       } }
   } else {
     if ((t == NetCDF_TypeChar)) {
       { __typeof__(shape) m9v = NetCDF_VarShape (nc, vid, err);
-        if (err->exc) { m9ln = 1846; goto L_ret; };
+        if (err->exc) { m9ln = 1959; goto L_ret; };
         shape = m9v;
       }
       { __typeof__(w) m9v = (*(int64_t *) m9_at (shape.p, INT64_C(1), shape.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 1847; goto L_ret; };
+        if (err->exc) { m9ln = 1960; goto L_ret; };
         w = m9v;
       }
       { __typeof__(vs) m9v = NetCDF_GetChars (pool, nc, vid, n, w, err);
-        if (err->exc) { m9ln = 1848; goto L_ret; };
+        if (err->exc) { m9ln = 1961; goto L_ret; };
         vs = m9v;
       }
       Frame_AddStrs (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, vs, err);
-      if (err->exc) { m9ln = 1849; goto L_ret; };
+      if (err->exc) { m9ln = 1962; goto L_ret; };
   } else {
     { __typeof__(name) m9t6 = name; err->s[0].p = m9t6.p; err->s[0].len = m9t6.len; m9_pay_keep (err, 0, sizeof (*m9t6.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1853, m9pn);
+    m9_site (err, 1966, m9pn);
     goto L_ret;
   } } } } } } }
   bool m9t7 = NetCDF_HasAtt (nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s45, 5 }), err);
-  if (err->exc) { m9ln = 1855; goto L_ret; };
+  if (err->exc) { m9ln = 1968; goto L_ret; };
   if (m9t7) {
-    { __typeof__(NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s46, 5 }), err)) m9a85 = NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s46, 5 }), err);
-      if (err->exc) { m9ln = 1856; goto L_ret; };
-    Frame_SetMeta2 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, ((m9_sl_UTF8){ NULL, 0 }), ((m9_sl_UTF8){ NULL, 0 }), m9a85, err);
-    if (err->exc) { m9ln = 1856; goto L_ret; };
+    { __typeof__(NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s46, 5 }), err)) m9a94 = NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s46, 5 }), err);
+      if (err->exc) { m9ln = 1969; goto L_ret; };
+    Frame_SetMeta2 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, ((m9_sl_UTF8){ NULL, 0 }), ((m9_sl_UTF8){ NULL, 0 }), m9a94, err);
+    if (err->exc) { m9ln = 1969; goto L_ret; };
     }
   }
   bool m9t8 = NetCDF_HasAtt (nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s47, 9 }), err);
-  if (err->exc) { m9ln = 1859; goto L_ret; };
+  if (err->exc) { m9ln = 1972; goto L_ret; };
   if (m9t8) {
-    { __typeof__(NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s48, 9 }), err)) m9a86 = NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s48, 9 }), err);
-      if (err->exc) { m9ln = 1860; goto L_ret; };
-    Frame_SetMeta2 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, m9a86, ((m9_sl_UTF8){ NULL, 0 }), ((m9_sl_UTF8){ NULL, 0 }), err);
-    if (err->exc) { m9ln = 1860; goto L_ret; };
+    { __typeof__(NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s48, 9 }), err)) m9a95 = NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s48, 9 }), err);
+      if (err->exc) { m9ln = 1973; goto L_ret; };
+    Frame_SetMeta2 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, m9a95, ((m9_sl_UTF8){ NULL, 0 }), ((m9_sl_UTF8){ NULL, 0 }), err);
+    if (err->exc) { m9ln = 1973; goto L_ret; };
     }
   }
   bool m9t9 = NetCDF_HasAtt (nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s49, 13 }), err);
-  if (err->exc) { m9ln = 1863; goto L_ret; };
+  if (err->exc) { m9ln = 1976; goto L_ret; };
   if (m9t9) {
-    { __typeof__(NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s50, 13 }), err)) m9a87 = NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s50, 13 }), err);
-      if (err->exc) { m9ln = 1864; goto L_ret; };
-    Frame_SetMeta2 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, ((m9_sl_UTF8){ NULL, 0 }), m9a87, ((m9_sl_UTF8){ NULL, 0 }), err);
-    if (err->exc) { m9ln = 1864; goto L_ret; };
+    { __typeof__(NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s50, 13 }), err)) m9a96 = NetCDF_GetAttStr (pool, nc, vid, ((m9_sl_UTF8){ (uint8_t *) m9s50, 13 }), err);
+      if (err->exc) { m9ln = 1977; goto L_ret; };
+    Frame_SetMeta2 (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, ((m9_sl_UTF8){ NULL, 0 }), m9a96, ((m9_sl_UTF8){ NULL, 0 }), err);
+    if (err->exc) { m9ln = 1977; goto L_ret; };
     }
   }
 L_ret: ;
@@ -6729,13 +7523,13 @@ static void Frame_SetMeta2 (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl
   static const char m9pn[] = "Frame.SetMeta2"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Frame_SetMeta (pool, f, m9_pool_of ((const void *) ((*f)), f_pool), name, long_, cf, unit, err);
-  if (err->exc) { m9ln = 1875; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 1988; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Frame_Unknown) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 1877, m9pn);
+    m9_site (err, 1990, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -6751,21 +7545,16 @@ L_ret: ;
 
 static bool Frame_TailIs (m9_sl_UTF8 units, int64_t k, m9_sl_UTF8 lit, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.TailIs"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((m9_sub_i64 (Text_BLen (units, err), k, err) == Text_BLen (lit, err)) && Text_EndsWithUtf (units, lit, err));
-  if (err->exc) { m9ln = 1914; goto L_ret; };
+  if (err->exc) { m9ln = 2027; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -6789,49 +7578,49 @@ static void Frame_ParseSince (m9_sl_UTF8 units, int64_t *mult, int64_t *base, m9
   Time_Instant inst = {0}; (void) inst;
   i = INT64_C(0);
   bool m9t1 = Frame_Starts (units, ((m9_sl_UTF8){ (uint8_t *) m9s51, 14 }), err);
-  if (err->exc) { m9ln = 1931; goto L_ret; };
+  if (err->exc) { m9ln = 2044; goto L_ret; };
   if (m9t1) {
     (*mult) = INT64_C(1);
     i = INT64_C(14);
   } else {
     bool m9t2 = Frame_Starts (units, ((m9_sl_UTF8){ (uint8_t *) m9s52, 14 }), err);
-    if (err->exc) { m9ln = 1932; goto L_ret; };
+    if (err->exc) { m9ln = 2045; goto L_ret; };
     if (m9t2) {
       (*mult) = INT64_C(60);
       i = INT64_C(14);
   } else {
     bool m9t3 = Frame_Starts (units, ((m9_sl_UTF8){ (uint8_t *) m9s53, 12 }), err);
-    if (err->exc) { m9ln = 1934; goto L_ret; };
+    if (err->exc) { m9ln = 2047; goto L_ret; };
     if (m9t3) {
       (*mult) = INT64_C(3600);
       i = INT64_C(12);
   } else {
     bool m9t4 = Frame_Starts (units, ((m9_sl_UTF8){ (uint8_t *) m9s54, 11 }), err);
-    if (err->exc) { m9ln = 1936; goto L_ret; };
+    if (err->exc) { m9ln = 2049; goto L_ret; };
     if (m9t4) {
       (*mult) = INT64_C(86400);
       i = INT64_C(11);
   } else {
     { __typeof__(units) m9t5 = units; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1940, m9pn);
+    m9_site (err, 2053, m9pn);
     goto L_ret;
   } } } }
   { __typeof__(y) m9v = Frame_Num (units, i, INT64_C(4), err);
-    if (err->exc) { m9ln = 1942; goto L_ret; };
+    if (err->exc) { m9ln = 2055; goto L_ret; };
     y = m9v;
   }
-  { __typeof__(m9_add_i64 (i, INT64_C(5), err)) m9a88 = m9_add_i64 (i, INT64_C(5), err);
-    if (err->exc) { m9ln = 1943; goto L_ret; };
-  { __typeof__(mo) m9v = Frame_Num (units, m9a88, INT64_C(2), err);
-    if (err->exc) { m9ln = 1943; goto L_ret; };
+  { __typeof__(m9_add_i64 (i, INT64_C(5), err)) m9a97 = m9_add_i64 (i, INT64_C(5), err);
+    if (err->exc) { m9ln = 2056; goto L_ret; };
+  { __typeof__(mo) m9v = Frame_Num (units, m9a97, INT64_C(2), err);
+    if (err->exc) { m9ln = 2056; goto L_ret; };
     mo = m9v;
   }
   }
-  { __typeof__(m9_add_i64 (i, INT64_C(8), err)) m9a89 = m9_add_i64 (i, INT64_C(8), err);
-    if (err->exc) { m9ln = 1944; goto L_ret; };
-  { __typeof__(d) m9v = Frame_Num (units, m9a89, INT64_C(2), err);
-    if (err->exc) { m9ln = 1944; goto L_ret; };
+  { __typeof__(m9_add_i64 (i, INT64_C(8), err)) m9a98 = m9_add_i64 (i, INT64_C(8), err);
+    if (err->exc) { m9ln = 2057; goto L_ret; };
+  { __typeof__(d) m9v = Frame_Num (units, m9a98, INT64_C(2), err);
+    if (err->exc) { m9ln = 2057; goto L_ret; };
     d = m9v;
   }
   }
@@ -6839,56 +7628,56 @@ static void Frame_ParseSince (m9_sl_UTF8 units, int64_t *mult, int64_t *base, m9
   mm = INT64_C(0);
   ss = INT64_C(0);
   { __typeof__(k) m9v = m9_add_i64 (i, INT64_C(10), err);
-    if (err->exc) { m9ln = 1946; goto L_ret; };
+    if (err->exc) { m9ln = 2059; goto L_ret; };
     k = m9v;
   }
   bool m9t6 = ((Text_BLen (units, err) >= m9_add_i64 (k, INT64_C(9), err)) && ((Text_BIs (units, k, 32u, err) || Text_BIs (units, k, 84u, err))));
-  if (err->exc) { m9ln = 1947; goto L_ret; };
+  if (err->exc) { m9ln = 2060; goto L_ret; };
   if (m9t6) {
-    { __typeof__(m9_add_i64 (k, INT64_C(1), err)) m9a90 = m9_add_i64 (k, INT64_C(1), err);
-      if (err->exc) { m9ln = 1948; goto L_ret; };
-    { __typeof__(hh) m9v = Frame_Num (units, m9a90, INT64_C(2), err);
-      if (err->exc) { m9ln = 1948; goto L_ret; };
+    { __typeof__(m9_add_i64 (k, INT64_C(1), err)) m9a99 = m9_add_i64 (k, INT64_C(1), err);
+      if (err->exc) { m9ln = 2061; goto L_ret; };
+    { __typeof__(hh) m9v = Frame_Num (units, m9a99, INT64_C(2), err);
+      if (err->exc) { m9ln = 2061; goto L_ret; };
       hh = m9v;
     }
     }
-    { __typeof__(m9_add_i64 (k, INT64_C(4), err)) m9a91 = m9_add_i64 (k, INT64_C(4), err);
-      if (err->exc) { m9ln = 1949; goto L_ret; };
-    { __typeof__(mm) m9v = Frame_Num (units, m9a91, INT64_C(2), err);
-      if (err->exc) { m9ln = 1949; goto L_ret; };
+    { __typeof__(m9_add_i64 (k, INT64_C(4), err)) m9a100 = m9_add_i64 (k, INT64_C(4), err);
+      if (err->exc) { m9ln = 2062; goto L_ret; };
+    { __typeof__(mm) m9v = Frame_Num (units, m9a100, INT64_C(2), err);
+      if (err->exc) { m9ln = 2062; goto L_ret; };
       mm = m9v;
     }
     }
-    { __typeof__(m9_add_i64 (k, INT64_C(7), err)) m9a92 = m9_add_i64 (k, INT64_C(7), err);
-      if (err->exc) { m9ln = 1950; goto L_ret; };
-    { __typeof__(ss) m9v = Frame_Num (units, m9a92, INT64_C(2), err);
-      if (err->exc) { m9ln = 1950; goto L_ret; };
+    { __typeof__(m9_add_i64 (k, INT64_C(7), err)) m9a101 = m9_add_i64 (k, INT64_C(7), err);
+      if (err->exc) { m9ln = 2063; goto L_ret; };
+    { __typeof__(ss) m9v = Frame_Num (units, m9a101, INT64_C(2), err);
+      if (err->exc) { m9ln = 2063; goto L_ret; };
       ss = m9v;
     }
     }
     { __typeof__(k) m9v = m9_add_i64 (k, INT64_C(9), err);
-      if (err->exc) { m9ln = 1951; goto L_ret; };
+      if (err->exc) { m9ln = 2064; goto L_ret; };
       k = m9v;
     }
   }
   for (;;) {
     bool m9t7 = ((k < Text_BLen (units, err)) && Text_BIs (units, k, 32u, err));
-    if (err->exc) { m9ln = 1955; goto L_ret; };
+    if (err->exc) { m9ln = 2068; goto L_ret; };
     if (!(m9t7)) break;
     { __typeof__(k) m9v = m9_add_i64 (k, INT64_C(1), err);
-      if (err->exc) { m9ln = 1955; goto L_ret; };
+      if (err->exc) { m9ln = 2068; goto L_ret; };
       k = m9v;
     }
   }
   bool m9t8 = (k < Text_BLen (units, err));
-  if (err->exc) { m9ln = 1956; goto L_ret; };
+  if (err->exc) { m9ln = 2069; goto L_ret; };
   if (m9t8) {
     bool m9t9 = (!(((((Frame_TailIs (units, k, ((m9_sl_UTF8){ (uint8_t *) m9s55, 1 }), err) || Frame_TailIs (units, k, ((m9_sl_UTF8){ (uint8_t *) m9s56, 3 }), err)) || Frame_TailIs (units, k, ((m9_sl_UTF8){ (uint8_t *) m9s57, 6 }), err)) || Frame_TailIs (units, k, ((m9_sl_UTF8){ (uint8_t *) m9s58, 5 }), err)) || Frame_TailIs (units, k, ((m9_sl_UTF8){ (uint8_t *) m9s59, 5 }), err))));
-    if (err->exc) { m9ln = 1957; goto L_ret; };
+    if (err->exc) { m9ln = 2070; goto L_ret; };
     if (m9t9) {
       { __typeof__(units) m9t10 = units; err->s[0].p = m9t10.p; err->s[0].len = m9t10.len; m9_pay_keep (err, 0, sizeof (*m9t10.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 1960, m9pn);
+      m9_site (err, 2073, m9pn);
       goto L_ret;
     }
   }
@@ -6899,11 +7688,11 @@ static void Frame_ParseSince (m9_sl_UTF8 units, int64_t *mult, int64_t *base, m9
   c.minute = mm;
   c.second = (double)(ss);
   { __typeof__(inst) m9v = Time_FromCivil (c, err);
-    if (err->exc) { m9ln = 1969; goto L_ret; };
+    if (err->exc) { m9ln = 2082; goto L_ret; };
     inst = m9v;
   }
   { __typeof__((*base)) m9v = m9_i64_f64 ((double)(Math_Floor ((inst.t + 0.5), err)), err);
-    if (err->exc) { m9ln = 1970; goto L_ret; };
+    if (err->exc) { m9ln = 2083; goto L_ret; };
     (*base) = m9v;
   }
 L_ret: ;
@@ -6915,93 +7704,81 @@ L_ret: ;
 
 static bool Frame_Starts (m9_sl_UTF8 s, m9_sl_UTF8 p, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.Starts"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   int64_t i = 0; (void) i;
   bool m9t1 = (Text_BLen (s, err) < Text_BLen (p, err));
-  if (err->exc) { m9ln = 1976; goto L_ret; };
+  if (err->exc) { m9ln = 2089; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   { __typeof__(i) m9t2to;
   i = INT64_C(0);
   m9t2to = m9_sub_i64 (Text_BLen (p, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 1977; goto L_ret; };
+  if (err->exc) { m9ln = 2090; goto L_ret; };
   if (i <= m9t2to) for (;;) {
     bool m9t3 = (Text_BAt (s, i, err) != Text_BAt (p, i, err));
-    if (err->exc) { m9ln = 1978; goto L_ret; };
+    if (err->exc) { m9ln = 2091; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Frame_Num (m9_sl_UTF8 s, int64_t at, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.Num"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   int64_t i = 0; (void) i;
   int64_t v = 0; (void) v;
   bool m9t1 = (m9_add_i64 (at, n, err) > Text_BLen (s, err));
-  if (err->exc) { m9ln = 1988; goto L_ret; };
+  if (err->exc) { m9ln = 2101; goto L_ret; };
   if (m9t1) {
     { __typeof__(s) m9t2 = s; err->s[0].p = m9t2.p; err->s[0].len = m9t2.len; m9_pay_keep (err, 0, sizeof (*m9t2.p)); }
     m9_raise (err, &Faults_BadArg);
-    m9_site (err, 1988, m9pn);
+    m9_site (err, 2101, m9pn);
     goto L_ret;
   }
   v = INT64_C(0);
   { __typeof__(i) m9t3to;
   i = at;
   m9t3to = m9_sub_i64 (m9_add_i64 (at, n, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 1990; goto L_ret; };
+  if (err->exc) { m9ln = 2103; goto L_ret; };
   if (i <= m9t3to) for (;;) {
     bool m9t4 = (((int64_t)(Text_BAt (s, i, err)) < (int64_t)(48u)) || ((int64_t)(Text_BAt (s, i, err)) > (int64_t)(57u)));
-    if (err->exc) { m9ln = 1991; goto L_ret; };
+    if (err->exc) { m9ln = 2104; goto L_ret; };
     if (m9t4) {
       { __typeof__(s) m9t5 = s; err->s[0].p = m9t5.p; err->s[0].len = m9t5.len; m9_pay_keep (err, 0, sizeof (*m9t5.p)); }
       m9_raise (err, &Faults_BadArg);
-      m9_site (err, 1991, m9pn);
+      m9_site (err, 2104, m9pn);
       goto L_ret;
     }
     { __typeof__(v) m9v = m9_add_i64 (m9_mul_i64 (v, INT64_C(10), err), (m9_sub_i64 ((int64_t)(Text_BAt (s, i, err)), INT64_C(48), err)), err);
-      if (err->exc) { m9ln = 1992; goto L_ret; };
+      if (err->exc) { m9ln = 2105; goto L_ret; };
       v = m9v;
     }
     if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -7030,15 +7807,15 @@ static void Frame_Gather (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, Fra
   { __typeof__(k) m9t1to;
   k = INT64_C(0);
   m9t1to = m9_sub_i64 (f->ncols, INT64_C(1), err);
-  if (err->exc) { m9ln = 2286; goto L_ret; };
+  if (err->exc) { m9ln = 2399; goto L_ret; };
   if (k <= m9t1to) for (;;) {
     M9_YCHK ();
     { __typeof__(c) m9v = (*(Frame_Col *) m9_at (f->cols.p, k, f->cols.len, sizeof (Frame_Col), err));
-      if (err->exc) { m9ln = 2287; goto L_ret; };
+      if (err->exc) { m9ln = 2400; goto L_ret; };
       c = m9v;
     }
     bool m9t2 = (!Text_EqUtf (c.name, skip, err));
-    if (err->exc) { m9ln = 2288; goto L_ret; };
+    if (err->exc) { m9ln = 2401; goto L_ret; };
     if (m9t2) {
       { __typeof__(c.data) m9t3 = c.data;
       switch (m9t3.tag) {
@@ -7046,249 +7823,249 @@ static void Frame_Gather (m9_pool *pool, Frame_Fr * *out, m9_pool *out_pool, Fra
         m9_sl_F64 v = m9t3.u.F64s.v64; (void) v;
         double m = m9t3.u.F64s.m64; (void) m;
         { __typeof__(a64) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), n, err);
-          if (err->exc) { m9ln = 2292; goto L_ret; };
+          if (err->exc) { m9ln = 2405; goto L_ret; };
           a64 = m9v;
         }
         { __typeof__(i) m9t4to;
         i = INT64_C(0);
         m9t4to = m9_sub_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 2293; goto L_ret; };
+        if (err->exc) { m9ln = 2406; goto L_ret; };
         if (i <= m9t4to) for (;;) {
           bool m9t5 = ((*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)) < INT64_C(0));
-          if (err->exc) { m9ln = 2294; goto L_ret; };
+          if (err->exc) { m9ln = 2407; goto L_ret; };
           if (m9t5) {
             (*(double *) m9_at (a64.p, i, a64.len, sizeof (double), err)) = m;
-            if (err->exc) { m9ln = 2294; goto L_ret; };
+            if (err->exc) { m9ln = 2407; goto L_ret; };
           } else {
             { __typeof__((*(double *) m9_at (a64.p, i, a64.len, sizeof (double), err))) m9v = (*(double *) m9_at (v.p, (*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)), v.len, sizeof (double), err));
-              if (err->exc) { m9ln = 2294; goto L_ret; };
+              if (err->exc) { m9ln = 2407; goto L_ret; };
               (*(double *) m9_at (a64.p, i, a64.len, sizeof (double), err)) = m9v;
-              if (err->exc) { m9ln = 2294; goto L_ret; };
+              if (err->exc) { m9ln = 2407; goto L_ret; };
             }
           }
           if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
           i += 1;
         } }
         Frame_AddF64 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c.name, a64, m, err);
-        if (err->exc) { m9ln = 2296; goto L_ret; };
+        if (err->exc) { m9ln = 2409; goto L_ret; };
       } break;
       case Frame_Data_F32s: {
         m9_sl_F32 v = m9t3.u.F32s.v32; (void) v;
         float m = m9t3.u.F32s.m32; (void) m;
         { __typeof__(a32) m9v = M9_POOL_SL (m9_sl_F32, float, &((*pool)), n, err);
-          if (err->exc) { m9ln = 2298; goto L_ret; };
+          if (err->exc) { m9ln = 2411; goto L_ret; };
           a32 = m9v;
         }
         { __typeof__(i) m9t6to;
         i = INT64_C(0);
         m9t6to = m9_sub_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 2299; goto L_ret; };
+        if (err->exc) { m9ln = 2412; goto L_ret; };
         if (i <= m9t6to) for (;;) {
           bool m9t7 = ((*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)) < INT64_C(0));
-          if (err->exc) { m9ln = 2300; goto L_ret; };
+          if (err->exc) { m9ln = 2413; goto L_ret; };
           if (m9t7) {
             (*(float *) m9_at (a32.p, i, a32.len, sizeof (float), err)) = m;
-            if (err->exc) { m9ln = 2300; goto L_ret; };
+            if (err->exc) { m9ln = 2413; goto L_ret; };
           } else {
             { __typeof__((*(float *) m9_at (a32.p, i, a32.len, sizeof (float), err))) m9v = (*(float *) m9_at (v.p, (*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)), v.len, sizeof (float), err));
-              if (err->exc) { m9ln = 2300; goto L_ret; };
+              if (err->exc) { m9ln = 2413; goto L_ret; };
               (*(float *) m9_at (a32.p, i, a32.len, sizeof (float), err)) = m9v;
-              if (err->exc) { m9ln = 2300; goto L_ret; };
+              if (err->exc) { m9ln = 2413; goto L_ret; };
             }
           }
           if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
           i += 1;
         } }
         Frame_AddF32 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c.name, a32, m, err);
-        if (err->exc) { m9ln = 2302; goto L_ret; };
+        if (err->exc) { m9ln = 2415; goto L_ret; };
       } break;
       case Frame_Data_I64s: {
         m9_sl_I64 v = m9t3.u.I64s.vi64; (void) v;
         int64_t m = m9t3.u.I64s.mi64; (void) m;
         { __typeof__(ai64) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-          if (err->exc) { m9ln = 2304; goto L_ret; };
+          if (err->exc) { m9ln = 2417; goto L_ret; };
           ai64 = m9v;
         }
         { __typeof__(i) m9t8to;
         i = INT64_C(0);
         m9t8to = m9_sub_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 2305; goto L_ret; };
+        if (err->exc) { m9ln = 2418; goto L_ret; };
         if (i <= m9t8to) for (;;) {
           bool m9t9 = ((*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)) < INT64_C(0));
-          if (err->exc) { m9ln = 2306; goto L_ret; };
+          if (err->exc) { m9ln = 2419; goto L_ret; };
           if (m9t9) {
             (*(int64_t *) m9_at (ai64.p, i, ai64.len, sizeof (int64_t), err)) = m;
-            if (err->exc) { m9ln = 2306; goto L_ret; };
+            if (err->exc) { m9ln = 2419; goto L_ret; };
           } else {
             { __typeof__((*(int64_t *) m9_at (ai64.p, i, ai64.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (v.p, (*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)), v.len, sizeof (int64_t), err));
-              if (err->exc) { m9ln = 2306; goto L_ret; };
+              if (err->exc) { m9ln = 2419; goto L_ret; };
               (*(int64_t *) m9_at (ai64.p, i, ai64.len, sizeof (int64_t), err)) = m9v;
-              if (err->exc) { m9ln = 2306; goto L_ret; };
+              if (err->exc) { m9ln = 2419; goto L_ret; };
             }
           }
           if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
           i += 1;
         } }
         Frame_AddI64 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c.name, ai64, m, err);
-        if (err->exc) { m9ln = 2308; goto L_ret; };
+        if (err->exc) { m9ln = 2421; goto L_ret; };
       } break;
       case Frame_Data_I32s: {
         m9_sl_I32 v = m9t3.u.I32s.vi32; (void) v;
         int32_t m = m9t3.u.I32s.mi32; (void) m;
         { __typeof__(ai32) m9v = M9_POOL_SL (m9_sl_I32, int32_t, &((*pool)), n, err);
-          if (err->exc) { m9ln = 2310; goto L_ret; };
+          if (err->exc) { m9ln = 2423; goto L_ret; };
           ai32 = m9v;
         }
         { __typeof__(i) m9t10to;
         i = INT64_C(0);
         m9t10to = m9_sub_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 2311; goto L_ret; };
+        if (err->exc) { m9ln = 2424; goto L_ret; };
         if (i <= m9t10to) for (;;) {
           bool m9t11 = ((*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)) < INT64_C(0));
-          if (err->exc) { m9ln = 2312; goto L_ret; };
+          if (err->exc) { m9ln = 2425; goto L_ret; };
           if (m9t11) {
             (*(int32_t *) m9_at (ai32.p, i, ai32.len, sizeof (int32_t), err)) = m;
-            if (err->exc) { m9ln = 2312; goto L_ret; };
+            if (err->exc) { m9ln = 2425; goto L_ret; };
           } else {
             { __typeof__((*(int32_t *) m9_at (ai32.p, i, ai32.len, sizeof (int32_t), err))) m9v = (*(int32_t *) m9_at (v.p, (*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)), v.len, sizeof (int32_t), err));
-              if (err->exc) { m9ln = 2312; goto L_ret; };
+              if (err->exc) { m9ln = 2425; goto L_ret; };
               (*(int32_t *) m9_at (ai32.p, i, ai32.len, sizeof (int32_t), err)) = m9v;
-              if (err->exc) { m9ln = 2312; goto L_ret; };
+              if (err->exc) { m9ln = 2425; goto L_ret; };
             }
           }
           if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
           i += 1;
         } }
         Frame_AddI32 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c.name, ai32, m, err);
-        if (err->exc) { m9ln = 2314; goto L_ret; };
+        if (err->exc) { m9ln = 2427; goto L_ret; };
       } break;
       case Frame_Data_I16s: {
         m9_sl_I16 v = m9t3.u.I16s.vi16; (void) v;
         int16_t m = m9t3.u.I16s.mi16; (void) m;
         { __typeof__(ai16) m9v = M9_POOL_SL (m9_sl_I16, int16_t, &((*pool)), n, err);
-          if (err->exc) { m9ln = 2316; goto L_ret; };
+          if (err->exc) { m9ln = 2429; goto L_ret; };
           ai16 = m9v;
         }
         { __typeof__(i) m9t12to;
         i = INT64_C(0);
         m9t12to = m9_sub_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 2317; goto L_ret; };
+        if (err->exc) { m9ln = 2430; goto L_ret; };
         if (i <= m9t12to) for (;;) {
           bool m9t13 = ((*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)) < INT64_C(0));
-          if (err->exc) { m9ln = 2318; goto L_ret; };
+          if (err->exc) { m9ln = 2431; goto L_ret; };
           if (m9t13) {
             (*(int16_t *) m9_at (ai16.p, i, ai16.len, sizeof (int16_t), err)) = m;
-            if (err->exc) { m9ln = 2318; goto L_ret; };
+            if (err->exc) { m9ln = 2431; goto L_ret; };
           } else {
             { __typeof__((*(int16_t *) m9_at (ai16.p, i, ai16.len, sizeof (int16_t), err))) m9v = (*(int16_t *) m9_at (v.p, (*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)), v.len, sizeof (int16_t), err));
-              if (err->exc) { m9ln = 2318; goto L_ret; };
+              if (err->exc) { m9ln = 2431; goto L_ret; };
               (*(int16_t *) m9_at (ai16.p, i, ai16.len, sizeof (int16_t), err)) = m9v;
-              if (err->exc) { m9ln = 2318; goto L_ret; };
+              if (err->exc) { m9ln = 2431; goto L_ret; };
             }
           }
           if ((uint64_t) m9t12to - (uint64_t) i < (uint64_t) 1) break;
           i += 1;
         } }
         Frame_AddI16 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c.name, ai16, m, err);
-        if (err->exc) { m9ln = 2320; goto L_ret; };
+        if (err->exc) { m9ln = 2433; goto L_ret; };
       } break;
       case Frame_Data_Bytes: {
         m9_sl_BYTE v = m9t3.u.Bytes.vb; (void) v;
         uint8_t m = m9t3.u.Bytes.mb; (void) m;
         { __typeof__(ab) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &((*pool)), n, err);
-          if (err->exc) { m9ln = 2322; goto L_ret; };
+          if (err->exc) { m9ln = 2435; goto L_ret; };
           ab = m9v;
         }
         { __typeof__(i) m9t14to;
         i = INT64_C(0);
         m9t14to = m9_sub_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 2323; goto L_ret; };
+        if (err->exc) { m9ln = 2436; goto L_ret; };
         if (i <= m9t14to) for (;;) {
           bool m9t15 = ((*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)) < INT64_C(0));
-          if (err->exc) { m9ln = 2324; goto L_ret; };
+          if (err->exc) { m9ln = 2437; goto L_ret; };
           if (m9t15) {
             (*(uint8_t *) m9_at (ab.p, i, ab.len, sizeof (uint8_t), err)) = m;
-            if (err->exc) { m9ln = 2324; goto L_ret; };
+            if (err->exc) { m9ln = 2437; goto L_ret; };
           } else {
             { __typeof__((*(uint8_t *) m9_at (ab.p, i, ab.len, sizeof (uint8_t), err))) m9v = (*(uint8_t *) m9_at (v.p, (*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)), v.len, sizeof (uint8_t), err));
-              if (err->exc) { m9ln = 2324; goto L_ret; };
+              if (err->exc) { m9ln = 2437; goto L_ret; };
               (*(uint8_t *) m9_at (ab.p, i, ab.len, sizeof (uint8_t), err)) = m9v;
-              if (err->exc) { m9ln = 2324; goto L_ret; };
+              if (err->exc) { m9ln = 2437; goto L_ret; };
             }
           }
           if ((uint64_t) m9t14to - (uint64_t) i < (uint64_t) 1) break;
           i += 1;
         } }
         Frame_AddBytes (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c.name, ab, m, err);
-        if (err->exc) { m9ln = 2326; goto L_ret; };
+        if (err->exc) { m9ln = 2439; goto L_ret; };
       } break;
       case Frame_Data_Bools: {
         m9_sl_BOOL v = m9t3.u.Bools.vbo; (void) v;
         { __typeof__(abo) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), n, err);
-          if (err->exc) { m9ln = 2328; goto L_ret; };
+          if (err->exc) { m9ln = 2441; goto L_ret; };
           abo = m9v;
         }
         { __typeof__(i) m9t16to;
         i = INT64_C(0);
         m9t16to = m9_sub_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 2329; goto L_ret; };
+        if (err->exc) { m9ln = 2442; goto L_ret; };
         if (i <= m9t16to) for (;;) {
           bool m9t17 = ((*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)) < INT64_C(0));
-          if (err->exc) { m9ln = 2330; goto L_ret; };
+          if (err->exc) { m9ln = 2443; goto L_ret; };
           if (m9t17) {
             { __typeof__(c.name) m9t18 = c.name; err->s[0].p = m9t18.p; err->s[0].len = m9t18.len; m9_pay_keep (err, 0, sizeof (*m9t18.p)); }
             m9_raise (err, &Frame_WrongType);
-            m9_site (err, 2330, m9pn);
+            m9_site (err, 2443, m9pn);
             goto L_ret;
           }
           { __typeof__((*(bool *) m9_at (abo.p, i, abo.len, sizeof (bool), err))) m9v = (*(bool *) m9_at (v.p, (*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)), v.len, sizeof (bool), err));
-            if (err->exc) { m9ln = 2331; goto L_ret; };
+            if (err->exc) { m9ln = 2444; goto L_ret; };
             (*(bool *) m9_at (abo.p, i, abo.len, sizeof (bool), err)) = m9v;
-            if (err->exc) { m9ln = 2331; goto L_ret; };
+            if (err->exc) { m9ln = 2444; goto L_ret; };
           }
           if ((uint64_t) m9t16to - (uint64_t) i < (uint64_t) 1) break;
           i += 1;
         } }
         Frame_AddBools (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c.name, abo, err);
-        if (err->exc) { m9ln = 2333; goto L_ret; };
+        if (err->exc) { m9ln = 2446; goto L_ret; };
       } break;
       case Frame_Data_Strs: {
         int64_t si = m9t3.u.Strs.si; (void) si;
         { __typeof__(src) m9v = (*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v;
-          if (err->exc) { m9ln = 2335; goto L_ret; };
+          if (err->exc) { m9ln = 2448; goto L_ret; };
           src = m9v;
         }
         { __typeof__(astr) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), n, err);
-          if (err->exc) { m9ln = 2336; goto L_ret; };
+          if (err->exc) { m9ln = 2449; goto L_ret; };
           astr = m9v;
         }
         { __typeof__(i) m9t19to;
         i = INT64_C(0);
         m9t19to = m9_sub_i64 (n, INT64_C(1), err);
-        if (err->exc) { m9ln = 2337; goto L_ret; };
+        if (err->exc) { m9ln = 2450; goto L_ret; };
         if (i <= m9t19to) for (;;) {
           bool m9t20 = ((*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)) < INT64_C(0));
-          if (err->exc) { m9ln = 2338; goto L_ret; };
+          if (err->exc) { m9ln = 2451; goto L_ret; };
           if (m9t20) {
             (*(m9_sl_UTF8 *) m9_at (astr.p, i, astr.len, sizeof (m9_sl_UTF8), err)) = ((m9_sl_UTF8){ NULL, 0 });
-            if (err->exc) { m9ln = 2338; goto L_ret; };
+            if (err->exc) { m9ln = 2451; goto L_ret; };
           } else {
             { __typeof__((*(m9_sl_UTF8 *) m9_at (astr.p, i, astr.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at (src.p, (*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)), src.len, sizeof (m9_sl_UTF8), err));
-              if (err->exc) { m9ln = 2338; goto L_ret; };
+              if (err->exc) { m9ln = 2451; goto L_ret; };
               (*(m9_sl_UTF8 *) m9_at (astr.p, i, astr.len, sizeof (m9_sl_UTF8), err)) = m9v;
-              if (err->exc) { m9ln = 2338; goto L_ret; };
+              if (err->exc) { m9ln = 2451; goto L_ret; };
             }
           }
           if ((uint64_t) m9t19to - (uint64_t) i < (uint64_t) 1) break;
           i += 1;
         } }
         Frame_AddStrs (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c.name, astr, err);
-        if (err->exc) { m9ln = 2340; goto L_ret; };
+        if (err->exc) { m9ln = 2453; goto L_ret; };
       } break;
       default: m9_trap_tag ();
       } }
       Frame_SetMeta2 (pool, out, m9_pool_of ((const void *) ((*out)), out_pool), c.name, c.long_, c.cf, c.unit, err);
-      if (err->exc) { m9ln = 2342; goto L_ret; };
+      if (err->exc) { m9ln = 2455; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
@@ -7315,25 +8092,25 @@ static Frame_Keys Frame_KeysOf (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, m9
   int64_t n = 0; (void) n;
   int64_t i = 0; (void) i;
   { __typeof__(c) m9v = Frame_GetCol (f, name, err);
-    if (err->exc) { m9ln = 2417; goto L_ret; };
+    if (err->exc) { m9ln = 2530; goto L_ret; };
     c = m9v;
   }
   n = f->rows;
   k.family = Frame_KeyInt;
   { __typeof__(k.live) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), n, err);
-    if (err->exc) { m9ln = 2420; goto L_ret; };
+    if (err->exc) { m9ln = 2533; goto L_ret; };
     k.live = m9v;
   }
   { __typeof__(k.f) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 2421; goto L_ret; };
+    if (err->exc) { m9ln = 2534; goto L_ret; };
     k.f = m9v;
   }
   { __typeof__(k.i) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 2422; goto L_ret; };
+    if (err->exc) { m9ln = 2535; goto L_ret; };
     k.i = m9v;
   }
   { __typeof__(k.s) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 2423; goto L_ret; };
+    if (err->exc) { m9ln = 2536; goto L_ret; };
     k.s = m9v;
   }
   { __typeof__(c.data) m9t1 = c.data;
@@ -7343,26 +8120,26 @@ static Frame_Keys Frame_KeysOf (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, m9
     double m = m9t1.u.F64s.m64; (void) m;
     k.family = Frame_KeyReal;
     { __typeof__(k.f) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), n, err);
-      if (err->exc) { m9ln = 2427; goto L_ret; };
+      if (err->exc) { m9ln = 2540; goto L_ret; };
       k.f = m9v;
     }
     { __typeof__(i) m9t2to;
     i = INT64_C(0);
     m9t2to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2428; goto L_ret; };
+    if (err->exc) { m9ln = 2541; goto L_ret; };
     if (i <= m9t2to) for (;;) {
-      { __typeof__((*(double *) m9_at (v.p, i, v.len, sizeof (double), err))) m9a93 = (*(double *) m9_at (v.p, i, v.len, sizeof (double), err));
-        if (err->exc) { m9ln = 2429; goto L_ret; };
-      { __typeof__((*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err))) m9v = (!((Frame_IsNaN64 (m9a93, err) || ((*(double *) m9_at (v.p, i, v.len, sizeof (double), err)) == m))));
-        if (err->exc) { m9ln = 2429; goto L_ret; };
+      { __typeof__((*(double *) m9_at (v.p, i, v.len, sizeof (double), err))) m9a102 = (*(double *) m9_at (v.p, i, v.len, sizeof (double), err));
+        if (err->exc) { m9ln = 2542; goto L_ret; };
+      { __typeof__((*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err))) m9v = (!((Frame_IsNaN64 (m9a102, err) || ((*(double *) m9_at (v.p, i, v.len, sizeof (double), err)) == m))));
+        if (err->exc) { m9ln = 2542; goto L_ret; };
         (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)) = m9v;
-        if (err->exc) { m9ln = 2429; goto L_ret; };
+        if (err->exc) { m9ln = 2542; goto L_ret; };
       }
       }
       { __typeof__((*(double *) m9_at (k.f.p, i, k.f.len, sizeof (double), err))) m9v = (*(double *) m9_at (v.p, i, v.len, sizeof (double), err));
-        if (err->exc) { m9ln = 2430; goto L_ret; };
+        if (err->exc) { m9ln = 2543; goto L_ret; };
         (*(double *) m9_at (k.f.p, i, k.f.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2430; goto L_ret; };
+        if (err->exc) { m9ln = 2543; goto L_ret; };
       }
       if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -7373,26 +8150,26 @@ static Frame_Keys Frame_KeysOf (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, m9
     float m = m9t1.u.F32s.m32; (void) m;
     k.family = Frame_KeyReal;
     { __typeof__(k.f) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), n, err);
-      if (err->exc) { m9ln = 2434; goto L_ret; };
+      if (err->exc) { m9ln = 2547; goto L_ret; };
       k.f = m9v;
     }
     { __typeof__(i) m9t3to;
     i = INT64_C(0);
     m9t3to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2435; goto L_ret; };
+    if (err->exc) { m9ln = 2548; goto L_ret; };
     if (i <= m9t3to) for (;;) {
-      { __typeof__((*(float *) m9_at (v.p, i, v.len, sizeof (float), err))) m9a94 = (*(float *) m9_at (v.p, i, v.len, sizeof (float), err));
-        if (err->exc) { m9ln = 2436; goto L_ret; };
-      { __typeof__((*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err))) m9v = (!((Frame_IsNaN32 (m9a94, err) || ((*(float *) m9_at (v.p, i, v.len, sizeof (float), err)) == m))));
-        if (err->exc) { m9ln = 2436; goto L_ret; };
+      { __typeof__((*(float *) m9_at (v.p, i, v.len, sizeof (float), err))) m9a103 = (*(float *) m9_at (v.p, i, v.len, sizeof (float), err));
+        if (err->exc) { m9ln = 2549; goto L_ret; };
+      { __typeof__((*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err))) m9v = (!((Frame_IsNaN32 (m9a103, err) || ((*(float *) m9_at (v.p, i, v.len, sizeof (float), err)) == m))));
+        if (err->exc) { m9ln = 2549; goto L_ret; };
         (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)) = m9v;
-        if (err->exc) { m9ln = 2436; goto L_ret; };
+        if (err->exc) { m9ln = 2549; goto L_ret; };
       }
       }
       { __typeof__((*(double *) m9_at (k.f.p, i, k.f.len, sizeof (double), err))) m9v = (double)((*(float *) m9_at (v.p, i, v.len, sizeof (float), err)));
-        if (err->exc) { m9ln = 2437; goto L_ret; };
+        if (err->exc) { m9ln = 2550; goto L_ret; };
         (*(double *) m9_at (k.f.p, i, k.f.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2437; goto L_ret; };
+        if (err->exc) { m9ln = 2550; goto L_ret; };
       }
       if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -7402,23 +8179,23 @@ static Frame_Keys Frame_KeysOf (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, m9
     m9_sl_I64 v = m9t1.u.I64s.vi64; (void) v;
     int64_t m = m9t1.u.I64s.mi64; (void) m;
     { __typeof__(k.i) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-      if (err->exc) { m9ln = 2440; goto L_ret; };
+      if (err->exc) { m9ln = 2553; goto L_ret; };
       k.i = m9v;
     }
     { __typeof__(i) m9t4to;
     i = INT64_C(0);
     m9t4to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2441; goto L_ret; };
+    if (err->exc) { m9ln = 2554; goto L_ret; };
     if (i <= m9t4to) for (;;) {
       { __typeof__((*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err))) m9v = ((*(int64_t *) m9_at (v.p, i, v.len, sizeof (int64_t), err)) != m);
-        if (err->exc) { m9ln = 2442; goto L_ret; };
+        if (err->exc) { m9ln = 2555; goto L_ret; };
         (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)) = m9v;
-        if (err->exc) { m9ln = 2442; goto L_ret; };
+        if (err->exc) { m9ln = 2555; goto L_ret; };
       }
       { __typeof__((*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (v.p, i, v.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 2443; goto L_ret; };
+        if (err->exc) { m9ln = 2556; goto L_ret; };
         (*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2443; goto L_ret; };
+        if (err->exc) { m9ln = 2556; goto L_ret; };
       }
       if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -7428,23 +8205,23 @@ static Frame_Keys Frame_KeysOf (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, m9
     m9_sl_I32 v = m9t1.u.I32s.vi32; (void) v;
     int32_t m = m9t1.u.I32s.mi32; (void) m;
     { __typeof__(k.i) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-      if (err->exc) { m9ln = 2446; goto L_ret; };
+      if (err->exc) { m9ln = 2559; goto L_ret; };
       k.i = m9v;
     }
     { __typeof__(i) m9t5to;
     i = INT64_C(0);
     m9t5to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2447; goto L_ret; };
+    if (err->exc) { m9ln = 2560; goto L_ret; };
     if (i <= m9t5to) for (;;) {
       { __typeof__((*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err))) m9v = ((*(int32_t *) m9_at (v.p, i, v.len, sizeof (int32_t), err)) != m);
-        if (err->exc) { m9ln = 2448; goto L_ret; };
+        if (err->exc) { m9ln = 2561; goto L_ret; };
         (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)) = m9v;
-        if (err->exc) { m9ln = 2448; goto L_ret; };
+        if (err->exc) { m9ln = 2561; goto L_ret; };
       }
       { __typeof__((*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err))) m9v = (int64_t)((*(int32_t *) m9_at (v.p, i, v.len, sizeof (int32_t), err)));
-        if (err->exc) { m9ln = 2449; goto L_ret; };
+        if (err->exc) { m9ln = 2562; goto L_ret; };
         (*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2449; goto L_ret; };
+        if (err->exc) { m9ln = 2562; goto L_ret; };
       }
       if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -7454,23 +8231,23 @@ static Frame_Keys Frame_KeysOf (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, m9
     m9_sl_I16 v = m9t1.u.I16s.vi16; (void) v;
     int16_t m = m9t1.u.I16s.mi16; (void) m;
     { __typeof__(k.i) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-      if (err->exc) { m9ln = 2452; goto L_ret; };
+      if (err->exc) { m9ln = 2565; goto L_ret; };
       k.i = m9v;
     }
     { __typeof__(i) m9t6to;
     i = INT64_C(0);
     m9t6to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2453; goto L_ret; };
+    if (err->exc) { m9ln = 2566; goto L_ret; };
     if (i <= m9t6to) for (;;) {
       { __typeof__((*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err))) m9v = ((*(int16_t *) m9_at (v.p, i, v.len, sizeof (int16_t), err)) != m);
-        if (err->exc) { m9ln = 2454; goto L_ret; };
+        if (err->exc) { m9ln = 2567; goto L_ret; };
         (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)) = m9v;
-        if (err->exc) { m9ln = 2454; goto L_ret; };
+        if (err->exc) { m9ln = 2567; goto L_ret; };
       }
       { __typeof__((*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err))) m9v = (int64_t)((*(int16_t *) m9_at (v.p, i, v.len, sizeof (int16_t), err)));
-        if (err->exc) { m9ln = 2455; goto L_ret; };
+        if (err->exc) { m9ln = 2568; goto L_ret; };
         (*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2455; goto L_ret; };
+        if (err->exc) { m9ln = 2568; goto L_ret; };
       }
       if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -7480,23 +8257,23 @@ static Frame_Keys Frame_KeysOf (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, m9
     m9_sl_BYTE v = m9t1.u.Bytes.vb; (void) v;
     uint8_t m = m9t1.u.Bytes.mb; (void) m;
     { __typeof__(k.i) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-      if (err->exc) { m9ln = 2458; goto L_ret; };
+      if (err->exc) { m9ln = 2571; goto L_ret; };
       k.i = m9v;
     }
     { __typeof__(i) m9t7to;
     i = INT64_C(0);
     m9t7to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2459; goto L_ret; };
+    if (err->exc) { m9ln = 2572; goto L_ret; };
     if (i <= m9t7to) for (;;) {
       { __typeof__((*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err))) m9v = ((*(uint8_t *) m9_at (v.p, i, v.len, sizeof (uint8_t), err)) != m);
-        if (err->exc) { m9ln = 2460; goto L_ret; };
+        if (err->exc) { m9ln = 2573; goto L_ret; };
         (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)) = m9v;
-        if (err->exc) { m9ln = 2460; goto L_ret; };
+        if (err->exc) { m9ln = 2573; goto L_ret; };
       }
       { __typeof__((*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err))) m9v = (int64_t)((*(uint8_t *) m9_at (v.p, i, v.len, sizeof (uint8_t), err)));
-        if (err->exc) { m9ln = 2461; goto L_ret; };
+        if (err->exc) { m9ln = 2574; goto L_ret; };
         (*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2461; goto L_ret; };
+        if (err->exc) { m9ln = 2574; goto L_ret; };
       }
       if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -7506,21 +8283,21 @@ static Frame_Keys Frame_KeysOf (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, m9
     m9_sl_BOOL v = m9t1.u.Bools.vbo; (void) v;
     k.family = Frame_KeyBool;
     { __typeof__(k.i) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), n, err);
-      if (err->exc) { m9ln = 2465; goto L_ret; };
+      if (err->exc) { m9ln = 2578; goto L_ret; };
       k.i = m9v;
     }
     { __typeof__(i) m9t8to;
     i = INT64_C(0);
     m9t8to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2466; goto L_ret; };
+    if (err->exc) { m9ln = 2579; goto L_ret; };
     if (i <= m9t8to) for (;;) {
       (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)) = true;
-      if (err->exc) { m9ln = 2467; goto L_ret; };
+      if (err->exc) { m9ln = 2580; goto L_ret; };
       bool m9t9 = (*(bool *) m9_at (v.p, i, v.len, sizeof (bool), err));
-      if (err->exc) { m9ln = 2468; goto L_ret; };
+      if (err->exc) { m9ln = 2581; goto L_ret; };
       if (m9t9) {
         (*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err)) = INT64_C(1);
-        if (err->exc) { m9ln = 2468; goto L_ret; };
+        if (err->exc) { m9ln = 2581; goto L_ret; };
       }
       if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -7530,16 +8307,16 @@ static Frame_Keys Frame_KeysOf (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 name, m9
     int64_t si = m9t1.u.Strs.si; (void) si;
     k.family = Frame_KeyStr;
     { __typeof__(k.s) m9v = (*(Frame_StrTab *) m9_at (f->strs.p, si, f->strs.len, sizeof (Frame_StrTab), err)).v;
-      if (err->exc) { m9ln = 2474; goto L_ret; };
+      if (err->exc) { m9ln = 2587; goto L_ret; };
       k.s = m9v;
     }
     { __typeof__(i) m9t10to;
     i = INT64_C(0);
     m9t10to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2475; goto L_ret; };
+    if (err->exc) { m9ln = 2588; goto L_ret; };
     if (i <= m9t10to) for (;;) {
       (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)) = true;
-      if (err->exc) { m9ln = 2475; goto L_ret; };
+      if (err->exc) { m9ln = 2588; goto L_ret; };
       if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
@@ -7569,13 +8346,13 @@ static void Frame_ArgNoNaN (m9_sl_F64 v, m9_sl_I64 *idx, m9_state *err)
   static const char m9pn[] = "Frame.ArgNoNaN"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Sort_ArgF64 (v, idx, err);
-  if (err->exc) { m9ln = 2485; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2598; goto L_hdl_m9t1; };
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &Sort_NotANumber) {
     err->exc = NULL;
     m9_raise (err, &m9_exc_IndexError);
-    m9_site (err, 2487, m9pn);
+    m9_site (err, 2600, m9pn);
     goto L_ret;
     goto L_dn_m9t2;
   }
@@ -7605,65 +8382,65 @@ static void Frame_ArgKeys (Frame_Keys *k, m9_sl_I64 rows, m9_sl_I64 *idx, m9_sta
   nv = (rows).len;
   if (((*k).family == Frame_KeyReal)) {
     { __typeof__(cf) m9v = M9_POOL_SL (m9_sl_F64, double, err->res, nv, err);
-      if (err->exc) { m9ln = 2503; goto L_ret; };
+      if (err->exc) { m9ln = 2616; goto L_ret; };
       cf = m9v;
     }
     { __typeof__(j) m9t1to;
     j = INT64_C(0);
     m9t1to = m9_sub_i64 (nv, INT64_C(1), err);
-    if (err->exc) { m9ln = 2504; goto L_ret; };
+    if (err->exc) { m9ln = 2617; goto L_ret; };
     if (j <= m9t1to) for (;;) {
       { __typeof__((*(double *) m9_at (cf.p, j, cf.len, sizeof (double), err))) m9v = (*(double *) m9_at ((*k).f.p, (*(int64_t *) m9_at (rows.p, j, rows.len, sizeof (int64_t), err)), (*k).f.len, sizeof (double), err));
-        if (err->exc) { m9ln = 2504; goto L_ret; };
+        if (err->exc) { m9ln = 2617; goto L_ret; };
         (*(double *) m9_at (cf.p, j, cf.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2504; goto L_ret; };
+        if (err->exc) { m9ln = 2617; goto L_ret; };
       }
       if ((uint64_t) m9t1to - (uint64_t) j < (uint64_t) 1) break;
       j += 1;
     } }
     Frame_ArgNoNaN (cf, idx, err);
-    if (err->exc) { m9ln = 2505; goto L_ret; };
+    if (err->exc) { m9ln = 2618; goto L_ret; };
   } else {
     if (((*k).family == Frame_KeyStr)) {
       { __typeof__(cs) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, err->res, nv, err);
-        if (err->exc) { m9ln = 2507; goto L_ret; };
+        if (err->exc) { m9ln = 2620; goto L_ret; };
         cs = m9v;
       }
       { __typeof__(j) m9t2to;
       j = INT64_C(0);
       m9t2to = m9_sub_i64 (nv, INT64_C(1), err);
-      if (err->exc) { m9ln = 2508; goto L_ret; };
+      if (err->exc) { m9ln = 2621; goto L_ret; };
       if (j <= m9t2to) for (;;) {
         { __typeof__((*(m9_sl_UTF8 *) m9_at (cs.p, j, cs.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at ((*k).s.p, (*(int64_t *) m9_at (rows.p, j, rows.len, sizeof (int64_t), err)), (*k).s.len, sizeof (m9_sl_UTF8), err));
-          if (err->exc) { m9ln = 2508; goto L_ret; };
+          if (err->exc) { m9ln = 2621; goto L_ret; };
           (*(m9_sl_UTF8 *) m9_at (cs.p, j, cs.len, sizeof (m9_sl_UTF8), err)) = m9v;
-          if (err->exc) { m9ln = 2508; goto L_ret; };
+          if (err->exc) { m9ln = 2621; goto L_ret; };
         }
         if ((uint64_t) m9t2to - (uint64_t) j < (uint64_t) 1) break;
         j += 1;
       } }
       Sort_ArgStr (cs, idx, err);
-      if (err->exc) { m9ln = 2509; goto L_ret; };
+      if (err->exc) { m9ln = 2622; goto L_ret; };
   } else {
     { __typeof__(ci) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, nv, err);
-      if (err->exc) { m9ln = 2511; goto L_ret; };
+      if (err->exc) { m9ln = 2624; goto L_ret; };
       ci = m9v;
     }
     { __typeof__(j) m9t3to;
     j = INT64_C(0);
     m9t3to = m9_sub_i64 (nv, INT64_C(1), err);
-    if (err->exc) { m9ln = 2512; goto L_ret; };
+    if (err->exc) { m9ln = 2625; goto L_ret; };
     if (j <= m9t3to) for (;;) {
       { __typeof__((*(int64_t *) m9_at (ci.p, j, ci.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at ((*k).i.p, (*(int64_t *) m9_at (rows.p, j, rows.len, sizeof (int64_t), err)), (*k).i.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 2512; goto L_ret; };
+        if (err->exc) { m9ln = 2625; goto L_ret; };
         (*(int64_t *) m9_at (ci.p, j, ci.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2512; goto L_ret; };
+        if (err->exc) { m9ln = 2625; goto L_ret; };
       }
       if ((uint64_t) m9t3to - (uint64_t) j < (uint64_t) 1) break;
       j += 1;
     } }
     Sort_ArgI64 (ci, idx, err);
-    if (err->exc) { m9ln = 2513; goto L_ret; };
+    if (err->exc) { m9ln = 2626; goto L_ret; };
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -7675,39 +8452,32 @@ L_ret: ;
 
 static bool Frame_SameKey (Frame_Keys *k, int64_t a, int64_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Frame.SameKey"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if (((*k).family == Frame_KeyReal)) {
-    err->res = m9res;
     m9ret = ((*(double *) m9_at ((*k).f.p, a, (*k).f.len, sizeof (double), err)) == (*(double *) m9_at ((*k).f.p, b, (*k).f.len, sizeof (double), err)));
-    if (err->exc) { m9ln = 2519; goto L_ret; };
+    if (err->exc) { m9ln = 2632; goto L_ret; };
     goto L_ret;
   }
   if (((*k).family == Frame_KeyStr)) {
-    err->res = m9res;
-    { __typeof__((*(m9_sl_UTF8 *) m9_at ((*k).s.p, a, (*k).s.len, sizeof (m9_sl_UTF8), err))) m9a95 = (*(m9_sl_UTF8 *) m9_at ((*k).s.p, a, (*k).s.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 2520; goto L_ret; };
-    { __typeof__((*(m9_sl_UTF8 *) m9_at ((*k).s.p, b, (*k).s.len, sizeof (m9_sl_UTF8), err))) m9a96 = (*(m9_sl_UTF8 *) m9_at ((*k).s.p, b, (*k).s.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 2520; goto L_ret; };
-    m9ret = Text_EqUtf (m9a95, m9a96, err);
-    if (err->exc) { m9ln = 2520; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at ((*k).s.p, a, (*k).s.len, sizeof (m9_sl_UTF8), err))) m9a104 = (*(m9_sl_UTF8 *) m9_at ((*k).s.p, a, (*k).s.len, sizeof (m9_sl_UTF8), err));
+      if (err->exc) { m9ln = 2633; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at ((*k).s.p, b, (*k).s.len, sizeof (m9_sl_UTF8), err))) m9a105 = (*(m9_sl_UTF8 *) m9_at ((*k).s.p, b, (*k).s.len, sizeof (m9_sl_UTF8), err));
+      if (err->exc) { m9ln = 2633; goto L_ret; };
+    m9ret = Text_EqUtf (m9a104, m9a105, err);
+    if (err->exc) { m9ln = 2633; goto L_ret; };
     }
     }
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = ((*(int64_t *) m9_at ((*k).i.p, a, (*k).i.len, sizeof (int64_t), err)) == (*(int64_t *) m9_at ((*k).i.p, b, (*k).i.len, sizeof (int64_t), err)));
-  if (err->exc) { m9ln = 2521; goto L_ret; };
+  if (err->exc) { m9ln = 2634; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -7731,18 +8501,18 @@ static int64_t Frame_Ids (Frame_Keys *k, m9_sl_I64 *id, m9_state *err)
   { __typeof__(j) m9t1to;
   j = INT64_C(0);
   m9t1to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 2534; goto L_ret; };
+  if (err->exc) { m9ln = 2647; goto L_ret; };
   if (j <= m9t1to) for (;;) {
     { __typeof__((*(int64_t *) m9_at ((*id).p, j, (*id).len, sizeof (int64_t), err))) m9v = m9_neg_i64 (INT64_C(1), err);
-      if (err->exc) { m9ln = 2535; goto L_ret; };
+      if (err->exc) { m9ln = 2648; goto L_ret; };
       (*(int64_t *) m9_at ((*id).p, j, (*id).len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 2535; goto L_ret; };
+      if (err->exc) { m9ln = 2648; goto L_ret; };
     }
     bool m9t2 = (*(bool *) m9_at ((*k).live.p, j, (*k).live.len, sizeof (bool), err));
-    if (err->exc) { m9ln = 2536; goto L_ret; };
+    if (err->exc) { m9ln = 2649; goto L_ret; };
     if (m9t2) {
       { __typeof__(nv) m9v = m9_add_i64 (nv, INT64_C(1), err);
-        if (err->exc) { m9ln = 2536; goto L_ret; };
+        if (err->exc) { m9ln = 2649; goto L_ret; };
         nv = m9v;
       }
     }
@@ -7750,22 +8520,22 @@ static int64_t Frame_Ids (Frame_Keys *k, m9_sl_I64 *id, m9_state *err)
     j += 1;
   } }
   { __typeof__(rows) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, nv, err);
-    if (err->exc) { m9ln = 2538; goto L_ret; };
+    if (err->exc) { m9ln = 2651; goto L_ret; };
     rows = m9v;
   }
   nv = INT64_C(0);
   { __typeof__(j) m9t3to;
   j = INT64_C(0);
   m9t3to = m9_sub_i64 (n, INT64_C(1), err);
-  if (err->exc) { m9ln = 2540; goto L_ret; };
+  if (err->exc) { m9ln = 2653; goto L_ret; };
   if (j <= m9t3to) for (;;) {
     bool m9t4 = (*(bool *) m9_at ((*k).live.p, j, (*k).live.len, sizeof (bool), err));
-    if (err->exc) { m9ln = 2541; goto L_ret; };
+    if (err->exc) { m9ln = 2654; goto L_ret; };
     if (m9t4) {
       (*(int64_t *) m9_at (rows.p, nv, rows.len, sizeof (int64_t), err)) = j;
-      if (err->exc) { m9ln = 2542; goto L_ret; };
+      if (err->exc) { m9ln = 2655; goto L_ret; };
       { __typeof__(nv) m9v = m9_add_i64 (nv, INT64_C(1), err);
-        if (err->exc) { m9ln = 2543; goto L_ret; };
+        if (err->exc) { m9ln = 2656; goto L_ret; };
         nv = m9v;
       }
     }
@@ -7773,44 +8543,44 @@ static int64_t Frame_Ids (Frame_Keys *k, m9_sl_I64 *id, m9_state *err)
     j += 1;
   } }
   { __typeof__(idx) m9v = M9_POOL_SL (m9_sl_I64, int64_t, err->res, nv, err);
-    if (err->exc) { m9ln = 2546; goto L_ret; };
+    if (err->exc) { m9ln = 2659; goto L_ret; };
     idx = m9v;
   }
   Frame_ArgKeys (k, rows, &(idx), err);
-  if (err->exc) { m9ln = 2547; goto L_ret; };
+  if (err->exc) { m9ln = 2660; goto L_ret; };
   { __typeof__(g) m9v = m9_neg_i64 (INT64_C(1), err);
-    if (err->exc) { m9ln = 2548; goto L_ret; };
+    if (err->exc) { m9ln = 2661; goto L_ret; };
     g = m9v;
   }
   { __typeof__(j) m9t5to;
   j = INT64_C(0);
   m9t5to = m9_sub_i64 (nv, INT64_C(1), err);
-  if (err->exc) { m9ln = 2549; goto L_ret; };
+  if (err->exc) { m9ln = 2662; goto L_ret; };
   if (j <= m9t5to) for (;;) {
     M9_YCHK ();
     if ((j == INT64_C(0))) {
       g = INT64_C(0);
     } else {
-      { __typeof__((*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err))) m9a97 = (*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 2551; goto L_ret; };
-      { __typeof__((*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, m9_sub_i64 (j, INT64_C(1), err), idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err))) m9a98 = (*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, m9_sub_i64 (j, INT64_C(1), err), idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 2551; goto L_ret; };
-      bool m9t6 = (!Frame_SameKey (k, m9a97, m9a98, err));
-      if (err->exc) { m9ln = 2551; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err))) m9a106 = (*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 2664; goto L_ret; };
+      { __typeof__((*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, m9_sub_i64 (j, INT64_C(1), err), idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err))) m9a107 = (*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, m9_sub_i64 (j, INT64_C(1), err), idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err));
+        if (err->exc) { m9ln = 2664; goto L_ret; };
+      bool m9t6 = (!Frame_SameKey (k, m9a106, m9a107, err));
+      if (err->exc) { m9ln = 2664; goto L_ret; };
       if (m9t6) {
         { __typeof__(g) m9v = m9_add_i64 (g, INT64_C(1), err);
-          if (err->exc) { m9ln = 2553; goto L_ret; };
+          if (err->exc) { m9ln = 2666; goto L_ret; };
           g = m9v;
         }
     } } } }
     (*(int64_t *) m9_at ((*id).p, (*(int64_t *) m9_at (rows.p, (*(int64_t *) m9_at (idx.p, j, idx.len, sizeof (int64_t), err)), rows.len, sizeof (int64_t), err)), (*id).len, sizeof (int64_t), err)) = g;
-    if (err->exc) { m9ln = 2555; goto L_ret; };
+    if (err->exc) { m9ln = 2668; goto L_ret; };
     if ((uint64_t) m9t5to - (uint64_t) j < (uint64_t) 1) break;
     j += 1;
   } }
   err->res = m9res;
   m9ret = m9_add_i64 (g, INT64_C(1), err);
-  if (err->exc) { m9ln = 2557; goto L_ret; };
+  if (err->exc) { m9ln = 2670; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -7835,21 +8605,21 @@ static int64_t Frame_Groups (Frame_Fr * f, m9_sl_UTF8 key, m9_sl_I64 *win, m9_st
   int64_t ng = 0; (void) ng;
   int64_t gap = 0; (void) gap;
   { __typeof__(k) m9v = Frame_KeysOf (&(scratch), f, key, err);
-    if (err->exc) { m9ln = 2631; goto L_ret; };
+    if (err->exc) { m9ln = 2744; goto L_ret; };
     k = m9v;
   }
   { __typeof__(ng) m9v = Frame_Ids (&(k), win, err);
-    if (err->exc) { m9ln = 2632; goto L_ret; };
+    if (err->exc) { m9ln = 2745; goto L_ret; };
     ng = m9v;
   }
   gap = INT64_C(0);
   { __typeof__(r) m9t1to;
   r = INT64_C(0);
   m9t1to = m9_sub_i64 (f->rows, INT64_C(1), err);
-  if (err->exc) { m9ln = 2634; goto L_ret; };
+  if (err->exc) { m9ln = 2747; goto L_ret; };
   if (r <= m9t1to) for (;;) {
     bool m9t2 = ((*(int64_t *) m9_at ((*win).p, r, (*win).len, sizeof (int64_t), err)) < INT64_C(0));
-    if (err->exc) { m9ln = 2635; goto L_ret; };
+    if (err->exc) { m9ln = 2748; goto L_ret; };
     if (m9t2) {
       gap = INT64_C(1);
     }
@@ -7859,19 +8629,19 @@ static int64_t Frame_Groups (Frame_Fr * f, m9_sl_UTF8 key, m9_sl_I64 *win, m9_st
   { __typeof__(r) m9t3to;
   r = INT64_C(0);
   m9t3to = m9_sub_i64 (f->rows, INT64_C(1), err);
-  if (err->exc) { m9ln = 2637; goto L_ret; };
+  if (err->exc) { m9ln = 2750; goto L_ret; };
   if (r <= m9t3to) for (;;) {
     { __typeof__((*(int64_t *) m9_at ((*win).p, r, (*win).len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at ((*win).p, r, (*win).len, sizeof (int64_t), err)), gap, err);
-      if (err->exc) { m9ln = 2637; goto L_ret; };
+      if (err->exc) { m9ln = 2750; goto L_ret; };
       (*(int64_t *) m9_at ((*win).p, r, (*win).len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 2637; goto L_ret; };
+      if (err->exc) { m9ln = 2750; goto L_ret; };
     }
     if ((uint64_t) m9t3to - (uint64_t) r < (uint64_t) 1) break;
     r += 1;
   } }
   err->res = m9res;
   m9ret = m9_add_i64 (ng, gap, err);
-  if (err->exc) { m9ln = 2638; goto L_ret; };
+  if (err->exc) { m9ln = 2751; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -7899,30 +8669,30 @@ static Frame_Keys Frame_Glue (m9_pool *pool, Frame_Keys *a, Frame_Keys *b, m9_st
   nb = ((*b).live).len;
   k.family = (*a).family;
   { __typeof__(k.live) m9v = M9_POOL_SL (m9_sl_BOOL, bool, &((*pool)), m9_add_i64 (na, nb, err), err);
-    if (err->exc) { m9ln = 2693; goto L_ret; };
+    if (err->exc) { m9ln = 2806; goto L_ret; };
     k.live = m9v;
   }
   { __typeof__(k.f) m9v = M9_POOL_SL (m9_sl_F64, double, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 2694; goto L_ret; };
+    if (err->exc) { m9ln = 2807; goto L_ret; };
     k.f = m9v;
   }
   { __typeof__(k.i) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 2695; goto L_ret; };
+    if (err->exc) { m9ln = 2808; goto L_ret; };
     k.i = m9v;
   }
   { __typeof__(k.s) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), INT64_C(0), err);
-    if (err->exc) { m9ln = 2696; goto L_ret; };
+    if (err->exc) { m9ln = 2809; goto L_ret; };
     k.s = m9v;
   }
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 (na, INT64_C(1), err);
-  if (err->exc) { m9ln = 2697; goto L_ret; };
+  if (err->exc) { m9ln = 2810; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     { __typeof__((*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err))) m9v = (*(bool *) m9_at ((*a).live.p, i, (*a).live.len, sizeof (bool), err));
-      if (err->exc) { m9ln = 2697; goto L_ret; };
+      if (err->exc) { m9ln = 2810; goto L_ret; };
       (*(bool *) m9_at (k.live.p, i, k.live.len, sizeof (bool), err)) = m9v;
-      if (err->exc) { m9ln = 2697; goto L_ret; };
+      if (err->exc) { m9ln = 2810; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
@@ -7930,30 +8700,30 @@ static Frame_Keys Frame_Glue (m9_pool *pool, Frame_Keys *a, Frame_Keys *b, m9_st
   { __typeof__(i) m9t2to;
   i = INT64_C(0);
   m9t2to = m9_sub_i64 (nb, INT64_C(1), err);
-  if (err->exc) { m9ln = 2698; goto L_ret; };
+  if (err->exc) { m9ln = 2811; goto L_ret; };
   if (i <= m9t2to) for (;;) {
     { __typeof__((*(bool *) m9_at (k.live.p, m9_add_i64 (na, i, err), k.live.len, sizeof (bool), err))) m9v = (*(bool *) m9_at ((*b).live.p, i, (*b).live.len, sizeof (bool), err));
-      if (err->exc) { m9ln = 2698; goto L_ret; };
+      if (err->exc) { m9ln = 2811; goto L_ret; };
       (*(bool *) m9_at (k.live.p, m9_add_i64 (na, i, err), k.live.len, sizeof (bool), err)) = m9v;
-      if (err->exc) { m9ln = 2698; goto L_ret; };
+      if (err->exc) { m9ln = 2811; goto L_ret; };
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   if (((*a).family == Frame_KeyStr)) {
     { __typeof__(k.s) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, &((*pool)), m9_add_i64 (na, nb, err), err);
-      if (err->exc) { m9ln = 2700; goto L_ret; };
+      if (err->exc) { m9ln = 2813; goto L_ret; };
       k.s = m9v;
     }
     { __typeof__(i) m9t3to;
     i = INT64_C(0);
     m9t3to = m9_sub_i64 (na, INT64_C(1), err);
-    if (err->exc) { m9ln = 2701; goto L_ret; };
+    if (err->exc) { m9ln = 2814; goto L_ret; };
     if (i <= m9t3to) for (;;) {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (k.s.p, i, k.s.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at ((*a).s.p, i, (*a).s.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 2701; goto L_ret; };
+        if (err->exc) { m9ln = 2814; goto L_ret; };
         (*(m9_sl_UTF8 *) m9_at (k.s.p, i, k.s.len, sizeof (m9_sl_UTF8), err)) = m9v;
-        if (err->exc) { m9ln = 2701; goto L_ret; };
+        if (err->exc) { m9ln = 2814; goto L_ret; };
       }
       if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -7961,30 +8731,30 @@ static Frame_Keys Frame_Glue (m9_pool *pool, Frame_Keys *a, Frame_Keys *b, m9_st
     { __typeof__(i) m9t4to;
     i = INT64_C(0);
     m9t4to = m9_sub_i64 (nb, INT64_C(1), err);
-    if (err->exc) { m9ln = 2702; goto L_ret; };
+    if (err->exc) { m9ln = 2815; goto L_ret; };
     if (i <= m9t4to) for (;;) {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (k.s.p, m9_add_i64 (na, i, err), k.s.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at ((*b).s.p, i, (*b).s.len, sizeof (m9_sl_UTF8), err));
-        if (err->exc) { m9ln = 2702; goto L_ret; };
+        if (err->exc) { m9ln = 2815; goto L_ret; };
         (*(m9_sl_UTF8 *) m9_at (k.s.p, m9_add_i64 (na, i, err), k.s.len, sizeof (m9_sl_UTF8), err)) = m9v;
-        if (err->exc) { m9ln = 2702; goto L_ret; };
+        if (err->exc) { m9ln = 2815; goto L_ret; };
       }
       if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
   } else {
     { __typeof__(k.i) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), m9_add_i64 (na, nb, err), err);
-      if (err->exc) { m9ln = 2704; goto L_ret; };
+      if (err->exc) { m9ln = 2817; goto L_ret; };
       k.i = m9v;
     }
     { __typeof__(i) m9t5to;
     i = INT64_C(0);
     m9t5to = m9_sub_i64 (na, INT64_C(1), err);
-    if (err->exc) { m9ln = 2705; goto L_ret; };
+    if (err->exc) { m9ln = 2818; goto L_ret; };
     if (i <= m9t5to) for (;;) {
       { __typeof__((*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at ((*a).i.p, i, (*a).i.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 2705; goto L_ret; };
+        if (err->exc) { m9ln = 2818; goto L_ret; };
         (*(int64_t *) m9_at (k.i.p, i, k.i.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2705; goto L_ret; };
+        if (err->exc) { m9ln = 2818; goto L_ret; };
       }
       if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -7992,12 +8762,12 @@ static Frame_Keys Frame_Glue (m9_pool *pool, Frame_Keys *a, Frame_Keys *b, m9_st
     { __typeof__(i) m9t6to;
     i = INT64_C(0);
     m9t6to = m9_sub_i64 (nb, INT64_C(1), err);
-    if (err->exc) { m9ln = 2706; goto L_ret; };
+    if (err->exc) { m9ln = 2819; goto L_ret; };
     if (i <= m9t6to) for (;;) {
       { __typeof__((*(int64_t *) m9_at (k.i.p, m9_add_i64 (na, i, err), k.i.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at ((*b).i.p, i, (*b).i.len, sizeof (int64_t), err));
-        if (err->exc) { m9ln = 2706; goto L_ret; };
+        if (err->exc) { m9ln = 2819; goto L_ret; };
         (*(int64_t *) m9_at (k.i.p, m9_add_i64 (na, i, err), k.i.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2706; goto L_ret; };
+        if (err->exc) { m9ln = 2819; goto L_ret; };
       }
       if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
@@ -8047,51 +8817,51 @@ static Frame_Fr * Frame_JoinOn (m9_pool *pool, Frame_Fr * a, Frame_Fr * b, m9_sl
   int64_t n = 0; (void) n;
   int64_t at = 0; (void) at;
   { __typeof__(ka) m9v = Frame_KeysOf (&(scratch), a, key, err);
-    if (err->exc) { m9ln = 2721; goto L_ret; };
+    if (err->exc) { m9ln = 2834; goto L_ret; };
     ka = m9v;
   }
   { __typeof__(kb) m9v = Frame_KeysOf (&(scratch), b, key, err);
-    if (err->exc) { m9ln = 2722; goto L_ret; };
+    if (err->exc) { m9ln = 2835; goto L_ret; };
     kb = m9v;
   }
   if (((ka.family != kb.family) || (ka.family == Frame_KeyReal))) {
     { __typeof__(key) m9t1 = key; err->s[0].p = m9t1.p; err->s[0].len = m9t1.len; m9_pay_keep (err, 0, sizeof (*m9t1.p)); }
     m9_raise (err, &Frame_WrongType);
-    m9_site (err, 2724, m9pn);
+    m9_site (err, 2837, m9pn);
     goto L_ret;
   }
   na = a->rows;
   nb = b->rows;
   { __typeof__(both) m9v = Frame_Glue (&(scratch), &(ka), &(kb), err);
-    if (err->exc) { m9ln = 2731; goto L_ret; };
+    if (err->exc) { m9ln = 2844; goto L_ret; };
     both = m9v;
   }
   { __typeof__(id) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), m9_add_i64 (na, nb, err), err);
-    if (err->exc) { m9ln = 2732; goto L_ret; };
+    if (err->exc) { m9ln = 2845; goto L_ret; };
     id = m9v;
   }
   { __typeof__(ng) m9v = Frame_Ids (&(both), &(id), err);
-    if (err->exc) { m9ln = 2733; goto L_ret; };
+    if (err->exc) { m9ln = 2846; goto L_ret; };
     ng = m9v;
   }
   { __typeof__(start) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), m9_add_i64 (ng, INT64_C(1), err), err);
-    if (err->exc) { m9ln = 2737; goto L_ret; };
+    if (err->exc) { m9ln = 2850; goto L_ret; };
     start = m9v;
   }
   { __typeof__(j) m9t2to;
   j = INT64_C(0);
   m9t2to = m9_sub_i64 (nb, INT64_C(1), err);
-  if (err->exc) { m9ln = 2738; goto L_ret; };
+  if (err->exc) { m9ln = 2851; goto L_ret; };
   if (j <= m9t2to) for (;;) {
     { __typeof__(g) m9v = (*(int64_t *) m9_at (id.p, m9_add_i64 (na, j, err), id.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 2739; goto L_ret; };
+      if (err->exc) { m9ln = 2852; goto L_ret; };
       g = m9v;
     }
     if ((g >= INT64_C(0))) {
       { __typeof__((*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err)), INT64_C(1), err);
-        if (err->exc) { m9ln = 2740; goto L_ret; };
+        if (err->exc) { m9ln = 2853; goto L_ret; };
         (*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2740; goto L_ret; };
+        if (err->exc) { m9ln = 2853; goto L_ret; };
       }
     }
     if ((uint64_t) m9t2to - (uint64_t) j < (uint64_t) 1) break;
@@ -8100,40 +8870,40 @@ static Frame_Fr * Frame_JoinOn (m9_pool *pool, Frame_Fr * a, Frame_Fr * b, m9_sl
   { __typeof__(g) m9t3to;
   g = INT64_C(0);
   m9t3to = m9_sub_i64 (ng, INT64_C(1), err);
-  if (err->exc) { m9ln = 2742; goto L_ret; };
+  if (err->exc) { m9ln = 2855; goto L_ret; };
   if (g <= m9t3to) for (;;) {
     { __typeof__((*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 2742; goto L_ret; };
+      if (err->exc) { m9ln = 2855; goto L_ret; };
       (*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err)) = m9v;
-      if (err->exc) { m9ln = 2742; goto L_ret; };
+      if (err->exc) { m9ln = 2855; goto L_ret; };
     }
     if ((uint64_t) m9t3to - (uint64_t) g < (uint64_t) 1) break;
     g += 1;
   } }
   { __typeof__(fill) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), m9_add_i64 (ng, INT64_C(1), err), err);
-    if (err->exc) { m9ln = 2743; goto L_ret; };
+    if (err->exc) { m9ln = 2856; goto L_ret; };
     fill = m9v;
   }
   { __typeof__(brows) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), nb, err);
-    if (err->exc) { m9ln = 2744; goto L_ret; };
+    if (err->exc) { m9ln = 2857; goto L_ret; };
     brows = m9v;
   }
   { __typeof__(j) m9t4to;
   j = INT64_C(0);
   m9t4to = m9_sub_i64 (nb, INT64_C(1), err);
-  if (err->exc) { m9ln = 2745; goto L_ret; };
+  if (err->exc) { m9ln = 2858; goto L_ret; };
   if (j <= m9t4to) for (;;) {
     { __typeof__(g) m9v = (*(int64_t *) m9_at (id.p, m9_add_i64 (na, j, err), id.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 2746; goto L_ret; };
+      if (err->exc) { m9ln = 2859; goto L_ret; };
       g = m9v;
     }
     if ((g >= INT64_C(0))) {
       (*(int64_t *) m9_at (brows.p, m9_add_i64 ((*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (fill.p, g, fill.len, sizeof (int64_t), err)), err), brows.len, sizeof (int64_t), err)) = j;
-      if (err->exc) { m9ln = 2748; goto L_ret; };
+      if (err->exc) { m9ln = 2861; goto L_ret; };
       { __typeof__((*(int64_t *) m9_at (fill.p, g, fill.len, sizeof (int64_t), err))) m9v = m9_add_i64 ((*(int64_t *) m9_at (fill.p, g, fill.len, sizeof (int64_t), err)), INT64_C(1), err);
-        if (err->exc) { m9ln = 2749; goto L_ret; };
+        if (err->exc) { m9ln = 2862; goto L_ret; };
         (*(int64_t *) m9_at (fill.p, g, fill.len, sizeof (int64_t), err)) = m9v;
-        if (err->exc) { m9ln = 2749; goto L_ret; };
+        if (err->exc) { m9ln = 2862; goto L_ret; };
       }
     }
     if ((uint64_t) m9t4to - (uint64_t) j < (uint64_t) 1) break;
@@ -8143,16 +8913,16 @@ static Frame_Fr * Frame_JoinOn (m9_pool *pool, Frame_Fr * a, Frame_Fr * b, m9_sl
   { __typeof__(i) m9t5to;
   i = INT64_C(0);
   m9t5to = m9_sub_i64 (na, INT64_C(1), err);
-  if (err->exc) { m9ln = 2756; goto L_ret; };
+  if (err->exc) { m9ln = 2869; goto L_ret; };
   if (i <= m9t5to) for (;;) {
     { __typeof__(g) m9v = (*(int64_t *) m9_at (id.p, i, id.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 2757; goto L_ret; };
+      if (err->exc) { m9ln = 2870; goto L_ret; };
       g = m9v;
     }
     m = INT64_C(0);
     if ((g >= INT64_C(0))) {
       { __typeof__(m) m9v = m9_sub_i64 ((*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), err);
-        if (err->exc) { m9ln = 2759; goto L_ret; };
+        if (err->exc) { m9ln = 2872; goto L_ret; };
         m = m9v;
       }
     }
@@ -8160,49 +8930,49 @@ static Frame_Fr * Frame_JoinOn (m9_pool *pool, Frame_Fr * a, Frame_Fr * b, m9_sl
       m = INT64_C(1);
     }
     { __typeof__(n) m9v = m9_add_i64 (n, m, err);
-      if (err->exc) { m9ln = 2761; goto L_ret; };
+      if (err->exc) { m9ln = 2874; goto L_ret; };
       n = m9v;
     }
     if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(ra) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), n, err);
-    if (err->exc) { m9ln = 2763; goto L_ret; };
+    if (err->exc) { m9ln = 2876; goto L_ret; };
     ra = m9v;
   }
   { __typeof__(rb) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &(scratch), n, err);
-    if (err->exc) { m9ln = 2764; goto L_ret; };
+    if (err->exc) { m9ln = 2877; goto L_ret; };
     rb = m9v;
   }
   at = INT64_C(0);
   { __typeof__(i) m9t6to;
   i = INT64_C(0);
   m9t6to = m9_sub_i64 (na, INT64_C(1), err);
-  if (err->exc) { m9ln = 2766; goto L_ret; };
+  if (err->exc) { m9ln = 2879; goto L_ret; };
   if (i <= m9t6to) for (;;) {
     M9_YCHK ();
     { __typeof__(g) m9v = (*(int64_t *) m9_at (id.p, i, id.len, sizeof (int64_t), err));
-      if (err->exc) { m9ln = 2767; goto L_ret; };
+      if (err->exc) { m9ln = 2880; goto L_ret; };
       g = m9v;
     }
     m = INT64_C(0);
     if ((g >= INT64_C(0))) {
       { __typeof__(m) m9v = m9_sub_i64 ((*(int64_t *) m9_at (start.p, m9_add_i64 (g, INT64_C(1), err), start.len, sizeof (int64_t), err)), (*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), err);
-        if (err->exc) { m9ln = 2769; goto L_ret; };
+        if (err->exc) { m9ln = 2882; goto L_ret; };
         m = m9v;
       }
     }
     if ((m == INT64_C(0))) {
       if (keepAll) {
         (*(int64_t *) m9_at (ra.p, at, ra.len, sizeof (int64_t), err)) = i;
-        if (err->exc) { m9ln = 2772; goto L_ret; };
+        if (err->exc) { m9ln = 2885; goto L_ret; };
         { __typeof__((*(int64_t *) m9_at (rb.p, at, rb.len, sizeof (int64_t), err))) m9v = m9_neg_i64 (INT64_C(1), err);
-          if (err->exc) { m9ln = 2773; goto L_ret; };
+          if (err->exc) { m9ln = 2886; goto L_ret; };
           (*(int64_t *) m9_at (rb.p, at, rb.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 2773; goto L_ret; };
+          if (err->exc) { m9ln = 2886; goto L_ret; };
         }
         { __typeof__(at) m9v = m9_add_i64 (at, INT64_C(1), err);
-          if (err->exc) { m9ln = 2774; goto L_ret; };
+          if (err->exc) { m9ln = 2887; goto L_ret; };
           at = m9v;
         }
       }
@@ -8210,17 +8980,17 @@ static Frame_Fr * Frame_JoinOn (m9_pool *pool, Frame_Fr * a, Frame_Fr * b, m9_sl
       { __typeof__(j) m9t7to;
       j = INT64_C(0);
       m9t7to = m9_sub_i64 (m, INT64_C(1), err);
-      if (err->exc) { m9ln = 2777; goto L_ret; };
+      if (err->exc) { m9ln = 2890; goto L_ret; };
       if (j <= m9t7to) for (;;) {
         (*(int64_t *) m9_at (ra.p, at, ra.len, sizeof (int64_t), err)) = i;
-        if (err->exc) { m9ln = 2778; goto L_ret; };
+        if (err->exc) { m9ln = 2891; goto L_ret; };
         { __typeof__((*(int64_t *) m9_at (rb.p, at, rb.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (brows.p, m9_add_i64 ((*(int64_t *) m9_at (start.p, g, start.len, sizeof (int64_t), err)), j, err), brows.len, sizeof (int64_t), err));
-          if (err->exc) { m9ln = 2779; goto L_ret; };
+          if (err->exc) { m9ln = 2892; goto L_ret; };
           (*(int64_t *) m9_at (rb.p, at, rb.len, sizeof (int64_t), err)) = m9v;
-          if (err->exc) { m9ln = 2779; goto L_ret; };
+          if (err->exc) { m9ln = 2892; goto L_ret; };
         }
         { __typeof__(at) m9v = m9_add_i64 (at, INT64_C(1), err);
-          if (err->exc) { m9ln = 2780; goto L_ret; };
+          if (err->exc) { m9ln = 2893; goto L_ret; };
           at = m9v;
         }
         if ((uint64_t) m9t7to - (uint64_t) j < (uint64_t) 1) break;
@@ -8231,13 +9001,13 @@ static Frame_Fr * Frame_JoinOn (m9_pool *pool, Frame_Fr * a, Frame_Fr * b, m9_sl
     i += 1;
   } }
   { __typeof__(out) m9v = Frame_New (pool, n, err);
-    if (err->exc) { m9ln = 2784; goto L_ret; };
+    if (err->exc) { m9ln = 2897; goto L_ret; };
     out = m9v;
   }
   Frame_Gather (pool, &(out), &((*pool)), a, ra, ((m9_sl_UTF8){ NULL, 0 }), err);
-  if (err->exc) { m9ln = 2785; goto L_ret; };
+  if (err->exc) { m9ln = 2898; goto L_ret; };
   Frame_Gather (pool, &(out), &((*pool)), b, rb, key, err);
-  if (err->exc) { m9ln = 2786; goto L_ret; };
+  if (err->exc) { m9ln = 2899; goto L_ret; };
   err->res = m9res;
   m9ret = out;
   goto L_ret;
@@ -8261,7 +9031,7 @@ static double Frame_MeanOr (m9_sl_F64 x, m9_state *err)
   double m9ret = 0;
   err->res = m9res;
   m9ret = Stats_Mean (x, err);
-  if (err->exc) { m9ln = 2812; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2925; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -8292,7 +9062,7 @@ static double Frame_StdOr (m9_sl_F64 x, m9_state *err)
   double m9ret = 0;
   err->res = m9res;
   m9ret = Stats_Std (x, err);
-  if (err->exc) { m9ln = 2819; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2932; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -8330,7 +9100,7 @@ static double Frame_PctOr (m9_sl_F64 x, double p, m9_state *err)
   double m9ret = 0;
   err->res = m9res;
   m9ret = Stats_Percentile (x, p, err);
-  if (err->exc) { m9ln = 2827; goto L_hdl_m9t1; };
+  if (err->exc) { m9ln = 2940; goto L_hdl_m9t1; };
   goto L_ret;
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
@@ -8386,18 +9156,18 @@ static bool Frame_AsReals (Frame_Fr * f, Frame_Col *c, m9_sl_F64 *x, m9_state *e
     { __typeof__(i) m9t2to;
     i = INT64_C(0);
     m9t2to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2847; goto L_ret; };
+    if (err->exc) { m9ln = 2960; goto L_ret; };
     if (i <= m9t2to) for (;;) {
       bool m9t3 = ((*(double *) m9_at (v.p, i, v.len, sizeof (double), err)) == m);
-      if (err->exc) { m9ln = 2848; goto L_ret; };
+      if (err->exc) { m9ln = 2961; goto L_ret; };
       if (m9t3) {
         (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = nan_;
-        if (err->exc) { m9ln = 2848; goto L_ret; };
+        if (err->exc) { m9ln = 2961; goto L_ret; };
       } else {
         { __typeof__((*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err))) m9v = (*(double *) m9_at (v.p, i, v.len, sizeof (double), err));
-          if (err->exc) { m9ln = 2848; goto L_ret; };
+          if (err->exc) { m9ln = 2961; goto L_ret; };
           (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 2848; goto L_ret; };
+          if (err->exc) { m9ln = 2961; goto L_ret; };
         }
       }
       if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
@@ -8410,18 +9180,18 @@ static bool Frame_AsReals (Frame_Fr * f, Frame_Col *c, m9_sl_F64 *x, m9_state *e
     { __typeof__(i) m9t4to;
     i = INT64_C(0);
     m9t4to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2851; goto L_ret; };
+    if (err->exc) { m9ln = 2964; goto L_ret; };
     if (i <= m9t4to) for (;;) {
       bool m9t5 = ((*(float *) m9_at (v.p, i, v.len, sizeof (float), err)) == m);
-      if (err->exc) { m9ln = 2852; goto L_ret; };
+      if (err->exc) { m9ln = 2965; goto L_ret; };
       if (m9t5) {
         (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = nan_;
-        if (err->exc) { m9ln = 2852; goto L_ret; };
+        if (err->exc) { m9ln = 2965; goto L_ret; };
       } else {
         { __typeof__((*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err))) m9v = (double)((*(float *) m9_at (v.p, i, v.len, sizeof (float), err)));
-          if (err->exc) { m9ln = 2852; goto L_ret; };
+          if (err->exc) { m9ln = 2965; goto L_ret; };
           (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 2852; goto L_ret; };
+          if (err->exc) { m9ln = 2965; goto L_ret; };
         }
       }
       if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
@@ -8434,18 +9204,18 @@ static bool Frame_AsReals (Frame_Fr * f, Frame_Col *c, m9_sl_F64 *x, m9_state *e
     { __typeof__(i) m9t6to;
     i = INT64_C(0);
     m9t6to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2855; goto L_ret; };
+    if (err->exc) { m9ln = 2968; goto L_ret; };
     if (i <= m9t6to) for (;;) {
       bool m9t7 = ((*(int64_t *) m9_at (v.p, i, v.len, sizeof (int64_t), err)) == m);
-      if (err->exc) { m9ln = 2856; goto L_ret; };
+      if (err->exc) { m9ln = 2969; goto L_ret; };
       if (m9t7) {
         (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = nan_;
-        if (err->exc) { m9ln = 2856; goto L_ret; };
+        if (err->exc) { m9ln = 2969; goto L_ret; };
       } else {
         { __typeof__((*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err))) m9v = (double)((*(int64_t *) m9_at (v.p, i, v.len, sizeof (int64_t), err)));
-          if (err->exc) { m9ln = 2856; goto L_ret; };
+          if (err->exc) { m9ln = 2969; goto L_ret; };
           (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 2856; goto L_ret; };
+          if (err->exc) { m9ln = 2969; goto L_ret; };
         }
       }
       if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
@@ -8458,18 +9228,18 @@ static bool Frame_AsReals (Frame_Fr * f, Frame_Col *c, m9_sl_F64 *x, m9_state *e
     { __typeof__(i) m9t8to;
     i = INT64_C(0);
     m9t8to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2859; goto L_ret; };
+    if (err->exc) { m9ln = 2972; goto L_ret; };
     if (i <= m9t8to) for (;;) {
       bool m9t9 = ((*(int32_t *) m9_at (v.p, i, v.len, sizeof (int32_t), err)) == m);
-      if (err->exc) { m9ln = 2860; goto L_ret; };
+      if (err->exc) { m9ln = 2973; goto L_ret; };
       if (m9t9) {
         (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = nan_;
-        if (err->exc) { m9ln = 2860; goto L_ret; };
+        if (err->exc) { m9ln = 2973; goto L_ret; };
       } else {
         { __typeof__((*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err))) m9v = (double)((*(int32_t *) m9_at (v.p, i, v.len, sizeof (int32_t), err)));
-          if (err->exc) { m9ln = 2860; goto L_ret; };
+          if (err->exc) { m9ln = 2973; goto L_ret; };
           (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 2860; goto L_ret; };
+          if (err->exc) { m9ln = 2973; goto L_ret; };
         }
       }
       if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
@@ -8482,18 +9252,18 @@ static bool Frame_AsReals (Frame_Fr * f, Frame_Col *c, m9_sl_F64 *x, m9_state *e
     { __typeof__(i) m9t10to;
     i = INT64_C(0);
     m9t10to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2863; goto L_ret; };
+    if (err->exc) { m9ln = 2976; goto L_ret; };
     if (i <= m9t10to) for (;;) {
       bool m9t11 = ((*(int16_t *) m9_at (v.p, i, v.len, sizeof (int16_t), err)) == m);
-      if (err->exc) { m9ln = 2864; goto L_ret; };
+      if (err->exc) { m9ln = 2977; goto L_ret; };
       if (m9t11) {
         (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = nan_;
-        if (err->exc) { m9ln = 2864; goto L_ret; };
+        if (err->exc) { m9ln = 2977; goto L_ret; };
       } else {
         { __typeof__((*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err))) m9v = (double)((*(int16_t *) m9_at (v.p, i, v.len, sizeof (int16_t), err)));
-          if (err->exc) { m9ln = 2864; goto L_ret; };
+          if (err->exc) { m9ln = 2977; goto L_ret; };
           (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 2864; goto L_ret; };
+          if (err->exc) { m9ln = 2977; goto L_ret; };
         }
       }
       if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
@@ -8506,18 +9276,18 @@ static bool Frame_AsReals (Frame_Fr * f, Frame_Col *c, m9_sl_F64 *x, m9_state *e
     { __typeof__(i) m9t12to;
     i = INT64_C(0);
     m9t12to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2867; goto L_ret; };
+    if (err->exc) { m9ln = 2980; goto L_ret; };
     if (i <= m9t12to) for (;;) {
       bool m9t13 = ((*(uint8_t *) m9_at (v.p, i, v.len, sizeof (uint8_t), err)) == m);
-      if (err->exc) { m9ln = 2868; goto L_ret; };
+      if (err->exc) { m9ln = 2981; goto L_ret; };
       if (m9t13) {
         (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = nan_;
-        if (err->exc) { m9ln = 2868; goto L_ret; };
+        if (err->exc) { m9ln = 2981; goto L_ret; };
       } else {
         { __typeof__((*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err))) m9v = (double)((*(uint8_t *) m9_at (v.p, i, v.len, sizeof (uint8_t), err)));
-          if (err->exc) { m9ln = 2868; goto L_ret; };
+          if (err->exc) { m9ln = 2981; goto L_ret; };
           (*(double *) m9_at ((*x).p, i, (*x).len, sizeof (double), err)) = m9v;
-          if (err->exc) { m9ln = 2868; goto L_ret; };
+          if (err->exc) { m9ln = 2981; goto L_ret; };
         }
       }
       if ((uint64_t) m9t12to - (uint64_t) i < (uint64_t) 1) break;
@@ -8566,43 +9336,43 @@ static m9_sl_F64 Frame_Reals (Frame_Fr * f, m9_sl_m9_sl_UTF8 cols, m9_state *err
   int64_t n = 0; (void) n;
   n = f->rows;
   { __typeof__(all) m9v = M9_POOL_SL (m9_sl_F64, double, err->res, m9_mul_i64 ((cols).len, n, err), err);
-    if (err->exc) { m9ln = 2972; goto L_ret; };
+    if (err->exc) { m9ln = 3085; goto L_ret; };
     all = m9v;
   }
   { __typeof__(x) m9v = M9_POOL_SL (m9_sl_F64, double, err->res, n, err);
-    if (err->exc) { m9ln = 2973; goto L_ret; };
+    if (err->exc) { m9ln = 3086; goto L_ret; };
     x = m9v;
   }
   { __typeof__(j) m9t1to;
   j = INT64_C(0);
   m9t1to = m9_sub_i64 ((cols).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 2974; goto L_ret; };
+  if (err->exc) { m9ln = 3087; goto L_ret; };
   if (j <= m9t1to) for (;;) {
     M9_YCHK ();
-    { __typeof__((*(m9_sl_UTF8 *) m9_at (cols.p, j, cols.len, sizeof (m9_sl_UTF8), err))) m9a99 = (*(m9_sl_UTF8 *) m9_at (cols.p, j, cols.len, sizeof (m9_sl_UTF8), err));
-      if (err->exc) { m9ln = 2975; goto L_ret; };
-    { __typeof__(c) m9v = Frame_GetCol (f, m9a99, err);
-      if (err->exc) { m9ln = 2975; goto L_ret; };
+    { __typeof__((*(m9_sl_UTF8 *) m9_at (cols.p, j, cols.len, sizeof (m9_sl_UTF8), err))) m9a108 = (*(m9_sl_UTF8 *) m9_at (cols.p, j, cols.len, sizeof (m9_sl_UTF8), err));
+      if (err->exc) { m9ln = 3088; goto L_ret; };
+    { __typeof__(c) m9v = Frame_GetCol (f, m9a108, err);
+      if (err->exc) { m9ln = 3088; goto L_ret; };
       c = m9v;
     }
     }
     bool m9t2 = (!Frame_AsReals (f, &(c), &(x), err));
-    if (err->exc) { m9ln = 2976; goto L_ret; };
+    if (err->exc) { m9ln = 3089; goto L_ret; };
     if (m9t2) {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (cols.p, j, cols.len, sizeof (m9_sl_UTF8), err))) m9t3 = (*(m9_sl_UTF8 *) m9_at (cols.p, j, cols.len, sizeof (m9_sl_UTF8), err)); err->s[0].p = m9t3.p; err->s[0].len = m9t3.len; m9_pay_keep (err, 0, sizeof (*m9t3.p)); }
       m9_raise (err, &Frame_WrongType);
-      m9_site (err, 2976, m9pn);
+      m9_site (err, 3089, m9pn);
       goto L_ret;
     }
     { __typeof__(r) m9t4to;
     r = INT64_C(0);
     m9t4to = m9_sub_i64 (n, INT64_C(1), err);
-    if (err->exc) { m9ln = 2977; goto L_ret; };
+    if (err->exc) { m9ln = 3090; goto L_ret; };
     if (r <= m9t4to) for (;;) {
       { __typeof__((*(double *) m9_at (all.p, m9_add_i64 (m9_mul_i64 (j, n, err), r, err), all.len, sizeof (double), err))) m9v = (*(double *) m9_at (x.p, r, x.len, sizeof (double), err));
-        if (err->exc) { m9ln = 2977; goto L_ret; };
+        if (err->exc) { m9ln = 3090; goto L_ret; };
         (*(double *) m9_at (all.p, m9_add_i64 (m9_mul_i64 (j, n, err), r, err), all.len, sizeof (double), err)) = m9v;
-        if (err->exc) { m9ln = 2977; goto L_ret; };
+        if (err->exc) { m9ln = 3090; goto L_ret; };
       }
       if ((uint64_t) m9t4to - (uint64_t) r < (uint64_t) 1) break;
       r += 1;
@@ -8617,6 +9387,353 @@ L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
   m9_adopt_if (&m9frame, m9res, m9ret.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static Frame_Cond Frame_Bound (m9_sl_UTF8 col, int64_t kind, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.Bound"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  Frame_Cond c = {0}; (void) c;
+  c.kind = kind;
+  c.col = col;
+  { __typeof__(c.set) m9v = M9_POOL_SL (m9_sl_m9_sl_UTF8, m9_sl_UTF8, err->res, INT64_C(0), err);
+    if (err->exc) { m9ln = 3156; goto L_ret; };
+    c.set = m9v;
+  }
+  err->res = m9res;
+  m9ret = c;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static Frame_Cond Frame_RealCond (m9_sl_UTF8 col, bool hasLo, double lo, bool loIn, bool hasHi, double hi, bool hiIn, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.RealCond"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  Frame_Cond c = {0}; (void) c;
+  { __typeof__(c) m9v = Frame_Bound (col, Frame_CReal, err);
+    if (err->exc) { m9ln = 3164; goto L_ret; };
+    c = m9v;
+  }
+  c.hasLo = hasLo;
+  c.lo = lo;
+  c.loIn = loIn;
+  c.hasHi = hasHi;
+  c.hi = hi;
+  c.hiIn = hiIn;
+  err->res = m9res;
+  m9ret = c;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static Frame_Cond Frame_IntCond (m9_sl_UTF8 col, bool hasLo, int64_t lo, bool loIn, bool hasHi, int64_t hi, bool hiIn, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.IntCond"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  Frame_Cond c = {0}; (void) c;
+  { __typeof__(c) m9v = Frame_Bound (col, Frame_CInt, err);
+    if (err->exc) { m9ln = 3178; goto L_ret; };
+    c = m9v;
+  }
+  c.hasLo = hasLo;
+  c.ilo = lo;
+  c.loIn = loIn;
+  c.hasHi = hasHi;
+  c.ihi = hi;
+  c.hiIn = hiIn;
+  err->res = m9res;
+  m9ret = c;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static bool Frame_InReal (Frame_Cond *c, double v, m9_state *err)
+{
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  static const char m9pn[] = "Frame.InReal"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  bool m9ret = false;
+  if ((*c).hasLo) {
+    if ((*c).loIn) {
+      if ((v < (*c).lo)) {
+        m9ret = false;
+        goto L_ret;
+      }
+    } else {
+      if ((v <= (*c).lo)) {
+        m9ret = false;
+        goto L_ret;
+    } }
+  }
+  if ((*c).hasHi) {
+    if ((*c).hiIn) {
+      if ((v > (*c).hi)) {
+        m9ret = false;
+        goto L_ret;
+      }
+    } else {
+      if ((v >= (*c).hi)) {
+        m9ret = false;
+        goto L_ret;
+    } }
+  }
+  m9ret = true;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  return m9ret;
+}
+
+static bool Frame_InInt (Frame_Cond *c, int64_t v, m9_state *err)
+{
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  static const char m9pn[] = "Frame.InInt"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  bool m9ret = false;
+  if ((*c).hasLo) {
+    if ((*c).loIn) {
+      if ((v < (*c).ilo)) {
+        m9ret = false;
+        goto L_ret;
+      }
+    } else {
+      if ((v <= (*c).ilo)) {
+        m9ret = false;
+        goto L_ret;
+    } }
+  }
+  if ((*c).hasHi) {
+    if ((*c).hiIn) {
+      if ((v > (*c).ihi)) {
+        m9ret = false;
+        goto L_ret;
+      }
+    } else {
+      if ((v >= (*c).ihi)) {
+        m9ret = false;
+        goto L_ret;
+    } }
+  }
+  m9ret = true;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  return m9ret;
+}
+
+static Frame_Cond Frame_AsRealBounds (Frame_Cond *c, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.AsRealBounds"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Cond m9ret = {0};
+  Frame_Cond r = {0}; (void) r;
+  r = (*c);
+  r.kind = Frame_CReal;
+  r.lo = (double)((*c).ilo);
+  r.hi = (double)((*c).ihi);
+  err->res = m9res;
+  m9ret = r;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.col.p);
+  m9_adopt_if (&m9frame, m9res, m9ret.set.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static m9_sl_BOOL Frame_AllOf (Frame_Fr * f, m9_sl_Frame_Cond conds, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.AllOf"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  m9_sl_BOOL m9ret = {0};
+  m9_sl_BOOL m = {0}; (void) m;
+  m9_sl_BOOL c = {0}; (void) c;
+  int64_t i = 0; (void) i;
+  int64_t j = 0; (void) j;
+  { __typeof__(m) m9v = M9_POOL_SL (m9_sl_BOOL, bool, err->res, f->rows, err);
+    if (err->exc) { m9ln = 3415; goto L_ret; };
+    m = m9v;
+  }
+  { __typeof__(i) m9t1to;
+  i = INT64_C(0);
+  m9t1to = m9_sub_i64 (f->rows, INT64_C(1), err);
+  if (err->exc) { m9ln = 3416; goto L_ret; };
+  if (i <= m9t1to) for (;;) {
+    (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = true;
+    if (err->exc) { m9ln = 3416; goto L_ret; };
+    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  { __typeof__(j) m9t2to;
+  j = INT64_C(0);
+  m9t2to = m9_sub_i64 ((conds).len, INT64_C(1), err);
+  if (err->exc) { m9ln = 3417; goto L_ret; };
+  if (j <= m9t2to) for (;;) {
+    M9_YCHK ();
+    { __typeof__((*(Frame_Cond *) m9_at (conds.p, j, conds.len, sizeof (Frame_Cond), err))) m9a109 = (*(Frame_Cond *) m9_at (conds.p, j, conds.len, sizeof (Frame_Cond), err));
+      if (err->exc) { m9ln = 3418; goto L_ret; };
+    { __typeof__(c) m9v = Frame_Mask (f, &m9a109, err);
+      if (err->exc) { m9ln = 3418; goto L_ret; };
+      c = m9v;
+    }
+    }
+    { __typeof__(i) m9t3to;
+    i = INT64_C(0);
+    m9t3to = m9_sub_i64 (f->rows, INT64_C(1), err);
+    if (err->exc) { m9ln = 3419; goto L_ret; };
+    if (i <= m9t3to) for (;;) {
+      { __typeof__((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err))) m9v = ((*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) && (*(bool *) m9_at (c.p, i, c.len, sizeof (bool), err)));
+        if (err->exc) { m9ln = 3419; goto L_ret; };
+        (*(bool *) m9_at (m.p, i, m.len, sizeof (bool), err)) = m9v;
+        if (err->exc) { m9ln = 3419; goto L_ret; };
+      }
+      if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+      i += 1;
+    } }
+    if ((uint64_t) m9t2to - (uint64_t) j < (uint64_t) 1) break;
+    j += 1;
+  } }
+  err->res = m9res;
+  m9ret = m;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret.p);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static Frame_Ts * Frame_TsRows (m9_pool *pool, Frame_Ts * ts, m9_sl_I64 rows, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = m9res;
+  static const char m9pn[] = "Frame.TsRows"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  Frame_Ts * m9ret = NULL;
+  Frame_Ts * r = NULL; (void) r;
+  int64_t i = 0; (void) i;
+  { __typeof__(r) m9v = (Frame_Ts *) m9_pool_alloc (&((*pool)), sizeof (Frame_Ts), 1, err);
+    if (err->exc) { m9ln = 3441; goto L_ret; };
+    r = m9v;
+  }
+  { __typeof__(({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a110 = ({ __auto_type m9n = (ts->f); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
+    if (err->exc) { m9ln = 3442; goto L_ret; };
+  { __typeof__(r->f) m9v = Frame_Take (pool, m9a110, rows, err);
+    if (err->exc) { m9ln = 3442; goto L_ret; };
+    r->f = m9v;
+  }
+  }
+  { __typeof__(r->time) m9v = M9_POOL_SL (m9_sl_I64, int64_t, &((*pool)), (rows).len, err);
+    if (err->exc) { m9ln = 3443; goto L_ret; };
+    r->time = m9v;
+  }
+  { __typeof__(i) m9t1to;
+  i = INT64_C(0);
+  m9t1to = m9_sub_i64 ((rows).len, INT64_C(1), err);
+  if (err->exc) { m9ln = 3444; goto L_ret; };
+  if (i <= m9t1to) for (;;) {
+    { __typeof__((*(int64_t *) m9_at (r->time.p, i, r->time.len, sizeof (int64_t), err))) m9v = (*(int64_t *) m9_at (ts->time.p, (*(int64_t *) m9_at (rows.p, i, rows.len, sizeof (int64_t), err)), ts->time.len, sizeof (int64_t), err));
+      if (err->exc) { m9ln = 3444; goto L_ret; };
+      (*(int64_t *) m9_at (r->time.p, i, r->time.len, sizeof (int64_t), err)) = m9v;
+      if (err->exc) { m9ln = 3444; goto L_ret; };
+    }
+    if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
+    i += 1;
+  } }
+  r->res = ts->res;
+  r->conv = ts->conv;
+  { __typeof__(r->descr) m9v = Frame_Copy (pool, ts->descr, err);
+    if (err->exc) { m9ln = 3447; goto L_ret; };
+    r->descr = m9v;
+  }
+  err->res = m9res;
+  m9ret = r;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
+  m9_adopt_if (&m9frame, m9res, m9ret);
+  m9_pool_free (&m9frame);
+  return m9ret;
+}
+
+static int64_t Frame_FirstSecond (m9_sl_UTF8 s, m9_state *err)
+{
+  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
+  m9_pool *m9res = err->res ? err->res : &m9_heap;
+  (void) m9res;
+  err->res = &m9frame;
+  static const char m9pn[] = "Frame.FirstSecond"; (void) m9pn;
+  int32_t m9ln = 0; (void) m9ln;
+  int64_t m9ret = 0;
+  Time_Nanos t = {0}; (void) t;
+  { __typeof__(t) m9v = Time_ParseRfc3339 (s, err);
+    if (err->exc) { m9ln = 3471; goto L_ret; };
+    t = m9v;
+  }
+  if ((t.nanos > INT64_C(0))) {
+    err->res = m9res;
+    m9ret = m9_add_i64 (t.secs, INT64_C(1), err);
+    if (err->exc) { m9ln = 3472; goto L_ret; };
+    goto L_ret;
+  }
+  err->res = m9res;
+  m9ret = t.secs;
+  goto L_ret;
+L_ret: ;
+  if (err->exc) m9_site (err, m9ln, m9pn);
+  err->res = m9res;
   m9_pool_free (&m9frame);
   return m9ret;
 }

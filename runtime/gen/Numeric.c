@@ -164,10 +164,8 @@ static void Numeric_CcgLine (m9_sl_F64 x, m9_sl_F64 y, double *a, double *b, m9_
 
 double Numeric_Root (Numeric_Fn f, m9_sl_F64 p, double a, double b, double xtol, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.Root"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -201,12 +199,10 @@ double Numeric_Root (Numeric_Fn f, m9_sl_F64 p, double a, double b, double xtol,
     fcur = m9v;
   }
   if ((fpre == 0.0)) {
-    err->res = m9res;
     m9ret = xpre;
     goto L_ret;
   }
   if ((fcur == 0.0)) {
-    err->res = m9res;
     m9ret = xcur;
     goto L_ret;
   }
@@ -250,7 +246,6 @@ double Numeric_Root (Numeric_Fn f, m9_sl_F64 p, double a, double b, double xtol,
     bool m9t5 = ((fcur == 0.0) || (Math_Fabs (sbis, err) < delta));
     if (err->exc) { m9ln = 268; goto L_ret; };
     if (m9t5) {
-      err->res = m9res;
       m9ret = xcur;
       goto L_ret;
     }
@@ -314,17 +309,13 @@ double Numeric_Root (Numeric_Fn f, m9_sl_F64 p, double a, double b, double xtol,
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Numeric_Minimum (Numeric_Fn f, m9_sl_F64 p, double a, double b, double xatol, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.Minimum"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -499,22 +490,17 @@ double Numeric_Minimum (Numeric_Fn f, m9_sl_F64 p, double a, double b, double xa
       goto L_ret;
     }
   }
-  err->res = m9res;
   m9ret = xf;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Numeric_Integral (Numeric_Fn f, m9_sl_F64 p, double a, double b, double epsabs, double epsrel, double *abserr, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.Integral"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -575,7 +561,6 @@ double Numeric_Integral (Numeric_Fn f, m9_sl_F64 p, double a, double b, double e
     }
     if ((errsum <= bound)) {
       (*abserr) = errsum;
-      err->res = m9res;
       m9ret = area;
       goto L_ret;
     }
@@ -641,8 +626,6 @@ double Numeric_Integral (Numeric_Fn f, m9_sl_F64 p, double a, double b, double e
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2084,10 +2067,8 @@ L_ret: ;
 
 static double Numeric_Qk15 (Numeric_Fn f, m9_sl_F64 p, double a, double b, double *abserr, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.Qk15"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2228,22 +2209,17 @@ static double Numeric_Qk15 (Numeric_Fn f, m9_sl_F64 p, double a, double b, doubl
       (*abserr) = floor_;
     }
   }
-  err->res = m9res;
   m9ret = (resk * hlgth);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Numeric_Rms (m9_sl_F64 v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.Rms"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2262,14 +2238,11 @@ static double Numeric_Rms (m9_sl_F64 v, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = Math_Sqrt ((acc / (double)((v).len)), err);
   if (err->exc) { m9ln = 570; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2508,10 +2481,8 @@ L_ret: ;
 
 static double Numeric_Fsqrt (double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.Fsqrt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2519,81 +2490,62 @@ static double Numeric_Fsqrt (double x, m9_state *err)
   bool m9t1 = Math_IsNaN (x, err);
   if (err->exc) { m9ln = 821; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = x;
     goto L_ret;
   }
   if ((x < 0.0)) {
     zero = 0.0;
-    err->res = m9res;
     m9ret = (zero / zero);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Math_Sqrt (x, err);
   if (err->exc) { m9ln = 826; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Numeric_Fmax (double a, double b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.Fmax"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if ((a >= b)) {
-    err->res = m9res;
     m9ret = a;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = b;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Numeric_Fmin (double a, double b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.Fmin"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if ((a <= b)) {
-    err->res = m9res;
     m9ret = a;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = b;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Numeric_Enorm (m9_sl_F64 x, int64_t from, int64_t n, double rdwarf, double rgiant, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.Enorm"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2674,13 +2626,10 @@ static double Numeric_Enorm (m9_sl_F64 x, int64_t from, int64_t n, double rdwarf
     }
     r = (x3max * r);
   } }
-  err->res = m9res;
   m9ret = r;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4514,10 +4463,8 @@ L_ret: ;
 
 static double Numeric_CcgBasis (int64_t k, double x, int64_t numpoly, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.CcgBasis"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4534,7 +4481,6 @@ static double Numeric_CcgBasis (int64_t k, double x, int64_t numpoly, m9_state *
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    err->res = m9res;
     m9ret = p;
     goto L_ret;
   }
@@ -4545,28 +4491,22 @@ static double Numeric_CcgBasis (int64_t k, double x, int64_t numpoly, m9_state *
   bool m9t2 = (m9_mod_i64 ((m9_sub_i64 (k, numpoly, err)), INT64_C(2), err) == INT64_C(0));
   if (err->exc) { m9ln = 1559; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = Math_Sin (((double)(h) * (((2.0 * Math_Pi) * x))), err);
     if (err->exc) { m9ln = 1560; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Math_Cos (((double)(h) * (((2.0 * Math_Pi) * x))), err);
   if (err->exc) { m9ln = 1562; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Numeric_CcgPoly (m9_sl_F64 params, double x, int64_t numpoly, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.CcgPoly"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4585,22 +4525,17 @@ static double Numeric_CcgPoly (m9_sl_F64 params, double x, int64_t numpoly, m9_s
     if ((uint64_t) j - (uint64_t) m9t1to < (uint64_t) 1) break;
     j += -1;
   } }
-  err->res = m9res;
   m9ret = p;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Numeric_CcgFunc (m9_sl_F64 params, double x, int64_t numpoly, int64_t numharm, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.CcgFunc"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4635,14 +4570,11 @@ static double Numeric_CcgFunc (m9_sl_F64 params, double x, int64_t numpoly, int6
     if ((uint64_t) m9t1to - (uint64_t) h < (uint64_t) 1) break;
     h += 1;
   } }
-  err->res = m9res;
   m9ret = (Numeric_CcgPoly (params, x, numpoly, err) + s);
   if (err->exc) { m9ln = 1592; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4836,10 +4768,8 @@ L_ret: ;
 
 static double Numeric_CcgWeight (int64_t k, int64_t n, double dint, double cutoff, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.CcgWeight"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4853,14 +4783,11 @@ static double Numeric_CcgWeight (int64_t k, int64_t n, double dint, double cutof
   if ((z > 20.0)) {
     z = 20.0;
   }
-  err->res = m9res;
   m9ret = (1.0 / Math_Pow (2.0, z, err));
   if (err->exc) { m9ln = 1664; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4938,10 +4865,8 @@ L_ret: ;
 
 static double Numeric_CcgInterp (m9_sl_F64 x, m9_sl_F64 y, double xq, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.CcgInterp"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4957,7 +4882,6 @@ static double Numeric_CcgInterp (m9_sl_F64 x, m9_sl_F64 y, double xq, m9_state *
   if (m9t1) {
     nan_ = 0.0;
     nan_ = (nan_ / nan_);
-    err->res = m9res;
     m9ret = nan_;
     goto L_ret;
   }
@@ -4995,23 +4919,18 @@ static double Numeric_CcgInterp (m9_sl_F64 x, m9_sl_F64 y, double xq, m9_state *
     if (err->exc) { m9ln = 1716; goto L_ret; };
     slope = m9v;
   }
-  err->res = m9res;
   m9ret = ((slope * ((xq - (*(double *) m9_at (x.p, m9_sub_i64 (lo, INT64_C(1), err), x.len, sizeof (double), err))))) + (*(double *) m9_at (y.p, m9_sub_i64 (lo, INT64_C(1), err), y.len, sizeof (double), err)));
   if (err->exc) { m9ln = 1717; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Numeric_CcgLine (m9_sl_F64 x, m9_sl_F64 y, double *a, double *b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Numeric.CcgLine"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double mx = 0; (void) mx;
@@ -5066,8 +4985,6 @@ static void Numeric_CcgLine (m9_sl_F64 x, m9_sl_F64 y, double *a, double *b, m9_
   (*a) = (my - ((*b) * mx));
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

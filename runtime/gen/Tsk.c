@@ -43,10 +43,8 @@ static void Tsk_AwaitLeft (Tsk_Done *d, int64_t workers, m9_state *err);
 
 void Tsk_Chunk (int64_t k, int64_t n, int64_t workers, int64_t *lo, int64_t *hi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.Chunk"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t q = 0; (void) q;
@@ -85,17 +83,13 @@ void Tsk_Chunk (int64_t k, int64_t n, int64_t workers, int64_t *lo, int64_t *hi,
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 int64_t Tsk_Workers (int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.Workers"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -110,13 +104,10 @@ int64_t Tsk_Workers (int64_t n, m9_state *err)
   if ((w < INT64_C(1))) {
     w = INT64_C(1);
   }
-  err->res = m9res;
   m9ret = w;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -269,39 +260,31 @@ L_ret: ;
 
 static bool Tsk_Size (Tsk_Go *g, int64_t workers, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.Size"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   m9_mon_enter (&(*g).m9mon);
   if (m9_mon_poisoned (&(*g).m9mon)) { m9_raise (err, &m9_exc_Poisoned); goto L_ret; }
   if (((*g).workers > INT64_C(0))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   (*g).workers = workers;
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*g).m9mon, err);
   m9_mon_leave (&(*g).m9mon);
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Tsk_TakeId (Tsk_Go *g, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.TakeId"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -313,24 +296,19 @@ static int64_t Tsk_TakeId (Tsk_Go *g, m9_state *err)
     if (err->exc) { m9ln = 231; goto L_ret; };
     (*g).ids = m9v;
   }
-  err->res = m9res;
   m9ret = id;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*g).m9mon, err);
   m9_mon_leave (&(*g).m9mon);
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Tsk_Await (Tsk_Go *g, Tsk_Seat *s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.Await"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -341,7 +319,6 @@ static bool Tsk_Await (Tsk_Go *g, Tsk_Seat *s, m9_state *err)
     m9_mon_wait (&((*g)).m9mon);
   }
   if ((*g).stop) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -350,31 +327,25 @@ static bool Tsk_Await (Tsk_Go *g, Tsk_Seat *s, m9_state *err)
   (*s).op = (*g).op;
   Tsk_Chunk ((*s).id, (*g).n, (*g).workers, &((*s).lo), &((*s).hi), err);
   if (err->exc) { m9ln = 244; goto L_ret; };
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*g).m9mon, err);
   m9_mon_leave (&(*g).m9mon);
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Tsk_Open (Tsk_Go *g, int64_t n, int64_t op, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.Open"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   m9_mon_enter (&(*g).m9mon);
   if (m9_mon_poisoned (&(*g).m9mon)) { m9_raise (err, &m9_exc_Poisoned); goto L_ret; }
   if (((((*g).workers == INT64_C(0))) || (*g).stop)) {
-    err->res = m9res;
     m9ret = INT64_C(0);
     goto L_ret;
   }
@@ -385,24 +356,19 @@ static int64_t Tsk_Open (Tsk_Go *g, int64_t n, int64_t op, m9_state *err)
   (*g).n = n;
   (*g).op = op;
   m9_mon_signal (&((*g)).m9mon);
-  err->res = m9res;
   m9ret = (*g).workers;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*g).m9mon, err);
   m9_mon_leave (&(*g).m9mon);
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Tsk_Halt (Tsk_Go *g, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.Halt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -410,24 +376,19 @@ static int64_t Tsk_Halt (Tsk_Go *g, m9_state *err)
   if (m9_mon_poisoned (&(*g).m9mon)) { m9_raise (err, &m9_exc_Poisoned); goto L_ret; }
   (*g).stop = true;
   m9_mon_signal (&((*g)).m9mon);
-  err->res = m9res;
   m9ret = (*g).workers;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*g).m9mon, err);
   m9_mon_leave (&(*g).m9mon);
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Tsk_Finish (Tsk_Done *d, bool failed, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.Finish"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_mon_enter (&(*d).m9mon);
@@ -445,19 +406,15 @@ static void Tsk_Finish (Tsk_Done *d, bool failed, m9_state *err)
   m9_mon_signal (&((*d)).m9mon);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*d).m9mon, err);
   m9_mon_leave (&(*d).m9mon);
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void Tsk_Leave (Tsk_Done *d, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.Leave"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_mon_enter (&(*d).m9mon);
@@ -469,19 +426,15 @@ static void Tsk_Leave (Tsk_Done *d, m9_state *err)
   m9_mon_signal (&((*d)).m9mon);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*d).m9mon, err);
   m9_mon_leave (&(*d).m9mon);
-  m9_pool_free (&m9frame);
   return;
 }
 
 static int64_t Tsk_AwaitRound (Tsk_Done *d, int64_t workers, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.AwaitRound"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -495,24 +448,19 @@ static int64_t Tsk_AwaitRound (Tsk_Done *d, int64_t workers, m9_state *err)
   f = (*d).failed;
   (*d).finished = INT64_C(0);
   (*d).failed = INT64_C(0);
-  err->res = m9res;
   m9ret = f;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*d).m9mon, err);
   m9_mon_leave (&(*d).m9mon);
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Tsk_AwaitLeft (Tsk_Done *d, int64_t workers, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Tsk.AwaitLeft"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_mon_enter (&(*d).m9mon);
@@ -523,10 +471,8 @@ static void Tsk_AwaitLeft (Tsk_Done *d, int64_t workers, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*d).m9mon, err);
   m9_mon_leave (&(*d).m9mon);
-  m9_pool_free (&m9frame);
   return;
 }
 

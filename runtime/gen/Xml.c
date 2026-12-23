@@ -915,10 +915,8 @@ L_ret: ;
 
 bool Xml_HasAttr (Xml_Element * e, m9_sl_UTF8 ns, m9_sl_UTF8 local, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Xml.HasAttr"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -934,20 +932,16 @@ bool Xml_HasAttr (Xml_Element * e, m9_sl_UTF8 ns, m9_sl_UTF8 local, m9_state *er
     bool m9t3 = ({ bool m9t2 = Text_EqUtf (m9a11, ns, err); if (m9t2) { { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local) m9a12 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1349; goto L_ret; }; m9t2 = (Text_EqUtf (m9a12, local, err)); } } m9t2; });
     if (err->exc) { m9ln = 1349; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1274,87 +1268,65 @@ L_ret: ;
 
 static bool Xml_IsChar (int64_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Xml.IsChar"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((((c == INT64_C(9)) || (c == INT64_C(10))) || (c == INT64_C(13))) || (((c >= INT64_C(32)) && (c <= INT64_C(0xD7FF))))) || (((c >= INT64_C(0xE000)) && (c <= INT64_C(0xFFFD))))) || (((c >= INT64_C(0x10000)) && (c <= INT64_C(0x10FFFF)))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Xml_IsSpace (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Xml.IsSpace"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((c == 32u) || (c == 9u)) || (c == 10u)) || (c == 13u));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Xml_IsNameStart (int64_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Xml.IsNameStart"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((((((((((((((c == INT64_C(58)) || (((c >= INT64_C(65)) && (c <= INT64_C(90))))) || (c == INT64_C(95))) || (((c >= INT64_C(97)) && (c <= INT64_C(122))))) || (((c >= INT64_C(0xC0)) && (c <= INT64_C(0xD6))))) || (((c >= INT64_C(0xD8)) && (c <= INT64_C(0xF6))))) || (((c >= INT64_C(0xF8)) && (c <= INT64_C(0x2FF))))) || (((c >= INT64_C(0x370)) && (c <= INT64_C(0x37D))))) || (((c >= INT64_C(0x37F)) && (c <= INT64_C(0x1FFF))))) || (((c >= INT64_C(0x200C)) && (c <= INT64_C(0x200D))))) || (((c >= INT64_C(0x2070)) && (c <= INT64_C(0x218F))))) || (((c >= INT64_C(0x2C00)) && (c <= INT64_C(0x2FEF))))) || (((c >= INT64_C(0x3001)) && (c <= INT64_C(0xD7FF))))) || (((c >= INT64_C(0xF900)) && (c <= INT64_C(0xFDCF))))) || (((c >= INT64_C(0xFDF0)) && (c <= INT64_C(0xFFFD))))) || (((c >= INT64_C(0x10000)) && (c <= INT64_C(0xEFFFF)))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Xml_IsNameChar (int64_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Xml.IsNameChar"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((((Xml_IsNameStart (c, err) || (c == INT64_C(45))) || (c == INT64_C(46))) || (((c >= INT64_C(48)) && (c <= INT64_C(57))))) || (c == INT64_C(0xB7))) || (((c >= INT64_C(0x300)) && (c <= INT64_C(0x36F))))) || (((c >= INT64_C(0x203F)) && (c <= INT64_C(0x2040)))));
   if (err->exc) { m9ln = 196; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Xml_IsName (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Xml.IsName"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1367,7 +1339,6 @@ static bool Xml_IsName (m9_sl_UTF8 s, m9_state *err)
       bool m9t2 = (!Xml_IsNameStart ((int64_t)(c), err));
       if (err->exc) { m9ln = 211; goto L_ret; };
       if (m9t2) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
       }
@@ -1375,19 +1346,15 @@ static bool Xml_IsName (m9_sl_UTF8 s, m9_state *err)
       bool m9t3 = (!Xml_IsNameChar ((int64_t)(c), err));
       if (err->exc) { m9ln = 211; goto L_ret; };
       if (m9t3) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
     } }
     first = false;
   } }
-  err->res = m9res;
   m9ret = (!first);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2866,9 +2833,11 @@ static bool Xml_PubidOk (m9_sl_UTF8 s, m9_state *err)
       if (err->exc) { m9ln = 678; goto L_ret; };
       c = m9v;
     }
-    bool m9t3 = (!(({ bool m9t2 = ((((((((c >= 97u) && (c <= 122u))) || (((c >= 65u) && (c <= 90u)))) || (((c >= 48u) && (c <= 57u)))) || (c == 32u)) || (c == 13u)) || (c == 10u)); if (!m9t2) { { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ NULL, 0 }), m9_utf_of_char (err->res, c, err), err)) m9a38 = m9_utf_cat (err->res, ((m9_sl_UTF8){ NULL, 0 }), m9_utf_of_char (err->res, c, err), err);   if (err->exc) { m9ln = 679; goto L_ret; }; m9t2 = (Text_OneOfUtf (m9a38, ((m9_sl_m9_sl_UTF8){ ((*PubidMarks)).v, INT64_C(19) }), err)); } } m9t2; })));
+    m9_mark m9t2 = m9_pool_mark (err->res);
+    bool m9t4 = (!(({ bool m9t3 = ((((((((c >= 97u) && (c <= 122u))) || (((c >= 65u) && (c <= 90u)))) || (((c >= 48u) && (c <= 57u)))) || (c == 32u)) || (c == 13u)) || (c == 10u)); if (!m9t3) { { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ NULL, 0 }), m9_utf_of_char (err->res, c, err), err)) m9a38 = m9_utf_cat (err->res, ((m9_sl_UTF8){ NULL, 0 }), m9_utf_of_char (err->res, c, err), err);   if (err->exc) { m9ln = 679; goto L_ret; }; m9t3 = (Text_OneOfUtf (m9a38, ((m9_sl_m9_sl_UTF8){ ((*PubidMarks)).v, INT64_C(19) }), err)); } } m9t3; })));
     if (err->exc) { m9ln = 679; goto L_ret; };
-    if (m9t3) {
+    m9_pool_release (err->res, m9t2);
+    if (m9t4) {
       err->res = m9res;
       m9ret = false;
       goto L_ret;

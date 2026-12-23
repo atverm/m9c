@@ -1,0 +1,44 @@
+MODULE GfRecordOrder ;
+
+(* WANT: order 3 4 | 5 6 | 7 | 2 *)
+
+(* This program holds records whose fields hold, by value, records
+   declared further down the module (2026-12-23, zarrm9's Fluxcomx.m9:
+   Ctx holding HGrid).  The checker took it; the C named the outer
+   struct first and gcc refused "field 'hg' has incomplete type".  The
+   generator now writes a record's body after the records it holds:
+   through a field (Ctx holds HGrid holds Cell), an array of a later
+   record (Grid holds two Cells), and an alias of one (Spot holds a
+   Place, which is a Cell).  A pointer to a later record needed no
+   order and keeps working (Link). *)
+
+IMPORT Io ;
+IMPORT Fmt ;
+
+TYPE
+  Ctx = RECORD q : I64 ; hg : HGrid ; tag : STR END ;
+  HGrid = RECORD nt, nh : I64 ; inner : Cell END ;
+  Grid = RECORD cells : ARRAY 2 OF Cell END ;
+  Spot = RECORD at : Place END ;
+  Place = Cell ;
+  Link = RECORD next : PTR Cell END ;
+  Cell = RECORD v : I64 END ;
+
+VAR
+  c : Ctx ;
+  g : Grid ;
+  s : Spot ;
+  l : Link ;
+
+BEGIN
+  c.hg.nt := 3 ;
+  c.hg.inner.v := 4 ;
+  g.cells[0].v := 5 ;
+  g.cells[1].v := 6 ;
+  s.at.v := 7 ;
+  l.next := NEW (Cell) ;
+  l.next.v := 2 ;
+  Io.WriteLine ('order ' + Fmt.I64Str (c.hg.nt) + ' ' + Fmt.I64Str (c.hg.inner.v)
+                + ' | ' + Fmt.I64Str (g.cells[0].v) + ' ' + Fmt.I64Str (g.cells[1].v)
+                + ' | ' + Fmt.I64Str (s.at.v) + ' | ' + Fmt.I64Str (l.next.v))
+END GfRecordOrder.

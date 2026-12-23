@@ -580,10 +580,8 @@ L_ret: ;
 
 static bool Core_Opens (int64_t code, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Core.Opens"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -599,29 +597,23 @@ static bool Core_Opens (int64_t code, m9_state *err)
   case INT64_C(25):
   case INT64_C(26):
   {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   } break;
   default: {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } break;
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Core_Closes (int64_t code, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Core.Closes"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -637,20 +629,16 @@ static bool Core_Closes (int64_t code, m9_state *err)
   case INT64_C(26):
   case INT64_C(27):
   {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   } break;
   default: {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } break;
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

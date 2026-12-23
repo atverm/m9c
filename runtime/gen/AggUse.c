@@ -143,10 +143,8 @@ static int64_t AggUse_Past (int64_t i, m9_state *err);
 
 static int64_t AggUse_Sum (m9_sl_I64 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "AggUse.Sum"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -165,13 +163,10 @@ static int64_t AggUse_Sum (m9_sl_I64 xs, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = t;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -277,41 +272,31 @@ L_ret: ;
 
 static double AggUse_Shadow (m9_sl_F64 Primes, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "AggUse.Shadow"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = (*(double *) m9_at (Primes.p, INT64_C(0), Primes.len, sizeof (double), err));
   if (err->exc) { m9ln = 91; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t AggUse_Past (int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "AggUse.Past"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = (*(int64_t *) m9_at ((*Primes).v, i, INT64_C(5), sizeof (int64_t), err));
   if (err->exc) { m9ln = 96; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

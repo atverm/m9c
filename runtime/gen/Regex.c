@@ -2026,29 +2026,22 @@ L_ret: ;
 
 int64_t Regex_Groups (Regex_Re * re, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.Groups"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = re->ngroups;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Regex_GroupIndex (Regex_Re * re, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.GroupIndex"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2064,7 +2057,6 @@ int64_t Regex_GroupIndex (Regex_Re * re, m9_sl_UTF8 name, m9_state *err)
     bool m9t2 = Text_EqUtf (m9a1, name, err);
     if (err->exc) { m9ln = 1410; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = (*(int64_t *) m9_at (re->nameGroup.p, i, re->nameGroup.len, sizeof (int64_t), err));
       if (err->exc) { m9ln = 1410; goto L_ret; };
       goto L_ret;
@@ -2072,14 +2064,11 @@ int64_t Regex_GroupIndex (Regex_Re * re, m9_sl_UTF8 name, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 1412; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2148,61 +2137,46 @@ L_ret: ;
 
 int64_t Regex_Start (Regex_Found * m, int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.Start"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = (*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), k, err), m->span.len, sizeof (int64_t), err));
   if (err->exc) { m9ln = 1627; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Regex_End (Regex_Found * m, int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.End"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = (*(int64_t *) m9_at (m->span.p, m9_add_i64 (m9_mul_i64 (INT64_C(2), k, err), INT64_C(1), err), m->span.len, sizeof (int64_t), err));
   if (err->exc) { m9ln = 1632; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 bool Regex_Took (Regex_Found * m, int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.Took"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((*(int64_t *) m9_at (m->span.p, m9_mul_i64 (INT64_C(2), k, err), m->span.len, sizeof (int64_t), err)) >= INT64_C(0));
   if (err->exc) { m9ln = 1637; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2909,10 +2883,8 @@ L_ret: ;
 
 static bool Regex_InTable (m9_sl_I64 lo, m9_sl_I64 hi, int64_t at, int64_t n, int64_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.InTable"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -2946,48 +2918,37 @@ static bool Regex_InTable (m9_sl_I64 lo, m9_sl_I64 hi, int64_t at, int64_t n, in
           a = m9v;
         }
     } else {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     } }
   }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Regex_IsWord (int64_t c, bool uni, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.IsWord"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if ((c < INT64_C(128))) {
-    err->res = m9res;
     m9ret = ((((((c >= INT64_C(97)) && (c <= INT64_C(122)))) || (((c >= INT64_C(65)) && (c <= INT64_C(90))))) || (((c >= INT64_C(48)) && (c <= INT64_C(57))))) || (c == INT64_C(95)));
     goto L_ret;
   }
   if ((!uni)) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Regex_InTable (((m9_sl_I64){ ((*UWordLo)).v, INT64_C(771) }), ((m9_sl_I64){ ((*UWordHi)).v, INT64_C(771) }), INT64_C(0), INT64_C(771), c, err);
   if (err->exc) { m9ln = 497; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3645,16 +3606,13 @@ L_ret: ;
 
 static int64_t Regex_CpBefore (m9_sl_UTF8 s, int64_t pos, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.CpBefore"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   int64_t at = 0; (void) at;
   if ((pos <= INT64_C(0))) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 718; goto L_ret; };
     goto L_ret;
@@ -3672,23 +3630,18 @@ static int64_t Regex_CpBefore (m9_sl_UTF8 s, int64_t pos, m9_state *err)
       at = m9v;
     }
   }
-  err->res = m9res;
   m9ret = (int64_t)(Text_NextCp (s, &(at), err));
   if (err->exc) { m9ln = 722; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Regex_CpAt (m9_sl_UTF8 s, int64_t pos, int64_t *next, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.CpAt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -3696,114 +3649,87 @@ static int64_t Regex_CpAt (m9_sl_UTF8 s, int64_t pos, int64_t *next, m9_state *e
   bool m9t1 = (pos >= Text_BLen (s, err));
   if (err->exc) { m9ln = 730; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 730; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (int64_t)(Text_NextCp (s, next, err));
   if (err->exc) { m9ln = 731; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Regex_IsDigit (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.IsDigit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((c >= 48u) && (c <= 57u));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Regex_IsOct (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.IsOct"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((c >= 48u) && (c <= 55u));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Regex_HexVal (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.HexVal"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (((c >= 48u) && (c <= 57u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(48), err);
     if (err->exc) { m9ln = 747; goto L_ret; };
     goto L_ret;
   }
   if (((c >= 97u) && (c <= 102u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(87), err);
     if (err->exc) { m9ln = 748; goto L_ret; };
     goto L_ret;
   }
   if (((c >= 65u) && (c <= 70u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(55), err);
     if (err->exc) { m9ln = 749; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 750; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Regex_IsAsciiLetter (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.IsAsciiLetter"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((c >= 97u) && (c <= 122u))) || (((c >= 65u) && (c <= 90u))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -5170,21 +5096,17 @@ L_ret: ;
 
 static bool Regex_Nullable (Regex_Node * nd, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.Nullable"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   int64_t i = 0; (void) i;
   if (((nd->kind == Regex_NEmpty) || (nd->kind == Regex_NAssert))) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
   if ((((nd->kind == Regex_NChar) || (nd->kind == Regex_NAny)) || (nd->kind == Regex_NClass))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -5200,14 +5122,12 @@ static bool Regex_Nullable (Regex_Node * nd, m9_state *err)
       bool m9t2 = (!Regex_Nullable (m9a38, err));
       if (err->exc) { m9ln = 1247; goto L_ret; };
       if (m9t2) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
       } }
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
@@ -5223,19 +5143,16 @@ static bool Regex_Nullable (Regex_Node * nd, m9_state *err)
       bool m9t4 = Regex_Nullable (m9a39, err);
       if (err->exc) { m9ln = 1253; goto L_ret; };
       if (m9t4) {
-        err->res = m9res;
         m9ret = true;
         goto L_ret;
       } }
       if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   if ((nd->kind == Regex_NGroup)) {
-    err->res = m9res;
     { __typeof__(({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, INT64_C(0), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a40 = ({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, INT64_C(0), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 1257; goto L_ret; };
     m9ret = Regex_Nullable (m9a40, err);
@@ -5243,14 +5160,11 @@ static bool Regex_Nullable (Regex_Node * nd, m9_state *err)
     }
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = ({ bool m9t5 = (nd->min == INT64_C(0)); if (!m9t5) { { __typeof__(({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, INT64_C(0), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a41 = ({ __auto_type m9n = ((*(Regex_Node * *) m9_at (nd->kids.p, INT64_C(0), nd->kids.len, sizeof (Regex_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });   if (err->exc) { m9ln = 1258; goto L_ret; }; m9t5 = (Regex_Nullable (m9a41, err)); } } m9t5; });
   if (err->exc) { m9ln = 1258; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -5578,10 +5492,8 @@ L_ret: ;
 
 static bool Regex_Holds (Regex_Re * re, m9_sl_UTF8 s, int64_t pos, int64_t kind, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.Holds"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -5594,29 +5506,24 @@ static bool Regex_Holds (Regex_Re * re, m9_sl_UTF8 s, int64_t pos, int64_t kind,
     n = m9v;
   }
   if ((kind == Regex_ABot)) {
-    err->res = m9res;
     m9ret = (pos == INT64_C(0));
     goto L_ret;
   }
   if ((kind == Regex_ABol)) {
-    err->res = m9res;
     m9ret = ({ bool m9t1 = (pos == INT64_C(0)); if (!m9t1) { { __typeof__(m9_sub_i64 (pos, INT64_C(1), err)) m9a52 = m9_sub_i64 (pos, INT64_C(1), err);   if (err->exc) { m9ln = 1441; goto L_ret; }; m9t1 = (Text_BIs (s, m9a52, 10u, err)); } } m9t1; });
     if (err->exc) { m9ln = 1441; goto L_ret; };
     goto L_ret;
   }
   if ((kind == Regex_AEot)) {
-    err->res = m9res;
     m9ret = (pos == n);
     goto L_ret;
   }
   if ((kind == Regex_AEotNl)) {
-    err->res = m9res;
     m9ret = ((pos == n) || (((pos == m9_sub_i64 (n, INT64_C(1), err)) && Text_BIs (s, pos, 10u, err))));
     if (err->exc) { m9ln = 1443; goto L_ret; };
     goto L_ret;
   }
   if ((kind == Regex_AEol)) {
-    err->res = m9res;
     m9ret = ((pos == n) || Text_BIs (s, pos, 10u, err));
     if (err->exc) { m9ln = 1444; goto L_ret; };
     goto L_ret;
@@ -5630,17 +5537,13 @@ static bool Regex_Holds (Regex_Re * re, m9_sl_UTF8 s, int64_t pos, int64_t kind,
     b = m9v;
   }
   if ((kind == Regex_AWord)) {
-    err->res = m9res;
     m9ret = (a != b);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (a == b);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -5810,10 +5713,8 @@ L_ret: ;
 
 static bool Regex_Step (Regex_Re * re, int64_t pc, int64_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Regex.Step"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -5824,18 +5725,15 @@ static bool Regex_Step (Regex_Re * re, int64_t pc, int64_t c, m9_state *err)
     k = m9v;
   }
   if ((k == Regex_OChar)) {
-    err->res = m9res;
     m9ret = (c == (*(int64_t *) m9_at (re->x.p, pc, re->x.len, sizeof (int64_t), err)));
     if (err->exc) { m9ln = 1509; goto L_ret; };
     goto L_ret;
   }
   if ((k == Regex_OAny)) {
-    err->res = m9res;
     m9ret = (c != INT64_C(10));
     goto L_ret;
   }
   if ((k == Regex_OAnyNl)) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
@@ -5844,7 +5742,6 @@ static bool Regex_Step (Regex_Re * re, int64_t pc, int64_t c, m9_state *err)
       if (err->exc) { m9ln = 1513; goto L_ret; };
       at = m9v;
     }
-    err->res = m9res;
     { __typeof__((*(int64_t *) m9_at (re->clsAt.p, at, re->clsAt.len, sizeof (int64_t), err))) m9a56 = (*(int64_t *) m9_at (re->clsAt.p, at, re->clsAt.len, sizeof (int64_t), err));
       if (err->exc) { m9ln = 1514; goto L_ret; };
     { __typeof__((*(int64_t *) m9_at (re->clsLen.p, at, re->clsLen.len, sizeof (int64_t), err))) m9a57 = (*(int64_t *) m9_at (re->clsLen.p, at, re->clsLen.len, sizeof (int64_t), err));
@@ -5855,13 +5752,10 @@ static bool Regex_Step (Regex_Re * re, int64_t pc, int64_t c, m9_state *err)
     }
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

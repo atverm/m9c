@@ -1,7 +1,9 @@
 MODULE FrameTest ;
 
 (* FrameTest tests Frame's verbs against polars: Take, Filter,
-   OrderBy, SortBy, GroupBy, Join, JoinLeft, Describe.  (The reader,
+   OrderBy, SortBy, GroupBy, Join, JoinLeft, Describe, and the
+   conditions: Where, Mask, And, Or, Not, TsWindow, TsWindowIso,
+   TsWhere.  (The reader,
    the netCDF round trip and Average stay with
    runtime/test/frame_driver.c.)  The goldens are
    runtime/test/gold/Frame.gold from tools/framegoldm9.py.
@@ -587,6 +589,173 @@ EXCEPT
 | IndexError : RETURN FALSE
 END ColumnRefused ;
 
+(* ---- conditions: Mask, Where, TsWindow, TsWhere (2026-12-23) ---- *)
+
+(* Cond holds Where of one condition to polars' row numbers. *)
+PROCEDURE Cond (KEPT f: PTR Frame.Fr ; RO name: STR ; RO c: Frame.Cond)
+  RAISES Frame.Unknown, Frame.WrongType, Frame.Duplicate, Faults.SizeError,
+         IndexError =
+VAR g : PTR Frame.Fr IN pool ;
+BEGIN
+  g := Frame.Where (pool, f, [c]) ;
+  Check.EqI64s (t, 'Where: ' + name, Frame.ColI64 (g, 't'),
+                I64s ('want.cond.' + name))
+END Cond ;
+
+(* Picked answers the row numbers in column t where mask is TRUE. *)
+PROCEDURE Picked (KEPT f: PTR Frame.Fr ; RO mask: SLICE OF BOOL) : SLICE OF I64
+  RAISES Frame.Unknown, Frame.WrongType, Frame.Duplicate, Faults.SizeError, IndexError =
+VAR g : PTR Frame.Fr IN pool ;
+BEGIN
+  g := Frame.Filter (pool, f, mask) ;
+  RETURN Frame.ColI64 (g, 't')
+END Picked ;
+
+(* Refused answers how Where of one condition is refused: Unknown,
+   WrongType, or '' when it is not. *)
+PROCEDURE Refused (KEPT f: PTR Frame.Fr ; RO c: Frame.Cond) : STR =
+VAR g : PTR Frame.Fr IN pool ;
+BEGIN
+  g := Frame.Where (pool, f, [c]) ;
+  RETURN ''
+EXCEPT
+| Frame.Unknown (n) : RETURN 'Unknown'
+| Frame.WrongType (n) : RETURN 'WrongType'
+| Frame.Duplicate (n) : RETURN 'Duplicate'
+| Faults.SizeError (got, want) : RETURN 'SizeError'
+| IndexError (i, n) : RETURN 'IndexError'
+END Refused ;
+
+PROCEDURE SizesRefused () : BOOL =
+VAR m : SLICE OF BOOL ;
+BEGIN
+  m := Frame.And (NEW (BOOL, 3), NEW (BOOL, 4)) ;
+  RETURN FALSE
+EXCEPT
+| Faults.SizeError (got, want) : RETURN TRUE
+END SizesRefused ;
+
+PROCEDURE Conditions (KEPT f: PTR Frame.Fr)
+  RAISES Frame.Unknown, Frame.WrongType, Frame.Duplicate, Faults.SizeError,
+         IndexError =
+VAR
+  g, b : PTR Frame.Fr IN pool ;
+  m : SLICE OF BOOL ;
+BEGIN
+  Cond (f, 'between.x', Frame.Between ('x', -1.0, 2.5)) ;
+  Cond (f, 'above.x', Frame.Above ('x', 2.5)) ;
+  Cond (f, 'atleast.x', Frame.AtLeast ('x', 2.5)) ;
+  Cond (f, 'below.x', Frame.Below ('x', 0.0)) ;
+  Cond (f, 'atmost.x', Frame.AtMost ('x', 0.0)) ;
+  Cond (f, 'equals.x', Frame.Equals ('x', 2.5)) ;
+  Cond (f, 'between.k', Frame.Between ('k', 3.0, 5.0)) ;
+  Cond (f, 'betweeni.k', Frame.BetweenI ('k', 3, 5)) ;
+  Cond (f, 'abovei.k', Frame.AboveI ('k', 3)) ;
+  Cond (f, 'equalsi.k', Frame.EqualsI ('k', 5)) ;
+  Cond (f, 'atmosti.k', Frame.AtMostI ('k', -2)) ;
+  Cond (f, 'between.w', Frame.Between ('w', -1.0, 2.5)) ;
+  Cond (f, 'abovei.x', Frame.AboveI ('x', 2)) ;
+  Cond (f, 'isin.s', Frame.IsIn ('s', ['pear', 'fig'])) ;
+  Cond (f, 'strequals.s', Frame.StrEquals ('s', 'apple')) ;
+  Cond (f, 'missing.x', Frame.Missing ('x')) ;
+  Cond (f, 'notmissing.x', Frame.NotMissing ('x')) ;
+  Cond (f, 'missing.k', Frame.Missing ('k')) ;
+  Cond (f, 'notmissing.b', Frame.NotMissing ('b')) ;
+  Cond (f, 'empty', Frame.Above ('x', 1.0e12)) ;
+  m := Frame.Or (Frame.Mask (f, Frame.Below ('x', 0.0)),
+                 Frame.Mask (f, Frame.Above ('x', 5.0))) ;
+  Check.EqI64s (t, 'Or of two masks', Picked (f, m), I64s ('want.cond.or.x')) ;
+  m := Frame.Not (Frame.Mask (f, Frame.Above ('x', 1.0))) ;
+  Check.EqI64s (t, 'Not of a mask keeps the missing rows', Picked (f, m),
+                I64s ('want.cond.not.above.x')) ;
+  g := Frame.Where (pool, f, [Frame.Between ('x', 0.0, 10.0),
+                              Frame.AtLeastI ('k', 3),
+                              Frame.IsIn ('s', ['pear', 'apple', 'fig'])]) ;
+  Check.EqI64s (t, 'Where: three conditions', Frame.ColI64 (g, 't'),
+                I64s ('want.cond.where.three')) ;
+  m := Frame.And (Frame.And (Frame.Mask (f, Frame.Between ('x', 0.0, 10.0)),
+                             Frame.Mask (f, Frame.AtLeastI ('k', 3))),
+                  Frame.Mask (f, Frame.IsIn ('s', ['pear', 'apple', 'fig']))) ;
+  Check.EqI64s (t, 'And of three masks is Where', Picked (f, m),
+                I64s ('want.cond.where.three')) ;
+  g := Frame.Where (pool, f, NEW (Frame.Cond, 0)) ;
+  Check.EqI64 (t, 'Where of no condition keeps every row', Frame.Rows (g), Frame.Rows (f)) ;
+
+  b := Frame.New (pool, 4) ;
+  Frame.AddI64 (pool, b, 't', Numbered (4), Check.GoldI64 (t, gold, 'in.missi')) ;
+  Frame.AddI64 (pool, b, 'n', KeptI64 (I64s ('in.big')), Check.GoldI64 (t, gold, 'in.missi')) ;
+  Cond (b, 'big.equalsi', Frame.EqualsI ('n', 9007199254740993)) ;
+  Cond (b, 'big.betweeni', Frame.BetweenI ('n', 9007199254740993, 9007199254740994)) ;
+
+  Check.EqStr (t, 'a column the frame has not is Unknown',
+               Refused (f, Frame.Above ('nosuch', 1.0)), 'Unknown') ;
+  Check.EqStr (t, 'IsIn of a real column is WrongType',
+               Refused (f, Frame.IsIn ('x', ['a'])), 'WrongType') ;
+  Check.EqStr (t, 'a bound on a Strs column is WrongType',
+               Refused (f, Frame.Between ('s', 0.0, 1.0)), 'WrongType') ;
+  Check.EqStr (t, 'a bound on a Bools column is WrongType',
+               Refused (f, Frame.AboveI ('b', 0)), 'WrongType') ;
+  Check.That (t, 'And of two lengths is SizeError', SizesRefused ())
+END Conditions ;
+
+(* Window holds TsWindow to polars' rows and stamps. *)
+PROCEDURE Window (KEPT ts: PTR Frame.Ts ; RO name: STR)
+  RAISES Frame.Unknown, Frame.WrongType, Frame.Duplicate, Faults.SizeError, IndexError =
+VAR
+  w : PTR Frame.Ts IN pool ;
+  ab : SLICE OF I64 ;
+BEGIN
+  ab := I64s ('in.ts.' + name) ;
+  w := Frame.TsWindow (pool, ts, ab[0], ab[1]) ;
+  Check.EqI64s (t, 'TsWindow ' + name + ': rows', Frame.ColI64 (Frame.TsFrame (w), 't'),
+                I64s ('want.ts.' + name + '.t')) ;
+  Check.EqI64s (t, 'TsWindow ' + name + ': stamps', Frame.TsTime (w),
+                I64s ('want.ts.' + name + '.time')) ;
+  Check.EqI64 (t, 'TsWindow ' + name + ': the resolution goes along', Frame.TsRes (w), 3600)
+END Window ;
+
+PROCEDURE IsoRefused (KEPT ts: PTR Frame.Ts) : BOOL =
+VAR w : PTR Frame.Ts IN pool ;
+BEGIN
+  w := Frame.TsWindowIso (pool, ts, '2025-01-01 02:00', '2025-01-02T00:00:00Z') ;
+  RETURN FALSE
+EXCEPT
+| ValueRange : RETURN TRUE
+| IndexError (i, n) : RETURN FALSE
+| Faults.SizeError (got, want) : RETURN FALSE
+| Frame.Duplicate (n) : RETURN FALSE
+END IsoRefused ;
+
+PROCEDURE TimeWindows (KEPT f: PTR Frame.Fr)
+  RAISES Frame.Unknown, Frame.WrongType, Frame.Duplicate, Faults.SizeError,
+         Faults.BadArg, Frame.Disorder, ValueRange, IndexError =
+VAR
+  ts, w, a, b2, c : PTR Frame.Ts IN pool ;
+BEGIN
+  ts := Frame.NewTs (pool, f, KeptI64 (I64s ('in.time')), 3600, Frame.Conv.AtStart, 'hourly') ;
+  Window (ts, 'w1') ;
+  Window (ts, 'mid') ;
+  Window (ts, 'end') ;
+  Window (ts, 'none') ;
+  Window (ts, 'before') ;
+  w := Frame.TsWindowIso (pool, ts, '2025-01-01T02:00:00.5Z', '2025-01-01T05:00:00Z') ;
+  Check.EqI64s (t, 'TsWindowIso: half a second past a stamp starts at the next',
+                Frame.ColI64 (Frame.TsFrame (w), 't'), I64s ('want.ts.iso.t')) ;
+  Check.That (t, 'TsWindowIso: text that is not RFC 3339 is ValueRange', IsoRefused (ts)) ;
+  a := Frame.TsWindowIso (pool, ts, '2025-01-01T00:00:00Z', '2025-01-01T04:00:00Z') ;
+  b2 := Frame.TsWindowIso (pool, ts, '2025-01-01T04:00:00Z', '2025-01-01T08:00:00Z') ;
+  c := Frame.TsWindowIso (pool, ts, '2025-01-01T08:00:00Z', '2025-01-01T12:00:00Z') ;
+  Check.EqI64 (t, 'TsWindow: three windows tile the axis, no row twice',
+               Frame.Rows (Frame.TsFrame (a)) + Frame.Rows (Frame.TsFrame (b2))
+               + Frame.Rows (Frame.TsFrame (c)), Frame.Rows (f)) ;
+  w := Frame.TsWhere (pool, Frame.TsWindow (pool, ts, I64s ('in.time')[2], I64s ('in.time')[8]),
+                      [Frame.Above ('x', 0.0)]) ;
+  Check.EqI64s (t, 'TsWhere: rows', Frame.ColI64 (Frame.TsFrame (w), 't'),
+                I64s ('want.ts.where.t')) ;
+  Check.EqI64s (t, 'TsWhere: their stamps', Frame.TsTime (w), I64s ('want.ts.where.time')) ;
+  Check.EqStr (t, 'TsWhere: the description goes along', Frame.TsDescr (w), 'hourly')
+END TimeWindows ;
+
 (* JoinRefusal answers what a join of a with b on key is refused as,
    or '' when it is not refused. *)
 PROCEDURE JoinRefusal (KEPT a, b: PTR Frame.Fr ; RO key: STR ; left: BOOL) : STR =
@@ -734,11 +903,15 @@ BEGIN
   Joins (f) ;
   Describes (f) ;
   Callbacks (f) ;
+  Conditions (f) ;
+  TimeWindows (f) ;
   Refusals (f) ;
   CsvKinds () ;
   Io.Halt (Check.Done (t, 'Frame'))
 EXCEPT
 | Faults.SizeError : Fail ('no SizeError escapes')
+| Faults.BadArg : Fail ('no BadArg escapes')
+| Frame.Disorder : Fail ('no Disorder escapes')
 | Frame.Duplicate : Fail ('no Duplicate escapes')
 | Frame.Unknown : Fail ('no Unknown escapes')
 | Frame.WrongType : Fail ('no WrongType escapes')

@@ -228,6 +228,9 @@ VAR
   isProgram : BOOL ;       (* MODULE m -- emit a main () *)
   mainBody : Ast.Kid ;     (* its block *)
   inMain : BOOL ;          (* emitting it: err->res is &m9mframe there *)
+  noFrame : BOOL ;         (* the procedure being emitted has no frame arena (FrameFree) *)
+  recMap : Map ;           (* RecOrder: a type's name, to its entry of tys through recAt *)
+  recAt : SLICE OF I64 ;
   unchk : I64 ;            (* > 0 in the body of a FOR whose INRANGE claim
                               held: subscripts take the unchecked
                               accessors *)
@@ -2451,24 +2454,29 @@ END NewShape ;
    array can when a component can; a SHARED handle (heap), a procedure
    value and a scalar cannot.  The walk is bounded, since a record may
    name itself through a PTR, which is where the walk stops anyway. *)
-PROCEDURE HasPtr (t: Ast.Kid ; depth: I64) : BOOL =
+PROCEDURE HasPtrS (t: Ast.Kid ; depth: I64 ; strs: BOOL) : BOOL =
 VAR i, j : I64 ;
   fsk : Ast.Kid ;
 BEGIN
   IF depth > 8 THEN RETURN FALSE END ;
+  (* STR, the UTF type, resolves to no node, so a string is found by
+     its C type. *)
+  IF strs THEN
+    IF StrCIs (TyC (t)) THEN RETURN TRUE END
+  END ;
   IF Resolve (t) IS SOME r THEN
     CASE r.kind OF
     | Ast.NPtrType : RETURN TRUE
-    | Ast.NOptType : RETURN HasPtr (r.kids[0], depth + 1)
+    | Ast.NOptType : RETURN HasPtrS (r.kids[0], depth + 1, strs)
     | Ast.NSliceType : RETURN TRUE
     | Ast.NGridType : RETURN TRUE
-    | Ast.NArrayType : RETURN HasPtr (r.kids[1], depth + 1)
+    | Ast.NArrayType : RETURN HasPtrS (r.kids[1], depth + 1, strs)
     | Ast.NRecordType :
         fsk := r.kids[1] ;
         IF fsk IS SOME fs THEN
           FOR i := 0 TO fs.nkids - 1 DO
             IF fs.kids[i] IS SOME g THEN
-              IF HasPtr (g.kids[1], depth + 1) THEN RETURN TRUE END
+              IF HasPtrS (g.kids[1], depth + 1, strs) THEN RETURN TRUE END
             END
           END
         END ;
@@ -2478,7 +2486,7 @@ BEGIN
         IF fsk IS SOME fs THEN
           FOR i := 0 TO fs.nkids - 1 DO
             IF fs.kids[i] IS SOME g THEN
-              IF HasPtr (g.kids[1], depth + 1) THEN RETURN TRUE END
+              IF HasPtrS (g.kids[1], depth + 1, strs) THEN RETURN TRUE END
             END
           END
         END ;
@@ -2489,7 +2497,7 @@ BEGIN
             IF v.kids[0] IS SOME vfs THEN
               FOR j := 0 TO vfs.nkids - 1 DO
                 IF vfs.kids[j] IS SOME fg THEN
-                  IF HasPtr (fg.kids[1], depth + 1) THEN RETURN TRUE END
+                  IF HasPtrS (fg.kids[1], depth + 1, strs) THEN RETURN TRUE END
                 END
               END
             END
@@ -2500,7 +2508,25 @@ BEGIN
     END
   END ;
   RETURN FALSE
+END HasPtrS ;
+
+(* HasPtr answers whether a type holds a pointer the generator must
+   follow: a PTR, a slice, a grid, or a record, array or variant
+   holding one.  A STR is not counted: since the UTF switch it
+   resolves to no node, and the code built on this answer was written
+   for that. *)
+PROCEDURE HasPtr (t: Ast.Kid ; depth: I64) : BOOL =
+BEGIN
+  RETURN HasPtrS (t, depth, FALSE)
 END HasPtr ;
+
+(* HasRef is HasPtr counting a string as well, also inside a record
+   or an array: the statement release's question, whether a value can
+   lead into the arena (2026-12-23). *)
+PROCEDURE HasRef (t: Ast.Kid) : BOOL =
+BEGIN
+  RETURN HasPtrS (t, 0, TRUE)
+END HasRef ;
 
 (* The exit test has one line per pointer component of the value EXPR
    of type T.  It adopts the frame's arena into the caller's when the
@@ -4547,7 +4573,8 @@ VAR
   callRaise : BOOL ;
   l, r, lt, rt, w, tg, cop, a1, a2, cnt, res, sh : UTF ;
   d2 : PTR DynStr.DString IN gpool ;
-  jj, rk, ext0, nx : I64 ;
+  jj, rk, ext0, nx, dot : I64 ;
+  qn : PTR Ast.Node IN gpool ;
   isCat : BOOL ;
   inr, tyk : Ast.Kid ;
   isx : UTF ;
@@ -4739,10 +4766,26 @@ BEGIN
           RETURN '0'
         END ;
         rt := SLICE (lt, 9, Text.BLen (lt) - 9) ;
+        dot := FindCh (rt, '.') ;
         IF Text.Eq (rt, 'SLICE OF <u8>') THEN
           l := 'm9_sl_UTF8' ;
           tg := StrSliceTy () ;
           cop := 'UTF'
+        ELSIF dot > 0 THEN
+          (* a RECORD that owns nothing (2026-12-23): its type is named
+             Mod.T, and a qualident of the two gives its C type and
+             the slice's, as a declaration's node would *)
+          qn := Ast.NewNode (gpool, Ast.NQualident, e.line, e.col) ;
+          IF dot = Text.BLen (modName) AND Text.StartsWith (rt, modName) THEN
+            (* this module's own type is named bare *)
+            Ast.SetA (gpool, qn, SLICE (rt, dot + 1, Text.BLen (rt) - dot - 1))
+          ELSE
+            Ast.SetA (gpool, qn, SLICE (rt, 0, dot)) ;
+            Ast.SetB (gpool, qn, SLICE (rt, dot + 1, Text.BLen (rt) - dot - 1))
+          END ;
+          l := TyC (SOME (qn)) ;
+          tg := SliceTy (SOME (qn)) ;
+          cop := ''
         ELSE
           l := BuiltinC (rt) ;
           tg := S2 ('m9_sl_', rt) ;
@@ -7202,8 +7245,11 @@ BEGIN
     IF e.kind = Ast.NBin AND Text.Eq (e.au, '+') THEN
       lt := TagOfExpr (e.kids[0]) ;
       rt := TagOfExpr (e.kids[1]) ;
-      IF Text.Eq (lt, 'SLICE') OR Text.Eq (lt, 'STR1') OR
-         Text.Eq (rt, 'SLICE') OR Text.Eq (rt, 'STR1') THEN
+      (* A UTF is a string too since the UTF switch.  Without its tag
+         here no UTF `+' was released, and a loop over `'id-' + s'
+         grew its arena with every turn (2026-12-23). *)
+      IF Text.Eq (lt, 'SLICE') OR Text.Eq (lt, 'STR1') OR Text.Eq (lt, 'UTF') OR
+         Text.Eq (rt, 'SLICE') OR Text.Eq (rt, 'STR1') OR Text.Eq (rt, 'UTF') THEN
         RETURN TRUE
       END
     END ;
@@ -7214,7 +7260,7 @@ BEGIN
     IF e.kind = Ast.NAggregate THEN RETURN TRUE END ;
     IF e.kind = Ast.NCallExpr OR e.kind = Ast.NCallSel THEN
       IF Ast.TypeAt (e.id) IS SOME rt0 THEN
-        IF HasPtr (SOME (rt0), 0) THEN RETURN TRUE END
+        IF HasRef (SOME (rt0)) THEN RETURN TRUE END
       END
     END ;
     FOR i := 0 TO e.nkids - 1 DO
@@ -7223,6 +7269,87 @@ BEGIN
   END ;
   RETURN FALSE
 END Allocates ;
+
+(* HasKind answers whether a node of kind kd lies under k. *)
+PROCEDURE HasKind (k: Ast.Kid ; kd: I64) : BOOL =
+VAR i : I64 ;
+BEGIN
+  IF k IS SOME e THEN
+    IF e.kind = kd THEN RETURN TRUE END ;
+    FOR i := 0 TO e.nkids - 1 DO
+      IF HasKind (e.kids[i], kd) THEN RETURN TRUE END
+    END
+  END ;
+  RETURN FALSE
+END HasKind ;
+
+(* FrameFree asks whether a procedure body can put anything in its
+   frame arena.  It cannot when nothing in it allocates there
+   (Allocates: no string `+', no frame-form NEW, no slice in brackets,
+   no call answering a pointer), no call may grow
+   or adopt into it (ScalarCalls: every call answers a builtin scalar
+   and takes only builtin scalars by reference), and it has no
+   handler (a payload binder is copied into the arena), no
+   interpolation hole and no THREAD or TASK.  The caller also asks
+   that the result and the VAR parameters carry no pointer.  A
+   procedure judged wrongly would allocate in its caller's arena:
+   the storage would live longer, never too short. *)
+(* IsScalarTag answers whether an expression's tag is a builtin
+   scalar: an integer, a real, BYTE, BOOL or CHAR. *)
+PROCEDURE IsScalarTag (k: Ast.Kid) : BOOL =
+BEGIN
+  RETURN Text.OneOf (STR (TagOfExpr (k)), CanonBuiltins)
+END IsScalarTag ;
+
+(* ScalarCalls answers whether every call under k answers a builtin
+   scalar or nothing, and is handed only builtin scalars in its VAR,
+   OWN and KEPT positions.  A callee can then put nothing in the
+   caller's arena: not an answer, not a value it adopts there.  The
+   test is by tag, a list of what is known to hold no pointer, and not
+   by HasPtr, which does not see the pointer in a UTF (a UTF answer or
+   a VAR STR argument). *)
+PROCEDURE ScalarCalls (k: Ast.Kid) : BOOL =
+VAR
+  i, g, b, n : I64 ;
+BEGIN
+  IF k IS SOME e THEN
+    IF e.kind = Ast.NCallExpr OR e.kind = Ast.NCallSel THEN
+      IF NOT IsScalarTag (k) THEN RETURN FALSE END
+    END ;
+    IF e.kind = Ast.NCallExpr OR e.kind = Ast.NCallStmt THEN
+      IF CalleeHead (e.kids[0]) IS SOME hd THEN
+        IF e.kids[1] IS SOME al THEN
+          n := 0 ;
+          IF hd.kids[0] IS SOME pl THEN
+            FOR g := 0 TO pl.nkids - 1 DO
+              IF pl.kids[g] IS SOME grp THEN
+                IF grp.kids[0] IS SOME ids THEN
+                  FOR b := 0 TO ids.nkids - 1 DO
+                    IF n < al.nkids AND (grp.f1 OR grp.f2 OR grp.f4) THEN
+                      IF NOT IsScalarTag (al.kids[n]) THEN RETURN FALSE END
+                    END ;
+                    n := n + 1
+                  END
+                END
+              END
+            END
+          END
+        END
+      END
+    END ;
+    FOR i := 0 TO e.nkids - 1 DO
+      IF NOT ScalarCalls (e.kids[i]) THEN RETURN FALSE END
+    END
+  END ;
+  RETURN TRUE
+END ScalarCalls ;
+
+PROCEDURE FrameFree (body: Ast.Kid) : BOOL =
+BEGIN
+  RETURN NOT Allocates (body) AND ScalarCalls (body) AND
+         NOT HasKind (body, Ast.NHandler) AND NOT HasKind (body, Ast.NHole) AND
+         NOT HasKind (body, Ast.NThread)
+END FrameFree ;
 
 (* CalleeHead answers the callee's head, a declaration's node or a
    procedure type's, the way CallC finds it: Mod.Proc in the loaded
@@ -7308,7 +7435,7 @@ BEGIN
                          header lines, 2026-10-19).  Either lands above
                          the mark and the release freed it. *)
                       IF n < al.nkids AND grp.f1 AND
-                         HasPtr (HeadType (grp.kids[1], dn), 0) THEN
+                         HasRef (HeadType (grp.kids[1], dn)) THEN
                         RETURN TRUE
                       END ;
                       n := n + 1
@@ -7353,7 +7480,7 @@ BEGIN
   IF st.kind = Ast.NAssign THEN
     IF st.kids[0] IS SOME lhs THEN
       IF Ast.TypeAt (lhs.id) IS SOME lt THEN
-        IF HasPtr (SOME (lt), 0) THEN RETURN FALSE END
+        IF HasRef (SOME (lt)) THEN RETURN FALSE END
       ELSE
         RETURN FALSE
       END
@@ -7386,7 +7513,7 @@ VAR
   j, j2, savedScope, sv, sf, thrPi, h0, kh, nh, svClaim, svLine, svLow : I64 ;
   hc : SLICE OF I64 ;
   vtN, vd, sop : Ast.Kid ;
-  thrWants, lRaise, shared, rel, thrRef, rs : BOOL ;
+  thrWants, lRaise, shared, rel, thrRef, rs, nnThr : BOOL ;
   thrPty : UTF ;
 BEGIN
   IF k IS SOME st THEN
@@ -7956,12 +8083,23 @@ BEGIN
             vd := NONE ;
             vtN := NONE ;
             thrPool := 'NULL' ;
+            nnThr := FALSE ;
             (* An argument under parentheses counts as bare: `THREAD
                (P, (x))', accepted by both checkers (CheckThread's
                ParenCore), was `THREAD form unsupported yet' here until
                2026-10-29. *)
             IF ParenCore (st.kids[1]) IS SOME az THEN
               l := DES (az, tg) ;
+              (* A pointer read out of a field or an element is tested,
+                 as a copy of it is: a zero one raises IndexError (-1, 0)
+                 here.  ExprRaises counts the test, so the error edge
+                 below keeps the thread from starting.  The thread read
+                 through NULL (soundfuzz, GfThreadForeignArg with its
+                 NEW line deleted, 2026-12-18). *)
+              nnThr := NnCopy (az) ;
+              IF nnThr THEN
+                l := S3 ('({ __auto_type m9n = (', l, '); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })')
+              END ;
               vd := DesigDecl (az) ;
               vtN := Resolve (vd) ;
               (* rule 2: the pool the argument lives in crosses with
@@ -8085,7 +8223,8 @@ BEGIN
              caller's arena.  Intermediates within the expression land
              there too.  That is generous, and the price of not
              tracking tail position through EX. *)
-          Line (KPbuf, ind, 'err->res = m9res;') ;
+          (* without a frame err->res is the caller's already *)
+          IF NOT noFrame THEN Line (KPbuf, ind, 'err->res = m9res;') END ;
           nh := Lower (st.kids[0], ind) ;
           r := EX (st.kids[0], curRetTag) ;
           rs := LeftRaises (st.kids[0]) ;
@@ -8792,8 +8931,24 @@ BEGIN
        caller sets it once rather than around every call.  NULL means a
        caller that does not play (a hand-written C driver) and HEAP is
        the fallback, which is what `+` did before this. *)
-    Line (KPbuf, 1, 'm9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;') ;
-    PoolReg ('m9frame') ;
+    (* A PROCEDURE THAT CAN PUT NOTHING IN ITS FRAME HAS NONE
+       (2026-12-23).  The set-up, the claim of err->res and the free at
+       every exit were the largest part of a small procedure's cost
+       (generator-call-overhead: LPJ-GUESS ran 1.5x the C++'s
+       instructions per function).  err->res stays the caller's
+       arena, so a callee's answer lands there, which FrameFree's
+       test rules out for anything but scalars. *)
+    noFrame := nout = 0 AND nadopt = 0 AND NOT StrCIs (retC) AND
+               FrameFree (gps[gi].body) ;
+    IF noFrame THEN
+      IF d.kids[1] IS SOME rtn1 THEN
+        IF HasRef (d.kids[1]) THEN noFrame := FALSE END
+      END
+    END ;
+    IF NOT noFrame THEN
+      Line (KPbuf, 1, 'm9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;') ;
+      PoolReg ('m9frame')
+    END ;
     Line (KPbuf, 1,
       'm9_pool *m9res = err->res ? err->res : &m9_heap;') ;
     Line (KPbuf, 1, '(void) m9res;') ;
@@ -8808,7 +8963,9 @@ BEGIN
        answering a scalar or a string, and a proper procedure, claim
        the slot as before: their temporaries die here, and a string
        answer is re-homed. *)
-    IF d.kids[1] IS SOME rtn0 THEN
+    IF noFrame THEN
+      (* err->res is left as it came *)
+    ELSIF d.kids[1] IS SOME rtn0 THEN
       IF NOT StrCIs (retC) AND HasPtr (d.kids[1], 0) THEN
         Line (KPbuf, 1, 'err->res = m9res;')
       ELSE
@@ -8934,8 +9091,9 @@ BEGIN
     (* every exit passes through L_ret, so a RAISE drops the lock for
        the same reason a RETURN does -- and the result slot goes back
        to the caller's arena for the same reason again, before this
-       frame is freed underneath it *)
-    Line (KPbuf, 1, 'err->res = m9res;') ;
+       frame is freed underneath it.  Without a frame the slot was
+       never moved. *)
+    IF NOT noFrame THEN Line (KPbuf, 1, 'err->res = m9res;') END ;
     (* Par 2.3: a string leaving this frame, the result or a VAR/OWN
        STR parameter's target, is copied into the caller's arena IF it
        lives in the frame that is about to be freed.  The test asks the
@@ -9039,6 +9197,7 @@ BEGIN
       ' if (err->exc) goto L_ret;'))
   END ;
   inMain := TRUE ;
+  noFrame := FALSE ;
   EmitStmt (mainBody, 1) ;
   inMain := FALSE ;
   Line (KPbuf, 0, 'L_ret: ;') ;
@@ -9094,6 +9253,7 @@ BEGIN
       ' if (err->exc) goto L_ret;'))
   END ;
   inMain := TRUE ;
+  noFrame := FALSE ;
   EmitStmt (mainBody, 1) ;
   inMain := FALSE ;
   Line (KPbuf, 0, 'L_ret: ;') ;
@@ -9331,10 +9491,116 @@ BEGIN
   RETURN DynStr.ViewIn (gpool, d)
 END GuardName ;
 
+(* ---- record bodies in the order their fields need (2026-12-23) ----
+
+   C needs a struct complete before another struct holds it by value.
+   A record that holds a record declared further down the module came
+   out first, and gcc refused it: "field 'hg' has incomplete type"
+   (zarrm9's Fluxcomx.m9, Ctx holding HGrid).  So the bodies are
+   written depth-first: a record after every record of this module it
+   holds by value, through fields, arrays and aliases.  A PTR, SLICE,
+   GRID or OPT needs no complete type and is not followed.  A module
+   with no forward use comes out in its old order, since every record
+   it holds is declared, and so visited, before it.  A cycle by value
+   cannot reach here: the checker refuses it (TypeCycles). *)
+
+(* RecIx answers the entry of tys that gives the body of this module's
+   type n, or -1. *)
+PROCEDURE RecIx (RO n: UTF) : I64 =
+VAR j : I64 ;
+BEGIN
+  (* by the index RecOrder fills: a scan over tys per field was
+     quadratic in the module's types (scale's types shape) *)
+  j := MFind (recMap, n) ;
+  IF j < 0 THEN RETURN -1 END ;
+  RETURN recAt[j]
+END RecIx ;
+
+PROCEDURE RecNeeds (t: Ast.Kid ; VAR ord: SLICE OF I64 ; VAR nord: I64 ;
+                    VAR state: SLICE OF I64) ;
+
+(* RecVisit appends entry i of tys to ord after the records of this
+   module its fields hold by value.  state is 0 unseen, 1 on the way,
+   2 done. *)
+PROCEDURE RecVisit (i: I64 ; VAR ord: SLICE OF I64 ; VAR nord: I64 ;
+                    VAR state: SLICE OF I64) =
+VAR
+  ci : I64 ;
+  fsq : Ast.Kid ;
+BEGIN
+  IF state[i] # 0 THEN RETURN END ;
+  state[i] := 1 ;
+  IF tys[i].node IS SOME d THEN
+    fsq := NONE ;
+    IF d.kind = Ast.NMonitorType THEN fsq := d.kids[0]
+    ELSIF d.kind = Ast.NRecordType THEN fsq := d.kids[1]
+    ELSIF d.kind = Ast.NQualident OR d.kind = Ast.NArrayType THEN
+      RecNeeds (SOME (d), ord, nord, state)
+    END ;
+    IF fsq IS SOME fs THEN
+      FOR ci := 0 TO fs.nkids - 1 DO
+        IF fs.kids[ci] IS SOME fg THEN RecNeeds (fg.kids[1], ord, nord, state) END
+      END
+    END
+  END ;
+  state[i] := 2 ;
+  ord[nord] := i ;
+  nord := nord + 1
+END RecVisit ;
+
+(* RecNeeds visits the records of this module a value of type t holds
+   by value. *)
+PROCEDURE RecNeeds (t: Ast.Kid ; VAR ord: SLICE OF I64 ; VAR nord: I64 ;
+                    VAR state: SLICE OF I64) =
+VAR k : I64 ;
+BEGIN
+  IF t IS SOME n THEN
+    IF n.kind = Ast.NArrayType THEN
+      RecNeeds (n.kids[1], ord, nord, state)
+    ELSIF n.kind = Ast.NQualident THEN
+      (* this module's own type, bare or under its own module's name *)
+      IF Text.BLen (n.bu) = 0 THEN
+        k := RecIx (n.au)
+      ELSIF Text.Eq (n.au, modName) THEN
+        k := RecIx (n.bu)
+      ELSE
+        k := -1
+      END ;
+      IF k >= 0 THEN RecVisit (k, ord, nord, state) END
+    END
+  END
+END RecNeeds ;
+
+(* RecOrder answers the entries of tys in the order their bodies are
+   written. *)
+PROCEDURE RecOrder () : SLICE OF I64 =
+VAR
+  ord, state : SLICE OF I64 ;
+  i, nord : I64 ;
+BEGIN
+  ord := NEW (gpool, I64, ntys) ;
+  state := NEW (gpool, I64, ntys) ;
+  (* the first entry of each name with a body, as RecIx answers *)
+  MInit (recMap) ;
+  recAt := NEW (gpool, I64, ntys) ;
+  FOR i := 0 TO ntys - 1 DO
+    IF tys[i].node IS SOME d THEN
+      IF MFind (recMap, tys[i].name) < 0 THEN
+        recAt[recMap.n] := i ;
+        MAdd (recMap, tys[i].name, NONE, '')
+      END
+    END
+  END ;
+  nord := 0 ;
+  FOR i := 0 TO ntys - 1 DO RecVisit (i, ord, nord, state) END ;
+  RETURN ord
+END RecOrder ;
+
 PROCEDURE Emit (RO forModule: UTF) =
 VAR
   fm : UTF ;                      (* fm, for the UTF text below *)
-  i, ci, j2, i2 : I64 ;
+  i, ci, j2, i2, oi : I64 ;
+  recOrd : SLICE OF I64 ;
   cs, s, tgt : UTF ;
   anyPay : BOOL ;
   fsq : Ast.Kid ;
@@ -9552,8 +9818,11 @@ BEGIN
 
   (* Record bodies go into rec2 (spliced after the typedefs their
      field types register).  Transparent DEFINITION records, which
-     callers must see, are the exception: those go to the header. *)
-  FOR i := 0 TO ntys - 1 DO
+     callers must see, are the exception: those go to the header.
+     They come in RecOrder's order: a record after those it holds. *)
+  recOrd := RecOrder () ;
+  FOR oi := 0 TO ntys - 1 DO
+    i := recOrd[oi] ;
     IF tys[i].node IS SOME d THEN
       IF d.kind = Ast.NRecordType OR
          d.kind = Ast.NMonitorType THEN

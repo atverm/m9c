@@ -830,10 +830,8 @@ L_ret: ;
 
 int64_t Arrow_NBytes (Arrow_Table * t, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.NBytes"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -857,13 +855,10 @@ int64_t Arrow_NBytes (Arrow_Table * t, m9_state *err)
     }
     c = cc->next;
   }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1029,20 +1024,15 @@ L_ret: ;
 
 int64_t Arrow_NFields (Arrow_Reader * r, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.NFields"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = r->nf;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1069,21 +1059,16 @@ L_ret: ;
 
 int64_t Arrow_FieldType (Arrow_Reader * r, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.FieldType"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = (*(int64_t *) m9_at (r->fty.p, i, r->fty.len, sizeof (int64_t), err));
   if (err->exc) { m9ln = 1344; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1375,40 +1360,30 @@ L_ret: ;
 
 int64_t Arrow_Rows (Arrow_Reader * r, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.Rows"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = r->rows;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Arrow_Nulls (Arrow_Reader * r, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.Nulls"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = (*(int64_t *) m9_at (r->nulls.p, i, r->nulls.len, sizeof (int64_t), err));
   if (err->exc) { m9ln = 1462; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1684,10 +1659,8 @@ L_ret: ;
 
 static int64_t Arrow_Pow256 (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.Pow256"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1705,13 +1678,10 @@ static int64_t Arrow_Pow256 (int64_t k, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = p;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1764,10 +1734,8 @@ L_ret: ;
 
 static int64_t Arrow_Pad8 (int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.Pad8"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1777,72 +1745,55 @@ static int64_t Arrow_Pad8 (int64_t n, m9_state *err)
     r = m9v;
   }
   if ((r == INT64_C(0))) {
-    err->res = m9res;
     m9ret = n;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_sub_i64 (m9_add_i64 (n, INT64_C(8), err), r, err);
   if (err->exc) { m9ln = 327; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Arrow_Width (int64_t ty, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.Width"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if ((ty == Arrow_TyI8)) {
-    err->res = m9res;
     m9ret = INT64_C(1);
     goto L_ret;
   }
   if ((ty == Arrow_TyI16)) {
-    err->res = m9res;
     m9ret = INT64_C(2);
     goto L_ret;
   }
   if (((ty == Arrow_TyI32) || (ty == Arrow_TyF32))) {
-    err->res = m9res;
     m9ret = INT64_C(4);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = INT64_C(8);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Arrow_Used (Arrow_Fb *f, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.Used"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = m9_sub_i64 (((*f).b).len, (*f).head, err);
   if (err->exc) { m9ln = 342; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2303,35 +2254,27 @@ L_ret: ;
 
 static int64_t Arrow_TypeTag (int64_t ty, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.TypeTag"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (((ty == Arrow_TyF32) || (ty == Arrow_TyF64))) {
-    err->res = m9res;
     m9ret = INT64_C(3);
     goto L_ret;
   }
   if ((ty == Arrow_TyStr)) {
-    err->res = m9res;
     m9ret = INT64_C(5);
     goto L_ret;
   }
   if ((ty == Arrow_TyTsNs)) {
-    err->res = m9res;
     m9ret = INT64_C(10);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = INT64_C(2);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2859,10 +2802,8 @@ L_ret: ;
 
 static int64_t Arrow_MetaBytes (Arrow_Table * t, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.MetaBytes"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2879,22 +2820,17 @@ static int64_t Arrow_MetaBytes (Arrow_Table * t, m9_state *err)
     }
     m = mm->next;
   }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Arrow_NameBytes (Arrow_Table * t, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.NameBytes"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2911,13 +2847,10 @@ static int64_t Arrow_NameBytes (Arrow_Table * t, m9_state *err)
     }
     c = cc->next;
   }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2946,10 +2879,8 @@ L_ret: ;
 
 static int64_t Arrow_NBuf (Arrow_Table * t, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.NBuf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2973,13 +2904,10 @@ static int64_t Arrow_NBuf (Arrow_Table * t, m9_state *err)
     }
     c = cc->next;
   }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3466,10 +3394,8 @@ L_ret: ;
 
 static int64_t Arrow_FbField (m9_sl_BYTE m, int64_t tbl, int64_t id, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.FbField"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -3487,7 +3413,6 @@ static int64_t Arrow_FbField (m9_sl_BYTE m, int64_t tbl, int64_t id, m9_state *e
   bool m9t1 = (m9_add_i64 (m9_add_i64 (INT64_C(4), m9_mul_i64 (INT64_C(2), id, err), err), INT64_C(2), err) > vsize);
   if (err->exc) { m9ln = 1144; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 1144; goto L_ret; };
     goto L_ret;
@@ -3500,48 +3425,37 @@ static int64_t Arrow_FbField (m9_sl_BYTE m, int64_t tbl, int64_t id, m9_state *e
   }
   }
   if ((o == INT64_C(0))) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 1146; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_add_i64 (tbl, o, err);
   if (err->exc) { m9ln = 1147; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Arrow_FbRef (m9_sl_BYTE m, int64_t at, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.FbRef"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = m9_add_i64 (at, Arrow_GetLE (m, at, INT64_C(4), false, err), err);
   if (err->exc) { m9ln = 1153; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Arrow_FbInt (m9_sl_BYTE m, int64_t tbl, int64_t id, int64_t k, bool signed_, int64_t dflt, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.FbInt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -3551,18 +3465,14 @@ static int64_t Arrow_FbInt (m9_sl_BYTE m, int64_t tbl, int64_t id, int64_t k, bo
     at = m9v;
   }
   if ((at < INT64_C(0))) {
-    err->res = m9res;
     m9ret = dflt;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Arrow_GetLE (m, at, k, signed_, err);
   if (err->exc) { m9ln = 1163; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3608,10 +3518,8 @@ L_ret: ;
 
 static int64_t Arrow_FbVec (m9_sl_BYTE m, int64_t tbl, int64_t id, int64_t *n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.FbVec"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -3622,7 +3530,6 @@ static int64_t Arrow_FbVec (m9_sl_BYTE m, int64_t tbl, int64_t id, int64_t *n, m
     at = m9v;
   }
   if ((at < INT64_C(0))) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 1186; goto L_ret; };
     goto L_ret;
@@ -3635,14 +3542,11 @@ static int64_t Arrow_FbVec (m9_sl_BYTE m, int64_t tbl, int64_t id, int64_t *n, m
     if (err->exc) { m9ln = 1188; goto L_ret; };
     (*n) = m9v;
   }
-  err->res = m9res;
   m9ret = m9_add_i64 (at, INT64_C(4), err);
   if (err->exc) { m9ln = 1189; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3779,14 +3683,11 @@ L_ret: ;
 
 static int64_t Arrow_Header (m9_sl_BYTE meta, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.Header"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   { __typeof__(Arrow_GetLE (meta, INT64_C(0), INT64_C(4), false, err)) m9a48 = Arrow_GetLE (meta, INT64_C(0), INT64_C(4), false, err);
     if (err->exc) { m9ln = 1232; goto L_ret; };
   { __typeof__(Arrow_FbField (meta, m9a48, INT64_C(2), err)) m9a49 = Arrow_FbField (meta, m9a48, INT64_C(2), err);
@@ -3798,8 +3699,6 @@ static int64_t Arrow_Header (m9_sl_BYTE meta, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4076,40 +3975,31 @@ L_ret: ;
 
 static int64_t Arrow_IntWidth (int64_t ty, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Arrow.IntWidth"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if ((ty == Arrow_TyI8)) {
-    err->res = m9res;
     m9ret = INT64_C(1);
     goto L_ret;
   }
   if ((ty == Arrow_TyI16)) {
-    err->res = m9res;
     m9ret = INT64_C(2);
     goto L_ret;
   }
   if ((ty == Arrow_TyI32)) {
-    err->res = m9res;
     m9ret = INT64_C(4);
     goto L_ret;
   }
   if (((ty == Arrow_TyI64) || (ty == Arrow_TyTsNs))) {
-    err->res = m9res;
     m9ret = INT64_C(8);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = INT64_C(0);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

@@ -1,0 +1,68 @@
+MODULE FrameFree ;
+
+(* framefree holds the frame elision of 2026-12-23 to what it must
+   keep.  A procedure that can put nothing in its frame arena has none
+   (Gen.FrameFree), and what it would allocate goes to its caller's
+   arena instead.  So a procedure that does allocate must keep its
+   frame: Build makes a string in a statement of its own and answers a
+   scalar, and the loop in Run calls it n times.  With its frame, every
+   string dies with its call and the pools held at the end do not grow
+   with n.  Named does the same by a call that answers a string.  Without it, the strings pile up in Run's arena.  Quiet,
+   with nothing to allocate, is the frame-free kind; it runs in the same
+   loop.
+
+   Usage: framefree N.  It prints `pool-kb K' and `sum S'. *)
+
+IMPORT Io ;
+IMPORT Fmt ;
+IMPORT System ;
+IMPORT Text ;
+
+PROCEDURE Build (k: I64) : I64 =
+VAR s : STR ;
+BEGIN
+  s := 'row ' + Fmt.I64Str (k) + ' of the loop, long enough to fill a block soon' ;
+  RETURN Text.BLen (s)
+END Build ;
+
+(* Named makes its string by a call that answers one, with no `+'. *)
+PROCEDURE Named (k: I64) : I64 =
+VAR s : STR ;
+BEGIN
+  s := Fmt.I64Str (k * 1000003) ;
+  RETURN Text.BLen (s)
+END Named ;
+
+PROCEDURE Quiet (a, b: I64) : I64 =
+BEGIN
+  IF a > b THEN RETURN a END ;
+  RETURN b
+END Quiet ;
+
+PROCEDURE Run (n: I64) RAISES ValueRange =
+VAR
+  i, sum : I64 ;
+BEGIN
+  sum := 0 ;
+  FOR i := 1 TO n DO
+    sum := sum + Build (i) + Named (i) + Quiet (i, 3)
+  END ;
+  Io.Write ('pool-kb ') ;
+  Io.WriteI64 (System.PoolBytes () DIV 1024) ;
+  Io.WriteLine ('') ;
+  Io.Write ('sum ') ;
+  Io.WriteI64 (sum) ;
+  Io.WriteLine ('')
+END Run ;
+
+VAR
+  pool : POOL ;
+
+BEGIN
+  BEGIN
+    Run (Io.ParseI64 (Io.Arg (pool, 1)))
+  EXCEPT
+  | ValueRange : Io.ErrLine ('value range') ; Io.Halt (1)
+  | IndexError : Io.ErrLine ('index') ; Io.Halt (1)
+  END
+END FrameFree.

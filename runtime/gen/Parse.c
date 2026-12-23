@@ -276,15 +276,12 @@ L_ret: ;
 
 static bool Parse_InStops (int64_t sid, int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parse.InStops"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if ((k == Parse_TkEND)) {
-    err->res = m9res;
     m9ret = (sid != Parse_SRParen);
     goto L_ret;
   }
@@ -292,132 +289,102 @@ static bool Parse_InStops (int64_t sid, int64_t k, m9_state *err)
   switch (m9t1) {
   case INT64_C(0):
   {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } break;
   case INT64_C(1):
   {
-    err->res = m9res;
     m9ret = ((k == Parse_TkEXCEPT) || (k == Parse_TkFINALLY));
     goto L_ret;
   } break;
   case INT64_C(2):
   {
-    err->res = m9res;
     m9ret = ((k == Parse_TkELSIF) || (k == Parse_TkELSE));
     goto L_ret;
   } break;
   case INT64_C(3):
   {
-    err->res = m9res;
     m9ret = ((k == Parse_TkBar) || (k == Parse_TkFINALLY));
     goto L_ret;
   } break;
   case INT64_C(4):
   {
-    err->res = m9res;
     m9ret = ((k == Parse_TkBar) || (k == Parse_TkELSE));
     goto L_ret;
   } break;
   case INT64_C(5):
   {
-    err->res = m9res;
     m9ret = (k == Parse_TkRParen);
     goto L_ret;
   } break;
   case INT64_C(6):
   {
-    err->res = m9res;
     m9ret = (k == Parse_TkBar);
     goto L_ret;
   } break;
   default: {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } break;
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Parse_IsDeclStart (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parse.IsDeclStart"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((((k == Parse_TkCONST) || (k == Parse_TkTYPE)) || (k == Parse_TkVAR)) || (k == Parse_TkEXCEPTION)) || (k == Parse_TkPROCEDURE));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Parse_IsRelOp (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parse.IsRelOp"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((k >= Parse_TkEq) && (k <= Parse_TkGe));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Parse_IsAddOp (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parse.IsAddOp"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((k == Parse_TkPlus) || (k == Parse_TkMinus)) || (k == Parse_TkPlusW)) || (k == Parse_TkMinusW));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Parse_IsMulOp (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parse.IsMulOp"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((((k == Parse_TkStar) || (k == Parse_TkSlash)) || (k == Parse_TkStarW)) || (k == Parse_TkDIV)) || (k == Parse_TkMOD));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1966,20 +1933,15 @@ L_ret: ;
 
 static bool Parse_Closes (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parse.Closes"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((((((((((((((k == Parse_TkSemi) || (k == Parse_TkEND)) || (k == Parse_TkELSE)) || (k == Parse_TkELSIF)) || (k == Parse_TkTHEN)) || (k == Parse_TkDO)) || (k == Parse_TkOF)) || (k == Parse_TkRParen)) || (k == Parse_TkRBrack)) || (k == Parse_TkComma)) || (k == Parse_TkBar)) || (k == Parse_TkEXCEPT)) || (k == Parse_TkFINALLY)) || (k == Parse_TkTO)) || (k == Parse_TkBY)) || (k == Parse_TkEOF));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3866,20 +3828,15 @@ L_ret: ;
 
 static bool Parse_IsStmtEndK (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parse.IsStmtEndK"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((((((k == Parse_TkSemi) || (k == Parse_TkEND)) || (k == Parse_TkELSE)) || (k == Parse_TkELSIF)) || (k == Parse_TkEXCEPT)) || (k == Parse_TkFINALLY)) || (k == Parse_TkBar)) || (k == Parse_TkEOF));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

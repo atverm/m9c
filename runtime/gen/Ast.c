@@ -635,26 +635,20 @@ L_ret: ;
 
 bool Ast_NoWritesAt (int64_t id, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Ast.NoWritesAt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if (((id >= INT64_C(0)) && (id < (Ast__nows).len))) {
-    err->res = m9res;
     m9ret = (*(bool *) m9_at (Ast__nows.p, id, Ast__nows.len, sizeof (bool), err));
     if (err->exc) { m9ln = 403; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -715,26 +709,20 @@ L_ret: ;
 
 bool Ast_ReadsOnlyAt (int64_t id, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Ast.ReadsOnlyAt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if (((id >= INT64_C(0)) && (id < (Ast__rdos).len))) {
-    err->res = m9res;
     m9ret = (*(bool *) m9_at (Ast__rdos.p, id, Ast__rdos.len, sizeof (bool), err));
     if (err->exc) { m9ln = 425; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1292,10 +1280,8 @@ L_ret: ;
 
 static bool Ast_Declares (Ast_Node * k, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Ast.Declares"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1306,7 +1292,6 @@ static bool Ast_Declares (Ast_Node * k, m9_sl_UTF8 name, m9_state *err)
       bool m9t1 = Text_EqUtf (n->au, name, err);
       if (err->exc) { m9ln = 632; goto L_ret; };
       if (m9t1) {
-        err->res = m9res;
         m9ret = true;
         goto L_ret;
       }
@@ -1322,7 +1307,6 @@ static bool Ast_Declares (Ast_Node * k, m9_sl_UTF8 name, m9_state *err)
       bool m9t3 = Ast_Declares (m9a11, name, err);
       if (err->exc) { m9ln = 635; goto L_ret; };
       if (m9t3) {
-        err->res = m9res;
         m9ret = true;
         goto L_ret;
       } }
@@ -1330,47 +1314,36 @@ static bool Ast_Declares (Ast_Node * k, m9_sl_UTF8 name, m9_state *err)
       i += 1;
     } }
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Ast_Renamed (Ast_Node * n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Ast.Renamed"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if ((n->kind == Ast_NQualident)) {
-    err->res = m9res;
     m9ret = (Text_BLen (n->bu, err) == INT64_C(0));
     if (err->exc) { m9ln = 645; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = ((((((n->kind == Ast_NIdent) || (n->kind == Ast_NIsSome)) || (n->kind == Ast_NConstDecl)) || (n->kind == Ast_NTypeDecl)) || (n->kind == Ast_NDesignator)) || (n->kind == Ast_NFor));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Ast_Blocked (Ast_Node * k, m9_sl_UTF8 name, bool fenced, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Ast.Blocked"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1385,7 +1358,6 @@ static bool Ast_Blocked (Ast_Node * k, m9_sl_UTF8 name, bool fenced, m9_state *e
         bool m9t2 = (fenced || (!Ast_Renamed (n, err)));
         if (err->exc) { m9ln = 664; goto L_ret; };
         if (m9t2) {
-          err->res = m9res;
           m9ret = true;
           goto L_ret;
         }
@@ -1403,7 +1375,6 @@ static bool Ast_Blocked (Ast_Node * k, m9_sl_UTF8 name, bool fenced, m9_state *e
       bool m9t4 = Ast_Blocked (m9a12, name, f, err);
       if (err->exc) { m9ln = 670; goto L_ret; };
       if (m9t4) {
-        err->res = m9res;
         m9ret = true;
         goto L_ret;
       } }
@@ -1411,13 +1382,10 @@ static bool Ast_Blocked (Ast_Node * k, m9_sl_UTF8 name, bool fenced, m9_state *e
       i += 1;
     } }
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

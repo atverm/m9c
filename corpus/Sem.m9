@@ -6424,15 +6424,92 @@ BEGIN
   RETURN UtfTy
 END HoleType ;
 
+(* ValueType says whether a value of type t owns nothing: it holds no
+   PTR, SHARED, OPT, procedure, monitor or pool anywhere inside, so a
+   copy of it is a copy and no ownership rule has an element to
+   follow.  Strings, slices and grids in it are views, as a string
+   element of a slice in brackets is (par 2.2.5).  om is the module
+   that wrote t, where its bare names resolve. *)
+PROCEDURE ValueType (t: Ast.Kid ; RO om: UTF ; depth: I64) : BOOL =
+VAR
+  r : Ast.Kid ;
+  i, j : I64 ;
+  ok : BOOL ;
+  saved, inMod : UTF ;
+BEGIN
+  IF depth > 16 THEN RETURN FALSE END ;
+  (* A builtin, and the UTF type's own element, resolve to no node. *)
+  IF t IS SOME q THEN
+    IF q.kind = Ast.NQualident AND Text.BLen (q.bu) = 0 THEN
+      IF IsBuiltinTy (q.au) OR Text.Eq (q.au, '<u8>') THEN RETURN TRUE END
+    END
+  END ;
+  saved := canonCtx ;
+  canonCtx := Text.Keep (pool, om) ;
+  r := ResolveType (t) ;
+  inMod := ResolvedMod () ;
+  canonCtx := saved ;
+  IF Text.BLen (inMod) = 0 THEN inMod := om END ;
+  IF r IS SOME n THEN
+    CASE n.kind OF
+    | Ast.NQualident :
+        RETURN NOT Text.Eq (n.au, 'POOL')
+    | Ast.NEnumType : RETURN TRUE
+    | Ast.NSliceType, Ast.NGridType :
+        RETURN ValueType (n.kids[0], inMod, depth + 1)
+    | Ast.NArrayType :
+        RETURN ValueType (n.kids[1], inMod, depth + 1)
+    | Ast.NRecordType :
+        IF n.kids[1] IS SOME fs THEN
+          FOR i := 0 TO fs.nkids - 1 DO
+            IF fs.kids[i] IS SOME g THEN
+              IF NOT ValueType (g.kids[1], inMod, depth + 1) THEN RETURN FALSE END
+            END
+          END
+        END ;
+        RETURN TRUE
+    | Ast.NCaseRecordType :
+        ok := TRUE ;
+        FOR i := 0 TO n.nkids - 1 DO
+          IF n.kids[i] IS SOME v THEN
+            IF v.kids[0] IS SOME vfs THEN
+              FOR j := 0 TO vfs.nkids - 1 DO
+                IF vfs.kids[j] IS SOME fg THEN
+                  IF NOT ValueType (fg.kids[1], inMod, depth + 1) THEN ok := FALSE END
+                END
+              END
+            END
+          END
+        END ;
+        RETURN ok
+    ELSE
+      RETURN FALSE
+    END
+  END ;
+  RETURN FALSE
+END ValueType ;
+
 (* SliceLitType types [e1, ..., en] written as a call's argument (par
    2.2.5).  It is a SLICE OF T in the frame.  T is the type of the
    first element that is not a numeric literal.  Numeric literals
    alone make I64, or F64 when the first is a real.  Every element
    must fit T as a value assigned to a T does.  So a literal adapts
-   and nothing else converts.  T is a builtin type or a string: the
-   generator names those slices without a declaration.  The parser
+   and nothing else converts.  T is a builtin type, a string, or a
+   RECORD that owns nothing (ValueRecordTy).  The parser
    holds the position: it reads the brackets only as a whole
    argument. *)
+(* ValueRecordTy says whether the canonical type t names a RECORD
+   that owns nothing (ValueType). *)
+PROCEDURE ValueRecordTy (RO t: UTF) : BOOL =
+VAR
+  om, canon : UTF ;
+BEGIN
+  IF RecordNamed (t, om, canon) IS SOME r THEN
+    RETURN ValueType (SOME (r), om, 0)
+  END ;
+  RETURN FALSE
+END ValueRecordTy ;
+
 PROCEDURE SliceLitType (KEPT e: PTR Ast.Node ; RO ctx: UTF) : UTF =
 VAR
   i : I64 ;
@@ -6456,8 +6533,12 @@ BEGIN
     ELSE RETURN ''
     END
   END ;
-  IF NOT (IsBuiltinTy (t) OR Text.Eq (t, UtfTy) OR Text.Eq (t, 'SLICE OF CHAR')) THEN
-    ErrN (e, ctx, S3 ('a slice written in brackets holds strings, numbers, characters or booleans, not ',
+  (* A RECORD that owns nothing is a value, as a string is
+     (2026-12-23, for Frame.Where's conditions).  A record holding a
+     pointer is filled from NEW, where each element has a name. *)
+  IF NOT (IsBuiltinTy (t) OR Text.Eq (t, UtfTy) OR Text.Eq (t, 'SLICE OF CHAR') OR
+          ValueRecordTy (t)) THEN
+    ErrN (e, ctx, S3 ('a slice written in brackets holds strings, numbers, characters, booleans or records that hold no pointer, not ',
       TyName (t), ': fill a slice from NEW for any other element (par 2.2.5)')) ;
     RETURN ''
   END ;

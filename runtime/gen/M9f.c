@@ -656,10 +656,8 @@ L_ret: ;
 
 void M9f_Where (M9f_Result * r, int64_t line, int64_t col, int64_t *lf, int64_t *cf, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.Where"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t lo = 0; (void) lo;
@@ -707,17 +705,13 @@ void M9f_Where (M9f_Result * r, int64_t line, int64_t col, int64_t *lf, int64_t 
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 bool M9f_AfterBreak (M9f_Result * r, int64_t line, int64_t col, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.AfterBreak"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -747,18 +741,14 @@ bool M9f_AfterBreak (M9f_Result * r, int64_t line, int64_t col, m9_state *err)
     }
   }
   if ((lo == INT64_C(0))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (*(M9f_Place *) m9_at (r->map.p, m9_sub_i64 (lo, INT64_C(1), err), r->map.len, sizeof (M9f_Place), err)).semi;
   if (err->exc) { m9ln = 905; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -945,121 +935,92 @@ L_ret: ;
 
 static bool M9f_IsLetter (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.IsLetter"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((((c >= 97u) && (c <= 122u))) || (((c >= 65u) && (c <= 90u)))) || (c == 95u));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool M9f_IsDigit (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.IsDigit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((c >= 48u) && (c <= 57u));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool M9f_IsWord (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.IsWord"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((M9f_IsLetter (c, err) || M9f_IsDigit (c, err)) || (c == 128u));
   if (err->exc) { m9ln = 184; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static uint32_t M9f_At (m9_sl_UTF8 s, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.At"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   uint32_t m9ret = 0;
   bool m9t1 = ((i < INT64_C(0)) || (i >= Text_BLen (s, err)));
   if (err->exc) { m9ln = 192; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = 0u;
     goto L_ret;
   }
   bool m9t2 = ((int64_t)(Text_BAt (s, i, err)) >= INT64_C(128));
   if (err->exc) { m9ln = 193; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = 128u;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Text_BChar (s, i, err);
   if (err->exc) { m9ln = 194; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool M9f_IsBlank (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.IsBlank"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((c == 32u) || (c == 9u)) || (c == 10u)) || (c == 13u));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void M9f_Bump (m9_sl_UTF8 s, M9f_Scanner *sc, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.Bump"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t b = 0; (void) b;
@@ -1086,8 +1047,6 @@ static void M9f_Bump (m9_sl_UTF8 s, M9f_Scanner *sc, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -1393,10 +1352,8 @@ L_ret: ;
 
 static int64_t M9f_NextCode (M9f_Toks *ts, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.NextCode"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1414,22 +1371,17 @@ static int64_t M9f_NextCode (M9f_Toks *ts, int64_t i, m9_state *err)
       j = m9v;
     }
   }
-  err->res = m9res;
   m9ret = j;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool M9f_LineFinal (M9f_Toks *ts, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.LineFinal"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1438,14 +1390,11 @@ static bool M9f_LineFinal (M9f_Toks *ts, int64_t i, m9_state *err)
     if (err->exc) { m9ln = 353; goto L_ret; };
     j = m9v;
   }
-  err->res = m9res;
   m9ret = (((*(M9f_Tok *) m9_at ((*ts).t.p, j, (*ts).t.len, sizeof (M9f_Tok), err)).kind == M9f_TEof) || ((*(M9f_Tok *) m9_at ((*ts).t.p, j, (*ts).t.len, sizeof (M9f_Tok), err)).line > (*(M9f_Tok *) m9_at ((*ts).t.p, i, (*ts).t.len, sizeof (M9f_Tok), err)).line));
   if (err->exc) { m9ln = 354; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1512,60 +1461,46 @@ L_ret: ;
 
 static int64_t M9f_Top (M9f_Ctx *cx, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.Top"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (((*cx).sp == INT64_C(0))) {
-    err->res = m9res;
     m9ret = INT64_C(0);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (*(M9f_Frame *) m9_at ((*cx).st.p, m9_sub_i64 ((*cx).sp, INT64_C(1), err), (*cx).st.len, sizeof (M9f_Frame), err)).kind;
   if (err->exc) { m9ln = 382; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool M9f_Awaiting (M9f_Ctx *cx, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.Awaiting"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if (((*cx).sp == INT64_C(0))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (*(M9f_Frame *) m9_at ((*cx).st.p, m9_sub_i64 ((*cx).sp, INT64_C(1), err), (*cx).st.len, sizeof (M9f_Frame), err)).await;
   if (err->exc) { m9ln = 388; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool M9f_InStmt (M9f_Ctx *cx, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.InStmt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1575,18 +1510,14 @@ static bool M9f_InStmt (M9f_Ctx *cx, m9_state *err)
     k = m9v;
   }
   if (((k == M9f_FModule) || (k == M9f_FProc))) {
-    err->res = m9res;
     m9ret = (*(M9f_Frame *) m9_at ((*cx).st.p, m9_sub_i64 ((*cx).sp, INT64_C(1), err), (*cx).st.len, sizeof (M9f_Frame), err)).body;
     if (err->exc) { m9ln = 397; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = ((k != INT64_C(0)) && (k != M9f_FRecord));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1831,10 +1762,8 @@ L_ret: ;
 
 static bool M9f_CanEnd (int64_t kind, m9_sl_UTF8 w, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.CanEnd"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1845,98 +1774,78 @@ static bool M9f_CanEnd (int64_t kind, m9_sl_UTF8 w, m9_state *err)
     bool m9t2 = Lex_IsKeyword (w, err);
     if (err->exc) { m9ln = 491; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = (Text_IndexOfUtf (((m9_sl_m9_sl_UTF8){ ((*Enders)).v, INT64_C(8) }), w, err) >= INT64_C(0));
       if (err->exc) { m9ln = 491; goto L_ret; };
       goto L_ret;
     }
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   } break;
   case INT64_C(2):
   case INT64_C(3):
   {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   } break;
   case INT64_C(4):
   {
-    err->res = m9res;
     m9ret = ((Text_EqUtf (w, ((m9_sl_UTF8){ (uint8_t *) m9s61, 1 }), err) || Text_EqUtf (w, ((m9_sl_UTF8){ (uint8_t *) m9s62, 1 }), err)) || Text_EqUtf (w, ((m9_sl_UTF8){ (uint8_t *) m9s63, 1 }), err));
     if (err->exc) { m9ln = 494; goto L_ret; };
     goto L_ret;
   } break;
   default: {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } break;
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool M9f_CanStart (int64_t kind, m9_sl_UTF8 w, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.CanStart"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   bool m9t1 = ((kind != M9f_TIdent) || (Text_BLen (w, err) == INT64_C(0)));
   if (err->exc) { m9ln = 501; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   bool m9t2 = Lex_IsKeyword (w, err);
   if (err->exc) { m9ln = 502; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = (Text_IndexOfUtf (((m9_sl_m9_sl_UTF8){ ((*Starters)).v, INT64_C(27) }), w, err) >= INT64_C(0));
     if (err->exc) { m9ln = 502; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool M9f_NeedSemi (M9f_Ctx *cx, int64_t pk, m9_sl_UTF8 p, int64_t qk, m9_sl_UTF8 q, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "M9f.NeedSemi"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if (((*cx).depth > INT64_C(0))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (M9f_CanEnd (pk, p, err) && M9f_CanStart (qk, q, err));
   if (err->exc) { m9ln = 512; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

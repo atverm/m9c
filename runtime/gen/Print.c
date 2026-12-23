@@ -921,17 +921,14 @@ L_ret: ;
 
 static bool Print_InterpQuoted (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Print.InterpQuoted"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   { Ast_Node * n = k;
   if (n != NULL) {
     if ((n->kind == Ast_NString)) {
-      err->res = m9res;
       m9ret = (Text_FindCharUtf (n->au, 39u, err) >= INT64_C(0));
       if (err->exc) { m9ln = 132; goto L_ret; };
       goto L_ret;
@@ -939,7 +936,6 @@ static bool Print_InterpQuoted (Ast_Node * k, m9_state *err)
     bool m9t1 = ((n->kind == Ast_NBin) && Text_EqUtf (n->bu, ((m9_sl_UTF8){ (uint8_t *) m9s26, 1 }), err));
     if (err->exc) { m9ln = 133; goto L_ret; };
     if (m9t1) {
-      err->res = m9res;
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a19 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 134; goto L_ret; };
       m9ret = ({ bool m9t2 = Print_InterpQuoted (m9a19, err); if (!m9t2) { { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err))) m9a20 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(1), n->kids.len, sizeof (Ast_Node *), err));   if (err->exc) { m9ln = 134; goto L_ret; }; m9t2 = (Print_InterpQuoted (m9a20, err)); } } m9t2; });
@@ -948,13 +944,10 @@ static bool Print_InterpQuoted (Ast_Node * k, m9_state *err)
       goto L_ret;
     }
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2714,26 +2707,20 @@ L_ret: ;
 
 static bool Print_IsAggregate (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Print.IsAggregate"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   { Ast_Node * n = k;
   if (n != NULL) {
-    err->res = m9res;
     m9ret = (n->kind == Ast_NAggregate);
     goto L_ret;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

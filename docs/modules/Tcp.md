@@ -25,8 +25,10 @@ speaks MQTT over TLS to WMO's global brokers).  ServeTls gives the
 process its certificate and key, once.  StartTls runs the server's
 handshake on a connection Accept answered, and Read, ReadFull,
 Write, SetReadLimit and Close then go through TLS
-(runtime/tlsshim.c), the same calls as on a plain connection.  The
-client's TLS is Http's.
+(runtime/tlsshim.c), the same calls as on a plain connection.  A
+client speaks TLS through ConnectTls (2026-12-23, for MQTT bridges
+and a gateway's upstream), which verifies the server's certificate
+and name as Http does.
 
 TcpTest holds the calls that need no peer.  runtime/test/tcp.sh
 holds the rest against Python's socket module, the peer M9 did not
@@ -147,6 +149,17 @@ answered, within ms (0 or less: no limit), after ServeTls.  The
 connection's reads and writes then go through TLS.  A handshake
 that fails or runs out of time closes c and raises Error.
 
+### ConnectTls (RO host: STR ; port: I64 ; ms: I64) : Conn RAISES Error, ValueRange
+
+ConnectTls connects as Connect does and runs the client's TLS
+handshake.  The connection and the handshake each end within ms
+(0 or less: the system's limit for the connection, none for the
+handshake).  The server's certificate
+must chain to a trusted root (the system's, or $SSL_CERT_FILE)
+and name host.  The connection's reads and writes then go through
+TLS.  Error says the connection failed, the time ran out, or the
+server was not verified.
+
 ### IsTls (RO c: Conn) : BOOL
 
 IsTls answers whether c speaks TLS.
@@ -212,6 +225,12 @@ identity was given already.
 ### TlsAccept (fd: C.Int ; ms: C.SSizeT) : C.Int [REENTRANT]
 
 TlsAccept answers the handle, or -1 with fd still the caller's.
+
+### TlsWrapMs (fd: C.Int ; host: C.ConstPtr ; ms: C.SSizeT) : C.Int [REENTRANT]
+
+TlsWrapMs runs the client's handshake on fd within ms and answers
+the handle, -2 when ms ran out, or -1; on both fd is still the
+caller's.
 
 ### TlsReadTo (h: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT [REENTRANT]
 

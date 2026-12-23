@@ -167,11 +167,13 @@ would leave
 .I Mid
 holding code compiled against the old
 .IR Base .
-Since the closure is walked deepest first, everything that could
-depend on a rebuilt module comes after it, and rebuilding the
-remainder is enough. This is deliberately conservative: a later
-module that does not in fact depend on the changed one is rebuilt
-anyway, which costs a compile and cannot be wrong.
+So a module is rebuilt when one of its own imports was rebuilt in
+this run, or holds an object newer than its own. The closure is
+walked deepest first, so the imports of a module are settled before
+it, and the rule reaches every module that imports the changed one,
+directly or through others. A module that does not import it is left
+alone. Inside an import cycle every module after the first rebuilt
+one is rebuilt, as before.
 .IP
 .B m9c
 has always known which modules it needs \(em it resolves, reads and
@@ -193,6 +195,21 @@ The staleness test is one second's resolution, which is the
 resolution the filesystem records. A build that rewrites a source and
 recompiles it inside the same second is a build whose inputs nobody
 could have read either.
+.TP
+.B \-\-dev
+Compile with no optimisation and no link\(hytime optimisation, for
+the loop of editing and building again. With
+.BR \-\-make ,
+the dependencies are built the same way, and an object built in the
+other mode is rebuilt: a file
+.IB NAME .o.dev
+beside the object says it was built by
+.BR \-\-dev .
+The link takes the runtime as objects compiled once into the cache
+that
+.B \-\-run
+uses, rather than compiling its sources every time.
+Never for a benchmark or a deploy: the program runs slower.
 .TP
 .BI \-\-run " FILE.m9 \fR[\fIarg\fR ...]"
 Build

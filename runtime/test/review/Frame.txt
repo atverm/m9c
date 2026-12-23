@@ -1,12 +1,12 @@
-REVIEW Frame -- 103 procedures with a body, 65 of them functions; 56 headings in a DEFINITION
+REVIEW Frame -- 136 procedures with a body, 98 of them functions; 80 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              65
-  assignments                                   614
-  arguments                                    1237
-  RETURN values                                  85
-  operands of a comparison or an operator       409
-  CASE labels                                     0
+  functions answering on every path              98
+  assignments                                   680
+  arguments                                    1376
+  RETURN values                                 127
+  operands of a comparison or an operator       447
+  CASE labels                                     5
   THREAD arguments                                0
   CASE over variants, proved total               36
 
@@ -20,9 +20,9 @@ STYLE -- docs/style.md; slow to review, read each
 
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
-  local pools                                     5   WriteCsv.pool, Filter.scratch, OrderBy.scratch, Groups.scratch, JoinOn.scratch
-  pool parameters                                49   New, Blank, Copy, AddF64, AddF32, AddI64, +43 more
-  KEPT parameters                                27   AddF64, AddF32, AddI64, AddI32, AddI16, AddBytes, +18 more
+  local pools                                     6   WriteCsv.pool, Filter.scratch, OrderBy.scratch, Groups.scratch, JoinOn.scratch, Mask.scratch
+  pool parameters                                54   New, Blank, Copy, AddF64, AddF32, AddI64, +48 more
+  KEPT parameters                                32   AddF64, AddF32, AddI64, AddI32, AddI16, AddBytes, +23 more
   HEAP named                                      0
   NEW (OWN, T)                                    0
   DISPOSE                                         0
@@ -43,11 +43,11 @@ TRUSTED -- outside what the checker can see
     of them filling a descriptor ([FRESH])        0
 
 COUNTED -- how much there was to check
-  CASE statements                                36
-  RAISE statements                              155
+  CASE statements                                37
+  RAISE statements                              160
   handlers                                       24
-  NEW in the frame                               20
-  NEW in a named pool                           109
+  NEW in the frame                               29
+  NEW in a named pool                           111
   calls of a STR form with a UTF twin             0
   STR subscripts, writes and LEN                  0
   uses of a deprecated name                       0

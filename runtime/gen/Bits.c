@@ -174,10 +174,8 @@ L_ret: ;
 
 static void Bits_Position (int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Bits.Position"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if (((n < INT64_C(0)) || (n > INT64_C(63)))) {
@@ -188,8 +186,6 @@ static void Bits_Position (int64_t n, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

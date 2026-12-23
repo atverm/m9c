@@ -320,10 +320,8 @@ L_ret: ;
 
 void Jobs_Close (Jobs_Board *b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Jobs.Close"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_mon_enter (&(*b).m9mon);
@@ -332,79 +330,62 @@ void Jobs_Close (Jobs_Board *b, m9_state *err)
   m9_mon_signal (&((*b)).m9mon);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*b).m9mon, err);
   m9_mon_leave (&(*b).m9mon);
-  m9_pool_free (&m9frame);
   return;
 }
 
 int64_t Jobs_Waiting (Jobs_Board *b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Jobs.Waiting"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   m9_mon_enter (&(*b).m9mon);
   if (m9_mon_poisoned (&(*b).m9mon)) { m9_raise (err, &m9_exc_Poisoned); goto L_ret; }
-  err->res = m9res;
   m9ret = (*b).n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*b).m9mon, err);
   m9_mon_leave (&(*b).m9mon);
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Jobs_Held (Jobs_Board *b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Jobs.Held"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   m9_mon_enter (&(*b).m9mon);
   if (m9_mon_poisoned (&(*b).m9mon)) { m9_raise (err, &m9_exc_Poisoned); goto L_ret; }
-  err->res = m9res;
   m9ret = (*b).nHeld;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*b).m9mon, err);
   m9_mon_leave (&(*b).m9mon);
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Jobs_GivenBack (Jobs_Board *b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Jobs.GivenBack"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   m9_mon_enter (&(*b).m9mon);
   if (m9_mon_poisoned (&(*b).m9mon)) { m9_raise (err, &m9_exc_Poisoned); goto L_ret; }
-  err->res = m9res;
   m9ret = (*b).back;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*b).m9mon, err);
   m9_mon_leave (&(*b).m9mon);
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

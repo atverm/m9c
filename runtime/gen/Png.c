@@ -25846,26 +25846,20 @@ L_ret: ;
 
 static int64_t Png_Weight (int64_t v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.Weight"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if ((v > INT64_C(127))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 (INT64_C(256), v, err);
     if (err->exc) { m9ln = 1871; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -26017,30 +26011,23 @@ L_ret: ;
 
 static int64_t Png_Get4 (m9_sl_BYTE b, int64_t at, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.Get4"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = m9_add_i64 (m9_mul_i64 ((m9_add_i64 (m9_mul_i64 ((m9_add_i64 (m9_mul_i64 ((int64_t)((*(uint8_t *) m9_at (b.p, at, b.len, sizeof (uint8_t), err))), INT64_C(256), err), (int64_t)((*(uint8_t *) m9_at (b.p, m9_add_i64 (at, INT64_C(1), err), b.len, sizeof (uint8_t), err))), err)), INT64_C(256), err), (int64_t)((*(uint8_t *) m9_at (b.p, m9_add_i64 (at, INT64_C(2), err), b.len, sizeof (uint8_t), err))), err)), INT64_C(256), err), (int64_t)((*(uint8_t *) m9_at (b.p, m9_add_i64 (at, INT64_C(3), err), b.len, sizeof (uint8_t), err))), err);
   if (err->exc) { m9ln = 1977; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Png_IsKind (m9_sl_BYTE b, int64_t at, m9_sl_UTF8 kind, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.IsKind"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -26052,29 +26039,23 @@ static bool Png_IsKind (m9_sl_BYTE b, int64_t at, m9_sl_UTF8 kind, m9_state *err
     bool m9t2 = ((int64_t)((*(uint8_t *) m9_at (b.p, m9_add_i64 (at, k, err), b.len, sizeof (uint8_t), err))) != (int64_t)(Text_BAt (kind, k, err)));
     if (err->exc) { m9ln = 1985; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t1to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Png_Paeth (int64_t a, int64_t b, int64_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.Paeth"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -26117,22 +26098,17 @@ static int64_t Png_Paeth (int64_t a, int64_t b, int64_t c, m9_state *err)
     }
   }
   if (((pa <= pb) && (pa <= pc))) {
-    err->res = m9res;
     m9ret = a;
     goto L_ret;
   }
   if ((pb <= pc)) {
-    err->res = m9res;
     m9ret = b;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = c;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -26301,39 +26277,29 @@ L_ret: ;
 
 static double Png_PX (Png_Canvas *c, double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.PX"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = ((*c).ox + (x * (*c).sc));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Png_PY (Png_Canvas *c, double y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.PY"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = ((*c).oy + (y * (*c).sc));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -28161,10 +28127,8 @@ L_ret: ;
 
 static int64_t Png_Glyph (int64_t code, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.Glyph"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -28174,7 +28138,6 @@ static int64_t Png_Glyph (int64_t code, m9_state *err)
   bool m9t1 = ((code >= Png_FontFirst) && (code < m9_add_i64 (Png_FontFirst, INT64_C(224), err)));
   if (err->exc) { m9ln = 2745; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = (*(int64_t *) m9_at ((*FontAt).v, m9_sub_i64 (code, Png_FontFirst, err), INT64_C(224), sizeof (int64_t), err));
     if (err->exc) { m9ln = 2746; goto L_ret; };
     goto L_ret;
@@ -28201,28 +28164,22 @@ static int64_t Png_Glyph (int64_t code, m9_state *err)
   bool m9t3 = ((lo < INT64_C(89)) && ((*(int64_t *) m9_at ((*FontMore).v, lo, INT64_C(89), sizeof (int64_t), err)) == code));
   if (err->exc) { m9ln = 2754; goto L_ret; };
   if (m9t3) {
-    err->res = m9res;
     m9ret = (*(int64_t *) m9_at ((*FontMoreAt).v, lo, INT64_C(89), sizeof (int64_t), err));
     if (err->exc) { m9ln = 2754; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 2755; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Png_GlyphOrAsk (int64_t code, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.GlyphOrAsk"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -28237,22 +28194,17 @@ static int64_t Png_GlyphOrAsk (int64_t code, m9_state *err)
       g = m9v;
     }
   }
-  err->res = m9res;
   m9ret = g;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Png_TextWidth (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.TextWidth"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -28267,13 +28219,10 @@ static int64_t Png_TextWidth (m9_sl_UTF8 s, m9_state *err)
       w = m9v;
     }
   } }
-  err->res = m9res;
   m9ret = w;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -28414,48 +28363,36 @@ L_ret: ;
 
 static bool Png_IsBlank (uint32_t ch, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.IsBlank"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((ch == 32u) || ((int64_t)(ch) == INT64_C(10))) || ((int64_t)(ch) == INT64_C(13))) || ((int64_t)(ch) == INT64_C(9)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Png_IsNameCh (uint32_t ch, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.IsNameCh"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((((((ch >= 97u) && (ch <= 122u))) || (((ch >= 65u) && (ch <= 90u)))) || (((ch >= 48u) && (ch <= 57u)))) || (ch == 45u)) || (ch == 58u)) || (ch == 95u));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Png_Same (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.Same"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -28463,7 +28400,6 @@ static bool Png_Same (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
   bool m9t1 = (Text_BLen (a, err) != Text_BLen (b, err));
   if (err->exc) { m9ln = 2852; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -28475,20 +28411,16 @@ static bool Png_Same (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
     bool m9t3 = (Text_BAt (a, i, err) != Text_BAt (b, i, err));
     if (err->exc) { m9ln = 2854; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -28753,10 +28685,8 @@ L_ret: ;
 
 static bool Png_Has (Png_Tag *tg, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.Has"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -28772,20 +28702,16 @@ static bool Png_Has (Png_Tag *tg, m9_sl_UTF8 name, m9_state *err)
     bool m9t2 = Png_Same (m9a87, name, err);
     if (err->exc) { m9ln = 2941; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -28831,10 +28757,8 @@ L_ret: ;
 
 static bool Png_Num (m9_sl_UTF8 s, int64_t *i, double *v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.Num"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -28860,7 +28784,6 @@ static bool Png_Num (m9_sl_UTF8 s, int64_t *i, double *v, m9_state *err)
     }
   }
   if (((*i) >= n)) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -28929,7 +28852,6 @@ static bool Png_Num (m9_sl_UTF8 s, int64_t *i, double *v, m9_state *err)
     }
   }
   if ((digits == INT64_C(0))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -28997,13 +28919,10 @@ static bool Png_Num (m9_sl_UTF8 s, int64_t *i, double *v, m9_state *err)
     f = (- f);
   }
   (*v) = f;
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -29052,39 +28971,31 @@ L_ret: ;
 
 static int64_t Png_HexDigit (uint32_t ch, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Png.HexDigit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (((ch >= 48u) && (ch <= 57u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(ch), INT64_C(48), err);
     if (err->exc) { m9ln = 3033; goto L_ret; };
     goto L_ret;
   }
   if (((ch >= 97u) && (ch <= 102u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(ch), INT64_C(87), err);
     if (err->exc) { m9ln = 3034; goto L_ret; };
     goto L_ret;
   }
   if (((ch >= 65u) && (ch <= 70u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(ch), INT64_C(55), err);
     if (err->exc) { m9ln = 3035; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 3036; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

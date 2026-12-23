@@ -388,20 +388,15 @@ L_ret: ;
 
 bool Proj_Same (Proj_Crs *a, Proj_Crs *b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.Same"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((((((*a).kind == (*b).kind) && ((*a).lam0 == (*b).lam0)) && ((*a).phi0 == (*b).phi0)) && ((*a).x0 == (*b).x0)) && ((*a).y0_ == (*b).y0_)) && ((*a).es == (*b).es));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -921,10 +916,8 @@ L_ret: ;
 
 bool Proj_Transform (Proj_Crs *from, Proj_Crs *to, double x, double y, double *tx, double *ty, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.Transform"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -935,7 +928,6 @@ bool Proj_Transform (Proj_Crs *from, Proj_Crs *to, double x, double y, double *t
   if (m9t1) {
     (*tx) = x;
     (*ty) = y;
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -944,7 +936,6 @@ bool Proj_Transform (Proj_Crs *from, Proj_Crs *to, double x, double y, double *t
   if (m9t2) {
     (*tx) = x;
     (*ty) = y;
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
@@ -953,18 +944,14 @@ bool Proj_Transform (Proj_Crs *from, Proj_Crs *to, double x, double y, double *t
   if (m9t3) {
     (*tx) = lon;
     (*ty) = lat;
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Proj_Fwd (to, lon, lat, tx, ty, err);
   if (err->exc) { m9ln = 542; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1078,10 +1065,8 @@ L_ret: ;
 
 static double Proj_Adjlon (double l, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.Adjlon"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1089,7 +1074,6 @@ static double Proj_Adjlon (double l, m9_state *err)
   bool m9t1 = (Math_Fabs (l, err) < (Proj_Pi + 1.0E-12));
   if (err->exc) { m9ln = 197; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = l;
     goto L_ret;
   }
@@ -1098,13 +1082,10 @@ static double Proj_Adjlon (double l, m9_state *err)
     if (err->exc) { m9ln = 199; goto L_ret; };
     x = m9v;
   }
-  err->res = m9res;
   m9ret = (x - Proj_Pi);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1221,17 +1202,14 @@ L_ret: ;
 
 static double Proj_Polyval (double x, m9_sl_F64 p, int64_t o, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.Polyval"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   double y = 0; (void) y;
   int64_t k = 0; (void) k;
   if ((n < INT64_C(0))) {
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
@@ -1251,22 +1229,17 @@ static double Proj_Polyval (double x, m9_sl_F64 p, int64_t o, int64_t n, m9_stat
       y = m9v;
     }
   }
-  err->res = m9res;
   m9ret = y;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Proj_Coeffs (double n, m9_sl_F64 table, m9_arr_12_double *apa, int64_t at, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.Coeffs"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double d = 0; (void) d;
@@ -1299,17 +1272,13 @@ static void Proj_Coeffs (double n, m9_sl_F64 table, m9_arr_12_double *apa, int64
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double Proj_Clenshaw (double s, double c, m9_arr_12_double *apa, int64_t at, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.Clenshaw"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1335,22 +1304,17 @@ static double Proj_Clenshaw (double s, double c, m9_arr_12_double *apa, int64_t 
     u1 = u0;
     u0 = t;
   }
-  err->res = m9res;
   m9ret = (((2.0 * s) * c) * u0);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Proj_Qfn (Proj_Crs *c, double sinphi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.Qfn"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1358,34 +1322,26 @@ static double Proj_Qfn (Proj_Crs *c, double sinphi, m9_state *err)
   double d = 0; (void) d;
   es = ((*c).e * sinphi);
   d = (1.0 - (es * es));
-  err->res = m9res;
   m9ret = ((*c).oneEs * (((sinphi / d) + (Math_Atanh (es, err) / (*c).e))));
   if (err->exc) { m9ln = 279; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Proj_Authalic (Proj_Crs *c, double phi, double sinphi, double cosphi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.Authalic"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = (phi + Proj_Clenshaw (sinphi, cosphi, &((*c).apa), INT64_C(6), err));
   if (err->exc) { m9ln = 284; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1540,10 +1496,8 @@ L_ret: ;
 
 static bool Proj_Fail (double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.Fail"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1555,26 +1509,20 @@ static bool Proj_Fail (double *x, double *y, m9_state *err)
     if (err->exc) { m9ln = 380; goto L_ret; };
     (*y) = m9v;
   }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Proj_V (m9_sl_F64 tab, int64_t i, double z, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.V"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   { __typeof__((*(double *) m9_at (tab.p, m9_mul_i64 (INT64_C(4), i, err), tab.len, sizeof (double), err))) m9a17 = (*(double *) m9_at (tab.p, m9_mul_i64 (INT64_C(4), i, err), tab.len, sizeof (double), err));
     if (err->exc) { m9ln = 446; goto L_ret; };
   { __typeof__((*(double *) m9_at (tab.p, m9_add_i64 (m9_mul_i64 (INT64_C(4), i, err), INT64_C(1), err), tab.len, sizeof (double), err))) m9a18 = (*(double *) m9_at (tab.p, m9_add_i64 (m9_mul_i64 (INT64_C(4), i, err), INT64_C(1), err), tab.len, sizeof (double), err));
@@ -1592,21 +1540,16 @@ static double Proj_V (m9_sl_F64 tab, int64_t i, double z, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Proj_DV (m9_sl_F64 tab, int64_t i, double z, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Proj.DV"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   { __typeof__((*(double *) m9_at (tab.p, m9_add_i64 (m9_mul_i64 (INT64_C(4), i, err), INT64_C(1), err), tab.len, sizeof (double), err))) m9a21 = (*(double *) m9_at (tab.p, m9_add_i64 (m9_mul_i64 (INT64_C(4), i, err), INT64_C(1), err), tab.len, sizeof (double), err));
     if (err->exc) { m9ln = 451; goto L_ret; };
   { __typeof__((*(double *) m9_at (tab.p, m9_add_i64 (m9_mul_i64 (INT64_C(4), i, err), INT64_C(2), err), tab.len, sizeof (double), err))) m9a22 = (*(double *) m9_at (tab.p, m9_add_i64 (m9_mul_i64 (INT64_C(4), i, err), INT64_C(2), err), tab.len, sizeof (double), err));
@@ -1621,8 +1564,6 @@ static double Proj_DV (m9_sl_F64 tab, int64_t i, double z, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

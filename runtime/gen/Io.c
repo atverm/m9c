@@ -189,17 +189,13 @@ L_ret: ;
 
 void Io_Flush (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Io.Flush"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   ({ m9_mon *m9_gm = m9_gate (&m9_gate_cio, "cio"); m9_mon_enter (m9_gm); m9_flush (); m9_mon_leave (m9_gm); });
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

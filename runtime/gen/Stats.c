@@ -181,10 +181,8 @@ static int64_t Stats_Below (Stats_Stream *st, int64_t m, m9_state *err);
 
 int64_t Stats_Count (m9_sl_F64 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Count"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -207,22 +205,17 @@ int64_t Stats_Count (m9_sl_F64 xs, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_Mean (m9_sl_F64 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Mean"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -231,23 +224,18 @@ double Stats_Mean (m9_sl_F64 xs, m9_state *err)
     if (err->exc) { m9ln = 431; goto L_ret; };
     n = m9v;
   }
-  err->res = m9res;
   m9ret = (Stats_Total (xs, err) / (double)(n));
   if (err->exc) { m9ln = 432; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_Var (m9_sl_F64 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Var"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -256,7 +244,6 @@ double Stats_Var (m9_sl_F64 xs, m9_state *err)
     if (err->exc) { m9ln = 458; goto L_ret; };
     n = m9v;
   }
-  err->res = m9res;
   { __typeof__(Stats_Mean (xs, err)) m9a1 = Stats_Mean (xs, err);
     if (err->exc) { m9ln = 459; goto L_ret; };
   m9ret = (Stats_SumSq (xs, m9a1, err) / (double)(m9_sub_i64 (n, INT64_C(1), err)));
@@ -265,17 +252,13 @@ double Stats_Var (m9_sl_F64 xs, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_VarP (m9_sl_F64 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.VarP"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -284,7 +267,6 @@ double Stats_VarP (m9_sl_F64 xs, m9_state *err)
     if (err->exc) { m9ln = 466; goto L_ret; };
     n = m9v;
   }
-  err->res = m9res;
   { __typeof__(Stats_Mean (xs, err)) m9a2 = Stats_Mean (xs, err);
     if (err->exc) { m9ln = 467; goto L_ret; };
   m9ret = (Stats_SumSq (xs, m9a2, err) / (double)(n));
@@ -293,21 +275,16 @@ double Stats_VarP (m9_sl_F64 xs, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_Std (m9_sl_F64 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Std"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   { __typeof__(Stats_Var (xs, err)) m9a3 = Stats_Var (xs, err);
     if (err->exc) { m9ln = 473; goto L_ret; };
   m9ret = Math_Sqrt (m9a3, err);
@@ -316,21 +293,16 @@ double Stats_Std (m9_sl_F64 xs, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_StdP (m9_sl_F64 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.StdP"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   { __typeof__(Stats_VarP (xs, err)) m9a4 = Stats_VarP (xs, err);
     if (err->exc) { m9ln = 479; goto L_ret; };
   m9ret = Math_Sqrt (m9a4, err);
@@ -339,8 +311,6 @@ double Stats_StdP (m9_sl_F64 xs, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -443,10 +413,8 @@ L_ret: ;
 
 Stats_Fit Stats_NormFit (m9_sl_F64 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.NormFit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Stats_Fit m9ret = {0};
@@ -463,22 +431,17 @@ Stats_Fit Stats_NormFit (m9_sl_F64 xs, m9_state *err)
     if (err->exc) { m9ln = 588; goto L_ret; };
     f.sigma = m9v;
   }
-  err->res = m9res;
   m9ret = f;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 Stats_Reg Stats_LinReg (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.LinReg"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Stats_Reg m9ret = {0};
@@ -593,22 +556,17 @@ Stats_Reg Stats_LinReg (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
       g.p = m9v;
     }
   }
-  err->res = m9res;
   m9ret = g;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 Stats_Test Stats_TTest1 (m9_sl_F64 xs, double mu, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.TTest1"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Stats_Test m9ret = {0};
@@ -639,22 +597,17 @@ Stats_Test Stats_TTest1 (m9_sl_F64 xs, double mu, m9_state *err)
     if (err->exc) { m9ln = 826; goto L_ret; };
     w.p = m9v;
   }
-  err->res = m9res;
   m9ret = w;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 Stats_Test Stats_TTest2 (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.TTest2"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Stats_Test m9ret = {0};
@@ -706,42 +659,32 @@ Stats_Test Stats_TTest2 (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
     if (err->exc) { m9ln = 849; goto L_ret; };
     w.p = m9v;
   }
-  err->res = m9res;
   m9ret = w;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_NormalCdf (double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.NormalCdf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = (0.5 * Math_Erfc ((- (x / 1.4142135623730951)), err));
   if (err->exc) { m9ln = 707; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_TTail (double t, double dof, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.TTail"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -756,11 +699,9 @@ double Stats_TTail (double t, double dof, m9_state *err)
   if (err->exc) { m9ln = 717; goto L_ret; };
   if (m9t2) {
     if ((t > 0.0)) {
-      err->res = m9res;
       m9ret = 0.0;
       goto L_ret;
     }
-    err->res = m9res;
     m9ret = 1.0;
     goto L_ret;
   }
@@ -769,26 +710,20 @@ double Stats_TTail (double t, double dof, m9_state *err)
     p = m9v;
   }
   if ((t < 0.0)) {
-    err->res = m9res;
     m9ret = (1.0 - p);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = p;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 Stats_Stream Stats_Seed (int64_t s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Seed"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Stats_Stream m9ret = {0};
@@ -813,13 +748,10 @@ Stats_Stream Stats_Seed (int64_t s, m9_state *err)
   }
   st.have = false;
   st.spare = 0.0;
-  err->res = m9res;
   m9ret = st;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1069,23 +1001,18 @@ L_ret: ;
 
 int64_t Stats_BinOf (double x, int64_t bins, double lo, double hi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.BinOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   Stats_BinsOk (bins, lo, hi, err);
   if (err->exc) { m9ln = 1052; goto L_ret; };
-  err->res = m9res;
   m9ret = Stats_Bin (x, bins, lo, hi, err);
   if (err->exc) { m9ln = 1053; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1387,10 +1314,8 @@ L_ret: ;
 
 double Stats_Interp1 (double x, m9_sl_F64 xp, m9_sl_F64 fp, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Interp1"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1417,27 +1342,21 @@ double Stats_Interp1 (double x, m9_sl_F64 xp, m9_sl_F64 fp, m9_state *err)
     goto L_ret;
   }
   if ((!((x == x)))) {
-    err->res = m9res;
     m9ret = x;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Stats_Lerp (x, xp, fp, err);
   if (err->exc) { m9ln = 1302; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_Cov (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Cov"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1462,23 +1381,18 @@ double Stats_Cov (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
   }
   Stats_PairSums (xs, ys, n, &(sxx), &(syy), &(sxy), err);
   if (err->exc) { m9ln = 1387; goto L_ret; };
-  err->res = m9res;
   m9ret = (sxy / (double)(m9_sub_i64 (n, INT64_C(1), err)));
   if (err->exc) { m9ln = 1388; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_Corr (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Corr"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1509,7 +1423,6 @@ double Stats_Corr (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
     m9_site (err, 1401, m9pn);
     goto L_ret;
   }
-  err->res = m9res;
   { __typeof__(((sxy / Math_Sqrt (sxx, err)) / Math_Sqrt (syy, err))) m9a14 = ((sxy / Math_Sqrt (sxx, err)) / Math_Sqrt (syy, err));
     if (err->exc) { m9ln = 1403; goto L_ret; };
   m9ret = Stats_Clip1 (m9a14, err);
@@ -1518,17 +1431,13 @@ double Stats_Corr (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Stats_Pairs (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Pairs"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1543,14 +1452,11 @@ int64_t Stats_Pairs (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
     m9_site (err, 1341, m9pn);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Stats_NPairs (xs, ys, err);
   if (err->exc) { m9ln = 1343; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1718,10 +1624,8 @@ L_ret: ;
 
 void Stats_Taylor (m9_sl_F64 model, m9_sl_F64 ref, double *ratio, double *corr, double *rms, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Taylor"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t n = 0; (void) n;
@@ -1807,17 +1711,13 @@ void Stats_Taylor (m9_sl_F64 model, m9_sl_F64 ref, double *ratio, double *corr, 
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 double Stats_NormalPdf (double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.NormalPdf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1829,27 +1729,21 @@ double Stats_NormalPdf (double x, m9_state *err)
   bool m9t1 = (!Math_IsFinite (x, err));
   if (err->exc) { m9ln = 1579; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (Stats_ExpDown ((- ((0.5 * x) * x)), err) / Stats_Sqrt2Pi);
   if (err->exc) { m9ln = 1580; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_NormalPpf (double p, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.NormalPpf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1862,13 +1756,11 @@ double Stats_NormalPpf (double p, m9_state *err)
   Stats_ProbOk (p, err);
   if (err->exc) { m9ln = 1589; goto L_ret; };
   if ((p == 0.0)) {
-    err->res = m9res;
     m9ret = (- Stats_Inf (err));
     if (err->exc) { m9ln = 1590; goto L_ret; };
     goto L_ret;
   }
   if ((p == 1.0)) {
-    err->res = m9res;
     m9ret = Stats_Inf (err);
     if (err->exc) { m9ln = 1591; goto L_ret; };
     goto L_ret;
@@ -1929,22 +1821,17 @@ double Stats_NormalPpf (double p, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = x;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_TPdf (double t, double dof, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.TPdf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1958,11 +1845,9 @@ double Stats_TPdf (double t, double dof, m9_state *err)
   bool m9t1 = (!Math_IsFinite (t, err));
   if (err->exc) { m9ln = 1623; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
-  err->res = m9res;
   { __typeof__((((Stats_LnGamma ((((dof + 1.0)) / 2.0), err) - Stats_LnGamma ((dof / 2.0), err)) - (0.5 * Math_Log ((dof * Math_Pi), err))) - ((((dof + 1.0)) / 2.0) * Math_Log ((1.0 + ((t * t) / dof)), err)))) m9a20 = (((Stats_LnGamma ((((dof + 1.0)) / 2.0), err) - Stats_LnGamma ((dof / 2.0), err)) - (0.5 * Math_Log ((dof * Math_Pi), err))) - ((((dof + 1.0)) / 2.0) * Math_Log ((1.0 + ((t * t) / dof)), err)));
     if (err->exc) { m9ln = 1624; goto L_ret; };
   m9ret = Stats_ExpDown (m9a20, err);
@@ -1971,17 +1856,13 @@ double Stats_TPdf (double t, double dof, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_TCdf (double t, double dof, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.TCdf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1993,28 +1874,22 @@ double Stats_TCdf (double t, double dof, m9_state *err)
     goto L_ret;
   }
   if ((t < 0.0)) {
-    err->res = m9res;
     m9ret = Stats_TTail ((- t), dof, err);
     if (err->exc) { m9ln = 1636; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (1.0 - Stats_TTail (t, dof, err));
   if (err->exc) { m9ln = 1637; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_TPpf (double p, double dof, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.TPpf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2027,19 +1902,16 @@ double Stats_TPpf (double p, double dof, m9_state *err)
   Stats_DofOk (dof, err);
   if (err->exc) { m9ln = 1794; goto L_ret; };
   if ((p == 0.0)) {
-    err->res = m9res;
     m9ret = (- Stats_Inf (err));
     if (err->exc) { m9ln = 1795; goto L_ret; };
     goto L_ret;
   }
   if ((p == 1.0)) {
-    err->res = m9res;
     m9ret = Stats_Inf (err);
     if (err->exc) { m9ln = 1796; goto L_ret; };
     goto L_ret;
   }
   if ((p == 0.5)) {
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
@@ -2070,26 +1942,20 @@ double Stats_TPpf (double p, double dof, m9_state *err)
     t = m9v;
   }
   if ((p < 0.5)) {
-    err->res = m9res;
     m9ret = (- t);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = t;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_Chi2Pdf (double x, double dof, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Chi2Pdf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2103,27 +1969,22 @@ double Stats_Chi2Pdf (double x, double dof, m9_state *err)
   bool m9t1 = ((x < 0.0) || (!Math_IsFinite (x, err)));
   if (err->exc) { m9ln = 1710; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
   if ((x == 0.0)) {
     if ((dof < 2.0)) {
-      err->res = m9res;
       m9ret = Stats_Inf (err);
       if (err->exc) { m9ln = 1712; goto L_ret; };
       goto L_ret;
     }
     if ((dof == 2.0)) {
-      err->res = m9res;
       m9ret = 0.5;
       goto L_ret;
     }
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
-  err->res = m9res;
   { __typeof__((((((((dof / 2.0) - 1.0)) * Math_Log (x, err)) - (x / 2.0)) - ((dof / 2.0) * Stats_Ln2)) - Stats_LnGamma ((dof / 2.0), err))) m9a21 = (((((((dof / 2.0) - 1.0)) * Math_Log (x, err)) - (x / 2.0)) - ((dof / 2.0) * Stats_Ln2)) - Stats_LnGamma ((dof / 2.0), err));
     if (err->exc) { m9ln = 1716; goto L_ret; };
   m9ret = Stats_ExpDown (m9a21, err);
@@ -2132,17 +1993,13 @@ double Stats_Chi2Pdf (double x, double dof, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_Chi2Cdf (double x, double dof, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Chi2Cdf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2156,35 +2013,28 @@ double Stats_Chi2Cdf (double x, double dof, m9_state *err)
     goto L_ret;
   }
   if ((x <= 0.0)) {
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
   bool m9t1 = (!Math_IsFinite (x, err));
   if (err->exc) { m9ln = 1727; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = 1.0;
     goto L_ret;
   }
   Stats_GammaPQ ((dof / 2.0), (x / 2.0), &(p), &(q), err);
   if (err->exc) { m9ln = 1728; goto L_ret; };
-  err->res = m9res;
   m9ret = p;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double Stats_Chi2Ppf (double p, double dof, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Chi2Ppf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2197,12 +2047,10 @@ double Stats_Chi2Ppf (double p, double dof, m9_state *err)
   Stats_DofOk (dof, err);
   if (err->exc) { m9ln = 1818; goto L_ret; };
   if ((p == 0.0)) {
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
   if ((p == 1.0)) {
-    err->res = m9res;
     m9ret = Stats_Inf (err);
     if (err->exc) { m9ln = 1820; goto L_ret; };
     goto L_ret;
@@ -2231,19 +2079,15 @@ double Stats_Chi2Ppf (double p, double dof, m9_state *err)
     x = (0.5 * hi);
   }
   if ((p <= 0.5)) {
-    err->res = m9res;
     m9ret = Stats_Root (INT64_C(1), dof, p, 0.0, hi, x, true, err);
     if (err->exc) { m9ln = 1830; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Stats_Root (INT64_C(2), dof, (1.0 - p), 0.0, hi, x, false, err);
   if (err->exc) { m9ln = 1831; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2425,10 +2269,8 @@ L_ret: ;
 
 static int64_t Stats_Need (m9_sl_F64 xs, int64_t need, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Need"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2448,22 +2290,17 @@ static int64_t Stats_Need (m9_sl_F64 xs, int64_t need, m9_state *err)
     m9_site (err, 406, m9pn);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Stats_Total (m9_sl_F64 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Total"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2486,22 +2323,17 @@ static double Stats_Total (m9_sl_F64 xs, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = acc;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Stats_SumSq (m9_sl_F64 xs, double m, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.SumSq"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2526,13 +2358,10 @@ static double Stats_SumSq (m9_sl_F64 xs, double m, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = acc;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2718,10 +2547,8 @@ L_ret: ;
 
 static double Stats_LnGamma (double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.LnGamma"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2744,23 +2571,18 @@ static double Stats_LnGamma (double x, m9_state *err)
   s = (s + (9.9843695780195716E-6 / ((a + 7.0))));
   s = (s + (1.5056327351493116E-7 / ((a + 8.0))));
   t = (a + 7.5);
-  err->res = m9res;
   m9ret = (((0.91893853320467274 + (((a + 0.5)) * Math_Log (t, err))) - t) + Math_Log (s, err));
   if (err->exc) { m9ln = 616; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Stats_BetaCf (double a, double b, double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.BetaCf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2825,94 +2647,74 @@ static double Stats_BetaCf (double a, double b, double x, m9_state *err)
     bool m9t7 = (Math_Abs ((del - 1.0), err) < 1.0E-15);
     if (err->exc) { m9ln = 655; goto L_ret; };
     if (m9t7) {
-      err->res = m9res;
       m9ret = h;
       goto L_ret;
     }
     if ((uint64_t) m9t2to - (uint64_t) m < (uint64_t) 1) break;
     m += 1;
   } }
-  err->res = m9res;
   m9ret = h;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Stats_Ln1m (double y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Ln1m"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   double u = 0; (void) u;
   u = (1.0 - y);
   if ((u == 1.0)) {
-    err->res = m9res;
     m9ret = (- y);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = ((Math_Log (u, err) * ((- y))) / ((u - 1.0)));
   if (err->exc) { m9ln = 669; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Stats_LnOf (double v, double other, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.LnOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if ((v < 0.5)) {
-    err->res = m9res;
     m9ret = Math_Log (v, err);
     if (err->exc) { m9ln = 677; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Stats_Ln1m (other, err);
   if (err->exc) { m9ln = 678; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Stats_BetaXY (double a, double b, double x, double y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.BetaXY"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   double bt = 0; (void) bt;
   double lg = 0; (void) lg;
   if ((x <= 0.0)) {
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
   if ((y <= 0.0)) {
-    err->res = m9res;
     m9ret = 1.0;
     goto L_ret;
   }
@@ -2928,67 +2730,51 @@ static double Stats_BetaXY (double a, double b, double x, double y, m9_state *er
     }
   }
   if ((x < (((a + 1.0)) / (((a + b) + 2.0))))) {
-    err->res = m9res;
     m9ret = ((bt * Stats_BetaCf (a, b, x, err)) / a);
     if (err->exc) { m9ln = 700; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (1.0 - ((bt * Stats_BetaCf (b, a, y, err)) / b));
   if (err->exc) { m9ln = 702; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Stats_TwoSided (double t, double dof, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.TwoSided"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = Stats_BetaXY ((dof / 2.0), 0.5, (dof / ((dof + (t * t)))), ((t * t) / ((dof + (t * t)))), err);
   if (err->exc) { m9ln = 734; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Stats_Both (double x, double y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Both"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((x == x)) && ((y == y)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Stats_NPairs (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.NPairs"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -3015,22 +2801,17 @@ static int64_t Stats_NPairs (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Stats_PairMean (m9_sl_F64 xs, m9_sl_F64 ys, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.PairMean"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -3057,26 +2838,20 @@ static double Stats_PairMean (m9_sl_F64 xs, m9_sl_F64 ys, int64_t n, m9_state *e
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = (acc / (double)(n));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Stats_Rotl (int64_t x, int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Rotl"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   { __typeof__(Bits_Shl (x, k, err)) m9a28 = Bits_Shl (x, k, err);
     if (err->exc) { m9ln = 873; goto L_ret; };
   { __typeof__(m9_sub_i64 (INT64_C(64), k, err)) m9a29 = m9_sub_i64 (INT64_C(64), k, err);
@@ -3091,17 +2866,13 @@ static int64_t Stats_Rotl (int64_t x, int64_t k, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Stats_SplitMix (int64_t *x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.SplitMix"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -3122,7 +2893,6 @@ static int64_t Stats_SplitMix (int64_t *x, m9_state *err)
     z = m9v;
   }
   }
-  err->res = m9res;
   { __typeof__(Bits_Shr (z, INT64_C(31), err)) m9a33 = Bits_Shr (z, INT64_C(31), err);
     if (err->exc) { m9ln = 886; goto L_ret; };
   m9ret = Bits_Xor (z, m9a33, err);
@@ -3131,17 +2901,13 @@ static int64_t Stats_SplitMix (int64_t *x, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Stats_Next (Stats_Stream *st, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Next"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -3179,42 +2945,32 @@ static int64_t Stats_Next (Stats_Stream *st, m9_state *err)
     if (err->exc) { m9ln = 901; goto L_ret; };
     (*st).s3 = m9v;
   }
-  err->res = m9res;
   m9ret = r;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Stats_Top53 (int64_t x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Top53"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = Bits_Shr (x, INT64_C(11), err);
   if (err->exc) { m9ln = 910; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Stats_BinsOk (int64_t bins, double lo, double hi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.BinsOk"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((bins < INT64_C(1))) {
@@ -3233,32 +2989,24 @@ static void Stats_BinsOk (int64_t bins, double lo, double hi, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double Stats_Edge (int64_t k, int64_t bins, double lo, double hi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Edge"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if ((k >= bins)) {
-    err->res = m9res;
     m9ret = hi;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (((double)(k) * ((((hi - lo)) / (double)(bins)))) + lo);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3334,31 +3082,24 @@ L_ret: ;
 
 static double Stats_Inf (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Inf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   double z = 0; (void) z;
   z = 0.0;
-  err->res = m9res;
   m9ret = (1.0 / z);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Stats_Plus (Stats_Comp *s, double v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Plus"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double t = 0; (void) t;
@@ -3373,8 +3114,6 @@ static void Stats_Plus (Stats_Comp *s, double v, m9_state *err)
   (*s).sum = t;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -3427,46 +3166,36 @@ L_ret: ;
 
 static double Stats_SumNow (Stats_Win *w, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.SumNow"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if (((*w).pinf > INT64_C(0))) {
     if (((*w).ninf > INT64_C(0))) {
-      err->res = m9res;
       m9ret = NAN;
       goto L_ret;
     }
-    err->res = m9res;
     m9ret = Stats_Inf (err);
     if (err->exc) { m9ln = 1132; goto L_ret; };
     goto L_ret;
   }
   if (((*w).ninf > INT64_C(0))) {
-    err->res = m9res;
     m9ret = (- Stats_Inf (err));
     if (err->exc) { m9ln = 1134; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = ((*w).s.sum + (*w).s.comp);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Stats_RollOk (m9_sl_F64 xs, int64_t window, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.RollOk"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((window < INT64_C(1))) {
@@ -3488,8 +3217,6 @@ static void Stats_RollOk (m9_sl_F64 xs, int64_t window, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -3681,10 +3408,8 @@ L_ret: ;
 
 static double Stats_Lerp (double x, m9_sl_F64 xp, m9_sl_F64 fp, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Lerp"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -3696,7 +3421,6 @@ static double Stats_Lerp (double x, m9_sl_F64 xp, m9_sl_F64 fp, m9_state *err)
   bool m9t1 = (x < (*(double *) m9_at (xp.p, INT64_C(0), xp.len, sizeof (double), err)));
   if (err->exc) { m9ln = 1278; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = (*(double *) m9_at (fp.p, INT64_C(0), fp.len, sizeof (double), err));
     if (err->exc) { m9ln = 1278; goto L_ret; };
     goto L_ret;
@@ -3704,7 +3428,6 @@ static double Stats_Lerp (double x, m9_sl_F64 xp, m9_sl_F64 fp, m9_state *err)
   bool m9t2 = (x > (*(double *) m9_at (xp.p, m9_sub_i64 (n, INT64_C(1), err), xp.len, sizeof (double), err)));
   if (err->exc) { m9ln = 1279; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = (*(double *) m9_at (fp.p, m9_sub_i64 (n, INT64_C(1), err), fp.len, sizeof (double), err));
     if (err->exc) { m9ln = 1279; goto L_ret; };
     goto L_ret;
@@ -3716,7 +3439,6 @@ static double Stats_Lerp (double x, m9_sl_F64 xp, m9_sl_F64 fp, m9_state *err)
   bool m9t3 = (j >= m9_sub_i64 (n, INT64_C(1), err));
   if (err->exc) { m9ln = 1281; goto L_ret; };
   if (m9t3) {
-    err->res = m9res;
     m9ret = (*(double *) m9_at (fp.p, m9_sub_i64 (n, INT64_C(1), err), fp.len, sizeof (double), err));
     if (err->exc) { m9ln = 1281; goto L_ret; };
     goto L_ret;
@@ -3724,7 +3446,6 @@ static double Stats_Lerp (double x, m9_sl_F64 xp, m9_sl_F64 fp, m9_state *err)
   bool m9t4 = ((*(double *) m9_at (xp.p, j, xp.len, sizeof (double), err)) == x);
   if (err->exc) { m9ln = 1282; goto L_ret; };
   if (m9t4) {
-    err->res = m9res;
     m9ret = (*(double *) m9_at (fp.p, j, fp.len, sizeof (double), err));
     if (err->exc) { m9ln = 1282; goto L_ret; };
     goto L_ret;
@@ -3753,22 +3474,17 @@ static double Stats_Lerp (double x, m9_sl_F64 xp, m9_sl_F64 fp, m9_state *err)
       }
     }
   }
-  err->res = m9res;
   m9ret = r;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Stats_PairSums (m9_sl_F64 xs, m9_sl_F64 ys, int64_t n, double *sxx, double *syy, double *sxy, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.PairSums"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double mx = 0; (void) mx;
@@ -3816,46 +3532,35 @@ static void Stats_PairSums (m9_sl_F64 xs, m9_sl_F64 ys, int64_t n, double *sxx, 
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double Stats_Clip1 (double r, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Clip1"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if ((r > 1.0)) {
-    err->res = m9res;
     m9ret = 1.0;
     goto L_ret;
   }
   if ((r < (- 1.0))) {
-    err->res = m9res;
     m9ret = (- 1.0);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = r;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Stats_ColSums (m9_gd2_double g, int64_t a, int64_t b, int64_t *n, double *sxx, double *syy, double *sxy, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.ColSums"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double ma = 0; (void) ma;
@@ -3930,17 +3635,13 @@ static void Stats_ColSums (m9_gd2_double g, int64_t a, int64_t b, int64_t *n, do
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double Stats_Horner (m9_sl_F64 c, double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Horner"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -3959,22 +3660,17 @@ static double Stats_Horner (m9_sl_F64 c, double x, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = acc;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Stats_DofOk (double dof, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.DofOk"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9t1 = ((!((dof > 0.0))) || (!Math_IsFinite (dof, err)));
@@ -3987,17 +3683,13 @@ static void Stats_DofOk (double dof, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void Stats_ProbOk (double p, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.ProbOk"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((!((p == p)))) {
@@ -4013,42 +3705,32 @@ static void Stats_ProbOk (double p, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double Stats_ExpDown (double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.ExpDown"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if ((x < (- 745.0))) {
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Math_Exp (x, err);
   if (err->exc) { m9ln = 1573; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Stats_GammaSeries (double a, double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.GammaSeries"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4069,7 +3751,6 @@ static double Stats_GammaSeries (double a, double x, m9_state *err)
     bool m9t2 = (Math_Fabs (del, err) < (Math_Fabs (sum, err) * 1.0E-17));
     if (err->exc) { m9ln = 1659; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       { __typeof__((((a * Math_Log (x, err)) - x) - Stats_LnGamma (a, err))) m9a44 = (((a * Math_Log (x, err)) - x) - Stats_LnGamma (a, err));
         if (err->exc) { m9ln = 1660; goto L_ret; };
       m9ret = (sum * Stats_ExpDown (m9a44, err));
@@ -4080,7 +3761,6 @@ static double Stats_GammaSeries (double a, double x, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) n < (uint64_t) 1) break;
     n += 1;
   } }
-  err->res = m9res;
   { __typeof__((((a * Math_Log (x, err)) - x) - Stats_LnGamma (a, err))) m9a45 = (((a * Math_Log (x, err)) - x) - Stats_LnGamma (a, err));
     if (err->exc) { m9ln = 1663; goto L_ret; };
   m9ret = (sum * Stats_ExpDown (m9a45, err));
@@ -4089,17 +3769,13 @@ static double Stats_GammaSeries (double a, double x, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Stats_GammaFraction (double a, double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.GammaFraction"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4138,7 +3814,6 @@ static double Stats_GammaFraction (double a, double x, m9_state *err)
     bool m9t4 = (Math_Fabs ((del - 1.0), err) < 1.0E-16);
     if (err->exc) { m9ln = 1685; goto L_ret; };
     if (m9t4) {
-      err->res = m9res;
       { __typeof__((((a * Math_Log (x, err)) - x) - Stats_LnGamma (a, err))) m9a46 = (((a * Math_Log (x, err)) - x) - Stats_LnGamma (a, err));
         if (err->exc) { m9ln = 1686; goto L_ret; };
       m9ret = (h * Stats_ExpDown (m9a46, err));
@@ -4149,7 +3824,6 @@ static double Stats_GammaFraction (double a, double x, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   { __typeof__((((a * Math_Log (x, err)) - x) - Stats_LnGamma (a, err))) m9a47 = (((a * Math_Log (x, err)) - x) - Stats_LnGamma (a, err));
     if (err->exc) { m9ln = 1689; goto L_ret; };
   m9ret = (h * Stats_ExpDown (m9a47, err));
@@ -4158,17 +3832,13 @@ static double Stats_GammaFraction (double a, double x, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Stats_GammaPQ (double a, double x, double *p, double *q, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.GammaPQ"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((x < (a + 1.0))) {
@@ -4186,17 +3856,13 @@ static void Stats_GammaPQ (double a, double x, double *p, double *q, m9_state *e
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void Stats_Eval (int64_t kind, double x, double dof, double target, double *f, double *slope, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Eval"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double p = 0; (void) p;
@@ -4226,17 +3892,13 @@ static void Stats_Eval (int64_t kind, double x, double dof, double target, doubl
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double Stats_Root (int64_t kind, double dof, double target, double lo, double hi, double x0, bool rising, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Stats.Root"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4258,7 +3920,6 @@ static double Stats_Root (int64_t kind, double dof, double target, double lo, do
     Stats_Eval (kind, x, dof, target, &(f), &(slope), err);
     if (err->exc) { m9ln = 1776; goto L_ret; };
     if ((f == 0.0)) {
-      err->res = m9res;
       m9ret = x;
       goto L_ret;
     }
@@ -4279,7 +3940,6 @@ static double Stats_Root (int64_t kind, double dof, double target, double lo, do
     bool m9t3 = (Math_Fabs ((xn - x), err) <= (1.0E-15 * Math_Fabs (xn, err)));
     if (err->exc) { m9ln = 1782; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = xn;
       goto L_ret;
     }
@@ -4287,13 +3947,10 @@ static double Stats_Root (int64_t kind, double dof, double target, double lo, do
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = x;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

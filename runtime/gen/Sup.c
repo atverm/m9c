@@ -314,20 +314,22 @@ void Sup_Crashed (Sup_Board *b, Sup_Seat *s, m9_sl_UTF8 why, m9_state *err)
   bool m9t3 = ((*(int64_t *) m9_at ((*b).dirty.v, (*s).id, INT64_C(64), sizeof (int64_t), err)) >= most);
   if (err->exc) { m9ln = 241; goto L_hdl_m9t1; };
   if (m9t3) {
+    m9_mark m9t4 = m9_pool_mark (err->res);
     { __typeof__((*(int64_t *) m9_at ((*b).dirty.v, (*s).id, INT64_C(64), sizeof (int64_t), err))) m9a1 = (*(int64_t *) m9_at ((*b).dirty.v, (*s).id, INT64_C(64), sizeof (int64_t), err));
       if (err->exc) { m9ln = 244; goto L_hdl_m9t1; };
-    { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t5 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s6, 15 }); m9_utf_cat (err->res, m9t4, Fmt_I64Str ((*s).id, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s7, 9 }), err); m9_utf_cat (err->res, m9t5, Fmt_I64Str (m9a1, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s8, 29 }), err), why, err), ((m9_sl_UTF8){ (uint8_t *) m9s9, 19 }), err)) m9a2 = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t5 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s6, 15 }); m9_utf_cat (err->res, m9t4, Fmt_I64Str ((*s).id, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s7, 9 }), err); m9_utf_cat (err->res, m9t5, Fmt_I64Str (m9a1, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s8, 29 }), err), why, err), ((m9_sl_UTF8){ (uint8_t *) m9s9, 19 }), err);
+    { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s6, 15 }); m9_utf_cat (err->res, m9t5, Fmt_I64Str ((*s).id, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s7, 9 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (m9a1, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s8, 29 }), err), why, err), ((m9_sl_UTF8){ (uint8_t *) m9s9, 19 }), err)) m9a2 = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s6, 15 }); m9_utf_cat (err->res, m9t5, Fmt_I64Str ((*s).id, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s7, 9 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (m9a1, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s8, 29 }), err), why, err), ((m9_sl_UTF8){ (uint8_t *) m9s9, 19 }), err);
       if (err->exc) { m9ln = 244; goto L_hdl_m9t1; };
     Io_ErrLineUtf (m9a2, err);
     if (err->exc) { m9ln = 244; goto L_hdl_m9t1; };
     }
     }
+    m9_pool_release (err->res, m9t4);
     Io_Halt (INT64_C(1), err);
     if (err->exc) { m9ln = 246; goto L_hdl_m9t1; };
   }
-  bool m9t6 = ((*(int64_t *) m9_at ((*b).order.v, (*s).id, INT64_C(64), sizeof (int64_t), err)) == (*s).run);
+  bool m9t7 = ((*(int64_t *) m9_at ((*b).order.v, (*s).id, INT64_C(64), sizeof (int64_t), err)) == (*s).run);
   if (err->exc) { m9ln = 248; goto L_hdl_m9t1; };
-  if (m9t6) {
+  if (m9t7) {
     (*(int64_t *) m9_at ((*b).state.v, (*s).id, INT64_C(64), sizeof (int64_t), err)) = Sup_Crashing;
     if (err->exc) { m9ln = 248; goto L_hdl_m9t1; };
   }
@@ -529,10 +531,8 @@ L_ret: ;
 
 void Sup_Restarts (Sup_Board *b, int64_t *clean, int64_t *dirty, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sup.Restarts"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   m9_mon_enter (&(*b).m9mon);
@@ -541,69 +541,53 @@ void Sup_Restarts (Sup_Board *b, int64_t *clean, int64_t *dirty, m9_state *err)
   (*dirty) = (*b).dirtyRestarts;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
   if (err->exc) m9_mon_taint (&(*b).m9mon, err);
   m9_mon_leave (&(*b).m9mon);
-  m9_pool_free (&m9frame);
   return;
 }
 
 static int64_t Sup_Or (bool set, int64_t v, int64_t dflt, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sup.Or"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (set) {
-    err->res = m9res;
     m9ret = v;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = dflt;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Sup_TooMany (m9_arr_64_double *times, int64_t nt, int64_t most, double window, double t, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sup.TooMany"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if ((most < INT64_C(0))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   if ((most == INT64_C(0))) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
   if ((nt < most)) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = ((t - (*(double *) m9_at ((*times).v, m9_mod_i64 ((m9_sub_i64 (nt, most, err)), INT64_C(64), err), INT64_C(64), sizeof (double), err))) <= window);
   if (err->exc) { m9ln = 270; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

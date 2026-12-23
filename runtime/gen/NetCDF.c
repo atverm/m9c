@@ -532,14 +532,11 @@ L_ret: ;
 
 int64_t NetCDF_DimLenOf (NetCDF_File * f, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NetCDF.DimLenOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   { __typeof__(NetCDF_DimId (f, name, err)) m9a12 = NetCDF_DimId (f, name, err);
     if (err->exc) { m9ln = 893; goto L_ret; };
   m9ret = NetCDF_DimLen (f, m9a12, err);
@@ -548,8 +545,6 @@ int64_t NetCDF_DimLenOf (NetCDF_File * f, m9_sl_UTF8 name, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -969,37 +964,32 @@ m9_sl_UTF8 NetCDF_GetAttStr (m9_pool *pool, NetCDF_File * f, int64_t varid, m9_s
   if (err->exc) { m9ln = 1444; goto L_ret; };
   }
   { __typeof__(len) m9v = m9_i64_u64 ((*(uint64_t *) m9_at (n.v, INT64_C(0), INT64_C(1), sizeof (uint64_t), err)), err);
-    if (err->exc) { m9ln = 1447; goto L_ret; };
+    if (err->exc) { m9ln = 1449; goto L_ret; };
     len = m9v;
   }
-  if ((len > NetCDF_MaxAtt)) {
-    m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 1448, m9pn);
-    goto L_ret;
-  }
   { __typeof__(buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), m9_add_i64 (len, INT64_C(1), err), err);
-    if (err->exc) { m9ln = 1449; goto L_ret; };
+    if (err->exc) { m9ln = 1450; goto L_ret; };
     buf = m9v;
   }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t5 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1450; goto L_ret; }; __auto_type m9_fam9t6 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1450; goto L_ret; }; __auto_type m9_fam9t7 = (((void *)(nb).p)); __auto_type m9_fam9t8 = (((void *)(buf).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_get_att_text (m9_fam9t5, m9_fam9t6, m9_fam9t7, m9_fam9t8)) m9_gv = nc_get_att_text (m9_fam9t5, m9_fam9t6, m9_fam9t7, m9_fam9t8); m9_mon_leave (m9_gm); m9_gv; }))) m9a23 = (int64_t)(({ __auto_type m9_fam9t5 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1450; goto L_ret; }; __auto_type m9_fam9t6 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1450; goto L_ret; }; __auto_type m9_fam9t7 = (((void *)(nb).p)); __auto_type m9_fam9t8 = (((void *)(buf).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_get_att_text (m9_fam9t5, m9_fam9t6, m9_fam9t7, m9_fam9t8)) m9_gv = nc_get_att_text (m9_fam9t5, m9_fam9t6, m9_fam9t7, m9_fam9t8); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1450; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t5 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1451; goto L_ret; }; __auto_type m9_fam9t6 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1451; goto L_ret; }; __auto_type m9_fam9t7 = (((void *)(nb).p)); __auto_type m9_fam9t8 = (((void *)(buf).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_get_att_text (m9_fam9t5, m9_fam9t6, m9_fam9t7, m9_fam9t8)) m9_gv = nc_get_att_text (m9_fam9t5, m9_fam9t6, m9_fam9t7, m9_fam9t8); m9_mon_leave (m9_gm); m9_gv; }))) m9a23 = (int64_t)(({ __auto_type m9_fam9t5 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1451; goto L_ret; }; __auto_type m9_fam9t6 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1451; goto L_ret; }; __auto_type m9_fam9t7 = (((void *)(nb).p)); __auto_type m9_fam9t8 = (((void *)(buf).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_get_att_text (m9_fam9t5, m9_fam9t6, m9_fam9t7, m9_fam9t8)) m9_gv = nc_get_att_text (m9_fam9t5, m9_fam9t6, m9_fam9t7, m9_fam9t8); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1451; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s18, 15 }), m9a23, err);
-  if (err->exc) { m9ln = 1450; goto L_ret; };
+  if (err->exc) { m9ln = 1451; goto L_ret; };
   }
   for (;;) {
     bool m9t9 = ((len > INT64_C(0)) && ((int64_t)((*(uint8_t *) m9_at (buf.p, m9_sub_i64 (len, INT64_C(1), err), buf.len, sizeof (uint8_t), err))) == INT64_C(0)));
-    if (err->exc) { m9ln = 1459; goto L_ret; };
+    if (err->exc) { m9ln = 1460; goto L_ret; };
     if (!(m9t9)) break;
     { __typeof__(len) m9v = m9_sub_i64 (len, INT64_C(1), err);
-      if (err->exc) { m9ln = 1459; goto L_ret; };
+      if (err->exc) { m9ln = 1460; goto L_ret; };
       len = m9v;
     }
   }
   err->res = m9res;
   { __typeof__(({ __auto_type m9t10 = buf; int64_t m9t10a = INT64_C(0), m9t10n = len; int64_t m9t10o = m9_chk_slice (m9t10a, m9t10n, m9t10.len, err); (__typeof__(m9t10)){ m9t10.p + m9t10o, err->exc ? 0 : m9t10n }; })) m9a24 = ({ __auto_type m9t10 = buf; int64_t m9t10a = INT64_C(0), m9t10n = len; int64_t m9t10o = m9_chk_slice (m9t10a, m9t10n, m9t10.len, err); (__typeof__(m9t10)){ m9t10.p + m9t10o, err->exc ? 0 : m9t10n }; });
-    if (err->exc) { m9ln = 1460; goto L_ret; };
+    if (err->exc) { m9ln = 1461; goto L_ret; };
   m9ret = DynStr_Decoded (pool, m9a24, err);
-  if (err->exc) { m9ln = 1460; goto L_ret; };
+  if (err->exc) { m9ln = 1461; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -1030,24 +1020,24 @@ m9_sl_UTF8 NetCDF_GetAttText (m9_pool *pool, NetCDF_File * f, int64_t varid, m9_
   int64_t len = 0; (void) len;
   int64_t got = 0; (void) got;
   { __typeof__(nb) m9v = NetCDF_CStr (&(scratch), name, err);
-    if (err->exc) { m9ln = 1500; goto L_ret; };
+    if (err->exc) { m9ln = 1501; goto L_ret; };
     nb = m9v;
   }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1501; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1501; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((void *)(t).v)); __auto_type m9_fam9t5 = (((void *)(n).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_att (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_inq_att (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a25 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1501; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1501; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((void *)(t).v)); __auto_type m9_fam9t5 = (((void *)(n).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_att (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_inq_att (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1501; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1502; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1502; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((void *)(t).v)); __auto_type m9_fam9t5 = (((void *)(n).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_att (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_inq_att (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a25 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1502; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1502; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((void *)(t).v)); __auto_type m9_fam9t5 = (((void *)(n).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_att (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_inq_att (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1502; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s19, 10 }), m9a25, err);
-  if (err->exc) { m9ln = 1501; goto L_ret; };
+  if (err->exc) { m9ln = 1502; goto L_ret; };
   }
   { __typeof__(len) m9v = m9_i64_u64 ((*(uint64_t *) m9_at (n.v, INT64_C(0), INT64_C(1), sizeof (uint64_t), err)), err);
-    if (err->exc) { m9ln = 1504; goto L_ret; };
+    if (err->exc) { m9ln = 1505; goto L_ret; };
     len = m9v;
   }
   bool m9t6 = ((int64_t)((*(int32_t *) m9_at (t.v, INT64_C(0), INT64_C(1), sizeof (int32_t), err))) != NetCDF_TypeString);
-  if (err->exc) { m9ln = 1505; goto L_ret; };
+  if (err->exc) { m9ln = 1506; goto L_ret; };
   if (m9t6) {
     err->res = m9res;
     m9ret = NetCDF_GetAttStr (pool, f, varid, name, err);
-    if (err->exc) { m9ln = 1506; goto L_ret; };
+    if (err->exc) { m9ln = 1507; goto L_ret; };
     goto L_ret;
   }
   if ((len != INT64_C(1))) {
@@ -1060,41 +1050,41 @@ m9_sl_UTF8 NetCDF_GetAttText (m9_pool *pool, NetCDF_File * f, int64_t varid, m9_
     err->i[0] = m9t9;
     }
     m9_raise (err, &NetCDF_Error);
-    m9_site (err, 1509, m9pn);
+    m9_site (err, 1510, m9pn);
     goto L_ret;
   }
   { __typeof__(ptrs) m9v = M9_POOL_SL (m9_sl_constvoidp, const void *, &(scratch), len, err);
-    if (err->exc) { m9ln = 1511; goto L_ret; };
+    if (err->exc) { m9ln = 1512; goto L_ret; };
     ptrs = m9v;
   }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t12 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1512; goto L_ret; }; __auto_type m9_fam9t13 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1512; goto L_ret; }; __auto_type m9_fam9t14 = (((void *)(nb).p)); __auto_type m9_fam9t15 = (((void *)(ptrs).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_get_att_string (m9_fam9t12, m9_fam9t13, m9_fam9t14, m9_fam9t15)) m9_gv = nc_get_att_string (m9_fam9t12, m9_fam9t13, m9_fam9t14, m9_fam9t15); m9_mon_leave (m9_gm); m9_gv; }))) m9a26 = (int64_t)(({ __auto_type m9_fam9t12 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1512; goto L_ret; }; __auto_type m9_fam9t13 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1512; goto L_ret; }; __auto_type m9_fam9t14 = (((void *)(nb).p)); __auto_type m9_fam9t15 = (((void *)(ptrs).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_get_att_string (m9_fam9t12, m9_fam9t13, m9_fam9t14, m9_fam9t15)) m9_gv = nc_get_att_string (m9_fam9t12, m9_fam9t13, m9_fam9t14, m9_fam9t15); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1512; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t12 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1513; goto L_ret; }; __auto_type m9_fam9t13 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1513; goto L_ret; }; __auto_type m9_fam9t14 = (((void *)(nb).p)); __auto_type m9_fam9t15 = (((void *)(ptrs).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_get_att_string (m9_fam9t12, m9_fam9t13, m9_fam9t14, m9_fam9t15)) m9_gv = nc_get_att_string (m9_fam9t12, m9_fam9t13, m9_fam9t14, m9_fam9t15); m9_mon_leave (m9_gm); m9_gv; }))) m9a26 = (int64_t)(({ __auto_type m9_fam9t12 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1513; goto L_ret; }; __auto_type m9_fam9t13 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1513; goto L_ret; }; __auto_type m9_fam9t14 = (((void *)(nb).p)); __auto_type m9_fam9t15 = (((void *)(ptrs).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_get_att_string (m9_fam9t12, m9_fam9t13, m9_fam9t14, m9_fam9t15)) m9_gv = nc_get_att_string (m9_fam9t12, m9_fam9t13, m9_fam9t14, m9_fam9t15); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1513; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s22, 17 }), m9a26, err);
-  if (err->exc) { m9ln = 1512; goto L_ret; };
+  if (err->exc) { m9ln = 1513; goto L_ret; };
   }
-  { __typeof__(buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), NetCDF_MaxAtt, err);
-    if (err->exc) { m9ln = 1515; goto L_ret; };
+  { __typeof__(buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), m9_add_i64 ((int64_t)(({ __auto_type m9_fam9t16 = ((*(const void * *) m9_at (ptrs.p, INT64_C(0), ptrs.len, sizeof (const void *), err))); if (err->exc) { m9ln = 1519; goto L_ret; }; m9_cstrlen (m9_fam9t16); })), INT64_C(1), err), err);
+    if (err->exc) { m9ln = 1519; goto L_ret; };
     buf = m9v;
   }
-  { __typeof__(got) m9v = (int64_t)(({ __auto_type m9_fam9t16 = ((*(const void * *) m9_at (ptrs.p, INT64_C(0), ptrs.len, sizeof (const void *), err))); if (err->exc) { m9ln = 1516; goto L_ret; }; __auto_type m9_fam9t17 = (((void *)(buf).p)); __auto_type m9_fam9t18 = (((int64_t)(NetCDF_MaxAtt))); m9_cstr_copy (m9_fam9t16, m9_fam9t17, m9_fam9t18); }));
-    if (err->exc) { m9ln = 1516; goto L_ret; };
+  { __typeof__(got) m9v = (int64_t)(({ __auto_type m9_fam9t17 = ((*(const void * *) m9_at (ptrs.p, INT64_C(0), ptrs.len, sizeof (const void *), err))); if (err->exc) { m9ln = 1520; goto L_ret; }; __auto_type m9_fam9t18 = (((void *)(buf).p)); __auto_type m9_fam9t19 = (((int64_t)((buf).len))); m9_cstr_copy (m9_fam9t17, m9_fam9t18, m9_fam9t19); }));
+    if (err->exc) { m9ln = 1520; goto L_ret; };
     got = m9v;
   }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t19 = (((size_t) m9_u64 (len, err))); if (err->exc) { m9ln = 1517; goto L_ret; }; __auto_type m9_fam9t20 = (((void *)(ptrs).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_free_string (m9_fam9t19, m9_fam9t20)) m9_gv = nc_free_string (m9_fam9t19, m9_fam9t20); m9_mon_leave (m9_gm); m9_gv; }))) m9a27 = (int64_t)(({ __auto_type m9_fam9t19 = (((size_t) m9_u64 (len, err))); if (err->exc) { m9ln = 1517; goto L_ret; }; __auto_type m9_fam9t20 = (((void *)(ptrs).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_free_string (m9_fam9t19, m9_fam9t20)) m9_gv = nc_free_string (m9_fam9t19, m9_fam9t20); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1517; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t20 = (((size_t) m9_u64 (len, err))); if (err->exc) { m9ln = 1521; goto L_ret; }; __auto_type m9_fam9t21 = (((void *)(ptrs).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_free_string (m9_fam9t20, m9_fam9t21)) m9_gv = nc_free_string (m9_fam9t20, m9_fam9t21); m9_mon_leave (m9_gm); m9_gv; }))) m9a27 = (int64_t)(({ __auto_type m9_fam9t20 = (((size_t) m9_u64 (len, err))); if (err->exc) { m9ln = 1521; goto L_ret; }; __auto_type m9_fam9t21 = (((void *)(ptrs).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_free_string (m9_fam9t20, m9_fam9t21)) m9_gv = nc_free_string (m9_fam9t20, m9_fam9t21); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1521; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s23, 14 }), m9a27, err);
-  if (err->exc) { m9ln = 1517; goto L_ret; };
+  if (err->exc) { m9ln = 1521; goto L_ret; };
   }
   if ((got < INT64_C(0))) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 1519, m9pn);
+    m9_site (err, 1523, m9pn);
     goto L_ret;
   }
   err->res = m9res;
-  { __typeof__(({ __auto_type m9t21 = buf; int64_t m9t21a = INT64_C(0), m9t21n = got; int64_t m9t21o = m9_chk_slice (m9t21a, m9t21n, m9t21.len, err); (__typeof__(m9t21)){ m9t21.p + m9t21o, err->exc ? 0 : m9t21n }; })) m9a28 = ({ __auto_type m9t21 = buf; int64_t m9t21a = INT64_C(0), m9t21n = got; int64_t m9t21o = m9_chk_slice (m9t21a, m9t21n, m9t21.len, err); (__typeof__(m9t21)){ m9t21.p + m9t21o, err->exc ? 0 : m9t21n }; });
-    if (err->exc) { m9ln = 1520; goto L_ret; };
+  { __typeof__(({ __auto_type m9t22 = buf; int64_t m9t22a = INT64_C(0), m9t22n = got; int64_t m9t22o = m9_chk_slice (m9t22a, m9t22n, m9t22.len, err); (__typeof__(m9t22)){ m9t22.p + m9t22o, err->exc ? 0 : m9t22n }; })) m9a28 = ({ __auto_type m9t22 = buf; int64_t m9t22a = INT64_C(0), m9t22n = got; int64_t m9t22o = m9_chk_slice (m9t22a, m9t22n, m9t22.len, err); (__typeof__(m9t22)){ m9t22.p + m9t22o, err->exc ? 0 : m9t22n }; });
+    if (err->exc) { m9ln = 1524; goto L_ret; };
   m9ret = DynStr_Decoded (pool, m9a28, err);
-  if (err->exc) { m9ln = 1520; goto L_ret; };
+  if (err->exc) { m9ln = 1524; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -1208,14 +1198,14 @@ int64_t NetCDF_AttCount (NetCDF_File * f, int64_t varid, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   m9_arr_1_int32_t n = {0}; (void) n;
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1467; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1467; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(n).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_varnatts (m9_fam9t1, m9_fam9t2, m9_fam9t3)) m9_gv = nc_inq_varnatts (m9_fam9t1, m9_fam9t2, m9_fam9t3); m9_mon_leave (m9_gm); m9_gv; }))) m9a30 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1467; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1467; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(n).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_varnatts (m9_fam9t1, m9_fam9t2, m9_fam9t3)) m9_gv = nc_inq_varnatts (m9_fam9t1, m9_fam9t2, m9_fam9t3); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1467; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1468; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1468; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(n).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_varnatts (m9_fam9t1, m9_fam9t2, m9_fam9t3)) m9_gv = nc_inq_varnatts (m9_fam9t1, m9_fam9t2, m9_fam9t3); m9_mon_leave (m9_gm); m9_gv; }))) m9a30 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1468; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1468; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(n).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_varnatts (m9_fam9t1, m9_fam9t2, m9_fam9t3)) m9_gv = nc_inq_varnatts (m9_fam9t1, m9_fam9t2, m9_fam9t3); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1468; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s25, 15 }), m9a30, err);
-  if (err->exc) { m9ln = 1467; goto L_ret; };
+  if (err->exc) { m9ln = 1468; goto L_ret; };
   }
   err->res = m9res;
   m9ret = (int64_t)((*(int32_t *) m9_at (n.v, INT64_C(0), INT64_C(1), sizeof (int32_t), err)));
-  if (err->exc) { m9ln = 1469; goto L_ret; };
+  if (err->exc) { m9ln = 1470; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1237,29 +1227,29 @@ m9_sl_UTF8 NetCDF_AttName (m9_pool *pool, NetCDF_File * f, int64_t varid, int64_
   m9_sl_BYTE buf = {0}; (void) buf;
   int64_t n = 0; (void) n;
   { __typeof__(buf) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), NetCDF_MaxName, err);
-    if (err->exc) { m9ln = 1480; goto L_ret; };
+    if (err->exc) { m9ln = 1481; goto L_ret; };
     buf = m9v;
   }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1481; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1481; goto L_ret; }; __auto_type m9_fam9t3 = (((int) m9_i32 (i, err))); if (err->exc) { m9ln = 1481; goto L_ret; }; __auto_type m9_fam9t4 = (((void *)(buf).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_attname (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_inq_attname (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }))) m9a31 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1481; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1481; goto L_ret; }; __auto_type m9_fam9t3 = (((int) m9_i32 (i, err))); if (err->exc) { m9ln = 1481; goto L_ret; }; __auto_type m9_fam9t4 = (((void *)(buf).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_attname (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_inq_attname (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1481; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1482; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1482; goto L_ret; }; __auto_type m9_fam9t3 = (((int) m9_i32 (i, err))); if (err->exc) { m9ln = 1482; goto L_ret; }; __auto_type m9_fam9t4 = (((void *)(buf).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_attname (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_inq_attname (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }))) m9a31 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1482; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1482; goto L_ret; }; __auto_type m9_fam9t3 = (((int) m9_i32 (i, err))); if (err->exc) { m9ln = 1482; goto L_ret; }; __auto_type m9_fam9t4 = (((void *)(buf).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_inq_attname (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_inq_attname (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1482; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s26, 14 }), m9a31, err);
-  if (err->exc) { m9ln = 1481; goto L_ret; };
+  if (err->exc) { m9ln = 1482; goto L_ret; };
   }
   n = INT64_C(0);
   for (;;) {
     bool m9t5 = ((n < NetCDF_MaxName) && ((int64_t)((*(uint8_t *) m9_at (buf.p, n, buf.len, sizeof (uint8_t), err))) != INT64_C(0)));
-    if (err->exc) { m9ln = 1485; goto L_ret; };
+    if (err->exc) { m9ln = 1486; goto L_ret; };
     if (!(m9t5)) break;
     { __typeof__(n) m9v = m9_add_i64 (n, INT64_C(1), err);
-      if (err->exc) { m9ln = 1485; goto L_ret; };
+      if (err->exc) { m9ln = 1486; goto L_ret; };
       n = m9v;
     }
   }
   err->res = m9res;
   { __typeof__(({ __auto_type m9t6 = buf; int64_t m9t6a = INT64_C(0), m9t6n = n; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, m9t6.len, err); (__typeof__(m9t6)){ m9t6.p + m9t6o, err->exc ? 0 : m9t6n }; })) m9a32 = ({ __auto_type m9t6 = buf; int64_t m9t6a = INT64_C(0), m9t6n = n; int64_t m9t6o = m9_chk_slice (m9t6a, m9t6n, m9t6.len, err); (__typeof__(m9t6)){ m9t6.p + m9t6o, err->exc ? 0 : m9t6n }; });
-    if (err->exc) { m9ln = 1486; goto L_ret; };
+    if (err->exc) { m9ln = 1487; goto L_ret; };
   m9ret = DynStr_Decoded (pool, m9a32, err);
-  if (err->exc) { m9ln = 1486; goto L_ret; };
+  if (err->exc) { m9ln = 1487; goto L_ret; };
   }
   goto L_ret;
 L_ret: ;
@@ -1539,21 +1529,21 @@ int64_t NetCDF_DefDim (NetCDF_File * f, m9_sl_UTF8 name, int64_t extent, m9_stat
   m9_arr_1_int32_t id = {0}; (void) id;
   if ((extent < INT64_C(0))) {
     m9_raise (err, &m9_exc_ValueRange);
-    m9_site (err, 1530, m9pn);
+    m9_site (err, 1534, m9pn);
     goto L_ret;
   }
   { __typeof__(nb) m9v = NetCDF_CStr (&(scratch), name, err);
-    if (err->exc) { m9ln = 1531; goto L_ret; };
+    if (err->exc) { m9ln = 1535; goto L_ret; };
     nb = m9v;
   }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1532; goto L_ret; }; __auto_type m9_fam9t2 = (((void *)(nb).p)); __auto_type m9_fam9t3 = (((size_t) m9_u64 (extent, err))); if (err->exc) { m9ln = 1532; goto L_ret; }; __auto_type m9_fam9t4 = (((void *)(id).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_dim (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_dim (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }))) m9a41 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1532; goto L_ret; }; __auto_type m9_fam9t2 = (((void *)(nb).p)); __auto_type m9_fam9t3 = (((size_t) m9_u64 (extent, err))); if (err->exc) { m9ln = 1532; goto L_ret; }; __auto_type m9_fam9t4 = (((void *)(id).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_dim (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_dim (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1532; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1536; goto L_ret; }; __auto_type m9_fam9t2 = (((void *)(nb).p)); __auto_type m9_fam9t3 = (((size_t) m9_u64 (extent, err))); if (err->exc) { m9ln = 1536; goto L_ret; }; __auto_type m9_fam9t4 = (((void *)(id).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_dim (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_dim (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }))) m9a41 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1536; goto L_ret; }; __auto_type m9_fam9t2 = (((void *)(nb).p)); __auto_type m9_fam9t3 = (((size_t) m9_u64 (extent, err))); if (err->exc) { m9ln = 1536; goto L_ret; }; __auto_type m9_fam9t4 = (((void *)(id).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_dim (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_dim (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1536; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s35, 10 }), m9a41, err);
-  if (err->exc) { m9ln = 1532; goto L_ret; };
+  if (err->exc) { m9ln = 1536; goto L_ret; };
   }
   err->res = m9res;
   m9ret = (int64_t)((*(int32_t *) m9_at (id.v, INT64_C(0), INT64_C(1), sizeof (int32_t), err)));
-  if (err->exc) { m9ln = 1534; goto L_ret; };
+  if (err->exc) { m9ln = 1538; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1578,34 +1568,34 @@ int64_t NetCDF_DefVar (NetCDF_File * f, m9_sl_UTF8 name, int64_t nctype, m9_sl_I
   m9_arr_1_int32_t id = {0}; (void) id;
   int64_t i = 0; (void) i;
   { __typeof__(nb) m9v = NetCDF_CStr (&(scratch), name, err);
-    if (err->exc) { m9ln = 1547; goto L_ret; };
+    if (err->exc) { m9ln = 1551; goto L_ret; };
     nb = m9v;
   }
   { __typeof__(ids) m9v = M9_POOL_SL (m9_sl_I32, int32_t, &(scratch), m9_add_i64 ((dims).len, INT64_C(1), err), err);
-    if (err->exc) { m9ln = 1548; goto L_ret; };
+    if (err->exc) { m9ln = 1552; goto L_ret; };
     ids = m9v;
   }
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 ((dims).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1549; goto L_ret; };
+  if (err->exc) { m9ln = 1553; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     { __typeof__((*(int32_t *) m9_at (ids.p, i, ids.len, sizeof (int32_t), err))) m9v = m9_i32 ((*(int64_t *) m9_at (dims.p, i, dims.len, sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 1549; goto L_ret; };
+      if (err->exc) { m9ln = 1553; goto L_ret; };
       (*(int32_t *) m9_at (ids.p, i, ids.len, sizeof (int32_t), err)) = m9v;
-      if (err->exc) { m9ln = 1549; goto L_ret; };
+      if (err->exc) { m9ln = 1553; goto L_ret; };
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1550; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (nctype, err))); if (err->exc) { m9ln = 1550; goto L_ret; }; __auto_type m9_fam9t5 = (((int) m9_i32 ((dims).len, err))); if (err->exc) { m9ln = 1550; goto L_ret; }; __auto_type m9_fam9t6 = (((void *)(ids).p)); __auto_type m9_fam9t7 = (((void *)(id).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var (m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7)) m9_gv = nc_def_var (m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7); m9_mon_leave (m9_gm); m9_gv; }))) m9a42 = (int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1550; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (nctype, err))); if (err->exc) { m9ln = 1550; goto L_ret; }; __auto_type m9_fam9t5 = (((int) m9_i32 ((dims).len, err))); if (err->exc) { m9ln = 1550; goto L_ret; }; __auto_type m9_fam9t6 = (((void *)(ids).p)); __auto_type m9_fam9t7 = (((void *)(id).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var (m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7)) m9_gv = nc_def_var (m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1550; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1554; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (nctype, err))); if (err->exc) { m9ln = 1554; goto L_ret; }; __auto_type m9_fam9t5 = (((int) m9_i32 ((dims).len, err))); if (err->exc) { m9ln = 1554; goto L_ret; }; __auto_type m9_fam9t6 = (((void *)(ids).p)); __auto_type m9_fam9t7 = (((void *)(id).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var (m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7)) m9_gv = nc_def_var (m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7); m9_mon_leave (m9_gm); m9_gv; }))) m9a42 = (int64_t)(({ __auto_type m9_fam9t2 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1554; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (nctype, err))); if (err->exc) { m9ln = 1554; goto L_ret; }; __auto_type m9_fam9t5 = (((int) m9_i32 ((dims).len, err))); if (err->exc) { m9ln = 1554; goto L_ret; }; __auto_type m9_fam9t6 = (((void *)(ids).p)); __auto_type m9_fam9t7 = (((void *)(id).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var (m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7)) m9_gv = nc_def_var (m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6, m9_fam9t7); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1554; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s36, 10 }), m9a42, err);
-  if (err->exc) { m9ln = 1550; goto L_ret; };
+  if (err->exc) { m9ln = 1554; goto L_ret; };
   }
   err->res = m9res;
   m9ret = (int64_t)((*(int32_t *) m9_at (id.v, INT64_C(0), INT64_C(1), sizeof (int32_t), err)));
-  if (err->exc) { m9ln = 1553; goto L_ret; };
+  if (err->exc) { m9ln = 1557; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1627,14 +1617,14 @@ void NetCDF_PutAttStr (NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, m9_sl_UT
   m9_sl_BYTE nb = {0}; (void) nb;
   m9_sl_BYTE vb = {0}; (void) vb;
   { __typeof__(nb) m9v = NetCDF_CStr (&(scratch), name, err);
-    if (err->exc) { m9ln = 1562; goto L_ret; };
+    if (err->exc) { m9ln = 1566; goto L_ret; };
     nb = m9v;
   }
   vb = m9_utf_octets (value);
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1564; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1564; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((size_t) m9_u64 ((vb).len, err))); if (err->exc) { m9ln = 1564; goto L_ret; }; __auto_type m9_fam9t5 = (((void *)(vb).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a43 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1564; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1564; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((size_t) m9_u64 ((vb).len, err))); if (err->exc) { m9ln = 1564; goto L_ret; }; __auto_type m9_fam9t5 = (((void *)(vb).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1564; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1568; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1568; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((size_t) m9_u64 ((vb).len, err))); if (err->exc) { m9ln = 1568; goto L_ret; }; __auto_type m9_fam9t5 = (((void *)(vb).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a43 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1568; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1568; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((size_t) m9_u64 ((vb).len, err))); if (err->exc) { m9ln = 1568; goto L_ret; }; __auto_type m9_fam9t5 = (((void *)(vb).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1568; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s37, 15 }), m9a43, err);
-  if (err->exc) { m9ln = 1564; goto L_ret; };
+  if (err->exc) { m9ln = 1568; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1656,15 +1646,15 @@ void NetCDF_PutAttF64 (NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, double v
   m9_sl_BYTE nb = {0}; (void) nb;
   m9_arr_1_double v = {0}; (void) v;
   { __typeof__(nb) m9v = NetCDF_CStr (&(scratch), name, err);
-    if (err->exc) { m9ln = 1589; goto L_ret; };
+    if (err->exc) { m9ln = 1593; goto L_ret; };
     nb = m9v;
   }
   (*(double *) m9_at (v.v, INT64_C(0), INT64_C(1), sizeof (double), err)) = value;
-  if (err->exc) { m9ln = 1590; goto L_ret; };
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1591; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1591; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (NetCDF_TypeDouble, err))); if (err->exc) { m9ln = 1591; goto L_ret; }; __auto_type m9_fam9t5 = (((size_t)(INT64_C(1)))); __auto_type m9_fam9t6 = (((void *)(v).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6)) m9_gv = nc_put_att_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6); m9_mon_leave (m9_gm); m9_gv; }))) m9a44 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1591; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1591; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (NetCDF_TypeDouble, err))); if (err->exc) { m9ln = 1591; goto L_ret; }; __auto_type m9_fam9t5 = (((size_t)(INT64_C(1)))); __auto_type m9_fam9t6 = (((void *)(v).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6)) m9_gv = nc_put_att_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1591; goto L_ret; };
+  if (err->exc) { m9ln = 1594; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1595; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1595; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (NetCDF_TypeDouble, err))); if (err->exc) { m9ln = 1595; goto L_ret; }; __auto_type m9_fam9t5 = (((size_t)(INT64_C(1)))); __auto_type m9_fam9t6 = (((void *)(v).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6)) m9_gv = nc_put_att_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6); m9_mon_leave (m9_gm); m9_gv; }))) m9a44 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1595; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1595; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((int) m9_i32 (NetCDF_TypeDouble, err))); if (err->exc) { m9ln = 1595; goto L_ret; }; __auto_type m9_fam9t5 = (((size_t)(INT64_C(1)))); __auto_type m9_fam9t6 = (((void *)(v).v)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6)) m9_gv = nc_put_att_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5, m9_fam9t6); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1595; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s38, 17 }), m9a44, err);
-  if (err->exc) { m9ln = 1591; goto L_ret; };
+  if (err->exc) { m9ln = 1595; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1686,14 +1676,14 @@ void NetCDF_PutAttText (NetCDF_File * f, int64_t varid, m9_sl_UTF8 name, m9_sl_U
   m9_sl_BYTE nb = {0}; (void) nb;
   m9_sl_BYTE vb = {0}; (void) vb;
   { __typeof__(nb) m9v = NetCDF_CStr (&(scratch), name, err);
-    if (err->exc) { m9ln = 1575; goto L_ret; };
+    if (err->exc) { m9ln = 1579; goto L_ret; };
     nb = m9v;
   }
   vb = m9_utf_octets (value);
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1577; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1577; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((size_t) m9_u64 ((vb).len, err))); if (err->exc) { m9ln = 1577; goto L_ret; }; __auto_type m9_fam9t5 = (((void *)(vb).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a45 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1577; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1577; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((size_t) m9_u64 ((vb).len, err))); if (err->exc) { m9ln = 1577; goto L_ret; }; __auto_type m9_fam9t5 = (((void *)(vb).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1577; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1581; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1581; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((size_t) m9_u64 ((vb).len, err))); if (err->exc) { m9ln = 1581; goto L_ret; }; __auto_type m9_fam9t5 = (((void *)(vb).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a45 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1581; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1581; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(nb).p)); __auto_type m9_fam9t4 = (((size_t) m9_u64 ((vb).len, err))); if (err->exc) { m9ln = 1581; goto L_ret; }; __auto_type m9_fam9t5 = (((void *)(vb).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_att_text (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1581; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s39, 15 }), m9a45, err);
-  if (err->exc) { m9ln = 1577; goto L_ret; };
+  if (err->exc) { m9ln = 1581; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1711,10 +1701,10 @@ void NetCDF_EndDef (NetCDF_File * f, m9_state *err)
   err->res = &m9frame;
   static const char m9pn[] = "NetCDF.EndDef"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (NetCDF_NcId (f->ncid, err)); if (err->exc) { m9ln = 1598; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_enddef (m9_fam9t1)) m9_gv = nc_enddef (m9_fam9t1); m9_mon_leave (m9_gm); m9_gv; }))) m9a46 = (int64_t)(({ __auto_type m9_fam9t1 = (NetCDF_NcId (f->ncid, err)); if (err->exc) { m9ln = 1598; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_enddef (m9_fam9t1)) m9_gv = nc_enddef (m9_fam9t1); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1598; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (NetCDF_NcId (f->ncid, err)); if (err->exc) { m9ln = 1602; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_enddef (m9_fam9t1)) m9_gv = nc_enddef (m9_fam9t1); m9_mon_leave (m9_gm); m9_gv; }))) m9a46 = (int64_t)(({ __auto_type m9_fam9t1 = (NetCDF_NcId (f->ncid, err)); if (err->exc) { m9ln = 1602; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_enddef (m9_fam9t1)) m9_gv = nc_enddef (m9_fam9t1); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1602; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s40, 9 }), m9a46, err);
-  if (err->exc) { m9ln = 1598; goto L_ret; };
+  if (err->exc) { m9ln = 1602; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1735,19 +1725,19 @@ void NetCDF_PutF64 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 c
   m9_sl_U64 s = {0}; (void) s;
   m9_sl_U64 c = {0}; (void) c;
   NetCDF_Want ((data).len, count, err);
-  if (err->exc) { m9ln = 1609; goto L_ret; };
+  if (err->exc) { m9ln = 1613; goto L_ret; };
   { __typeof__(s) m9v = NetCDF_Extents (start, err);
-    if (err->exc) { m9ln = 1610; goto L_ret; };
+    if (err->exc) { m9ln = 1614; goto L_ret; };
     s = m9v;
   }
   { __typeof__(c) m9v = NetCDF_Extents (count, err);
-    if (err->exc) { m9ln = 1611; goto L_ret; };
+    if (err->exc) { m9ln = 1615; goto L_ret; };
     c = m9v;
   }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1612; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1612; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(s).p)); __auto_type m9_fam9t4 = (((void *)(c).p)); __auto_type m9_fam9t5 = (((void *)(data).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_vara_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a47 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1612; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1612; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(s).p)); __auto_type m9_fam9t4 = (((void *)(c).p)); __auto_type m9_fam9t5 = (((void *)(data).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_vara_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1612; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1616; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1616; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(s).p)); __auto_type m9_fam9t4 = (((void *)(c).p)); __auto_type m9_fam9t5 = (((void *)(data).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_vara_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a47 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1616; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1616; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(s).p)); __auto_type m9_fam9t4 = (((void *)(c).p)); __auto_type m9_fam9t5 = (((void *)(data).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_vara_double (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1616; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s41, 18 }), m9a47, err);
-  if (err->exc) { m9ln = 1612; goto L_ret; };
+  if (err->exc) { m9ln = 1616; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1768,15 +1758,15 @@ void NetCDF_FillF32 (NetCDF_File * f, int64_t varid, float fill, m9_state *err)
   m9_pool scratch = {0}; (void) scratch;
   m9_sl_F32 v = {0}; (void) v;
   { __typeof__(v) m9v = M9_POOL_SL (m9_sl_F32, float, &(scratch), INT64_C(1), err);
-    if (err->exc) { m9ln = 1641; goto L_ret; };
+    if (err->exc) { m9ln = 1645; goto L_ret; };
     v = m9v;
   }
   (*(float *) m9_at (v.p, INT64_C(0), v.len, sizeof (float), err)) = fill;
-  if (err->exc) { m9ln = 1642; goto L_ret; };
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1643; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1643; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(0)))); __auto_type m9_fam9t4 = (((void *)(v).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_fill (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_var_fill (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }))) m9a48 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1643; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1643; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(0)))); __auto_type m9_fam9t4 = (((void *)(v).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_fill (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_var_fill (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1643; goto L_ret; };
+  if (err->exc) { m9ln = 1646; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1647; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1647; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(0)))); __auto_type m9_fam9t4 = (((void *)(v).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_fill (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_var_fill (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }))) m9a48 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1647; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1647; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(0)))); __auto_type m9_fam9t4 = (((void *)(v).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_fill (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_var_fill (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1647; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s42, 15 }), m9a48, err);
-  if (err->exc) { m9ln = 1643; goto L_ret; };
+  if (err->exc) { m9ln = 1647; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1794,10 +1784,10 @@ void NetCDF_Deflate (NetCDF_File * f, int64_t varid, int64_t level, m9_state *er
   err->res = &m9frame;
   static const char m9pn[] = "NetCDF.Deflate"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1653; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1653; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(1)))); __auto_type m9_fam9t4 = (((int)(INT64_C(1)))); __auto_type m9_fam9t5 = (((int) m9_i32 (level, err))); if (err->exc) { m9ln = 1653; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_deflate (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_def_var_deflate (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a49 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1653; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1653; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(1)))); __auto_type m9_fam9t4 = (((int)(INT64_C(1)))); __auto_type m9_fam9t5 = (((int) m9_i32 (level, err))); if (err->exc) { m9ln = 1653; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_deflate (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_def_var_deflate (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1653; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1657; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1657; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(1)))); __auto_type m9_fam9t4 = (((int)(INT64_C(1)))); __auto_type m9_fam9t5 = (((int) m9_i32 (level, err))); if (err->exc) { m9ln = 1657; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_deflate (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_def_var_deflate (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a49 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1657; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1657; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(1)))); __auto_type m9_fam9t4 = (((int)(INT64_C(1)))); __auto_type m9_fam9t5 = (((int) m9_i32 (level, err))); if (err->exc) { m9ln = 1657; goto L_ret; }; m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_deflate (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_def_var_deflate (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1657; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s43, 18 }), m9a49, err);
-  if (err->exc) { m9ln = 1653; goto L_ret; };
+  if (err->exc) { m9ln = 1657; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1817,13 +1807,13 @@ void NetCDF_Chunking (NetCDF_File * f, int64_t varid, m9_sl_I64 sizes, m9_state 
   m9_pool scratch = {0}; (void) scratch;
   m9_sl_U64 c = {0}; (void) c;
   { __typeof__(c) m9v = NetCDF_Extents (sizes, err);
-    if (err->exc) { m9ln = 1662; goto L_ret; };
+    if (err->exc) { m9ln = 1666; goto L_ret; };
     c = m9v;
   }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1664; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1664; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(0)))); __auto_type m9_fam9t4 = (((void *)(c).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_chunking (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_var_chunking (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }))) m9a50 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1664; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1664; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(0)))); __auto_type m9_fam9t4 = (((void *)(c).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_chunking (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_var_chunking (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1664; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1668; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1668; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(0)))); __auto_type m9_fam9t4 = (((void *)(c).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_chunking (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_var_chunking (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }))) m9a50 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1668; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1668; goto L_ret; }; __auto_type m9_fam9t3 = (((int)(INT64_C(0)))); __auto_type m9_fam9t4 = (((void *)(c).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_def_var_chunking (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4)) m9_gv = nc_def_var_chunking (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1668; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s44, 19 }), m9a50, err);
-  if (err->exc) { m9ln = 1664; goto L_ret; };
+  if (err->exc) { m9ln = 1668; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -1851,17 +1841,17 @@ void NetCDF_PutChars (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64
   { __typeof__(i) m9t1to;
   i = INT64_C(0);
   m9t1to = m9_sub_i64 ((count).len, INT64_C(1), err);
-  if (err->exc) { m9ln = 1679; goto L_ret; };
+  if (err->exc) { m9ln = 1683; goto L_ret; };
   if (i <= m9t1to) for (;;) {
     { __typeof__(n) m9v = m9_mul_i64 (n, (*(int64_t *) m9_at (count.p, i, count.len, sizeof (int64_t), err)), err);
-      if (err->exc) { m9ln = 1679; goto L_ret; };
+      if (err->exc) { m9ln = 1683; goto L_ret; };
       n = m9v;
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   bool m9t2 = (Text_BLen (text, err) > n);
-  if (err->exc) { m9ln = 1680; goto L_ret; };
+  if (err->exc) { m9ln = 1684; goto L_ret; };
   if (m9t2) {
     {
       __auto_type m9t3 = Text_BLen (text, err);
@@ -1870,38 +1860,38 @@ void NetCDF_PutChars (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64
     err->i[1] = m9t4;
     }
     m9_raise (err, &Faults_SizeError);
-    m9_site (err, 1680, m9pn);
+    m9_site (err, 1684, m9pn);
     goto L_ret;
   }
   { __typeof__(b) m9v = M9_POOL_SL (m9_sl_BYTE, uint8_t, &(scratch), n, err);
-    if (err->exc) { m9ln = 1684; goto L_ret; };
+    if (err->exc) { m9ln = 1688; goto L_ret; };
     b = m9v;
   }
   { __typeof__(i) m9t5to;
   i = INT64_C(0);
   m9t5to = m9_sub_i64 (Text_BLen (text, err), INT64_C(1), err);
-  if (err->exc) { m9ln = 1685; goto L_ret; };
+  if (err->exc) { m9ln = 1689; goto L_ret; };
   if (i <= m9t5to) for (;;) {
     { __typeof__((*(uint8_t *) m9_at (b.p, i, b.len, sizeof (uint8_t), err))) m9v = m9_byte ((int64_t)(Text_BAt (text, i, err)), err);
-      if (err->exc) { m9ln = 1686; goto L_ret; };
+      if (err->exc) { m9ln = 1690; goto L_ret; };
       (*(uint8_t *) m9_at (b.p, i, b.len, sizeof (uint8_t), err)) = m9v;
-      if (err->exc) { m9ln = 1686; goto L_ret; };
+      if (err->exc) { m9ln = 1690; goto L_ret; };
     }
     if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(s) m9v = NetCDF_Extents (start, err);
-    if (err->exc) { m9ln = 1688; goto L_ret; };
+    if (err->exc) { m9ln = 1692; goto L_ret; };
     s = m9v;
   }
   { __typeof__(c) m9v = NetCDF_Extents (count, err);
-    if (err->exc) { m9ln = 1689; goto L_ret; };
+    if (err->exc) { m9ln = 1693; goto L_ret; };
     c = m9v;
   }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t6 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1690; goto L_ret; }; __auto_type m9_fam9t7 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1690; goto L_ret; }; __auto_type m9_fam9t8 = (((void *)(s).p)); __auto_type m9_fam9t9 = (((void *)(c).p)); __auto_type m9_fam9t10 = (((void *)(b).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_text (m9_fam9t6, m9_fam9t7, m9_fam9t8, m9_fam9t9, m9_fam9t10)) m9_gv = nc_put_vara_text (m9_fam9t6, m9_fam9t7, m9_fam9t8, m9_fam9t9, m9_fam9t10); m9_mon_leave (m9_gm); m9_gv; }))) m9a51 = (int64_t)(({ __auto_type m9_fam9t6 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1690; goto L_ret; }; __auto_type m9_fam9t7 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1690; goto L_ret; }; __auto_type m9_fam9t8 = (((void *)(s).p)); __auto_type m9_fam9t9 = (((void *)(c).p)); __auto_type m9_fam9t10 = (((void *)(b).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_text (m9_fam9t6, m9_fam9t7, m9_fam9t8, m9_fam9t9, m9_fam9t10)) m9_gv = nc_put_vara_text (m9_fam9t6, m9_fam9t7, m9_fam9t8, m9_fam9t9, m9_fam9t10); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1690; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t6 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1694; goto L_ret; }; __auto_type m9_fam9t7 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1694; goto L_ret; }; __auto_type m9_fam9t8 = (((void *)(s).p)); __auto_type m9_fam9t9 = (((void *)(c).p)); __auto_type m9_fam9t10 = (((void *)(b).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_text (m9_fam9t6, m9_fam9t7, m9_fam9t8, m9_fam9t9, m9_fam9t10)) m9_gv = nc_put_vara_text (m9_fam9t6, m9_fam9t7, m9_fam9t8, m9_fam9t9, m9_fam9t10); m9_mon_leave (m9_gm); m9_gv; }))) m9a51 = (int64_t)(({ __auto_type m9_fam9t6 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1694; goto L_ret; }; __auto_type m9_fam9t7 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1694; goto L_ret; }; __auto_type m9_fam9t8 = (((void *)(s).p)); __auto_type m9_fam9t9 = (((void *)(c).p)); __auto_type m9_fam9t10 = (((void *)(b).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_text (m9_fam9t6, m9_fam9t7, m9_fam9t8, m9_fam9t9, m9_fam9t10)) m9_gv = nc_put_vara_text (m9_fam9t6, m9_fam9t7, m9_fam9t8, m9_fam9t9, m9_fam9t10); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1694; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s45, 16 }), m9a51, err);
-  if (err->exc) { m9ln = 1690; goto L_ret; };
+  if (err->exc) { m9ln = 1694; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -2490,19 +2480,19 @@ void NetCDF_PutF32 (NetCDF_File * f, int64_t varid, m9_sl_I64 start, m9_sl_I64 c
   m9_sl_U64 s = {0}; (void) s;
   m9_sl_U64 c = {0}; (void) c;
   NetCDF_Want ((data).len, count, err);
-  if (err->exc) { m9ln = 1625; goto L_ret; };
+  if (err->exc) { m9ln = 1629; goto L_ret; };
   { __typeof__(s) m9v = NetCDF_Extents (start, err);
-    if (err->exc) { m9ln = 1626; goto L_ret; };
+    if (err->exc) { m9ln = 1630; goto L_ret; };
     s = m9v;
   }
   { __typeof__(c) m9v = NetCDF_Extents (count, err);
-    if (err->exc) { m9ln = 1627; goto L_ret; };
+    if (err->exc) { m9ln = 1631; goto L_ret; };
     c = m9v;
   }
-  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1628; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1628; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(s).p)); __auto_type m9_fam9t4 = (((void *)(c).p)); __auto_type m9_fam9t5 = (((void *)(data).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_float (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_vara_float (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a64 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1628; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1628; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(s).p)); __auto_type m9_fam9t4 = (((void *)(c).p)); __auto_type m9_fam9t5 = (((void *)(data).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_float (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_vara_float (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
-    if (err->exc) { m9ln = 1628; goto L_ret; };
+  { __typeof__((int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1632; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1632; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(s).p)); __auto_type m9_fam9t4 = (((void *)(c).p)); __auto_type m9_fam9t5 = (((void *)(data).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_float (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_vara_float (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }))) m9a64 = (int64_t)(({ __auto_type m9_fam9t1 = (((int) m9_i32 (f->ncid, err))); if (err->exc) { m9ln = 1632; goto L_ret; }; __auto_type m9_fam9t2 = (((int) m9_i32 (varid, err))); if (err->exc) { m9ln = 1632; goto L_ret; }; __auto_type m9_fam9t3 = (((void *)(s).p)); __auto_type m9_fam9t4 = (((void *)(c).p)); __auto_type m9_fam9t5 = (((void *)(data).p)); m9_mon *m9_gm = m9_gate (&m9_gate_cnc, "cnc"); m9_mon_enter (m9_gm); __typeof__(nc_put_vara_float (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5)) m9_gv = nc_put_vara_float (m9_fam9t1, m9_fam9t2, m9_fam9t3, m9_fam9t4, m9_fam9t5); m9_mon_leave (m9_gm); m9_gv; }));
+    if (err->exc) { m9ln = 1632; goto L_ret; };
   NetCDF_Check (((m9_sl_UTF8){ (uint8_t *) m9s57, 17 }), m9a64, err);
-  if (err->exc) { m9ln = 1628; goto L_ret; };
+  if (err->exc) { m9ln = 1632; goto L_ret; };
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -2601,10 +2591,8 @@ L_ret: ;
 
 static void NetCDF_Check (m9_sl_UTF8 op, int64_t status, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NetCDF.Check"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if ((status != INT64_C(0))) {
@@ -2613,8 +2601,6 @@ static void NetCDF_Check (m9_sl_UTF8 op, int64_t status, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -2746,10 +2732,8 @@ L_ret: ;
 
 static int64_t NetCDF_Product (m9_sl_I64 v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NetCDF.Product"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2768,22 +2752,17 @@ static int64_t NetCDF_Product (m9_sl_I64 v, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void NetCDF_Want (int64_t have, m9_sl_I64 count, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NetCDF.Want"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t n = 0; (void) n;
@@ -2804,8 +2783,6 @@ static void NetCDF_Want (int64_t have, m9_sl_I64 count, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

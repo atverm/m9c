@@ -49,37 +49,28 @@ L_ret: ;
 
 void Syslog_Close (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Syslog.Close"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   ({ m9_mon *m9_gm = m9_gate (&m9_gate_csyslog, "csyslog"); m9_mon_enter (m9_gm); m9_closelog (); m9_mon_leave (m9_gm); });
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 int64_t Syslog_Pri (int64_t facility, int64_t level, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Syslog.Pri"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = m9_add_i64 (facility, level, err);
   if (err->exc) { m9ln = 169; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -126,10 +117,8 @@ L_ret: ;
 
 int64_t Syslog_FromLoggerLevel (int64_t level, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Syslog.FromLoggerLevel"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -137,38 +126,31 @@ int64_t Syslog_FromLoggerLevel (int64_t level, m9_state *err)
   switch (m9t1) {
   case INT64_C(0):
   {
-    err->res = m9res;
     m9ret = Syslog_Debug;
     goto L_ret;
   } break;
   case INT64_C(1):
   {
-    err->res = m9res;
     m9ret = Syslog_Info;
     goto L_ret;
   } break;
   case INT64_C(2):
   {
-    err->res = m9res;
     m9ret = Syslog_Warning;
     goto L_ret;
   } break;
   case INT64_C(3):
   {
-    err->res = m9res;
     m9ret = Syslog_Err;
     goto L_ret;
   } break;
   default: {
-    err->res = m9res;
     m9ret = Syslog_Info;
     goto L_ret;
   } break;
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

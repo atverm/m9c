@@ -71,46 +71,35 @@ static double NumpyExact_Calc (NumpyExact_Roll *r, int64_t minp, m9_state *err);
 
 double NumpyExact_Sum (m9_sl_F64 a, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NumpyExact.Sum"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = (0.0 + NumpyExact_Pairwise (a, INT64_C(0), (a).len, err));
   if (err->exc) { m9ln = 122; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double NumpyExact_Mean (m9_sl_F64 a, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NumpyExact.Mean"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if (((a).len == INT64_C(0))) {
-    err->res = m9res;
     m9ret = NAN;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (NumpyExact_Sum (a, err) / (double)((a).len));
   if (err->exc) { m9ln = 128; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -567,10 +556,8 @@ L_ret: ;
 
 static double NumpyExact_Pairwise (m9_sl_F64 a, int64_t lo, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NumpyExact.Pairwise"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -593,7 +580,6 @@ static double NumpyExact_Pairwise (m9_sl_F64 a, int64_t lo, int64_t n, m9_state 
       if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    err->res = m9res;
     m9ret = res;
     goto L_ret;
   }
@@ -648,7 +634,6 @@ static double NumpyExact_Pairwise (m9_sl_F64 a, int64_t lo, int64_t n, m9_state 
         i = m9v;
       }
     }
-    err->res = m9res;
     m9ret = res;
     goto L_ret;
   }
@@ -660,7 +645,6 @@ static double NumpyExact_Pairwise (m9_sl_F64 a, int64_t lo, int64_t n, m9_state 
     if (err->exc) { m9ln = 115; goto L_ret; };
     n2 = m9v;
   }
-  err->res = m9res;
   { __typeof__(m9_add_i64 (lo, n2, err)) m9a8 = m9_add_i64 (lo, n2, err);
     if (err->exc) { m9ln = 116; goto L_ret; };
   { __typeof__(m9_sub_i64 (n, n2, err)) m9a9 = m9_sub_i64 (n, n2, err);
@@ -672,21 +656,16 @@ static double NumpyExact_Pairwise (m9_sl_F64 a, int64_t lo, int64_t n, m9_state 
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double NumpyExact_Segment (m9_sl_F64 a, int64_t lo, int64_t hi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NumpyExact.Segment"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   { __typeof__(m9_add_i64 (lo, INT64_C(1), err)) m9a10 = m9_add_i64 (lo, INT64_C(1), err);
     if (err->exc) { m9ln = 136; goto L_ret; };
   { __typeof__(m9_sub_i64 (m9_sub_i64 (hi, lo, err), INT64_C(1), err)) m9a11 = m9_sub_i64 (m9_sub_i64 (hi, lo, err), INT64_C(1), err);
@@ -698,62 +677,47 @@ static double NumpyExact_Segment (m9_sl_F64 a, int64_t lo, int64_t hi, m9_state 
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool NumpyExact_Neg (double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NumpyExact.Neg"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((x < 0.0) || (((x == 0.0) && ((1.0 / x) < 0.0))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double NumpyExact_Prep (double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NumpyExact.Prep"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   bool m9t1 = Math_IsFinite (x, err);
   if (err->exc) { m9ln = 245; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = x;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = NAN;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void NumpyExact_Add (NumpyExact_Roll *r, double val, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NumpyExact.Add"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double y = 0; (void) y;
@@ -793,17 +757,13 @@ static void NumpyExact_Add (NumpyExact_Roll *r, double val, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void NumpyExact_Remove (NumpyExact_Roll *r, double val, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NumpyExact.Remove"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double y = 0; (void) y;
@@ -834,23 +794,18 @@ static void NumpyExact_Remove (NumpyExact_Roll *r, double val, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double NumpyExact_Calc (NumpyExact_Roll *r, int64_t minp, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NumpyExact.Calc"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   double res = 0; (void) res;
   if ((((*r).nobs < minp) || ((*r).nobs == INT64_C(0)))) {
-    err->res = m9res;
     m9ret = NAN;
     goto L_ret;
   }
@@ -864,13 +819,10 @@ static double NumpyExact_Calc (NumpyExact_Roll *r, int64_t minp, m9_state *err)
     if ((((*r).neg == (*r).nobs) && (res > 0.0))) {
       res = 0.0;
   } } }
-  err->res = m9res;
   m9ret = res;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

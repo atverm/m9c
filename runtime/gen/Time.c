@@ -36,50 +36,38 @@ static m9_sl_UTF8 Time_Pad (int64_t v, int64_t width, m9_state *err);
 
 double Time_Elapsed (Time_Instant a, Time_Instant b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.Elapsed"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = (b.t - a.t);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 Time_Instant Time_AddSeconds (Time_Instant t, double s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.AddSeconds"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Time_Instant m9ret = {0};
   Time_Instant r = {0}; (void) r;
   r.t = (t.t + s);
-  err->res = m9res;
   m9ret = r;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 Time_Civil Time_ToCivil (Time_Instant t, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.ToCivil"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Time_Civil m9ret = {0};
@@ -113,22 +101,17 @@ Time_Civil Time_ToCivil (Time_Instant t, m9_state *err)
     if (err->exc) { m9ln = 330; goto L_ret; };
     c.second = m9v;
   }
-  err->res = m9res;
   m9ret = c;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 Time_Instant Time_FromCivil (Time_Civil c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.FromCivil"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Time_Instant m9ret = {0};
@@ -169,13 +152,10 @@ Time_Instant Time_FromCivil (Time_Civil c, m9_state *err)
     if (err->exc) { m9ln = 347; goto L_ret; };
     r.t = m9v;
   }
-  err->res = m9res;
   m9ret = r;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -554,10 +534,8 @@ L_ret: ;
 
 Time_Nanos Time_ParseNanos (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.ParseNanos"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Time_Nanos m9ret = {0};
@@ -786,22 +764,17 @@ Time_Nanos Time_ParseNanos (m9_sl_UTF8 s, m9_state *err)
     r.secs = m9v;
   }
   r.nanos = frac;
-  err->res = m9res;
   m9ret = r;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 Time_Nanos Time_ParseRfc3339 (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.ParseRfc3339"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Time_Nanos m9ret = {0};
@@ -972,13 +945,10 @@ Time_Nanos Time_ParseRfc3339 (m9_sl_UTF8 s, m9_state *err)
     r.secs = m9v;
   }
   r.nanos = frac;
-  err->res = m9res;
   m9ret = r;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1083,20 +1053,15 @@ L_ret: ;
 
 bool Time_NanosBefore (Time_Nanos a, Time_Nanos b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.NanosBefore"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((a.secs < b.secs) || (((a.secs == b.secs) && (a.nanos < b.nanos))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1139,10 +1104,8 @@ L_ret: ;
 
 void Time_CivilFromDays (int64_t z, int64_t *y, int64_t *m, int64_t *d, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.CivilFromDays"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t era = 0; (void) era;
@@ -1209,17 +1172,13 @@ void Time_CivilFromDays (int64_t z, int64_t *y, int64_t *m, int64_t *d, m9_state
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 int64_t Time_DaysFromCivil (int64_t y, int64_t m, int64_t d, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.DaysFromCivil"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1265,57 +1224,45 @@ int64_t Time_DaysFromCivil (int64_t y, int64_t m, int64_t d, m9_state *err)
     if (err->exc) { m9ln = 273; goto L_ret; };
     doe = m9v;
   }
-  err->res = m9res;
   m9ret = m9_sub_i64 (m9_add_i64 (m9_mul_i64 (era, INT64_C(146097), err), doe, err), INT64_C(719468), err);
   if (err->exc) { m9ln = 274; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 bool Time_IsLeap (int64_t year, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.IsLeap"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   bool m9t1 = (m9_mod_i64 (year, INT64_C(4), err) != INT64_C(0));
   if (err->exc) { m9ln = 243; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   bool m9t2 = (m9_mod_i64 (year, INT64_C(100), err) != INT64_C(0));
   if (err->exc) { m9ln = 244; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (m9_mod_i64 (year, INT64_C(400), err) == INT64_C(0));
   if (err->exc) { m9ln = 245; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Time_DaysInMonth (int64_t year, int64_t month, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.DaysInMonth"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1328,35 +1275,27 @@ int64_t Time_DaysInMonth (int64_t year, int64_t month, m9_state *err)
     bool m9t1 = Time_IsLeap (year, err);
     if (err->exc) { m9ln = 252; goto L_ret; };
     if (m9t1) {
-      err->res = m9res;
       m9ret = INT64_C(29);
       goto L_ret;
     }
-    err->res = m9res;
     m9ret = INT64_C(28);
     goto L_ret;
   }
   if (((((month == INT64_C(4)) || (month == INT64_C(6))) || (month == INT64_C(9))) || (month == INT64_C(11)))) {
-    err->res = m9res;
     m9ret = INT64_C(30);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = INT64_C(31);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Time_FloorDiv (double x, double by, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.FloorDiv"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1366,20 +1305,16 @@ static double Time_FloorDiv (double x, double by, m9_state *err)
     bool m9t1 = (q != (double)(m9_i64_f64 ((double)(q), err)));
     if (err->exc) { m9ln = 301; goto L_ret; };
     if (m9t1) {
-      err->res = m9res;
       m9ret = ((double)(m9_i64_f64 ((double)(q), err)) - 1.0);
       if (err->exc) { m9ln = 301; goto L_ret; };
       goto L_ret;
     }
   }
-  err->res = m9res;
   m9ret = (double)(m9_i64_f64 ((double)(q), err));
   if (err->exc) { m9ln = 303; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1431,10 +1366,8 @@ L_ret: ;
 
 static int64_t Time_FloorDivI (int64_t a, int64_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.FloorDivI"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1447,28 +1380,22 @@ static int64_t Time_FloorDivI (int64_t a, int64_t b, m9_state *err)
   if (err->exc) { m9ln = 383; goto L_ret; };
   if (m9t1) {
     if ((((a < INT64_C(0))) != ((b < INT64_C(0))))) {
-      err->res = m9res;
       m9ret = m9_sub_i64 (q, INT64_C(1), err);
       if (err->exc) { m9ln = 384; goto L_ret; };
       goto L_ret;
     }
   }
-  err->res = m9res;
   m9ret = q;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Time_Digits2 (m9_sl_UTF8 s, int64_t at, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.Digits2"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1494,22 +1421,17 @@ static int64_t Time_Digits2 (m9_sl_UTF8 s, int64_t at, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Time_DigitsAt (m9_sl_UTF8 s, int64_t at, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.DigitsAt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1518,7 +1440,6 @@ static int64_t Time_DigitsAt (m9_sl_UTF8 s, int64_t at, int64_t n, m9_state *err
   bool m9t1 = ((at < INT64_C(0)) || (m9_add_i64 (at, n, err) > Text_BLen (s, err)));
   if (err->exc) { m9ln = 536; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 536; goto L_ret; };
     goto L_ret;
@@ -1532,7 +1453,6 @@ static int64_t Time_DigitsAt (m9_sl_UTF8 s, int64_t at, int64_t n, m9_state *err
     bool m9t3 = (((int64_t)(Text_BAt (s, i, err)) < (int64_t)(48u)) || ((int64_t)(Text_BAt (s, i, err)) > (int64_t)(57u)));
     if (err->exc) { m9ln = 539; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = m9_neg_i64 (INT64_C(1), err);
       if (err->exc) { m9ln = 539; goto L_ret; };
       goto L_ret;
@@ -1544,33 +1464,25 @@ static int64_t Time_DigitsAt (m9_sl_UTF8 s, int64_t at, int64_t n, m9_state *err
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Time_CharAt (m9_sl_UTF8 s, int64_t at, uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Time.CharAt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((at < Text_BLen (s, err)) && Text_BIs (s, at, c, err));
   if (err->exc) { m9ln = 547; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

@@ -1,0 +1,70 @@
+  proc GfThreadZeroArg.Work (<void>)
+22:    param VAR w : GfThreadZeroArg.Worker
+24:    store w.n := # : I64
+  endproc
+  proc GfThreadZeroArg body (<void>)
+28:    t1 := alloc pool mpool   ; NEW
+    global module mpool : POOL : SLICE OF PTR GfThreadZeroArg.Worker
+    global module ws : SLICE OF PTR GfThreadZeroArg.Worker
+28:    ws := t1
+29:    t2 := lit
+    global module said : SLICE OF <u8>
+29:    said := t2
+30:    try
+31:      t3 := load ws^[] : PTR GfThreadZeroArg.Worker
+      global module p : PTR GfThreadZeroArg.Worker
+31:      p := t3
+33:    handler   ; IndexError
+33:      i := load <exc>.0 : I64   ; handler
+33:      n := load <exc>.1 : I64   ; handler
+33:      t4 := lit
+33:      t5 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+33:      t6 := alloc frame (t4, t5)   ; concat
+33:      t7 := lit
+33:      t8 := alloc frame (t6, t7)   ; concat
+33:      t9 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+33:      t10 := alloc frame (t8, t9)   ; concat
+33:      said := t10
+30:    endtry
+35:    try
+36:      t11 := load ws^[] : PTR GfThreadZeroArg.Worker
+36:      call Work (t11)   ; THREAD
+37:      t12 := lit
+37:      t13 := alloc frame (said, t12)   ; concat
+37:      said := t13
+39:    handler   ; IndexError
+39:      i := load <exc>.0 : I64   ; handler
+39:      n := load <exc>.1 : I64   ; handler
+39:      t14 := lit
+39:      t15 := alloc frame (said, t14)   ; concat
+39:      t16 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+39:      t17 := alloc frame (t15, t16)   ; concat
+39:      t18 := lit
+39:      t19 := alloc frame (t17, t18)   ; concat
+39:      t20 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+39:      t21 := alloc frame (t19, t20)   ; concat
+39:      said := t21
+35:    endtry
+43:    try
+      global module h : GfThreadZeroArg.Holder
+44:      t22 := load h.w : PTR GfThreadZeroArg.Worker
+44:      call Work (t22)   ; THREAD
+45:      t23 := lit
+45:      t24 := alloc frame (said, t23)   ; concat
+45:      said := t24
+47:    handler   ; IndexError
+47:      i := load <exc>.0 : I64   ; handler
+47:      n := load <exc>.1 : I64   ; handler
+47:      t25 := lit
+47:      t26 := alloc frame (said, t25)   ; concat
+47:      t27 := call Fmt.I64Str (i) : SLICE OF <u8>   ; proc
+47:      t28 := alloc frame (t26, t27)   ; concat
+47:      t29 := lit
+47:      t30 := alloc frame (t28, t29)   ; concat
+47:      t31 := call Fmt.I64Str (n) : SLICE OF <u8>   ; proc
+47:      t32 := alloc frame (t30, t31)   ; concat
+47:      said := t32
+43:    endtry
+52:    call Time.Sleep (#)   ; proc
+53:    call Io.WriteLineUtf (said)   ; proc
+  endproc

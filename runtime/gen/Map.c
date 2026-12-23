@@ -10578,10 +10578,8 @@ static void Map_Markers (DynStr_DString * *d, m9_pool *d_pool, Map_Spec *spec, M
 
 void Map_NaturalEarth (double lon, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.NaturalEarth"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double phi = 0; (void) phi;
@@ -10596,17 +10594,13 @@ void Map_NaturalEarth (double lon, double lat, double *x, double *y, m9_state *e
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 void Map_NaturalEarthInverse (double x, double y, double *lon, double *lat, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.NaturalEarthInverse"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double phi = 0; (void) phi;
@@ -10640,51 +10634,39 @@ void Map_NaturalEarthInverse (double x, double y, double *lon, double *lat, m9_s
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 void Map_PlateCarree (double lon, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.PlateCarree"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   (*x) = (lon * Map_Rad);
   (*y) = (lat * Map_Rad);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 void Map_PlateCarreeInverse (double x, double y, double *lon, double *lat, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.PlateCarreeInverse"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   (*lon) = (x * Map_Deg);
   (*lat) = (y * Map_Deg);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 Map_Window Map_Globe (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Globe"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Map_Window m9ret = {0};
@@ -10693,13 +10675,10 @@ Map_Window Map_Globe (m9_state *err)
   w.east = 180.0;
   w.south = (- 90.0);
   w.north = 90.0;
-  err->res = m9res;
   m9ret = w;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -11269,50 +11248,38 @@ L_ret: ;
 
 int64_t Map_CoastLines (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.CoastLines"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = m9_sub_i64 (INT64_C(135), INT64_C(1), err);
   if (err->exc) { m9ln = 2026; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Map_CoastPoints (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.CoastPoints"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = m9_div_i64 (INT64_C(10256), INT64_C(2), err);
   if (err->exc) { m9ln = 2031; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 void Map_CoastPoint (int64_t i, double *lon, double *lat, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.CoastPoint"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__((*lon)) m9v = (*(double *) m9_at ((*CoastPts).v, m9_mul_i64 (INT64_C(2), i, err), INT64_C(10256), sizeof (double), err));
@@ -11325,17 +11292,13 @@ void Map_CoastPoint (int64_t i, double *lon, double *lat, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double Map_Px (double phi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Px"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -11347,22 +11310,17 @@ static double Map_Px (double phi, m9_state *err)
   p4 = (p2 * p2);
   p10 = ((p4 * p4) * p2);
   p12 = (p10 * p2);
-  err->res = m9res;
   m9ret = ((((0.870700 - (0.131979 * p2)) - (0.013791 * p4)) + (0.003971 * p10)) - (0.001529 * p12));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Map_Py (double phi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Py"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -11376,22 +11334,17 @@ static double Map_Py (double phi, m9_state *err)
   p7 = ((p3 * p2) * p2);
   p9 = (p7 * p2);
   p11 = (p9 * p2);
-  err->res = m9res;
   m9ret = (((((1.007226 * phi) + (0.015085 * p3)) - (0.044475 * p7)) + (0.028874 * p9)) - (0.005916 * p11));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Map_Dy (double phi, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Dy"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -11403,49 +11356,38 @@ static double Map_Dy (double phi, m9_state *err)
   p6 = ((p2 * p2) * p2);
   p8 = (p6 * p2);
   p10 = (p8 * p2);
-  err->res = m9res;
   m9ret = ((((1.007226 + ((3.0 * 0.015085) * p2)) - ((7.0 * 0.044475) * p6)) + ((9.0 * 0.028874) * p8)) - ((11.0 * 0.005916) * p10));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Map_Finite (double v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Finite"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   bool m9t1 = Math_IsNaN (v, err);
   if (err->exc) { m9ln = 2053; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (Math_Fabs (v, err) <= Map_MaxFinite);
   if (err->exc) { m9ln = 2054; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Map_Shift (Map_Spec *spec, double lon, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Shift"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -11459,22 +11401,17 @@ static double Map_Shift (Map_Spec *spec, double lon, m9_state *err)
     if (!((d < (- 180.0)))) break;
     d = (d + 360.0);
   }
-  err->res = m9res;
   m9ret = d;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Map_ProjectRel (Map_Spec *spec, double rel, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.ProjectRel"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { Map_Projection f = (*spec).proj;
@@ -11489,17 +11426,13 @@ static void Map_ProjectRel (Map_Spec *spec, double rel, double lat, double *x, d
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void Map_Project (Map_Spec *spec, double lon, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Project"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__(Map_Shift (spec, lon, err)) m9a4 = Map_Shift (spec, lon, err);
@@ -11509,17 +11442,13 @@ static void Map_Project (Map_Spec *spec, double lon, double lat, double *x, doub
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void Map_Place (Map_Spec *spec, Map_Geo *g, double lon, double lat, double *px, double *py, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Place"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double x = 0; (void) x;
@@ -11530,17 +11459,13 @@ static void Map_Place (Map_Spec *spec, Map_Geo *g, double lon, double lat, doubl
   (*py) = ((*g).top + (((((*g).y1_ - y)) / (((*g).y1_ - (*g).y0_))) * (*g).h));
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static bool Map_InLon (Map_Window *win, double lon, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.InLon"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -11555,75 +11480,57 @@ static bool Map_InLon (Map_Window *win, double lon, m9_state *err)
     d = (d + 360.0);
   }
   if (((*win).west <= (*win).east)) {
-    err->res = m9res;
     m9ret = ((d >= (*win).west) && (d <= (*win).east));
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = ((d >= (*win).west) || (d <= (*win).east));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Map_Inside (Map_Window *win, double lon, double lat, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Inside"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   if (((lat < (*win).south) || (lat > (*win).north))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Map_InLon (win, lon, err);
   if (err->exc) { m9ln = 2111; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Map_LonSpan (Map_Window *win, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.LonSpan"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   if (((*win).west <= (*win).east)) {
-    err->res = m9res;
     m9ret = ((*win).east - (*win).west);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (((*win).east + 360.0) - (*win).west);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Map_Edge (Map_Spec *spec, bool whole, double lon, double lat, double *x, double *y, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Edge"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if (whole) {
@@ -11635,8 +11542,6 @@ static void Map_Edge (Map_Spec *spec, bool whole, double lon, double lat, double
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -12308,10 +12213,8 @@ L_ret: ;
 
 static int64_t Map_Level (Map_Scale *scale, double lo, double hi, double v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.Level"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -12321,14 +12224,12 @@ static int64_t Map_Level (Map_Scale *scale, double lo, double hi, double v, m9_s
   bool m9t1 = (!Map_Finite (v, err));
   if (err->exc) { m9ln = 2417; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 2417; goto L_ret; };
     goto L_ret;
   }
   if ((*scale).log_) {
     if ((v <= 0.0)) {
-      err->res = m9res;
       m9ret = m9_neg_i64 (INT64_C(1), err);
       if (err->exc) { m9ln = 2419; goto L_ret; };
       goto L_ret;
@@ -12362,7 +12263,6 @@ static int64_t Map_Level (Map_Scale *scale, double lo, double hi, double v, m9_s
   if ((t > 1.0)) {
     t = 1.0;
   }
-  err->res = m9res;
   { __typeof__(((t * (double)(m9_sub_i64 (Map_Levels, INT64_C(1), err))) + 0.5)) m9a12 = ((t * (double)(m9_sub_i64 (Map_Levels, INT64_C(1), err))) + 0.5);
     if (err->exc) { m9ln = 2428; goto L_ret; };
   m9ret = m9_i64_f64 ((double)(Math_Floor (m9a12, err)), err);
@@ -12371,8 +12271,6 @@ static int64_t Map_Level (Map_Scale *scale, double lo, double hi, double v, m9_s
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -12535,10 +12433,8 @@ L_ret: ;
 
 static bool Map_CellShown (Map_Spec *spec, double lon0, double lon1, double lat0, double lat1, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Map.CellShown"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -12553,23 +12449,18 @@ static bool Map_CellShown (Map_Spec *spec, double lon0, double lon1, double lat0
     d1 = m9v;
   }
   if ((d1 < d0)) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   if (((lat1 < (*spec).window.south) || (lat0 > (*spec).window.north))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = ((Map_InLon (&((*spec).window), (0.5 * ((lon0 + lon1))), err) || Map_InLon (&((*spec).window), lon0, err)) || Map_InLon (&((*spec).window), lon1, err));
   if (err->exc) { m9ln = 2497; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

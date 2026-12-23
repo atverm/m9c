@@ -537,10 +537,8 @@ L_ret: ;
 
 bool Review_IsProgram (Ast_Node * root, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.IsProgram"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -554,7 +552,6 @@ bool Review_IsProgram (Ast_Node * root, m9_state *err)
     if (err->exc) { m9ln = 894; goto L_ret; };
     if (u != NULL) {
       if ((u->kind == Ast_NProgram)) {
-        err->res = m9res;
         m9ret = true;
         goto L_ret;
       }
@@ -562,13 +559,10 @@ bool Review_IsProgram (Ast_Node * root, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -672,36 +666,28 @@ L_ret: ;
 
 static bool Review_IsPool (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.IsPool"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   { Ast_Node * t = k;
   if (t != NULL) {
-    err->res = m9res;
     m9ret = (((t->kind == Ast_NQualident) && Text_EqUtf (t->au, ((m9_sl_UTF8){ (uint8_t *) m9s54, 4 }), err)) && (Text_BLen (t->bu, err) == INT64_C(0)));
     if (err->exc) { m9ln = 153; goto L_ret; };
     goto L_ret;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Review_Declares (Ast_Node * root, m9_sl_UTF8 name, bool module, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.Declares"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -742,7 +728,6 @@ static bool Review_Declares (Ast_Node * root, m9_sl_UTF8 name, bool module, m9_s
                   bool m9t4 = Text_EqUtf (id->au, name, err);
                   if (err->exc) { m9ln = 189; goto L_ret; };
                   if (m9t4) {
-                    err->res = m9res;
                     m9ret = true;
                     goto L_ret;
                   }
@@ -765,7 +750,6 @@ static bool Review_Declares (Ast_Node * root, m9_sl_UTF8 name, bool module, m9_s
                   bool m9t6 = Text_EqUtf (td->au, name, err);
                   if (err->exc) { m9ln = 196; goto L_ret; };
                   if (m9t6) {
-                    err->res = m9res;
                     m9ret = true;
                     goto L_ret;
                   }
@@ -782,13 +766,10 @@ static bool Review_Declares (Ast_Node * root, m9_sl_UTF8 name, bool module, m9_s
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -834,10 +815,8 @@ L_ret: ;
 
 static bool Review_EndsSeq (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.EndsSeq"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -856,7 +835,6 @@ static bool Review_EndsSeq (Ast_Node * k, m9_state *err)
         bool m9t2 = Review_EndsStmt (st, err);
         if (err->exc) { m9ln = 305; goto L_ret; };
         if (m9t2) {
-          err->res = m9res;
           m9ret = true;
           goto L_ret;
         }
@@ -865,22 +843,17 @@ static bool Review_EndsSeq (Ast_Node * k, m9_state *err)
       i += 1;
     } }
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Review_HasExit (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.HasExit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -888,12 +861,10 @@ static bool Review_HasExit (Ast_Node * k, m9_state *err)
   { Ast_Node * n = k;
   if (n != NULL) {
     if ((n->kind == Ast_NExit)) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     }
     if ((n->kind == Ast_NLoop)) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
@@ -908,7 +879,6 @@ static bool Review_HasExit (Ast_Node * k, m9_state *err)
       bool m9t2 = Review_HasExit (m9a13, err);
       if (err->exc) { m9ln = 243; goto L_ret; };
       if (m9t2) {
-        err->res = m9res;
         m9ret = true;
         goto L_ret;
       } }
@@ -916,22 +886,17 @@ static bool Review_HasExit (Ast_Node * k, m9_state *err)
       i += 1;
     } }
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.EndsStmt"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -942,7 +907,6 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
   case INT64_C(53):
   case INT64_C(54):
   {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   } break;
@@ -953,7 +917,6 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
     bool m9t2 = (!Review_EndsSeq (m9a14, err));
     if (err->exc) { m9ln = 258; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     } }
@@ -973,7 +936,6 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
           bool m9t4 = (!Review_EndsSeq (m9a15, err));
           if (err->exc) { m9ln = 263; goto L_ret; };
           if (m9t4) {
-            err->res = m9res;
             m9ret = false;
             goto L_ret;
           } }
@@ -985,7 +947,6 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
             bool m9t5 = (!Review_EndsSeq (m9a16, err));
             if (err->exc) { m9ln = 266; goto L_ret; };
             if (m9t5) {
-              err->res = m9res;
               m9ret = false;
               goto L_ret;
             } }
@@ -994,7 +955,6 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
       if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    err->res = m9res;
     m9ret = hasElse;
     goto L_ret;
   } break;
@@ -1015,7 +975,6 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
           bool m9t7 = (!Review_EndsSeq (m9a17, err));
           if (err->exc) { m9ln = 275; goto L_ret; };
           if (m9t7) {
-            err->res = m9res;
             m9ret = false;
             goto L_ret;
           } }
@@ -1026,7 +985,6 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
             bool m9t8 = (!Review_EndsSeq (m9a18, err));
             if (err->exc) { m9ln = 277; goto L_ret; };
             if (m9t8) {
-              err->res = m9res;
               m9ret = false;
               goto L_ret;
             } }
@@ -1035,13 +993,11 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
       if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    err->res = m9res;
     m9ret = (n->nkids > INT64_C(1));
     goto L_ret;
   } break;
   case INT64_C(46):
   {
-    err->res = m9res;
     { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a19 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 283; goto L_ret; };
     m9ret = (!Review_HasExit (m9a19, err));
@@ -1056,7 +1012,6 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
     bool m9t9 = (!Review_EndsSeq (m9a20, err));
     if (err->exc) { m9ln = 285; goto L_ret; };
     if (m9t9) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     } }
@@ -1075,7 +1030,6 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
           bool m9t11 = (!Review_EndsSeq (m9a21, err));
           if (err->exc) { m9ln = 289; goto L_ret; };
           if (m9t11) {
-            err->res = m9res;
             m9ret = false;
             goto L_ret;
           } }
@@ -1084,29 +1038,23 @@ static bool Review_EndsStmt (Ast_Node * n, m9_state *err)
       if ((uint64_t) m9t10to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   } break;
   default: {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } break;
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Review_CalleeIs (Ast_Node * e, m9_sl_UTF8 m, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.CalleeIs"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1119,20 +1067,16 @@ static bool Review_CalleeIs (Ast_Node * e, m9_sl_UTF8 m, m9_sl_UTF8 name, m9_sta
       { Ast_Node * sel = (*(Ast_Node * *) m9_at (d->kids.p, INT64_C(0), d->kids.len, sizeof (Ast_Node *), err));
       if (err->exc) { m9ln = 328; goto L_ret; };
       if (sel != NULL) {
-        err->res = m9res;
         m9ret = ((sel->kind == Ast_NSelField) && Text_EqUtf (sel->au, name, err));
         if (err->exc) { m9ln = 329; goto L_ret; };
         goto L_ret;
       } }
     }
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1285,10 +1229,8 @@ L_ret: ;
 
 static bool Review_Same (Ast_Node * a, Ast_Node * b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.Same"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1300,7 +1242,6 @@ static bool Review_Same (Ast_Node * a, Ast_Node * b, m9_state *err)
       bool m9t1 = ((((x->kind != y->kind) || (x->nkids != y->nkids)) || (!Text_EqUtf (x->au, y->au, err))) || (!Text_EqUtf (x->bu, y->bu, err)));
       if (err->exc) { m9ln = 402; goto L_ret; };
       if (m9t1) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
       }
@@ -1317,43 +1258,34 @@ static bool Review_Same (Ast_Node * a, Ast_Node * b, m9_state *err)
         bool m9t3 = (!Review_Same (m9a24, m9a25, err));
         if (err->exc) { m9ln = 407; goto L_ret; };
         if (m9t3) {
-          err->res = m9res;
           m9ret = false;
           goto L_ret;
         } } }
         if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     } }
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
   { Ast_Node * y2 = b;
   if (y2 != NULL) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Review_IsLiteral (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.IsLiteral"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1368,13 +1300,11 @@ static bool Review_IsLiteral (Ast_Node * k, m9_state *err)
     case INT64_C(69):
     case INT64_C(70):
     {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     } break;
     case INT64_C(64):
     {
-      err->res = m9res;
       { __typeof__((*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err))) m9a26 = (*(Ast_Node * *) m9_at (n->kids.p, INT64_C(0), n->kids.len, sizeof (Ast_Node *), err));
         if (err->exc) { m9ln = 422; goto L_ret; };
       m9ret = Review_IsLiteral (m9a26, err);
@@ -1383,19 +1313,15 @@ static bool Review_IsLiteral (Ast_Node * k, m9_state *err)
       goto L_ret;
     } break;
     default: {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     } break;
     } }
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1698,10 +1624,8 @@ L_ret: ;
 
 static int64_t Review_LastLine (Ast_Node * k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.LastLine"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1732,13 +1656,10 @@ static int64_t Review_LastLine (Ast_Node * k, m9_state *err)
       i += 1;
     } }
   } }
-  err->res = m9res;
   m9ret = m;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2370,10 +2291,8 @@ L_ret: ;
 
 static int64_t Review_Digits (int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.Digits"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2392,13 +2311,10 @@ static int64_t Review_Digits (int64_t n, m9_state *err)
       k = m9v;
     }
   }
-  err->res = m9res;
   m9ret = k;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2603,10 +2519,8 @@ L_ret: ;
 
 static void Review_Zero (Review_Counts *c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Review.Zero"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   (*c).procs = INT64_C(0);
@@ -2645,8 +2559,6 @@ static void Review_Zero (Review_Counts *c, m9_state *err)
   (*c).progs = INT64_C(0);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

@@ -45,6 +45,7 @@ m9_sl_UTF8 Tcp_Peer (m9_pool *pool, Tcp_Conn *c, m9_state *err);
 void Tcp_Close (Tcp_Conn *c, m9_state *err);
 void Tcp_ServeTls (m9_sl_UTF8 certFile, m9_sl_UTF8 keyFile, m9_state *err);
 void Tcp_StartTls (Tcp_Conn *c, int64_t ms, m9_state *err);
+Tcp_Conn Tcp_ConnectTls (m9_sl_UTF8 host, int64_t port, int64_t ms, m9_state *err);
 bool Tcp_IsTls (Tcp_Conn *c, m9_state *err);
 bool Tcp_IsOpen (Tcp_Conn *c, m9_state *err);
 

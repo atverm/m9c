@@ -118,10 +118,8 @@ static void ShareUse_Accents (m9_state *err);
 
 static ShareUse_Box * ShareUse_Make (int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ShareUse.Make"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   ShareUse_Box * m9ret = NULL;
@@ -136,22 +134,17 @@ static ShareUse_Box * ShareUse_Make (int64_t n, m9_state *err)
     p = m9v;
   }
   p->n = n;
-  err->res = m9res;
   m9ret = ((__typeof__(p)) m9_share (p));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t ShareUse_Count (int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ShareUse.Count"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -160,23 +153,18 @@ static int64_t ShareUse_Count (int64_t n, m9_state *err)
     m9_site (err, 45, m9pn);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_mul_i64 (n, INT64_C(2), err);
   if (err->exc) { m9ln = 46; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void ShareUse_Use (int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ShareUse.Use"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Io_WriteUtf (((m9_sl_UTF8){ (uint8_t *) m9s0, 5 }), err);
@@ -187,8 +175,6 @@ static void ShareUse_Use (int64_t n, m9_state *err)
   if (err->exc) { m9ln = 51; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -415,27 +401,21 @@ L_ret: ;
 
 static int64_t ShareUse_Peek (ShareUse_Box * o, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ShareUse.Peek"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   { ShareUse_Box * p = o;
   if (p != NULL) {
-    err->res = m9res;
     m9ret = p->n;
     goto L_ret;
   } }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 125; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -521,10 +501,8 @@ L_ret: ;
 
 static void ShareUse_Dispatch (ShareUse_Store s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ShareUse.Dispatch"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__(s) m9t1 = s;
@@ -543,8 +521,6 @@ static void ShareUse_Dispatch (ShareUse_Store s, m9_state *err)
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

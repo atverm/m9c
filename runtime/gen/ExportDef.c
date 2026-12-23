@@ -69,14 +69,16 @@ void ExportDef_Show (m9_state *err)
   err->res = &m9frame;
   static const char m9pn[] = "ExportDef.Show"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
+  m9_mark m9t3 = m9_pool_mark (err->res);
   { __typeof__((*(double *) m9_at (ExportDef__xs.p, INT64_C(1), ExportDef__xs.len, sizeof (double), err))) m9a1 = (*(double *) m9_at (ExportDef__xs.p, INT64_C(1), ExportDef__xs.len, sizeof (double), err));
     if (err->exc) { m9ln = 47; goto L_hdl_m9t1; };
-  { __typeof__(({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t5 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t4 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 21 }); m9_utf_cat (err->res, m9t3, Fmt_I64Str (ExportDef__count, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s1, 8 }), err); m9_utf_cat (err->res, m9t4, Fmt_FixedUtf (m9a1, INT64_C(2), err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s2, 8 }), err); m9_utf_cat (err->res, m9t5, Fmt_I64Str (({ __auto_type m9g = (ExportDef__box); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->n, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s3, 10 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (ExportDef__version, err), err); })) m9a2 = ({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t5 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t4 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 21 }); m9_utf_cat (err->res, m9t3, Fmt_I64Str (ExportDef__count, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s1, 8 }), err); m9_utf_cat (err->res, m9t4, Fmt_FixedUtf (m9a1, INT64_C(2), err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s2, 8 }), err); m9_utf_cat (err->res, m9t5, Fmt_I64Str (({ __auto_type m9g = (ExportDef__box); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->n, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s3, 10 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (ExportDef__version, err), err); });
+  { __typeof__(({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t5 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 21 }); m9_utf_cat (err->res, m9t4, Fmt_I64Str (ExportDef__count, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s1, 8 }), err); m9_utf_cat (err->res, m9t5, Fmt_FixedUtf (m9a1, INT64_C(2), err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s2, 8 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (({ __auto_type m9g = (ExportDef__box); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->n, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s3, 10 }), err); m9_utf_cat (err->res, m9t7, Fmt_I64Str (ExportDef__version, err), err); })) m9a2 = ({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t6 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t5 = m9_utf_cat (err->res, ({ m9_sl_UTF8 m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 21 }); m9_utf_cat (err->res, m9t4, Fmt_I64Str (ExportDef__count, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s1, 8 }), err); m9_utf_cat (err->res, m9t5, Fmt_FixedUtf (m9a1, INT64_C(2), err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s2, 8 }), err); m9_utf_cat (err->res, m9t6, Fmt_I64Str (({ __auto_type m9g = (ExportDef__box); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_hdl_m9t1; } m9g; })->n, err), err); }), ((m9_sl_UTF8){ (uint8_t *) m9s3, 10 }), err); m9_utf_cat (err->res, m9t7, Fmt_I64Str (ExportDef__version, err), err); });
     if (err->exc) { m9ln = 47; goto L_hdl_m9t1; };
   Io_WriteLineUtf (m9a2, err);
   if (err->exc) { m9ln = 47; goto L_hdl_m9t1; };
   }
   }
+  m9_pool_release (err->res, m9t3);
   goto L_dn_m9t2;
 L_hdl_m9t1: ;
   if (err->exc == &m9_exc_IndexError) {
@@ -96,10 +98,8 @@ L_ret: ;
 
 void ExportDef_SetTime (int64_t t, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ExportDef.SetTime"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__(ExportDef__time) m9v = m9_add_i64 (t, ExportDef_Width, err);
@@ -108,8 +108,6 @@ void ExportDef_SetTime (int64_t t, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

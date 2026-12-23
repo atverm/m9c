@@ -684,6 +684,44 @@ say.**  The one-file build of mandelbrot shows M9 at 2.60s and
 runner compiles their generated C by hand, without the link-time
 optimisation `m9c` gives.  They are the runner's cost, not m9c's.
 
+## The MacBook again, with 0.31.0 (2026-12-17)
+
+The same programs on the same Apple M5 Pro, the evening 0.31.0 was
+published, load average 1.2 to 2.2.  m9c 0.31.0 (the release commit
+6aef4f92), Homebrew gcc 16.2, Apple clang 21, rustc 1.98.1, fpc
+3.2.2, Scala 3.9.0 on OpenJDK 27, Python 3.15.2 with numpy 2.5.5,
+Julia 1.13.1.  Same protocol, the same two runners; every output was
+diffed before any clock was read.
+
+**Every row is 8 to 12 per cent faster than on 2026-11-15**, C, Rust,
+Scala and Pascal included, whose code did not change: the machine was
+quieter.  So again the ratios are what to read.
+
+| program | M9 | C | M9 / C | M9 / C, 0.28.0 |
+|---|---:|---:|---:|---:|
+| binary-trees, depth 18 (C on m9rt's pool) | 0.32s | 0.23s | 1.39 | 1.33 |
+| fannkuch-redux, n = 11, gcc | 1.50s | 1.51s | 0.99 | 0.98 |
+| mandelbrot, N = 4000, gcc | 0.48s | 0.49s | 0.98 | 1.00 |
+
+0.31.0 performs as 0.28.0 did.  Its large change is the memory
+checker, which decides what is accepted and not the C made for an
+accepted program.  The binary-trees ratio moved by 4 per cent, within
+what one evening's runs scatter by; it was not measured apart.
+
+The other rows, for the record: binary-trees Rust `Box` 0.99s, Scala
+0.30s, Object Pascal 0.71s; fannkuch M9 under clang 1.31s, Rust 1.20s
+(1.19s with overflow checks), Scala 1.38s, Object Pascal 1.33s
+unchecked and 3.08s checked; mandelbrot M9 under clang 0.50s, Rust
+0.49s, Scala 0.51s (0.445s compute), Julia 0.58s (0.498s compute),
+numpy 2.36s, Object Pascal 1.78s.  The `typed-arena` Rust column is
+missing: its cargo build aborted, and the runner skips it.
+
+Two things the runners needed that they did not say.  `M9LIBRARY`
+must name the tree's `corpus`; without it the build stops at once.
+And Homebrew's OpenJDK 27 is not where `/usr/bin/java` looks: the
+Scala rows need `JAVA_HOME` set to it, and without them mandel.sh
+refuses to time anything, since one implementation failed to run.
+
 ## What a bounds check costs in a tight loop, and a claimed FOR (2026-11-15)
 
 "About 3 per cent" is fannkuch's figure, and a fair one for a program

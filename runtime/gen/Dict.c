@@ -221,40 +221,30 @@ L_ret: ;
 
 bool Dict_Has (Dict_Dict * d, m9_sl_UTF8 key, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Dict.Has"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((*(int64_t *) m9_at (d->idx.p, Dict_Slot (d, key, err), d->idx.len, sizeof (int64_t), err)) != Dict_Empty);
   if (err->exc) { m9ln = 258; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Dict_Count (Dict_Dict * d, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Dict.Count"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = d->n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -324,10 +314,8 @@ L_ret: ;
 
 int64_t Dict_Hash (m9_sl_UTF8 key, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Dict.Hash"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -346,22 +334,17 @@ int64_t Dict_Hash (m9_sl_UTF8 key, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = h;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Dict_Eq (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Dict.Eq"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -369,7 +352,6 @@ static bool Dict_Eq (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
   bool m9t1 = (Text_BLen (a, err) != Text_BLen (b, err));
   if (err->exc) { m9ln = 147; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -381,20 +363,16 @@ static bool Dict_Eq (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
     bool m9t3 = (Text_BAt (a, i, err) != Text_BAt (b, i, err));
     if (err->exc) { m9ln = 149; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -436,10 +414,8 @@ L_ret: ;
 
 static int64_t Dict_Slot (Dict_Dict * d, m9_sl_UTF8 key, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Dict.Slot"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -458,7 +434,6 @@ static int64_t Dict_Slot (Dict_Dict * d, m9_sl_UTF8 key, m9_state *err)
       e = m9v;
     }
     if ((e == Dict_Empty)) {
-      err->res = m9res;
       m9ret = s;
       goto L_ret;
     }
@@ -467,7 +442,6 @@ static int64_t Dict_Slot (Dict_Dict * d, m9_sl_UTF8 key, m9_state *err)
     bool m9t1 = Dict_Eq (m9a2, key, err);
     if (err->exc) { m9ln = 195; goto L_ret; };
     if (m9t1) {
-      err->res = m9res;
       m9ret = s;
       goto L_ret;
     } }
@@ -481,8 +455,6 @@ static int64_t Dict_Slot (Dict_Dict * d, m9_sl_UTF8 key, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

@@ -1562,28 +1562,22 @@ L_ret: ;
 
 static uint32_t GeoJson_At (m9_sl_UTF8 s, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "GeoJson.At"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   uint32_t m9ret = 0;
   bool m9t1 = ((i < INT64_C(0)) || (i >= Text_BLen (s, err)));
   if (err->exc) { m9ln = 363; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = 32u;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Text_BChar (s, i, err);
   if (err->exc) { m9ln = 364; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1755,10 +1749,8 @@ L_ret: ;
 
 static bool GeoJson_Odd (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "GeoJson.Odd"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1769,7 +1761,6 @@ static bool GeoJson_Odd (m9_sl_UTF8 s, m9_state *err)
     dot = m9v;
   }
   if ((dot < INT64_C(0))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -1777,14 +1768,11 @@ static bool GeoJson_Odd (m9_sl_UTF8 s, m9_state *err)
     if (err->exc) { m9ln = 436; goto L_ret; };
     rest = m9v;
   }
-  err->res = m9res;
   m9ret = (Text_ContainsUtf (rest, ((m9_sl_UTF8){ (uint8_t *) m9s63, 6 }), err) || Text_ContainsUtf (rest, ((m9_sl_UTF8){ (uint8_t *) m9s64, 6 }), err));
   if (err->exc) { m9ln = 437; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

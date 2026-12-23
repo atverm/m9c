@@ -36,7 +36,8 @@ IMPORT Text ;
 CONST
   NLat = 4 ;
   NLon = 5 ;
-  Sections = 5 ;   (* Write, Read, Texts, Chars, Latin1, each counted at its end *)
+  Sections = 6 ;   (* Write, Read, Texts, LongAtts, Chars, Latin1, each counted at its end *)
+  LongPath = 'runtime/test/gold/ncatt/longatt.nc' ;  (* tools/ncattgold.py wrote it *)
   Deg = [176, 67] ;              (* `°C' in Latin-1 *)
   Micro = [181, 109, 111, 108] ; (* `µmol' in Latin-1 *)
 
@@ -297,6 +298,55 @@ BEGIN
   ran := ran + 1
 END Texts ;
 
+(* Pattern answers the first n characters of a site list, by the rule
+   tools/ncattgold.py writes it with. *)
+PROCEDURE Pattern (n: I64) : STR =
+VAR
+  s : STR ;
+  i : I64 ;
+BEGIN
+  s := '' ;
+  i := 0 ;
+  WHILE Text.CpCount (s) < n DO
+    s := s + 'S' + Fmt.I64Pad (i, 3, TRUE) + ' doi:10.18160/'
+           + Fmt.I64Pad (i * 7 MOD 10000, 4, TRUE) + '; ' ;
+    i := i + 1
+  END ;
+  RETURN SLICE (s, 0, n)
+END Pattern ;
+
+(* LongAtts reads text attributes longer than the 8,192 octets NetCDF.m9
+   refused until 2026-12-23.  A real CF file carries one of 18,168.
+   netCDF4-python wrote the file: an NC_CHAR attribute of that length
+   and an NC_STRING one of 20,006 octets.  An attribute M9 writes is
+   read back at 30,000 octets too. *)
+PROCEDURE LongAtts () RAISES NetCDF.Error, ValueRange =
+VAR
+  f : PTR NetCDF.File IN pool ;
+  long : STR ;
+BEGIN
+  f := NetCDF.Open (pool, LongPath) ;
+  Check.EqStr (t, 'long: GetAttStr reads an NC_CHAR attribute of 18,168 octets',
+               NetCDF.GetAttStr (pool, f, NetCDF.Global, 'longchar'), Pattern (18168)) ;
+  Check.EqStr (t, 'long: GetAttText reads it too',
+               NetCDF.GetAttText (pool, f, NetCDF.Global, 'longchar'), Pattern (18168)) ;
+  Check.EqStr (t, 'long: GetAttText reads an NC_STRING attribute of 20,006 octets',
+               NetCDF.GetAttText (pool, f, NetCDF.Global, 'longstring'),
+               'CO₂ ' + Pattern (20000)) ;
+  NetCDF.Close (f) ;
+  long := Pattern (30000) ;
+  f := NetCDF.Create4 (pool, textPath, TRUE) ;
+  NetCDF.PutAttText (f, NetCDF.Global, 'long', long) ;
+  NetCDF.EndDef (f) ;
+  NetCDF.Close (f) ;
+  f := NetCDF.Open (pool, textPath) ;
+  Check.EqStr (t, 'long: an attribute of 30,000 octets M9 wrote reads back',
+               NetCDF.GetAttStr (pool, f, NetCDF.Global, 'long'), long) ;
+  NetCDF.Close (f) ;
+  Check.That (t, 'long: the text file removed', Io.Remove (textPath)) ;
+  ran := ran + 1
+END LongAtts ;
+
 (* Chars reads back char VARIABLES of rank 1, 2 and 3 (2026-10-29).
    GetChars and GetText built a start and a count two long whatever
    the rank, so an ObsPack file's rank-1 `qc_flag(time)' read as one
@@ -472,6 +522,7 @@ BEGIN
   Write () ;
   Read () ;
   Texts () ;
+  LongAtts () ;
   Chars () ;
   Latin1 () ;
   (* a section cut short did not count itself: a smaller PASS would

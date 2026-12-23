@@ -1,0 +1,44 @@
+  proc GfRecordOrder body (<void>)
+    global module c : GfRecordOrder.Ctx
+34:    store c.hg.nt := # : I64
+35:    store c.hg.inner.v := # : I64
+    global module g : GfRecordOrder.Grid
+36:    store g.cells[].v := # : I64
+37:    store g.cells[].v := # : I64
+    global module s : GfRecordOrder.Spot
+38:    store s.at.v := # : I64
+39:    t1 := alloc frame : PTR GfRecordOrder.Cell   ; NEW
+    global module l : GfRecordOrder.Link
+39:    store l.next := t1 : PTR GfRecordOrder.Cell
+40:    store l^.next.v := # : I64
+41:    t2 := lit
+41:    t3 := load c.hg.nt : I64
+41:    t4 := call Fmt.I64Str (t3) : SLICE OF <u8>   ; proc
+41:    t5 := alloc frame (t2, t4)   ; concat
+41:    t6 := lit
+41:    t7 := alloc frame (t5, t6)   ; concat
+41:    t8 := load c.hg.inner.v : I64
+41:    t9 := call Fmt.I64Str (t8) : SLICE OF <u8>   ; proc
+41:    t10 := alloc frame (t7, t9)   ; concat
+42:    t11 := lit
+42:    t12 := alloc frame (t10, t11)   ; concat
+42:    t13 := load g.cells[].v : I64
+42:    t14 := call Fmt.I64Str (t13) : SLICE OF <u8>   ; proc
+42:    t15 := alloc frame (t12, t14)   ; concat
+42:    t16 := lit
+42:    t17 := alloc frame (t15, t16)   ; concat
+42:    t18 := load g.cells[].v : I64
+42:    t19 := call Fmt.I64Str (t18) : SLICE OF <u8>   ; proc
+42:    t20 := alloc frame (t17, t19)   ; concat
+43:    t21 := lit
+43:    t22 := alloc frame (t20, t21)   ; concat
+43:    t23 := load s.at.v : I64
+43:    t24 := call Fmt.I64Str (t23) : SLICE OF <u8>   ; proc
+43:    t25 := alloc frame (t22, t24)   ; concat
+43:    t26 := lit
+43:    t27 := alloc frame (t25, t26)   ; concat
+43:    t28 := load l^.next.v : I64
+43:    t29 := call Fmt.I64Str (t28) : SLICE OF <u8>   ; proc
+43:    t30 := alloc frame (t27, t29)   ; concat
+41:    call Io.WriteLineUtf (t30)   ; proc
+  endproc

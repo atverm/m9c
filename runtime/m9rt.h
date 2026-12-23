@@ -1643,7 +1643,7 @@ int64_t m9_listdir (const void *path, void *buf, int64_t cap);
    the one string.h already made: "conflicting types for strlen".
    That came from a foreign unit that was right about everything
    except a type nobody can spell.  Writing the NetCDF binding found
-   it. */
+   it.  It answers 0 for NULL, since M9 cannot test a C pointer. */
 int64_t m9_cstrlen (const void *s);
 
 /* ---- CRC-32, the fast path (2026-10-25, the ledger's second

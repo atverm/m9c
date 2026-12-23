@@ -723,7 +723,7 @@ CONST
     'a slice written in brackets is handed to a KEPT parameter; it is built in the frame of the call, and the keeper would hold it after the frame is gone',
     'a slice written in brackets is handed to a parameter that is not RO; it has no name, so nobody could read what the callee wrote into it',
     'the elements of a slice in brackets do not have one type; a numeric literal adapts to the others, and nothing else converts',
-    'a slice in brackets holds records or pointers; the form is for values with no owner to follow: strings, numbers, characters and booleans',
+    'a slice in brackets holds pointers, or records that hold one; the form is for values with no owner to follow: strings, numbers, characters, booleans and records of those',
     'a function answers a view of the slice in brackets it was lent, and the answer is stored in a module variable, which outlives the frame the slice is in',
     'a record built over a slice in brackets is stored in a module variable; the record carries the slice, and the slice dies with the frame',
     'a BYTE is compared with a character literal past 7FC; that character is two or more octets in UTF-8, so no single BYTE equals it and the comparison could never be TRUE',

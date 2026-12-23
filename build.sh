@@ -2,8 +2,9 @@
 # Build m9c and the M9 runtime library from a source tree.
 #
 # This is the whole build.  It is a shell script and not a Makefile
-# because there are twenty-odd translation units in a fixed order and
-# no incremental case worth expressing: a full build is seconds.
+# because there are twenty-odd translation units in a fixed order.
+# The incremental case is one rule: an object is compiled again when
+# its key moves (below, at $OUT/obj).
 #
 #   ./build.sh              build into ./out
 #   ./build.sh DESTDIR      also install under DESTDIR
@@ -143,28 +144,57 @@ if [ -n "$INSTALL_ONLY" ]; then
 else
 mkdir -p "$OUT"
 
-echo "building m9c ..."
-SRC=""
-for m in $COMPILER; do SRC="$SRC runtime/gen/$m.c"; done
+# EVERY FILE IS COMPILED ON ITS OWN, IN PARALLEL, AND THE OBJECTS ARE
+# KEPT in $OUT/obj (2026-12-18).  One cc call over all of them took
+# most of a minute after an edit of one module; Sem.c alone takes 11 s
+# at -O2 (docs/arm64-backend-plan.md, step 0).  An object is compiled
+# again when its key moves.  The key holds the C file, every header
+# of the runtime and of runtime/gen, the C compiler's version line and
+# the flags.  The headers go in whole: a generated header includes
+# others, and a key that missed one would keep a stale object.
+# M9JOBS says how many at once; the default is one per core.  A
+# packaging build starts from an empty $OUT, so it compiles everything,
+# as before.
+#
+# The TLS half of csock (OpenSSL) is a member of the archive since
+# 0.12.  Http binds its four symbols unconditionally.  So a program
+# making any request, over plain http too, failed to link against the
+# packaged archive on undefined tls_connect/read/write/close
+# (2026-09-28).  The archive therefore needs OpenSSL's headers to
+# build and its libraries to link against, and the packages say so
+# (libssl-dev / openssl-devel / openssl).  m9c's flagless line adds
+# -lssl -lcrypto as-needed.
+O=$OUT/obj
+mkdir -p "$O"
+JOBS=${M9JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}
+CCV=$($CC --version 2>/dev/null | head -1)
+HDRS=$(cat runtime/*.h runtime/gen/*.h | cksum)
+export CC CCV CPPFLAGS CFLAGS WARN HDRS O
+cat > "$O/cc1.sh" <<'CC1'
+#!/bin/sh
+# cc1.sh FILE.c compiles one object of build.sh into $O, unless the
+# key beside the object says nothing it reads has moved.
+f=$1
+m=$(basename "$f" .c)
+key=$( { printf '%s\n' "$CC" "$CCV" "$CPPFLAGS" "$CFLAGS" "$WARN" "$HDRS"; cat "$f"; } | cksum)
+if [ -f "$O/$m.o" ] && [ "$(cat "$O/$m.key" 2>/dev/null)" = "$key" ]; then exit 0; fi
+rm -f "$O/$m.key"
 # shellcheck disable=SC2086
-$CC $CPPFLAGS $CFLAGS $WARN -iquote runtime -iquote runtime/gen \
-    runtime/m9rt.c $SRC $LDFLAGS -lm -o "$OUT/m9c"
+$CC $CPPFLAGS $CFLAGS $WARN -iquote runtime -iquote runtime/gen -c "$f" -o "$O/$m.o" || exit 1
+echo "$key" > "$O/$m.key"
+CC1
 
-echo "building libm9rt.a ..."
+echo "building m9c and libm9rt.a ($JOBS at once) ..."
+SRC=""
+OBJ=""
+for m in $COMPILER; do SRC="$SRC runtime/gen/$m.c"; OBJ="$OBJ $O/$m.o"; done
 # shellcheck disable=SC2086
-$CC $CPPFLAGS $CFLAGS $WARN -iquote runtime -c runtime/m9rt.c -o "$OUT/m9rt.o"
+printf '%s\n' runtime/m9rt.c runtime/tcpshim.c runtime/fmtshim.c runtime/tlsshim.c $SRC |
+  xargs -P "$JOBS" -n 1 sh "$O/cc1.sh"
 # shellcheck disable=SC2086
-$CC $CPPFLAGS $CFLAGS $WARN -iquote runtime -c runtime/tcpshim.c -o "$OUT/tcpshim.o"
-$CC $CPPFLAGS $CFLAGS $WARN -iquote runtime -c runtime/fmtshim.c -o "$OUT/fmtshim.o"
-# The TLS half of csock (OpenSSL) is a member since 0.12.  Http binds
-# its four symbols unconditionally.  So a program making any request,
-# over plain http too, failed to link against the packaged archive on
-# undefined tls_connect/read/write/close (2026-09-28).  The archive
-# therefore needs OpenSSL's headers to build and its libraries to link
-# against, and the packages say so (libssl-dev / openssl-devel /
-# openssl).  m9c's flagless line adds -lssl -lcrypto as-needed.
-$CC $CPPFLAGS $CFLAGS $WARN -iquote runtime -c runtime/tlsshim.c -o "$OUT/tlsshim.o"
-ar rcs "$OUT/libm9rt.a" "$OUT/m9rt.o" "$OUT/tcpshim.o" "$OUT/tlsshim.o" "$OUT/fmtshim.o"
+$CC $CFLAGS "$O/m9rt.o" $OBJ $LDFLAGS -lm -o "$OUT/m9c"
+rm -f "$OUT/libm9rt.a"
+ar rcs "$OUT/libm9rt.a" "$O/m9rt.o" "$O/tcpshim.o" "$O/tlsshim.o" "$O/fmtshim.o"
 
 echo "built $OUT/m9c ($(wc -c < "$OUT/m9c") bytes) and $OUT/libm9rt.a"
 fi

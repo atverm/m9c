@@ -73,55 +73,41 @@ static void Logger_Key (m9_sl_UTF8 key, m9_state *err);
 
 void Logger_SetLevel (int64_t level, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Logger.SetLevel"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Logger__curLevel = level;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 int64_t Logger_Level (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Logger.Level"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = Logger__curLevel;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 bool Logger_Enabled (int64_t level, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Logger.Enabled"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (level >= Logger__curLevel);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -386,10 +372,8 @@ L_ret: ;
 
 void Logger_ToSyslog (m9_sl_UTF8 ident, int64_t options, int64_t facility, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Logger.ToSyslog"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__(m9_add_i64 (options, Syslog_NoDelay, err)) m9a13 = m9_add_i64 (options, Syslog_NoDelay, err);
@@ -401,17 +385,13 @@ void Logger_ToSyslog (m9_sl_UTF8 ident, int64_t options, int64_t facility, m9_st
   Logger__toSyslog = true;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 void Logger_ToStderr (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Logger.ToStderr"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   if (Logger__toSyslog) {
@@ -421,8 +401,6 @@ void Logger_ToStderr (m9_state *err)
   Logger__toSyslog = false;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

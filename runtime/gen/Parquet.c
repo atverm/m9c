@@ -1903,27 +1903,21 @@ L_ret: ;
 
 static int64_t Parquet_Zig (int64_t v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.Zig"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if ((v >= INT64_C(0))) {
-    err->res = m9res;
     m9ret = m9_mul_i64 (INT64_C(2), v, err);
     if (err->exc) { m9ln = 492; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_sub_i64 (m9_neg_i64 (m9_mul_i64 (INT64_C(2), v, err), err), INT64_C(1), err);
   if (err->exc) { m9ln = 493; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2090,100 +2084,77 @@ L_ret: ;
 
 static int64_t Parquet_ColPhys (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.ColPhys"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if ((k == Parquet_KF64)) {
-    err->res = m9res;
     m9ret = Parquet_PtDouble;
     goto L_ret;
   }
   if ((k == Parquet_KF32)) {
-    err->res = m9res;
     m9ret = Parquet_PtFloat;
     goto L_ret;
   }
   if ((k == Parquet_KI64)) {
-    err->res = m9res;
     m9ret = Parquet_PtInt64;
     goto L_ret;
   }
   if ((k == Parquet_KStr)) {
-    err->res = m9res;
     m9ret = Parquet_PtByteArray;
     goto L_ret;
   }
   if ((k == Parquet_KBool)) {
-    err->res = m9res;
     m9ret = Parquet_PtBoolean;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = Parquet_PtInt32;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Parquet_ColConv (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.ColConv"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if ((k == Parquet_KI16)) {
-    err->res = m9res;
     m9ret = Parquet_CvInt16;
     goto L_ret;
   }
   if ((k == Parquet_KByte)) {
-    err->res = m9res;
     m9ret = Parquet_CvUint8;
     goto L_ret;
   }
   if ((k == Parquet_KStr)) {
-    err->res = m9res;
     m9ret = Parquet_CvUtf8;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 586; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Parquet_Kept (m9_sl_BOOL skip, int64_t r, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.Kept"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((skip).len == INT64_C(0)) || (!(*(bool *) m9_at (skip.p, r, skip.len, sizeof (bool), err))));
   if (err->exc) { m9ln = 594; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3218,10 +3189,8 @@ L_ret: ;
 
 static bool Parquet_InList (m9_sl_UTF8 name, m9_sl_m9_sl_UTF8 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.InList"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -3237,20 +3206,16 @@ static bool Parquet_InList (m9_sl_UTF8 name, m9_sl_m9_sl_UTF8 xs, m9_state *err)
     bool m9t2 = Text_EqUtf (m9a79, name, err);
     if (err->exc) { m9ln = 990; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3470,10 +3435,8 @@ L_ret: ;
 
 static int64_t Parquet_IndexIn (m9_sl_UTF8 name, m9_sl_m9_sl_UTF8 xs, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.IndexIn"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -3489,21 +3452,17 @@ static int64_t Parquet_IndexIn (m9_sl_UTF8 name, m9_sl_m9_sl_UTF8 xs, m9_state *
     bool m9t2 = Text_EqUtf (m9a83, name, err);
     if (err->exc) { m9ln = 1083; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = i;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 1085; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -5963,10 +5922,8 @@ L_ret: ;
 
 static int64_t Parquet_LEb (m9_sl_BYTE b, int64_t at, int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.LEb"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -5991,22 +5948,17 @@ static int64_t Parquet_LEb (m9_sl_BYTE b, int64_t at, int64_t k, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Parquet_Need (m9_sl_BYTE b, int64_t at, int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.Need"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9t1 = (((k < INT64_C(0)) || (at < INT64_C(0))) || (m9_add_i64 (at, k, err) > (b).len));
@@ -6019,8 +5971,6 @@ static void Parquet_Need (m9_sl_BYTE b, int64_t at, int64_t k, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -6454,10 +6404,8 @@ L_ret: ;
 
 static int64_t Parquet_HVar (m9_sl_BYTE b, int64_t *at, int64_t end, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.HVar"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -6493,13 +6441,10 @@ static int64_t Parquet_HVar (m9_sl_BYTE b, int64_t *at, int64_t end, m9_state *e
       m = m9v;
     }
   }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -8469,10 +8414,8 @@ L_ret: ;
 
 static bool Parquet_EqS (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.EqS"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -8480,7 +8423,6 @@ static bool Parquet_EqS (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
   bool m9t1 = (Text_BLen (a, err) != Text_BLen (b, err));
   if (err->exc) { m9ln = 3137; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -8492,29 +8434,23 @@ static bool Parquet_EqS (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
     bool m9t3 = (Text_BAt (a, i, err) != Text_BAt (b, i, err));
     if (err->exc) { m9ln = 3139; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Parquet_TextI64 (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Parquet.TextI64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -8549,13 +8485,10 @@ static int64_t Parquet_TextI64 (m9_sl_UTF8 s, m9_state *err)
     if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

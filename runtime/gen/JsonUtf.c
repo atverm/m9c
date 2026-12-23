@@ -326,10 +326,8 @@ L_ret: ;
 
 int64_t JsonUtf_Count (JsonUtf_Node * arr, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.Count"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -338,7 +336,6 @@ int64_t JsonUtf_Count (JsonUtf_Node * arr, m9_state *err)
   case JsonUtf_Value_Arr: {
     JsonUtf_Node * first = m9t1.u.Arr.first; (void) first;
     int64_t count = m9t1.u.Arr.count; (void) count;
-    err->res = m9res;
     m9ret = count;
     goto L_ret;
   } break;
@@ -351,17 +348,13 @@ int64_t JsonUtf_Count (JsonUtf_Node * arr, m9_state *err)
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t JsonUtf_MemberCount (JsonUtf_Node * obj, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.MemberCount"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -390,13 +383,10 @@ int64_t JsonUtf_MemberCount (JsonUtf_Node * obj, m9_state *err)
     }
     c = p->next;
   }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -448,10 +438,8 @@ L_ret: ;
 
 int64_t JsonUtf_AsI64 (JsonUtf_Node * n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.AsI64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -462,11 +450,9 @@ int64_t JsonUtf_AsI64 (JsonUtf_Node * n, m9_state *err)
     int64_t i = m9t1.u.Num.i; (void) i;
     bool isInt = m9t1.u.Num.isInt; (void) isInt;
     if (isInt) {
-      err->res = m9res;
       m9ret = i;
       goto L_ret;
     }
-    err->res = m9res;
     m9ret = m9_i64_f64 ((double)(r), err);
     if (err->exc) { m9ln = 587; goto L_ret; };
     goto L_ret;
@@ -480,17 +466,13 @@ int64_t JsonUtf_AsI64 (JsonUtf_Node * n, m9_state *err)
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 double JsonUtf_AsF64 (JsonUtf_Node * n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.AsF64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -501,11 +483,9 @@ double JsonUtf_AsF64 (JsonUtf_Node * n, m9_state *err)
     int64_t i = m9t1.u.Num.i; (void) i;
     bool isInt = m9t1.u.Num.isInt; (void) isInt;
     if (isInt) {
-      err->res = m9res;
       m9ret = (double)(i);
       goto L_ret;
     }
-    err->res = m9res;
     m9ret = r;
     goto L_ret;
   } break;
@@ -518,17 +498,13 @@ double JsonUtf_AsF64 (JsonUtf_Node * n, m9_state *err)
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 bool JsonUtf_AsBool (JsonUtf_Node * n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.AsBool"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -536,7 +512,6 @@ bool JsonUtf_AsBool (JsonUtf_Node * n, m9_state *err)
   switch (m9t1.tag) {
   case JsonUtf_Value_Bool: {
     bool b = m9t1.u.Bool.b; (void) b;
-    err->res = m9res;
     m9ret = b;
     goto L_ret;
   } break;
@@ -549,8 +524,6 @@ bool JsonUtf_AsBool (JsonUtf_Node * n, m9_state *err)
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -621,10 +594,8 @@ L_ret: ;
 
 bool JsonUtf_StrIs (JsonUtf_Node * n, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.StrIs"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -632,30 +603,24 @@ bool JsonUtf_StrIs (JsonUtf_Node * n, m9_sl_UTF8 s, m9_state *err)
   switch (m9t1.tag) {
   case JsonUtf_Value_Str: {
     m9_sl_UTF8 t = m9t1.u.Str.s; (void) t;
-    err->res = m9res;
     m9ret = Text_EqUtf (t, s, err);
     if (err->exc) { m9ln = 627; goto L_ret; };
     goto L_ret;
   } break;
   default: {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } break;
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 bool JsonUtf_IsNull (JsonUtf_Node * n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.IsNull"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -663,20 +628,16 @@ bool JsonUtf_IsNull (JsonUtf_Node * n, m9_state *err)
   switch (m9t1.tag) {
   case JsonUtf_Value_Null:
   {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   } break;
   default: {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } break;
   } }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2652,48 +2613,38 @@ L_ret: ;
 
 static int64_t JsonUtf_HexVal (uint32_t ch, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.HexVal"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (((ch >= 48u) && (ch <= 57u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(ch), (int64_t)(48u), err);
     if (err->exc) { m9ln = 656; goto L_ret; };
     goto L_ret;
   }
   if (((ch >= 97u) && (ch <= 102u))) {
-    err->res = m9res;
     m9ret = m9_add_i64 (m9_sub_i64 ((int64_t)(ch), (int64_t)(97u), err), INT64_C(10), err);
     if (err->exc) { m9ln = 657; goto L_ret; };
     goto L_ret;
   }
   if (((ch >= 65u) && (ch <= 70u))) {
-    err->res = m9res;
     m9ret = m9_add_i64 (m9_sub_i64 ((int64_t)(ch), (int64_t)(65u), err), INT64_C(10), err);
     if (err->exc) { m9ln = 658; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 659; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t JsonUtf_Hex4 (m9_sl_UTF8 t, int64_t at, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.Hex4"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2736,13 +2687,10 @@ static int64_t JsonUtf_Hex4 (m9_sl_UTF8 t, int64_t at, m9_state *err)
     if ((uint64_t) m9t3to - (uint64_t) k < (uint64_t) 1) break;
     k += 1;
   } }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2942,27 +2890,21 @@ L_ret: ;
 
 static uint32_t JsonUtf_HexDigit (int64_t v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "JsonUtf.HexDigit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   uint32_t m9ret = 0;
   if ((v < INT64_C(10))) {
-    err->res = m9res;
     m9ret = m9_chr (m9_add_i64 ((int64_t)(48u), v, err), err);
     if (err->exc) { m9ln = 755; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_chr (m9_sub_i64 (m9_add_i64 ((int64_t)(97u), v, err), INT64_C(10), err), err);
   if (err->exc) { m9ln = 756; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

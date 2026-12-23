@@ -60,6 +60,7 @@ TYPE
 VAR
   pool : POOL ;
   tlsOn : BOOL ;             (* --cert and --key: each connection speaks TLS *)
+  clientTls : BOOL ;         (* --tls: the client mode connects through ConnectTls *)
 
 PROCEDURE Served (VAR t: Tally ; ok: BOOL) =
 BEGIN
@@ -275,7 +276,13 @@ VAR
   out, back : SLICE OF BYTE ;
   k : I64 ;
 BEGIN
-  c := Tcp.Connect ('127.0.0.1', port, 2000) ;
+  (* The certificate names localhost, so a TLS client asks for it by
+     that name. *)
+  IF clientTls THEN
+    c := Tcp.ConnectTls ('localhost', port, 5000)
+  ELSE
+    c := Tcp.Connect ('127.0.0.1', port, 2000)
+  END ;
   Tcp.NoDelay (c) ;
   out := NEW (BYTE, n) ;
   FOR k := 0 TO n - 1 DO out[k] := BYTE (k MOD 251) END ;
@@ -290,6 +297,19 @@ BEGIN
 EXCEPT
 | IndexError : Say ('client: an index out of range')
 END RunClient ;
+
+(* RunTlsConnect connects through TLS within ms and says how it
+   went. *)
+PROCEDURE RunTlsConnect (RO host: STR ; port, ms: I64) RAISES ValueRange =
+VAR
+  c : Tcp.Conn ;
+BEGIN
+  c := Tcp.ConnectTls (host, port, ms) ;
+  IF Tcp.IsTls (c) THEN Say ('tlsconnect ok') ELSE Say ('tlsconnect plain') END ;
+  Tcp.Close (c)
+EXCEPT
+| Tcp.Error (msg) : Say ('tlsconnect error: ' + msg)
+END RunTlsConnect ;
 
 (* ClientTask runs the client mode inside a TASK, where a write goes
    out in pieces. *)
@@ -369,11 +389,14 @@ BEGIN
     ELSIF Text.Eq (mode, 'connect') THEN
       RunConnect (System.Value ('--host', '127.0.0.1'), port, Int ('--ms', 0))
     ELSIF Text.Eq (mode, 'client') THEN
+      clientTls := System.Flag ('--tls') ;
       IF System.Flag ('--tasks') THEN RunClientTask (port, Int ('--n', 1))
       ELSE RunClient (port, Int ('--n', 1))
       END
     ELSIF Text.Eq (mode, 'listen') THEN RunListen (System.Value ('--bind', '127.0.0.1'), port)
     ELSIF Text.Eq (mode, 'tlsidentity') THEN RunTlsIdentity ()
+    ELSIF Text.Eq (mode, 'tlsconnect') THEN
+      RunTlsConnect (System.Value ('--host', 'localhost'), port, Int ('--ms', 0))
     ELSE
       Say ('unknown mode: ' + mode) ;
       Io.Halt (2)

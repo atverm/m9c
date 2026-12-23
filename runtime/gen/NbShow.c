@@ -223,6 +223,7 @@ void NbShow_Char (uint32_t c, m9_state *err)
   err->res = &m9frame;
   static const char m9pn[] = "NbShow.Char"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
+  m9_mark m9t1 = m9_pool_mark (err->res);
   { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ NULL, 0 }), m9_utf_of_char (err->res, c, err), err)) m9a4 = m9_utf_cat (err->res, ((m9_sl_UTF8){ NULL, 0 }), m9_utf_of_char (err->res, c, err), err);
     if (err->exc) { m9ln = 621; goto L_ret; };
   { __typeof__(NbShow_StrText (m9a4, err)) m9a5 = NbShow_StrText (m9a4, err);
@@ -231,6 +232,7 @@ void NbShow_Char (uint32_t c, m9_state *err)
   if (err->exc) { m9ln = 621; goto L_ret; };
   }
   }
+  m9_pool_release (err->res, m9t1);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;
@@ -415,11 +417,13 @@ void NbShow_Raised (m9_sl_UTF8 what, m9_state *err)
   err->res = &m9frame;
   static const char m9pn[] = "NbShow.Raised"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
+  m9_mark m9t1 = m9_pool_mark (err->res);
   { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s0, 22 }), what, err)) m9a17 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s0, 22 }), what, err);
     if (err->exc) { m9ln = 600; goto L_ret; };
   Io_ErrLineUtf (m9a17, err);
   if (err->exc) { m9ln = 600; goto L_ret; };
   }
+  m9_pool_release (err->res, m9t1);
   Io_Halt (INT64_C(1), err);
   if (err->exc) { m9ln = 601; goto L_ret; };
 L_ret: ;
@@ -1075,41 +1079,31 @@ L_ret: ;
 
 static bool NbShow_Shown (int64_t i, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NbShow.Shown"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((n <= NbShow_MaxList) || (i < NbShow_Head)) || (i >= m9_sub_i64 (n, NbShow_Head, err)));
   if (err->exc) { m9ln = 126; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool NbShow_Gap (int64_t i, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NbShow.Gap"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((n > NbShow_MaxList) && (i == m9_sub_i64 (n, NbShow_Head, err)));
   if (err->exc) { m9ln = 131; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1266,41 +1260,31 @@ L_ret: ;
 
 static bool NbShow_RowShown (int64_t r, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NbShow.RowShown"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((n <= NbShow_MaxRows) || (r < NbShow_Edge)) || (r >= m9_sub_i64 (n, NbShow_Edge, err)));
   if (err->exc) { m9ln = 325; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool NbShow_RowGap (int64_t r, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "NbShow.RowGap"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((n > NbShow_MaxRows) && (r == m9_sub_i64 (n, NbShow_Edge, err)));
   if (err->exc) { m9ln = 330; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2329,18 +2313,22 @@ static void NbShow_Rich (m9_sl_UTF8 text, m9_sl_UTF8 html, m9_state *err)
   int32_t m9ln = 0; (void) m9ln;
   Io_WriteLineUtf (text, err);
   if (err->exc) { m9ln = 592; goto L_ret; };
+  m9_mark m9t1 = m9_pool_mark (err->res);
   { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ NULL, 0 }), m9_utf_of_char (err->res, NbShow_Mark, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s89, 7 }), err), m9_utf_of_char (err->res, NbShow_Mark, err), err)) m9a113 = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ NULL, 0 }), m9_utf_of_char (err->res, NbShow_Mark, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s89, 7 }), err), m9_utf_of_char (err->res, NbShow_Mark, err), err);
     if (err->exc) { m9ln = 593; goto L_ret; };
   Io_WriteLineUtf (m9a113, err);
   if (err->exc) { m9ln = 593; goto L_ret; };
   }
+  m9_pool_release (err->res, m9t1);
   Io_WriteLineUtf (html, err);
   if (err->exc) { m9ln = 594; goto L_ret; };
+  m9_mark m9t2 = m9_pool_mark (err->res);
   { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ NULL, 0 }), m9_utf_of_char (err->res, NbShow_Mark, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s90, 8 }), err), m9_utf_of_char (err->res, NbShow_Mark, err), err)) m9a114 = m9_utf_cat (err->res, m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ NULL, 0 }), m9_utf_of_char (err->res, NbShow_Mark, err), err), ((m9_sl_UTF8){ (uint8_t *) m9s90, 8 }), err), m9_utf_of_char (err->res, NbShow_Mark, err), err);
     if (err->exc) { m9ln = 595; goto L_ret; };
   Io_WriteLineUtf (m9a114, err);
   if (err->exc) { m9ln = 595; goto L_ret; };
   }
+  m9_pool_release (err->res, m9t2);
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
   err->res = m9res;

@@ -278,41 +278,31 @@ static void Http_Quoted (DynStr_DString * *d, m9_pool *d_pool, m9_sl_UTF8 s, m9_
 
 int64_t Http_Get (m9_sl_UTF8 host, int64_t port, m9_sl_UTF8 path, m9_sl_BYTE body, int64_t *bodyLen, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Get"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = Http_Fetch (false, host, port, path, body, bodyLen, err);
   if (err->exc) { m9ln = 1327; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Http_GetTls (m9_sl_UTF8 host, int64_t port, m9_sl_UTF8 path, m9_sl_BYTE body, int64_t *bodyLen, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.GetTls"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = Http_Fetch (true, host, port, path, body, bodyLen, err);
   if (err->exc) { m9ln = 1336; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1075,20 +1065,15 @@ L_ret: ;
 
 int64_t Http_Kept (Http_Client * cl, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Kept"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = cl->kept;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1361,17 +1346,14 @@ L_ret: ;
 
 double Http_Backoff (int64_t failures, double factor, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Backoff"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
   double w = 0; (void) w;
   int64_t k = 0; (void) k;
   if (((failures <= INT64_C(1)) || (!((factor > 0.0))))) {
-    err->res = m9res;
     m9ret = 0.0;
     goto L_ret;
   }
@@ -1386,48 +1368,37 @@ double Http_Backoff (int64_t failures, double factor, m9_state *err)
     }
   }
   if ((w > Http_MaxWait)) {
-    err->res = m9res;
     m9ret = Http_MaxWait;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = w;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 bool Http_Retryable (m9_sl_UTF8 method, int64_t status, bool hasRetryAfter, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Retryable"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   bool m9t1 = (!Http_Idempotent (method, err));
   if (err->exc) { m9ln = 2235; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   if ((((((status == INT64_C(429)) || (status == INT64_C(500))) || (status == INT64_C(502))) || (status == INT64_C(503))) || (status == INT64_C(504)))) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (hasRetryAfter && (status == INT64_C(413)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2328,35 +2299,27 @@ L_ret: ;
 
 static int64_t Http_Lower (int64_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Lower"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (((c >= INT64_C(65)) && (c <= INT64_C(90)))) {
-    err->res = m9res;
     m9ret = m9_add_i64 (c, INT64_C(32), err);
     if (err->exc) { m9ln = 646; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = c;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Http_HeaderIs (m9_sl_UTF8 line, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.HeaderIs"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -2364,7 +2327,6 @@ static bool Http_HeaderIs (m9_sl_UTF8 line, m9_sl_UTF8 name, m9_state *err)
   bool m9t1 = (Text_BLen (line, err) < Text_BLen (name, err));
   if (err->exc) { m9ln = 655; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -2378,20 +2340,16 @@ static bool Http_HeaderIs (m9_sl_UTF8 line, m9_sl_UTF8 name, m9_state *err)
     bool m9t3 = (Http_Lower (m9a29, err) != (int64_t)(Text_BAt (name, i, err)));
     if (err->exc) { m9ln = 657; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     } }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2443,10 +2401,8 @@ L_ret: ;
 
 static int64_t Http_Digits (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Digits"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2461,7 +2417,6 @@ static int64_t Http_Digits (m9_sl_UTF8 s, m9_state *err)
     bool m9t2 = (((int64_t)(Text_BAt (s, i, err)) < (int64_t)(48u)) || ((int64_t)(Text_BAt (s, i, err)) > (int64_t)(57u)));
     if (err->exc) { m9ln = 683; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = v;
       goto L_ret;
     }
@@ -2472,22 +2427,17 @@ static int64_t Http_Digits (m9_sl_UTF8 s, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Http_HexVal (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.HexVal"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2519,20 +2469,16 @@ static int64_t Http_HexVal (m9_sl_UTF8 s, m9_state *err)
           v = m9v;
         }
     } else {
-      err->res = m9res;
       m9ret = v;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4033,10 +3979,8 @@ L_ret: ;
 
 static bool Http_EqNoCase (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.EqNoCase"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -4044,7 +3988,6 @@ static bool Http_EqNoCase (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
   bool m9t1 = (Text_BLen (a, err) != Text_BLen (b, err));
   if (err->exc) { m9ln = 1621; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -4060,29 +4003,23 @@ static bool Http_EqNoCase (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
     bool m9t3 = (Http_Lower (m9a63, err) != Http_Lower (m9a64, err));
     if (err->exc) { m9ln = 1623; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     } } }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Http_InDomain (m9_sl_UTF8 host, m9_sl_UTF8 domain, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.InDomain"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -4090,7 +4027,6 @@ static bool Http_InDomain (m9_sl_UTF8 host, m9_sl_UTF8 domain, m9_state *err)
   bool m9t1 = Http_EqNoCase (host, domain, err);
   if (err->exc) { m9ln = 1634; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
@@ -4099,7 +4035,6 @@ static bool Http_InDomain (m9_sl_UTF8 host, m9_sl_UTF8 domain, m9_state *err)
     d = m9v;
   }
   if ((d < INT64_C(2))) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -4108,11 +4043,9 @@ static bool Http_InDomain (m9_sl_UTF8 host, m9_sl_UTF8 domain, m9_state *err)
   bool m9t2 = (!Text_BIs (host, m9a65, 46u, err));
   if (err->exc) { m9ln = 1637; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
-  err->res = m9res;
   { __typeof__(m9_utf_slice (host, d, Text_BLen (domain, err), err)) m9a66 = m9_utf_slice (host, d, Text_BLen (domain, err), err);
     if (err->exc) { m9ln = 1638; goto L_ret; };
   m9ret = Http_EqNoCase (m9a66, domain, err);
@@ -4121,45 +4054,37 @@ static bool Http_InDomain (m9_sl_UTF8 host, m9_sl_UTF8 domain, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Http_OnPath (m9_sl_UTF8 reqPath, m9_sl_UTF8 cpath, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.OnPath"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   bool m9t1 = (Text_BLen (cpath, err) == INT64_C(0));
   if (err->exc) { m9ln = 1646; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
   bool m9t2 = (Text_BLen (cpath, err) > Text_BLen (reqPath, err));
   if (err->exc) { m9ln = 1647; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   bool m9t3 = (!Text_StartsWithUtf (reqPath, cpath, err));
   if (err->exc) { m9ln = 1648; goto L_ret; };
   if (m9t3) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
   bool m9t4 = (Text_BLen (cpath, err) == Text_BLen (reqPath, err));
   if (err->exc) { m9ln = 1651; goto L_ret; };
   if (m9t4) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
@@ -4168,11 +4093,9 @@ static bool Http_OnPath (m9_sl_UTF8 reqPath, m9_sl_UTF8 cpath, m9_state *err)
   bool m9t5 = Text_BIs (cpath, m9a67, 47u, err);
   if (err->exc) { m9ln = 1652; goto L_ret; };
   if (m9t5) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   } }
-  err->res = m9res;
   { __typeof__(Text_BLen (cpath, err)) m9a68 = Text_BLen (cpath, err);
     if (err->exc) { m9ln = 1653; goto L_ret; };
   m9ret = Text_BIs (reqPath, m9a68, 47u, err);
@@ -4181,8 +4104,6 @@ static bool Http_OnPath (m9_sl_UTF8 reqPath, m9_sl_UTF8 cpath, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4274,10 +4195,8 @@ L_ret: ;
 
 static bool Http_AllDigits (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.AllDigits"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -4285,7 +4204,6 @@ static bool Http_AllDigits (m9_sl_UTF8 s, m9_state *err)
   bool m9t1 = (Text_BLen (s, err) == INT64_C(0));
   if (err->exc) { m9ln = 1686; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -4297,29 +4215,23 @@ static bool Http_AllDigits (m9_sl_UTF8 s, m9_state *err)
     bool m9t3 = (((int64_t)(Text_BAt (s, i, err)) < (int64_t)(48u)) || ((int64_t)(Text_BAt (s, i, err)) > (int64_t)(57u)));
     if (err->exc) { m9ln = 1688; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Http_MonthOf (m9_sl_UTF8 tok, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.MonthOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -4327,7 +4239,6 @@ static int64_t Http_MonthOf (m9_sl_UTF8 tok, m9_state *err)
   bool m9t1 = (Text_BLen (tok, err) < INT64_C(3));
   if (err->exc) { m9ln = 1699; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = INT64_C(0);
     goto L_ret;
   }
@@ -4338,103 +4249,86 @@ static int64_t Http_MonthOf (m9_sl_UTF8 tok, m9_state *err)
   bool m9t3 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s83, 3 }), err);
   if (err->exc) { m9ln = 1701; goto L_ret; };
   if (m9t3) {
-    err->res = m9res;
     m9ret = INT64_C(1);
     goto L_ret;
   }
   bool m9t4 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s84, 3 }), err);
   if (err->exc) { m9ln = 1702; goto L_ret; };
   if (m9t4) {
-    err->res = m9res;
     m9ret = INT64_C(2);
     goto L_ret;
   }
   bool m9t5 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s85, 3 }), err);
   if (err->exc) { m9ln = 1703; goto L_ret; };
   if (m9t5) {
-    err->res = m9res;
     m9ret = INT64_C(3);
     goto L_ret;
   }
   bool m9t6 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s86, 3 }), err);
   if (err->exc) { m9ln = 1704; goto L_ret; };
   if (m9t6) {
-    err->res = m9res;
     m9ret = INT64_C(4);
     goto L_ret;
   }
   bool m9t7 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s87, 3 }), err);
   if (err->exc) { m9ln = 1705; goto L_ret; };
   if (m9t7) {
-    err->res = m9res;
     m9ret = INT64_C(5);
     goto L_ret;
   }
   bool m9t8 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s88, 3 }), err);
   if (err->exc) { m9ln = 1706; goto L_ret; };
   if (m9t8) {
-    err->res = m9res;
     m9ret = INT64_C(6);
     goto L_ret;
   }
   bool m9t9 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s89, 3 }), err);
   if (err->exc) { m9ln = 1707; goto L_ret; };
   if (m9t9) {
-    err->res = m9res;
     m9ret = INT64_C(7);
     goto L_ret;
   }
   bool m9t10 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s90, 3 }), err);
   if (err->exc) { m9ln = 1708; goto L_ret; };
   if (m9t10) {
-    err->res = m9res;
     m9ret = INT64_C(8);
     goto L_ret;
   }
   bool m9t11 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s91, 3 }), err);
   if (err->exc) { m9ln = 1709; goto L_ret; };
   if (m9t11) {
-    err->res = m9res;
     m9ret = INT64_C(9);
     goto L_ret;
   }
   bool m9t12 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s92, 3 }), err);
   if (err->exc) { m9ln = 1710; goto L_ret; };
   if (m9t12) {
-    err->res = m9res;
     m9ret = INT64_C(10);
     goto L_ret;
   }
   bool m9t13 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s93, 3 }), err);
   if (err->exc) { m9ln = 1711; goto L_ret; };
   if (m9t13) {
-    err->res = m9res;
     m9ret = INT64_C(11);
     goto L_ret;
   }
   bool m9t14 = Http_EqNoCase (m, ((m9_sl_UTF8){ (uint8_t *) m9s94, 3 }), err);
   if (err->exc) { m9ln = 1712; goto L_ret; };
   if (m9t14) {
-    err->res = m9res;
     m9ret = INT64_C(12);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = INT64_C(0);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Http_TimeOf (m9_sl_UTF8 tok, int64_t *hh, int64_t *mm, int64_t *ss, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.TimeOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -4453,7 +4347,6 @@ static bool Http_TimeOf (m9_sl_UTF8 tok, int64_t *hh, int64_t *mm, int64_t *ss, 
   bool m9t2 = (a >= Text_BLen (tok, err));
   if (err->exc) { m9ln = 1724; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -4473,7 +4366,6 @@ static bool Http_TimeOf (m9_sl_UTF8 tok, int64_t *hh, int64_t *mm, int64_t *ss, 
   bool m9t4 = (b >= Text_BLen (tok, err));
   if (err->exc) { m9ln = 1727; goto L_ret; };
   if (m9t4) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -4482,14 +4374,12 @@ static bool Http_TimeOf (m9_sl_UTF8 tok, int64_t *hh, int64_t *mm, int64_t *ss, 
   bool m9t10 = (!(({ bool m9t9 = ({ bool m9t7 = Http_AllDigits (m9a69, err); if (m9t7) { { __typeof__(m9_utf_slice (tok, m9_add_i64 (a, INT64_C(1), err), m9_sub_i64 (m9_sub_i64 (b, a, err), INT64_C(1), err), err)) m9a70 = m9_utf_slice (tok, m9_add_i64 (a, INT64_C(1), err), m9_sub_i64 (m9_sub_i64 (b, a, err), INT64_C(1), err), err);   if (err->exc) { m9ln = 1728; goto L_ret; }; m9t7 = (Http_AllDigits (m9a70, err)); } } m9t7; }); if (m9t9) { { __typeof__(m9_utf_slice (tok, m9_add_i64 (b, INT64_C(1), err), m9_sub_i64 (m9_sub_i64 (Text_BLen (tok, err), b, err), INT64_C(1), err), err)) m9a71 = m9_utf_slice (tok, m9_add_i64 (b, INT64_C(1), err), m9_sub_i64 (m9_sub_i64 (Text_BLen (tok, err), b, err), INT64_C(1), err), err);   if (err->exc) { m9ln = 1728; goto L_ret; }; m9t9 = (Http_AllDigits (m9a71, err)); } } m9t9; })));
   if (err->exc) { m9ln = 1728; goto L_ret; };
   if (m9t10) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   } }
   bool m9t11 = (((a > INT64_C(2)) || (m9_sub_i64 (m9_sub_i64 (b, a, err), INT64_C(1), err) > INT64_C(2))) || (m9_sub_i64 (m9_sub_i64 (Text_BLen (tok, err), b, err), INT64_C(1), err) > INT64_C(2)));
   if (err->exc) { m9ln = 1733; goto L_ret; };
   if (m9t11) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -4514,22 +4404,17 @@ static bool Http_TimeOf (m9_sl_UTF8 tok, int64_t *hh, int64_t *mm, int64_t *ss, 
     (*ss) = m9v;
   }
   }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Http_DaysFromCivil (int64_t y, int64_t m, int64_t d, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.DaysFromCivil"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -4580,14 +4465,11 @@ static int64_t Http_DaysFromCivil (int64_t y, int64_t m, int64_t d, m9_state *er
     if (err->exc) { m9ln = 1754; goto L_ret; };
     doe = m9v;
   }
-  err->res = m9res;
   m9ret = m9_sub_i64 (m9_add_i64 (m9_mul_i64 (era, INT64_C(146097), err), doe, err), INT64_C(719468), err);
   if (err->exc) { m9ln = 1755; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -4615,10 +4497,8 @@ L_ret: ;
 
 static double Http_HttpDate (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.HttpDate"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -4709,7 +4589,6 @@ static double Http_HttpDate (m9_sl_UTF8 s, m9_state *err)
     } } } }
   }
   if ((!((((haveDay && haveMonth) && haveYear) && haveTime)))) {
-    err->res = m9res;
     m9ret = (- 1.0);
     goto L_ret;
   }
@@ -4726,27 +4605,21 @@ static double Http_HttpDate (m9_sl_UTF8 s, m9_state *err)
     }
   }
   if (((((((year < INT64_C(1601)) || (day < INT64_C(1))) || (day > INT64_C(31))) || (hh > INT64_C(23))) || (mm > INT64_C(59))) || (ss > INT64_C(59)))) {
-    err->res = m9res;
     m9ret = (- 1.0);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (((double)(Http_DaysFromCivil (year, month, day, err)) * 86400.0) + (double)(m9_add_i64 (m9_add_i64 (m9_mul_i64 (hh, INT64_C(3600), err), m9_mul_i64 (mm, INT64_C(60), err), err), ss, err)));
   if (err->exc) { m9ln = 1864; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Http_Find (Http_Client * cl, m9_sl_UTF8 name, m9_sl_UTF8 domain, m9_sl_UTF8 path, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Find"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -4762,21 +4635,17 @@ static int64_t Http_Find (Http_Client * cl, m9_sl_UTF8 name, m9_sl_UTF8 domain, 
     bool m9t4 = ({ bool m9t3 = ({ bool m9t2 = Text_EqUtf (m9a75, name, err); if (m9t2) { { __typeof__((*(Http_Cookie *) m9_at (cl->cookies.p, i, cl->cookies.len, sizeof (Http_Cookie), err)).domain) m9a76 = (*(Http_Cookie *) m9_at (cl->cookies.p, i, cl->cookies.len, sizeof (Http_Cookie), err)).domain;   if (err->exc) { m9ln = 1874; goto L_ret; }; m9t2 = (Http_EqNoCase (m9a76, domain, err)); } } m9t2; }); if (m9t3) { { __typeof__((*(Http_Cookie *) m9_at (cl->cookies.p, i, cl->cookies.len, sizeof (Http_Cookie), err)).path) m9a77 = (*(Http_Cookie *) m9_at (cl->cookies.p, i, cl->cookies.len, sizeof (Http_Cookie), err)).path;   if (err->exc) { m9ln = 1874; goto L_ret; }; m9t3 = (Text_EqUtf (m9a77, path, err)); } } m9t3; });
     if (err->exc) { m9ln = 1874; goto L_ret; };
     if (m9t4) {
-      err->res = m9res;
       m9ret = i;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 1880; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -5154,17 +5023,14 @@ L_ret: ;
 
 static bool Http_Matches (Http_Client * cl, int64_t i, bool secure, m9_sl_UTF8 host, m9_sl_UTF8 p, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Matches"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   bool m9t1 = ((*(Http_Cookie *) m9_at (cl->cookies.p, i, cl->cookies.len, sizeof (Http_Cookie), err)).secure && (!secure));
   if (err->exc) { m9ln = 2013; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -5176,7 +5042,6 @@ static bool Http_Matches (Http_Client * cl, int64_t i, bool secure, m9_sl_UTF8 h
     bool m9t3 = (!Http_EqNoCase (m9a83, host, err));
     if (err->exc) { m9ln = 2015; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     } }
@@ -5186,11 +5051,9 @@ static bool Http_Matches (Http_Client * cl, int64_t i, bool secure, m9_sl_UTF8 h
     bool m9t4 = (!Http_InDomain (host, m9a84, err));
     if (err->exc) { m9ln = 2015; goto L_ret; };
     if (m9t4) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
   } } }
-  err->res = m9res;
   { __typeof__((*(Http_Cookie *) m9_at (cl->cookies.p, i, cl->cookies.len, sizeof (Http_Cookie), err)).path) m9a85 = (*(Http_Cookie *) m9_at (cl->cookies.p, i, cl->cookies.len, sizeof (Http_Cookie), err)).path;
     if (err->exc) { m9ln = 2019; goto L_ret; };
   m9ret = Http_OnPath (p, m9a85, err);
@@ -5199,8 +5062,6 @@ static bool Http_Matches (Http_Client * cl, int64_t i, bool secure, m9_sl_UTF8 h
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -5377,21 +5238,16 @@ L_ret: ;
 
 static bool Http_Idempotent (m9_sl_UTF8 method, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Idempotent"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((((Http_EqNoCase (method, ((m9_sl_UTF8){ (uint8_t *) m9s102, 3 }), err) || Http_EqNoCase (method, ((m9_sl_UTF8){ (uint8_t *) m9s103, 4 }), err)) || Http_EqNoCase (method, ((m9_sl_UTF8){ (uint8_t *) m9s104, 3 }), err)) || Http_EqNoCase (method, ((m9_sl_UTF8){ (uint8_t *) m9s105, 6 }), err)) || Http_EqNoCase (method, ((m9_sl_UTF8){ (uint8_t *) m9s106, 7 }), err)) || Http_EqNoCase (method, ((m9_sl_UTF8){ (uint8_t *) m9s107, 5 }), err));
   if (err->exc) { m9ln = 2226; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -5444,84 +5300,65 @@ L_ret: ;
 
 static bool Http_Unreserved (int64_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Unreserved"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((((((((b >= INT64_C(65)) && (b <= INT64_C(90)))) || (((b >= INT64_C(97)) && (b <= INT64_C(122))))) || (((b >= INT64_C(48)) && (b <= INT64_C(57))))) || (b == INT64_C(45))) || (b == INT64_C(46))) || (b == INT64_C(95))) || (b == INT64_C(126)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static uint32_t Http_HexDigit (int64_t v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.HexDigit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   uint32_t m9ret = 0;
   if ((v < INT64_C(10))) {
-    err->res = m9res;
     m9ret = m9_chr (m9_add_i64 (INT64_C(48), v, err), err);
     if (err->exc) { m9ln = 2360; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_chr (m9_add_i64 (INT64_C(55), v, err), err);
   if (err->exc) { m9ln = 2361; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Http_HexOf (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.HexOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (((c >= 48u) && (c <= 57u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(48), err);
     if (err->exc) { m9ln = 2367; goto L_ret; };
     goto L_ret;
   }
   if (((c >= 65u) && (c <= 70u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(55), err);
     if (err->exc) { m9ln = 2368; goto L_ret; };
     goto L_ret;
   }
   if (((c >= 97u) && (c <= 102u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(87), err);
     if (err->exc) { m9ln = 2369; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 2370; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -5636,10 +5473,8 @@ L_ret: ;
 
 static bool Http_Occurs (m9_sl_BYTE hay, m9_sl_UTF8 needle, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Http.Occurs"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -5669,20 +5504,16 @@ static bool Http_Occurs (m9_sl_BYTE hay, m9_sl_UTF8 needle, m9_state *err)
       }
     }
     if (same) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

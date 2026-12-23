@@ -163,14 +163,16 @@ void Pg_Reconnect (Pg_Conn * *c, m9_pool *c_pool, m9_state *err)
   ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->h = h;
   ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->open = true;
   if ((({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ms > INT64_C(0))) {
+    m9_mark m9t4 = m9_pool_mark (err->res);
     { __typeof__(({ __auto_type m9n = ((*c)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a1 = ({ __auto_type m9n = ((*c)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 435; goto L_ret; };
-    { __typeof__(({ m9_sl_UTF8 m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 24 }); m9_utf_cat (err->res, m9t4, Fmt_I64Str (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ms, err), err); })) m9a2 = ({ m9_sl_UTF8 m9t4 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 24 }); m9_utf_cat (err->res, m9t4, Fmt_I64Str (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ms, err), err); });
+    { __typeof__(({ m9_sl_UTF8 m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 24 }); m9_utf_cat (err->res, m9t5, Fmt_I64Str (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ms, err), err); })) m9a2 = ({ m9_sl_UTF8 m9t5 = ((m9_sl_UTF8){ (uint8_t *) m9s0, 24 }); m9_utf_cat (err->res, m9t5, Fmt_I64Str (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ms, err), err); });
       if (err->exc) { m9ln = 435; goto L_ret; };
     Pg_Script (m9a1, m9a2, err);
     if (err->exc) { m9ln = 435; goto L_ret; };
     }
     }
+    m9_pool_release (err->res, m9t4);
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
@@ -278,14 +280,16 @@ void Pg_SetTimeout (Pg_Conn * *c, m9_pool *c_pool, int64_t ms, m9_state *err)
     goto L_ret;
   }
   if (({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->open) {
+    m9_mark m9t2 = m9_pool_mark (err->res);
     { __typeof__(({ __auto_type m9n = ((*c)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a4 = ({ __auto_type m9n = ((*c)); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 664; goto L_ret; };
-    { __typeof__(({ m9_sl_UTF8 m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 24 }); m9_utf_cat (err->res, m9t2, Fmt_I64Str (ms, err), err); })) m9a5 = ({ m9_sl_UTF8 m9t2 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 24 }); m9_utf_cat (err->res, m9t2, Fmt_I64Str (ms, err), err); });
+    { __typeof__(({ m9_sl_UTF8 m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 24 }); m9_utf_cat (err->res, m9t3, Fmt_I64Str (ms, err), err); })) m9a5 = ({ m9_sl_UTF8 m9t3 = ((m9_sl_UTF8){ (uint8_t *) m9s2, 24 }); m9_utf_cat (err->res, m9t3, Fmt_I64Str (ms, err), err); });
       if (err->exc) { m9ln = 664; goto L_ret; };
     Pg_Script (m9a4, m9a5, err);
     if (err->exc) { m9ln = 664; goto L_ret; };
     }
     }
+    m9_pool_release (err->res, m9t2);
   }
   ({ __auto_type m9g = ((*c)); if (__builtin_expect (m9g == NULL, 0)) { m9_unset (err); goto L_ret; } m9g; })->ms = ms;
 L_ret: ;
@@ -638,90 +642,68 @@ L_ret: ;
 
 void Pg_Begin (Pg_Conn * c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Pg.Begin"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Pg_Script (c, ((m9_sl_UTF8){ (uint8_t *) m9s5, 5 }), err);
   if (err->exc) { m9ln = 670; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 void Pg_Commit (Pg_Conn * c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Pg.Commit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Pg_Script (c, ((m9_sl_UTF8){ (uint8_t *) m9s6, 6 }), err);
   if (err->exc) { m9ln = 675; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 void Pg_Rollback (Pg_Conn * c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Pg.Rollback"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Pg_Script (c, ((m9_sl_UTF8){ (uint8_t *) m9s7, 8 }), err);
   if (err->exc) { m9ln = 680; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 int64_t Pg_Rows (Pg_Result * r, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Pg.Rows"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = r->rows;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Pg_Cols (Pg_Result * r, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Pg.Cols"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = r->cols;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -748,21 +730,16 @@ L_ret: ;
 
 bool Pg_IsNull (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Pg.IsNull"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (*(bool *) m9_at (r->isNull.p, Pg_At (r, row, col, err), r->isNull.len, sizeof (bool), err));
   if (err->exc) { m9ln = 732; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -800,10 +777,8 @@ L_ret: ;
 
 int64_t Pg_Column (Pg_Result * r, m9_sl_UTF8 name, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Pg.Column"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -819,21 +794,17 @@ int64_t Pg_Column (Pg_Result * r, m9_sl_UTF8 name, m9_state *err)
     bool m9t2 = Text_EqUtf (m9a8, name, err);
     if (err->exc) { m9ln = 745; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = j;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) j < (uint64_t) 1) break;
     j += 1;
   } }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 747; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1618,10 +1589,8 @@ L_ret: ;
 
 static int64_t Pg_Count (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Pg.Count"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1644,22 +1613,17 @@ static int64_t Pg_Count (m9_sl_UTF8 s, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Pg_At (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Pg.At"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1685,14 +1649,11 @@ static int64_t Pg_At (Pg_Result * r, int64_t row, int64_t col, m9_state *err)
     m9_site (err, 698, m9pn);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_add_i64 (m9_mul_i64 (row, r->cols, err), col, err);
   if (err->exc) { m9ln = 699; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1731,10 +1692,8 @@ L_ret: ;
 
 static int64_t Pg_Num (m9_sl_UTF8 s, int64_t at, int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Pg.Num"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1767,13 +1726,10 @@ static int64_t Pg_Num (m9_sl_UTF8 s, int64_t at, int64_t n, m9_state *err)
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

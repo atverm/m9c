@@ -1142,26 +1142,28 @@ L_dn_m9t2: ;
       bool m9t14 = (!(({ bool m9t13 = Text_EqUtf (m9a1, ((m9_sl_UTF8){ (uint8_t *) m9s8, 29 }), err); if (!m9t13) { { __typeof__((*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).ns) m9a2 = (*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 2177; goto L_ret; }; m9t13 = (Text_EqUtf (m9a2, ((m9_sl_UTF8){ (uint8_t *) m9s9, 36 }), err)); } } m9t13; })));
       if (err->exc) { m9ln = 2177; goto L_ret; };
       if (m9t14) {
+        m9_mark m9t15 = m9_pool_mark (err->res);
         { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s10, 25 }), (*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).name, err)) m9a3 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s10, 25 }), (*(Xml_Attr *) m9_at (root->attrs.p, i, root->attrs.len, sizeof (Xml_Attr), err)).name, err);
           if (err->exc) { m9ln = 2178; goto L_ret; };
         Rdf_XFail (m9a3, err);
         if (err->exc) { m9ln = 2178; goto L_ret; };
         }
+        m9_pool_release (err->res, m9t15);
       } }
       if ((uint64_t) m9t12to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
-    bool m9t15 = (!Rdf_ContentIsElements (root, err));
+    bool m9t16 = (!Rdf_ContentIsElements (root, err));
     if (err->exc) { m9ln = 2181; goto L_ret; };
-    if (m9t15) {
+    if (m9t16) {
       Rdf_XFail (((m9_sl_UTF8){ (uint8_t *) m9s11, 25 }), err);
       if (err->exc) { m9ln = 2181; goto L_ret; };
     }
-    { __typeof__(i) m9t16to;
+    { __typeof__(i) m9t17to;
     i = INT64_C(0);
-    m9t16to = m9_sub_i64 ((root->kids).len, INT64_C(1), err);
+    m9t17to = m9_sub_i64 ((root->kids).len, INT64_C(1), err);
     if (err->exc) { m9ln = 2182; goto L_ret; };
-    if (i <= m9t16to) for (;;) {
+    if (i <= m9t17to) for (;;) {
       M9_YCHK ();
       { __typeof__(({ __auto_type m9n = ((*(Xml_Element * *) m9_at (root->kids.p, i, root->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a4 = ({ __auto_type m9n = ((*(Xml_Element * *) m9_at (root->kids.p, i, root->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
         if (err->exc) { m9ln = 2183; goto L_ret; };
@@ -1170,7 +1172,7 @@ L_dn_m9t2: ;
         t = m9v;
       }
       }
-      if ((uint64_t) m9t16to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t17to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
   } else {
@@ -1598,9 +1600,11 @@ L_dn_m9t4: ;
   if (err->exc) { m9ln = 3772; goto L_hdl_m9t1; };
   if (i <= m9t5to) for (;;) {
     M9_YCHK ();
-    bool m9t7 = ({ bool m9t6 = ((((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Blank })).tag) && (!(*(bool *) m9_at (consumed.p, i, consumed.len, sizeof (bool), err)))); if (m9t6) { { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value) m9a31 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value;   if (err->exc) { m9ln = 3775; goto L_hdl_m9t1; }; { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s20, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s21, 5 }), err)) m9a32 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s20, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s21, 5 }), err);   if (err->exc) { m9ln = 3775; goto L_hdl_m9t1; }; m9t6 = ((!Text_EqUtf (m9a31, m9a32, err))); } } } m9t6; });
+    m9_mark m9t6 = m9_pool_mark (err->res);
+    bool m9t8 = ({ bool m9t7 = ((((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Blank })).tag) && (!(*(bool *) m9_at (consumed.p, i, consumed.len, sizeof (bool), err)))); if (m9t7) { { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value) m9a31 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value;   if (err->exc) { m9ln = 3775; goto L_hdl_m9t1; }; { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s20, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s21, 5 }), err)) m9a32 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s20, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s21, 5 }), err);   if (err->exc) { m9ln = 3775; goto L_hdl_m9t1; }; m9t7 = ((!Text_EqUtf (m9a31, m9a32, err))); } } } m9t7; });
     if (err->exc) { m9ln = 3775; goto L_hdl_m9t1; };
-    if (m9t7) {
+    m9_pool_release (err->res, m9t6);
+    if (m9t8) {
       { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value) m9a33 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value;
         if (err->exc) { m9ln = 3776; goto L_hdl_m9t1; };
       { Json_Node * lo = Rdf_ListObj (&(scratch), g, m9a33, &(consumed), err);
@@ -1616,18 +1620,18 @@ L_dn_m9t4: ;
     if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  { __typeof__(i) m9t8to;
+  { __typeof__(i) m9t9to;
   i = INT64_C(0);
-  m9t8to = m9_sub_i64 (g->n, INT64_C(1), err);
+  m9t9to = m9_sub_i64 (g->n, INT64_C(1), err);
   if (err->exc) { m9ln = 3784; goto L_hdl_m9t1; };
-  if (i <= m9t8to) for (;;) {
+  if (i <= m9t9to) for (;;) {
     M9_YCHK ();
-    bool m9t9 = (!(*(bool *) m9_at (consumed.p, i, consumed.len, sizeof (bool), err)));
+    bool m9t10 = (!(*(bool *) m9_at (consumed.p, i, consumed.len, sizeof (bool), err)));
     if (err->exc) { m9ln = 3785; goto L_hdl_m9t1; };
-    if (m9t9) {
-      bool m9t10 = (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).s.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Blank })).tag);
+    if (m9t10) {
+      bool m9t11 = (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).s.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Blank })).tag);
       if (err->exc) { m9ln = 3786; goto L_hdl_m9t1; };
-      if (m9t10) {
+      if (m9t11) {
         { __typeof__(sid) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s22, 2 }), (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).s.value, err);
           if (err->exc) { m9ln = 3786; goto L_hdl_m9t1; };
           sid = m9v;
@@ -1642,16 +1646,18 @@ L_dn_m9t4: ;
         if (err->exc) { m9ln = 3787; goto L_hdl_m9t1; };
         node = m9v;
       }
+      m9_mark m9t12 = m9_pool_mark (err->res);
       { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value) m9a34 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value;
         if (err->exc) { m9ln = 3788; goto L_hdl_m9t1; };
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s23, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s24, 4 }), err)) m9a35 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s23, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s24, 4 }), err);
         if (err->exc) { m9ln = 3788; goto L_hdl_m9t1; };
-      bool m9t11 = (Text_EqUtf (m9a34, m9a35, err) && (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag != (((Rdf_Kind){ .tag = Rdf_Kind_Literal })).tag));
+      bool m9t13 = (Text_EqUtf (m9a34, m9a35, err) && (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag != (((Rdf_Kind){ .tag = Rdf_Kind_Literal })).tag));
       if (err->exc) { m9ln = 3788; goto L_hdl_m9t1; };
-      if (m9t11) {
-        bool m9t12 = (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Blank })).tag);
+      m9_pool_release (err->res, m9t12);
+      if (m9t13) {
+        bool m9t14 = (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Blank })).tag);
         if (err->exc) { m9ln = 3789; goto L_hdl_m9t1; };
-        if (m9t12) {
+        if (m9t14) {
           { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s25, 2 }), (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value, err)) m9a36 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s25, 2 }), (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value, err);
             if (err->exc) { m9ln = 3789; goto L_hdl_m9t1; };
           { __typeof__(tv) m9v = Json_NewStrIn (&(scratch), m9a36, err);
@@ -1671,17 +1677,19 @@ L_dn_m9t4: ;
         Rdf_AddUnique (&(scratch), &(node), &(scratch), ((m9_sl_UTF8){ (uint8_t *) m9s26, 5 }), tv, err);
         if (err->exc) { m9ln = 3792; goto L_hdl_m9t1; };
       } else {
-        bool m9t13 = (*(bool *) m9_at (hasList.p, i, hasList.len, sizeof (bool), err));
+        bool m9t15 = (*(bool *) m9_at (hasList.p, i, hasList.len, sizeof (bool), err));
         if (err->exc) { m9ln = 3794; goto L_hdl_m9t1; };
-        if (m9t13) {
+        if (m9t15) {
           { __typeof__(val) m9v = ({ __auto_type m9n = ((*(Json_Node * *) m9_at (listAt.p, i, listAt.len, sizeof (Json_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
             if (err->exc) { m9ln = 3795; goto L_hdl_m9t1; };
             val = m9v;
           }
         } else {
-          bool m9t15 = ({ bool m9t14 = (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Iri })).tag); if (m9t14) { { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value) m9a38 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value;   if (err->exc) { m9ln = 3795; goto L_hdl_m9t1; }; { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s27, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s28, 3 }), err)) m9a39 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s27, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s28, 3 }), err);   if (err->exc) { m9ln = 3795; goto L_hdl_m9t1; }; m9t14 = (Text_EqUtf (m9a38, m9a39, err)); } } } m9t14; });
+          m9_mark m9t16 = m9_pool_mark (err->res);
+          bool m9t18 = ({ bool m9t17 = (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Iri })).tag); if (m9t17) { { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value) m9a38 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value;   if (err->exc) { m9ln = 3795; goto L_hdl_m9t1; }; { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s27, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s28, 3 }), err)) m9a39 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s27, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s28, 3 }), err);   if (err->exc) { m9ln = 3795; goto L_hdl_m9t1; }; m9t17 = (Text_EqUtf (m9a38, m9a39, err)); } } } m9t17; });
           if (err->exc) { m9ln = 3795; goto L_hdl_m9t1; };
-          if (m9t15) {
+          m9_pool_release (err->res, m9t16);
+          if (m9t18) {
             { __typeof__(val) m9v = Json_NewObjIn (&(scratch), err);
               if (err->exc) { m9ln = 3797; goto L_hdl_m9t1; };
               val = m9v;
@@ -1708,18 +1716,18 @@ L_dn_m9t4: ;
         }
       } } }
     }
-    if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t9to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(graph) m9v = Json_NewArrIn (&(scratch), err);
     if (err->exc) { m9ln = 3808; goto L_hdl_m9t1; };
     graph = m9v;
   }
-  { __typeof__(i) m9t16to;
+  { __typeof__(i) m9t19to;
   i = INT64_C(0);
-  m9t16to = m9_sub_i64 (nm.n, INT64_C(1), err);
+  m9t19to = m9_sub_i64 (nm.n, INT64_C(1), err);
   if (err->exc) { m9ln = 3809; goto L_hdl_m9t1; };
-  if (i <= m9t16to) for (;;) {
+  if (i <= m9t19to) for (;;) {
     M9_YCHK ();
     if (true) {
       { __typeof__(cnode) m9v = Json_NewObjIn (&(scratch), err);
@@ -1745,23 +1753,23 @@ L_dn_m9t4: ;
         names = m9v;
       }
       }
-      { __typeof__(j) m9t17to;
+      { __typeof__(j) m9t20to;
       j = INT64_C(0);
-      m9t17to = m9_sub_i64 ((names).len, INT64_C(1), err);
+      m9t20to = m9_sub_i64 ((names).len, INT64_C(1), err);
       if (err->exc) { m9ln = 3815; goto L_hdl_m9t1; };
-      if (j <= m9t17to) for (;;) {
+      if (j <= m9t20to) for (;;) {
         M9_YCHK ();
         { __typeof__(key) m9v = (*(m9_sl_UTF8 *) m9_at (names.p, j, names.len, sizeof (m9_sl_UTF8), err));
           if (err->exc) { m9ln = 3816; goto L_hdl_m9t1; };
           key = m9v;
         }
-        bool m9t18 = Text_EqUtf (key, ((m9_sl_UTF8){ (uint8_t *) m9s31, 3 }), err);
+        bool m9t21 = Text_EqUtf (key, ((m9_sl_UTF8){ (uint8_t *) m9s31, 3 }), err);
         if (err->exc) { m9ln = 3817; goto L_hdl_m9t1; };
-        if (m9t18) {
+        if (m9t21) {
         } else {
-          bool m9t19 = Text_EqUtf (key, ((m9_sl_UTF8){ (uint8_t *) m9s32, 5 }), err);
+          bool m9t22 = Text_EqUtf (key, ((m9_sl_UTF8){ (uint8_t *) m9s32, 5 }), err);
           if (err->exc) { m9ln = 3817; goto L_hdl_m9t1; };
-          if (m9t19) {
+          if (m9t22) {
             { __typeof__(({ __auto_type m9n = ((*(Json_Node * *) m9_at (nm.nodes.p, i, nm.nodes.len, sizeof (Json_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a45 = ({ __auto_type m9n = ((*(Json_Node * *) m9_at (nm.nodes.p, i, nm.nodes.len, sizeof (Json_Node *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
               if (err->exc) { m9ln = 3819; goto L_hdl_m9t1; };
             { __typeof__(types) m9v = Rdf_JGet (m9a45, ((m9_sl_UTF8){ (uint8_t *) m9s33, 5 }), err);
@@ -1773,11 +1781,11 @@ L_dn_m9t4: ;
               if (err->exc) { m9ln = 3820; goto L_hdl_m9t1; };
               arr = m9v;
             }
-            { __typeof__(k) m9t20to;
+            { __typeof__(k) m9t23to;
             k = INT64_C(0);
-            m9t20to = m9_sub_i64 (Rdf_Items (types, err), INT64_C(1), err);
+            m9t23to = m9_sub_i64 (Rdf_Items (types, err), INT64_C(1), err);
             if (err->exc) { m9ln = 3821; goto L_hdl_m9t1; };
-            if (k <= m9t20to) for (;;) {
+            if (k <= m9t23to) for (;;) {
               M9_YCHK ();
               { __typeof__(Json_Item (types, k, err)) m9a46 = Json_Item (types, k, err);
                 if (err->exc) { m9ln = 3822; goto L_hdl_m9t1; };
@@ -1794,12 +1802,12 @@ L_dn_m9t4: ;
               }
               Json_Add (&(arr), &(scratch), &(tv), &(scratch), err);
               if (err->exc) { m9ln = 3823; goto L_hdl_m9t1; };
-              if ((uint64_t) m9t20to - (uint64_t) k < (uint64_t) 1) break;
+              if ((uint64_t) m9t23to - (uint64_t) k < (uint64_t) 1) break;
               k += 1;
             } }
-            bool m9t21 = (Rdf_Items (arr, err) == INT64_C(1));
+            bool m9t24 = (Rdf_Items (arr, err) == INT64_C(1));
             if (err->exc) { m9ln = 3825; goto L_hdl_m9t1; };
-            if (m9t21) {
+            if (m9t24) {
               { __typeof__(Json_Item (arr, INT64_C(0), err)) m9a49 = Json_Item (arr, INT64_C(0), err);
                 if (err->exc) { m9ln = 3826; goto L_hdl_m9t1; };
               { __typeof__(tv) m9v = Json_CloneIn (&(scratch), m9a49, err);
@@ -1821,7 +1829,7 @@ L_dn_m9t4: ;
             arr = m9v;
           }
           }
-          { __typeof__(isList) m9v = ({ bool m9t22 = (Rdf_Items (arr, err) == INT64_C(1)); if (m9t22) { { __typeof__(Json_Item (arr, INT64_C(0), err)) m9a51 = Json_Item (arr, INT64_C(0), err);   if (err->exc) { m9ln = 3833; goto L_hdl_m9t1; }; m9t22 = (Rdf_Has (m9a51, ((m9_sl_UTF8){ (uint8_t *) m9s36, 5 }), err)); } } m9t22; });
+          { __typeof__(isList) m9v = ({ bool m9t25 = (Rdf_Items (arr, err) == INT64_C(1)); if (m9t25) { { __typeof__(Json_Item (arr, INT64_C(0), err)) m9a51 = Json_Item (arr, INT64_C(0), err);   if (err->exc) { m9ln = 3833; goto L_hdl_m9t1; }; m9t25 = (Rdf_Has (m9a51, ((m9_sl_UTF8){ (uint8_t *) m9s36, 5 }), err)); } } m9t25; });
             if (err->exc) { m9ln = 3833; goto L_hdl_m9t1; };
             isList = m9v;
           }
@@ -1840,9 +1848,9 @@ L_dn_m9t4: ;
               pname = m9v;
             }
           }
-          bool m9t25 = ({ bool m9t24 = (Rdf_Items (arr, err) == INT64_C(1)); if (m9t24) { m9t24 = ((!(({ bool m9t23 = (k >= INT64_C(0)); if (m9t23) { { __typeof__((*(Rdf_TermDef *) m9_at (c.defs.p, k, c.defs.len, sizeof (Rdf_TermDef), err)).container) m9a52 = (*(Rdf_TermDef *) m9_at (c.defs.p, k, c.defs.len, sizeof (Rdf_TermDef), err)).container;   if (err->exc) { m9ln = 3836; goto L_hdl_m9t1; }; m9t23 = (Text_EqUtf (m9a52, ((m9_sl_UTF8){ (uint8_t *) m9s37, 4 }), err)); } } m9t23; })))); } m9t24; });
+          bool m9t28 = ({ bool m9t27 = (Rdf_Items (arr, err) == INT64_C(1)); if (m9t27) { m9t27 = ((!(({ bool m9t26 = (k >= INT64_C(0)); if (m9t26) { { __typeof__((*(Rdf_TermDef *) m9_at (c.defs.p, k, c.defs.len, sizeof (Rdf_TermDef), err)).container) m9a52 = (*(Rdf_TermDef *) m9_at (c.defs.p, k, c.defs.len, sizeof (Rdf_TermDef), err)).container;   if (err->exc) { m9ln = 3836; goto L_hdl_m9t1; }; m9t26 = (Text_EqUtf (m9a52, ((m9_sl_UTF8){ (uint8_t *) m9s37, 4 }), err)); } } m9t26; })))); } m9t27; });
           if (err->exc) { m9ln = 3836; goto L_hdl_m9t1; };
-          if (m9t25) {
+          if (m9t28) {
             { __typeof__(Json_Item (arr, INT64_C(0), err)) m9a53 = Json_Item (arr, INT64_C(0), err);
               if (err->exc) { m9ln = 3837; goto L_hdl_m9t1; };
             { __typeof__(val) m9v = Rdf_CompactValue (&(scratch), &(c), k, m9a53, err);
@@ -1855,11 +1863,11 @@ L_dn_m9t4: ;
               if (err->exc) { m9ln = 3839; goto L_hdl_m9t1; };
               val = m9v;
             }
-            { __typeof__(n) m9t26to;
+            { __typeof__(n) m9t29to;
             n = INT64_C(0);
-            m9t26to = m9_sub_i64 (Rdf_Items (arr, err), INT64_C(1), err);
+            m9t29to = m9_sub_i64 (Rdf_Items (arr, err), INT64_C(1), err);
             if (err->exc) { m9ln = 3840; goto L_hdl_m9t1; };
-            if (n <= m9t26to) for (;;) {
+            if (n <= m9t29to) for (;;) {
               M9_YCHK ();
               { __typeof__(Json_Item (arr, n, err)) m9a54 = Json_Item (arr, n, err);
                 if (err->exc) { m9ln = 3841; goto L_hdl_m9t1; };
@@ -1870,7 +1878,7 @@ L_dn_m9t4: ;
               }
               Json_Add (&(val), &(scratch), &(item), &(scratch), err);
               if (err->exc) { m9ln = 3842; goto L_hdl_m9t1; };
-              if ((uint64_t) m9t26to - (uint64_t) n < (uint64_t) 1) break;
+              if ((uint64_t) m9t29to - (uint64_t) n < (uint64_t) 1) break;
               n += 1;
             } }
           }
@@ -1883,13 +1891,13 @@ L_dn_m9t4: ;
           }
           }
         } }
-        if ((uint64_t) m9t17to - (uint64_t) j < (uint64_t) 1) break;
+        if ((uint64_t) m9t20to - (uint64_t) j < (uint64_t) 1) break;
         j += 1;
       } }
       Json_Add (&(graph), &(scratch), &(cnode), &(scratch), err);
       if (err->exc) { m9ln = 3848; goto L_hdl_m9t1; };
     }
-    if ((uint64_t) m9t16to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t19to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   { __typeof__(out) m9v = Json_NewObjIn (&(scratch), err);
@@ -2214,20 +2222,15 @@ L_ret: ;
 
 int64_t Rdf_Count (Rdf_Graph * g, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.Count"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = g->n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2997,124 +3000,95 @@ L_ret: ;
 
 static bool Rdf_IsHex (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsHex"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((((c >= 48u) && (c <= 57u))) || (((c >= 97u) && (c <= 102u)))) || (((c >= 65u) && (c <= 70u))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Rdf_HexVal (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.HexVal"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (((c >= 48u) && (c <= 57u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(48), err);
     if (err->exc) { m9ln = 336; goto L_ret; };
     goto L_ret;
   }
   if (((c >= 97u) && (c <= 102u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(87), err);
     if (err->exc) { m9ln = 337; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(55), err);
   if (err->exc) { m9ln = 338; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_IsPnCharsBase (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsPnCharsBase"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   int64_t v = 0; (void) v;
   v = (int64_t)(c);
-  err->res = m9res;
   m9ret = ((((((((((((((((v >= INT64_C(65)) && (v <= INT64_C(90)))) || (((v >= INT64_C(97)) && (v <= INT64_C(122))))) || (((v >= INT64_C(0xC0)) && (v <= INT64_C(0xD6))))) || (((v >= INT64_C(0xD8)) && (v <= INT64_C(0xF6))))) || (((v >= INT64_C(0xF8)) && (v <= INT64_C(0x2FF))))) || (((v >= INT64_C(0x370)) && (v <= INT64_C(0x37D))))) || (((v >= INT64_C(0x37F)) && (v <= INT64_C(0x1FFF))))) || (((v >= INT64_C(0x200C)) && (v <= INT64_C(0x200D))))) || (((v >= INT64_C(0x2070)) && (v <= INT64_C(0x218F))))) || (((v >= INT64_C(0x2C00)) && (v <= INT64_C(0x2FEF))))) || (((v >= INT64_C(0x3001)) && (v <= INT64_C(0xD7FF))))) || (((v >= INT64_C(0xF900)) && (v <= INT64_C(0xFDCF))))) || (((v >= INT64_C(0xFDF0)) && (v <= INT64_C(0xFFFD))))) || (((v >= INT64_C(0x10000)) && (v <= INT64_C(0xEFFFF)))));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_IsPnCharsU (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsPnCharsU"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (Rdf_IsPnCharsBase (c, err) || (c == 95u));
   if (err->exc) { m9ln = 356; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_IsPnChars (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsPnChars"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   int64_t v = 0; (void) v;
   v = (int64_t)(c);
-  err->res = m9res;
   m9ret = (((((Rdf_IsPnCharsU (c, err) || (c == 45u)) || (((c >= 48u) && (c <= 57u)))) || (v == INT64_C(0xB7))) || (((v >= INT64_C(0x300)) && (v <= INT64_C(0x36F))))) || (((v >= INT64_C(0x203F)) && (v <= INT64_C(0x2040)))));
   if (err->exc) { m9ln = 363; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_IsLocalEsc (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsLocalEsc"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -3129,20 +3103,16 @@ static bool Rdf_IsLocalEsc (uint32_t c, m9_state *err)
     bool m9t2 = Text_BIs (esc, i, c, err);
     if (err->exc) { m9ln = 372; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3293,10 +3263,8 @@ L_ret: ;
 
 static int64_t Rdf_SchemeEnd (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.SchemeEnd"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -3305,7 +3273,6 @@ static int64_t Rdf_SchemeEnd (m9_sl_UTF8 s, m9_state *err)
   bool m9t1 = (Text_BLen (s, err) == INT64_C(0));
   if (err->exc) { m9ln = 435; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 435; goto L_ret; };
     goto L_ret;
@@ -3315,7 +3282,6 @@ static int64_t Rdf_SchemeEnd (m9_sl_UTF8 s, m9_state *err)
     c = m9v;
   }
   if ((!(((((c >= 97u) && (c <= 122u))) || (((c >= 65u) && (c <= 90u))))))) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (INT64_C(1), err);
     if (err->exc) { m9ln = 437; goto L_ret; };
     goto L_ret;
@@ -3330,12 +3296,10 @@ static int64_t Rdf_SchemeEnd (m9_sl_UTF8 s, m9_state *err)
       c = m9v;
     }
     if ((c == 58u)) {
-      err->res = m9res;
       m9ret = i;
       goto L_ret;
     }
     if ((!(((((((((c >= 97u) && (c <= 122u))) || (((c >= 65u) && (c <= 90u)))) || (((c >= 48u) && (c <= 57u)))) || (c == 43u)) || (c == 45u)) || (c == 46u))))) {
-      err->res = m9res;
       m9ret = m9_neg_i64 (INT64_C(1), err);
       if (err->exc) { m9ln = 443; goto L_ret; };
       goto L_ret;
@@ -3343,14 +3307,11 @@ static int64_t Rdf_SchemeEnd (m9_sl_UTF8 s, m9_state *err)
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 446; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -6000,10 +5961,8 @@ L_ret: ;
 
 static bool Rdf_LocalOk (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.LocalOk"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -6018,7 +5977,6 @@ static bool Rdf_LocalOk (m9_sl_UTF8 s, m9_state *err)
       bool m9t2 = (!(((Rdf_IsPnCharsU (c, err) || (c == 58u)) || (((c >= 48u) && (c <= 57u))))));
       if (err->exc) { m9ln = 1348; goto L_ret; };
       if (m9t2) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
       }
@@ -6026,20 +5984,16 @@ static bool Rdf_LocalOk (m9_sl_UTF8 s, m9_state *err)
       bool m9t3 = (!(((Rdf_IsPnChars (c, err) || (c == 46u)) || (c == 58u))));
       if (err->exc) { m9ln = 1348; goto L_ret; };
       if (m9t3) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
     } }
     first = false;
     last = c;
   } }
-  err->res = m9res;
   m9ret = (first || (last != 46u));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -6150,16 +6104,13 @@ L_ret: ;
 
 static bool Rdf_Digits (m9_sl_UTF8 s, int64_t from, int64_t to, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.Digits"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   int64_t i = 0; (void) i;
   if ((to <= from)) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -6171,20 +6122,16 @@ static bool Rdf_Digits (m9_sl_UTF8 s, int64_t from, int64_t to, m9_state *err)
     bool m9t2 = (((int64_t)(Text_BAt (s, i, err)) < (int64_t)(48u)) || ((int64_t)(Text_BAt (s, i, err)) > (int64_t)(57u)));
     if (err->exc) { m9ln = 1397; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -6215,11 +6162,13 @@ static bool Rdf_ShortForm (Rdf_Term *t, m9_state *err)
   if (m9t2) {
     i = INT64_C(1);
   }
+  m9_mark m9t3 = m9_pool_mark (err->res);
   { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s173, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s174, 7 }), err)) m9a173 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s173, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s174, 7 }), err);
     if (err->exc) { m9ln = 1416; goto L_ret; };
-  bool m9t3 = Text_EqUtf ((*t).datatype, m9a173, err);
+  bool m9t4 = Text_EqUtf ((*t).datatype, m9a173, err);
   if (err->exc) { m9ln = 1416; goto L_ret; };
-  if (m9t3) {
+  m9_pool_release (err->res, m9t3);
+  if (m9t4) {
     err->res = m9res;
     { __typeof__(Text_BLen (s, err)) m9a174 = Text_BLen (s, err);
       if (err->exc) { m9ln = 1417; goto L_ret; };
@@ -6228,25 +6177,29 @@ static bool Rdf_ShortForm (Rdf_Term *t, m9_state *err)
     }
     goto L_ret;
   } else {
+    m9_mark m9t5 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s175, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s176, 7 }), err)) m9a175 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s175, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s176, 7 }), err);
       if (err->exc) { m9ln = 1417; goto L_ret; };
-    bool m9t4 = Text_EqUtf ((*t).datatype, m9a175, err);
+    bool m9t6 = Text_EqUtf ((*t).datatype, m9a175, err);
     if (err->exc) { m9ln = 1417; goto L_ret; };
-    if (m9t4) {
+    m9_pool_release (err->res, m9t5);
+    if (m9t6) {
       { __typeof__(dot) m9v = Text_FindCharUtf (s, 46u, err);
         if (err->exc) { m9ln = 1419; goto L_ret; };
         dot = m9v;
       }
       err->res = m9res;
-      m9ret = ({ bool m9t5 = ((dot >= i) && (((dot == i) || Rdf_Digits (s, i, dot, err)))); if (m9t5) { { __typeof__(m9_add_i64 (dot, INT64_C(1), err)) m9a176 = m9_add_i64 (dot, INT64_C(1), err);   if (err->exc) { m9ln = 1420; goto L_ret; }; { __typeof__(Text_BLen (s, err)) m9a177 = Text_BLen (s, err);   if (err->exc) { m9ln = 1420; goto L_ret; }; m9t5 = (Rdf_Digits (s, m9a176, m9a177, err)); } } } m9t5; });
+      m9ret = ({ bool m9t7 = ((dot >= i) && (((dot == i) || Rdf_Digits (s, i, dot, err)))); if (m9t7) { { __typeof__(m9_add_i64 (dot, INT64_C(1), err)) m9a176 = m9_add_i64 (dot, INT64_C(1), err);   if (err->exc) { m9ln = 1420; goto L_ret; }; { __typeof__(Text_BLen (s, err)) m9a177 = Text_BLen (s, err);   if (err->exc) { m9ln = 1420; goto L_ret; }; m9t7 = (Rdf_Digits (s, m9a176, m9a177, err)); } } } m9t7; });
       if (err->exc) { m9ln = 1420; goto L_ret; };
       goto L_ret;
   } else {
+    m9_mark m9t8 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s177, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s178, 6 }), err)) m9a178 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s177, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s178, 6 }), err);
       if (err->exc) { m9ln = 1420; goto L_ret; };
-    bool m9t6 = Text_EqUtf ((*t).datatype, m9a178, err);
+    bool m9t9 = Text_EqUtf ((*t).datatype, m9a178, err);
     if (err->exc) { m9ln = 1420; goto L_ret; };
-    if (m9t6) {
+    m9_pool_release (err->res, m9t8);
+    if (m9t9) {
       { __typeof__(e) m9v = Text_FindCharUtf (s, 101u, err);
         if (err->exc) { m9ln = 1422; goto L_ret; };
         e = m9v;
@@ -6270,9 +6223,9 @@ static bool Rdf_ShortForm (Rdf_Term *t, m9_state *err)
       }
       }
       if ((dot < INT64_C(0))) {
-        bool m9t8 = (!Rdf_Digits (s, i, e, err));
+        bool m9t11 = (!Rdf_Digits (s, i, e, err));
         if (err->exc) { m9ln = 1427; goto L_ret; };
-        if (m9t8) {
+        if (m9t11) {
           err->res = m9res;
           m9ret = false;
           goto L_ret;
@@ -6281,24 +6234,24 @@ static bool Rdf_ShortForm (Rdf_Term *t, m9_state *err)
         if ((dot == i)) {
           { __typeof__(m9_add_i64 (dot, INT64_C(1), err)) m9a180 = m9_add_i64 (dot, INT64_C(1), err);
             if (err->exc) { m9ln = 1429; goto L_ret; };
-          bool m9t9 = (!Rdf_Digits (s, m9a180, e, err));
+          bool m9t12 = (!Rdf_Digits (s, m9a180, e, err));
           if (err->exc) { m9ln = 1429; goto L_ret; };
-          if (m9t9) {
+          if (m9t12) {
             err->res = m9res;
             m9ret = false;
             goto L_ret;
           } }
       } else {
-        bool m9t10 = (!Rdf_Digits (s, i, dot, err));
+        bool m9t13 = (!Rdf_Digits (s, i, dot, err));
         if (err->exc) { m9ln = 1431; goto L_ret; };
-        if (m9t10) {
+        if (m9t13) {
           err->res = m9res;
           m9ret = false;
           goto L_ret;
         }
-        bool m9t12 = ({ bool m9t11 = (m9_add_i64 (dot, INT64_C(1), err) < e); if (m9t11) { { __typeof__(m9_add_i64 (dot, INT64_C(1), err)) m9a181 = m9_add_i64 (dot, INT64_C(1), err);   if (err->exc) { m9ln = 1432; goto L_ret; }; m9t11 = ((!Rdf_Digits (s, m9a181, e, err))); } } m9t11; });
+        bool m9t15 = ({ bool m9t14 = (m9_add_i64 (dot, INT64_C(1), err) < e); if (m9t14) { { __typeof__(m9_add_i64 (dot, INT64_C(1), err)) m9a181 = m9_add_i64 (dot, INT64_C(1), err);   if (err->exc) { m9ln = 1432; goto L_ret; }; m9t14 = ((!Rdf_Digits (s, m9a181, e, err))); } } m9t14; });
         if (err->exc) { m9ln = 1432; goto L_ret; };
-        if (m9t12) {
+        if (m9t15) {
           err->res = m9res;
           m9ret = false;
           goto L_ret;
@@ -6308,9 +6261,9 @@ static bool Rdf_ShortForm (Rdf_Term *t, m9_state *err)
         if (err->exc) { m9ln = 1434; goto L_ret; };
         i = m9v;
       }
-      bool m9t13 = ((i < Text_BLen (s, err)) && ((Text_BIs (s, i, 43u, err) || Text_BIs (s, i, 45u, err))));
+      bool m9t16 = ((i < Text_BLen (s, err)) && ((Text_BIs (s, i, 43u, err) || Text_BIs (s, i, 45u, err))));
       if (err->exc) { m9ln = 1435; goto L_ret; };
-      if (m9t13) {
+      if (m9t16) {
         { __typeof__(i) m9v = m9_add_i64 (i, INT64_C(1), err);
           if (err->exc) { m9ln = 1435; goto L_ret; };
           i = m9v;
@@ -6324,11 +6277,13 @@ static bool Rdf_ShortForm (Rdf_Term *t, m9_state *err)
       }
       goto L_ret;
   } else {
+    m9_mark m9t17 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s179, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s180, 7 }), err)) m9a183 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s179, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s180, 7 }), err);
       if (err->exc) { m9ln = 1436; goto L_ret; };
-    bool m9t14 = Text_EqUtf ((*t).datatype, m9a183, err);
+    bool m9t18 = Text_EqUtf ((*t).datatype, m9a183, err);
     if (err->exc) { m9ln = 1436; goto L_ret; };
-    if (m9t14) {
+    m9_pool_release (err->res, m9t17);
+    if (m9t18) {
       err->res = m9res;
       m9ret = (Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s181, 4 }), err) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s182, 5 }), err));
       if (err->exc) { m9ln = 1438; goto L_ret; };
@@ -6444,9 +6399,11 @@ static void Rdf_TtlTerm (DynStr_DString * *d, m9_pool *d_pool, Rdf_Prefixes *p, 
   switch (m9t1.tag) {
   case Rdf_Kind_Iri:
   {
-    bool m9t3 = ({ bool m9t2 = predicate; if (m9t2) { { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s191, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s192, 4 }), err)) m9a184 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s191, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s192, 4 }), err);   if (err->exc) { m9ln = 1484; goto L_ret; }; m9t2 = (Text_EqUtf ((*t).value, m9a184, err)); } } m9t2; });
+    m9_mark m9t2 = m9_pool_mark (err->res);
+    bool m9t4 = ({ bool m9t3 = predicate; if (m9t3) { { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s191, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s192, 4 }), err)) m9a184 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s191, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s192, 4 }), err);   if (err->exc) { m9ln = 1484; goto L_ret; }; m9t3 = (Text_EqUtf ((*t).value, m9a184, err)); } } m9t3; });
     if (err->exc) { m9ln = 1484; goto L_ret; };
-    if (m9t3) {
+    m9_pool_release (err->res, m9t2);
+    if (m9t4) {
       DynStr_AppendChar (d, m9_pool_of ((const void *) ((*d)), d_pool), 97u, err);
       if (err->exc) { m9ln = 1484; goto L_ret; };
     } else {
@@ -6481,21 +6438,16 @@ L_ret: ;
 
 static bool Rdf_SameTerm (Rdf_Term *a, Rdf_Term *b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.SameTerm"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((((*a).kind).tag == ((*b).kind).tag) && Text_EqUtf ((*a).value, (*b).value, err)) && Text_EqUtf ((*a).lang, (*b).lang, err)) && Text_EqUtf ((*a).datatype, (*b).datatype, err));
   if (err->exc) { m9ln = 1497; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -6546,10 +6498,8 @@ L_ret: ;
 
 static void Rdf_XFail (m9_sl_UTF8 msg, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.XFail"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   {
@@ -6565,17 +6515,13 @@ static void Rdf_XFail (m9_sl_UTF8 msg, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static bool Rdf_IsWs (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsWs"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -6588,29 +6534,23 @@ static bool Rdf_IsWs (m9_sl_UTF8 s, m9_state *err)
     bool m9t2 = ((((!Text_BIs (s, i, 32u, err)) && (!Text_BIs (s, i, 9u, err))) && (!Text_BIs (s, i, 10u, err))) && (!Text_BIs (s, i, 13u, err)));
     if (err->exc) { m9ln = 1619; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_NcName (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.NcName"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -6623,7 +6563,6 @@ static bool Rdf_NcName (m9_sl_UTF8 s, m9_state *err)
       bool m9t2 = (!Rdf_IsPnCharsU (c, err));
       if (err->exc) { m9ln = 1635; goto L_ret; };
       if (m9t2) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
       }
@@ -6631,59 +6570,45 @@ static bool Rdf_NcName (m9_sl_UTF8 s, m9_state *err)
       bool m9t3 = (!((Rdf_IsPnChars (c, err) || (c == 46u))));
       if (err->exc) { m9ln = 1635; goto L_ret; };
       if (m9t3) {
-        err->res = m9res;
         m9ret = false;
         goto L_ret;
     } }
     first = false;
   } }
-  err->res = m9res;
   m9ret = (!first);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_IsCoreSyntax (m9_sl_UTF8 local, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsCoreSyntax"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((((Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s194, 3 }), err) || Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s195, 2 }), err)) || Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s196, 5 }), err)) || Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s197, 9 }), err)) || Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s198, 8 }), err)) || Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s199, 6 }), err)) || Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s200, 8 }), err));
   if (err->exc) { m9ln = 1646; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_IsOldTerm (m9_sl_UTF8 local, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsOldTerm"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s201, 9 }), err) || Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s202, 15 }), err)) || Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s203, 5 }), err));
   if (err->exc) { m9ln = 1653; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -6763,11 +6688,13 @@ static m9_sl_UTF8 Rdf_XIri (Rdf_XState *st, m9_pool *st_pool, m9_sl_UTF8 base, m
   bool m9t2 = (Text_BLen (base, err) == INT64_C(0));
   if (err->exc) { m9ln = 1676; goto L_ret; };
   if (m9t2) {
+    m9_mark m9t3 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s213, 42 }), ref, err)) m9a186 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s213, 42 }), ref, err);
       if (err->exc) { m9ln = 1676; goto L_ret; };
     Rdf_XFail (m9a186, err);
     if (err->exc) { m9ln = 1676; goto L_ret; };
     }
+    m9_pool_release (err->res, m9t3);
   }
   err->res = m9res;
   m9ret = Rdf_Resolve (base, ref, err);
@@ -6834,15 +6761,17 @@ static m9_sl_UTF8 Rdf_IdIri (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, m9
   bool m9t1 = (!Rdf_NcName (id, err));
   if (err->exc) { m9ln = 1697; goto L_ret; };
   if (m9t1) {
+    m9_mark m9t2 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s214, 27 }), id, err)) m9a187 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s214, 27 }), id, err);
       if (err->exc) { m9ln = 1697; goto L_ret; };
     Rdf_XFail (m9a187, err);
     if (err->exc) { m9ln = 1697; goto L_ret; };
     }
+    m9_pool_release (err->res, m9t2);
   }
-  bool m9t2 = (Text_BLen (base, err) == INT64_C(0));
+  bool m9t3 = (Text_BLen (base, err) == INT64_C(0));
   if (err->exc) { m9ln = 1698; goto L_ret; };
-  if (m9t2) {
+  if (m9t3) {
     Rdf_XFail (((m9_sl_UTF8){ (uint8_t *) m9s215, 40 }), err);
     if (err->exc) { m9ln = 1698; goto L_ret; };
   }
@@ -6850,24 +6779,26 @@ static m9_sl_UTF8 Rdf_IdIri (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, m9
     if (err->exc) { m9ln = 1699; goto L_ret; };
     iri = m9v;
   }
-  { __typeof__(i) m9t3to;
+  { __typeof__(i) m9t4to;
   i = INT64_C(0);
-  m9t3to = m9_sub_i64 ((*st).nids, INT64_C(1), err);
+  m9t4to = m9_sub_i64 ((*st).nids, INT64_C(1), err);
   if (err->exc) { m9ln = 1700; goto L_ret; };
-  if (i <= m9t3to) for (;;) {
+  if (i <= m9t4to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(m9_sl_UTF8 *) m9_at ((*st).ids.p, i, (*st).ids.len, sizeof (m9_sl_UTF8), err))) m9a188 = (*(m9_sl_UTF8 *) m9_at ((*st).ids.p, i, (*st).ids.len, sizeof (m9_sl_UTF8), err));
       if (err->exc) { m9ln = 1701; goto L_ret; };
-    bool m9t4 = Text_EqUtf (m9a188, iri, err);
+    bool m9t5 = Text_EqUtf (m9a188, iri, err);
     if (err->exc) { m9ln = 1701; goto L_ret; };
-    if (m9t4) {
+    if (m9t5) {
+      m9_mark m9t6 = m9_pool_mark (err->res);
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s217, 19 }), id, err)) m9a189 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s217, 19 }), id, err);
         if (err->exc) { m9ln = 1701; goto L_ret; };
       Rdf_XFail (m9a189, err);
       if (err->exc) { m9ln = 1701; goto L_ret; };
       }
+      m9_pool_release (err->res, m9t6);
     } }
-    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t4to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   if (((*st).nids == ((*st).ids).len)) {
@@ -6875,17 +6806,17 @@ static m9_sl_UTF8 Rdf_IdIri (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, m9
       if (err->exc) { m9ln = 1704; goto L_ret; };
       more = m9v;
     }
-    { __typeof__(i) m9t5to;
+    { __typeof__(i) m9t7to;
     i = INT64_C(0);
-    m9t5to = m9_sub_i64 ((*st).nids, INT64_C(1), err);
+    m9t7to = m9_sub_i64 ((*st).nids, INT64_C(1), err);
     if (err->exc) { m9ln = 1705; goto L_ret; };
-    if (i <= m9t5to) for (;;) {
+    if (i <= m9t7to) for (;;) {
       { __typeof__((*(m9_sl_UTF8 *) m9_at (more.p, i, more.len, sizeof (m9_sl_UTF8), err))) m9v = (*(m9_sl_UTF8 *) m9_at ((*st).ids.p, i, (*st).ids.len, sizeof (m9_sl_UTF8), err));
         if (err->exc) { m9ln = 1705; goto L_ret; };
         (*(m9_sl_UTF8 *) m9_at (more.p, i, more.len, sizeof (m9_sl_UTF8), err)) = m9v;
         if (err->exc) { m9ln = 1705; goto L_ret; };
       }
-      if ((uint64_t) m9t5to - (uint64_t) i < (uint64_t) 1) break;
+      if ((uint64_t) m9t7to - (uint64_t) i < (uint64_t) 1) break;
       i += 1;
     } }
     (*st).ids = more;
@@ -6919,30 +6850,23 @@ L_ret: ;
 
 static bool Rdf_IsRdf (Xml_Element * e, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsRdf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = Text_EqUtf (e->ns, ((m9_sl_UTF8){ (uint8_t *) m9s218, 43 }), err);
   if (err->exc) { m9ln = 1715; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_ContentIsElements (Xml_Element * e, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.ContentIsElements"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -6950,7 +6874,6 @@ static bool Rdf_ContentIsElements (Xml_Element * e, m9_state *err)
   bool m9t1 = (!Rdf_IsWs (e->text, err));
   if (err->exc) { m9ln = 1723; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
@@ -6965,20 +6888,16 @@ static bool Rdf_ContentIsElements (Xml_Element * e, m9_state *err)
     bool m9t3 = (!Rdf_IsWs (m9a190, err));
     if (err->exc) { m9ln = 1725; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     } }
     if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = true;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -7015,11 +6934,13 @@ static void Rdf_PropertyAttr (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, R
     bool m9t3 = (((Rdf_IsCoreSyntax (local, err) || Rdf_IsOldTerm (local, err)) || Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s223, 2 }), err)) || Text_EqUtf (local, ((m9_sl_UTF8){ (uint8_t *) m9s224, 11 }), err));
     if (err->exc) { m9ln = 1742; goto L_ret; };
     if (m9t3) {
+      m9_mark m9t4 = m9_pool_mark (err->res);
       { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s225, 4 }), local, err), ((m9_sl_UTF8){ (uint8_t *) m9s226, 28 }), err)) m9a195 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s225, 4 }), local, err), ((m9_sl_UTF8){ (uint8_t *) m9s226, 28 }), err);
         if (err->exc) { m9ln = 1744; goto L_ret; };
       Rdf_XFail (m9a195, err);
       if (err->exc) { m9ln = 1744; goto L_ret; };
       }
+      m9_pool_release (err->res, m9t4);
     }
   }
   { __typeof__(m9_utf_cat (err->res, ns, local, err)) m9a196 = m9_utf_cat (err->res, ns, local, err);
@@ -7073,26 +6994,30 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
     bool m9t2 = ((Rdf_IsCoreSyntax (e->local, err) || Rdf_IsOldTerm (e->local, err)) || Text_EqUtf (e->local, ((m9_sl_UTF8){ (uint8_t *) m9s227, 2 }), err));
     if (err->exc) { m9ln = 1762; goto L_ret; };
     if (m9t2) {
+      m9_mark m9t3 = m9_pool_mark (err->res);
       { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s228, 4 }), e->local, err), ((m9_sl_UTF8){ (uint8_t *) m9s229, 22 }), err)) m9a199 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s228, 4 }), e->local, err), ((m9_sl_UTF8){ (uint8_t *) m9s229, 22 }), err);
         if (err->exc) { m9ln = 1763; goto L_ret; };
       Rdf_XFail (m9a199, err);
       if (err->exc) { m9ln = 1763; goto L_ret; };
       }
+      m9_pool_release (err->res, m9t3);
     }
   }
-  bool m9t3 = (Text_BLen (e->ns, err) == INT64_C(0));
+  bool m9t4 = (Text_BLen (e->ns, err) == INT64_C(0));
   if (err->exc) { m9ln = 1766; goto L_ret; };
-  if (m9t3) {
+  if (m9t4) {
+    m9_mark m9t5 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s230, 32 }), e->name, err)) m9a200 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s230, 32 }), e->name, err);
       if (err->exc) { m9ln = 1766; goto L_ret; };
     Rdf_XFail (m9a200, err);
     if (err->exc) { m9ln = 1766; goto L_ret; };
     }
+    m9_pool_release (err->res, m9t5);
   }
   named = INT64_C(0);
-  bool m9t4 = Xml_HasAttr (e, ((m9_sl_UTF8){ (uint8_t *) m9s231, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s232, 2 }), err);
+  bool m9t6 = Xml_HasAttr (e, ((m9_sl_UTF8){ (uint8_t *) m9s231, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s232, 2 }), err);
   if (err->exc) { m9ln = 1769; goto L_ret; };
-  if (m9t4) {
+  if (m9t6) {
     { __typeof__(named) m9v = m9_add_i64 (named, INT64_C(1), err);
       if (err->exc) { m9ln = 1770; goto L_ret; };
       named = m9v;
@@ -7108,9 +7033,9 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
     }
     }
   }
-  bool m9t5 = Xml_HasAttr (e, ((m9_sl_UTF8){ (uint8_t *) m9s235, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s236, 6 }), err);
+  bool m9t7 = Xml_HasAttr (e, ((m9_sl_UTF8){ (uint8_t *) m9s235, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s236, 6 }), err);
   if (err->exc) { m9ln = 1773; goto L_ret; };
-  if (m9t5) {
+  if (m9t7) {
     { __typeof__(named) m9v = m9_add_i64 (named, INT64_C(1), err);
       if (err->exc) { m9ln = 1774; goto L_ret; };
       named = m9v;
@@ -7119,14 +7044,16 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
       if (err->exc) { m9ln = 1775; goto L_ret; };
       v = m9v;
     }
-    bool m9t6 = (!Rdf_NcName (v, err));
+    bool m9t8 = (!Rdf_NcName (v, err));
     if (err->exc) { m9ln = 1776; goto L_ret; };
-    if (m9t6) {
+    if (m9t8) {
+      m9_mark m9t9 = m9_pool_mark (err->res);
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s239, 31 }), v, err)) m9a203 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s239, 31 }), v, err);
         if (err->exc) { m9ln = 1776; goto L_ret; };
       Rdf_XFail (m9a203, err);
       if (err->exc) { m9ln = 1776; goto L_ret; };
       }
+      m9_pool_release (err->res, m9t9);
     }
     { __typeof__(Rdf_Labelled (pool, &((*st).r), st_pool, v, err)) m9a204 = Rdf_Labelled (pool, &((*st).r), st_pool, v, err);
       if (err->exc) { m9ln = 1777; goto L_ret; };
@@ -7136,9 +7063,9 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
     }
     }
   }
-  bool m9t7 = Xml_HasAttr (e, ((m9_sl_UTF8){ (uint8_t *) m9s240, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s241, 5 }), err);
+  bool m9t10 = Xml_HasAttr (e, ((m9_sl_UTF8){ (uint8_t *) m9s240, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s241, 5 }), err);
   if (err->exc) { m9ln = 1779; goto L_ret; };
-  if (m9t7) {
+  if (m9t10) {
     { __typeof__(named) m9v = m9_add_i64 (named, INT64_C(1), err);
       if (err->exc) { m9ln = 1780; goto L_ret; };
       named = m9v;
@@ -7155,11 +7082,13 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
     }
   }
   if ((named > INT64_C(1))) {
+    m9_mark m9t11 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s244, 53 }), e->name, err)) m9a207 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s244, 53 }), e->name, err);
       if (err->exc) { m9ln = 1783; goto L_ret; };
     Rdf_XFail (m9a207, err);
     if (err->exc) { m9ln = 1783; goto L_ret; };
     }
+    m9_pool_release (err->res, m9t11);
   }
   if ((named == INT64_C(0))) {
     { __typeof__(Rdf_Fresh (pool, &((*st).r), st_pool, err)) m9a208 = Rdf_Fresh (pool, &((*st).r), st_pool, err);
@@ -7170,9 +7099,9 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
     }
     }
   }
-  bool m9t8 = (!((Rdf_IsRdf (e, err) && Text_EqUtf (e->local, ((m9_sl_UTF8){ (uint8_t *) m9s245, 11 }), err))));
+  bool m9t12 = (!((Rdf_IsRdf (e, err) && Text_EqUtf (e->local, ((m9_sl_UTF8){ (uint8_t *) m9s245, 11 }), err))));
   if (err->exc) { m9ln = 1785; goto L_ret; };
-  if (m9t8) {
+  if (m9t12) {
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s246, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s247, 4 }), err)) m9a209 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s246, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s247, 4 }), err);
       if (err->exc) { m9ln = 1786; goto L_ret; };
     { __typeof__(Rdf_IriT (m9a209, err)) m9a210 = Rdf_IriT (m9a209, err);
@@ -7188,40 +7117,42 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
     }
     }
   }
-  { __typeof__(i) m9t9to;
+  { __typeof__(i) m9t13to;
   i = INT64_C(0);
-  m9t9to = m9_sub_i64 ((e->attrs).len, INT64_C(1), err);
+  m9t13to = m9_sub_i64 ((e->attrs).len, INT64_C(1), err);
   if (err->exc) { m9ln = 1789; goto L_ret; };
-  if (i <= m9t9to) for (;;) {
+  if (i <= m9t13to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns) m9a213 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns;
       if (err->exc) { m9ln = 1790; goto L_ret; };
-    bool m9t11 = ({ bool m9t10 = Text_EqUtf (m9a213, ((m9_sl_UTF8){ (uint8_t *) m9s248, 29 }), err); if (!m9t10) { { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns) m9a214 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 1790; goto L_ret; }; m9t10 = (Text_EqUtf (m9a214, ((m9_sl_UTF8){ (uint8_t *) m9s249, 36 }), err)); } } m9t10; });
+    bool m9t15 = ({ bool m9t14 = Text_EqUtf (m9a213, ((m9_sl_UTF8){ (uint8_t *) m9s248, 29 }), err); if (!m9t14) { { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns) m9a214 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 1790; goto L_ret; }; m9t14 = (Text_EqUtf (m9a214, ((m9_sl_UTF8){ (uint8_t *) m9s249, 36 }), err)); } } m9t14; });
     if (err->exc) { m9ln = 1790; goto L_ret; };
-    if (m9t11) {
+    if (m9t15) {
     } else {
       { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns) m9a215 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns;
         if (err->exc) { m9ln = 1790; goto L_ret; };
-      bool m9t12 = (Text_BLen (m9a215, err) == INT64_C(0));
+      bool m9t16 = (Text_BLen (m9a215, err) == INT64_C(0));
       if (err->exc) { m9ln = 1790; goto L_ret; };
-      if (m9t12) {
+      if (m9t16) {
         { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).name) m9a216 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).name;
           if (err->exc) { m9ln = 1794; goto L_ret; };
-        bool m9t13 = (!Text_StartsWithUtf (m9a216, ((m9_sl_UTF8){ (uint8_t *) m9s250, 3 }), err));
+        bool m9t17 = (!Text_StartsWithUtf (m9a216, ((m9_sl_UTF8){ (uint8_t *) m9s250, 3 }), err));
         if (err->exc) { m9ln = 1794; goto L_ret; };
-        if (m9t13) {
+        if (m9t17) {
+          m9_mark m9t18 = m9_pool_mark (err->res);
           { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s251, 34 }), (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).name, err)) m9a217 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s251, 34 }), (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).name, err);
             if (err->exc) { m9ln = 1795; goto L_ret; };
           Rdf_XFail (m9a217, err);
           if (err->exc) { m9ln = 1795; goto L_ret; };
           }
+          m9_pool_release (err->res, m9t18);
         } }
     } else {
       { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns) m9a218 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns;
         if (err->exc) { m9ln = 1795; goto L_ret; };
-      bool m9t17 = ({ bool m9t16 = Text_EqUtf (m9a218, ((m9_sl_UTF8){ (uint8_t *) m9s252, 43 }), err); if (m9t16) { { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local) m9a219 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1795; goto L_ret; }; m9t16 = ((({ bool m9t15 = ({ bool m9t14 = Text_EqUtf (m9a219, ((m9_sl_UTF8){ (uint8_t *) m9s253, 2 }), err); if (!m9t14) { { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local) m9a220 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1795; goto L_ret; }; m9t14 = (Text_EqUtf (m9a220, ((m9_sl_UTF8){ (uint8_t *) m9s254, 6 }), err)); } } m9t14; }); if (!m9t15) { { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local) m9a221 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1795; goto L_ret; }; m9t15 = (Text_EqUtf (m9a221, ((m9_sl_UTF8){ (uint8_t *) m9s255, 5 }), err)); } } m9t15; }))); } } m9t16; });
+      bool m9t22 = ({ bool m9t21 = Text_EqUtf (m9a218, ((m9_sl_UTF8){ (uint8_t *) m9s252, 43 }), err); if (m9t21) { { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local) m9a219 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1795; goto L_ret; }; m9t21 = ((({ bool m9t20 = ({ bool m9t19 = Text_EqUtf (m9a219, ((m9_sl_UTF8){ (uint8_t *) m9s253, 2 }), err); if (!m9t19) { { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local) m9a220 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1795; goto L_ret; }; m9t19 = (Text_EqUtf (m9a220, ((m9_sl_UTF8){ (uint8_t *) m9s254, 6 }), err)); } } m9t19; }); if (!m9t20) { { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local) m9a221 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1795; goto L_ret; }; m9t20 = (Text_EqUtf (m9a221, ((m9_sl_UTF8){ (uint8_t *) m9s255, 5 }), err)); } } m9t20; }))); } } m9t21; });
       if (err->exc) { m9ln = 1795; goto L_ret; };
-      if (m9t17) {
+      if (m9t22) {
     } else {
       { __typeof__((*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns) m9a222 = (*(Xml_Attr *) m9_at (e->attrs.p, i, e->attrs.len, sizeof (Xml_Attr), err)).ns;
         if (err->exc) { m9ln = 1802; goto L_ret; };
@@ -7235,7 +7166,7 @@ static Rdf_Term Rdf_NodeElement (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool
       }
       }
     } } } } } }
-    if ((uint64_t) m9t9to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t13to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   Rdf_PropertyElts (pool, st, st_pool, e, g, m9_pool_of ((const void *) ((*g)), g_pool), &(subj), base, lang, err);
@@ -7274,25 +7205,27 @@ static void Rdf_PropertyElts (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, X
   bool m9t1 = (!Rdf_ContentIsElements (e, err));
   if (err->exc) { m9ln = 1816; goto L_ret; };
   if (m9t1) {
+    m9_mark m9t2 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s256, 46 }), e->name, err)) m9a225 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s256, 46 }), e->name, err);
       if (err->exc) { m9ln = 1816; goto L_ret; };
     Rdf_XFail (m9a225, err);
     if (err->exc) { m9ln = 1816; goto L_ret; };
     }
+    m9_pool_release (err->res, m9t2);
   }
   li = INT64_C(0);
-  { __typeof__(i) m9t2to;
+  { __typeof__(i) m9t3to;
   i = INT64_C(0);
-  m9t2to = m9_sub_i64 ((e->kids).len, INT64_C(1), err);
+  m9t3to = m9_sub_i64 ((e->kids).len, INT64_C(1), err);
   if (err->exc) { m9ln = 1818; goto L_ret; };
-  if (i <= m9t2to) for (;;) {
+  if (i <= m9t3to) for (;;) {
     M9_YCHK ();
     { __typeof__(({ __auto_type m9n = ((*(Xml_Element * *) m9_at (e->kids.p, i, e->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a226 = ({ __auto_type m9n = ((*(Xml_Element * *) m9_at (e->kids.p, i, e->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
       if (err->exc) { m9ln = 1819; goto L_ret; };
     Rdf_PropertyElt (pool, st, st_pool, m9a226, g, m9_pool_of ((const void *) ((*g)), g_pool), subj, base, lang, &(li), err);
     if (err->exc) { m9ln = 1819; goto L_ret; };
     }
-    if ((uint64_t) m9t2to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t3to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
 L_ret: ;
@@ -7412,32 +7345,36 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
   bool m9t1 = (Text_BLen (pe->ns, err) == INT64_C(0));
   if (err->exc) { m9ln = 1848; goto L_ret; };
   if (m9t1) {
+    m9_mark m9t2 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s267, 32 }), pe->name, err)) m9a238 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s267, 32 }), pe->name, err);
       if (err->exc) { m9ln = 1848; goto L_ret; };
     Rdf_XFail (m9a238, err);
     if (err->exc) { m9ln = 1848; goto L_ret; };
     }
+    m9_pool_release (err->res, m9t2);
   }
-  bool m9t2 = Rdf_IsRdf (pe, err);
+  bool m9t3 = Rdf_IsRdf (pe, err);
   if (err->exc) { m9ln = 1849; goto L_ret; };
-  if (m9t2) {
-    bool m9t3 = ((Rdf_IsCoreSyntax (pe->local, err) || Rdf_IsOldTerm (pe->local, err)) || Text_EqUtf (pe->local, ((m9_sl_UTF8){ (uint8_t *) m9s268, 11 }), err));
+  if (m9t3) {
+    bool m9t4 = ((Rdf_IsCoreSyntax (pe->local, err) || Rdf_IsOldTerm (pe->local, err)) || Text_EqUtf (pe->local, ((m9_sl_UTF8){ (uint8_t *) m9s268, 11 }), err));
     if (err->exc) { m9ln = 1850; goto L_ret; };
-    if (m9t3) {
+    if (m9t4) {
+      m9_mark m9t5 = m9_pool_mark (err->res);
       { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s269, 4 }), pe->local, err), ((m9_sl_UTF8){ (uint8_t *) m9s270, 26 }), err)) m9a239 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s269, 4 }), pe->local, err), ((m9_sl_UTF8){ (uint8_t *) m9s270, 26 }), err);
         if (err->exc) { m9ln = 1851; goto L_ret; };
       Rdf_XFail (m9a239, err);
       if (err->exc) { m9ln = 1851; goto L_ret; };
       }
+      m9_pool_release (err->res, m9t5);
     }
-    bool m9t4 = Text_EqUtf (pe->local, ((m9_sl_UTF8){ (uint8_t *) m9s271, 2 }), err);
+    bool m9t6 = Text_EqUtf (pe->local, ((m9_sl_UTF8){ (uint8_t *) m9s271, 2 }), err);
     if (err->exc) { m9ln = 1853; goto L_ret; };
-    if (m9t4) {
+    if (m9t6) {
       { __typeof__((*li)) m9v = m9_add_i64 ((*li), INT64_C(1), err);
         if (err->exc) { m9ln = 1854; goto L_ret; };
         (*li) = m9v;
       }
-      { __typeof__(({ m9_sl_UTF8 m9t5 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s272, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s273, 1 }), err); m9_utf_cat (err->res, m9t5, Fmt_I64Str ((*li), err), err); })) m9a240 = ({ m9_sl_UTF8 m9t5 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s272, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s273, 1 }), err); m9_utf_cat (err->res, m9t5, Fmt_I64Str ((*li), err), err); });
+      { __typeof__(({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s272, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s273, 1 }), err); m9_utf_cat (err->res, m9t7, Fmt_I64Str ((*li), err), err); })) m9a240 = ({ m9_sl_UTF8 m9t7 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s272, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s273, 1 }), err); m9_utf_cat (err->res, m9t7, Fmt_I64Str ((*li), err), err); });
         if (err->exc) { m9ln = 1855; goto L_ret; };
       { __typeof__(pred) m9v = Rdf_IriT (m9a240, err);
         if (err->exc) { m9ln = 1855; goto L_ret; };
@@ -7471,117 +7408,125 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
   id = ((m9_sl_UTF8){ NULL, 0 });
   parseType = ((m9_sl_UTF8){ NULL, 0 });
   datatype = ((m9_sl_UTF8){ NULL, 0 });
-  { __typeof__(i) m9t6to;
+  { __typeof__(i) m9t8to;
   i = INT64_C(0);
-  m9t6to = m9_sub_i64 ((pe->attrs).len, INT64_C(1), err);
+  m9t8to = m9_sub_i64 ((pe->attrs).len, INT64_C(1), err);
   if (err->exc) { m9ln = 1866; goto L_ret; };
-  if (i <= m9t6to) for (;;) {
+  if (i <= m9t8to) for (;;) {
     M9_YCHK ();
     { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a243 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;
       if (err->exc) { m9ln = 1867; goto L_ret; };
-    bool m9t8 = ({ bool m9t7 = Text_EqUtf (m9a243, ((m9_sl_UTF8){ (uint8_t *) m9s274, 29 }), err); if (!m9t7) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a244 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 1867; goto L_ret; }; m9t7 = (Text_EqUtf (m9a244, ((m9_sl_UTF8){ (uint8_t *) m9s275, 36 }), err)); } } m9t7; });
+    bool m9t10 = ({ bool m9t9 = Text_EqUtf (m9a243, ((m9_sl_UTF8){ (uint8_t *) m9s274, 29 }), err); if (!m9t9) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a244 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 1867; goto L_ret; }; m9t9 = (Text_EqUtf (m9a244, ((m9_sl_UTF8){ (uint8_t *) m9s275, 36 }), err)); } } m9t9; });
     if (err->exc) { m9ln = 1867; goto L_ret; };
-    if (m9t8) {
+    if (m9t10) {
     } else {
       { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a245 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;
         if (err->exc) { m9ln = 1867; goto L_ret; };
-      bool m9t9 = (Text_BLen (m9a245, err) == INT64_C(0));
+      bool m9t11 = (Text_BLen (m9a245, err) == INT64_C(0));
       if (err->exc) { m9ln = 1867; goto L_ret; };
-      if (m9t9) {
+      if (m9t11) {
         { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).name) m9a246 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).name;
           if (err->exc) { m9ln = 1869; goto L_ret; };
-        bool m9t10 = (!Text_StartsWithUtf (m9a246, ((m9_sl_UTF8){ (uint8_t *) m9s276, 3 }), err));
+        bool m9t12 = (!Text_StartsWithUtf (m9a246, ((m9_sl_UTF8){ (uint8_t *) m9s276, 3 }), err));
         if (err->exc) { m9ln = 1869; goto L_ret; };
-        if (m9t10) {
+        if (m9t12) {
+          m9_mark m9t13 = m9_pool_mark (err->res);
           { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s277, 34 }), (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).name, err)) m9a247 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s277, 34 }), (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).name, err);
             if (err->exc) { m9ln = 1870; goto L_ret; };
           Rdf_XFail (m9a247, err);
           if (err->exc) { m9ln = 1870; goto L_ret; };
           }
+          m9_pool_release (err->res, m9t13);
         } }
     } else {
       { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a248 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;
         if (err->exc) { m9ln = 1870; goto L_ret; };
-      bool m9t11 = Text_EqUtf (m9a248, ((m9_sl_UTF8){ (uint8_t *) m9s278, 43 }), err);
+      bool m9t14 = Text_EqUtf (m9a248, ((m9_sl_UTF8){ (uint8_t *) m9s278, 43 }), err);
       if (err->exc) { m9ln = 1870; goto L_ret; };
-      if (m9t11) {
+      if (m9t14) {
         { __typeof__(v) m9v = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local;
           if (err->exc) { m9ln = 1873; goto L_ret; };
           v = m9v;
         }
-        bool m9t12 = Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s279, 2 }), err);
+        bool m9t15 = Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s279, 2 }), err);
         if (err->exc) { m9ln = 1874; goto L_ret; };
-        if (m9t12) {
+        if (m9t15) {
           hasId = true;
           { __typeof__(id) m9v = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).value;
             if (err->exc) { m9ln = 1874; goto L_ret; };
             id = m9v;
           }
         } else {
-          bool m9t13 = Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s280, 8 }), err);
+          bool m9t16 = Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s280, 8 }), err);
           if (err->exc) { m9ln = 1874; goto L_ret; };
-          if (m9t13) {
+          if (m9t16) {
             hasResource = true;
         } else {
-          bool m9t14 = Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s281, 6 }), err);
+          bool m9t17 = Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s281, 6 }), err);
           if (err->exc) { m9ln = 1875; goto L_ret; };
-          if (m9t14) {
+          if (m9t17) {
             hasNodeId = true;
         } else {
-          bool m9t15 = Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s282, 8 }), err);
+          bool m9t18 = Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s282, 8 }), err);
           if (err->exc) { m9ln = 1876; goto L_ret; };
-          if (m9t15) {
+          if (m9t18) {
             hasDatatype = true;
             { __typeof__(datatype) m9v = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).value;
               if (err->exc) { m9ln = 1877; goto L_ret; };
               datatype = m9v;
             }
         } else {
-          bool m9t16 = Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s283, 9 }), err);
+          bool m9t19 = Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s283, 9 }), err);
           if (err->exc) { m9ln = 1877; goto L_ret; };
-          if (m9t16) {
+          if (m9t19) {
             hasParse = true;
             { __typeof__(parseType) m9v = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).value;
               if (err->exc) { m9ln = 1878; goto L_ret; };
               parseType = m9v;
             }
         } else {
-          bool m9t17 = ((((Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s284, 5 }), err) || Rdf_IsOldTerm (v, err)) || Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s285, 2 }), err)) || Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s286, 11 }), err)) || Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s287, 3 }), err));
+          bool m9t20 = ((((Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s284, 5 }), err) || Rdf_IsOldTerm (v, err)) || Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s285, 2 }), err)) || Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s286, 11 }), err)) || Text_EqUtf (v, ((m9_sl_UTF8){ (uint8_t *) m9s287, 3 }), err));
           if (err->exc) { m9ln = 1878; goto L_ret; };
-          if (m9t17) {
+          if (m9t20) {
+            m9_mark m9t21 = m9_pool_mark (err->res);
             { __typeof__(m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s288, 4 }), v, err), ((m9_sl_UTF8){ (uint8_t *) m9s289, 22 }), err)) m9a249 = m9_utf_cat (err->res, m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s288, 4 }), v, err), ((m9_sl_UTF8){ (uint8_t *) m9s289, 22 }), err);
               if (err->exc) { m9ln = 1881; goto L_ret; };
             Rdf_XFail (m9a249, err);
             if (err->exc) { m9ln = 1881; goto L_ret; };
             }
+            m9_pool_release (err->res, m9t21);
         } else {
           props = true;
         } } } } } }
     } else {
       props = true;
     } } } } } }
-    if ((uint64_t) m9t6to - (uint64_t) i < (uint64_t) 1) break;
+    if ((uint64_t) m9t8to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
   if ((hasResource && hasNodeId)) {
+    m9_mark m9t22 = m9_pool_mark (err->res);
     { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s290, 36 }), pe->name, err)) m9a250 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s290, 36 }), pe->name, err);
       if (err->exc) { m9ln = 1888; goto L_ret; };
     Rdf_XFail (m9a250, err);
     if (err->exc) { m9ln = 1888; goto L_ret; };
     }
+    m9_pool_release (err->res, m9t22);
   }
   n = (pe->kids).len;
   if (hasParse) {
     if ((((hasResource || hasNodeId) || hasDatatype) || props)) {
+      m9_mark m9t23 = m9_pool_mark (err->res);
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s291, 41 }), pe->name, err)) m9a251 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s291, 41 }), pe->name, err);
         if (err->exc) { m9ln = 1892; goto L_ret; };
       Rdf_XFail (m9a251, err);
       if (err->exc) { m9ln = 1892; goto L_ret; };
       }
+      m9_pool_release (err->res, m9t23);
     }
-    bool m9t18 = Text_EqUtf (parseType, ((m9_sl_UTF8){ (uint8_t *) m9s292, 8 }), err);
+    bool m9t24 = Text_EqUtf (parseType, ((m9_sl_UTF8){ (uint8_t *) m9s292, 8 }), err);
     if (err->exc) { m9ln = 1894; goto L_ret; };
-    if (m9t18) {
+    if (m9t24) {
       { __typeof__(Rdf_Fresh (pool, &((*st).r), st_pool, err)) m9a252 = Rdf_Fresh (pool, &((*st).r), st_pool, err);
         if (err->exc) { m9ln = 1895; goto L_ret; };
       { __typeof__(obj) m9v = Rdf_BlankT (m9a252, err);
@@ -7598,12 +7543,12 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
       Rdf_PropertyElts (pool, st, st_pool, pe, g, m9_pool_of ((const void *) ((*g)), g_pool), &(obj), base, lang, err);
       if (err->exc) { m9ln = 1898; goto L_ret; };
     } else {
-      bool m9t19 = Text_EqUtf (parseType, ((m9_sl_UTF8){ (uint8_t *) m9s293, 10 }), err);
+      bool m9t25 = Text_EqUtf (parseType, ((m9_sl_UTF8){ (uint8_t *) m9s293, 10 }), err);
       if (err->exc) { m9ln = 1898; goto L_ret; };
-      if (m9t19) {
-        bool m9t20 = (!Rdf_ContentIsElements (pe, err));
+      if (m9t25) {
+        bool m9t26 = (!Rdf_ContentIsElements (pe, err));
         if (err->exc) { m9ln = 1900; goto L_ret; };
-        if (m9t20) {
+        if (m9t26) {
           Rdf_XFail (((m9_sl_UTF8){ (uint8_t *) m9s294, 30 }), err);
           if (err->exc) { m9ln = 1900; goto L_ret; };
         }
@@ -7624,11 +7569,11 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
           }
           }
           prev = obj;
-          { __typeof__(i) m9t21to;
+          { __typeof__(i) m9t27to;
           i = INT64_C(0);
-          m9t21to = m9_sub_i64 (n, INT64_C(1), err);
+          m9t27to = m9_sub_i64 (n, INT64_C(1), err);
           if (err->exc) { m9ln = 1906; goto L_ret; };
-          if (i <= m9t21to) for (;;) {
+          if (i <= m9t27to) for (;;) {
             M9_YCHK ();
             if ((i > INT64_C(0))) {
               { __typeof__(Rdf_Fresh (pool, &((*st).r), st_pool, err)) m9a255 = Rdf_Fresh (pool, &((*st).r), st_pool, err);
@@ -7662,7 +7607,7 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
             }
             }
             }
-            if ((uint64_t) m9t21to - (uint64_t) i < (uint64_t) 1) break;
+            if ((uint64_t) m9t27to - (uint64_t) i < (uint64_t) 1) break;
             i += 1;
           } }
           { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s301, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s302, 4 }), err)) m9a262 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s301, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s302, 4 }), err);
@@ -7706,28 +7651,34 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
     } }
   } else {
     if ((n > INT64_C(0))) {
-      bool m9t22 = (!Rdf_ContentIsElements (pe, err));
+      bool m9t28 = (!Rdf_ContentIsElements (pe, err));
       if (err->exc) { m9ln = 1925; goto L_ret; };
-      if (m9t22) {
+      if (m9t28) {
+        m9_mark m9t29 = m9_pool_mark (err->res);
         { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s307, 36 }), pe->name, err)) m9a268 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s307, 36 }), pe->name, err);
           if (err->exc) { m9ln = 1925; goto L_ret; };
         Rdf_XFail (m9a268, err);
         if (err->exc) { m9ln = 1925; goto L_ret; };
         }
+        m9_pool_release (err->res, m9t29);
       }
       if ((n > INT64_C(1))) {
+        m9_mark m9t30 = m9_pool_mark (err->res);
         { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s308, 51 }), pe->name, err)) m9a269 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s308, 51 }), pe->name, err);
           if (err->exc) { m9ln = 1926; goto L_ret; };
         Rdf_XFail (m9a269, err);
         if (err->exc) { m9ln = 1926; goto L_ret; };
         }
+        m9_pool_release (err->res, m9t30);
       }
       if ((((hasResource || hasNodeId) || hasDatatype) || props)) {
+        m9_mark m9t31 = m9_pool_mark (err->res);
         { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s309, 36 }), pe->name, err)) m9a270 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s309, 36 }), pe->name, err);
           if (err->exc) { m9ln = 1928; goto L_ret; };
         Rdf_XFail (m9a270, err);
         if (err->exc) { m9ln = 1928; goto L_ret; };
         }
+        m9_pool_release (err->res, m9t31);
       }
       { __typeof__(({ __auto_type m9n = ((*(Xml_Element * *) m9_at (pe->kids.p, INT64_C(0), pe->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); })) m9a271 = ({ __auto_type m9n = ((*(Xml_Element * *) m9_at (pe->kids.p, INT64_C(0), pe->kids.len, sizeof (Xml_Element *), err))); (__typeof__ (m9n)) m9_nn ((void *) m9n, err); });
         if (err->exc) { m9ln = 1930; goto L_ret; };
@@ -7743,15 +7694,17 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
         if (err->exc) { m9ln = 1932; goto L_ret; };
       }
   } else {
-    bool m9t23 = (Text_BLen (pe->text, err) > INT64_C(0));
+    bool m9t32 = (Text_BLen (pe->text, err) > INT64_C(0));
     if (err->exc) { m9ln = 1932; goto L_ret; };
-    if (m9t23) {
+    if (m9t32) {
       if (((hasResource || hasNodeId) || props)) {
+        m9_mark m9t33 = m9_pool_mark (err->res);
         { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s310, 31 }), pe->name, err)) m9a272 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s310, 31 }), pe->name, err);
           if (err->exc) { m9ln = 1935; goto L_ret; };
         Rdf_XFail (m9a272, err);
         if (err->exc) { m9ln = 1935; goto L_ret; };
         }
+        m9_pool_release (err->res, m9t33);
       }
       if (hasDatatype) {
         { __typeof__(Rdf_XIri (st, st_pool, base, datatype, err)) m9a273 = Rdf_XIri (st, st_pool, base, datatype, err);
@@ -7799,14 +7752,16 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
           if (err->exc) { m9ln = 1950; goto L_ret; };
           v = m9v;
         }
-        bool m9t24 = (!Rdf_NcName (v, err));
+        bool m9t34 = (!Rdf_NcName (v, err));
         if (err->exc) { m9ln = 1951; goto L_ret; };
-        if (m9t24) {
+        if (m9t34) {
+          m9_mark m9t35 = m9_pool_mark (err->res);
           { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s317, 31 }), v, err)) m9a276 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s317, 31 }), v, err);
             if (err->exc) { m9ln = 1951; goto L_ret; };
           Rdf_XFail (m9a276, err);
           if (err->exc) { m9ln = 1951; goto L_ret; };
           }
+          m9_pool_release (err->res, m9t35);
         }
         { __typeof__(Rdf_Labelled (pool, &((*st).r), st_pool, v, err)) m9a277 = Rdf_Labelled (pool, &((*st).r), st_pool, v, err);
           if (err->exc) { m9ln = 1952; goto L_ret; };
@@ -7850,23 +7805,23 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
       if (err->exc) { m9ln = 1962; goto L_ret; };
     }
     if (props) {
-      { __typeof__(i) m9t25to;
+      { __typeof__(i) m9t36to;
       i = INT64_C(0);
-      m9t25to = m9_sub_i64 ((pe->attrs).len, INT64_C(1), err);
+      m9t36to = m9_sub_i64 ((pe->attrs).len, INT64_C(1), err);
       if (err->exc) { m9ln = 1964; goto L_ret; };
-      if (i <= m9t25to) for (;;) {
+      if (i <= m9t36to) for (;;) {
         M9_YCHK ();
         { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a280 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;
           if (err->exc) { m9ln = 1965; goto L_ret; };
-        bool m9t28 = ({ bool m9t27 = ({ bool m9t26 = Text_EqUtf (m9a280, ((m9_sl_UTF8){ (uint8_t *) m9s319, 29 }), err); if (!m9t26) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a281 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 1965; goto L_ret; }; m9t26 = (Text_EqUtf (m9a281, ((m9_sl_UTF8){ (uint8_t *) m9s320, 36 }), err)); } } m9t26; }); if (!m9t27) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a282 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 1965; goto L_ret; }; m9t27 = ((Text_BLen (m9a282, err) == INT64_C(0))); } } m9t27; });
+        bool m9t39 = ({ bool m9t38 = ({ bool m9t37 = Text_EqUtf (m9a280, ((m9_sl_UTF8){ (uint8_t *) m9s319, 29 }), err); if (!m9t37) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a281 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 1965; goto L_ret; }; m9t37 = (Text_EqUtf (m9a281, ((m9_sl_UTF8){ (uint8_t *) m9s320, 36 }), err)); } } m9t37; }); if (!m9t38) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a282 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;   if (err->exc) { m9ln = 1965; goto L_ret; }; m9t38 = ((Text_BLen (m9a282, err) == INT64_C(0))); } } m9t38; });
         if (err->exc) { m9ln = 1965; goto L_ret; };
-        if (m9t28) {
+        if (m9t39) {
         } else {
           { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a283 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;
             if (err->exc) { m9ln = 1965; goto L_ret; };
-          bool m9t32 = ({ bool m9t31 = Text_EqUtf (m9a283, ((m9_sl_UTF8){ (uint8_t *) m9s321, 43 }), err); if (m9t31) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local) m9a284 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1965; goto L_ret; }; m9t31 = ((({ bool m9t30 = ({ bool m9t29 = Text_EqUtf (m9a284, ((m9_sl_UTF8){ (uint8_t *) m9s322, 2 }), err); if (!m9t29) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local) m9a285 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1965; goto L_ret; }; m9t29 = (Text_EqUtf (m9a285, ((m9_sl_UTF8){ (uint8_t *) m9s323, 8 }), err)); } } m9t29; }); if (!m9t30) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local) m9a286 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1965; goto L_ret; }; m9t30 = (Text_EqUtf (m9a286, ((m9_sl_UTF8){ (uint8_t *) m9s324, 6 }), err)); } } m9t30; }))); } } m9t31; });
+          bool m9t43 = ({ bool m9t42 = Text_EqUtf (m9a283, ((m9_sl_UTF8){ (uint8_t *) m9s321, 43 }), err); if (m9t42) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local) m9a284 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1965; goto L_ret; }; m9t42 = ((({ bool m9t41 = ({ bool m9t40 = Text_EqUtf (m9a284, ((m9_sl_UTF8){ (uint8_t *) m9s322, 2 }), err); if (!m9t40) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local) m9a285 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1965; goto L_ret; }; m9t40 = (Text_EqUtf (m9a285, ((m9_sl_UTF8){ (uint8_t *) m9s323, 8 }), err)); } } m9t40; }); if (!m9t41) { { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local) m9a286 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).local;   if (err->exc) { m9ln = 1965; goto L_ret; }; m9t41 = (Text_EqUtf (m9a286, ((m9_sl_UTF8){ (uint8_t *) m9s324, 6 }), err)); } } m9t41; }))); } } m9t42; });
           if (err->exc) { m9ln = 1965; goto L_ret; };
-          if (m9t32) {
+          if (m9t43) {
         } else {
           { __typeof__((*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns) m9a287 = (*(Xml_Attr *) m9_at (pe->attrs.p, i, pe->attrs.len, sizeof (Xml_Attr), err)).ns;
             if (err->exc) { m9ln = 1971; goto L_ret; };
@@ -7880,7 +7835,7 @@ static void Rdf_PropertyElt (m9_pool *pool, Rdf_XState *st, m9_pool *st_pool, Xm
           }
           }
         } } } }
-        if ((uint64_t) m9t25to - (uint64_t) i < (uint64_t) 1) break;
+        if ((uint64_t) m9t36to - (uint64_t) i < (uint64_t) 1) break;
         i += 1;
       } }
     }
@@ -8021,10 +7976,8 @@ L_ret: ;
 
 static bool Rdf_StrLess (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.StrLess"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -8037,14 +7990,12 @@ static bool Rdf_StrLess (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
     bool m9t2 = (Text_BAt (a, i, err) < Text_BAt (b, i, err));
     if (err->exc) { m9ln = 2023; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     }
     bool m9t3 = (Text_BAt (a, i, err) > Text_BAt (b, i, err));
     if (err->exc) { m9ln = 2024; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = false;
       goto L_ret;
     }
@@ -8053,23 +8004,18 @@ static bool Rdf_StrLess (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
       i = m9v;
     }
   }
-  err->res = m9res;
   m9ret = (Text_BLen (a, err) < Text_BLen (b, err));
   if (err->exc) { m9ln = 2027; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_Declared (m9_sl_m9_sl_UTF8 dn, m9_sl_m9_sl_UTF8 du, int64_t n, m9_sl_UTF8 prefix, m9_sl_UTF8 uri, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.Declared"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -8085,20 +8031,16 @@ static bool Rdf_Declared (m9_sl_m9_sl_UTF8 dn, m9_sl_m9_sl_UTF8 du, int64_t n, m
     bool m9t3 = ({ bool m9t2 = Text_EqUtf (m9a290, prefix, err); if (m9t2) { { __typeof__((*(m9_sl_UTF8 *) m9_at (du.p, i, du.len, sizeof (m9_sl_UTF8), err))) m9a291 = (*(m9_sl_UTF8 *) m9_at (du.p, i, du.len, sizeof (m9_sl_UTF8), err));   if (err->exc) { m9ln = 2034; goto L_ret; }; m9t2 = (Text_EqUtf (m9a291, uri, err)); } } m9t2; });
     if (err->exc) { m9ln = 2034; goto L_ret; };
     if (m9t3) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -8532,61 +8474,46 @@ L_ret: ;
 
 static bool Rdf_IsKeyword (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsKeyword"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((((((((((((((Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s344, 8 }), err) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s345, 3 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s346, 6 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s347, 9 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s348, 5 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s349, 10 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s350, 5 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s351, 4 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s352, 8 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s353, 6 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s354, 5 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s355, 6 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s356, 6 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s357, 8 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s358, 6 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s359, 9 }), err)) || Text_EqUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s360, 12 }), err));
   if (err->exc) { m9ln = 2251; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_IsAbsolute (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsAbsolute"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (Rdf_SchemeEnd (s, err) > INT64_C(0));
   if (err->exc) { m9ln = 2263; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_IsBlankId (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsBlankId"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = Text_StartsWithUtf (s, ((m9_sl_UTF8){ (uint8_t *) m9s361, 2 }), err);
   if (err->exc) { m9ln = 2268; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -8672,10 +8599,8 @@ L_ret: ;
 
 static int64_t Rdf_FindTerm (Rdf_Ctx *c, m9_sl_UTF8 term, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.FindTerm"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -8691,21 +8616,17 @@ static int64_t Rdf_FindTerm (Rdf_Ctx *c, m9_sl_UTF8 term, m9_state *err)
     bool m9t2 = Text_EqUtf (m9a319, term, err);
     if (err->exc) { m9ln = 2301; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = i;
       goto L_ret;
     } }
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 2303; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -8805,10 +8726,8 @@ L_ret: ;
 
 static int64_t Rdf_DefState (Rdf_Defining *df, m9_sl_UTF8 term, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.DefState"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -8824,7 +8743,6 @@ static int64_t Rdf_DefState (Rdf_Defining *df, m9_sl_UTF8 term, m9_state *err)
     bool m9t2 = Text_EqUtf (m9a320, term, err);
     if (err->exc) { m9ln = 2335; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = (*(int64_t *) m9_at ((*df).state.p, i, (*df).state.len, sizeof (int64_t), err));
       if (err->exc) { m9ln = 2335; goto L_ret; };
       goto L_ret;
@@ -8832,14 +8750,11 @@ static int64_t Rdf_DefState (Rdf_Defining *df, m9_sl_UTF8 term, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 2337; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -9137,21 +9052,16 @@ L_ret: ;
 
 static bool Rdf_IsScalar (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsScalar"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((Rdf_IsStr (n, err) || Rdf_IsNum (n, err)) || Rdf_IsBool (n, err));
   if (err->exc) { m9ln = 2417; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -10348,41 +10258,31 @@ L_ret: ;
 
 static bool Rdf_IsListObj (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsListObj"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (Rdf_IsObj (n, err) && Rdf_Has (n, ((m9_sl_UTF8){ (uint8_t *) m9s428, 5 }), err));
   if (err->exc) { m9ln = 2778; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_IsValueObj (Json_Node * n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IsValueObj"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (Rdf_IsObj (n, err) && Rdf_Has (n, ((m9_sl_UTF8){ (uint8_t *) m9s429, 6 }), err));
   if (err->exc) { m9ln = 2783; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -12166,10 +12066,8 @@ L_ret: ;
 
 static int64_t Rdf_IntOf (m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.IntOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -12209,14 +12107,11 @@ static int64_t Rdf_IntOf (m9_sl_UTF8 s, m9_state *err)
       i = m9v;
     }
   }
-  err->res = m9res;
   m9ret = m9_mul_i64 (sign, v, err);
   if (err->exc) { m9ln = 3324; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -12472,12 +12367,14 @@ static Rdf_Term Rdf_ObjectToTerm (m9_pool *pool, Rdf_JState *st, m9_pool *st_poo
         if (err->exc) { m9ln = 3391; goto L_hdl_m9t1; };
         s = m9v;
       }
-      bool m9t13 = ({ bool m9t12 = (((Text_FindCharUtf (s, 46u, err) >= INT64_C(0)) || (Text_FindCharUtf (s, 101u, err) >= INT64_C(0))) || (Text_FindCharUtf (s, 69u, err) >= INT64_C(0))); if (!m9t12) { { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s582, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s583, 6 }), err)) m9a416 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s582, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s583, 6 }), err);   if (err->exc) { m9ln = 3392; goto L_hdl_m9t1; }; m9t12 = (Text_EqUtf (dt, m9a416, err)); } } m9t12; });
+      m9_mark m9t12 = m9_pool_mark (err->res);
+      bool m9t14 = ({ bool m9t13 = (((Text_FindCharUtf (s, 46u, err) >= INT64_C(0)) || (Text_FindCharUtf (s, 101u, err) >= INT64_C(0))) || (Text_FindCharUtf (s, 69u, err) >= INT64_C(0))); if (!m9t13) { { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s582, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s583, 6 }), err)) m9a416 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s582, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s583, 6 }), err);   if (err->exc) { m9ln = 3392; goto L_hdl_m9t1; }; m9t13 = (Text_EqUtf (dt, m9a416, err)); } } m9t13; });
       if (err->exc) { m9ln = 3392; goto L_hdl_m9t1; };
-      if (m9t13) {
-        bool m9t14 = (Text_BLen (dt, err) == INT64_C(0));
+      m9_pool_release (err->res, m9t12);
+      if (m9t14) {
+        bool m9t15 = (Text_BLen (dt, err) == INT64_C(0));
         if (err->exc) { m9ln = 3394; goto L_hdl_m9t1; };
-        if (m9t14) {
+        if (m9t15) {
           { __typeof__(dt) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s584, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s585, 6 }), err);
             if (err->exc) { m9ln = 3394; goto L_hdl_m9t1; };
             dt = m9v;
@@ -12494,9 +12391,9 @@ static Rdf_Term Rdf_ObjectToTerm (m9_pool *pool, Rdf_JState *st, m9_pool *st_poo
         }
         goto L_ret;
       }
-      bool m9t15 = (Text_BLen (dt, err) == INT64_C(0));
+      bool m9t16 = (Text_BLen (dt, err) == INT64_C(0));
       if (err->exc) { m9ln = 3397; goto L_hdl_m9t1; };
-      if (m9t15) {
+      if (m9t16) {
         { __typeof__(dt) m9v = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s586, 33 }), ((m9_sl_UTF8){ (uint8_t *) m9s587, 7 }), err);
           if (err->exc) { m9ln = 3397; goto L_hdl_m9t1; };
           dt = m9v;
@@ -12513,16 +12410,16 @@ static Rdf_Term Rdf_ObjectToTerm (m9_pool *pool, Rdf_JState *st, m9_pool *st_poo
       }
       goto L_ret;
   } else {
-    bool m9t16 = Rdf_IsStr (v, err);
+    bool m9t17 = Rdf_IsStr (v, err);
     if (err->exc) { m9ln = 3398; goto L_hdl_m9t1; };
-    if (m9t16) {
+    if (m9t17) {
       { __typeof__(s) m9v = Rdf_JStr (v, err);
         if (err->exc) { m9ln = 3400; goto L_hdl_m9t1; };
         s = m9v;
       }
-      bool m9t17 = Rdf_Has (item, ((m9_sl_UTF8){ (uint8_t *) m9s588, 9 }), err);
+      bool m9t18 = Rdf_Has (item, ((m9_sl_UTF8){ (uint8_t *) m9s588, 9 }), err);
       if (err->exc) { m9ln = 3401; goto L_hdl_m9t1; };
-      if (m9t17) {
+      if (m9t18) {
         err->res = m9res;
         { __typeof__(Rdf_JGet (item, ((m9_sl_UTF8){ (uint8_t *) m9s589, 9 }), err)) m9a421 = Rdf_JGet (item, ((m9_sl_UTF8){ (uint8_t *) m9s589, 9 }), err);
           if (err->exc) { m9ln = 3401; goto L_hdl_m9t1; };
@@ -12534,9 +12431,9 @@ static Rdf_Term Rdf_ObjectToTerm (m9_pool *pool, Rdf_JState *st, m9_pool *st_poo
         }
         goto L_ret;
       }
-      bool m9t18 = (Text_BLen (dt, err) == INT64_C(0));
+      bool m9t19 = (Text_BLen (dt, err) == INT64_C(0));
       if (err->exc) { m9ln = 3402; goto L_hdl_m9t1; };
-      if (m9t18) {
+      if (m9t19) {
         dt = ((m9_sl_UTF8){ (uint8_t *) m9s590, 39 });
       }
       err->res = m9res;
@@ -12555,12 +12452,12 @@ L_hdl_m9t1: ;
     m9_sl_UTF8 m = { (uint8_t *) m9_pay_take (err, 0, sizeof (uint8_t)), err->s[0].len }; (void) m;
     err->exc = NULL;
     {
-      __auto_type m9t19 = ((m9_sl_UTF8){ (uint8_t *) m9s591, 16 });
-      __auto_type m9t20 = INT64_C(0);
+      __auto_type m9t20 = ((m9_sl_UTF8){ (uint8_t *) m9s591, 16 });
       __auto_type m9t21 = INT64_C(0);
-    { __typeof__(m9t19) m9t22 = m9t19; err->s[0].p = m9t22.p; err->s[0].len = m9t22.len; m9_pay_keep (err, 0, sizeof (*m9t22.p)); }
-    err->i[0] = m9t20;
-    err->i[1] = m9t21;
+      __auto_type m9t22 = INT64_C(0);
+    { __typeof__(m9t20) m9t23 = m9t20; err->s[0].p = m9t23.p; err->s[0].len = m9t23.len; m9_pay_keep (err, 0, sizeof (*m9t23.p)); }
+    err->i[0] = m9t21;
+    err->i[1] = m9t22;
     }
     m9_raise (err, &Rdf_SyntaxError);
     m9_site (err, 3408, m9pn);
@@ -12739,10 +12636,8 @@ L_ret: ;
 
 static int64_t Rdf_RefCount (Rdf_Graph * g, m9_sl_UTF8 id, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.RefCount"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -12766,13 +12661,10 @@ static int64_t Rdf_RefCount (Rdf_Graph * g, m9_sl_UTF8 id, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = n;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -12809,39 +12701,45 @@ static bool Rdf_IsCell (Rdf_Graph * g, m9_sl_UTF8 id, int64_t *first, int64_t *r
     bool m9t3 = ({ bool m9t2 = (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).s.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Blank })).tag); if (m9t2) { { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).s.value) m9a436 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).s.value;   if (err->exc) { m9ln = 3552; goto L_ret; }; m9t2 = (Text_EqUtf (m9a436, id, err)); } } m9t2; });
     if (err->exc) { m9ln = 3552; goto L_ret; };
     if (m9t3) {
+      m9_mark m9t4 = m9_pool_mark (err->res);
       { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value) m9a437 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value;
         if (err->exc) { m9ln = 3553; goto L_ret; };
       { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s604, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s605, 5 }), err)) m9a438 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s604, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s605, 5 }), err);
         if (err->exc) { m9ln = 3553; goto L_ret; };
-      bool m9t4 = Text_EqUtf (m9a437, m9a438, err);
+      bool m9t5 = Text_EqUtf (m9a437, m9a438, err);
       if (err->exc) { m9ln = 3553; goto L_ret; };
-      if (m9t4) {
+      m9_pool_release (err->res, m9t4);
+      if (m9t5) {
         { __typeof__(nf) m9v = m9_add_i64 (nf, INT64_C(1), err);
           if (err->exc) { m9ln = 3553; goto L_ret; };
           nf = m9v;
         }
         (*first) = i;
       } else {
+        m9_mark m9t6 = m9_pool_mark (err->res);
         { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value) m9a439 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value;
           if (err->exc) { m9ln = 3553; goto L_ret; };
         { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s606, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s607, 4 }), err)) m9a440 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s606, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s607, 4 }), err);
           if (err->exc) { m9ln = 3553; goto L_ret; };
-        bool m9t5 = Text_EqUtf (m9a439, m9a440, err);
+        bool m9t7 = Text_EqUtf (m9a439, m9a440, err);
         if (err->exc) { m9ln = 3553; goto L_ret; };
-        if (m9t5) {
+        m9_pool_release (err->res, m9t6);
+        if (m9t7) {
           { __typeof__(nr) m9v = m9_add_i64 (nr, INT64_C(1), err);
             if (err->exc) { m9ln = 3554; goto L_ret; };
             nr = m9v;
           }
           (*rest) = i;
       } else {
+        m9_mark m9t8 = m9_pool_mark (err->res);
         { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value) m9a441 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).p.value;
           if (err->exc) { m9ln = 3554; goto L_ret; };
         { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s608, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s609, 4 }), err)) m9a442 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s608, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s609, 4 }), err);
           if (err->exc) { m9ln = 3554; goto L_ret; };
-        bool m9t7 = ({ bool m9t6 = (Text_EqUtf (m9a441, m9a442, err) && (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Iri })).tag)); if (m9t6) { { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value) m9a443 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value;   if (err->exc) { m9ln = 3554; goto L_ret; }; { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s610, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s611, 4 }), err)) m9a444 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s610, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s611, 4 }), err);   if (err->exc) { m9ln = 3554; goto L_ret; }; m9t6 = (Text_EqUtf (m9a443, m9a444, err)); } } } m9t6; });
+        bool m9t10 = ({ bool m9t9 = (Text_EqUtf (m9a441, m9a442, err) && (((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Iri })).tag)); if (m9t9) { { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value) m9a443 = (*(Rdf_Triple *) m9_at (g->t.p, i, g->t.len, sizeof (Rdf_Triple), err)).o.value;   if (err->exc) { m9ln = 3554; goto L_ret; }; { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s610, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s611, 4 }), err)) m9a444 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s610, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s611, 4 }), err);   if (err->exc) { m9ln = 3554; goto L_ret; }; m9t9 = (Text_EqUtf (m9a443, m9a444, err)); } } } m9t9; });
         if (err->exc) { m9ln = 3554; goto L_ret; };
-        if (m9t7) {
+        m9_pool_release (err->res, m9t8);
+        if (m9t10) {
       } else {
         { __typeof__(other) m9v = m9_add_i64 (other, INT64_C(1), err);
           if (err->exc) { m9ln = 3557; goto L_ret; };
@@ -13009,14 +12907,16 @@ static Json_Node * Rdf_ListObj (m9_pool *pool, Rdf_Graph * g, m9_sl_UTF8 head, m
     }
     Json_Add (&(arr), &((*pool)), &(item), &((*pool)), err);
     if (err->exc) { m9ln = 3612; goto L_hdl_m9t1; };
-    bool m9t5 = ({ bool m9t4 = (((*(Rdf_Triple *) m9_at (g->t.p, rest, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Iri })).tag); if (m9t4) { { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, rest, g->t.len, sizeof (Rdf_Triple), err)).o.value) m9a447 = (*(Rdf_Triple *) m9_at (g->t.p, rest, g->t.len, sizeof (Rdf_Triple), err)).o.value;   if (err->exc) { m9ln = 3613; goto L_hdl_m9t1; }; { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s619, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s620, 3 }), err)) m9a448 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s619, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s620, 3 }), err);   if (err->exc) { m9ln = 3613; goto L_hdl_m9t1; }; m9t4 = (Text_EqUtf (m9a447, m9a448, err)); } } } m9t4; });
+    m9_mark m9t4 = m9_pool_mark (err->res);
+    bool m9t6 = ({ bool m9t5 = (((*(Rdf_Triple *) m9_at (g->t.p, rest, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag == (((Rdf_Kind){ .tag = Rdf_Kind_Iri })).tag); if (m9t5) { { __typeof__((*(Rdf_Triple *) m9_at (g->t.p, rest, g->t.len, sizeof (Rdf_Triple), err)).o.value) m9a447 = (*(Rdf_Triple *) m9_at (g->t.p, rest, g->t.len, sizeof (Rdf_Triple), err)).o.value;   if (err->exc) { m9ln = 3613; goto L_hdl_m9t1; }; { __typeof__(m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s619, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s620, 3 }), err)) m9a448 = m9_utf_cat (err->res, ((m9_sl_UTF8){ (uint8_t *) m9s619, 43 }), ((m9_sl_UTF8){ (uint8_t *) m9s620, 3 }), err);   if (err->exc) { m9ln = 3613; goto L_hdl_m9t1; }; m9t5 = (Text_EqUtf (m9a447, m9a448, err)); } } } m9t5; });
     if (err->exc) { m9ln = 3613; goto L_hdl_m9t1; };
-    if (m9t5) {
+    m9_pool_release (err->res, m9t4);
+    if (m9t6) {
       break;
     }
-    bool m9t6 = (((*(Rdf_Triple *) m9_at (g->t.p, rest, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag != (((Rdf_Kind){ .tag = Rdf_Kind_Blank })).tag);
+    bool m9t7 = (((*(Rdf_Triple *) m9_at (g->t.p, rest, g->t.len, sizeof (Rdf_Triple), err)).o.kind).tag != (((Rdf_Kind){ .tag = Rdf_Kind_Blank })).tag);
     if (err->exc) { m9ln = 3614; goto L_hdl_m9t1; };
-    if (m9t6) {
+    if (m9t7) {
       err->res = m9res;
       m9ret = NULL;
       goto L_ret;
@@ -13025,22 +12925,22 @@ static Json_Node * Rdf_ListObj (m9_pool *pool, Rdf_Graph * g, m9_sl_UTF8 head, m
       if (err->exc) { m9ln = 3615; goto L_hdl_m9t1; };
       id = m9v;
     }
-    bool m9t7 = (m9_add_i64 (n, INT64_C(2), err) > (cells).len);
+    bool m9t8 = (m9_add_i64 (n, INT64_C(2), err) > (cells).len);
     if (err->exc) { m9ln = 3616; goto L_hdl_m9t1; };
-    if (m9t7) {
+    if (m9t8) {
       err->res = m9res;
       m9ret = NULL;
       goto L_ret;
     }
   }
-  { __typeof__(first) m9t8to;
+  { __typeof__(first) m9t9to;
   first = INT64_C(0);
-  m9t8to = m9_sub_i64 (n, INT64_C(1), err);
+  m9t9to = m9_sub_i64 (n, INT64_C(1), err);
   if (err->exc) { m9ln = 3618; goto L_hdl_m9t1; };
-  if (first <= m9t8to) for (;;) {
+  if (first <= m9t9to) for (;;) {
     (*(bool *) m9_at ((*consumed).p, (*(int64_t *) m9_at (cells.p, first, cells.len, sizeof (int64_t), err)), (*consumed).len, sizeof (bool), err)) = true;
     if (err->exc) { m9ln = 3618; goto L_hdl_m9t1; };
-    if ((uint64_t) m9t8to - (uint64_t) first < (uint64_t) 1) break;
+    if ((uint64_t) m9t9to - (uint64_t) first < (uint64_t) 1) break;
     first += 1;
   } }
   { __typeof__(o) m9v = Json_NewObjIn (pool, err);
@@ -13445,10 +13345,8 @@ L_ret: ;
 
 static int64_t Rdf_PropTerm (Rdf_Ctx *c, m9_sl_UTF8 iri, bool isList, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.PropTerm"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -13472,7 +13370,6 @@ static int64_t Rdf_PropTerm (Rdf_Ctx *c, m9_sl_UTF8 iri, bool isList, m9_state *
       bool m9t4 = (isList == Text_EqUtf (m9a484, ((m9_sl_UTF8){ (uint8_t *) m9s650, 5 }), err));
       if (err->exc) { m9ln = 3735; goto L_ret; };
       if (m9t4) {
-        err->res = m9res;
         m9ret = i;
         goto L_ret;
       } }
@@ -13483,61 +13380,46 @@ static int64_t Rdf_PropTerm (Rdf_Ctx *c, m9_sl_UTF8 iri, bool isList, m9_state *
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = any;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_NcStart (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.NcStart"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = ((((((c >= 97u) && (c <= 122u))) || (((c >= 65u) && (c <= 90u)))) || (c == 95u)) || ((int64_t)(c) > INT64_C(127)));
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Rdf_NcChar (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.NcChar"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (((Rdf_NcStart (c, err) || (((c >= 48u) && (c <= 57u)))) || (c == 45u)) || (c == 46u));
   if (err->exc) { m9ln = 3873; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Rdf_LocalStart (m9_sl_UTF8 iri, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Rdf.LocalStart"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -13572,13 +13454,10 @@ static int64_t Rdf_LocalStart (m9_sl_UTF8 iri, m9_state *err)
       best = n;
     }
   }
-  err->res = m9res;
   m9ret = best;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

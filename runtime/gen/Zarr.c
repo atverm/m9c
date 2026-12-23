@@ -310,10 +310,8 @@ static void Zarr_WalkSorted (m9_pool *pool, DynStr_DString * *d, m9_pool *d_pool
 
 int64_t Zarr_Lz4 (int64_t clevel, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Zarr.Lz4"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -323,23 +321,18 @@ int64_t Zarr_Lz4 (int64_t clevel, m9_state *err)
     m9_site (err, 533, m9pn);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_add_i64 (Zarr_Lz4Base, clevel, err);
   if (err->exc) { m9ln = 535; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Zarr_Zstd (int64_t clevel, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Zarr.Zstd"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -349,14 +342,11 @@ int64_t Zarr_Zstd (int64_t clevel, m9_state *err)
     m9_site (err, 542, m9pn);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = m9_add_i64 (Zarr_ZstdBase, clevel, err);
   if (err->exc) { m9ln = 544; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1951,20 +1941,15 @@ L_ret: ;
 
 int64_t Zarr_Rows (Zarr_Sink * s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Zarr.Rows"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
-  err->res = m9res;
   m9ret = s->total;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2377,17 +2362,14 @@ L_ret: ;
 
 static int64_t Zarr_Level (int64_t comp, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Zarr.Level"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   bool m9t1 = ((comp > Zarr_ZstdBase) && (comp <= m9_add_i64 (Zarr_ZstdBase, INT64_C(9), err)));
   if (err->exc) { m9ln = 558; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = m9_sub_i64 (comp, Zarr_ZstdBase, err);
     if (err->exc) { m9ln = 559; goto L_ret; };
     goto L_ret;
@@ -2395,7 +2377,6 @@ static int64_t Zarr_Level (int64_t comp, m9_state *err)
   bool m9t2 = ((comp > Zarr_Lz4Base) && (comp <= m9_add_i64 (Zarr_Lz4Base, INT64_C(9), err)));
   if (err->exc) { m9ln = 561; goto L_ret; };
   if (m9t2) {
-    err->res = m9res;
     m9ret = m9_sub_i64 (comp, Zarr_Lz4Base, err);
     if (err->exc) { m9ln = 562; goto L_ret; };
     goto L_ret;
@@ -2406,8 +2387,6 @@ static int64_t Zarr_Level (int64_t comp, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3698,10 +3677,8 @@ L_ret: ;
 
 static bool Zarr_Less (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Zarr.Less"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -3714,7 +3691,6 @@ static bool Zarr_Less (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
     bool m9t2 = (Text_BAt (a, i, err) != Text_BAt (b, i, err));
     if (err->exc) { m9ln = 1705; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = ((int64_t)(Text_BAt (a, i, err)) < (int64_t)(Text_BAt (b, i, err)));
       if (err->exc) { m9ln = 1705; goto L_ret; };
       goto L_ret;
@@ -3724,14 +3700,11 @@ static bool Zarr_Less (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
       i = m9v;
     }
   }
-  err->res = m9res;
   m9ret = (Text_BLen (a, err) < Text_BLen (b, err));
   if (err->exc) { m9ln = 1708; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

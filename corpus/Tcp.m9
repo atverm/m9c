@@ -26,8 +26,10 @@ DEFINITION MODULE Tcp ;
    process its certificate and key, once.  StartTls runs the server's
    handshake on a connection Accept answered, and Read, ReadFull,
    Write, SetReadLimit and Close then go through TLS
-   (runtime/tlsshim.c), the same calls as on a plain connection.  The
-   client's TLS is Http's.
+   (runtime/tlsshim.c), the same calls as on a plain connection.  A
+   client speaks TLS through ConnectTls (2026-12-23, for MQTT bridges
+   and a gateway's upstream), which verifies the server's certificate
+   and name as Http does.
 
    TcpTest holds the calls that need no peer.  runtime/test/tcp.sh
    holds the rest against Python's socket module, the peer M9 did not
@@ -137,6 +139,17 @@ PROCEDURE StartTls (VAR c: Conn ; ms: I64) RAISES Error, ValueRange ;
      connection's reads and writes then go through TLS.  A handshake
      that fails or runs out of time closes c and raises Error. *)
 
+PROCEDURE ConnectTls (RO host: STR ; port: I64 ; ms: I64) : Conn
+  RAISES Error, ValueRange ;
+  (* ConnectTls connects as Connect does and runs the client's TLS
+     handshake.  The connection and the handshake each end within ms
+     (0 or less: the system's limit for the connection, none for the
+     handshake).  The server's certificate
+     must chain to a trusted root (the system's, or $SSL_CERT_FILE)
+     and name host.  The connection's reads and writes then go through
+     TLS.  Error says the connection failed, the time ran out, or the
+     server was not verified. *)
+
 PROCEDURE IsTls (RO c: Conn) : BOOL ;
   (* IsTls answers whether c speaks TLS. *)
 
@@ -202,6 +215,11 @@ PROCEDURE TlsServerInit = "tls_server_init" (cert: C.ConstPtr ; key: C.ConstPtr)
 PROCEDURE TlsAccept = "tls_accept" (fd: C.Int ; ms: C.SSizeT) : C.Int  [REENTRANT] ;
   (* TlsAccept answers the handle, or -1 with fd still the caller's. *)
 
+PROCEDURE TlsWrapMs = "tls_wrap_ms" (fd: C.Int ; host: C.ConstPtr ; ms: C.SSizeT) : C.Int  [REENTRANT] ;
+  (* TlsWrapMs runs the client's handshake on fd within ms and answers
+     the handle, -2 when ms ran out, or -1; on both fd is still the
+     caller's. *)
+
 PROCEDURE TlsReadTo = "tls_read_to" (h: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT  [REENTRANT] ;
   (* TlsReadTo answers as ReadTo does: -2 when the timeout ran out. *)
 
@@ -220,7 +238,7 @@ UNSAFE IMPLEMENTATION MODULE Tcp ;
 
 FROM ctcp IMPORT ListenAt, AcceptWait, ConnectMs, ReadTo, CWrite, CClose,
                  RcvTimeo, CNoDelay, CPeer, TlsServerInit, TlsAccept, TlsReadTo,
-                 TlsWrite, TlsClose ;
+                 TlsWrite, TlsClose, TlsWrapMs ;
 IMPORT DynStr ;
 IMPORT Fmt ;
 
@@ -437,6 +455,31 @@ BEGIN
   END ;
   c.tls := h + 1
 END StartTls ;
+
+PROCEDURE ConnectTls (RO host: STR ; port: I64 ; ms: I64) : Conn
+  RAISES Error, ValueRange =
+VAR
+  c : Conn ;
+  hz : SLICE OF BYTE ;
+  w, h : I64 ;
+BEGIN
+  c := Connect (host, port, ms) ;
+  w := ms ;
+  IF w < 0 THEN w := 0 END ;
+  hz := OCTETS (host + 0C) ;
+  h := I64 (TlsWrapMs (C.Int (c.fd), ADR (hz), C.SSizeT (w))) ;
+  IF h < 0 THEN
+    Close (c) ;
+    IF h = -2 THEN
+      RAISE Error ('tcp: the TLS handshake with ' + host + ':' + Fmt.I64Str (port)
+                   + ' did not end within ' + Fmt.I64Str (ms) + ' ms')
+    END ;
+    RAISE Error ('tcp: the TLS handshake with ' + host + ':' + Fmt.I64Str (port)
+                 + ' failed: the server was not verified, or does not speak TLS')
+  END ;
+  c.tls := h + 1 ;
+  RETURN c
+END ConnectTls ;
 
 PROCEDURE IsTls (RO c: Conn) : BOOL =
 BEGIN

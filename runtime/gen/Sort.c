@@ -661,10 +661,8 @@ L_ret: ;
 
 int64_t Sort_LowerF64 (m9_sl_F64 a, double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sort.LowerF64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -674,7 +672,6 @@ int64_t Sort_LowerF64 (m9_sl_F64 a, double x, m9_state *err)
   bool m9t1 = Math_IsNaN (x, err);
   if (err->exc) { m9ln = 543; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = (a).len;
     goto L_ret;
   }
@@ -697,22 +694,17 @@ int64_t Sort_LowerF64 (m9_sl_F64 a, double x, m9_state *err)
       hi = mid;
     }
   }
-  err->res = m9res;
   m9ret = lo;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Sort_UpperF64 (m9_sl_F64 a, double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sort.UpperF64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -722,7 +714,6 @@ int64_t Sort_UpperF64 (m9_sl_F64 a, double x, m9_state *err)
   bool m9t1 = Math_IsNaN (x, err);
   if (err->exc) { m9ln = 556; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = (a).len;
     goto L_ret;
   }
@@ -745,22 +736,17 @@ int64_t Sort_UpperF64 (m9_sl_F64 a, double x, m9_state *err)
       hi = mid;
     }
   }
-  err->res = m9res;
   m9ret = lo;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Sort_FindF64 (m9_sl_F64 a, double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sort.FindF64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -773,28 +759,22 @@ int64_t Sort_FindF64 (m9_sl_F64 a, double x, m9_state *err)
     bool m9t1 = ((*(double *) m9_at (a.p, i, a.len, sizeof (double), err)) == x);
     if (err->exc) { m9ln = 571; goto L_ret; };
     if (m9t1) {
-      err->res = m9res;
       m9ret = i;
       goto L_ret;
     }
   }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 573; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Sort_LowerI64 (m9_sl_I64 a, int64_t x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sort.LowerI64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -820,22 +800,17 @@ int64_t Sort_LowerI64 (m9_sl_I64 a, int64_t x, m9_state *err)
       hi = mid;
     }
   }
-  err->res = m9res;
   m9ret = lo;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Sort_UpperI64 (m9_sl_I64 a, int64_t x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sort.UpperI64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -861,22 +836,17 @@ int64_t Sort_UpperI64 (m9_sl_I64 a, int64_t x, m9_state *err)
       hi = mid;
     }
   }
-  err->res = m9res;
   m9ret = lo;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Sort_FindI64 (m9_sl_I64 a, int64_t x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sort.FindI64"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -889,28 +859,22 @@ int64_t Sort_FindI64 (m9_sl_I64 a, int64_t x, m9_state *err)
     bool m9t1 = ((*(int64_t *) m9_at (a.p, i, a.len, sizeof (int64_t), err)) == x);
     if (err->exc) { m9ln = 605; goto L_ret; };
     if (m9t1) {
-      err->res = m9res;
       m9ret = i;
       goto L_ret;
     }
   }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 607; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 int64_t Sort_FindStr (m9_sl_m9_sl_UTF8 a, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sort.FindStr"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -945,19 +909,15 @@ int64_t Sort_FindStr (m9_sl_m9_sl_UTF8 a, m9_sl_UTF8 s, m9_state *err)
     bool m9t2 = (!Sort_StrLess (s, m9a8, err));
     if (err->exc) { m9ln = 622; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = lo;
       goto L_ret;
     } }
   }
-  err->res = m9res;
   m9ret = m9_neg_i64 (INT64_C(1), err);
   if (err->exc) { m9ln = 624; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1225,10 +1185,8 @@ L_ret: ;
 
 static bool Sort_StrLess (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Sort.StrLess"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -1241,7 +1199,6 @@ static bool Sort_StrLess (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
     bool m9t2 = (Text_BAt (a, i, err) != Text_BAt (b, i, err));
     if (err->exc) { m9ln = 226; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = (Text_BAt (a, i, err) < Text_BAt (b, i, err));
       if (err->exc) { m9ln = 226; goto L_ret; };
       goto L_ret;
@@ -1251,14 +1208,11 @@ static bool Sort_StrLess (m9_sl_UTF8 a, m9_sl_UTF8 b, m9_state *err)
       i = m9v;
     }
   }
-  err->res = m9res;
   m9ret = (Text_BLen (a, err) < Text_BLen (b, err));
   if (err->exc) { m9ln = 229; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 

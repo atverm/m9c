@@ -2756,6 +2756,8 @@ double m9_strtof (const void *s)
 
 int64_t m9_cstrlen (const void *s)
 {
+  /* Answer 0 for NULL: M9 cannot test a C pointer before it asks. */
+  if (!s) return 0;
   return (int64_t) strlen ((const char *) s);
 }
 

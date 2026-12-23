@@ -113,25 +113,44 @@ TOOLC="DynStr DynUtf Lex Ast Parse Text Print Core Sem Gen"
 # build_stage builds a gendump from one stage's sources.
 build_stage () {                       # build_stage <srcdir> <out>
   src=$1; out=$2
-  objs=""
-  # A stage is built from the C it holds.  A module the toolchain
-  # gained since that C was made is not in it, and its Sem does not
-  # ask for it (Core, 2026-12-09).
-  for m in $TOOLC; do [ -f "$src/$m.c" ] && objs="$objs $src/$m.c"; done
-  gcc $CFLAGS -I.. -iquote "$src" ../m9rt.c $objs gendump_m9.c -o "$out"
+  # Each file is compiled on its own, M9JOBS at a time (default 8),
+  # and the objects are linked.  One gcc call over all of them used
+  # one core (docs/arm64-backend-plan.md, step 0).
+  mkdir -p "$out.o"
+  cat > "$out.o/cc1.sh" <<CC1
+#!/bin/sh
+case \$1 in
+  m9rt) f=../m9rt.c ;;
+  gendump) f=gendump_m9.c ;;
+  *) f=$src/\$1.c ;;
+esac
+gcc $CFLAGS -I.. -iquote "$src" -c \$f -o "$out.o/\$1.o"
+CC1
+  list=""
+  for m in $TOOLC; do [ -f "$src/$m.c" ] && list="$list $m"; done
+  printf '%s\n' $list m9rt gendump | xargs -P "${M9JOBS:-8}" -n 1 sh "$out.o/cc1.sh" || return 1
+  gcc "$out.o"/*.o -o "$out"
 }
 
 # emit_all emits every module with one gendump, splitting h and c.
 emit_all () {                          # emit_all <gendump> <outdir>
   case $1 in /*) gd=$1 ;; *) gd=$(pwd)/$1 ;; esac   # gendump runs in host/fpc
   mkdir -p "$2"
-  for m in $MODS; do
-    ( cd ../../host/fpc && "$gd" "$m" $(deps_of "$m") ) > "$TG"/m9boot.txt ||
-      { echo "emit_all: $m did not generate"; return 1; }
-    awk -v h="$2/$m.h" -v c="$2/$m.c" '
-      /^==== M9GEN SPLIT ====$/ { sw = 1; next }
-      { if (sw) print > c; else print > h }' "$TG"/m9boot.txt
-  done
+  # One gendump a module, M9JOBS at a time, each writing a temporary
+  # file of its own.  Run one after another they took 9.9 s on the
+  # MacBook, and 2.3 s eight at a time, the C the same.
+  : > "$TG/emit.list"
+  # no trailing blank: xargs -L reads a line ending in one as continued
+  for m in $MODS; do echo "$m $(deps_of "$m")" | sed 's/ *$//' >> "$TG/emit.list"; done
+  cat > "$TG/emit1.sh" <<'E1'
+#!/bin/sh
+gd=$1; out=$2; tg=$3; m=$4; shift 4
+( cd ../../host/fpc && "$gd" "$m" "$@" ) > "$tg/boot.$m.txt" || { echo "emit_all: $m did not generate"; exit 1; }
+awk -v h="$out/$m.h" -v c="$out/$m.c" '
+  /^==== M9GEN SPLIT ====$/ { sw = 1; next }
+  { if (sw) print > c; else print > h }' "$tg/boot.$m.txt"
+E1
+  xargs -P "${M9JOBS:-8}" -L 1 sh "$TG/emit1.sh" "$gd" "$2" "$TG" < "$TG/emit.list"
 }
 
 cmp_all () {                           # cmp_all <dirA> <dirB>

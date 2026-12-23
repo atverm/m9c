@@ -77,7 +77,7 @@ MODULE Sabotage ;
              program copies corpus/ and the runtime and runs tcp.sh
              with the copies as M9LIBRARY_OVERRIDE and
              M9RUNTIME_OVERRIDE, a folder of its own as TCP_W and
-             TCP_PORT = 46000 + 20 * slot.  The Tcp module
+             TCP_PORT = 46000 + 30 * slot.  The Tcp module
              (2026-12-01).
    The test kinds (pg, regex, xml, rsa, rdf, numpyexact) write no files of their
      own outside the entry's folder, so every kind runs side by side.
@@ -128,7 +128,7 @@ CONST
   HttpPort0 = 41000 ;
   HttpStep = 10 ;
   TcpPort0 = 46000 ;
-  TcpStep = 20 ;     (* tcp.sh uses 17 ports from its base *)
+  TcpStep = 30 ;     (* tcp.sh uses 25 ports from its base *)
   Limit = 240.0 ;   (* a gate run; a normal srvfix run takes about 60 s *)
   Excluded = ['test', 'gen'] ;   (* runtime folders the copy leaves out *)
 

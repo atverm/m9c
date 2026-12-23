@@ -22,6 +22,7 @@ typedef struct Frame_Fr Frame_Fr;
 typedef struct Frame_Ts Frame_Ts;
 typedef struct Frame_Conv Frame_Conv;
 typedef struct Frame_How Frame_How;
+typedef struct Frame_Cond Frame_Cond;
 typedef struct Frame_Fr Frame_Fr;
 typedef struct Frame_StrTab Frame_StrTab;
 typedef struct Frame_Ts Frame_Ts;
@@ -114,10 +115,19 @@ extern const m9_exc Frame_Disorder;
 #define Frame_KeyInt INT64_C(1)
 #define Frame_KeyStr INT64_C(2)
 #define Frame_KeyBool INT64_C(3)
+#define Frame_CReal INT64_C(0)
+#define Frame_CInt INT64_C(1)
+#define Frame_CSet INT64_C(2)
+#define Frame_CMiss INT64_C(3)
+#define Frame_CLive INT64_C(4)
 
 typedef double (*Frame_Agg) (m9_sl_F64, m9_sl_F64, m9_state *err);
 typedef double (*Frame_RowFn) (m9_sl_F64, m9_sl_F64, m9_state *err);
 typedef bool (*Frame_RowTest) (m9_sl_F64, m9_sl_F64, m9_state *err);
+#ifndef M9SL_m9_sl_m9_sl_UTF8
+#define M9SL_m9_sl_m9_sl_UTF8
+typedef struct { m9_sl_UTF8 *p; int64_t len; } m9_sl_m9_sl_UTF8;
+#endif
 #ifndef M9SL_m9_sl_Frame_Col
 #define M9SL_m9_sl_Frame_Col
 typedef struct { Frame_Col *p; int64_t len; } m9_sl_Frame_Col;
@@ -125,10 +135,6 @@ typedef struct { Frame_Col *p; int64_t len; } m9_sl_Frame_Col;
 #ifndef M9SL_m9_sl_Frame_StrTab
 #define M9SL_m9_sl_Frame_StrTab
 typedef struct { Frame_StrTab *p; int64_t len; } m9_sl_Frame_StrTab;
-#endif
-#ifndef M9SL_m9_sl_m9_sl_UTF8
-#define M9SL_m9_sl_m9_sl_UTF8
-typedef struct { m9_sl_UTF8 *p; int64_t len; } m9_sl_m9_sl_UTF8;
 #endif
 #ifndef M9SL_m9_arr_9_m9_sl_UTF8
 #define M9SL_m9_arr_9_m9_sl_UTF8
@@ -142,6 +148,10 @@ typedef struct { Time_Instant *p; int64_t len; } m9_sl_Time_Instant;
 #define M9SL_m9_sl_Frame_How
 typedef struct { Frame_How *p; int64_t len; } m9_sl_Frame_How;
 #endif
+#ifndef M9SL_m9_sl_Frame_Cond
+#define M9SL_m9_sl_Frame_Cond
+typedef struct { Frame_Cond *p; int64_t len; } m9_sl_Frame_Cond;
+#endif
 
 typedef struct Frame_Col Frame_Col;
 struct Frame_Col {
@@ -150,6 +160,21 @@ struct Frame_Col {
   m9_sl_UTF8 cf;
   m9_sl_UTF8 unit;
   Frame_Data data;
+};
+
+typedef struct Frame_Cond Frame_Cond;
+struct Frame_Cond {
+  int64_t kind;
+  m9_sl_UTF8 col;
+  double lo;
+  double hi;
+  int64_t ilo;
+  int64_t ihi;
+  bool hasLo;
+  bool hasHi;
+  bool loIn;
+  bool hiIn;
+  m9_sl_m9_sl_UTF8 set;
 };
 
 Frame_Fr * Frame_New (m9_pool *pool, int64_t rows, m9_state *err);
@@ -208,5 +233,29 @@ Frame_Fr * Frame_Describe (m9_pool *pool, Frame_Fr * f, m9_state *err);
 Frame_Fr * Frame_Aggregate (m9_pool *pool, Frame_Fr * f, m9_sl_UTF8 key, m9_sl_UTF8 name, Frame_Agg agg, m9_sl_F64 p, m9_state *err);
 void Frame_Compute (m9_pool *pool, Frame_Fr * *f, m9_pool *f_pool, m9_sl_m9_sl_UTF8 cols, m9_sl_UTF8 name, Frame_RowFn fn, m9_sl_F64 p, m9_state *err);
 Frame_Fr * Frame_FilterBy (m9_pool *pool, Frame_Fr * f, m9_sl_m9_sl_UTF8 cols, Frame_RowTest test, m9_sl_F64 p, m9_state *err);
+Frame_Cond Frame_Between (m9_sl_UTF8 col, double lo, double hi, m9_state *err);
+Frame_Cond Frame_Above (m9_sl_UTF8 col, double x, m9_state *err);
+Frame_Cond Frame_AtLeast (m9_sl_UTF8 col, double x, m9_state *err);
+Frame_Cond Frame_Below (m9_sl_UTF8 col, double x, m9_state *err);
+Frame_Cond Frame_AtMost (m9_sl_UTF8 col, double x, m9_state *err);
+Frame_Cond Frame_Equals (m9_sl_UTF8 col, double x, m9_state *err);
+Frame_Cond Frame_BetweenI (m9_sl_UTF8 col, int64_t lo, int64_t hi, m9_state *err);
+Frame_Cond Frame_AboveI (m9_sl_UTF8 col, int64_t x, m9_state *err);
+Frame_Cond Frame_AtLeastI (m9_sl_UTF8 col, int64_t x, m9_state *err);
+Frame_Cond Frame_BelowI (m9_sl_UTF8 col, int64_t x, m9_state *err);
+Frame_Cond Frame_AtMostI (m9_sl_UTF8 col, int64_t x, m9_state *err);
+Frame_Cond Frame_EqualsI (m9_sl_UTF8 col, int64_t x, m9_state *err);
+Frame_Cond Frame_IsIn (m9_sl_UTF8 col, m9_sl_m9_sl_UTF8 set, m9_state *err);
+Frame_Cond Frame_StrEquals (m9_sl_UTF8 col, m9_sl_UTF8 s, m9_state *err);
+Frame_Cond Frame_Missing (m9_sl_UTF8 col, m9_state *err);
+Frame_Cond Frame_NotMissing (m9_sl_UTF8 col, m9_state *err);
+m9_sl_BOOL Frame_Mask (Frame_Fr * f, Frame_Cond *c, m9_state *err);
+m9_sl_BOOL Frame_And (m9_sl_BOOL a, m9_sl_BOOL b, m9_state *err);
+m9_sl_BOOL Frame_Or (m9_sl_BOOL a, m9_sl_BOOL b, m9_state *err);
+m9_sl_BOOL Frame_Not (m9_sl_BOOL a, m9_state *err);
+Frame_Fr * Frame_Where (m9_pool *pool, Frame_Fr * f, m9_sl_Frame_Cond conds, m9_state *err);
+Frame_Ts * Frame_TsWindow (m9_pool *pool, Frame_Ts * ts, int64_t from, int64_t to, m9_state *err);
+Frame_Ts * Frame_TsWindowIso (m9_pool *pool, Frame_Ts * ts, m9_sl_UTF8 from, m9_sl_UTF8 to, m9_state *err);
+Frame_Ts * Frame_TsWhere (m9_pool *pool, Frame_Ts * ts, m9_sl_Frame_Cond conds, m9_state *err);
 
 #endif

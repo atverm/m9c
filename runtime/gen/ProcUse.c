@@ -70,48 +70,36 @@ static void ProcUse_Run (m9_state *err);
 
 static bool ProcUse_Up (int64_t a, int64_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ProcUse.Up"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (a < b);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool ProcUse_Down (int64_t a, int64_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ProcUse.Down"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
-  err->res = m9res;
   m9ret = (a > b);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double ProcUse_Twice (double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ProcUse.Twice"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -120,22 +108,17 @@ static double ProcUse_Twice (double x, m9_state *err)
     m9_site (err, 42, m9pn);
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = (x * 2.0);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void ProcUse_AddLen (int64_t *acc, m9_sl_UTF8 s, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ProcUse.AddLen"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   { __typeof__((*acc)) m9v = m9_add_i64 ((*acc), Text_BLen (s, err), err);
@@ -144,63 +127,48 @@ static void ProcUse_AddLen (int64_t *acc, m9_sl_UTF8 s, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static double ProcUse_Apply (ProcUse_Kernel k, double x, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ProcUse.Apply"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
-  err->res = m9res;
   m9ret = k (x, err);
   if (err->exc) { m9ln = 53; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t ProcUse_Pick (ProcUse_Less less, int64_t a, int64_t b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ProcUse.Pick"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   bool m9t1 = less (a, b, err);
   if (err->exc) { m9ln = 59; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = a;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = b;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void ProcUse_Each (ProcUse_Step f, int64_t *acc, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ProcUse.Each"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   f (acc, ((m9_sl_UTF8){ (uint8_t *) m9s0, 3 }), err);
@@ -211,17 +179,13 @@ static void ProcUse_Each (ProcUse_Step f, int64_t *acc, m9_state *err)
   if (err->exc) { m9ln = 67; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void ProcUse_Show (m9_sl_UTF8 what, int64_t v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ProcUse.Show"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   Io_WriteUtf (what, err);
@@ -234,17 +198,13 @@ static void ProcUse_Show (m9_sl_UTF8 what, int64_t v, m9_state *err)
   if (err->exc) { m9ln = 72; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void ProcUse_Run (m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "ProcUse.Run"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t v = 0; (void) v;
@@ -289,8 +249,6 @@ static void ProcUse_Run (m9_state *err)
   if (err->exc) { m9ln = 95; goto L_ret; };
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 

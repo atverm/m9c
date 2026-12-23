@@ -1717,10 +1717,8 @@ L_ret: ;
 
 static double Fmt_Pow10 (int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.Pow10"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -1735,22 +1733,17 @@ static double Fmt_Pow10 (int64_t n, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = p;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Fmt_Pow10I (int64_t n, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.Pow10I"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -1768,13 +1761,10 @@ static int64_t Fmt_Pow10I (int64_t n, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = p;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -1823,27 +1813,22 @@ L_ret: ;
 
 static int64_t Fmt_HexVal (uint32_t c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.HexVal"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   if (((c >= 48u) && (c <= 57u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(48), err);
     if (err->exc) { m9ln = 399; goto L_ret; };
     goto L_ret;
   }
   if (((c >= 65u) && (c <= 70u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(55), err);
     if (err->exc) { m9ln = 400; goto L_ret; };
     goto L_ret;
   }
   if (((c >= 97u) && (c <= 102u))) {
-    err->res = m9res;
     m9ret = m9_sub_i64 ((int64_t)(c), INT64_C(87), err);
     if (err->exc) { m9ln = 401; goto L_ret; };
     goto L_ret;
@@ -1853,17 +1838,13 @@ static int64_t Fmt_HexVal (uint32_t c, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Fmt_BigSmall (Fmt_Big *a, int64_t v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BigSmall"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   (*a).n = INT64_C(0);
@@ -1885,17 +1866,13 @@ static void Fmt_BigSmall (Fmt_Big *a, int64_t v, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void Fmt_BigMul (Fmt_Big *a, int64_t m, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BigMul"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
@@ -1941,8 +1918,6 @@ static void Fmt_BigMul (Fmt_Big *a, int64_t m, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -2032,22 +2007,18 @@ L_ret: ;
 
 static int64_t Fmt_BigCmp (Fmt_Big *a, Fmt_Big *b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BigCmp"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   int64_t i = 0; (void) i;
   if (((*a).n != (*b).n)) {
     if (((*a).n < (*b).n)) {
-      err->res = m9res;
       m9ret = m9_neg_i64 (INT64_C(1), err);
       if (err->exc) { m9ln = 512; goto L_ret; };
       goto L_ret;
     }
-    err->res = m9res;
     m9ret = INT64_C(1);
     goto L_ret;
   }
@@ -2062,34 +2033,27 @@ static int64_t Fmt_BigCmp (Fmt_Big *a, Fmt_Big *b, m9_state *err)
       bool m9t3 = ((*(int64_t *) m9_at ((*a).d.v, i, INT64_C(128), sizeof (int64_t), err)) < (*(int64_t *) m9_at ((*b).d.v, i, INT64_C(128), sizeof (int64_t), err)));
       if (err->exc) { m9ln = 517; goto L_ret; };
       if (m9t3) {
-        err->res = m9res;
         m9ret = m9_neg_i64 (INT64_C(1), err);
         if (err->exc) { m9ln = 517; goto L_ret; };
         goto L_ret;
       }
-      err->res = m9res;
       m9ret = INT64_C(1);
       goto L_ret;
     }
     if ((uint64_t) i - (uint64_t) m9t1to < (uint64_t) 1) break;
     i += -1;
   } }
-  err->res = m9res;
   m9ret = INT64_C(0);
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Fmt_BigAdd (Fmt_Big *a, Fmt_Big *b, Fmt_Big *c, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BigAdd"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
@@ -2142,17 +2106,13 @@ static void Fmt_BigAdd (Fmt_Big *a, Fmt_Big *b, Fmt_Big *c, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static void Fmt_BigSub (Fmt_Big *a, Fmt_Big *b, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BigSub"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
@@ -2199,8 +2159,6 @@ static void Fmt_BigSub (Fmt_Big *a, Fmt_Big *b, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
@@ -2309,10 +2267,8 @@ L_ret: ;
 
 static void Fmt_BigPlus (Fmt_Big *a, int64_t v, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BigPlus"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t i = 0; (void) i;
@@ -2348,24 +2304,19 @@ static void Fmt_BigPlus (Fmt_Big *a, int64_t v, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static int64_t Fmt_BitLen (Fmt_Big *a, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BitLen"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
   int64_t x = 0; (void) x;
   int64_t k = 0; (void) k;
   if (((*a).n == INT64_C(0))) {
-    err->res = m9res;
     m9ret = INT64_C(0);
     goto L_ret;
   }
@@ -2388,22 +2339,17 @@ static int64_t Fmt_BitLen (Fmt_Big *a, m9_state *err)
       x = m9v;
     }
   }
-  err->res = m9res;
   m9ret = k;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static double Fmt_TopF (Fmt_Big *a, int64_t *k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.TopF"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   double m9ret = 0;
@@ -2428,13 +2374,10 @@ static double Fmt_TopF (Fmt_Big *a, int64_t *k, m9_state *err)
     if ((uint64_t) m9t1to - (uint64_t) i < (uint64_t) 1) break;
     i += 1;
   } }
-  err->res = m9res;
   m9ret = f;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -2650,10 +2593,8 @@ L_ret: ;
 
 static int64_t Fmt_Pow2 (int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.Pow2"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2670,22 +2611,17 @@ static int64_t Fmt_Pow2 (int64_t k, m9_state *err)
       k = m9v;
     }
   }
-  err->res = m9res;
   m9ret = m;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static void Fmt_BigShr (Fmt_Big *a, int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BigShr"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t q = 0; (void) q;
@@ -2750,28 +2686,22 @@ static void Fmt_BigShr (Fmt_Big *a, int64_t k, m9_state *err)
   }
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return;
 }
 
 static bool Fmt_BigBit (Fmt_Big *a, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BigBit"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
   bool m9t1 = (m9_div_i64 (i, INT64_C(32), err) >= (*a).n);
   if (err->exc) { m9ln = 966; goto L_ret; };
   if (m9t1) {
-    err->res = m9res;
     m9ret = false;
     goto L_ret;
   }
-  err->res = m9res;
   { __typeof__(m9_mod_i64 (i, INT64_C(32), err)) m9a34 = m9_mod_i64 (i, INT64_C(32), err);
     if (err->exc) { m9ln = 967; goto L_ret; };
   m9ret = (m9_mod_i64 ((m9_div_i64 ((*(int64_t *) m9_at ((*a).d.v, m9_div_i64 (i, INT64_C(32), err), INT64_C(128), sizeof (int64_t), err)), Fmt_Pow2 (m9a34, err), err)), INT64_C(2), err) == INT64_C(1));
@@ -2780,17 +2710,13 @@ static bool Fmt_BigBit (Fmt_Big *a, int64_t i, m9_state *err)
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static bool Fmt_BigAnyBelow (Fmt_Big *a, int64_t k, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BigAnyBelow"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   bool m9ret = false;
@@ -2808,7 +2734,6 @@ static bool Fmt_BigAnyBelow (Fmt_Big *a, int64_t k, m9_state *err)
     bool m9t2 = ((i < (*a).n) && ((*(int64_t *) m9_at ((*a).d.v, i, INT64_C(128), sizeof (int64_t), err)) != INT64_C(0)));
     if (err->exc) { m9ln = 976; goto L_ret; };
     if (m9t2) {
-      err->res = m9res;
       m9ret = true;
       goto L_ret;
     }
@@ -2818,26 +2743,20 @@ static bool Fmt_BigAnyBelow (Fmt_Big *a, int64_t k, m9_state *err)
   bool m9t4 = ({ bool m9t3 = (q < (*a).n); if (m9t3) { { __typeof__(m9_mod_i64 (k, INT64_C(32), err)) m9a35 = m9_mod_i64 (k, INT64_C(32), err);   if (err->exc) { m9ln = 978; goto L_ret; }; m9t3 = ((m9_mod_i64 ((*(int64_t *) m9_at ((*a).d.v, q, INT64_C(128), sizeof (int64_t), err)), Fmt_Pow2 (m9a35, err), err) != INT64_C(0))); } } m9t3; });
   if (err->exc) { m9ln = 978; goto L_ret; };
   if (m9t4) {
-    err->res = m9res;
     m9ret = true;
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = false;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static int64_t Fmt_BigDivSmall (Fmt_Big *a, int64_t m, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.BigDivSmall"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -2875,13 +2794,10 @@ static int64_t Fmt_BigDivSmall (Fmt_Big *a, int64_t m, m9_state *err)
       (*a).n = m9v;
     }
   }
-  err->res = m9res;
   m9ret = r;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
@@ -3316,10 +3232,8 @@ L_ret: ;
 
 static int64_t Fmt_ExpOf (m9_sl_BYTE o, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.ExpOf"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   int64_t m9ret = 0;
@@ -3365,38 +3279,29 @@ static int64_t Fmt_ExpOf (m9_sl_BYTE o, int64_t i, m9_state *err)
     }
   }
   if (neg) {
-    err->res = m9res;
     m9ret = m9_neg_i64 (v, err);
     if (err->exc) { m9ln = 1315; goto L_ret; };
     goto L_ret;
   }
-  err->res = m9res;
   m9ret = v;
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
 static uint32_t Fmt_Cc (m9_sl_BYTE o, int64_t i, m9_state *err)
 {
-  m9_pool m9frame; m9frame.head = NULL; m9frame.grow_tick = 0;
   m9_pool *m9res = err->res ? err->res : &m9_heap;
   (void) m9res;
-  err->res = &m9frame;
   static const char m9pn[] = "Fmt.Cc"; (void) m9pn;
   int32_t m9ln = 0; (void) m9ln;
   uint32_t m9ret = 0;
-  err->res = m9res;
   m9ret = m9_chr ((int64_t)((*(uint8_t *) m9_at (o.p, i, o.len, sizeof (uint8_t), err))), err);
   if (err->exc) { m9ln = 1483; goto L_ret; };
   goto L_ret;
 L_ret: ;
   if (err->exc) m9_site (err, m9ln, m9pn);
-  err->res = m9res;
-  m9_pool_free (&m9frame);
   return m9ret;
 }
 
