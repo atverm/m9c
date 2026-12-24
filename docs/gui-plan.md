@@ -1,0 +1,202 @@
+# M9 Studio: a visual form designer for native and web apps
+
+Plan, 2026-12-24. Nothing here is built. "Measured" marks what was
+tried that day against this tree; everything else is a proposal.
+"M9 Studio" is a working name.
+
+## The aim
+
+Draw a form, double-click a button, write the handler, press Run. The
+same form runs as a native desktop program and as a web page.
+
+The reader to convince already uses Lazarus. Drag and drop will not do
+it, because they have that. Three things might:
+
+1. **The compiler checks the form.** In Lazarus, the link between a
+   form and its code is resolved when the form is loaded. A handler
+   that was renamed or removed outside the IDE shows up as a reading
+   error at run time. In M9 it is a compile error with a line number.
+2. **The browser is a first-class target**, from the same form and the
+   same handlers.
+3. **Their existing forms open.** An `.lfm` imports with its layout,
+   and the native program uses the LCL's own controls.
+
+## What a user writes
+
+The designer owns two files and the user owns one. The designer never
+rewrites the user's handlers. It only appends a new empty one.
+
+| File | Owner | Holds |
+|---|---|---|
+| `Main.form` | designer | the form as text, one property a line, diffable |
+| `MainUi.m9`, `Main.m9` | generated from `Main.form` | control names, building the form, sending events |
+| `MainForm.m9` | the user | the form's own state and the handlers |
+
+```
+PROCEDURE OkButtonClick (VAR f: Form ; sender: MainUi.Control) =
+BEGIN
+  f.total := f.total + 1 ;
+  Gui.SetText (f.ui.totalLabel, Fmt.I64Str (f.total))
+END OkButtonClick ;
+```
+
+The generated half is an ordinary `CASE` that a person can read:
+
+```
+CASE c OF
+| OkButton : MainForm.OkButtonClick (f, c)
+| NameEdit : MainForm.NameEditChange (f, c)
+END
+```
+
+**Measured.** These modules compile and run without an import cycle.
+Four mistakes were each refused, with the line:
+
+| Mistake | The compiler's answer |
+|---|---|
+| handler misspelled | `unknown procedure: OkClik -- did you mean OkClick?` |
+| handler has the wrong parameters | `argument 2 of OkClick: cannot pass B1.Control where I64 is expected` |
+| a control's arm deleted | `CASE ... is not total (missing CancelButton)` |
+| control added, generated code stale | `CASE ... is not total (missing NewButton)` |
+
+**Why not `Button1.OnClick := ...`, as in Delphi?** Also measured: a
+form that holds a button whose handler takes the form is refused as a
+type that refers to itself. The `CASE` needs no language change, and it
+is what makes the four checks above possible. The cost is that a
+handler cannot be swapped at run time by assignment. The program tests
+its own state instead.
+
+## Architecture
+
+```
+Main.form --> generator --> M9 modules --> m9c --> C
+                                                   |-- gcc   --> native: LCL controls
+                                                   '-- clang --> WASM: DOM controls
+```
+
+- **`Gui`, one M9 module.** Controls, properties and events. A control
+  is a number, as in `examples/gui`, so no pointer crosses into C and
+  user code needs no `UNSAFE`.
+- **Layout is computed in M9**, once, for both targets: `Align`,
+  `Anchors`, `BorderSpacing` and `Constraints`, with the LCL's meaning.
+  The backends only receive rectangles. That is how a form keeps its
+  shape on every target, and layout can be tested without a display.
+- **Native backend: the LCL**, behind a small library written in Free
+  Pascal with a plain C interface. It brings grids, trees, menus and
+  dialogs on Windows, macOS and Linux that Lazarus users already trust.
+  Users get it prebuilt; only we need Free Pascal.
+- **Web backend: the DOM**, through a small JavaScript file. Controls
+  are real HTML elements, so text input, accessibility and the
+  clipboard are the browser's.
+- **The designer is a local web app** served by M9's `HttpServer`. It
+  extends `tools/edit`, which already highlights with the compiler's
+  lexer and reports `m9c --check`. The design surface uses the web
+  backend, so the form being designed is the real one.
+
+### Events
+
+One queue and one thread. Native code asks for the next event, as
+`GuiMean.m9` does; in the browser, the page delivers it. Both end in
+the same `Dispatch`.
+
+- **Dialogs do not block.** A web page cannot stop inside `ShowModal`,
+  so a dialog answers with an event (`ConfirmClose (result)`) on both
+  targets. This is the largest change of habit for a Delphi user.
+- **Background work** runs in a `THREAD` and posts an event when done,
+  in place of `Synchronize`. Native only at first.
+- **A handler's failures are visible.** What it can raise is in its
+  heading, and the generated dispatcher must deal with it.
+
+### WebAssembly
+
+**Measured.** The handler program above, with M9's runtime, `Io` and
+`Fmt`, was compiled with clang 18 and wasi-libc and run in Node. Output
+matched native. Size: 40 KB, 16 KB gzipped. The generated C needed no
+change.
+
+`m9rt.c` did. It fails to compile for WASM in five areas: starting
+processes, signals, task switching, file locks and syslog. The test
+stubbed these in a scratch copy. The real work is a `__wasm__` path in
+the runtime, as Windows and macOS have. Not yet tried: a real browser,
+DOM events, or raising an exception across the boundary.
+
+The browser build needs clang and wasi-libc. Native keeps needing gcc
+only, plus the prebuilt LCL library.
+
+## For a Lazarus user, honestly
+
+| | Lazarus | M9 Studio 1.0 |
+|---|---|---|
+| Designer, Object Inspector, double-click for a handler | yes | yes |
+| Native controls | LCL | the same LCL |
+| Anchors, Align, tab order, menus, actions | yes | yes |
+| Browser app from the same form | separate route (pas2js) | yes |
+| Form and code checked against each other | when the form loads | when compiling |
+| Bounds and overflow checks | optional | always on |
+| Opens `.lfm` | yes | imports it, and lists what it could not map |
+| Existing Pascal code | yes | **no**: handlers come in as stubs, the Pascal kept as a comment |
+| Data-aware controls | many databases | PostgreSQL and SQLite only |
+| Third-party components | very many | **no**: a custom control is an M9 module that draws itself |
+| Form inheritance, frames | yes | frames only |
+| Integrated debugger | yes | **no** |
+
+The last five rows are why someone would stay with Lazarus. The first
+audience is therefore new programs, and small tools that need to move
+to the browser, not ports of large applications.
+
+## Controls in 1.0
+
+- **Basic:** Label, Button, Edit, Memo, CheckBox, RadioGroup, ComboBox,
+  ListBox, SpinEdit, DatePicker, ProgressBar, Image
+- **Containers:** Panel, GroupBox, PageControl, ScrollBox, Splitter
+- **Larger:** StringGrid, TreeView, PaintBox, Chart (over `Plot`)
+- **Not visible:** MainMenu, PopupMenu, ActionList, Timer, Open and
+  Save dialogs
+- **Data:** DataSource, DBGrid, DBEdit, DBNavigator
+
+Data controls work directly in native programs. A browser cannot open a
+database connection, so there they go through a generated `HttpServer`
+service. SQLite needs a new M9 binding; PostgreSQL has `Pg`.
+
+## Stages
+
+Each stage ends in something that runs and a gate in `runtime/test/`.
+
+| | Stage | Done when |
+|---|---|---|
+| 0 | **One button, everywhere.** `Gui` with Label, Edit and Button on both backends; the runtime's WASM path | `GuiMean` runs from one source on Linux and in Chromium, and both show the same result line |
+| 1 | **Forms as files.** `.form` format, generator, layout engine | the generator is byte-stable; the four mistakes above are gated; layout matches rectangles recorded from the LCL |
+| 2 | **The designer.** Palette, design surface, Object Inspector, component tree, undo, double-click, Run | a browser test draws a form, writes a handler, runs it and sees the answer; a hand edit of `MainForm.m9` survives byte for byte |
+| 3 | **Lazarus import and the full control set** | a set of public `.lfm` files imports, with every unmapped property listed; native also passes on Windows and macOS |
+| 4 | **Data.** SQLite, data controls, the web service | one master-detail program runs native and in the browser |
+| 5 | **Release.** Packages, a tutorial chapter, "M9 for Lazarus users" | someone who uses Lazarus builds the tutorial program without help |
+
+**Stage 0 is the test of the plan.** It takes on the two real unknowns,
+the LCL library and DOM events into WASM, before any designer exists.
+If the LCL library proves unworkable, extend `gui.c` over libui-ng
+instead. That loses free positioning and several controls, so stage 3
+would have to be reconsidered.
+
+## Risks
+
+- **Size.** About 30 controls on two backends is most of the work. A
+  control enters the palette only when it works on both.
+- **Two renderings.** Fonts differ between targets, so text can be
+  clipped on one. The designer offers both previews and warns when a
+  caption does not fit.
+- **WASM in the runtime** adds a fourth platform to every gate round.
+- **The designer runs the user's code** on the user's machine, as
+  `m9edit` does: it listens on loopback only, and needs a per-session
+  token so that other web pages cannot drive it.
+
+## Decisions for the author
+
+1. **Native controls: the LCL (recommended) or libui-ng?** The LCL is
+   what convinces Lazarus users, but brings Free Pascal back as a tool
+   for maintainers. libui-ng is C only, and has fewer controls.
+2. **Browser programs: WASM (recommended) or handlers on a server?**
+   WASM works offline and scales as files. A server is less work now
+   but needs a connection for every click.
+3. **Where it lives:** a repository of its own (recommended), with only
+   the WASM runtime path in this one. This repository is mirrored from
+   the development tree, so that change must land there.
