@@ -1,6 +1,6 @@
 # M9 Studio: a visual form designer for native and web apps
 
-Plan, 2026-12-24. **Stage 0 is built** (see Stages); the designer is
+Plan, 2026-12-24. **Stages 0 and 1 are built** (see Stages); the designer is
 not. "Measured" marks what was tried against this tree; everything else
 is a proposal. "M9 Studio" is a working name.
 
@@ -33,10 +33,10 @@ rewrites the user's handlers. It only appends a new empty one.
 | `MainForm.m9` | the user | the form's own state and the handlers |
 
 ```
-PROCEDURE OkButtonClick (VAR f: Form ; sender: MainUi.Control) =
+PROCEDURE OkButtonClick (VAR f: Form ; sender: MainUi.Control) RAISES Gui.GuiError =
 BEGIN
   f.total := f.total + 1 ;
-  Gui.SetText (f.ui.totalLabel, Fmt.I64Str (f.total))
+  Gui.SetText (f.ui.TotalLabel, Fmt.I64Str (f.total))
 END OkButtonClick ;
 ```
 
@@ -184,6 +184,22 @@ DOM events reach M9 handlers. What it taught:
   sides. The failure is reported by name.
 - **Size.** `GuiMean` is 126 KB of WebAssembly. On the desktop the LCL
   library is 4 MB beside the program.
+
+**Stage 1 is done** (2026-12-24, Linux only). `examples/Mean.form`
+there becomes a program on both targets. The gate resizes it twice
+while clicking and compares the output. What it taught:
+
+- **The layout is the LCL's, to the pixel**, for what stage 1 covers.
+  A small Pascal program recorded where the LCL puts every control of
+  399 random forms at five sizes: 7,640 places, all equal. Two rules
+  would have been guessed wrong. Of two controls at one place, the
+  later one goes first; and a control too wide for a parent aligned
+  Right hangs out on the left, which is a slip in the LCL.
+- **The LCL has no answer for some forms.** On one of the 400 it raised
+  a layout loop error. M9's version stops after a fixed number of tries.
+- **Not covered yet:** `AutoSize`, `AnchorSide`, `ChildSizing`, and
+  `Anchors` on an aligned control. The `.lfm` import of stage 3 meets
+  all four.
 
 ## Risks
 
