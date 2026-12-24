@@ -218,12 +218,16 @@ the desktop. What it taught:
 - **Left out:** choosing several controls at once, and more than one form
   in a program.
 
-**Stage 3 is done but for its last clause** (2026-12-24). 32 kinds of
+**Stage 3 is done but for Windows itself** (2026-12-24). 32 kinds of
 control work on both sides. All 885 `.lfm` files of Lazarus 3.0 import:
 of their 131,978 properties 71% are brought over, 12% say nothing here,
 and 18% are lost, each listed with the reason. Programs for Windows are
-built on Linux and pass under Wine. **Nothing has run on Windows itself,
-and nothing has been built for macOS.** What it taught:
+built on Linux and pass under Wine; **nothing has run on Windows itself.**
+On macOS 15 (Apple silicon) the form with one of every control builds
+with the LCL's Cocoa interface, reads back every property as on Linux,
+and hears its timer, a click and typing. The longer list of mouse and
+keyboard steps, the dialogs and the designer have not been tried there.
+What it taught:
 
 - **A second reader is worth its price.** The report is held to the file
   by a parser in another language that shares no code with the importer.
@@ -232,6 +236,9 @@ and nothing has been built for macOS.** What it taught:
 - **Free Pascal 3.2.2 loses registers on Windows.** It saves 16 bytes of
   `xmm6` and up and sets 8 aside. A string in the caller vanished. Calls
   into the library now go through a layer in C that keeps them.
+- **On macOS a timer does not end the wait for an event.** The LCL's own
+  programs do not notice, because a handler runs inside the wait. Here an
+  event is queued, so the queue now wakes the wait itself.
 - **Answers that come late find faults.** The designer's test now delays
   every answer, and so found an edit that was lost.
 
