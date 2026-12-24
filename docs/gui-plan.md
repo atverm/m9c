@@ -251,7 +251,11 @@ by side. The same steps print the same lines on Linux, in Chromium and
 under Wine. Windows itself and macOS have not been tried with it.
 
 Next is an IDE for M9 made with the Studio: its plan is
-`docs/ide-plan.md` in `m9studio`.
+`docs/ide-plan.md` in `m9studio`. Its first stage is built: an editor
+that checks, builds and runs, and that has rebuilt itself. In a page its
+code editor is `tools/edit/cell.js` from here, which a page can now give
+the colours and the findings itself. `m9studio` keeps a copy, and its
+gate compares the two.
 
 ## Risks
 
