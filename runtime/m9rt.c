@@ -31,6 +31,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #endif
+#define M9WASM_RUNTIME 1        /* m9wasm.h, all of it; read only under __wasm__ */
 #include "m9rt.h"
 
 /* A FUNCTION THAT TOUCHES A THREAD-LOCAL IS NEVER INLINED (TASK, stage
@@ -141,12 +142,14 @@ void m9_mon_reset (void *rec, size_t size)
 #include <sys/sysctl.h>
 #include <mach/mach.h>
 #include <mach-o/dyld.h>
-#else
+#elif !defined (__wasm__)
 #include <sys/sysinfo.h>
 #endif
 #include <sys/resource.h>
+#ifndef __wasm__                /* no processes there: m9wasm.h */
 #include <sys/wait.h>
 #include <spawn.h>
+#endif
 #include <poll.h>
 #include <sys/mman.h>        /* a task's stack and its guard page */
 #include <signal.h>
@@ -2673,7 +2676,10 @@ int m9_rmdir (const void *path)
    does with a message nobody configured a destination for.  It is
    owed.                                                           */
 
-#ifndef _WIN32
+/* WebAssembly has no syslog either, and takes the same way out. */
+#if defined (_WIN32) || defined (__wasm__)
+#define M9_NO_SYSLOG 1
+#else
 #include <syslog.h>
 #endif
 
@@ -2688,7 +2694,7 @@ void m9_openlog (const void *ident, int n, int option, int facility)
      slice whenever the ident would not encode. */
   if (n > 0) memcpy (m9_log_ident, ident, (size_t) n);
   m9_log_ident[n] = '\0';
-#ifdef _WIN32
+#ifdef M9_NO_SYSLOG
   (void) option; (void) facility;
 #else
   openlog (m9_log_ident, option, facility);
@@ -2697,7 +2703,7 @@ void m9_openlog (const void *ident, int n, int option, int facility)
 
 void m9_syslog (int priority, const void *msg, int n)
 {
-#ifdef _WIN32
+#ifdef M9_NO_SYSLOG
   (void) priority;
   if (n < 0 || msg == NULL) n = 0;
   fprintf (stderr, "%s: %.*s\n", m9_log_ident, n, (const char *) msg);
@@ -2708,7 +2714,7 @@ void m9_syslog (int priority, const void *msg, int n)
 #endif
 }
 
-#ifdef _WIN32
+#ifdef M9_NO_SYSLOG
 void m9_closelog (void) { m9_log_ident[0] = '\0'; }
 #else
 void m9_closelog (void) { closelog (); }
@@ -3839,6 +3845,10 @@ __asm__ (
   "mov x0, x19\n\t"
   "blr x20\n\t"
   "brk #0\n");
+#elif defined (__wasm__)
+/* No TASK starts in WebAssembly (m9_task_start2), so nothing switches. */
+void m9_task_swap (void **save, void *to) { (void) save; (void) to; abort (); }
+void m9_task_boot (void) { abort (); }
 #else
 #error "TASK has no context switch for this processor"
 #endif
@@ -3997,6 +4007,8 @@ static void m9_cpu_relax (void)
 {
 #if defined (__x86_64__)
   __asm__ volatile ("pause");
+#elif defined (__wasm__)
+  /* one thread: nobody to be polite to */
 #else
   __asm__ volatile ("yield");
 #endif
@@ -4255,7 +4267,11 @@ static void m9_task_deadlock (void)
 {
   static int once = 0;
   int n = __atomic_load_n (&m9_ncars, __ATOMIC_ACQUIRE), i, shown = 0;
+#ifdef __wasm__
+  if (__atomic_exchange_n (&once, 1, __ATOMIC_ACQ_REL)) abort ();
+#else
   if (__atomic_exchange_n (&once, 1, __ATOMIC_ACQ_REL)) for (;;) pause ();
+#endif
   fflush (stdout);
   fprintf (stderr, "m9: every task waits, and nothing can wake one (a deadlock; par 6):\n");
   for (i = 0; i < n; i++) {
@@ -4421,6 +4437,7 @@ static void m9_task_body (m9_task *t)
   abort ();                     /* an ended task is never run again */
 }
 
+#ifndef __wasm__
 /* A TASK'S STACK OVERFLOW IS A FAULT ON ITS GUARD PAGE.  The handler
    runs on the carrier's own signal stack, since the task's has no
    room left.  Any other fault puts the default action back, and the
@@ -4447,6 +4464,7 @@ static void m9_task_fault (int sig, siginfo_t *si, void *uc)
   }
   signal (sig, SIG_DFL);
 }
+#endif
 
 #define M9_ALT_STACK (64 * 1024)
 
@@ -4455,7 +4473,9 @@ static void m9_task_fault (int sig, siginfo_t *si, void *uc)
 M9_TLSFN static m9_carrier *m9_carrier_new (int main)
 {
   m9_carrier *c = calloc (1, sizeof *c);
+#ifndef __wasm__
   stack_t ss;
+#endif
   int n;
   if (c == NULL) return NULL;
   pthread_mutex_init (&c->mu, NULL);
@@ -4474,6 +4494,7 @@ M9_TLSFN static m9_carrier *m9_carrier_new (int main)
 #endif
   M9_FIBER_HERE (&c->root);
   c->rnd = (unsigned) (uintptr_t) c;
+#ifndef __wasm__
   c->alt = malloc (M9_ALT_STACK);
   if (c->alt != NULL) {
     ss.ss_sp = c->alt;
@@ -4481,6 +4502,7 @@ M9_TLSFN static m9_carrier *m9_carrier_new (int main)
     ss.ss_flags = 0;
     sigaltstack (&ss, NULL);
   }
+#endif
   m9_car = c;
   m9_lock_rt (&m9_sched_mu);
   n = m9_ncars;
@@ -4658,6 +4680,7 @@ static void *m9_monitor (void *p)
 
 static void m9_task_fault_install (void)
 {
+#ifndef __wasm__
   struct sigaction sa;
   memset (&sa, 0, sizeof sa);
   sa.sa_sigaction = m9_task_fault;
@@ -4665,6 +4688,7 @@ static void m9_task_fault_install (void)
   sigemptyset (&sa.sa_mask);
   sigaction (SIGSEGV, &sa, NULL);
   sigaction (SIGBUS, &sa, NULL);
+#endif
 }
 
 static pthread_once_t m9_task_once = PTHREAD_ONCE_INIT;
@@ -4733,6 +4757,9 @@ M9_TLSFN int m9_task_start2 (void *(*fn) (void *, m9_pool *), void *arg,
 {
   m9_carrier *c;
   m9_task *t;
+#ifdef __wasm__
+  return m9_thread_start2 (fn, arg, pool, err);   /* which says why not, and raises */
+#endif
   pthread_once (&m9_task_once, m9_task_init);
   c = m9_task_home ();
   if (c == NULL) { m9_raise (err, &m9_exc_OutOfMemory); return -1; }
@@ -4899,6 +4926,9 @@ static void m9_poll_wake (m9_task *t, int why)
 
 #define M9_POLL_BATCH 256
 
+#ifdef __wasm__
+static void *m9_poller (void *p) { return p; }   /* never started: no threads */
+#else
 static void *m9_poller (void *p)
 {
   (void) p;
@@ -4950,6 +4980,7 @@ static void *m9_poller (void *p)
   }
   return NULL;
 }
+#endif
 
 static void m9_poll_init (void)
 {
@@ -4987,6 +5018,9 @@ M9_TLSFN static int m9_task_park_poll (int fd, int write, int64_t at)
 {
   m9_carrier *c = m9_car;
   m9_task *t;
+#ifdef __wasm__
+  return -1;                     /* no poller: the caller waits as a thread would */
+#endif
   pthread_once (&m9_poll_once, m9_poll_init);
   if (c == NULL || m9_pollfd < 0) return -1;
   t = c->cur;
@@ -5571,7 +5605,11 @@ void m9_meminfo (void *buf)
     }
     fclose (f);
   }
+#ifdef __wasm__
+  (void) ru;                     /* no high water is kept there: 0, not known */
+#else
   if (o[1] == 0 && getrusage (RUSAGE_SELF, &ru) == 0) o[1] = (int64_t) ru.ru_maxrss * 1024;
+#endif
   f = fopen ("/proc/meminfo", "r");
   if (f != NULL) {
     while (fgets (line, sizeof line, f) != NULL) {
@@ -5581,6 +5619,7 @@ void m9_meminfo (void *buf)
     }
     fclose (f);
   }
+#ifndef __wasm__                /* nobody to ask there: 0, not known */
   if (o[2] == 0) {
     struct sysinfo si;
     if (sysinfo (&si) == 0) {
@@ -5588,6 +5627,7 @@ void m9_meminfo (void *buf)
       o[3] = (int64_t) si.freeram * si.mem_unit;
     }
   }
+#endif
 #endif
 }
 
@@ -6149,6 +6189,20 @@ fail:
   return -1;
 }
 
+#elif defined (__wasm__)
+
+/* A WebAssembly program starts no other: every run fails, and
+   System.Exec raises that as Io.IOError. */
+int m9_exec (const void *argblock, int nargs,
+             const void *input, int64_t inlen,
+             const void *envblock, int envn,
+             int64_t limit_ms)
+{
+  (void) argblock; (void) nargs; (void) input; (void) inlen;
+  (void) envblock; (void) envn; (void) limit_ms;
+  return -1;
+}
+
 #else  /* POSIX */
 
 extern char **environ;
@@ -6437,6 +6491,9 @@ int m9_become (const void *prog, const void *argblock, int nargs)
   CloseHandle (pi.hProcess);
   ExitProcess (code);
   return -1;
+#elif defined (__wasm__)
+  (void) prog; (void) p; (void) k; (void) nargs;
+  return -1;                     /* no other program to become */
 #else
   char **argv = calloc ((size_t) nargs + 1, sizeof (char *));
   if (argv == NULL) return -1;
@@ -6457,6 +6514,8 @@ int64_t m9_pid (void)
 {
 #ifdef _WIN32
   return (int64_t) GetCurrentProcessId ();
+#elif defined (__wasm__)
+  return 1;                      /* the only process there is */
 #else
   return (int64_t) getpid ();
 #endif

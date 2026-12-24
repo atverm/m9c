@@ -29,11 +29,14 @@
 #define _FORTIFY_SOURCE 0
 #endif
 
+#ifdef __wasm__
+#include "m9wasm.h"             /* first: it says which emulations wasi-libc turns on */
+#endif
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <string.h>
-#ifndef _WIN32
+#if !defined (_WIN32) && !defined (__wasm__)
 #include <pthread.h>
 #endif
 #include <stdlib.h>
