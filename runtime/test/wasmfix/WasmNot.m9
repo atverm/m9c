@@ -1,0 +1,39 @@
+MODULE WasmNot ;
+
+(* What a WebAssembly program cannot have is refused, not ignored.  A
+   THREAD raises OutOfMemory and says why on stderr; a run of another
+   program is Io.IOError.                                            *)
+
+IMPORT Io ;
+IMPORT System ;
+
+TYPE
+  Job = RECORD n : I64 END [SHARABLE] ;
+
+PROCEDURE Work (VAR j: PTR Job) =
+BEGIN
+  j.n := 1
+END Work ;
+
+VAR
+  pool : POOL ;
+  j : PTR Job ;
+  none : SLICE OF STR ;
+  r : System.Result ;
+
+BEGIN
+  BEGIN
+    j := NEW (HEAP, Job) ;
+    THREAD (Work, j) ;
+    Io.WriteLine ('a THREAD started')
+  EXCEPT
+  | OutOfMemory : Io.WriteLine ('THREAD: OutOfMemory')
+  END ;
+  BEGIN
+    r := System.Exec (pool, 'true', none, '', none) ;
+    Io.WriteLine ('a program ran')
+  EXCEPT
+  | Io.IOError (p) : Io.WriteLine ('Exec: IOError')
+  | ValueRange : Io.WriteLine ('Exec: ValueRange')
+  END
+END WasmNot.

@@ -1,0 +1,67 @@
+MODULE WasmSame ;
+
+(* What a WebAssembly program must do exactly as a native one does:
+   numbers to text and back, text that is not ASCII, storage past one
+   pool block, a monitor, and each failure the checks raise.  wasm.sh
+   runs it both ways and compares the two outputs byte for byte.     *)
+
+IMPORT Io ;
+IMPORT Fmt ;
+IMPORT Text ;
+IMPORT Stats ;
+
+TYPE
+  Tally = MONITOR RECORD n : I64 END ;
+
+PROCEDURE Add (VAR t: Tally ; k: I64) : I64 =
+BEGIN
+  t.n := t.n + k ;
+  RETURN t.n
+END Add ;
+
+PROCEDURE Big () : I64 =
+VAR
+  scratch : POOL ;
+  xs : SLICE OF I64 ;
+  i, sum : I64 ;
+BEGIN
+  xs := NEW (scratch, I64, 300000) ;
+  FOR i := 0 TO LEN (xs) - 1 DO xs[i] := i END ;
+  sum := 0 ;
+  FOR i := 0 TO LEN (xs) - 1 DO sum := sum + xs[i] END ;
+  RETURN sum
+END Big ;
+
+PROCEDURE Fail (k: I64) : STR =
+VAR
+  a : ARRAY 4 OF I64 ;
+  m : I64 ;
+BEGIN
+  m := MAX (I64) ;
+  IF k = 0 THEN a[k + 4] := 1
+  ELSIF k = 1 THEN m := m + k
+  ELSE m := Io.ParseI64 ('twelve')
+  END ;
+  RETURN 'nothing was raised'
+EXCEPT
+| IndexError : RETURN 'IndexError'
+| Overflow : RETURN 'Overflow'
+| ValueRange : RETURN 'ValueRange'
+END Fail ;
+
+VAR
+  t : Tally ;
+  xs : ARRAY 4 OF F64 ;
+  i : I64 ;
+
+BEGIN
+  xs[0] := 394.98 ; xs[1] := 403.89 ; xs[2] := 0.0 / 0.0 ; xs[3] := 404.61 ;
+  Io.WriteLine ('mean ' + Fmt.Fixed (Stats.Mean (xs), 3) + ' std ' + Fmt.Short (Stats.Std (xs))) ;
+  Io.WriteLine (Fmt.Short (Fmt.ParseF64 ('0.1') + 0.2) + ' ' + Fmt.Short (1.0E300 * 1.0E10)) ;
+  Io.WriteLine (Text.Upper ('co₂ é ångström')) ;
+  Io.WriteLine (Fmt.I64Str (Big ()) + ' ' + Fmt.I64Str (Add (t, 2)) + ' ' + Fmt.I64Str (Add (t, 40))) ;
+  FOR i := 0 TO 2 DO Io.WriteLine (Fail (i)) END
+EXCEPT
+| ValueRange : Io.WriteLine ('ValueRange, unexpected') ; Io.Halt (1)
+| Stats.TooFew (got, need) : Io.WriteLine ('TooFew, unexpected') ; Io.Halt (1)
+END WasmSame.

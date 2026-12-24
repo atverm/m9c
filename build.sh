@@ -215,7 +215,7 @@ install -m 644 runtime/m9rt.h    "$DESTDIR/usr/include/m9/m9rt.h"
 # in include/m9.  There they would win over the archive, and every
 # flagless link would compile them.
 install -d "$DESTDIR/usr/share/m9/runtime"
-for f in m9rt.h m9rt.c m9powfive.h m9powten.h tcpshim.c fmtshim.c tlsshim.c m9session.c pgshim.c sha256shim.c; do
+for f in m9rt.h m9wasm.h m9rt.c m9powfive.h m9powten.h tcpshim.c fmtshim.c tlsshim.c m9session.c pgshim.c sha256shim.c; do
   install -m 644 "runtime/$f" "$DESTDIR/usr/share/m9/runtime/$f"
 done
 

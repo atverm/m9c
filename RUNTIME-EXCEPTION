@@ -4,7 +4,7 @@ This file grants an additional permission under section 7 of the
 GNU General Public License, version 3. It applies to the Runtime
 Library of Modula-9, which consists of:
 
-  - the C runtime, runtime/m9rt.c and runtime/m9rt.h, the tables
+  - the C runtime, runtime/m9rt.c, runtime/m9rt.h and runtime/m9wasm.h, the tables
     runtime/m9powfive.h and runtime/m9powten.h, and the C files beside them in runtime/:
     fmtshim.c, hashshim.c, m9session.c, pgshim.c, sha256shim.c,
     tcpshim.c and tlsshim.c;

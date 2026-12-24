@@ -1,8 +1,8 @@
 # M9 Studio: a visual form designer for native and web apps
 
-Plan, 2026-12-24. Nothing here is built. "Measured" marks what was
-tried that day against this tree; everything else is a proposal.
-"M9 Studio" is a working name.
+Plan, 2026-12-24. **Stage 0 is built** (see Stages); the designer is
+not. "Measured" marks what was tried against this tree; everything else
+is a proposal. "M9 Studio" is a working name.
 
 ## The aim
 
@@ -114,11 +114,11 @@ the same `Dispatch`.
 matched native. Size: 40 KB, 16 KB gzipped. The generated C needed no
 change.
 
-`m9rt.c` did. It fails to compile for WASM in five areas: starting
-processes, signals, task switching, file locks and syslog. The test
-stubbed these in a scratch copy. The real work is a `__wasm__` path in
-the runtime, as Windows and macOS have. Not yet tried: a real browser,
-DOM events, or raising an exception across the boundary.
+`m9rt.c` did, in five areas: starting processes, signals, task
+switching, file locks and syslog. It now has a `__wasm__` branch, most
+of it in `runtime/m9wasm.h`. A `THREAD`, a `TASK` or an `Exec` fails
+with the exception a program already handles, and says why.
+`runtime/test/wasm.sh` is the gate.
 
 The browser build needs clang and wasi-libc. Native keeps needing gcc
 only, plus the prebuilt LCL library.
@@ -171,11 +171,19 @@ Each stage ends in something that runs and a gate in `runtime/test/`.
 | 4 | **Data.** SQLite, data controls, the web service | one master-detail program runs native and in the browser |
 | 5 | **Release.** Packages, a tutorial chapter, "M9 for Lazarus users" | someone who uses Lazarus builds the tutorial program without help |
 
-**Stage 0 is the test of the plan.** It takes on the two real unknowns,
-the LCL library and DOM events into WASM, before any designer exists.
-If the LCL library proves unworkable, extend `gui.c` over libui-ng
-instead. That loses free positioning and several controls, so stage 3
-would have to be reconsidered.
+**Stage 0 is done** (2026-12-24, Linux only), in the M9 Studio
+repository. `GuiMean` and a second program of hard cases take the same
+mouse and keyboard steps in a GTK window and in Chromium, and print the
+same bytes. Both unknowns held: the LCL works behind a C interface, and
+DOM events reach M9 handlers. What it taught:
+
+- **`Run` cannot return in a page.** The end of a module body frees the
+  storage its handlers still read. So `Run` unwinds out of the program
+  and leaves its frame alive.
+- **A handler that fails costs one event, not the program**, on both
+  sides. The failure is reported by name.
+- **Size.** `GuiMean` is 126 KB of WebAssembly. On the desktop the LCL
+  library is 4 MB beside the program.
 
 ## Risks
 
@@ -189,7 +197,10 @@ would have to be reconsidered.
   `m9edit` does: it listens on loopback only, and needs a per-session
   token so that other web pages cannot drive it.
 
-## Decisions for the author
+## Decisions
+
+The author agreed to all three recommendations on 2026-12-24: the LCL,
+WASM, and a repository of its own.
 
 1. **Native controls: the LCL (recommended) or libui-ng?** The LCL is
    what convinces Lazarus users, but brings Free Pascal back as a tool

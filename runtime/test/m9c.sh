@@ -1345,7 +1345,7 @@ cp "$SRC/Hello.m9" w2/
 rm -rf zip w3 && mkdir -p zip/bin zip/lib/m9 zip/runtime w3
 cp "$M9C" zip/bin/m9c
 cp "$SRC/DynStr.m9" "$SRC/Io.m9" zip/lib/m9/
-cp "$RT/m9rt.h" "$RT/m9rt.c" "$RT/m9powfive.h" "$RT/m9powten.h" "$RT/tcpshim.c" "$RT/fmtshim.c" zip/runtime/
+cp "$RT/m9rt.h" "$RT/m9wasm.h" "$RT/m9rt.c" "$RT/m9powfive.h" "$RT/m9powten.h" "$RT/tcpshim.c" "$RT/fmtshim.c" zip/runtime/
 cp "$SRC/Hello.m9" w3/
 ( cd w3 &&
   env -u M9LIBRARY -u M9RUNTIME ../zip/bin/m9c --make -v -o hello Hello.m9 >r.txt 2>&1 ||
@@ -1378,7 +1378,7 @@ rm -rf w4 && mkdir -p w4 && cp "$SRC/Hello.m9" w4/
 grep -q "needs the runtime sources" w4/c0.txt ||
   { echo "FAIL: --cell without runtime sources did not say why:"; cat w4/c0.txt; exit 1; }
 mkdir -p inst/usr/share/m9/runtime
-cp "$RT/m9rt.h" "$RT/m9rt.c" "$RT/m9powfive.h" "$RT/m9powten.h" "$RT/tcpshim.c" "$RT/fmtshim.c" "$RT/tlsshim.c" \
+cp "$RT/m9rt.h" "$RT/m9wasm.h" "$RT/m9rt.c" "$RT/m9powfive.h" "$RT/m9powten.h" "$RT/tcpshim.c" "$RT/fmtshim.c" "$RT/tlsshim.c" \
    "$RT/m9session.c" inst/usr/share/m9/runtime/
 ( cd w4 &&
   env -u M9LIBRARY -u M9RUNTIME M9CACHE="$PWD/cache" \
