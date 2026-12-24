@@ -1,7 +1,7 @@
 # M9 Studio: a visual form designer for native and web apps
 
-Plan, 2026-12-24. **Stages 0 and 1 are built** (see Stages); the designer is
-not. "Measured" marks what was tried against this tree; everything else
+Plan, 2026-12-24. **Stages 0 to 2 are built** (see Stages); the rest
+is not. "Measured" marks what was tried against this tree; everything else
 is a proposal. "M9 Studio" is a working name.
 
 ## The aim
@@ -200,6 +200,23 @@ while clicking and compares the output. What it taught:
 - **Not covered yet:** `AutoSize`, `AnchorSide`, `ChildSizing`, and
   `Anchors` on an aligned control. The `.lfm` import of stage 3 meets
   all four.
+
+**Stage 2 is done** (2026-12-24, Linux and Chromium only). The gate draws
+a form with the mouse, writes a handler with a mistake in it, goes to
+the line m9c names, mends it, and runs the form in the browser and on
+the desktop. What it taught:
+
+- **An edit is a function of the text.** The page sends the form's text
+  and one edit, and gets the new text and every rectangle. The designer
+  keeps no state, undo is a list of texts, and all of it is tested
+  without a browser.
+- **The form being designed is the real one.** Its controls are made by
+  the function and the style sheet the program's page uses. The gate
+  compares place, size and font with the running page: equal.
+- **Byte for byte needed care in the page.** A browser's text field drops
+  the line ends of Windows. The designer puts them back.
+- **Left out:** choosing several controls at once, and more than one form
+  in a program.
 
 ## Risks
 
