@@ -243,6 +243,16 @@ What it taught:
 - **Answers that come late find faults.** The designer's test now delays
   every answer, and so found an edit that was lost.
 
+**Programs of several forms** (2026-12-24) came after the stages. A
+`.project` file names the forms, `Show`, `ShowModal` and `ModalResult`
+work as in Lazarus, except that `ShowModal` does not wait and the answer
+comes in `OnReturn`, and the designer edits the forms of a project side
+by side. The same steps print the same lines on Linux, in Chromium and
+under Wine. Windows itself and macOS have not been tried with it.
+
+Next is an IDE for M9 made with the Studio: its plan is
+`docs/ide-plan.md` in `m9studio`.
+
 ## Risks
 
 - **Size.** About 30 controls on two backends is most of the work. A
