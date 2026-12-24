@@ -218,11 +218,12 @@ the desktop. What it taught:
 - **Left out:** choosing several controls at once, and more than one form
   in a program.
 
-**Stage 3 is done but for Windows itself** (2026-12-24). 32 kinds of
+**Stage 3 is done** (2026-12-24). 32 kinds of
 control work on both sides. All 885 `.lfm` files of Lazarus 3.0 import:
 of their 131,978 properties 71% are brought over, 12% say nothing here,
 and 18% are lost, each listed with the reason. Programs for Windows are
-built on Linux and pass under Wine; **nothing has run on Windows itself.**
+built on Linux, and pass under Wine and on Windows Server 2025 with every
+step of the test, dialogs included.
 On macOS 15 (Apple silicon) the form with one of every control builds
 with the LCL's Cocoa interface, reads back every property as on Linux,
 and hears its timer, a click and typing. The longer list of mouse and
