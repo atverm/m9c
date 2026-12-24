@@ -218,6 +218,23 @@ the desktop. What it taught:
 - **Left out:** choosing several controls at once, and more than one form
   in a program.
 
+**Stage 3 is done but for its last clause** (2026-12-24). 32 kinds of
+control work on both sides. All 885 `.lfm` files of Lazarus 3.0 import:
+of their 131,978 properties 71% are brought over, 12% say nothing here,
+and 18% are lost, each listed with the reason. Programs for Windows are
+built on Linux and pass under Wine. **Nothing has run on Windows itself,
+and nothing has been built for macOS.** What it taught:
+
+- **A second reader is worth its price.** The report is held to the file
+  by a parser in another language that shares no code with the importer.
+- **`m9c --check` looks at one module.** A program that checks says
+  nothing about the modules it imports; each has to be checked itself.
+- **Free Pascal 3.2.2 loses registers on Windows.** It saves 16 bytes of
+  `xmm6` and up and sets 8 aside. A string in the caller vanished. Calls
+  into the library now go through a layer in C that keeps them.
+- **Answers that come late find faults.** The designer's test now delays
+  every answer, and so found an edit that was lost.
+
 ## Risks
 
 - **Size.** About 30 controls on two backends is most of the work. A
