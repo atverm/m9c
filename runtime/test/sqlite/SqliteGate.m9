@@ -1,0 +1,94 @@
+MODULE SqliteGate ;
+
+(* SqliteGate is the M9 half of runtime/test/sqlite.sh.
+     SqliteGate read FILE    prints every cell of table t, by rowid, as
+                             `row col kind text', the text JSON-quoted
+     SqliteGate write FILE   makes table w with parameters and prints
+                             what Exec and LastId answered, then the
+                             codes of three statements that must fail
+   Python's sqlite3 is the judge of both (sqlite.py). *)
+
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Json ;
+IMPORT Sqlite ;
+IMPORT System ;
+IMPORT Text ;
+
+CONST
+  KindNames = ['null', 'integer', 'real', 'text', 'blob'] ;
+
+PROCEDURE Read (RO path: STR) RAISES Sqlite.SqliteError, ValueRange, IndexError =
+VAR
+  pool : POOL ;
+  d : PTR Sqlite.Db IN pool ;
+  r : PTR Sqlite.Result IN pool ;
+  i, j : I64 ;
+BEGIN
+  d := Sqlite.Open (pool, path, Sqlite.How.ReadOnly) ;
+  r := Sqlite.Query (pool, d, 'SELECT * FROM t ORDER BY rowid', NEW (pool, STR, 0)) ;
+  FOR j := 0 TO Sqlite.Cols (r) - 1 DO Io.WriteLine ('name ' + Fmt.I64Str (j) + ' ' + Sqlite.Name (r, j)) END ;
+  FOR i := 0 TO Sqlite.Rows (r) - 1 DO
+    FOR j := 0 TO Sqlite.Cols (r) - 1 DO
+      Io.WriteLine ($'${i} ${j} ' + KindNames[ORD (Sqlite.CellKind (r, i, j))] + ' ' + Json.Quote (Sqlite.Cell (r, i, j)))
+    END
+  END ;
+  Sqlite.Close (d)
+END Read ;
+
+PROCEDURE Refused (d: PTR Sqlite.Db ; RO sql: STR ; RO params: SLICE OF STR) RAISES ValueRange, IndexError =
+VAR
+  n : I64 ;
+BEGIN
+  n := Sqlite.Exec (d, sql, params) ;
+  Io.WriteLine ('refused none ' + sql)
+EXCEPT
+| Sqlite.SqliteError (code, msg) : Io.WriteLine ('refused ' + Fmt.I64Str (code) + ' ' + sql)
+END Refused ;
+
+PROCEDURE Write (RO path: STR) RAISES Sqlite.SqliteError, ValueRange, IndexError =
+VAR
+  pool : POOL ;
+  d : PTR Sqlite.Db IN pool ;
+  long, quoted : STR ;
+  i, n : I64 ;
+BEGIN
+  d := Sqlite.Open (pool, path, Sqlite.How.Make) ;
+  Sqlite.Script (d, 'CREATE TABLE w (k INTEGER PRIMARY KEY, i INTEGER, r REAL, s TEXT NOT NULL, u UNIQUE) ;'
+                    + ' CREATE TABLE note (x)') ;
+  quoted := "it's CO₂ \ " + '"q"' ;
+  long := '' ;
+  FOR i := 1 TO 5000 DO long := long + 'αβγ ' + Fmt.I64Str (i) + 0AC END ;
+  Sqlite.Begin (d) ;
+  n := Sqlite.Exec (d, 'INSERT INTO w (i, r, s, u) VALUES (?, ?, ?, ?)', ['42', '2.5', quoted, 'a']) ;
+  Io.WriteLine ('exec ' + Fmt.I64Str (n) + ' last ' + Fmt.I64Str (Sqlite.LastId (d))) ;
+  n := Sqlite.Exec (d, 'INSERT INTO w (i, r, s, u) VALUES (?1, ?2, ?3, ?4)', ['abc', '-0.1', '', Sqlite.NullParam]) ;
+  Io.WriteLine ('exec ' + Fmt.I64Str (n) + ' last ' + Fmt.I64Str (Sqlite.LastId (d))) ;
+  n := Sqlite.Exec (d, 'INSERT INTO w (i, r, s, u) VALUES (:i, :r, :s, :u)', ['-9223372036854775808', '1e300', long, 'b']) ;
+  Io.WriteLine ('exec ' + Fmt.I64Str (n) + ' last ' + Fmt.I64Str (Sqlite.LastId (d))) ;
+  Sqlite.Commit (d) ;
+  n := Sqlite.Exec (d, 'UPDATE w SET r = r * 2 WHERE k >= ?', ['2']) ;
+  Io.WriteLine ('updated ' + Fmt.I64Str (n)) ;
+  Sqlite.Begin (d) ;
+  n := Sqlite.Exec (d, 'INSERT INTO note VALUES (?)', ['rolled back']) ;
+  Sqlite.Rollback (d) ;
+  Refused (d, 'INSERT INTO w (s, u) VALUES (?, ?)', ['dup', 'a']) ;
+  Refused (d, 'INSERT INTO w (s) VALUES (?)', [Sqlite.NullParam]) ;
+  Refused (d, 'SELEC 1', NEW (pool, STR, 0)) ;
+  Refused (d, 'INSERT INTO w (s) VALUES (?)', ['one', 'two']) ;
+  Sqlite.Close (d) ;
+  Refused (d, 'SELECT 1', NEW (pool, STR, 0))
+END Write ;
+
+VAR
+  pool : POOL ;
+  args : SLICE OF STR ;
+BEGIN
+  args := System.Args (pool) ;
+  IF LEN (args) # 2 THEN Io.ErrLine ('usage: SqliteGate read|write FILE') ; Io.Halt (2) END ;
+  IF Text.Eq (args[0], 'read') THEN Read (args[1]) ELSE Write (args[1]) END
+EXCEPT
+| Sqlite.SqliteError (code, msg) : Io.ErrLine ('SqliteGate: ' + Fmt.I64Str (code) + ' ' + msg) ; Io.Halt (1)
+| ValueRange : Io.ErrLine ('SqliteGate: ValueRange') ; Io.Halt (1)
+| IndexError : Io.ErrLine ('SqliteGate: IndexError') ; Io.Halt (1)
+END SqliteGate.

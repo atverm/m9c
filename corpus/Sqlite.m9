@@ -1,0 +1,449 @@
+(* SPDX-License-Identifier: GPL-3.0-or-later WITH Classpath-exception-2.0 *)
+DEFINITION MODULE Sqlite ;
+
+(* Sqlite reads and writes SQLite databases through SQLite's own
+   library: it opens a file, runs statements with parameters, and reads
+   the answer as text cells or as numbers.  Its shape is Pg's, so a
+   program, and M9 Studio's data controls, can take one or the other.
+
+   TEXT FIRST, as Pg.  Every parameter goes out as text, and SQLite's
+   column affinity makes a number of it where the column is INTEGER or
+   REAL; NullParam is SQL NULL.  Every cell comes back as text: an
+   integer as Fmt.I64Str writes it, a real in the shortest form that
+   reads back to the same F64 (Fmt.Short, not SQLite's own fifteen
+   digits, which lose the last ones), text as it is.  Kind says what
+   SQLite holds in a cell.
+
+   THREADS.  One Db must not be used by two threads at once; two Dbs
+   on one file may, and wait up to 5 seconds for each other's locks.
+
+   LINKING.  The foreign unit links runtime/sqliteshim.c, for the two
+   calls that answer through a pointer to a pointer, and `sqlite3':
+   the system's library on Linux (libsqlite3-dev) and macOS.  M9
+   Studio puts its own build of SQLite's single source first, so that
+   its programs carry the same SQLite everywhere.
+
+   The oracle of runtime/test/sqlite.sh is Python's sqlite3 module:
+   what Python writes, Sqlite reads, and the other way. *)
+
+TYPE
+  Db ;                            (* one open database; lives in a POOL *)
+  Result ;                        (* one statement's rows, as text *)
+
+  How = (Make, Existing, ReadOnly) ;
+    (* Open makes the file when it is not there, wants it there, or
+       only reads it.  ':memory:' is a database in memory. *)
+
+  Kind = (Null, Integer, Real, Text, Blob) ;
+    (* what SQLite holds in a cell: its storage class *)
+
+EXCEPTION
+  SqliteError (code: I64 ; RO msg: STR) ;
+    (* SqliteError carries SQLite's own code (19 a constraint, 1 an
+       error in the SQL, 14 a file that cannot be opened) and its own
+       words. *)
+
+CONST
+  MaxParams = 999 ;
+  NullParam = '' + 1C ;
+    (* A parameter that is this one character is bound as SQL NULL. *)
+
+PROCEDURE Open (VAR pool: POOL ; RO path: STR ; how: How) : PTR Db IN pool
+  RAISES SqliteError, ValueRange ;
+PROCEDURE Close (VAR d: PTR Db) ;
+  (* Close ends the use of the file.  A Db that is closed raises
+     SqliteError on any statement. *)
+
+PROCEDURE Query (VAR pool: POOL ; d: PTR Db ; RO sql: STR ;
+                 RO params: SLICE OF STR) : PTR Result IN pool
+  RAISES SqliteError, ValueRange, IndexError ;
+  (* Query runs one statement, `?' or `?1'..`?n' or `:name' bound to
+     params in their order, and copies every row into pool.
+       params -- as many as the statement has, or it is refused (code
+                 25); at most MaxParams.                            *)
+PROCEDURE Exec (d: PTR Db ; RO sql: STR ; RO params: SLICE OF STR) : I64
+  RAISES SqliteError, ValueRange, IndexError ;
+  (* Exec runs one statement and answers how many rows it changed:
+     INSERT, UPDATE, DELETE; 0 for one that changes none. *)
+PROCEDURE LastId (d: PTR Db) : I64 ;
+  (* LastId is the rowid of the last row an INSERT on this Db made. *)
+PROCEDURE Script (d: PTR Db ; RO sql: STR) RAISES SqliteError, ValueRange ;
+  (* Script runs several statements separated by semicolons, without
+     parameters: a schema, a fixture.  It stops at the first that
+     fails. *)
+PROCEDURE Begin (d: PTR Db) RAISES SqliteError, ValueRange ;
+PROCEDURE Commit (d: PTR Db) RAISES SqliteError, ValueRange ;
+PROCEDURE Rollback (d: PTR Db) RAISES SqliteError, ValueRange ;
+
+PROCEDURE Rows (r: PTR Result) : I64 ;
+PROCEDURE Cols (r: PTR Result) : I64 ;
+PROCEDURE Cell (r: PTR Result ; row, col: I64) : STR RAISES IndexError ;
+  (* Cell is the text of a cell, '' for NULL; a blob's octets read as
+     UTF-8, or one character each when they are not. *)
+PROCEDURE CellKind (r: PTR Result ; row, col: I64) : Kind RAISES IndexError ;
+PROCEDURE IsNull (r: PTR Result ; row, col: I64) : BOOL RAISES IndexError ;
+PROCEDURE Name (r: PTR Result ; col: I64) : STR RAISES IndexError ;
+  (* Name is the column's name as the SELECT gave it. *)
+PROCEDURE Column (r: PTR Result ; RO name: STR) : I64 ;
+  (* Column is the first column called name, or -1. *)
+PROCEDURE I64Cell (r: PTR Result ; row, col: I64) : I64 RAISES IndexError, ValueRange ;
+PROCEDURE F64Cell (r: PTR Result ; row, col: I64) : F64 RAISES IndexError, ValueRange ;
+  (* These read a number, an integer for I64Cell; NULL and text that is
+     no number raise ValueRange. *)
+
+END Sqlite.
+
+
+UNSAFE DEFINITION MODULE FOR "C" csqlite LINK "sqliteshim.c", "sqlite3" ;
+
+(* SQLite's calls, as its header declares them; the shim's three.  An
+   sqlite3_int64 is a C.SSizeT: 64 bits on the 64-bit systems M9 Studio
+   builds for.  One handle is used by one thread at a time (Sqlite's
+   THREADS), so every call is [REENTRANT]. *)
+
+PROCEDURE OpenDb = "m9_sqlite_open" (path: C.ConstPtr ; how: C.Int ; rc: C.MutPtr) : C.MutPtr  [REENTRANT] ;
+PROCEDURE Prepare = "m9_sqlite_prepare" (db: C.MutPtr ; sql: C.ConstPtr ; block: C.ConstPtr ; n: C.Int ; rc: C.MutPtr)
+  : C.MutPtr  [REENTRANT] ;
+PROCEDURE RunScript = "m9_sqlite_script" (db: C.MutPtr ; sql: C.ConstPtr) : C.Int  [REENTRANT] ;
+PROCEDURE CloseDb = "sqlite3_close_v2" (db: C.MutPtr) : C.Int  [REENTRANT] ;
+PROCEDURE ErrMsg = "sqlite3_errmsg" (db: C.MutPtr) : C.ConstPtr  [REENTRANT] ;
+PROCEDURE ErrStr = "sqlite3_errstr" (rc: C.Int) : C.ConstPtr  [REENTRANT] ;
+PROCEDURE Step = "sqlite3_step" (stmt: C.MutPtr) : C.Int  [REENTRANT] ;
+PROCEDURE Finalize = "sqlite3_finalize" (stmt: C.MutPtr) : C.Int  [REENTRANT] ;
+PROCEDURE ColumnCount = "sqlite3_column_count" (stmt: C.MutPtr) : C.Int  [REENTRANT] ;
+PROCEDURE ColumnType = "sqlite3_column_type" (stmt: C.MutPtr ; i: C.Int) : C.Int  [REENTRANT] ;
+PROCEDURE ColumnInt = "sqlite3_column_int64" (stmt: C.MutPtr ; i: C.Int) : C.SSizeT  [REENTRANT] ;
+PROCEDURE ColumnDouble = "sqlite3_column_double" (stmt: C.MutPtr ; i: C.Int) : C.Double  [REENTRANT] ;
+PROCEDURE ColumnText = "sqlite3_column_text" (stmt: C.MutPtr ; i: C.Int) : C.ConstPtr  [REENTRANT] ;
+PROCEDURE ColumnBlob = "sqlite3_column_blob" (stmt: C.MutPtr ; i: C.Int) : C.ConstPtr  [REENTRANT] ;
+PROCEDURE ColumnBytes = "sqlite3_column_bytes" (stmt: C.MutPtr ; i: C.Int) : C.Int  [REENTRANT] ;
+PROCEDURE ColumnName = "sqlite3_column_name" (stmt: C.MutPtr ; i: C.Int) : C.ConstPtr  [REENTRANT] ;
+PROCEDURE Changes = "sqlite3_changes" (db: C.MutPtr) : C.Int  [REENTRANT] ;
+PROCEDURE LastRow = "sqlite3_last_insert_rowid" (db: C.MutPtr) : C.SSizeT  [REENTRANT] ;
+PROCEDURE CLen = "m9_cstrlen" (s: C.ConstPtr) : C.SSizeT  [REENTRANT] ;
+PROCEDURE CCopy = "memcpy" (d: C.MutPtr ; s: C.ConstPtr ; n: C.SizeT) : C.MutPtr  [REENTRANT] ;
+
+END csqlite.
+
+
+UNSAFE IMPLEMENTATION MODULE Sqlite ;
+
+(* Sqlite is UNSAFE for one reason: ADR at the C boundary. *)
+
+IMPORT DynStr ;
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Text ;
+FROM csqlite IMPORT OpenDb, Prepare, RunScript, CloseDb, ErrMsg, ErrStr, Step, Finalize, ColumnCount,
+                    ColumnType, ColumnInt, ColumnDouble, ColumnText, ColumnBlob, ColumnBytes, ColumnName,
+                    Changes, LastRow, CLen, CCopy ;
+
+CONST
+  Nowhere = 0 ;
+  Ok = 0 ;
+  RowReady = 100 ;                (* SQLITE_ROW *)
+  Done = 101 ;                    (* SQLITE_DONE *)
+
+TYPE
+  Db = RECORD
+    h : C.MutPtr ;
+    open : BOOL ;
+  END ;
+
+  Result = RECORD
+    rows, cols : I64 ;
+    cell : SLICE OF STR ;         (* row-major *)
+    kind : SLICE OF Kind ;
+    name : SLICE OF STR ;
+  END ;
+
+PROCEDURE IsNil (p: C.MutPtr) : BOOL =
+BEGIN
+  RETURN C.SSizeT (p) = C.SSizeT (Nowhere)
+END IsNil ;
+
+(* the text of s, NUL at its end, for C *)
+PROCEDURE CStr (VAR pool: POOL ; RO s: STR) : SLICE OF BYTE =
+VAR
+  u, b : SLICE OF BYTE ;
+  i : I64 ;
+BEGIN
+  u := OCTETS (s) ;
+  b := NEW (pool, BYTE, LEN (u) + 1) ;
+  FOR i := 0 TO LEN (u) - 1 DO b[i] := u[i] END ;
+  b[LEN (u)] := 0 ;
+  RETURN b
+END CStr ;
+
+(* n octets at p, as text *)
+PROCEDURE Octets (VAR pool: POOL ; p: C.ConstPtr ; n: I64) : STR RAISES ValueRange =
+VAR
+  b : SLICE OF BYTE ;
+  q : C.MutPtr ;
+BEGIN
+  IF n <= 0 OR C.SSizeT (p) = C.SSizeT (Nowhere) THEN RETURN '' END ;
+  b := NEW (pool, BYTE, n) ;
+  q := CCopy (ADR (b), p, C.SizeT (n)) ;
+  RETURN DynStr.Decoded (pool, b)
+END Octets ;
+
+PROCEDURE CText (VAR pool: POOL ; p: C.ConstPtr) : STR RAISES ValueRange =
+BEGIN
+  IF C.SSizeT (p) = C.SSizeT (Nowhere) THEN RETURN '' END ;
+  RETURN Octets (pool, p, I64 (CLen (p)))
+END CText ;
+
+(* the code a C call left in b, four octets, little-endian as every
+   system M9 Studio builds for *)
+PROCEDURE Code (RO b: SLICE OF BYTE) : I64 =
+BEGIN
+  RETURN I64 (b[0]) + 256 * I64 (b[1]) + 65536 * I64 (b[2]) + 16777216 * I64 (b[3])
+END Code ;
+
+PROCEDURE Fail (h: C.MutPtr ; code: I64) RAISES SqliteError =
+VAR
+  scratch : POOL ;
+  msg : STR ;
+BEGIN
+  IF code = 25 THEN msg := 'the statement has another number of parameters'
+  ELSIF IsNil (h) THEN msg := CText (scratch, ErrStr (C.Int (code)))
+  ELSE msg := CText (scratch, ErrMsg (h)) END ;
+  RAISE SqliteError (code, msg)
+EXCEPT
+| ValueRange : RAISE SqliteError (code, 'SQLite said no')
+END Fail ;
+
+PROCEDURE Open (VAR pool: POOL ; RO path: STR ; how: How) : PTR Db IN pool
+  RAISES SqliteError, ValueRange =
+VAR
+  scratch : POOL ;
+  pb, rc : SLICE OF BYTE ;
+  h : C.MutPtr ;
+  d : PTR Db IN pool ;
+  code : I64 ;
+BEGIN
+  pb := CStr (scratch, path) ;
+  rc := NEW (scratch, BYTE, 4) ;
+  h := OpenDb (ADR (pb), C.Int (ORD (how)), ADR (rc)) ;
+  code := Code (rc) ;
+  IF code # Ok THEN
+    IF NOT IsNil (h) THEN
+      BEGIN
+        Fail (h, code)
+      FINALLY
+        code := I64 (CloseDb (h))
+      END
+    END ;
+    Fail (h, code)
+  END ;
+  d := NEW (pool, Db) ;
+  d.h := h ;
+  d.open := TRUE ;
+  RETURN d
+END Open ;
+
+PROCEDURE Close (VAR d: PTR Db) =
+VAR
+  rc : I64 ;
+BEGIN
+  IF NOT d.open THEN RETURN END ;
+  rc := I64 (CloseDb (d.h)) ;
+  d.open := FALSE
+END Close ;
+
+PROCEDURE ParamBlock (VAR pool: POOL ; RO params: SLICE OF STR) : SLICE OF BYTE =
+VAR
+  u, blk : SLICE OF BYTE ;
+  i, j, total, pos : I64 ;
+BEGIN
+  total := 1 ;
+  FOR i := 0 TO LEN (params) - 1 DO total := total + LEN (OCTETS (params[i])) + 1 END ;
+  blk := NEW (pool, BYTE, total) ;
+  pos := 0 ;
+  FOR i := 0 TO LEN (params) - 1 DO
+    u := OCTETS (params[i]) ;
+    FOR j := 0 TO LEN (u) - 1 DO blk[pos] := u[j] ; pos := pos + 1 END ;
+    blk[pos] := 0 ;
+    pos := pos + 1
+  END ;
+  blk[pos] := 0 ;
+  RETURN blk
+END ParamBlock ;
+
+(* the prepared statement, its parameters bound *)
+PROCEDURE Statement (VAR scratch: POOL ; d: PTR Db ; RO sql: STR ; RO params: SLICE OF STR) : C.MutPtr
+  RAISES SqliteError, ValueRange =
+VAR
+  sb, blk, rc : SLICE OF BYTE ;
+  s : C.MutPtr ;
+BEGIN
+  IF NOT d.open THEN RAISE SqliteError (21, 'the database is closed') END ;
+  IF LEN (params) > MaxParams THEN RAISE SqliteError (25, 'too many parameters') END ;
+  sb := CStr (scratch, sql) ;
+  blk := ParamBlock (scratch, params) ;
+  rc := NEW (scratch, BYTE, 4) ;
+  s := Prepare (d.h, ADR (sb), ADR (blk), C.Int (LEN (params)), ADR (rc)) ;
+  IF IsNil (s) THEN Fail (d.h, Code (rc)) END ;
+  RETURN s
+END Statement ;
+
+(* a cell of the row s stands on, as text *)
+PROCEDURE Take (VAR pool: POOL ; s: C.MutPtr ; j: I64 ; VAR kind: Kind) : STR RAISES ValueRange =
+VAR
+  t : I64 ;
+BEGIN
+  t := I64 (ColumnType (s, C.Int (j))) ;
+  CASE t OF
+  | 1 : kind := Kind.Integer ; RETURN Fmt.I64Str (I64 (ColumnInt (s, C.Int (j))))
+  | 2 : kind := Kind.Real ; RETURN Fmt.Short (F64 (ColumnDouble (s, C.Int (j))))
+  | 3 : kind := Kind.Text ; RETURN Octets (pool, ColumnText (s, C.Int (j)), I64 (ColumnBytes (s, C.Int (j))))
+  | 4 : kind := Kind.Blob ; RETURN Octets (pool, ColumnBlob (s, C.Int (j)), I64 (ColumnBytes (s, C.Int (j))))
+  ELSE kind := Kind.Null ; RETURN ''
+  END
+END Take ;
+
+PROCEDURE Query (VAR pool: POOL ; d: PTR Db ; RO sql: STR ;
+                 RO params: SLICE OF STR) : PTR Result IN pool
+  RAISES SqliteError, ValueRange, IndexError =
+VAR
+  scratch : POOL ;
+  s : C.MutPtr ;
+  r : PTR Result IN pool ;
+  cells, more : SLICE OF STR ;
+  kinds, moreKinds : SLICE OF Kind ;
+  i, j, n, step, rc : I64 ;
+BEGIN
+  s := Statement (scratch, d, sql, params) ;
+  BEGIN
+    r := NEW (pool, Result) ;
+    r.cols := I64 (ColumnCount (s)) ;
+    r.name := NEW (pool, STR, r.cols + 1) ;
+    FOR j := 0 TO r.cols - 1 DO r.name[j] := CText (pool, ColumnName (s, C.Int (j))) END ;
+    cells := NEW (pool, STR, 16 * (r.cols + 1)) ;
+    kinds := NEW (pool, Kind, LEN (cells)) ;
+    n := 0 ;
+    r.rows := 0 ;
+    step := I64 (Step (s)) ;
+    WHILE step = RowReady DO
+      IF n + r.cols > LEN (cells) THEN
+        more := NEW (pool, STR, 2 * LEN (cells)) ;
+        moreKinds := NEW (pool, Kind, 2 * LEN (cells)) ;
+        FOR i := 0 TO n - 1 DO more[i] := cells[i] ; moreKinds[i] := kinds[i] END ;
+        cells := more ;
+        kinds := moreKinds
+      END ;
+      FOR j := 0 TO r.cols - 1 DO
+        cells[n] := Take (pool, s, j, kinds[n]) ;
+        n := n + 1
+      END ;
+      r.rows := r.rows + 1 ;
+      step := I64 (Step (s))
+    END ;
+    IF step # Done THEN Fail (d.h, step) END ;
+    r.cell := cells ;
+    r.kind := kinds
+  FINALLY
+    rc := I64 (Finalize (s))
+  END ;
+  RETURN r
+END Query ;
+
+PROCEDURE Exec (d: PTR Db ; RO sql: STR ; RO params: SLICE OF STR) : I64
+  RAISES SqliteError, ValueRange, IndexError =
+VAR
+  scratch : POOL ;
+  s : C.MutPtr ;
+  step, rc : I64 ;
+BEGIN
+  s := Statement (scratch, d, sql, params) ;
+  BEGIN
+    step := I64 (Step (s)) ;
+    WHILE step = RowReady DO step := I64 (Step (s)) END ;
+    IF step # Done THEN Fail (d.h, step) END
+  FINALLY
+    rc := I64 (Finalize (s))
+  END ;
+  RETURN I64 (Changes (d.h))
+END Exec ;
+
+PROCEDURE LastId (d: PTR Db) : I64 =
+BEGIN
+  IF NOT d.open THEN RETURN 0 END ;
+  RETURN I64 (LastRow (d.h))
+EXCEPT
+| ValueRange : RETURN 0
+END LastId ;
+
+PROCEDURE Script (d: PTR Db ; RO sql: STR) RAISES SqliteError, ValueRange =
+VAR
+  scratch : POOL ;
+  sb : SLICE OF BYTE ;
+  rc : I64 ;
+BEGIN
+  IF NOT d.open THEN RAISE SqliteError (21, 'the database is closed') END ;
+  sb := CStr (scratch, sql) ;
+  rc := I64 (RunScript (d.h, ADR (sb))) ;
+  IF rc # Ok THEN Fail (d.h, rc) END
+END Script ;
+
+PROCEDURE Begin (d: PTR Db) RAISES SqliteError, ValueRange = BEGIN Script (d, 'BEGIN') END Begin ;
+PROCEDURE Commit (d: PTR Db) RAISES SqliteError, ValueRange = BEGIN Script (d, 'COMMIT') END Commit ;
+PROCEDURE Rollback (d: PTR Db) RAISES SqliteError, ValueRange = BEGIN Script (d, 'ROLLBACK') END Rollback ;
+
+PROCEDURE Rows (r: PTR Result) : I64 = BEGIN RETURN r.rows END Rows ;
+PROCEDURE Cols (r: PTR Result) : I64 = BEGIN RETURN r.cols END Cols ;
+
+PROCEDURE At (r: PTR Result ; row, col: I64) : I64 RAISES IndexError =
+BEGIN
+  IF row < 0 OR row >= r.rows OR col < 0 OR col >= r.cols THEN RAISE IndexError END ;
+  RETURN row * r.cols + col
+END At ;
+
+PROCEDURE Cell (r: PTR Result ; row, col: I64) : STR RAISES IndexError =
+BEGIN
+  RETURN r.cell[At (r, row, col)]
+END Cell ;
+
+PROCEDURE CellKind (r: PTR Result ; row, col: I64) : Kind RAISES IndexError =
+BEGIN
+  RETURN r.kind[At (r, row, col)]
+END CellKind ;
+
+PROCEDURE IsNull (r: PTR Result ; row, col: I64) : BOOL RAISES IndexError =
+BEGIN
+  RETURN r.kind[At (r, row, col)] = Kind.Null
+END IsNull ;
+
+PROCEDURE Name (r: PTR Result ; col: I64) : STR RAISES IndexError =
+BEGIN
+  IF col < 0 OR col >= r.cols THEN RAISE IndexError END ;
+  RETURN r.name[col]
+END Name ;
+
+PROCEDURE Column (r: PTR Result ; RO name: STR) : I64 =
+VAR
+  j : I64 ;
+BEGIN
+  FOR j := 0 TO r.cols - 1 DO IF Text.Eq (r.name[j], name) THEN RETURN j END END ;
+  RETURN -1
+END Column ;
+
+PROCEDURE I64Cell (r: PTR Result ; row, col: I64) : I64 RAISES IndexError, ValueRange =
+VAR
+  k : I64 ;
+BEGIN
+  k := At (r, row, col) ;
+  IF r.kind[k] = Kind.Null THEN RAISE ValueRange END ;
+  RETURN Io.ParseI64 (r.cell[k])
+END I64Cell ;
+
+PROCEDURE F64Cell (r: PTR Result ; row, col: I64) : F64 RAISES IndexError, ValueRange =
+VAR
+  k : I64 ;
+BEGIN
+  k := At (r, row, col) ;
+  IF r.kind[k] = Kind.Null THEN RAISE ValueRange END ;
+  RETURN Fmt.ParseF64 (r.cell[k])
+END F64Cell ;
+
+END Sqlite.

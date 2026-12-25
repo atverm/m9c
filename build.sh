@@ -131,7 +131,7 @@ COMPILER="DynStr Io Lex M9f Ast Parse Print Text System Core Sem Gen Doc DynUtf 
 LIBRARY="DynStr Io Lex M9f Ast Parse Print Text Fmt Core Sem Gen ExplainTab Explain \
          Json JsonUtf Chars DynUtf Tsk Chan Jobs Sup Dict Faults Mat Math Bits Sort Seq Check Arrays Numeric NumpyExact Png Time Logger Syslog Http HttpServer OpenApi ApiSpec \
          Arrow Doc Review \
-         NetCDF Grib Csv Delim Zip Pg Sparql Llm Rdf Regex Xml Hash Smtp Tcp Rsa Map Geom GeoJson Proj Tiff Stats System Frame Parquet NbCells NbShow \
+         NetCDF Grib Csv Delim Zip Pg Sqlite Sparql Llm Rdf Regex Xml Hash Smtp Tcp Rsa Map Geom GeoJson Proj Tiff Stats System Frame Parquet NbCells NbShow \
          Plot ZarrStore Zarr Diag Lsp M9fmt M9elide"
 
 if [ -n "$INSTALL_ONLY" ]; then
@@ -215,7 +215,7 @@ install -m 644 runtime/m9rt.h    "$DESTDIR/usr/include/m9/m9rt.h"
 # in include/m9.  There they would win over the archive, and every
 # flagless link would compile them.
 install -d "$DESTDIR/usr/share/m9/runtime"
-for f in m9rt.h m9wasm.h m9rt.c m9powfive.h m9powten.h tcpshim.c fmtshim.c tlsshim.c m9session.c pgshim.c sha256shim.c; do
+for f in m9rt.h m9wasm.h m9rt.c m9powfive.h m9powten.h tcpshim.c fmtshim.c tlsshim.c m9session.c pgshim.c sqliteshim.c sha256shim.c; do
   install -m 644 "runtime/$f" "$DESTDIR/usr/share/m9/runtime/$f"
 done
 
