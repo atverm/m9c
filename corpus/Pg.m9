@@ -44,6 +44,10 @@ EXCEPTION
 
 CONST
   MaxParams = 64 ;                (* pgshim.c's pointer table *)
+  NullParam = '' + 1C ;
+    (* A parameter that is this one character is sent as SQL NULL, as
+       Sqlite's NullParam is bound: no text means it (2026-12-25, for M9
+       Studio's data controls). *)
   TimeoutGrace = 2000 ;           (* ms a silent server gets past SetTimeout's *)
 
 PROCEDURE Connect (VAR pool: POOL ; RO conninfo: STR) : PTR Conn IN pool

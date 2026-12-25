@@ -14,7 +14,8 @@
  * System.Exec uses for argv (m9_exec in runtime/m9rt.c).  This shim
  * rebuilds the pointer table on the stack.  Every parameter is passed
  * as text (no OIDs: the SQL casts, `$1::text[]`, `$2::timestamptz`),
- * and the result is asked for as text.
+ * and the result is asked for as text.  A parameter that is the one
+ * octet 0x01 alone is SQL NULL (Pg.NullParam, as Sqlite's).
  *
  * Only the prototypes this file needs are declared, by hand.  So no
  * libpq header is required at build time.  The link line names the
@@ -50,7 +51,7 @@ void *m9_pq_exec (void *conn, const void *sql, const void *block, int n)
 
   if (n < 0 || n > M9_PQ_MAX_PARAMS) return NULL;
   for (k = 0; k < n; k++) {
-    v[k] = p;
+    v[k] = (p[0] == 1 && p[1] == 0) ? NULL : p;      /* Pg.NullParam */
     p += strlen (p) + 1;
   }
   return PQexecParams ((PGconn *) conn, (const char *) sql, n,
@@ -147,7 +148,7 @@ void *m9_pq_exec_timed (void *conn, const void *sql, const void *block,
     sent = PQsendQuery (c, (const char *) sql);
   } else {
     for (k = 0; k < n; k++) {
-      v[k] = p;
+      v[k] = (p[0] == 1 && p[1] == 0) ? NULL : p;      /* Pg.NullParam */
       p += strlen (p) + 1;
     }
     sent = PQsendQueryParams (c, (const char *) sql, n, NULL,
