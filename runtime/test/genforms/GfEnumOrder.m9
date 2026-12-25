@@ -1,0 +1,30 @@
+MODULE GfEnumOrder ;
+
+(* WANT: later TRUE, earlier FALSE, same TRUE *)
+
+(* Two values of an enumeration compared by order, `<', `<=', `>', `>='
+   (2026-12-25, M9 Studio's Forms.IsData: `class >= Catalog.Class.
+   Connection').  The checker accepts it.  The generator writes the
+   comparison of the two values as it writes `=', on the structs C holds
+   an enumeration value in, and the C compiler refuses `>=' of two
+   structs ("invalid operands to binary expression").  The way round is
+   ORD on both sides, which builds and is what Forms.IsData does now. *)
+
+IMPORT Io ;
+
+TYPE
+  Colour = (Red, Green, Blue) ;
+
+PROCEDURE Says (b: BOOL) : STR =
+BEGIN
+  IF b THEN RETURN 'TRUE' END ;
+  RETURN 'FALSE'
+END Says ;
+
+VAR
+  c : Colour ;
+BEGIN
+  c := Colour.Blue ;
+  Io.WriteLine ('later ' + Says (c >= Colour.Green) + ', earlier ' + Says (c < Colour.Green)
+                + ', same ' + Says (c <= Colour.Blue))
+END GfEnumOrder.

@@ -8,3 +8,4 @@
 #
 #   NAME                 what refuses it today (2026-10-09)
 #
+GfEnumOrder          C: `>=` and `<` of two enumeration values compare the structs that hold them (2026-12-25)
