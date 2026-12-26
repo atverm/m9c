@@ -111,5 +111,6 @@ m9_sl_BYTE Map_Warp (m9_pool *pool, m9_sl_BYTE rgb, int64_t w, int64_t h, Map_Un
 int64_t Map_CoastLines (m9_state *err);
 int64_t Map_CoastPoints (m9_state *err);
 void Map_CoastPoint (int64_t i, double *lon, double *lat, m9_state *err);
+int64_t Map_CoastFirst (int64_t line, m9_state *err);
 
 #endif
