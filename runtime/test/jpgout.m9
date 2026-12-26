@@ -1,0 +1,40 @@
+MODULE jpgout ;
+
+(* jpgout IN OUT decodes the JPEG file IN with Jpg and writes OUT: a
+   line `W H' and then the pixels, three bytes each, rows from the top.
+   A file Jpg refuses writes the line `refused WHY' instead, and exits
+   0: the gate decides whether the refusal was owed.  jpg.sh runs it. *)
+
+IMPORT Io ;
+IMPORT Jpg ;
+
+(* the refusal, as the gate reads it *)
+PROCEDURE Refused (RO why: STR) =
+VAR
+  scratch : POOL ;
+BEGIN
+  Io.WriteFile (Io.Arg (scratch, 2), 'refused ' + why + 0AC)
+EXCEPT
+| Io.IOError (p) : Io.ErrLine ('jpgout: ' + p + ' cannot be written') ; Io.Halt (1)
+| ValueRange, IndexError : Io.ErrLine ('jpgout: the command line cannot be read') ; Io.Halt (1)
+END Refused ;
+
+VAR
+  pool : POOL ;
+  w, h : I64 ;
+  px, head, all : SLICE OF BYTE ;
+  i : I64 ;
+
+BEGIN
+  IF Io.ArgCount () # 3 THEN Io.ErrLine ('usage: jpgout IN OUT') ; Io.Halt (2) END ;
+  px := Jpg.Decode (pool, Io.ReadFileBytes (pool, Io.Arg (pool, 1)), w, h) ;
+  head := OCTETS ($'${w} ${h}' + 0AC) ;
+  all := NEW (pool, BYTE, LEN (head) + LEN (px)) ;
+  FOR i := 0 TO LEN (head) - 1 DO all[i] := head[i] END ;
+  FOR i := 0 TO LEN (px) - 1 DO all[LEN (head) + i] := px[i] END ;
+  Io.WriteFileBytes (Io.Arg (pool, 2), all)
+EXCEPT
+| Jpg.Error (why) : Refused (why)
+| Io.IOError (p) : Io.ErrLine ('jpgout: ' + p + ' cannot be read or written') ; Io.Halt (1)
+| ValueRange, IndexError : Io.ErrLine ('jpgout: the command line cannot be read') ; Io.Halt (1)
+END jpgout.

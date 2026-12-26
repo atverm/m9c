@@ -696,6 +696,12 @@ b_deflate () {
 sh ./deflate.sh || { echo "FAIL: deflate"; exit 1; }
 }
 
+b_jpg () {
+# Pillow (libjpeg-turbo) decodes the JPEG files it wrote, and Jpg must
+# give the same pixels, byte for byte.  Skipped without Pillow.
+sh ./jpg.sh || { echo "FAIL: jpg"; exit 1; }
+}
+
 b_columnar () {
 # pyarrow and netCDF4-python read back Parquet's and NetCDF's writers.
 # They are the witness that is not this repository's own reader
@@ -742,7 +748,7 @@ sleep 1
 for b in zarr plot bars bench; do battery "$b"; done
 kill $ZSRV 2>/dev/null
 trap - INT TERM
-for b in http hello concat narrow procuse agguse shareuse deflate columnar httpget catbench; do battery "$b"; done
+for b in http hello concat narrow procuse agguse shareuse deflate jpg columnar httpget catbench; do battery "$b"; done
 
 # THE SKIPS are held to a list when one is given: sorted, leading
 # blanks dropped, compared as text.  A line too many is a battery that
