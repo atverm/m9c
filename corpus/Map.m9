@@ -138,8 +138,12 @@ PROCEDURE Warp (VAR pool: POOL ; RO rgb: SLICE OF BYTE ; w, h: I64 ;
 PROCEDURE CoastLines () : I64 ;
 PROCEDURE CoastPoints () : I64 ;
 PROCEDURE CoastPoint (i: I64 ; VAR lon, lat: F64) RAISES IndexError ;
+PROCEDURE CoastFirst (line: I64) : I64 RAISES IndexError ;
   (* These answer the coastline table, Natural Earth 1:110m, for a
-     check against the file it was cut from. *)
+     check against the file it was cut from, and for a map drawn
+     another way than Render (the Studio's MapChart).  CoastFirst is
+     the first point of a line; CoastFirst (CoastLines ()) is
+     CoastPoints (). *)
 
 END Map.
 
@@ -2036,6 +2040,11 @@ BEGIN
   lon := CoastPts[2 * i] ;
   lat := CoastPts[2 * i + 1]
 END CoastPoint ;
+
+PROCEDURE CoastFirst (line: I64) : I64 RAISES IndexError =
+BEGIN
+  RETURN CoastStart[line]
+END CoastFirst ;
 
 (* ---- the document's geometry ---- *)
 
