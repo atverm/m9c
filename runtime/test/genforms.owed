@@ -9,3 +9,4 @@
 #   NAME                 what refuses it today (2026-10-09)
 #
 GfEnumOrder          C: `>=` and `<` of two enumeration values compare the structs that hold them (2026-12-25)
+GfArrEnum            C: an ARRAY of an enumeration of the same module is typedef'd in its header before the enumeration (2026-12-26)

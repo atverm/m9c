@@ -1,0 +1,27 @@
+MODULE GfArrEnum ;
+
+(* WANT: Asked Have *)
+
+(* A module variable that is an ARRAY of an enumeration declared in the
+   same module (2026-12-26, M9 Studio's MapChart: `states : ARRAY 3 OF
+   State').  The checker accepts it.  The generator writes the C type of
+   the array, `typedef struct { M_State v[3]; }', in the module's header
+   before the enumeration's own typedef, and the C compiler refuses it
+   ("array type has incomplete element type").  The way round is a
+   SLICE OF the enumeration from NEW, which is what MapChart does now. *)
+
+IMPORT Io ;
+
+TYPE
+  State = (Wanted, Asked, Have) ;
+
+VAR
+  states : ARRAY 2 OF State ;
+
+BEGIN
+  states[0] := State.Asked ;
+  states[1] := State.Have ;
+  Io.WriteLine (NAME (states[0]) + ' ' + NAME (states[1]))
+EXCEPT
+| IndexError : Io.WriteLine ('index')
+END GfArrEnum.
