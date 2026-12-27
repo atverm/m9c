@@ -14996,7 +14996,17 @@ BEGIN
     END
   END ;
   IF p >= 0 THEN
-    all := CiApply (p, o, st)
+    all := CiApply (p, o, st) ;
+    (* FRESH states that the answer is built in this frame.  The
+       summary cannot see it when the body fills the answer through
+       C: Io.ReadFileUtf answers h.u, which CAdopt filled, and its
+       text was stored into a module variable unrefused (M9 Studio,
+       Json.ParseIn of a file read, 2026-12-27). *)
+    IF found AND Text.Eq (pr.attrib, 'FRESH') THEN
+      all := RgAdd (all, RgFrame) ;
+      IF ciRetRef >= 0 THEN ciRetRef := RgAdd (ciRetRef, RgFrame) END ;
+      IF ciRetCont >= 0 THEN ciRetCont := RgAdd (ciRetCont, RgFrame) END
+    END
   ELSIF found THEN
     parts := Text.SplitUtf (o.b, ',') ;
     k := 0 ;

@@ -137,3 +137,4 @@ R10RowsScratch       a procedure fills rows of its local pool with strings of th
 R10RowsBefore        the same, with the row filled before it is stored into the vector: what a row holds when it is stored
 R10RowsAlias         the same, with the row written through a name loaded from the vector after it was stored
 R10RowsLoaded        the same, with the string read through a name the row was loaded into
+R11ReadFileKept      a module variable keeps the text Io.ReadFile answered; ReadFile is FRESH, and the core took its body, which fills the answer through C, for where the text lives

@@ -2,10 +2,10 @@ REVIEW Sem -- 630 procedures with a body, 424 of them functions; 79 headings in 
 
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path             424
-  assignments                                  3103
-  arguments                                   12309
+  assignments                                  3106
+  arguments                                   12317
   RETURN values                                1488
-  operands of a comparison or an operator      4015
+  operands of a comparison or an operator      4017
   CASE labels                                   257
   THREAD arguments                                0
   CASE over variants, proved total                0

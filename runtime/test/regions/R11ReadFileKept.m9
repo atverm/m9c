@@ -1,0 +1,33 @@
+MODULE R11ReadFileKept ;
+(* Load keeps the text of a file read in a module variable's tree.
+   Io.ReadFile answers in the caller's frame, as its [FRESH] says, so
+   the tree views storage that ends with Load.  The checker took the
+   callee's body for its answer, and that body fills the answer
+   through C, so the text read as storage of no frame.  M9 Studio met
+   it as Json.ParseIn of a file read (2026-12-27): the tree's strings
+   read back as whatever was allocated over them. *)
+IMPORT Io ;
+
+TYPE
+  R = RECORD s : STR END ;
+
+VAR
+  pool : POOL ;
+  tree : OPT PTR R ;
+
+PROCEDURE Load () RAISES ValueRange, Io.IOError =
+VAR
+  r : PTR R IN pool ;
+BEGIN
+  r := NEW (pool, R) ;
+  r.s := Io.ReadFile ('R11ReadFileKept.txt') ;
+  tree := SOME (r)
+END Load ;
+
+BEGIN
+  Io.WriteFile ('R11ReadFileKept.txt', 'kept text') ;
+  Load () ;
+  IF tree IS SOME t THEN Io.WriteLine (t.s) END
+EXCEPT
+| ValueRange, Io.IOError : Io.WriteLine ('error')
+END R11ReadFileKept.

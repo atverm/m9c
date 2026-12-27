@@ -1,0 +1,29 @@
+  proc R11ReadFileKept.Load (<void>)
+    local r : PTR R11ReadFileKept.R   ; IN pool
+    global module pool : POOL
+22:    t1 := alloc pool pool : PTR R11ReadFileKept.R   ; NEW
+22:    r := t1
+23:    t2 := lit
+23:    t3 := call Io.ReadFileUtf (t2) : SLICE OF <u8>   ; proc
+23:    store r^.s := t3 : SLICE OF <u8>   ; own
+    global module tree : OPT PTR R11ReadFileKept.R
+24:    tree := r
+  endproc
+  proc R11ReadFileKept body (<void>)
+27:    try
+28:      t1 := lit
+28:      t2 := lit
+28:      call Io.WriteFileUtf (t1, t2)   ; proc
+29:      call R11ReadFileKept.Load   ; proc
+      global module tree : OPT PTR R11ReadFileKept.R
+30:      calc tree   ; IS
+30:      if #
+30:        t := load tree : PTR R11ReadFileKept.R   ; IS SOME
+30:        t3 := load t^.s : SLICE OF <u8>
+30:        call Io.WriteLineUtf (t3)   ; proc
+30:      end
+32:    handler   ; ValueRange, Io.IOError
+32:      t4 := lit
+32:      call Io.WriteLineUtf (t4)   ; proc
+27:    endtry
+  endproc

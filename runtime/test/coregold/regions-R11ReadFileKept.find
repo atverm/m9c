@@ -1,0 +1,3 @@
+R11ReadFileKept.Load: 23: frame: storage of this activation (the answer of ReadFileUtf) stored through r, which is declared IN pool pool
+R11ReadFileKept.Load: 24: frame: storage of this activation stored into module variable tree
+
