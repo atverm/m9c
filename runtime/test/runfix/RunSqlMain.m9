@@ -1,0 +1,13 @@
+MODULE RunSqlMain ;
+
+(* RunSqlMain reaches Sqlite only through RunSqlVia's implementation.
+   On macOS m9c dropped csqlite's LINK words: Homebrew's libsqlite3 is
+   in no place LibFound looked, and the SDK's stub was not looked for
+   (M9 Studio's m9serve, 2026-12-26).  run.sh runs it on Darwin. *)
+
+IMPORT Io ;
+IMPORT RunSqlVia ;
+
+BEGIN
+  IF RunSqlVia.Touch (':memory:') THEN Io.WriteLine ('sqlite opened') ELSE Io.WriteLine ('sqlite failed') END
+END RunSqlMain.

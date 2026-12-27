@@ -252,7 +252,13 @@ PROCEDURE RenderTaylor (RO title: STR ;
    attributes, so that Png.FromSvg draws it and a reader without a
    browser sees the same picture.  The class names stay on the
    elements (a page's script finds the hover layer by them) and do
-   nothing by themselves.  Times are DAYS since 1970-01-01
+   nothing by themselves -- unless the spec asks for m9curve's
+   stylesheet too (style), which a browser takes before the attributes:
+   so m9curve draws its own figure with this one since 2026-12-26.
+   Brought level with m9curve's chart then: the value axis a zoom asks
+   for (y0, y1, and data-y0, data-y1 on the root), end labels left out
+   off a zoomed axis, the hourly dots 3 pixels across, widths counted
+   in characters.  Times are DAYS since 1970-01-01
    (Time.DaysFromCivil), as there.
 
    COLOUR IS A KEY.  A series names a slot ('net', 's1' .. 's6',
@@ -282,6 +288,17 @@ TYPE
     title  : STR ;
     ylabel : STR ;
     x0, x1 : F64 ;             (* the window, days since the epoch *)
+    y0, y1 : F64 ;             (* the value axis when y1 > y0 (a
+                                  zoom): taken as asked, without
+                                  padding, the clip cutting what lies
+                                  outside; otherwise the values in the
+                                  window decide it *)
+    style  : BOOL ;            (* also m9curve's stylesheet in the
+                                  document: its light and dark surfaces
+                                  by CSS variables, which a browser
+                                  takes before the attributes.
+                                  Png.FromSvg refuses a <style>: leave
+                                  it FALSE for a picture *)
 
     band   : BOOL ;
     bandKey : STR ;
@@ -2040,7 +2057,7 @@ BEGIN
   DynStr.Append (d, '" cy="') ;
   NumC (d, y) ;
   DynStr.Append (d, '" r="') ;
-  NumC (d, r) ;
+  IF Text.Eq (class, 'cv-end') AND r = 4.0 THEN DynStr.Append (d, '4') ELSE NumC (d, r) END ;   (* as m9curve writes it *)
   DynStr.Append (d, '"/>')
 END Mark ;
 
@@ -2081,7 +2098,7 @@ BEGIN
       key := s.lines[i - 3].key
     END ;
     IF Text.BLen (label) > 0 THEN
-      w := 30.0 + CharW * F64 (Text.BLen (label)) + 14.0 ;
+      w := 30.0 + CharW * F64 (Text.CpCount (label)) + 14.0 ;
       IF x > left AND x + w > right THEN
         x := left ;
         y := y + RowH ;
@@ -2104,6 +2121,14 @@ BEGIN
           DynStr.AppendChar (d, ' ') ;
           NumC (d, y - 4.0) ;
           DynStr.Append (d, 'h22"/>')
+        ELSIF kind = 3 AND s.style THEN
+          (* m9curve's key: three strokes of no length, which round
+             caps make dots; a browser draws them, Png.FromSvg not *)
+          DynStr.Append (d, '<path class="cv-dots cv-k-' + key + '" style="stroke-width:4" d="M') ;
+          NumC (d, x + 4.0) ;
+          DynStr.AppendChar (d, ' ') ;
+          NumC (d, y - 2.0) ;
+          DynStr.Append (d, 'h0m7 -5h0m7 3h0"/>')
         ELSIF kind = 3 THEN
           (* three dots, as the cloud is drawn *)
           FOR k := 0 TO 2 DO
@@ -2174,7 +2199,7 @@ BEGIN
   Rule (d, x, g.bottom, x, g.bottom + 5.0, 'cv-axis') ;
   (* a label centred on a tick at the edge would run off the
      document: it is pinned to the edge instead *)
-  half := CharW * F64 (Text.BLen (text)) / 2.0 ;
+  half := CharW * F64 (Text.CpCount (text)) / 2.0 ;
   IF x + half > g.width - 2.0 THEN
     LabelC (d, g.width - 2.0, g.bottom + 19.0, 'cv-tick', 'end', text)
   ELSE
@@ -2320,7 +2345,7 @@ END Band ;
    is drawn from the top of its first pixel to the bottom of its
    last, so a run of one is one pixel long and not nothing. *)
 PROCEDURE Dots (VAR d: PTR DynStr.DString ; RO g: Geo ;
-                RO x, y: SLICE OF F64 ; RO key: STR)
+                RO x, y: SLICE OF F64 ; RO key: STR ; browser: BOOL)
   RAISES ValueRange =
 VAR
   w, h, i, cx, cy, a : I64 ;
@@ -2341,7 +2366,7 @@ BEGIN
     END
   END ;
   DynStr.Append (d, '<path class="cv-dots cv-k-' + key + '" fill="none" stroke="' + Slot (key)
-                    + '" stroke-width="1.5" opacity="0.3" d="') ;
+                    + '" stroke-width="3" stroke-linecap="round" opacity="0.3" d="') ;
   FOR cx := 0 TO w - 1 DO
     cy := 0 ;
     WHILE cy < h DO
@@ -2349,11 +2374,21 @@ BEGIN
         a := cy ;
         WHILE cy < h AND hit[cx * h + cy] DO cy := cy + 1 END ;
         DynStr.AppendChar (d, 'M') ;
-        NumC (d, g.left + F64 (cx) + 0.5) ;
-        DynStr.AppendChar (d, ' ') ;
-        DynStr.AppendI64 (d, I64 (g.top) + a) ;
-        DynStr.AppendChar (d, 'v') ;
-        DynStr.AppendI64 (d, cy - a)
+        IF browser THEN
+          (* m9curve's: a stroke of no length at the pixel, which a
+             browser's round cap makes a dot and Png.FromSvg would not *)
+          DynStr.AppendI64 (d, I64 (g.left) + cx) ;
+          DynStr.AppendChar (d, ' ') ;
+          DynStr.AppendI64 (d, I64 (g.top) + a) ;
+          DynStr.AppendChar (d, 'v') ;
+          DynStr.AppendI64 (d, cy - 1 - a)
+        ELSE
+          NumC (d, g.left + F64 (cx) + 0.5) ;
+          DynStr.AppendChar (d, ' ') ;
+          DynStr.AppendI64 (d, I64 (g.top) + a) ;
+          DynStr.AppendChar (d, 'v') ;
+          DynStr.AppendI64 (d, cy - a)
+        END
       ELSE
         cy := cy + 1
       END
@@ -2429,7 +2464,9 @@ BEGIN
     IF l.y[i] = l.y[i] AND l.x[i] >= g.x0 AND l.x[i] <= g.x1 THEN
       x := Px (g, l.x[i]) ;
       y := Py (g, l.y[i]) ;
-      RETURN TRUE
+      (* a zoomed value axis may leave it above or below the plot,
+         where its label would float outside the frame *)
+      RETURN y >= g.top AND y <= g.bottom
     END
   END ;
   RETURN FALSE
@@ -2530,6 +2567,48 @@ BEGIN
   END
 END Joined ;
 
+(* m9curve's stylesheet, as its own chart wrote it (src/Chart.m9 at
+   eb991c3): the light surface and the slots on it, the dark surface in
+   three scopes (a page that follows the system, a page whose reader
+   chose a theme, the document alone in a file), and each class's look *)
+PROCEDURE Sheet (VAR d: PTR DynStr.DString) =
+BEGIN
+  DynStr.Append (d, '<style>') ;
+  DynStr.Append (d, '.cv{--cv-surface:#fcfcfb;--cv-ink:#0b0b0b;--cv-ink2:#52514e;--cv-muted:#898781;--cv-grid:#e1e0d9;--cv-axis:#c3c2b7;') ;
+  DynStr.Append (d, '--cv-net:#00abc9;--cv-s1:#eb6834;--cv-s2:#4a3aa7;--cv-s3:#eda100;--cv-s4:#e87ba4;--cv-s5:#008300;--cv-s6:#e34948;') ;
+  DynStr.Append (d, 'font-family:system-ui,-apple-system,"Segoe UI",sans-serif}') ;
+  DynStr.Append (d, '@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .cv,svg.cv:root:not([data-theme="light"]){') ;
+  SheetDark (d) ;
+  DynStr.Append (d, '}}:root[data-theme="dark"] .cv{') ;
+  SheetDark (d) ;
+  DynStr.Append (d, '}') ;
+  DynStr.Append (d, '.cv-bg{fill:var(--cv-surface)}') ;
+  DynStr.Append (d, '.cv text{fill:var(--cv-ink2);font-size:12px}') ;
+  DynStr.Append (d, '.cv .cv-title{fill:var(--cv-ink);font-size:15px;font-weight:600}') ;
+  DynStr.Append (d, '.cv .cv-tick{fill:var(--cv-muted);font-variant-numeric:tabular-nums}') ;
+  DynStr.Append (d, '.cv .cv-empty{fill:var(--cv-muted);font-size:13px}') ;
+  DynStr.Append (d, '.cv-grid{stroke:var(--cv-grid);stroke-width:1}') ;
+  DynStr.Append (d, '.cv-axis{stroke:var(--cv-axis);stroke-width:1}') ;
+  DynStr.Append (d, '.cv-frame{fill:none;stroke:var(--cv-axis);stroke-width:1}') ;
+  DynStr.Append (d, '.cv-k-net{--k:var(--cv-net)}.cv-k-gray{--k:var(--cv-muted)}.cv-k-ref{--k:var(--cv-ink2)}') ;
+  DynStr.Append (d, '.cv-k-s1{--k:var(--cv-s1)}.cv-k-s2{--k:var(--cv-s2)}.cv-k-s3{--k:var(--cv-s3)}') ;
+  DynStr.Append (d, '.cv-k-s4{--k:var(--cv-s4)}.cv-k-s5{--k:var(--cv-s5)}.cv-k-s6{--k:var(--cv-s6)}') ;
+  DynStr.Append (d, '.cv-line{fill:none;stroke:var(--k);stroke-linejoin:round;stroke-linecap:round}') ;
+  DynStr.Append (d, '.cv-mark{fill:var(--k);stroke:var(--cv-surface);stroke-width:1.5}') ;
+  DynStr.Append (d, '.cv-end{fill:var(--k);stroke:var(--cv-surface);stroke-width:2}') ;
+  DynStr.Append (d, '.cv-outer{fill:var(--k);opacity:.2}.cv-inner{fill:var(--k);opacity:.26}') ;
+  DynStr.Append (d, '.cv-dots{fill:none;stroke:var(--k);stroke-width:3;stroke-linecap:round;opacity:.3}') ;
+  DynStr.Append (d, '.cv-cross{stroke:var(--cv-muted);stroke-width:1;visibility:hidden}') ;
+  DynStr.Append (d, '.cv-hit{fill:transparent}') ;
+  DynStr.Append (d, '</style>')
+END Sheet ;
+
+PROCEDURE SheetDark (VAR d: PTR DynStr.DString) =
+BEGIN
+  DynStr.Append (d, '--cv-surface:#1a1a19;--cv-ink:#ffffff;--cv-ink2:#c3c2b7;--cv-muted:#898781;--cv-grid:#2c2c2a;--cv-axis:#383835;') ;
+  DynStr.Append (d, '--cv-net:#00a3c0;--cv-s1:#d95926;--cv-s2:#9085e9;--cv-s3:#c98500;--cv-s4:#d55181;--cv-s5:#008300;--cv-s6:#e66767')
+END SheetDark ;
+
 PROCEDURE Chart (RO s: ChartSpec) : STR
   RAISES ValueRange =
 VAR
@@ -2569,6 +2648,12 @@ BEGIN
   pad := (mx - mn) * 0.05 ;
   g.y0 := mn - pad ;
   g.y1 := mx + pad ;
+  (* a zoomed value axis is taken as asked: no padding, and values
+     outside it are cut by the clip *)
+  IF s.y1 > s.y0 THEN
+    g.y0 := s.y0 ;
+    g.y1 := s.y1
+  END ;
   step := NiceStepC (g.y1 - g.y0, 6) ;
 
   (* the plot's box: the legend's height is known only once its
@@ -2600,25 +2685,44 @@ BEGIN
   Joined (d, s.hoverNames) ;
   DynStr.Append (d, '" data-keys="') ;
   Joined (d, s.hoverKeys) ;
+  (* the values the plot's bottom and top edges stand for, so that a
+     page's script turns a drag into a value axis to ask for *)
+  DynStr.Append (d, '" data-y0="') ;
+  DynStr.Append (d, Fmt.Fixed (g.y0, 4)) ;
+  DynStr.Append (d, '" data-y1="') ;
+  DynStr.Append (d, Fmt.Fixed (g.y1, 4)) ;
   DynStr.Append (d, '"><title>') ;
   EscC (d, s.title) ;
   DynStr.Append (d, '</title>') ;
-  DynStr.Append (d, '<rect class="cv-bg" fill="' + CSurface + '" width="') ;
-  DynStr.AppendI64 (d, s.width) ;
-  DynStr.Append (d, '" height="') ;
-  DynStr.AppendI64 (d, s.height) ;
-  DynStr.Append (d, '"/>') ;
+  IF s.style THEN Sheet (d) END ;
+  (* for a browser m9curve's forms where the rasteriser takes others:
+     the whole background, the label turned by translate and rotate *)
+  IF s.style THEN
+    DynStr.Append (d, '<rect class="cv-bg" fill="' + CSurface + '" width="100%" height="100%"/>')
+  ELSE
+    DynStr.Append (d, '<rect class="cv-bg" fill="' + CSurface + '" width="') ;
+    DynStr.AppendI64 (d, s.width) ;
+    DynStr.Append (d, '" height="') ;
+    DynStr.AppendI64 (d, s.height) ;
+    DynStr.Append (d, '"/>')
+  END ;
   LabelC (d, g.left, 24.0, 'cv-title', '', s.title) ;
   rows := Legend (d, s, g.left, w - 18.0, 50.0, TRUE) ;
 
   YAxis (d, g, step) ;
   XAxis (d, g) ;
   mid := (g.top + g.bottom) / 2.0 ;
-  DynStr.Append (d, '<text class="cv-ylabel" fill="' + CInk2 + '" font-size="12" text-anchor="middle" x="16" y="') ;
-  NumC (d, mid) ;
-  DynStr.Append (d, '" transform="rotate(-90 16 ') ;
-  NumC (d, mid) ;
-  DynStr.Append (d, ')">') ;
+  IF s.style THEN
+    DynStr.Append (d, '<text class="cv-ylabel" fill="' + CInk2 + '" font-size="12" text-anchor="middle" transform="translate(16 ') ;
+    NumC (d, mid) ;
+    DynStr.Append (d, ') rotate(-90)">')
+  ELSE
+    DynStr.Append (d, '<text class="cv-ylabel" fill="' + CInk2 + '" font-size="12" text-anchor="middle" x="16" y="') ;
+    NumC (d, mid) ;
+    DynStr.Append (d, '" transform="rotate(-90 16 ') ;
+    NumC (d, mid) ;
+    DynStr.Append (d, ')">')
+  END ;
   EscC (d, s.ylabel) ;
   DynStr.Append (d, '</text>') ;
 
@@ -2633,7 +2737,7 @@ BEGIN
   DynStr.Append (d, '"/></clipPath><g clip-path="url(#cv-clip)">') ;
   (* the dots lie under everything: they are the noise the monthly
      values were made from, and the band has to read through them *)
-  IF s.dots THEN Dots (d, g, s.dotsX, s.dotsY, s.dotsKey) END ;
+  IF s.dots THEN Dots (d, g, s.dotsX, s.dotsY, s.dotsKey, s.style) END ;
   IF s.band THEN
     Band (d, g, s.bandX, s.outerLo, s.outerHi, 'cv-outer', s.bandKey, '0.2') ;
     Band (d, g, s.bandX, s.innerLo, s.innerHi, 'cv-inner', s.bandKey, '0.26')

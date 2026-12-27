@@ -336,6 +336,29 @@ BEGIN
               NOT Text.Contains (svg, '<style') AND NOT Text.Contains (svg, 'var(')) ;
   Check.That (t, 'the data lie in a clipped group',
               Text.Contains (svg, '<clipPath id="cv-clip">') AND Text.Contains (svg, '<g clip-path="url(#cv-clip)">')) ;
+  Check.That (t, 'the hourly dots are 3 pixels across, as m9curve draws them',
+              Text.Contains (svg, '" stroke-width="3" stroke-linecap="round" opacity="0.3" d="M')) ;
+  Check.That (t, 'the root names the value axis it drew',
+              Text.Contains (svg, ' data-y0="') AND Text.Contains (svg, ' data-y1="')) ;
+
+  (* a zoomed value axis is taken as asked, without padding *)
+  s.y0 := 405.0 ;
+  s.y1 := 425.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a zoom: the value axis is the one asked for',
+              Text.Contains (svg, ' data-y0="405.0000" data-y1="425.0000"')) ;
+  s.y0 := 0.0 ;
+  s.y1 := 0.0 ;
+
+  (* m9curve's stylesheet, for a browser *)
+  s.style := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'style: the stylesheet with its dark surface, the background m9curve draws',
+              Text.Contains (svg, '<style>.cv{--cv-surface:#fcfcfb;') AND Text.Contains (svg, '@media (prefers-color-scheme:dark)')
+              AND Text.Contains (svg, '<rect class="cv-bg" fill="#fcfcfb" width="100%" height="100%"/>')) ;
+  Check.That (t, "style: the legend's dots and the label's turn as m9curve writes them",
+              Text.Contains (svg, 'style="stroke-width:4" d="M') AND Text.Contains (svg, ') rotate(-90)">')) ;
+  s.style := FALSE ;
 
   (* other windows, other axes *)
   s := Spec (F64 (Time.DaysFromCivil (2019, 2, 20)), F64 (Time.DaysFromCivil (2019, 12, 20))) ;

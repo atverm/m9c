@@ -106,6 +106,8 @@ begin
   GenModule ('Hash', ['Bits', 'Faults', 'Text']);
   GenModule ('Smtp', ['Time', 'DynStr', 'Fmt', 'Text']);
   GenModule ('Tcp', ['DynStr', 'Fmt']);
+  GenModule ('Jpg', ['Bits', 'Fmt']);
+  GenModule ('Sqlite', ['DynStr', 'Fmt', 'Io', 'Text']);
   GenModule ('Rsa', ['Hash', 'Text']);
   GenModule ('Zarr', ['DynStr', 'Json', 'Io', 'Math', 'Text']);
   GenModule ('Plot', ['DynStr', 'Mat', 'Math', 'Faults', 'Fmt', 'Text', 'Time']);

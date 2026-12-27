@@ -1,11 +1,11 @@
-REVIEW Plot -- 80 procedures with a body, 35 of them functions; 20 headings in a DEFINITION
+REVIEW Plot -- 82 procedures with a body, 35 of them functions; 20 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path              35
-  assignments                                   538
-  arguments                                    1974
+  assignments                                   540
+  arguments                                    2078
   RETURN values                                  74
-  operands of a comparison or an operator       968
+  operands of a comparison or an operator       979
   CASE labels                                    23
   THREAD arguments                                0
   CASE over variants, proved total                1

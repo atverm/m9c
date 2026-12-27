@@ -38,7 +38,7 @@ if [ -n "$GENWAS" ]; then
 else
   echo "gendiff: runtime/gen was absent, nothing to hold it to"
 fi
-gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label -Wno-unused-parameter \
+gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label -Wno-unused-parameter $CLANGWARN \
     -iquote .. -iquote ../gen ../m9rt.c ../gen/DynStr.c ../gen/Lex.c ../gen/Ast.c \
     ../gen/Parse.c ../gen/Text.c ../gen/Print.c ../gen/Core.c ../gen/Sem.c ../gen/DynUtf.c ../gen/Gen.c \
     gendump_m9.c -o gendump_m9
@@ -90,6 +90,8 @@ run Xml DynStr Fmt Text
 run Hash Bits Faults Text
 run Smtp Time DynStr Fmt Text
 run Tcp DynStr Fmt
+run Jpg Bits Fmt
+run Sqlite DynStr Fmt Io Text
 run Rsa Hash Text
 run HttpServer DynStr Http Io Json Logger Zip Text
 run OpenApi HttpServer DynStr Text

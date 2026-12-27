@@ -234,6 +234,17 @@ _(undocumented)_
 - `title : STR`
 - `ylabel : STR`
 - `x0, x1 : F64` -- the window, days since the epoch
+- `y0, y1 : F64` -- the value axis when y1 > y0 (a
+  zoom): taken as asked, without
+  padding, the clip cutting what lies
+  outside; otherwise the values in the
+  window decide it
+- `style : BOOL` -- also m9curve's stylesheet in the
+  document: its light and dark surfaces
+  by CSS variables, which a browser
+  takes before the attributes.
+  Png.FromSvg refuses a <style>: leave
+  it FALSE for a picture
 - `band : BOOL`
 - `bandKey : STR`
 - `bandX : SLICE OF F64`

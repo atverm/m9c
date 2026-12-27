@@ -1,0 +1,20 @@
+  proc GfArrEnum body (<void>)
+20:    try
+21:      t1 := load State.Asked : GfArrEnum.State
+      global module states : ARRAY 2 OF GfArrEnum.State
+21:      store states[] := t1 : GfArrEnum.State
+22:      t2 := load State.Have : GfArrEnum.State
+22:      store states[] := t2 : GfArrEnum.State
+23:      t3 := load states[] : GfArrEnum.State
+23:      t4 := lit   ; NAME
+23:      t5 := lit
+23:      t6 := alloc frame (t4, t5)   ; concat
+23:      t7 := load states[] : GfArrEnum.State
+23:      t8 := lit   ; NAME
+23:      t9 := alloc frame (t6, t8)   ; concat
+23:      call Io.WriteLineUtf (t9)   ; proc
+25:    handler   ; IndexError
+25:      t10 := lit
+25:      call Io.WriteLineUtf (t10)   ; proc
+20:    endtry
+  endproc

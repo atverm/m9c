@@ -19,7 +19,7 @@ if [ -z "${M9C:-}" ]; then
   # that build their own m9c do the same.
   M9CNEW=$(mktemp -d ./m9cnew.XXXXXX)
   gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label \
-      -Wno-unused-parameter -Wno-unused-function \
+      -Wno-unused-parameter -Wno-unused-function $CLANGWARN \
       -iquote .. -iquote ../gen ../m9rt.c $COMPILERC -o "$M9CNEW/m9c" ||
     { echo "$(basename "$0" .sh): FAIL building m9c from runtime/gen"; rm -r "$M9CNEW"; exit 1; }
   if cmp -s "$M9CNEW/m9c" m9c; then rm -r "$M9CNEW"; else mv -f "$M9CNEW/m9c" m9c; rmdir "$M9CNEW"; fi

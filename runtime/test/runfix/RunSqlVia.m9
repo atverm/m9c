@@ -1,0 +1,26 @@
+DEFINITION MODULE RunSqlVia ;
+
+(* RunSqlVia reaches Sqlite for RunSqlMain, which does not import it.
+   run.sh holds the macOS link of such a program (2026-12-26). *)
+
+PROCEDURE Touch (RO path: STR) : BOOL ;
+
+END RunSqlVia.
+
+IMPLEMENTATION MODULE RunSqlVia ;
+
+IMPORT Sqlite ;
+
+PROCEDURE Touch (RO path: STR) : BOOL =
+VAR
+  p : POOL ;
+  d : PTR Sqlite.Db IN p ;
+BEGIN
+  d := Sqlite.Open (p, path, Sqlite.How.Make) ;
+  Sqlite.Close (d) ;
+  RETURN TRUE
+EXCEPT
+| Sqlite.SqliteError, ValueRange : RETURN FALSE
+END Touch ;
+
+END RunSqlVia.

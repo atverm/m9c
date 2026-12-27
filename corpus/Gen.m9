@@ -1026,6 +1026,9 @@ CONST
   (* CaseInts lists the integer types besides I64 a CASE may switch
      over. *)
   CaseInts = ['I8', 'I16', 'I32', 'U8', 'U16', 'U32', 'U64', 'BYTE'] ;
+  (* Relations lists C's six comparison operators.  Two enumeration
+     values compare by tag under each of them. *)
+  Relations = ['==', '!=', '<', '<=', '>', '>='] ;
   (* CIntNames lists C's integer types a result or local may be
      declared with. *)
   CIntNames = ['int8_t', 'int16_t', 'int32_t', 'int64_t', 'uint8_t',
@@ -1563,8 +1566,10 @@ PROCEDURE TagOfType (t: Ast.Kid) : UTF ;
 (* ArrBucket answers where an ARRAY OF elem's typedef goes.  It goes
    after the struct of a record of this module: its C file for a
    private one, its header for a transparent one (KArrRec,
-   KHdrArrRec).  Otherwise it goes with the other typedefs.  A nested
-   array follows its innermost element. *)
+   KHdrArrRec).  An enumeration or case record is a struct too: an
+   array of one went ahead of its struct until 2026-12-26 (M9 Studio's
+   MapChart, genforms GfArrEnum).  Otherwise it goes with the other
+   typedefs.  A nested array follows its innermost element. *)
 PROCEDURE ArrBucket (elem: Ast.Kid) : I64 =
 VAR i : I64 ;
 BEGIN
@@ -1574,7 +1579,7 @@ BEGIN
       FOR i := 0 TO ntys - 1 DO
         IF Text.Eq (tys[i].name, e.au) THEN
           IF tys[i].node IS SOME d THEN
-            IF d.kind = Ast.NRecordType OR d.kind = Ast.NMonitorType THEN
+            IF IsRecK (d.kind) THEN
               IF tys[i].fdef AND NOT IsOpaque (tys[i].name) THEN
                 RETURN KHdrArrRec
               END ;
@@ -5077,7 +5082,7 @@ BEGIN
           RETURN S5 ('m9_subw_i64 (', l, ', ', r, ')')
         ELSIF Text.Eq (cop, '*%') THEN
           RETURN S5 ('m9_mulw_i64 (', l, ', ', r, ')')
-        ELSIF (Text.Eq (cop, '==') OR Text.Eq (cop, '!=')) AND
+        ELSIF Text.OneOf (cop, Relations) AND
               (StartsW (lt, 'CR:') OR StartsW (TagOfExpr (e.kids[1]), 'CR:')) THEN
           (* Two enumeration (or case-record) values compare by tag.
              `k = Kind.Int' is a struct == in C, which gcc refuses;
@@ -5085,7 +5090,10 @@ BEGIN
              EITHER side says so: a field of an IMPORTED record
              (`c.shade = ExportDef.Shade.Dark') has a tag the left side
              does not report.  It was a struct == until 2026-10-09
-             (cp-kernel's Jv.Kind finding). *)
+             (cp-kernel's Jv.Kind finding).  The order relations compare
+             tags too: a tag is the member's place in the declaration.
+             They were a struct comparison until 2026-12-26 (M9 Studio's
+             Forms.IsData, genforms GfEnumOrder). *)
           RETURN S7 ('((', l, ').tag ', cop, ' (', r, ').tag)')
         ELSE
           RETURN S5 ('(', l, S3 (' ', cop, ' '), r, ')')

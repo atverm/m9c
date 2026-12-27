@@ -13,13 +13,24 @@
 set -e
 cd "$(dirname "$0")"
 
-CLANG=${WASM_CC:-clang}
+# Find a clang that links for WASI.  Debian's takes the triple
+# wasm32-wasi.  Homebrew's llvm, lld and wasi-libc take wasm32-wasip1,
+# the name its config files key on, and Apple's clang has no wasm-ld.
 W=$(mktemp -d) ; trap 'rm -rf "$W"' EXIT
 printf '#include <stdio.h>\nint main (void) { return puts ("x") < 0; }\n' > "$W/probe.c"
-if ! command -v node >/dev/null ||
-   ! "$CLANG" --target=wasm32-wasi "$W/probe.c" -o "$W/probe.wasm" 2>/dev/null; then
+[ -d /opt/homebrew/opt/lld/bin ] && PATH=/opt/homebrew/opt/lld/bin:$PATH
+CLANG= ; TGT=
+for c in ${WASM_CC:-clang /opt/homebrew/opt/llvm/bin/clang}; do
+  for t in wasm32-wasi wasm32-wasip1; do
+    if [ -z "$CLANG" ] && "$c" --target=$t "$W/probe.c" -o "$W/probe.wasm" 2>/dev/null; then
+      CLANG=$c ; TGT=$t
+    fi
+  done
+done
+if ! command -v node >/dev/null || [ -z "$CLANG" ]; then
   echo "wasm: SKIP -- no clang with wasi-libc, or no node"; exit 0
 fi
+echo "wasm: $CLANG --target=$TGT"
 
 . ./lib/freshm9c.sh   # M9C: built from runtime/gen, or the caller's $M9C
 
@@ -37,7 +48,7 @@ process.exitCode = w.start (await WebAssembly.instantiate (m, w.getImportObject 
 EOF
 
 J=$(nproc 2>/dev/null || echo 2) ; [ "$J" -gt 4 ] && J=4
-CF="--target=wasm32-wasi -std=gnu11 -O2 -iquote $RT -iquote ."
+CF="--target=$TGT -std=gnu11 -O2 -iquote $RT -iquote ."
 
 cd "$W"
 "$CLANG" $CF -Wall -Wextra -Werror -Wno-unused-label -Wno-unused-parameter \
@@ -60,7 +71,7 @@ wasmbuild () {
     wait "$RTPID" || { echo "wasm: FAIL compiling m9rt.c"; exit 1; }
     RTPID=
   fi
-  "$CLANG" --target=wasm32-wasi ./*.o ../m9rt.o -lwasi-emulated-signal \
+  "$CLANG" --target=$TGT ./*.o ../m9rt.o -lwasi-emulated-signal \
       -lwasi-emulated-process-clocks -lwasi-emulated-mman -lm -o "../$1.wasm" ||
     { echo "wasm: FAIL linking $1"; exit 1; }
   cd ..

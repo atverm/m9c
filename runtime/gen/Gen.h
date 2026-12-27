@@ -79,6 +79,10 @@ typedef struct { m9_sl_UTF8 v[3]; } m9_arr_3_m9_sl_UTF8;
 #define M9SL_m9_arr_4_m9_sl_UTF8
 typedef struct { m9_sl_UTF8 v[4]; } m9_arr_4_m9_sl_UTF8;
 #endif
+#ifndef M9SL_m9_arr_6_m9_sl_UTF8
+#define M9SL_m9_arr_6_m9_sl_UTF8
+typedef struct { m9_sl_UTF8 v[6]; } m9_arr_6_m9_sl_UTF8;
+#endif
 #ifndef M9SL_m9_arr_10_m9_sl_UTF8
 #define M9SL_m9_arr_10_m9_sl_UTF8
 typedef struct { m9_sl_UTF8 v[10]; } m9_arr_10_m9_sl_UTF8;

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH Classpath-exception-2.0 */
 /* m9wasm.h -- what the runtime asks of POSIX that WebAssembly has not
    (docs/gui-plan.md).  m9rt.h includes it, and only where __wasm__ is
    defined, so no other platform reads a line of it.

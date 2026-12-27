@@ -24,7 +24,7 @@ cd "$(dirname "$0")"
 . ./lib/reviewnorm.sh   # the page without its line numbers
 
 M9CNEW=$(mktemp -d ./m9cnew.XXXXXX)
-gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label \
+gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label $CLANGWARN \
     -Wno-unused-parameter -Wno-unused-function \
     -iquote .. -iquote ../gen ../m9rt.c $COMPILERC -o "$M9CNEW/m9c"
 # Replace m9c only when it differs.  So a gate in another lane running

@@ -17,6 +17,8 @@ typedef struct Pg_Result Pg_Result;
 extern const m9_exc Pg_PgError;
 
 #define Pg_MaxParams INT64_C(64)
+static const uint8_t Pg_NullParam_d[1] = { 1 };
+#define Pg_NullParam ((m9_sl_UTF8){ (uint8_t *) Pg_NullParam_d, 1 })
 #define Pg_TimeoutGrace INT64_C(2000)
 #define Pg_Nowhere INT64_C(0)
 #define Pg_MaxMsg INT64_C(4096)

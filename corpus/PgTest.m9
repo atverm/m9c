@@ -218,7 +218,11 @@ BEGIN
     Check.EqStr (t, 'a quote and a backslash come back', Pg.Cell (r, 0, 1), items[1]) ;
     Check.EqStr (t, 'a comma and braces come back', Pg.Cell (r, 0, 2), items[2]) ;
     Check.EqStr (t, 'the empty string is a string', Pg.Cell (r, 0, 3), '') ;
-    Check.EqStr (t, 'the word NULL quoted is a string, not NULL', Pg.Cell (r, 0, 4), 'f')
+    Check.EqStr (t, 'the word NULL quoted is a string, not NULL', Pg.Cell (r, 0, 4), 'f') ;
+    r := Pg.Query (p, c, 'SELECT $1::int IS NULL, $2::text IS NULL, $3::text', [Pg.NullParam, '', 'x' + Pg.NullParam]) ;
+    Check.EqStr (t, 'NullParam is NULL', Pg.Cell (r, 0, 0), 't') ;
+    Check.EqStr (t, 'the empty string is no NULL', Pg.Cell (r, 0, 1), 'f') ;
+    Check.EqStr (t, 'the character in a longer text is only a character', Pg.Cell (r, 0, 2), 'x' + Pg.NullParam)
   EXCEPT
   | Pg.PgError (m) :
       Check.That (t, 'ArrayLiteral read by the server: ' + m, FALSE)

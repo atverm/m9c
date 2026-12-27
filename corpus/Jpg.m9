@@ -1,0 +1,678 @@
+(* SPDX-License-Identifier: GPL-3.0-or-later WITH Classpath-exception-2.0 *)
+DEFINITION MODULE Jpg ;
+
+(* Jpg reads a JPEG file into pixels, in M9, with no C library: so a
+   page (WebAssembly) and a Windows program decode as Linux does.  It
+   reads the baseline files cameras and NASA's pictures are: sequential
+   DCT, Huffman coded, 8 bits a sample, one component (grey) or three
+   (YCbCr), sampling factors from 1 to 4, restart markers.  A
+   progressive, lossless, arithmetic-coded or 12-bit file is refused
+   by name.
+
+   The pixels are libjpeg-turbo's, byte for byte, as it decodes with
+   its defaults (Python's PIL among others): its integer IDCT
+   (jidctint.c, `islow'), its fancy upsampling of the chroma
+   (jdsample.c: h2v1, h2v2 and h1v2 by the triangle filter, the
+   edges replicated, the bias alternating), its fixed-point YCbCr to
+   RGB (jdcolor.c).  Other factors are upsampled by replication, as
+   libjpeg does them.  runtime/test/jpg.sh holds it to PIL on files PIL
+   wrote, 4:4:4, 4:2:2, 4:2:0 and grey, many sizes, restart markers,
+   and on NASA's Blue Marble.  h1v2 (4:4:0) is written to libjpeg-
+   turbo's code and not held: Pillow writes no such file.
+
+   Named Jpg: m9curve's kit has a module Jpeg of its own (libturbojpeg
+   bound), and a module of this library is found before one beside a
+   program. *)
+
+EXCEPTION
+  Error (RO why: STR) ;
+
+PROCEDURE Size (RO file: SLICE OF BYTE ; VAR width, height: I64) RAISES Error ;
+  (* the picture's size, from its frame header *)
+
+PROCEDURE Decode (VAR pool: POOL ; RO file: SLICE OF BYTE ; VAR width, height: I64) : SLICE OF BYTE
+  RAISES Error ;
+  (* the pixels, three bytes each, red, green, blue, rows from the top;
+     a grey picture's three are the same *)
+
+END Jpg.
+
+
+IMPLEMENTATION MODULE Jpg ;
+
+IMPORT Bits ;
+IMPORT Fmt ;
+
+CONST
+  (* the place in natural order of the k-th coefficient in zigzag order *)
+  Zig = [0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48,
+         41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22,
+         15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55,
+         62, 63] ;
+  (* jidctint.c's constants: FIX (x) = x * 2^13, rounded *)
+  ConstBits = 13 ; Pass1Bits = 2 ;
+  F0298631336 = 2446 ; F0390180644 = 3196 ; F0541196100 = 4433 ; F0765366865 = 6270 ;
+  F0899976223 = 7373 ; F1175875602 = 9633 ; F1501321110 = 12299 ; F1847759065 = 15137 ;
+  F1961570560 = 16069 ; F2053119869 = 16819 ; F2562915447 = 20995 ; F3072711026 = 25172 ;
+  (* jdcolor.c's: FIX (x) = x * 2^16, rounded *)
+  ScaleBits = 16 ; OneHalf = 32768 ;
+  Marker = 255 ; Soi = 216 ;     (* a marker's first byte; the start of image *)
+  F140200 = 91881 ; F177200 = 116130 ; F071414 = 46802 ; F034414 = 22554 ;
+
+TYPE
+  Huff = RECORD                  (* a Huffman table, as F.2.2.3 decodes *)
+    there : BOOL ;
+    vals : SLICE OF I64 ;
+    mincode, maxcode, valptr : SLICE OF I64 ;    (* by length, 1 .. 16 *)
+    look : SLICE OF I64 ;        (* by the next 8 bits: length * 256 + value; 0 when longer *)
+  END ;
+
+  Comp = RECORD
+    id, h, v, tq, td, ta : I64 ;
+    w, ht : I64 ;                (* its samples across and down, of the picture *)
+    stride, rows : I64 ;         (* of its plane, whole blocks *)
+    plane : SLICE OF BYTE ;
+    pred : I64 ;                 (* the last DC *)
+  END ;
+
+  Bitstream = RECORD
+    pos : I64 ;                  (* the next byte of the file *)
+    acc, nbits : I64 ;           (* the bits read and not yet used *)
+    hit : BOOL ;                 (* a marker: zeros from here *)
+  END ;
+
+  Frame = RECORD
+    width, height, ncomp, hmax, vmax, interval : I64 ;
+    comps : SLICE OF Comp ;
+    quant : SLICE OF I64 ;       (* 4 tables of 64, natural order *)
+    dc, ac : SLICE OF Huff ;     (* 4 each *)
+    sof : BOOL ;
+  END ;
+
+(* ---- small arithmetic ---- *)
+
+(* x / 2^n rounded down, as C's >> of a negative number on every machine
+   libjpeg-turbo runs on *)
+PROCEDURE Sar (x, n: I64) : I64 RAISES ValueRange =
+VAR
+  p : I64 ;
+BEGIN
+  p := Bits.Shl (1, n) ;
+  IF x >= 0 THEN RETURN x DIV p END ;
+  RETURN -((-x + p - 1) DIV p)
+END Sar ;
+
+PROCEDURE Descale (x, n: I64) : I64 RAISES ValueRange =
+BEGIN
+  RETURN Sar (x + Bits.Shl (1, n - 1), n)
+END Descale ;
+
+(* jdmaster.c's range limit for the IDCT: the value plus 128, through a
+   table read at the value's low ten bits *)
+PROCEDURE IdctLimit (x: I64) : I64 RAISES ValueRange =
+VAR
+  i : I64 ;
+BEGIN
+  i := 128 + Bits.And (x, 1023) ;
+  IF i < 256 THEN RETURN i END ;
+  IF i < 640 THEN RETURN 255 END ;
+  IF i < 1024 THEN RETURN 0 END ;
+  RETURN i - 1024
+END IdctLimit ;
+
+PROCEDURE Limit (x: I64) : I64 =
+BEGIN
+  IF x < 0 THEN RETURN 0 END ;
+  IF x > 255 THEN RETURN 255 END ;
+  RETURN x
+END Limit ;
+
+PROCEDURE Word (RO f: SLICE OF BYTE ; at: I64) : I64 RAISES Error =
+BEGIN
+  RETURN 256 * I64 (f[at]) + I64 (f[at + 1])
+EXCEPT
+| IndexError : RAISE Error ('the file ends inside a marker segment')
+END Word ;
+
+(* ---- the bitstream ---- *)
+
+(* the reader has at least n bits, zeros past a marker *)
+PROCEDURE Fill (RO f: SLICE OF BYTE ; VAR r: Bitstream ; n: I64) RAISES IndexError =
+VAR
+  b : I64 ;
+BEGIN
+  WHILE r.nbits < n DO
+    b := 0 ;
+    IF NOT r.hit AND r.pos < LEN (f) THEN
+      b := I64 (f[r.pos]) ;
+      IF b = 255 THEN
+        IF r.pos + 1 < LEN (f) AND f[r.pos + 1] = 0C THEN r.pos := r.pos + 2
+        ELSE r.hit := TRUE ; b := 0 END            (* a marker: left where it is *)
+      ELSE r.pos := r.pos + 1 END
+    END ;
+    r.acc := r.acc * 256 + b ;
+    r.nbits := r.nbits + 8
+  END
+END Fill ;
+
+PROCEDURE Bits1 (RO f: SLICE OF BYTE ; VAR r: Bitstream ; n: I64) : I64 RAISES IndexError, ValueRange =
+VAR
+  v : I64 ;
+BEGIN
+  IF n = 0 THEN RETURN 0 END ;
+  Fill (f, r, n) ;
+  r.nbits := r.nbits - n ;
+  v := Bits.Shr (r.acc, r.nbits) ;
+  r.acc := Bits.And (r.acc, Bits.Shl (1, r.nbits) - 1) ;
+  RETURN v
+END Bits1 ;
+
+PROCEDURE Peek (RO f: SLICE OF BYTE ; VAR r: Bitstream ; n: I64) : I64 RAISES IndexError, ValueRange =
+BEGIN
+  Fill (f, r, n) ;
+  RETURN Bits.Shr (r.acc, r.nbits - n)
+END Peek ;
+
+PROCEDURE Skip (VAR r: Bitstream ; n: I64) RAISES ValueRange =
+BEGIN
+  r.nbits := r.nbits - n ;
+  r.acc := Bits.And (r.acc, Bits.Shl (1, r.nbits) - 1)
+END Skip ;
+
+PROCEDURE Symbol (RO f: SLICE OF BYTE ; VAR r: Bitstream ; RO t: Huff) : I64 RAISES Error, IndexError, ValueRange =
+VAR
+  look, code, l : I64 ;
+BEGIN
+  look := t.look[Peek (f, r, 8)] ;
+  IF look # 0 THEN Skip (r, look DIV 256) ; RETURN look MOD 256 END ;
+  FOR l := 9 TO 16 DO
+    code := Peek (f, r, l) ;
+    IF code <= t.maxcode[l] THEN Skip (r, l) ; RETURN t.vals[t.valptr[l] + code - t.mincode[l]] END
+  END ;
+  RAISE Error ('a Huffman code that is in no table')
+END Symbol ;
+
+(* F.2.2.1: s bits as a signed difference *)
+PROCEDURE Extend (v, s: I64) : I64 RAISES ValueRange =
+BEGIN
+  IF s = 0 THEN RETURN 0 END ;
+  IF v < Bits.Shl (1, s - 1) THEN RETURN v - Bits.Shl (1, s) + 1 END ;
+  RETURN v
+END Extend ;
+
+(* ---- the IDCT, jidctint.c's jpeg_idct_islow ---- *)
+
+PROCEDURE Idct (RO coef: SLICE OF I64 ; RO q: SLICE OF I64 ; qat: I64 ; VAR ws: SLICE OF I64 ;
+                VAR out: SLICE OF BYTE ; at, stride: I64) RAISES IndexError, ValueRange =
+VAR
+  c, k, dc : I64 ;
+  z1, z2, z3, z4, z5, tmp0, tmp1, tmp2, tmp3, tmp10, tmp11, tmp12, tmp13 : I64 ;
+BEGIN
+  (* pass 1: the columns, into ws *)
+  FOR c := 0 TO 7 DO
+    IF coef[8 + c] = 0 AND coef[16 + c] = 0 AND coef[24 + c] = 0 AND coef[32 + c] = 0
+       AND coef[40 + c] = 0 AND coef[48 + c] = 0 AND coef[56 + c] = 0 THEN
+      dc := coef[c] * q[qat + c] * 4 ;            (* << PASS1_BITS *)
+      FOR k := 0 TO 7 DO ws[8 * k + c] := dc END
+    ELSE
+      z2 := coef[16 + c] * q[qat + 16 + c] ;
+      z3 := coef[48 + c] * q[qat + 48 + c] ;
+      z1 := (z2 + z3) * F0541196100 ;
+      tmp2 := z1 - z3 * F1847759065 ;
+      tmp3 := z1 + z2 * F0765366865 ;
+      z2 := coef[c] * q[qat + c] ;
+      z3 := coef[32 + c] * q[qat + 32 + c] ;
+      tmp0 := (z2 + z3) * 8192 ;                   (* << CONST_BITS *)
+      tmp1 := (z2 - z3) * 8192 ;
+      tmp10 := tmp0 + tmp3 ; tmp13 := tmp0 - tmp3 ;
+      tmp11 := tmp1 + tmp2 ; tmp12 := tmp1 - tmp2 ;
+      tmp0 := coef[56 + c] * q[qat + 56 + c] ;
+      tmp1 := coef[40 + c] * q[qat + 40 + c] ;
+      tmp2 := coef[24 + c] * q[qat + 24 + c] ;
+      tmp3 := coef[8 + c] * q[qat + 8 + c] ;
+      z1 := tmp0 + tmp3 ; z2 := tmp1 + tmp2 ; z3 := tmp0 + tmp2 ; z4 := tmp1 + tmp3 ;
+      z5 := (z3 + z4) * F1175875602 ;
+      tmp0 := tmp0 * F0298631336 ; tmp1 := tmp1 * F2053119869 ;
+      tmp2 := tmp2 * F3072711026 ; tmp3 := tmp3 * F1501321110 ;
+      z1 := -z1 * F0899976223 ; z2 := -z2 * F2562915447 ;
+      z3 := -z3 * F1961570560 + z5 ; z4 := -z4 * F0390180644 + z5 ;
+      tmp0 := tmp0 + z1 + z3 ; tmp1 := tmp1 + z2 + z4 ;
+      tmp2 := tmp2 + z2 + z3 ; tmp3 := tmp3 + z1 + z4 ;
+      ws[c] := Descale (tmp10 + tmp3, ConstBits - Pass1Bits) ;
+      ws[56 + c] := Descale (tmp10 - tmp3, ConstBits - Pass1Bits) ;
+      ws[8 + c] := Descale (tmp11 + tmp2, ConstBits - Pass1Bits) ;
+      ws[48 + c] := Descale (tmp11 - tmp2, ConstBits - Pass1Bits) ;
+      ws[16 + c] := Descale (tmp12 + tmp1, ConstBits - Pass1Bits) ;
+      ws[40 + c] := Descale (tmp12 - tmp1, ConstBits - Pass1Bits) ;
+      ws[24 + c] := Descale (tmp13 + tmp0, ConstBits - Pass1Bits) ;
+      ws[32 + c] := Descale (tmp13 - tmp0, ConstBits - Pass1Bits)
+    END
+  END ;
+  (* pass 2: the rows, into the plane *)
+  FOR c := 0 TO 7 DO
+    k := 8 * c ;
+    IF ws[k + 1] = 0 AND ws[k + 2] = 0 AND ws[k + 3] = 0 AND ws[k + 4] = 0
+       AND ws[k + 5] = 0 AND ws[k + 6] = 0 AND ws[k + 7] = 0 THEN
+      dc := IdctLimit (Descale (ws[k], Pass1Bits + 3)) ;
+      FOR z1 := 0 TO 7 DO out[at + c * stride + z1] := BYTE (dc) END
+    ELSE
+      z2 := ws[k + 2] ; z3 := ws[k + 6] ;
+      z1 := (z2 + z3) * F0541196100 ;
+      tmp2 := z1 - z3 * F1847759065 ;
+      tmp3 := z1 + z2 * F0765366865 ;
+      tmp0 := (ws[k] + ws[k + 4]) * 8192 ;
+      tmp1 := (ws[k] - ws[k + 4]) * 8192 ;
+      tmp10 := tmp0 + tmp3 ; tmp13 := tmp0 - tmp3 ;
+      tmp11 := tmp1 + tmp2 ; tmp12 := tmp1 - tmp2 ;
+      tmp0 := ws[k + 7] ; tmp1 := ws[k + 5] ; tmp2 := ws[k + 3] ; tmp3 := ws[k + 1] ;
+      z1 := tmp0 + tmp3 ; z2 := tmp1 + tmp2 ; z3 := tmp0 + tmp2 ; z4 := tmp1 + tmp3 ;
+      z5 := (z3 + z4) * F1175875602 ;
+      tmp0 := tmp0 * F0298631336 ; tmp1 := tmp1 * F2053119869 ;
+      tmp2 := tmp2 * F3072711026 ; tmp3 := tmp3 * F1501321110 ;
+      z1 := -z1 * F0899976223 ; z2 := -z2 * F2562915447 ;
+      z3 := -z3 * F1961570560 + z5 ; z4 := -z4 * F0390180644 + z5 ;
+      tmp0 := tmp0 + z1 + z3 ; tmp1 := tmp1 + z2 + z4 ;
+      tmp2 := tmp2 + z2 + z3 ; tmp3 := tmp3 + z1 + z4 ;
+      dc := at + c * stride ;
+      out[dc] := BYTE (IdctLimit (Descale (tmp10 + tmp3, ConstBits + Pass1Bits + 3))) ;
+      out[dc + 7] := BYTE (IdctLimit (Descale (tmp10 - tmp3, ConstBits + Pass1Bits + 3))) ;
+      out[dc + 1] := BYTE (IdctLimit (Descale (tmp11 + tmp2, ConstBits + Pass1Bits + 3))) ;
+      out[dc + 6] := BYTE (IdctLimit (Descale (tmp11 - tmp2, ConstBits + Pass1Bits + 3))) ;
+      out[dc + 2] := BYTE (IdctLimit (Descale (tmp12 + tmp1, ConstBits + Pass1Bits + 3))) ;
+      out[dc + 5] := BYTE (IdctLimit (Descale (tmp12 - tmp1, ConstBits + Pass1Bits + 3))) ;
+      out[dc + 3] := BYTE (IdctLimit (Descale (tmp13 + tmp0, ConstBits + Pass1Bits + 3))) ;
+      out[dc + 4] := BYTE (IdctLimit (Descale (tmp13 - tmp0, ConstBits + Pass1Bits + 3)))
+    END
+  END
+END Idct ;
+
+(* ---- the marker segments ---- *)
+
+PROCEDURE NewFrame (VAR pool: POOL) : Frame =
+VAR
+  fr : Frame ;
+  i : I64 ;
+BEGIN
+  fr.quant := NEW (pool, I64, 4 * 64) ;
+  fr.dc := NEW (pool, Huff, 4) ;
+  fr.ac := NEW (pool, Huff, 4) ;
+  FOR i := 0 TO 3 DO fr.dc[i].there := FALSE ; fr.ac[i].there := FALSE END ;
+  fr.comps := NEW (pool, Comp, 0) ;
+  fr.sof := FALSE ;
+  fr.interval := 0 ;
+  RETURN fr
+EXCEPT
+| IndexError : RETURN fr
+END NewFrame ;
+
+PROCEDURE Quant (VAR fr: Frame ; RO f: SLICE OF BYTE ; at, len: I64) RAISES Error, IndexError =
+VAR
+  p, t, k, n : I64 ;
+BEGIN
+  p := at ;
+  WHILE p < at + len DO
+    t := I64 (f[p]) MOD 16 ;
+    n := I64 (f[p]) DIV 16 ;                  (* 0: 8-bit values, 1: 16-bit *)
+    IF t > 3 THEN RAISE Error ('a quantization table numbered ' + Fmt.I64Str (t)) END ;
+    p := p + 1 ;
+    FOR k := 0 TO 63 DO
+      IF n = 0 THEN fr.quant[64 * t + Zig[k]] := I64 (f[p]) ; p := p + 1
+      ELSE fr.quant[64 * t + Zig[k]] := Word (f, p) ; p := p + 2 END
+    END
+  END
+END Quant ;
+
+PROCEDURE Tables (VAR pool: POOL ; VAR fr: Frame ; RO f: SLICE OF BYTE ; at, len: I64) RAISES Error, IndexError =
+VAR
+  p, tc, th, l, i, n, code, k, j, total : I64 ;
+  counts : SLICE OF I64 ;
+  t : Huff ;
+BEGIN
+  p := at ;
+  counts := NEW (pool, I64, 17) ;
+  WHILE p < at + len DO
+    tc := I64 (f[p]) DIV 16 ;
+    th := I64 (f[p]) MOD 16 ;
+    IF tc > 1 OR th > 3 THEN RAISE Error ('a Huffman table of class ' + Fmt.I64Str (tc) + ' numbered ' + Fmt.I64Str (th)) END ;
+    total := 0 ;
+    FOR l := 1 TO 16 DO counts[l] := I64 (f[p + l]) ; total := total + counts[l] END ;
+    p := p + 17 ;
+    t.there := TRUE ;
+    t.vals := NEW (pool, I64, total) ;
+    FOR i := 0 TO total - 1 DO t.vals[i] := I64 (f[p + i]) END ;
+    p := p + total ;
+    t.mincode := NEW (pool, I64, 18) ;
+    t.maxcode := NEW (pool, I64, 18) ;
+    t.valptr := NEW (pool, I64, 18) ;
+    t.look := NEW (pool, I64, 256) ;
+    (* F.15: the codes of each length in turn *)
+    code := 0 ;
+    k := 0 ;
+    FOR l := 1 TO 16 DO
+      n := counts[l] ;
+      t.valptr[l] := k ;
+      t.mincode[l] := code ;
+      IF n = 0 THEN t.maxcode[l] := -1
+      ELSE
+        FOR i := 0 TO n - 1 DO
+          IF l <= 8 THEN                            (* every 8-bit start of this code *)
+            FOR j := 0 TO Bits.Shl (1, 8 - l) - 1 DO
+              t.look[Bits.Shl (code + i, 8 - l) + j] := l * 256 + t.vals[k + i]
+            END
+          END
+        END ;
+        code := code + n ;
+        k := k + n ;
+        t.maxcode[l] := code - 1
+      END ;
+      code := code * 2
+    END ;
+    t.maxcode[17] := 1000000 ;
+    IF tc = 0 THEN fr.dc[th] := t ELSE fr.ac[th] := t END
+  END
+EXCEPT
+| ValueRange : RAISE Error ('a Huffman table that cannot be')
+END Tables ;
+
+PROCEDURE StartOfFrame (VAR pool: POOL ; VAR fr: Frame ; RO f: SLICE OF BYTE ; at: I64) RAISES Error, IndexError =
+VAR
+  i : I64 ;
+BEGIN
+  IF f[at] # 8C THEN RAISE Error ('a precision of ' + Fmt.I64Str (I64 (f[at])) + ' bits: only 8 is read') END ;
+  fr.height := Word (f, at + 1) ;
+  fr.width := Word (f, at + 3) ;
+  fr.ncomp := I64 (f[at + 5]) ;
+  IF fr.width = 0 OR fr.height = 0 THEN RAISE Error ('a picture of no size (a DNL marker is not read)') END ;
+  IF fr.ncomp # 1 AND fr.ncomp # 3 THEN RAISE Error (Fmt.I64Str (fr.ncomp) + ' components: 1 or 3 are read') END ;
+  fr.comps := NEW (pool, Comp, fr.ncomp) ;
+  fr.hmax := 1 ;
+  fr.vmax := 1 ;
+  FOR i := 0 TO fr.ncomp - 1 DO
+    fr.comps[i].id := I64 (f[at + 6 + 3 * i]) ;
+    fr.comps[i].h := I64 (f[at + 7 + 3 * i]) DIV 16 ;
+    fr.comps[i].v := I64 (f[at + 7 + 3 * i]) MOD 16 ;
+    fr.comps[i].tq := I64 (f[at + 8 + 3 * i]) ;
+    IF fr.comps[i].h < 1 OR fr.comps[i].h > 4 OR fr.comps[i].v < 1 OR fr.comps[i].v > 4 OR fr.comps[i].tq > 3 THEN
+      RAISE Error ('a component with sampling factors or a table that cannot be')
+    END ;
+    IF fr.comps[i].h > fr.hmax THEN fr.hmax := fr.comps[i].h END ;
+    IF fr.comps[i].v > fr.vmax THEN fr.vmax := fr.comps[i].v END
+  END ;
+  FOR i := 0 TO fr.ncomp - 1 DO
+    (* its samples: ceil (width * h / hmax), as jdinput.c *)
+    fr.comps[i].w := (fr.width * fr.comps[i].h + fr.hmax - 1) DIV fr.hmax ;
+    fr.comps[i].ht := (fr.height * fr.comps[i].v + fr.vmax - 1) DIV fr.vmax ;
+    (* its plane: whole MCUs of the interleaved scan, or whole blocks *)
+    fr.comps[i].stride := 8 * fr.comps[i].h * ((fr.width + 8 * fr.hmax - 1) DIV (8 * fr.hmax)) ;
+    fr.comps[i].rows := 8 * fr.comps[i].v * ((fr.height + 8 * fr.vmax - 1) DIV (8 * fr.vmax)) ;
+    fr.comps[i].plane := NEW (pool, BYTE, fr.comps[i].stride * fr.comps[i].rows) ;
+    fr.comps[i].pred := 0
+  END ;
+  fr.sof := TRUE
+END StartOfFrame ;
+
+(* the entropy-coded data of one scan from at; answers where it ends *)
+PROCEDURE Scan (VAR fr: Frame ; RO f: SLICE OF BYTE ; at: I64 ; RO which: SLICE OF I64 ; ns: I64) : I64
+  RAISES Error, IndexError, ValueRange =
+VAR
+  scratch : POOL ;
+  r : Bitstream ;
+  coef, ws : SLICE OF I64 ;
+  mx, my, mcux, mcuy, i, c, bx, by, k, s, rs, n, todo, bw, bh : I64 ;
+BEGIN
+  coef := NEW (scratch, I64, 64) ;
+  ws := NEW (scratch, I64, 64) ;
+  r.pos := at ; r.acc := 0 ; r.nbits := 0 ; r.hit := FALSE ;
+  IF ns = 1 THEN                                 (* one component: a block an MCU *)
+    c := which[0] ;
+    mcux := (fr.comps[c].w + 7) DIV 8 ;
+    mcuy := (fr.comps[c].ht + 7) DIV 8
+  ELSE
+    mcux := (fr.width + 8 * fr.hmax - 1) DIV (8 * fr.hmax) ;
+    mcuy := (fr.height + 8 * fr.vmax - 1) DIV (8 * fr.vmax)
+  END ;
+  FOR i := 0 TO fr.ncomp - 1 DO fr.comps[i].pred := 0 END ;
+  todo := fr.interval ;
+  FOR my := 0 TO mcuy - 1 DO
+    FOR mx := 0 TO mcux - 1 DO
+      IF fr.interval > 0 THEN
+        IF todo = 0 THEN                          (* a restart: align, step over RSTn *)
+          r.acc := 0 ; r.nbits := 0 ; r.hit := FALSE ;
+          WHILE r.pos + 1 < LEN (f) AND NOT (I64 (f[r.pos]) = Marker AND I64 (f[r.pos + 1]) >= 208 AND I64 (f[r.pos + 1]) <= 215) DO
+            r.pos := r.pos + 1
+          END ;
+          r.pos := r.pos + 2 ;
+          FOR i := 0 TO fr.ncomp - 1 DO fr.comps[i].pred := 0 END ;
+          todo := fr.interval
+        END ;
+        todo := todo - 1
+      END ;
+      FOR i := 0 TO ns - 1 DO
+        c := which[i] ;
+        IF ns = 1 THEN bw := 1 ; bh := 1 ELSE bw := fr.comps[c].h ; bh := fr.comps[c].v END ;
+        FOR by := 0 TO bh - 1 DO
+          FOR bx := 0 TO bw - 1 DO
+            FOR k := 0 TO 63 DO coef[k] := 0 END ;
+            s := Symbol (f, r, fr.dc[fr.comps[c].td]) ;
+            fr.comps[c].pred := fr.comps[c].pred + Extend (Bits1 (f, r, s), s) ;
+            coef[0] := fr.comps[c].pred ;
+            k := 1 ;
+            WHILE k < 64 DO
+              rs := Symbol (f, r, fr.ac[fr.comps[c].ta]) ;
+              s := rs MOD 16 ;
+              n := rs DIV 16 ;
+              IF s = 0 THEN
+                IF n = 15 THEN k := k + 16 ELSE k := 64 END
+              ELSE
+                k := k + n ;
+                IF k > 63 THEN RAISE Error ('a run of coefficients past the block') END ;
+                coef[Zig[k]] := Extend (Bits1 (f, r, s), s) ;
+                k := k + 1
+              END
+            END ;
+            Idct (coef, fr.quant, 64 * fr.comps[c].tq, ws, fr.comps[c].plane,
+                  (8 * (my * bh + by)) * fr.comps[c].stride + 8 * (mx * bw + bx), fr.comps[c].stride)
+          END
+        END
+      END
+    END
+  END ;
+  (* the scan ends at the next marker that is not a restart *)
+  n := r.pos ;
+  WHILE n + 1 < LEN (f) AND NOT (I64 (f[n]) = Marker AND f[n + 1] # 0C AND NOT (I64 (f[n + 1]) >= 208 AND I64 (f[n + 1]) <= 215)) DO
+    n := n + 1
+  END ;
+  RETURN n
+END Scan ;
+
+PROCEDURE StartOfScan (VAR fr: Frame ; RO f: SLICE OF BYTE ; at: I64) : I64 RAISES Error, IndexError, ValueRange =
+VAR
+  scratch : POOL ;
+  ns, i, j, len, id : I64 ;
+  which : SLICE OF I64 ;
+BEGIN
+  IF NOT fr.sof THEN RAISE Error ('a scan before the frame header') END ;
+  len := Word (f, at) ;
+  ns := I64 (f[at + 2]) ;
+  IF ns # fr.ncomp AND NOT (ns = 1 AND fr.ncomp = 1) THEN
+    RAISE Error ('a scan of ' + Fmt.I64Str (ns) + ' of ' + Fmt.I64Str (fr.ncomp) + ' components: only one interleaved scan is read')
+  END ;
+  which := NEW (scratch, I64, ns) ;
+  FOR i := 0 TO ns - 1 DO
+    id := I64 (f[at + 3 + 2 * i]) ;
+    which[i] := -1 ;
+    FOR j := 0 TO fr.ncomp - 1 DO IF fr.comps[j].id = id THEN which[i] := j END END ;
+    IF which[i] < 0 THEN RAISE Error ('a scan names component ' + Fmt.I64Str (id) + ', which the frame has not') END ;
+    fr.comps[which[i]].td := I64 (f[at + 4 + 2 * i]) DIV 16 ;
+    fr.comps[which[i]].ta := I64 (f[at + 4 + 2 * i]) MOD 16 ;
+    IF fr.comps[which[i]].td > 3 OR fr.comps[which[i]].ta > 3 OR NOT fr.dc[fr.comps[which[i]].td].there
+       OR NOT fr.ac[fr.comps[which[i]].ta].there THEN
+      RAISE Error ('a scan names a Huffman table that is not there')
+    END
+  END ;
+  RETURN Scan (fr, f, at + len, which, ns)
+END StartOfScan ;
+
+(* the markers up to the end of the scan, or up to the frame header
+   when header is TRUE *)
+PROCEDURE Read (VAR pool: POOL ; RO f: SLICE OF BYTE ; header: BOOL) : Frame RAISES Error =
+VAR
+  fr : Frame ;
+  p, m, len : I64 ;
+  scanned : BOOL ;
+BEGIN
+  fr := NewFrame (pool) ;
+  IF LEN (f) < 4 OR I64 (f[0]) # Marker OR I64 (f[1]) # Soi THEN RAISE Error ('not a JPEG file: no SOI marker') END ;
+  p := 2 ;
+  scanned := FALSE ;
+  WHILE NOT scanned DO
+    WHILE p < LEN (f) AND I64 (f[p]) # Marker DO p := p + 1 END ;
+    WHILE p < LEN (f) AND I64 (f[p]) = Marker DO p := p + 1 END ;     (* fill bytes *)
+    IF p >= LEN (f) THEN RAISE Error ('the file ends before its scan') END ;
+    m := I64 (f[p]) ;
+    p := p + 1 ;
+    CASE m OF
+    | 216, 1, 208 .. 215 :                         (* SOI, TEM, RSTn: no segment *)
+    | 217 : RAISE Error ('the file ends (EOI) before its scan')
+    ELSE
+      len := Word (f, p) ;
+      CASE m OF
+      | 192, 193 : StartOfFrame (pool, fr, f, p + 2) ;
+                   IF header THEN RETURN fr END
+      | 194 : RAISE Error ('a progressive JPEG: only baseline (sequential) files are read')
+      | 195, 197 .. 199, 201 .. 203, 205 .. 207 : RAISE Error ('a lossless, hierarchical or arithmetic-coded JPEG: only baseline files are read')
+      | 196 : Tables (pool, fr, f, p + 2, len - 2)
+      | 219 : Quant (fr, f, p + 2, len - 2)
+      | 221 : fr.interval := Word (f, p + 2)
+      | 218 : IF header THEN RAISE Error ('a scan before the frame header') END ;
+              p := StartOfScan (fr, f, p) ;
+              scanned := TRUE ;
+              len := 0
+      ELSE                                         (* APPn, COM and the like *)
+      END ;
+      p := p + len
+    END
+  END ;
+  RETURN fr
+EXCEPT
+| IndexError : RAISE Error ('the file ends inside its data')
+| ValueRange : RAISE Error ('a value out of range in the file')
+END Read ;
+
+PROCEDURE Size (RO file: SLICE OF BYTE ; VAR width, height: I64) RAISES Error =
+VAR
+  scratch : POOL ;
+  fr : Frame ;
+BEGIN
+  fr := Read (scratch, file, TRUE) ;
+  width := fr.width ;
+  height := fr.height
+END Size ;
+
+(* ---- upsampling, jdsample.c ---- *)
+
+(* component c's row y of the picture, upsampled to the picture's width *)
+PROCEDURE Row (RO fr: Frame ; c, y: I64 ; VAR out: SLICE OF I64) RAISES IndexError, ValueRange =
+VAR
+  cp : Comp ;
+  fh, fv, x, k, r0, r1, dw, s, c0, last, this, next, bias : I64 ;
+BEGIN
+  cp := fr.comps[c] ;
+  fh := fr.hmax DIV cp.h ;
+  fv := fr.vmax DIV cp.v ;
+  dw := cp.w ;
+  IF fh = 1 AND fv = 1 THEN
+    FOR x := 0 TO fr.width - 1 DO out[x] := I64 (cp.plane[y * cp.stride + x]) END
+  ELSIF fh = 2 AND fv = 1 AND fr.hmax MOD cp.h = 0 THEN           (* h2v1_fancy_upsample *)
+    r0 := y * cp.stride ;
+    FOR x := 0 TO dw - 1 DO
+      s := 3 * I64 (cp.plane[r0 + x]) ;
+      IF x = 0 THEN out[0] := s DIV 3 ;
+        IF 1 < fr.width THEN out[1] := (s + I64 (cp.plane[r0 + 1]) + 2) DIV 4 END
+      ELSIF x = dw - 1 THEN
+        out[2 * x] := (s + I64 (cp.plane[r0 + x - 1]) + 1) DIV 4 ;
+        IF 2 * x + 1 < fr.width THEN out[2 * x + 1] := s DIV 3 END
+      ELSE
+        out[2 * x] := (s + I64 (cp.plane[r0 + x - 1]) + 1) DIV 4 ;
+        IF 2 * x + 1 < fr.width THEN out[2 * x + 1] := (s + I64 (cp.plane[r0 + x + 1]) + 2) DIV 4 END
+      END
+    END
+  ELSIF fh = 2 AND fv = 2 THEN                                     (* h2v2_fancy_upsample *)
+    r0 := y DIV 2 ;
+    IF y MOD 2 = 0 THEN r1 := r0 - 1 ELSE r1 := r0 + 1 END ;
+    IF r1 < 0 THEN r1 := 0 END ;
+    IF r1 > cp.ht - 1 THEN r1 := cp.ht - 1 END ;
+    r0 := r0 * cp.stride ;
+    r1 := r1 * cp.stride ;
+    this := 3 * I64 (cp.plane[r0]) + I64 (cp.plane[r1]) ;
+    last := this ;
+    FOR x := 0 TO dw - 1 DO
+      IF x + 1 < dw THEN next := 3 * I64 (cp.plane[r0 + x + 1]) + I64 (cp.plane[r1 + x + 1]) END ;
+      IF x = 0 THEN out[0] := (4 * this + 8) DIV 16
+      ELSE out[2 * x] := (3 * this + last + 8) DIV 16 END ;
+      IF 2 * x + 1 < fr.width THEN
+        IF x = dw - 1 THEN out[2 * x + 1] := (4 * this + 7) DIV 16
+        ELSE out[2 * x + 1] := (3 * this + next + 7) DIV 16 END
+      END ;
+      last := this ;
+      this := next
+    END
+  ELSIF fh = 1 AND fv = 2 THEN                                     (* h1v2_fancy_upsample *)
+    r0 := y DIV 2 ;
+    IF y MOD 2 = 0 THEN r1 := r0 - 1 ; bias := 1 ELSE r1 := r0 + 1 ; bias := 2 END ;
+    IF r1 < 0 THEN r1 := 0 END ;
+    IF r1 > cp.ht - 1 THEN r1 := cp.ht - 1 END ;
+    FOR x := 0 TO fr.width - 1 DO
+      out[x] := (3 * I64 (cp.plane[r0 * cp.stride + x]) + I64 (cp.plane[r1 * cp.stride + x]) + bias) DIV 4
+    END
+  ELSE                                                             (* int_upsample: replicated *)
+    r0 := (y DIV fv) * cp.stride ;
+    FOR x := 0 TO fr.width - 1 DO out[x] := I64 (cp.plane[r0 + x DIV fh]) END
+  END
+END Row ;
+
+PROCEDURE Decode (VAR pool: POOL ; RO file: SLICE OF BYTE ; VAR width, height: I64) : SLICE OF BYTE
+  RAISES Error =
+VAR
+  scratch : POOL ;
+  fr : Frame ;
+  out : SLICE OF BYTE ;
+  ys, cbs, crs : SLICE OF I64 ;
+  x, y, o, yy, cb, cr : I64 ;
+BEGIN
+  fr := Read (scratch, file, FALSE) ;
+  width := fr.width ;
+  height := fr.height ;
+  out := NEW (pool, BYTE, 3 * width * height) ;
+  ys := NEW (scratch, I64, width + 1) ;
+  cbs := NEW (scratch, I64, width + 1) ;
+  crs := NEW (scratch, I64, width + 1) ;
+  FOR y := 0 TO height - 1 DO
+    Row (fr, 0, y, ys) ;
+    o := 3 * width * y ;
+    IF fr.ncomp = 1 THEN
+      FOR x := 0 TO width - 1 DO
+        out[o] := BYTE (ys[x]) ; out[o + 1] := BYTE (ys[x]) ; out[o + 2] := BYTE (ys[x]) ;
+        o := o + 3
+      END
+    ELSE
+      Row (fr, 1, y, cbs) ;
+      Row (fr, 2, y, crs) ;
+      FOR x := 0 TO width - 1 DO                  (* jdcolor.c's ycc_rgb_convert *)
+        yy := ys[x] ;
+        cb := cbs[x] - 128 ;
+        cr := crs[x] - 128 ;
+        out[o] := BYTE (Limit (yy + Sar (F140200 * cr + OneHalf, ScaleBits))) ;
+        out[o + 1] := BYTE (Limit (yy + Sar (-F034414 * cb + OneHalf - F071414 * cr, ScaleBits))) ;
+        out[o + 2] := BYTE (Limit (yy + Sar (F177200 * cb + OneHalf, ScaleBits))) ;
+        o := o + 3
+      END
+    END
+  END ;
+  RETURN out
+EXCEPT
+| IndexError : RAISE Error ('the picture does not fit its own frame')
+| ValueRange : RAISE Error ('a value out of range in the picture')
+END Decode ;
+
+END Jpg.

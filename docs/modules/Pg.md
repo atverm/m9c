@@ -47,6 +47,12 @@ trailing newline.
 
 pgshim.c's pointer table
 
+### CONST NullParam
+
+A parameter that is this one character is sent as SQL NULL, as
+Sqlite's NullParam is bound: no text means it (2026-12-25, for M9
+Studio's data controls).
+
 ### CONST TimeoutGrace
 
 ms a silent server gets past SetTimeout's

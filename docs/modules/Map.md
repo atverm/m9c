@@ -154,5 +154,12 @@ _(documented with the group below)_
 
 ### CoastPoint (i: I64 ; VAR lon, lat: F64) RAISES IndexError
 
+_(documented with the group below)_
+
+### CoastFirst (line: I64) : I64 RAISES IndexError
+
 These answer the coastline table, Natural Earth 1:110m, for a
-check against the file it was cut from.
+check against the file it was cut from, and for a map drawn
+another way than Render (the Studio's MapChart).  CoastFirst is
+the first point of a line; CoastFirst (CoastLines ()) is
+CoastPoints ().

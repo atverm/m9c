@@ -15,7 +15,7 @@
 COMPILERC=$(sed -n 's/^COMPILER="\(.*\)"/\1/p' ../../build.sh | tr ' ' '\n' | sed '/^$/d; s#^#../gen/#; s#$#.c#' | tr '\n' ' ')
 [ -n "$COMPILERC" ] || { echo "lib/mods.sh: no COMPILER line in build.sh" >&2; exit 1; }
 
-MODS="DynStr Faults Mat Stats System Frame Parquet NbCells NbShow Json JsonUtf Chars DynUtf Tsk Chan Jobs Sup Http HttpServer OpenApi ApiSpec Arrow ZarrStore Zarr Plot Lex M9f Ast Print Parse Dict Fmt Io Time Text Math Bits Sort Seq Llm Check Arrays Numeric NumpyExact Csv Delim Zip Png Pg Sparql Regex Xml Rdf Hash Smtp Tcp Rsa Map Geom GeoJson Proj Tiff NetCDF Grib Syslog Logger Hello Concat Narrow ProcUse AggUse ShareUse ExportDef ExportUse Gen Core Sem Doc Review ExplainTab Explain M9c Diag"
+MODS="DynStr Faults Mat Stats System Frame Parquet NbCells NbShow Json JsonUtf Chars DynUtf Tsk Chan Jobs Sup Http HttpServer OpenApi ApiSpec Arrow ZarrStore Zarr Plot Lex M9f Ast Print Parse Dict Fmt Io Time Text Math Bits Sort Seq Llm Check Arrays Numeric NumpyExact Csv Delim Zip Png Pg Sparql Regex Xml Rdf Hash Smtp Tcp Jpg Sqlite Rsa Map Geom GeoJson Proj Tiff NetCDF Grib Syslog Logger Hello Concat Narrow ProcUse AggUse ShareUse ExportDef ExportUse Gen Core Sem Doc Review ExplainTab Explain M9c Diag"
 deps_of () {
   case $1 in
     Json)          echo DynStr Text ;;
@@ -58,6 +58,8 @@ deps_of () {
     Hash)          echo Bits Faults Text ;;
     Smtp)          echo Time DynStr Fmt Text ;;
     Tcp)           echo DynStr Fmt ;;
+    Jpg)           echo Bits Fmt ;;
+    Sqlite)        echo DynStr Fmt Io Text ;;
     Rsa)           echo Hash Text ;;
     Plot)          echo DynStr Mat Math Faults Fmt Text Time ;;
     Print)         echo Ast DynStr Text ;;

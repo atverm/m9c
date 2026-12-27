@@ -266,7 +266,7 @@ CONST
      compiler is the one artifact that cannot read its own package
      version, and a generated file would drag the build system into
      the bootstrap. *)
-  Version = '0.32.0' ;
+  Version = '0.33.0' ;
   (* StdInclude is where its runtime lives, which --help quotes so
      that the example a user copies out of it actually compiles. *)
   StdInclude = '/usr/include/m9' ;
@@ -1652,11 +1652,30 @@ BEGIN
     IF Io.Exists (Cat ('/opt/homebrew/lib/lib', Cat (name, '.dylib'))) THEN RETURN TRUE END ;
     IF Text.BLen (KegLib (name)) > 0 THEN RETURN TRUE END ;
     IF InLibraryPath (name) THEN RETURN TRUE END ;
+    IF InSdk (name) THEN RETURN TRUE END ;
     RETURN CcFinds (Cat ('lib', Cat (name, '.dylib'))) OR CcFinds (Cat ('lib', Cat (name, '.a')))
   END ;
   IF Text.BLen (file) > 0 THEN RETURN CcFinds (file) END ;
   RETURN CcFinds (Cat ('lib', Cat (name, '.so'))) OR CcFinds (Cat ('lib', Cat (name, '.a')))
 END LibFound ;
+
+(* InSdk asks whether the macOS SDK has libNAME.tbd, the stub the
+   linker takes for a library of the system.  The SDK is $SDKROOT, else
+   the Command Line Tools', else Xcode's.  Neither clang's nor gcc's
+   -print-file-name looks there.  SQLite is such a library: Homebrew's
+   formula is `sqlite', not keg libsqlite3, so KegLib missed it too, and
+   a program reaching Sqlite through another module lost sqliteshim.c
+   and -lsqlite3 (M9 Studio's m9serve, 2026-12-26). *)
+PROCEDURE InSdk (RO name: UTF) : BOOL RAISES ValueRange =
+VAR
+  f, root : UTF ;
+BEGIN
+  f := Cat ('/usr/lib/lib', Cat (name, '.tbd')) ;
+  root := Io.EnvUtf (pool, 'SDKROOT') ;
+  IF Text.BLen (root) > 0 AND Io.ExistsUtf (Cat (root, f)) THEN RETURN TRUE END ;
+  IF Io.ExistsUtf (Cat ('/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk', f)) THEN RETURN TRUE END ;
+  RETURN Io.ExistsUtf (Cat ('/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk', f))
+END InSdk ;
 
 (* KegLib answers the lib directory of a keg-only Homebrew formula named
    libNAME, or empty.  libpq is keg-only: Homebrew does not link it into

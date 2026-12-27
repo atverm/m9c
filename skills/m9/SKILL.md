@@ -67,6 +67,8 @@ heading with `m9c --json MODULE`):
 | a socket for a protocol that is not HTTP | `Tcp` (Listen, Accept, Connect, Read with a limit; a task parks on each wait, 0.30); a TLS server: `Tcp.ServeTls (cert, key)` once, `Tcp.StartTls (c, ms)` on an accepted connection (0.30.1); a TLS client: `Tcp.ConnectTls (host, port, ms)`, the server verified (0.32) |
 | a loop over a frame's column building a mask, or a `RowTest` for a range | `Frame.Where (pool, f, [Frame.Between ('TA', 0.0, 25.0), Frame.NotMissing ('NEE')])`; `Frame.Mask`, `And`, `Or`, `Not` for OR and NOT (0.32) |
 | the rows of a timeseries frame between two times | `Frame.TsWindowIso (pool, ts, '2025-06-01T00:00:00Z', '2025-07-01T00:00:00Z')` (from <= t < to), `Frame.TsWindow` in epoch seconds, `Frame.TsWhere` (0.32) |
+| an SQLite database | `Sqlite`, in Pg's shape: `Sqlite.Open (pool, path, Sqlite.How.Make)`, `Query (pool, d, sql, [x, y])`, `Exec`, `Begin`/`Commit`, a cell read by row and column; Windows links it only with your own SQLite build (0.33) |
+| the pixels of a JPEG file | `Jpg.Decode (pool, bytes, w, h)`, baseline JPEG in M9, the pixels libjpeg-turbo's; progressive files refused by name (0.33) |
 | an instant with nanoseconds, ISO 8601 with an offset | `Time.Nanos`, `Time.ParseNanos`, `Time.IsoNanos` |
 | a check that a time is `YYYY-MM-DDThh:mm:ss[.f]` with `Z` or `+hh:mm` (RFC 3339, nothing looser) | `Time.ParseRfc3339`; it raises ValueRange for anything else |
 | a queue of work, a mailbox and a supervisor that gives a dead worker's job out again | `Jobs.Board`: `Jobs.Add`, `Take`, `Done`, `GiveBack` (to the back of the line), and `Failed (b, id)` to end a job that fails every time (the worker loop is in the module's header) |

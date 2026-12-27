@@ -14,7 +14,7 @@ set -e
 cd "$(dirname "$0")"
 . ./lib/gen.sh
 . ./lib/reviewnorm.sh
-gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label \
+gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-label $CLANGWARN \
     -Wno-unused-parameter -Wno-unused-function \
     -iquote .. -iquote ../gen ../m9rt.c $COMPILERC -o m9c
 M9C=$(pwd)/m9c

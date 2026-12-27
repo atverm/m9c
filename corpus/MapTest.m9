@@ -66,7 +66,7 @@ END Projections ;
 
 PROCEDURE Coastline () RAISES ValueRange, IndexError =
 VAR
-  n, i : I64 ;
+  n, i, short : I64 ;
   lons, lats, first, last, sums : SLICE OF F64 ;
 BEGIN
   Check.EqI64 (t, 'coast: as many lines as the GeoJSON has features',
@@ -84,7 +84,14 @@ BEGIN
   Check.EqF64 (t, 'coast: the last point, latitude', lats[n - 1], last[1]) ;
   sums := Check.GoldF64s (t, gold, 'coast.sum') ;
   Check.EqF64 (t, 'coast: the longitudes sum to fsum of the rounded file', Arrays.NanSum (lons), sums[0]) ;
-  Check.EqF64 (t, 'coast: the latitudes too', Arrays.NanSum (lats), sums[1])
+  Check.EqF64 (t, 'coast: the latitudes too', Arrays.NanSum (lats), sums[1]) ;
+  Check.EqI64 (t, 'coast: the first line starts at the first point', Map.CoastFirst (0), 0) ;
+  Check.EqI64 (t, 'coast: the start past the last line is the point count', Map.CoastFirst (Map.CoastLines ()), n) ;
+  short := 0 ;
+  FOR i := 0 TO Map.CoastLines () - 1 DO
+    IF Map.CoastFirst (i + 1) - Map.CoastFirst (i) < 2 THEN short := short + 1 END
+  END ;
+  Check.EqI64 (t, 'coast: every line has two points at least', short, 0)
 END Coastline ;
 
 (* Footprint answers the synthetic footprint of tools/mapgold.py. *)

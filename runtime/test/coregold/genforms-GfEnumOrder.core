@@ -1,0 +1,32 @@
+  proc GfEnumOrder.Says (SLICE OF <u8>)
+17:    param b : BOOL
+19:    if b
+19:      t1 := lit
+19:      return t1
+19:    end
+20:    t2 := lit
+20:    return t2
+  endproc
+  proc GfEnumOrder body (<void>)
+26:    t1 := load Colour.Blue : GfEnumOrder.Colour
+    global module c : GfEnumOrder.Colour
+26:    c := t1
+27:    t2 := lit
+27:    t3 := load Colour.Green : GfEnumOrder.Colour
+27:    calc c (t3)   ; >=
+27:    t4 := call GfEnumOrder.Says (#) : SLICE OF <u8>   ; proc
+27:    t5 := alloc frame (t2, t4)   ; concat
+27:    t6 := lit
+27:    t7 := alloc frame (t5, t6)   ; concat
+27:    t8 := load Colour.Green : GfEnumOrder.Colour
+27:    calc c (t8)   ; <
+27:    t9 := call GfEnumOrder.Says (#) : SLICE OF <u8>   ; proc
+27:    t10 := alloc frame (t7, t9)   ; concat
+28:    t11 := lit
+28:    t12 := alloc frame (t10, t11)   ; concat
+28:    t13 := load Colour.Blue : GfEnumOrder.Colour
+28:    calc c (t13)   ; <=
+28:    t14 := call GfEnumOrder.Says (#) : SLICE OF <u8>   ; proc
+28:    t15 := alloc frame (t12, t14)   ; concat
+27:    call Io.WriteLineUtf (t15)   ; proc
+  endproc

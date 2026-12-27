@@ -4,7 +4,7 @@
 toolchain, this report — is free software under the GNU GPL v3
 or later; see LICENSE.*
 
-## Report — revision 0.32.0, 2026-12-23
+## Report — revision 0.33.0, 2026-12-27
 
 *Lineage: Modula-2 (Wirth, 1978), Modula-3 (Cardelli, Nelson et al., 1988),
 Oberon (Wirth, 1988), with checkability lessons from Rust (2015).
@@ -35,7 +35,7 @@ to reduce, so the list is meant to shrink.
 | **Specified but not yet checked** | a `STATEFUL` module reached by two threads (§6; since 2026-10-11 `m9c --review` LISTS each `THREAD` whose target writes one, not refused); `THREAD`'s argument's SHARABILITY (§6; its type against the target's parameter and its move are checked since 2026-09-27); a handler matched by exception name rather than payload (§5); flow-sensitive `OPT`; ownership by field path -- not followed, so since 2026-10-28 every operation that consumes an owner (`DISPOSE`, an `OWN` argument, `SHARED (x)`, a `THREAD` or `TASK`) refuses a selector (§4.2) --.  (Since 0.31.0 every store and `RETURN` is judged by lifetime, so a pool value stored beyond a direct `RETURN` is checked, §4.)  (Since 2026-10-10: `C.*` conversions that narrow are checked, §2.1; a use after move in the next turn of a loop, ownership in a module body, and `DISPOSE` of a name that cannot own its pointer are refused, §4.2; an allocation in a `POOL` parameter kept in a module variable is refused, §4.3; since 2026-10-30, a callee's pool storage handed back through a `VAR` parameter into storage that outlives a local pool, §4.3) |
 | **Accepted by the checker, refused by the generator** | None known.  The last one found, a field or a subscript of another module's opaque type, is refused since 2026-12-06 (§3; `opaque-field-select`, `opaque-index`).  Closed on 2026-10-30, the fuzz review's N7 (`docs/review-2026-10-26/fuzz/`): a record constructor inside a record `CONST` or a table row (`AggConstNested`) builds; a `RECORD` written inline as a variable's or a field's type (`InlineRec`, `InlineRecField`: "type kind unsupported yet") is refused by the checker -- a record is a `TYPE` and named; and type extension, whose base fields the generator never knew (`ext3`: "unknown record field"), is refused at its declaration.  Also on 2026-10-30: a count over `CONST`s with no value (a `CONST` divisor of 0, past `MAX (I64)`) or below 1, refused now that the checker keeps `CONST` values; a name declared nowhere with a selector, in `DISPOSE` or before `IS SOME`, a type or module read as a value and an exception written through (N13), each the generator's `unknown name` before; a `GRID` rank past 32, which stopped the compiler (N8).  When the checker sees only an importer, an imported declaration's count is still the generator's to meet, its error naming the file it is in.  Closed on 2026-10-29: `THREAD (P, (x))` with the argument in parentheses ("THREAD form unsupported yet", found 2026-10-28) builds; `THREAD (W, p)` to a worker taking its record by value, which the C compiler refused, is refused by the checker; a count outside its grammar -- `ORD ('a')`, `MAX (I8)`, a literal 0 divisor, a `CHAR` `CONST` -- is refused by the checker; and an array type named `C` is indexed (`Gen.Resolve` took it for the foreign boundary's `C`).  Before them none (`VIEW` over a grid a call answers, the last owed form, builds since 2026-10-25; the generator still refuses two VAR string arguments whose storage lives in two pools, by name).  The known forms are a gate since 2026-10-09: `runtime/test/genforms.owed` names each and `genforms.sh` holds the list both ways; the eighteen found that day were built or are refused by name.  Not every remaining generator refusal has been tried against the checker |
 | **Specified, unbuilt** | `TRANSFER` (§6); type extension and `IS T` (§2.2, §8: parsed and refused by name since 2026-10-30 — zero uses exist); `SHARABLE` as COMPUTED (§6: since 2026-10-11 it is DECLARED, `RECORD ... END [SHARABLE]`, and checked at `THREAD`; the `SHARED` count is atomic since 2026-10-18); the pre-registered candidates with their adoption triggers (§9.6) |
-| **Release** | 0.32.0: Linux packages, Docker images, a Windows zip and a macOS formula; this revision describes it |
+| **Release** | 0.33.0: Linux packages, Docker images, a Windows zip and a macOS formula; this revision describes it |
 
 ### Contents
 
@@ -557,7 +557,8 @@ and nothing more:
 
 A `CASE` over an enumeration is total and has no `ELSE`, exactly as
 over a CASE RECORD: adding a member names every arm that must now
-decide.  Two enumeration values compare by tag with `=` and `#`.  An
+decide.  Two enumeration values compare by tag with `=` and `#`, and
+by declaration order with `<`, `<=`, `>` and `>=` (since 0.33.0).  An
 enumeration may cross a module boundary like any type; the ONEFlux
 port found the three places where that did not yet hold (equality,
 an imported enumeration-indexed field, an implementation body that

@@ -94,6 +94,16 @@ export M9CACHE="$RW/cache"
   "$M9C" --run src/RunOwnLink.m9 < /dev/null > o7l.txt 2>&1 ||
     { echo "FAIL: a program's own LINK was not read:"; tail -3 o7l.txt; exit 1; }
   grep -q '^zlib linked$' o7l.txt || { echo "FAIL: RunOwnLink answered:"; cat o7l.txt; exit 1; }
+  # On macOS a program reaching Sqlite only through another module's
+  # implementation links: m9c finds the SDK's libsqlite3.tbd (InSdk).
+  # It dropped sqliteshim.c and -lsqlite3 before (M9 Studio, 2026-12-26).
+  # LIBRARY_PATH is unset, so the lookup cannot lean on it.
+  if [ "$(uname -s)" = Darwin ]; then
+    cp "$FIX/RunSqlVia.m9" "$FIX/RunSqlMain.m9" src/
+    env -u LIBRARY_PATH "$M9C" --run src/RunSqlMain.m9 < /dev/null > o7s.txt 2>&1 ||
+      { echo "FAIL: a program reaching Sqlite through another module did not link:"; tail -3 o7s.txt; exit 1; }
+    grep -q '^sqlite opened$' o7s.txt || { echo "FAIL: RunSqlMain answered:"; cat o7s.txt; exit 1; }
+  fi
   # Test exported module variables (decision 28).  The importer reads
   # them, and writes a scalar, a slice element and a field through a
   # pointer.  The exporter sees the writes: the same storage, not a

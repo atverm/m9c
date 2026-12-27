@@ -3,9 +3,9 @@ REVIEW Gen -- 264 procedures with a body, 199 of them functions; 41 headings in 
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path             199
   assignments                                  1483
-  arguments                                    8247
+  arguments                                    8246
   RETURN values                                 806
-  operands of a comparison or an operator      1422
+  operands of a comparison or an operator      1420
   CASE labels                                   116
   THREAD arguments                                0
   CASE over variants, proved total                0

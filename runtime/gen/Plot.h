@@ -164,6 +164,9 @@ struct Plot_ChartSpec {
   m9_sl_UTF8 ylabel;
   double x0;
   double x1;
+  double y0_;
+  double y1_;
+  bool style;
   bool band;
   m9_sl_UTF8 bandKey;
   m9_sl_F64 bandX;
