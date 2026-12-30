@@ -5,7 +5,7 @@ PROVED BY THE CHECKER -- examined, and nothing refused
   assignments                                  3106
   arguments                                   12317
   RETURN values                                1488
-  operands of a comparison or an operator      4017
+  operands of a comparison or an operator      4018
   CASE labels                                   257
   THREAD arguments                                0
   CASE over variants, proved total                0

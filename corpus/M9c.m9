@@ -188,6 +188,10 @@ VAR
                                installed library: its units may be
                                UNSAFE / FOR "C" under --no-unsafe *)
   ndirs  : I64 ;
+  (* cflags holds the --cflag words, added at the end of m9c's own
+     flags on every cc line it supplies. *)
+  cflags  : SLICE OF UTF ;
+  ncflags : I64 ;
   (* prefix holds WHERE THIS COMPILER IS: the directory above the
      executable's.  That is /usr for /usr/bin/m9c, the unpacked zip for
      bin\m9c.exe, the source tree for out/m9c.  The installed places
@@ -266,7 +270,7 @@ CONST
      compiler is the one artifact that cannot read its own package
      version, and a generated file would drag the build system into
      the bootstrap. *)
-  Version = '0.33.1' ;
+  Version = '0.34.0' ;
   (* StdInclude is where its runtime lives, which --help quotes so
      that the example a user copies out of it actually compiles. *)
   StdInclude = '/usr/include/m9' ;
@@ -409,6 +413,28 @@ BEGIN
   trusts[ndirs] := trusted ;
   ndirs := ndirs + 1
 END DirAdd ;
+
+(* CflagAdd keeps a --cflag word. *)
+PROCEDURE CflagAdd (RO KEPT f: UTF) =
+VAR
+  nb : SLICE OF UTF ;
+  i : I64 ;
+BEGIN
+  IF ncflags = LEN (cflags) THEN
+    nb := NEW (pool, UTF, 2 * LEN (cflags) + 4) ;
+    FOR i := 0 TO ncflags - 1 DO nb[i] := cflags[i] END ;
+    cflags := nb
+  END ;
+  cflags[ncflags] := f ;
+  ncflags := ncflags + 1
+END CflagAdd ;
+
+(* Cflags writes the --cflag words onto the command line. *)
+PROCEDURE Cflags () =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO ncflags - 1 DO Word (cflags[i]) END
+END Cflags ;
 
 (* DirAddPath splits a list separated the way PATH is on the
    platform, because that is the convention the shell already taught
@@ -1994,6 +2020,7 @@ BEGIN
   IF utfStr THEN Word ('--utf-str') END ;   (* the dependency is compiled the same way *)
   IF vclaims THEN Word ('--verify-claims') END ;
   FOR i := 0 TO ndirs - 1 DO Word (Cat ('-I', dirs[i])) END ;
+  FOR i := 0 TO ncflags - 1 DO Word ('--cflag') ; Word (cflags[i]) END ;
   Word (path) ;
   IF ccFrom > 0 THEN
     Word ('--') ;
@@ -2432,7 +2459,10 @@ BEGIN
     Word ('-iquote') ;
     Word (rt) ;
     Word ('-iquote') ;
-    Word ('.')
+    Word ('.') ;
+    (* The caller's --cflag words come last, so one of them wins over
+       a flag of m9c's: cc takes the last -O it is given. *)
+    Cflags ()
   END ;
 
   Word (cfile) ;
@@ -2536,7 +2566,8 @@ BEGIN
       Word ('-iquote') ;
       Word (RtDir ()) ;
       Word ('-iquote') ;
-      Word ('.')
+      Word ('.') ;
+      Cflags ()
     END ;
     Word ('-o') ;
     Word (lib)
@@ -2711,6 +2742,9 @@ BEGIN
   Io.WriteLine ('                   a notebook state cell run again') ;
   Io.WriteLine ('  --out-dir DIR    write NAME.h and NAME.c into DIR;') ;
   Io.WriteLine ('                   not with -c, -o, --ar, --so, --doc') ;
+  Io.WriteLine ("  --cflag FLAG     add FLAG to the C compiler's line after") ;
+  Io.WriteLine ("                   m9c's own flags (repeatable); with") ;
+  Io.WriteLine ('                   -c, -o, --ar or --so, not with --') ;
   Io.WriteLine ('  -g               debug information; keeps the C') ;
   Io.WriteLine ('                   it names, and changes nothing') ;
   Io.WriteLine ('                   else -- still -O2, still -flto') ;
@@ -2945,7 +2979,7 @@ BEGIN
   RETURN Text.Eq (a, '-o') OR Text.Eq (a, '-I') OR
          Text.Eq (a, '--ar') OR Text.Eq (a, '--so') OR
          Text.Eq (a, '--out-dir') OR Text.Eq (a, '--prefix') OR
-         Text.Eq (a, '--fill-cache')
+         Text.Eq (a, '--fill-cache') OR Text.Eq (a, '--cflag')
 END TakesValue ;
 
 (* RunFileAt answers where the file of the --run or --cell at index i
@@ -3091,6 +3125,14 @@ BEGIN
       END ;
       AddPrefix (Io.ArgUtf (pool, i + 1)) ;
       i := i + 1
+    ELSIF Text.Eq (a, '--cflag') THEN
+      IF i + 1 >= Io.ArgCount () THEN
+        Io.ErrLine ('m9c: --cflag wants a word for the C compiler') ;
+        failed := TRUE ;
+        RETURN
+      END ;
+      CflagAdd (Io.ArgUtf (pool, i + 1)) ;
+      i := i + 1
     ELSIF Text.Eq (a, '--out-dir') THEN
       IF i + 1 >= Io.ArgCount () THEN
         Io.ErrLine ('m9c: --out-dir wants a directory') ;
@@ -3178,7 +3220,7 @@ BEGIN
     IF Text.Eq (a, '-o') OR Text.Eq (a, '-I') OR
        Text.Eq (a, '--ar') OR Text.Eq (a, '--so') OR
        Text.Eq (a, '--out-dir') OR Text.Eq (a, '--prefix') OR
-       Text.Eq (a, '--fill-cache') THEN
+       Text.Eq (a, '--fill-cache') OR Text.Eq (a, '--cflag') THEN
       i := i + 1
     ELSIF Text.Eq (a, '-c') OR Text.Eq (a, '-k') OR
           Text.Eq (a, '--keep-c') OR Text.Eq (a, '-v') OR
@@ -5187,9 +5229,21 @@ BEGIN
     END ;
     IF (doRun OR doCell) AND (doCompile OR doLink OR Text.BLen (lib) > 0 OR doDoc OR
                   doCheck OR doMake OR devBuild OR debug OR keepC OR ccFrom > 0 OR
-                  Text.BLen (outDir) > 0) THEN
+                  Text.BLen (outDir) > 0 OR ncflags > 0) THEN
       Io.ErrLine ('m9c: --run builds into its cache and runs the program;') ;
       Io.ErrLine ('  only -I, -v and --no-unsafe may come before it') ;
+      failed := TRUE ;
+      Io.Halt (1)
+    END ;
+    IF ncflags > 0 AND ccFrom > 0 THEN
+      Io.ErrLine ('m9c: --cflag adds to the line m9c supplies, and after -- the line is yours;') ;
+      Io.ErrLine ('  put the flag after -- instead') ;
+      failed := TRUE ;
+      Io.Halt (1)
+    END ;
+    IF ncflags > 0 AND NOT doCompile THEN
+      Io.ErrLine ("m9c: --cflag adds to the C compiler's line;") ;
+      Io.ErrLine ('  it goes with -c, -o, --ar or --so') ;
       failed := TRUE ;
       Io.Halt (1)
     END ;

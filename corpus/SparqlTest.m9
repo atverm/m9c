@@ -295,20 +295,35 @@ END ParseSecs ;
 (* Many holds that Parse walks its rows once.  Read by position, row i
    cost i steps, so n rows cost n * n / 2: an application's 97,000
    rows took 109 s (2026-11-19).  The check is a RATIO, not a time:
-   four times the rows must cost less than eight times the time, and
-   a tenth of a second for the clock.  A walk costs four times, a
-   read by position sixteen.  A bound in seconds was the first form
+   sixteen times the rows must cost less than 64 times the time, and
+   a tenth of a second for the clock.  A walk costs sixteen times, a
+   read by position 256.  A bound in seconds was the first form
    of this check: 100,000 rows under 5 s.  It passed on two machines
    and failed under the sanitizers on a slower one, at 7.2 s, with
    the parse still a walk. *)
 PROCEDURE Many () =
-VAR small, large : F64 ;
+VAR
+  small, large, s : F64 ;
+  k : I64 ;
 BEGIN
-  small := ParseSecs (20000) ;
+  (* Take the fastest of three rounds for each size.  A round times
+     both sizes, so a stall must hit all three rounds of one size.
+     The sizes are 16 times apart: linear work costs 16 times,
+     quadratic 256, and the limit of 64 leaves room for a loaded
+     machine.  The Mac round slowed every large run 2.5 times and
+     no small one (2026-12-30), where sizes 4 times apart and a
+     limit of 8 failed. *)
+  small := ParseSecs (5000) ;
   large := ParseSecs (80000) ;
-  Check.That (t, 'many: 80,000 rows cost less than 8 times 20,000 (' +
+  FOR k := 2 TO 3 DO
+    s := ParseSecs (5000) ;
+    IF s < small THEN small := s END ;
+    s := ParseSecs (80000) ;
+    IF s < large THEN large := s END
+  END ;
+  Check.That (t, 'many: 80,000 rows cost less than 64 times 5,000 (' +
               Fmt.Fixed (small, 3) + ' s and ' + Fmt.Fixed (large, 3) + ' s)',
-              large < 8.0 * small + 0.1)
+              large < 64.0 * small + 0.1)
 EXCEPT
 | ValueRange : Check.That (t, 'many: ValueRange', FALSE)
 END Many ;

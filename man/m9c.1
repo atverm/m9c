@@ -307,6 +307,25 @@ The notebook kernel uses it for a state cell run again: the new
 generation and the old live in one process under different names.
 Repeatable.
 .TP
+.BI \-\-cflag " FLAG"
+Add
+.I FLAG
+to every C compiler line m9c supplies, after m9c's own flags, so that
+a flag given here wins over one of m9c's (an optimisation level given
+here replaces the supplied one; the runtime's include path and the link
+stay). Repeatable, one word
+each. With
+.BR \-\-make
+it is passed on to every module rebuilt. Only with
+.BR \-c ,
+.BR \-o ,
+.B \-\-ar
+or
+.BR \-\-so ,
+and not with
+.BR \-\- ,
+after which the line is the caller's own.
+.TP
 .BI \-\-out\-dir " DIR"
 Write
 .I NAME.h

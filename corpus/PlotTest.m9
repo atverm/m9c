@@ -405,6 +405,360 @@ BEGIN
   END
 END Charts ;
 
+(* Escaped: Render and RenderHeat escape the text they are given
+   (0.34.0; a '<' or '&' in a label made the document ill-formed). *)
+PROCEDURE Escaped ()
+  RAISES ValueRange, Faults.SizeError =
+VAR
+  xs, ys : SLICE OF F64 ;
+  svg : STR ;
+  m : PTR Mat.Matrix ;
+BEGIN
+  xs := NEW (pool, F64, 3) ;
+  ys := NEW (pool, F64, 3) ;
+  xs[0] := 0.0 ; xs[1] := 1.0 ; xs[2] := 2.0 ;
+  ys[0] := 1.0 ; ys[1] := 3.0 ; ys[2] := 2.0 ;
+  Plot.ClearFigure () ;
+  Plot.AddLine (xs, ys, 0, 'p < 0.001 & r > 0.9') ;
+  Plot.AddBars (xs, ys, 1, 'CO2 & CH4') ;
+  svg := Plot.Render ('a <title> & more', 'x < 1', 'y & z') ;
+  Check.That (t, 'Render escapes its title, axis titles and labels',
+              Text.Contains (svg, '>a &lt;title&gt; &amp; more<') AND Text.Contains (svg, '>x &lt; 1<')
+              AND Text.Contains (svg, '>y &amp; z<') AND Text.Contains (svg, 'p &lt; 0.001 &amp; r &gt; 0.9')
+              AND Text.Contains (svg, 'CO2 &amp; CH4') AND NOT Text.Contains (svg, 'p < 0')) ;
+  Plot.ClearFigure () ;
+  m := Mat.New (pool, 2, 2) ;
+  Mat.Set (m, 0, 1, 1.0) ;
+  svg := Plot.RenderHeat ('heat <1> & 2', m, Plot.Cmap.Viridis, FALSE) ;
+  Check.That (t, 'RenderHeat escapes its title', Text.Contains (svg, 'heat &lt;1&gt; &amp; 2'))
+END Escaped ;
+
+(* Scatter: point series in Render (0.34.0), over the dots, under the
+   lines, each with its marker in the legend. *)
+PROCEDURE Scatter ()
+  RAISES ValueRange, Faults.BadArg, Faults.SizeError =
+VAR
+  xs, ys, ys2, lx, ly : SLICE OF F64 ;
+  svg, plain : STR ;
+  i, w, h, firstPt, firstLine, dots : I64 ;
+  pix : SLICE OF BYTE ;
+BEGIN
+  xs := NEW (pool, F64, 20) ;
+  ys := NEW (pool, F64, 20) ;
+  ys2 := NEW (pool, F64, 20) ;
+  FOR i := 0 TO 19 DO
+    xs[i] := F64 (i) ;
+    ys[i] := 2.0 * F64 (i) + Math.Sin (F64 (i)) ;
+    ys2[i] := 40.0 - F64 (i)
+  END ;
+  ys[7] := NaN ;
+  lx := NEW (pool, F64, 2) ;
+  ly := NEW (pool, F64, 2) ;
+  lx[0] := 0.0 ; lx[1] := 19.0 ; ly[0] := 0.0 ; ly[1] := 38.0 ;
+
+  Plot.ClearFigure () ;
+  Plot.AddLine (lx, ly, 3, 'fit') ;
+  Plot.SetDots (xs, ys2) ;
+  plain := Plot.Render ('t', 'x', 'y') ;
+  Plot.ClearFigure () ;
+  Plot.AddLine (lx, ly, 3, 'fit') ;
+  Plot.SetDots (xs, ys2) ;
+  Plot.AddPoints (xs, ys, 0, 'obs & more') ;
+  Plot.AddPoints (xs, ys2, 1, 'other') ;
+  Plot.SetPointsColor (1, '#123456') ;
+  Plot.SetPointsStyle (1, 'diamond', 4.0) ;
+  svg := Plot.Render ('t', 'x', 'y') ;
+  Check.EqI64 (t, 'the first series: 19 circles in C0 (the NaN left out) and its legend marker',
+               Count (svg, '<circle fill="#1f77b4" stroke="white" stroke-width="0.8" cx='), 20) ;
+  Check.EqI64 (t, 'the second: diamonds in its own colour, 20 and its legend marker',
+               Count (svg, '<path fill="#123456" stroke="white" stroke-width="0.8" d="M'), 21) ;
+  Check.That (t, 'the legend names both, escaped',
+              Text.Contains (svg, '>obs &amp; more<') AND Text.Contains (svg, '>other<')) ;
+  firstPt := Text.Find (svg, '<circle fill="#1f77b4"') ;
+  firstLine := Text.Find (svg, '<path d="') ;
+  dots := Text.Find (svg, 'r="0.7" fill="black"') ;
+  Check.That (t, 'points lie over the dots and under the lines',
+              dots >= 0 AND dots < firstPt AND firstPt < firstLine) ;
+  Plot.ClearFigure () ;
+  Plot.AddLine (lx, ly, 3, 'fit') ;
+  Plot.SetDots (xs, ys2) ;
+  Check.That (t, 'ClearFigure drops the points: the figure without them is what it was',
+              Text.Eq (Plot.Render ('t', 'x', 'y'), plain)) ;
+  Plot.ClearFigure () ;
+  Plot.AddPoints (xs, ys, 2, 'alone') ;
+  Plot.SetPointsStyle (0, 'cross', 0.0) ;
+  svg := Plot.Render ('t', 'x', 'y') ;
+  Check.That (t, 'points alone make a figure; a cross is stroked, not filled',
+              Text.Contains (svg, '<path fill="none" stroke="#2ca02c" stroke-width="1.5" d="M')) ;
+  w := 0 ;
+  h := 0 ;
+  pix := Png.Raster (pool, svg, 72.0, w, h) ;
+  Check.That (t, 'Png.FromSvg draws a scatter', w = 720 AND h = 440 AND Dark (pix) > 100.0) ;
+  Plot.ClearFigure ()
+END Scatter ;
+
+(* ---- the colour maps (0.34.0) ----
+
+   Each map is held to matplotlib's own call at 349 values of t: the
+   ends and either side of them, the middle, both sides of entry
+   boundaries and 300 at random (tools/cmapgold.py, which writes the
+   tables too, but answers the golden values from matplotlib and not
+   from them). *)
+
+PROCEDURE HexOf (w: I64) : STR =
+CONST Digits = '0123456789abcdef' ;
+VAR
+  out : STR ;
+  k : I64 ;
+BEGIN
+  out := '#' ;
+  FOR k := 5 TO 0 BY -1 DO
+    out := out + SLICE (Digits, (w DIV Pow16 (k)) MOD 16, 1)
+  END ;
+  RETURN out
+END HexOf ;
+
+PROCEDURE Pow16 (k: I64) : I64 =
+VAR i, p : I64 ;
+BEGIN
+  p := 1 ;
+  FOR i := 1 TO k DO p := p * 16 END ;
+  RETURN p
+END Pow16 ;
+
+(* NanRaises answers whether the colour at NaN raises ValueRange. *)
+PROCEDURE NanRaises () : BOOL =
+VAR c : STR ;
+BEGIN
+  c := Plot.CmapHex (Plot.Cmap.Viridis, NaN) ;
+  RETURN FALSE
+EXCEPT
+| ValueRange : RETURN TRUE
+END NanRaises ;
+
+PROCEDURE OneMap (RO name: STR ; cmap: Plot.Cmap ; RO ts: SLICE OF F64)
+  RAISES ValueRange =
+VAR
+  want : SLICE OF I64 ;
+  i, bad : I64 ;
+  first : STR ;
+BEGIN
+  want := Check.GoldI64s (t, Check.GoldPath ('Cmap.gold'), 'cmap.' + name) ;
+  bad := 0 ;
+  first := '' ;
+  IF LEN (want) # LEN (ts) THEN
+    Check.That (t, name + ': as many golden colours as values of t', FALSE) ;
+    RETURN
+  END ;
+  FOR i := 0 TO LEN (ts) - 1 DO
+    IF NOT Text.Eq (Plot.CmapHex (cmap, ts[i]), HexOf (want[i])) THEN
+      IF bad = 0 THEN
+        first := $' (first at t ${ts[i]}: ${Plot.CmapHex (cmap, ts[i])}, matplotlib ${HexOf (want[i])})'
+      END ;
+      bad := bad + 1
+    END
+  END ;
+  Check.EqI64 (t, name + ': CmapHex differs from matplotlib at none of the values' + first, bad, 0)
+END OneMap ;
+
+PROCEDURE Colours ()
+  RAISES ValueRange =
+VAR
+  ts : SLICE OF F64 ;
+BEGIN
+  ts := Check.GoldF64s (t, Check.GoldPath ('Cmap.gold'), 'cmap.t') ;
+  OneMap ('Viridis', Plot.Cmap.Viridis, ts) ;
+  OneMap ('Coolwarm', Plot.Cmap.Coolwarm, ts) ;
+  OneMap ('Cividis', Plot.Cmap.Cividis, ts) ;
+  OneMap ('Turbo', Plot.Cmap.Turbo, ts) ;
+  OneMap ('Thermal', Plot.Cmap.Thermal, ts) ;
+  OneMap ('RdBuR', Plot.Cmap.RdBuR, ts) ;
+  Check.That (t, 'the colour at NaN raises ValueRange', NanRaises ())
+END Colours ;
+
+(* ---- the look M9 Studio's chart editor sets (0.34.0) ----
+
+   Every field added for the editor draws as before at its zero.  Two
+   documents of the plain spec, without and with the stylesheet, are
+   held byte for byte to the ones recorded when the fields came; with
+   M9_PLOT_RECORD=1 the test writes them instead.  Each field is then
+   held by what the document says, and Png.FromSvg must draw a
+   document that uses them all. *)
+
+PROCEDURE SameAs (RO what: STR ; RO got: STR ; RO name: STR)
+  RAISES Io.IOError, ValueRange =
+VAR path : STR ;
+BEGIN
+  path := Check.GoldPath ('chart/' + name) ;
+  IF Text.Eq (Io.Env (pool, 'M9_PLOT_RECORD'), '1') THEN
+    Io.WriteFile (path, got)
+  END ;
+  Check.That (t, what, Text.Eq (got, Io.ReadFile (path)))
+END SameAs ;
+
+PROCEDURE Looks ()
+  RAISES Io.IOError, Faults.BadArg, Faults.SizeError, ValueRange =
+VAR
+  s, base : Plot.ChartSpec ;
+  svg : STR ;
+  pix : SLICE OF BYTE ;
+  w, h, base2 : I64 ;
+BEGIN
+  base := Spec (F64 (Time.DaysFromCivil (2017, 1, 1)), F64 (Time.DaysFromCivil (2022, 1, 1))) ;
+  SameAs ('the plain chart, every new field at its zero: the bytes recorded', Plot.Chart (base), 'plain.svg') ;
+  s := base ;
+  s.style := TRUE ;
+  SameAs ('the same with the stylesheet: the bytes recorded', Plot.Chart (s), 'styled.svg') ;
+
+  s := base ;
+  s.subtitle := 'Monthly means & ranges' ;
+  s.xlabel := 'Time (UTC)' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a subtitle, escaped, and a title for the time axis',
+              Text.Contains (svg, 'class="cv-subtitle" fill="#52514e" font-size="12">Monthly means &amp; ranges<')
+              AND Text.Contains (svg, 'class="cv-xlabel" fill="#52514e" font-size="12" text-anchor="middle">Time (UTC)<')) ;
+  Check.That (t, 'the subtitle pushes the legend down by its line',
+              Text.Contains (svg, '<text x="94.0" y="68.0"') AND NOT Text.Contains (svg, '<text x="94.0" y="50.0"')) ;
+
+  s := base ;
+  s.surface := '#102030' ;
+  s.titleFont.size := 20.0 ;
+  s.titleFont.color := '#aa0000' ;
+  s.tickFont.color := '#00aa00' ;
+  s.labelFont.size := 14.5 ;
+  s.frameColor := '#000000' ;
+  s.frameWidth := 2.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'the background asked for',
+              Text.Contains (svg, '<rect class="cv-bg" fill="#102030" width="960"')) ;
+  Check.That (t, 'the title in its size and colour, still bold',
+              Text.Contains (svg, 'class="cv-title" fill="#aa0000" font-size="20" font-weight="600">')) ;
+  Check.That (t, 'the axes numbers in their colour, the axis title in its size',
+              Text.Contains (svg, 'class="cv-tick" fill="#00aa00" font-size="12"')
+              AND Text.Contains (svg, 'class="cv-ylabel" fill="#52514e" font-size="14.5"')) ;
+  Check.That (t, 'the frame in its colour and width',
+              Text.Contains (svg, 'class="cv-frame" fill="none" stroke="#000000" stroke-width="2" x="')) ;
+  Check.That (t, 'no stylesheet: no inline style either',
+              NOT Text.Contains (svg, ' style="')) ;
+  s.style := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'with the stylesheet the asked-for colours go inline too, which win over its classes',
+              Text.Contains (svg, 'fill="#102030" style="fill:#102030"')
+              AND Text.Contains (svg, 'style="fill:#aa0000;font-size:20px"')
+              AND Text.Contains (svg, 'style="stroke:#000000;stroke-width:2"')) ;
+
+  s := base ;
+  s.noFrame := TRUE ;
+  s.noLegend := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'no frame, no legend',
+              NOT Text.Contains (svg, 'cv-frame') AND NOT Text.Contains (svg, '>Likely range<')) ;
+  s := base ;
+  s.legendAt := 'right' ;
+  svg := Plot.Chart (s) ;
+  (* the widest item, Possible range: 30 + 6.4 * 14 + 14 = 133.6, so
+     the column starts at 960 - 18 - 133.6 + 6 and its text 30 later *)
+  Check.That (t, 'the legend as a column beside the plot',
+              Text.Contains (svg, '<text x="844.4"') AND Text.Contains (svg, '>Possible range<')) ;
+  s.legendAt := 'bottom' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'the legend under the time axis, not above the plot',
+              Text.Contains (svg, '>Possible range<') AND NOT Text.Contains (svg, '<text x="94.0" y="50.0"')) ;
+
+  (* markers: on every point when asked, whatever their number *)
+  s := base ;
+  s.lines[0].marks := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'marks on 59 points: past 40 there are none', Count (svg, 'cv-mark cv-k-net'), 0) ;
+  s.lines[0].every := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'with every, a marker on each of the 59', Count (svg, 'cv-mark cv-k-net'), 59) ;
+  s.lines[0].every := FALSE ;
+  s.lines[0].marks := FALSE ;
+
+  s.lines[1].shape := 'rectangle' ;
+  s.lines[1].markR := 4.0 ;
+  s.lines[1].markFill := '#ffffff' ;
+  s.lines[1].markPen := '#ff0000' ;
+  s.lines[1].markPenWidth := 1.0 ;
+  s.lines[2].color := '#123456' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a square marker, 8 across, in its fill and outline',
+              Text.Contains (svg, '<rect class="cv-mark cv-k-s1" fill="#ffffff" stroke="#ff0000" stroke-width="1.0" x="')
+              AND Text.Contains (svg, '" width="8.0" height="8.0"/>')) ;
+  Check.That (t, 'a line in its own colour keeps its key on the class',
+              Text.Contains (svg, '<path class="cv-line cv-k-ref" fill="none" stroke="#123456"')) ;
+  s.lines[1].shape := 'triangle' ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'triangles: a closed path for each of the 24 points', Count (svg, '<path class="cv-mark cv-k-s1"'), 24) ;
+  s.lines[1].shape := 'cross' ;
+  s.lines[1].markPen := '' ;
+  s.lines[1].markFill := '' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a cross has no fill and is drawn in the line colour',
+              Text.Contains (svg, '<path class="cv-mark cv-k-s1" fill="none" stroke="#eb6834"')) ;
+  s.surface := '#f4f0e8' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'on a background asked for, a cross is still drawn in the line colour, not the background',
+              Text.Contains (svg, '<path class="cv-mark cv-k-s1" fill="none" stroke="#eb6834"')
+              AND NOT Text.Contains (svg, 'fill="none" stroke="#f4f0e8"')) ;
+  s.lines[1].width := 0.0 ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'a cross of markers alone: every point and the legend key in the line colour, none in the background',
+               Count (svg, '<path class="cv-mark cv-k-s1" fill="none" stroke="#eb6834"'), 25) ;
+  s.lines[1].width := 2.0 ;
+  s.surface := '' ;
+
+  (* a drawn line's legend key with its marker *)
+  s.lines[2].shape := 'triangle' ;
+  s.lines[2].markR := 6.0 ;
+  base2 := Count (Plot.Chart (s), 'cv-mark cv-k-ref') ;
+  s.lines[2].markLegend := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'markLegend: one more marker, on the line key', Count (svg, 'cv-mark cv-k-ref'), base2 + 1) ;
+  s.lines[2].markR := 9.0 ;
+  (* the Reference line draws no marker in the plot, so its key's is the
+     only one markR can move *)
+  Check.That (t, 'markLegend: the key marker at most 6 across the half width, as Studio draws it',
+              Text.Eq (Plot.Chart (s), svg)) ;
+  s.lines[2].markR := 5.0 ;
+  Check.That (t, 'markLegend: below the cap the key marker takes markR',
+              NOT Text.Eq (Plot.Chart (s), svg)) ;
+  s.lines[2].markLegend := FALSE ;
+  s.lines[2].markR := 0.0 ;
+  s.lines[2].shape := '' ;
+  (* the first line is the legend's item 0, before the bands *)
+  s.lines[0].shape := 'diamond' ;
+  base2 := Count (Plot.Chart (s), 'cv-mark cv-k-net') ;
+  s.lines[0].markLegend := TRUE ;
+  Check.EqI64 (t, 'markLegend on the first line: its key has the marker too', Count (Plot.Chart (s), 'cv-mark cv-k-net'), base2 + 1) ;
+  s.lines[0].markLegend := FALSE ;
+  s.lines[0].width := 0.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a first line of markers alone: its key is a marker, not a line',
+              Count (svg, 'cv-mark cv-k-net') = 60 AND NOT Text.Contains (svg, 'class="cv-line cv-k-net"')) ;
+  s.lines[0].width := 3.0 ;
+  s.lines[0].shape := '' ;
+  s.lines[1].shape := 'diamond' ;
+  s.surface := '#000000' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a marker is outlined in the background asked for',
+              Text.Contains (svg, '<path class="cv-mark cv-k-s1" fill="#eb6834" stroke="#000000"')) ;
+
+  (* everything at once, drawn *)
+  s.subtitle := 'all of it' ;
+  s.xlabel := 'Time' ;
+  s.legendAt := 'right' ;
+  s.titleFont.size := 22.0 ;
+  s.lines[0].marks := TRUE ;
+  s.lines[0].every := TRUE ;
+  s.lines[0].shape := 'diagcross' ;
+  w := 0 ;
+  h := 0 ;
+  pix := Png.Raster (pool, Plot.Chart (s), 72.0, w, h) ;
+  Check.That (t, 'Png.FromSvg draws a chart that uses every new field', w = 960 AND h = 560 AND Dark (pix) > 1000.0)
+END Looks ;
+
 (* ---- panels: four figures of four kinds in one document ----
 
    Composed from the documents the four renderers answer, drawn by
@@ -549,12 +903,1046 @@ BEGIN
                Refused (2, 4, 2, 4, Cases, Names), 16004)
 END Sizes ;
 
+(* Axes holds the axis looks of 0.34.0: each field's zero is the plain
+   chart (Looks holds those bytes), and each field set draws what it
+   says. *)
+PROCEDURE Axes ()
+  RAISES ValueRange =
+VAR
+  s, base : Plot.ChartSpec ;
+  svg, plain : STR ;
+BEGIN
+  base := Spec (F64 (Time.DaysFromCivil (2017, 1, 1)), F64 (Time.DaysFromCivil (2022, 1, 1))) ;
+  plain := Plot.Chart (base) ;
+  Check.EqI64 (t, 'the plain chart: a tick for each of the six years', Count (plain, 'class="cv-axis"'), 6) ;
+
+  Check.EqStr (t, 'TimeLabel: every token', Plot.TimeLabel ('yyyy-mm-dd hh:nn:ss (yy, mmm)', 1700000000),
+               '2023-11-14 22:13:20 (23, Nov)') ;
+  Check.EqStr (t, 'TimeLabel: a second before the epoch is 1969', Plot.TimeLabel ('yyyy-mm-dd hh:nn:ss', -1),
+               '1969-12-31 23:59:59') ;
+  Check.EqStr (t, 'TimeLabel: a lone letter or a run of another length is text', Plot.TimeLabel ('d y yyy hhh', 0),
+               'd y yyy hhh') ;
+  Check.That (t, 'IncrementOk takes each unit',
+              Plot.IncrementOk ('P1Y') AND Plot.IncrementOk ('P3M') AND Plot.IncrementOk ('P7D')
+              AND Plot.IncrementOk ('PT6H') AND Plot.IncrementOk ('PT30M') AND Plot.IncrementOk ('PT10S')) ;
+  Check.That (t, 'IncrementOk refuses what it cannot read',
+              NOT Plot.IncrementOk ('') AND NOT Plot.IncrementOk ('P0Y') AND NOT Plot.IncrementOk ('1Y')
+              AND NOT Plot.IncrementOk ('P1H') AND NOT Plot.IncrementOk ('PT1D') AND NOT Plot.IncrementOk ('P1Y2M')
+              AND NOT Plot.IncrementOk ('PTM') AND NOT Plot.IncrementOk ('P1y')) ;
+
+  s := base ;
+  s.yAxis.hidden := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a hidden value axis: no labels at its edge', NOT Text.Contains (svg, '<text x="56.0"')) ;
+  Check.EqI64 (t, 'a hidden value axis: only the time gridlines', Count (svg, 'class="cv-grid"'), 6) ;
+  s := base ;
+  s.xAxis.hidden := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a hidden time axis: no ticks, its gridlines gone',
+              (Count (svg, 'class="cv-axis"') = 0) AND (Count (svg, 'class="cv-grid"') = Count (plain, 'class="cv-grid"') - 6)) ;
+
+  s := base ;
+  s.yAxis.step := 2.5 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a value step asked for, with the decimals it needs',
+              Text.Contains (svg, '>402.5<') AND Text.Contains (svg, '>405.0<')) ;
+  s.yAxis.format := '0.00' ;
+  Check.That (t, 'a value format: two decimals', Text.Contains (Plot.Chart (s), '>402.50<')) ;
+  s.yAxis.format := '#.##' ;
+  Check.That (t, 'a value format it does not read leaves the decimals to the step',
+              Text.Contains (Plot.Chart (s), '>402.5<')) ;
+  s := base ;
+  s.yAxis.count := 2 ;
+  Check.That (t, 'fewer value labels asked for',
+              Count (Plot.Chart (s), 'class="cv-grid"') < Count (plain, 'class="cv-grid"')) ;
+
+  s := base ;
+  s.xAxis.increment := 'P3M' ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'P3M over five years: 21 ticks', Count (svg, 'class="cv-axis"'), 21) ;
+  Check.That (t, 'P3M: the month labels', Text.Contains (svg, '>Apr 2017<') AND Text.Contains (svg, '>Oct 2021<')) ;
+  s.xAxis.format := 'mmm yy' ;
+  Check.That (t, 'a time format', Text.Contains (Plot.Chart (s), '>Oct 21<')) ;
+  s.xAxis.increment := 'P2Y' ;
+  s.xAxis.format := 'yy' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'P2Y: even years, formatted',
+              (Count (svg, 'class="cv-axis"') = 3) AND Text.Contains (svg, '>18<') AND NOT Text.Contains (svg, '>17<')) ;
+  s := base ;
+  s.xAxis.increment := 'P2X' ;
+  Check.That (t, 'an increment it cannot read chooses, as the plain chart does', Text.Eq (Plot.Chart (s), plain)) ;
+  s := base ;
+  s.xAxis.count := 2 ;
+  Check.EqI64 (t, 'about two time labels asked for: every five years, so only 2020', Count (Plot.Chart (s), 'class="cv-axis"'), 1) ;
+  s := Spec (F64 (Time.DaysFromCivil (2021, 3, 1)), F64 (Time.DaysFromCivil (2021, 3, 2))) ;
+  s.xAxis.increment := 'PT6H' ;
+  s.xAxis.format := 'hh:nn' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'PT6H over a day: 00:00 to 00:00',
+              (Count (svg, 'class="cv-axis"') = 5) AND (Count (svg, '>00:00<') = 2) AND Text.Contains (svg, '>18:00<')) ;
+
+  s := base ;
+  s.xAxis.ticks := 'none' ;
+  Check.EqI64 (t, 'no time ticks', Count (Plot.Chart (s), 'class="cv-axis"'), 0) ;
+  s.yAxis.ticks := 'inside' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'value ticks inside the plot, 5 long',
+              Text.Contains (svg, 'class="cv-axis" stroke="#c3c2b7" stroke-width="1" x1="64.0" y1="')
+              AND Text.Contains (svg, ' x2="69.0" y2="')) ;
+  s := base ;
+  s.xAxis.tickLen := 10.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a longer tick: the plot 5 shorter, the tick to 531, its label 5 lower',
+              Text.Contains (svg, 'height="457.0"/>') AND Text.Contains (svg, 'y2="531.0"/>')
+              AND Text.Contains (svg, ' y="545.0" class="cv-tick"')) ;
+  s := base ;
+  s.xAxis.ticks := 'cross' ;
+  Check.That (t, 'a cross tick: 5 in and 5 out', Text.Contains (Plot.Chart (s), 'y1="521.0" x2="')) ;
+
+  s := base ;
+  s.xAxis.noLabels := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'no time labels, the ticks kept',
+              NOT Text.Contains (svg, '>2019<') AND (Count (svg, 'class="cv-axis"') = 6)) ;
+  s := base ;
+  s.xAxis.angle := 45.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a turned time label ends at its tick, and the plot makes room',
+              Text.Contains (svg, 'text-anchor="end" transform="rotate(-45.0 ')
+              AND NOT Text.Contains (svg, 'height="462.0"/>')) ;
+  s := base ;
+  s.yAxis.font.color := '#0000ff' ;
+  s.tickFont.size := 14.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, "the value axis in its own colour, the size still tickFont's",
+              Text.Contains (svg, 'class="cv-tick" fill="#0000ff" font-size="14" text-anchor="end"')
+              AND Text.Contains (svg, 'class="cv-tick" fill="#898781" font-size="14" text-anchor="middle"')) ;
+
+  s := base ;
+  s.xAxis.gridColor := '#ff0000' ;
+  s.xAxis.gridWidth := 2.0 ;
+  s.xAxis.gridDash := '4 2' ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'the time gridlines in their look, the value ones not',
+               Count (svg, 'class="cv-grid" stroke="#ff0000" stroke-width="2" stroke-dasharray="4 2" x1='), 6) ;
+  s.style := TRUE ;
+  Check.That (t, 'with the stylesheet the look goes inline too',
+              Text.Contains (Plot.Chart (s), 'stroke-dasharray="4 2" style="stroke:#ff0000;stroke-width:2" x1=')) ;
+  s := base ;
+  s.xAxis.noGrid := TRUE ;
+  Check.EqI64 (t, 'no time gridlines', Count (Plot.Chart (s), 'class="cv-grid"'), Count (plain, 'class="cv-grid"') - 6) ;
+
+  s := base ;
+  s.yAxis.minor := 1 ;
+  s.yAxis.minorGrid := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a minor gridline between the value labels, no minor tick',
+              (Count (svg, 'class="cv-grid cv-minor"') >= Count (plain, 'class="cv-grid"') - 7)
+              AND (Count (svg, 'class="cv-axis"') = 6)) ;
+  s := base ;
+  s.xAxis.minor := 3 ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'three minor time ticks between each two labels, 2.5 long', Count (svg, 'y2="528.5"/>'), 15) ;
+  Check.EqI64 (t, 'no minor gridline unless asked', Count (svg, 'cv-minor'), 0)
+END Axes ;
+
+(* LogSpec answers a chart of one line over five years from about 0.3
+   to 3000, a decade every 15 months, with a 0 and a negative value in
+   it.  No band, dots or hover. *)
+PROCEDURE LogSpec () : Plot.ChartSpec RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  k : I64 ;
+  lines : SLICE OF Plot.Trace ;
+BEGIN
+  s.width := 960 ;
+  s.height := 560 ;
+  s.title := 'Growth' ;
+  s.x0 := F64 (Time.DaysFromCivil (2017, 1, 1)) ;
+  s.x1 := F64 (Time.DaysFromCivil (2022, 1, 1)) ;
+  lines := NEW (pool, Plot.Trace, 1) ;
+  lines[0].x := NEW (pool, F64, Months) ;
+  lines[0].y := NEW (pool, F64, Months) ;
+  FOR k := 0 TO Months - 1 DO
+    lines[0].x[k] := F64 (Time.DaysFromCivil (2017 + k DIV 12, k MOD 12 + 1, 15)) ;
+    lines[0].y[k] := Math.Pow (10.0, F64 (k) / 15.0 - 0.5)
+  END ;
+  lines[0].y[20] := 0.0 ;
+  lines[0].y[21] := -5.0 ;
+  lines[0].label := 'Growth' ; lines[0].key := 'net' ; lines[0].width := 2.0 ;
+  s.lines := lines ;
+  s.yAxis.log := TRUE ;
+  RETURN s
+END LogSpec ;
+
+(* Washes holds the bands' opacities: Plot's by default, asked-for ones
+   on the plot and on the legend's key, inline beside the stylesheet,
+   held to 0 to 1. *)
+PROCEDURE Washes ()
+  RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  svg : STR ;
+BEGIN
+  s := Spec (F64 (Time.DaysFromCivil (2017, 1, 1)), F64 (Time.DaysFromCivil (2022, 1, 1))) ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, "Plot's washes: the bands and the key's three rectangles",
+               Count (svg, 'opacity="0.2"') + Count (svg, 'opacity="0.26"'), Count (svg, '<path class="cv-outer') + Count (svg, '<path class="cv-inner') + 3) ;
+  s.innerOpacity := 0.5 ;
+  s.outerOpacity := 0.1 ;
+  Check.EqStr (t, 'opacities not asked for: the fields are not read', Plot.Chart (s), svg) ;
+  s.opacities := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'asked for: on the plot', Text.Contains (svg, '<path class="cv-outer cv-k-net" fill="#00abc9" opacity="0.1"')
+              AND Text.Contains (svg, '<path class="cv-inner cv-k-net" fill="#00abc9" opacity="0.5"')) ;
+  Check.EqI64 (t, "asked for: on the key's three rectangles", Count (svg, '<rect class="cv-outer cv-k-net" fill="#00abc9" opacity="0.1"')
+               + Count (svg, '<rect class="cv-inner cv-k-net" fill="#00abc9" opacity="0.5"'), 3) ;
+  Check.That (t, "asked for: none of Plot's left", NOT Text.Contains (svg, 'opacity="0.2"') AND NOT Text.Contains (svg, 'opacity="0.26"')) ;
+  Check.That (t, 'no stylesheet: nothing inline', NOT Text.Contains (svg, 'opacity:')) ;
+  s.style := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'beside the stylesheet: inline, on the plot and the key',
+              Text.Contains (svg, 'opacity="0.5" style="opacity:0.5" d="M') AND Text.Contains (svg, 'opacity="0.1" style="opacity:0.1" x="')) ;
+  s.bandColor := '#ff0000' ;
+  Check.That (t, 'beside the stylesheet, with a colour: one style', Text.Contains (Plot.Chart (s), 'opacity="0.5" style="fill:#ff0000;opacity:0.5" d="M')) ;
+  s.opacities := FALSE ;
+  Check.That (t, 'a colour alone: its style as before', Text.Contains (Plot.Chart (s), 'opacity="0.26" style="fill:#ff0000" d="M')) ;
+  s.style := FALSE ;
+  s.bandColor := '' ;
+  s.opacities := TRUE ;
+  s.innerOpacity := 1.5 ;
+  s.outerOpacity := -1.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'held to 0 to 1', Text.Contains (svg, 'cv-inner cv-k-net" fill="#00abc9" opacity="1"') AND Text.Contains (svg, 'cv-outer cv-k-net" fill="#00abc9" opacity="0"'))
+END Washes ;
+
+(* TextTag answers the opening tag of the first <text> in svg whose
+   class is cls, '' when there is none. *)
+PROCEDURE TextTag (RO svg, cls: STR) : STR =
+VAR
+  at : I64 ;
+  rest, tag : STR ;
+BEGIN
+  rest := svg ;
+  at := Text.Find (rest, '<text') ;
+  WHILE at >= 0 DO
+    rest := SLICE (rest, at, Text.BLen (rest) - at) ;
+    tag := SLICE (rest, 0, Text.FindChar (rest, '>') + 1) ;
+    IF Text.Contains (tag, 'class="' + cls + '"') THEN RETURN tag END ;
+    rest := SLICE (rest, 5, Text.BLen (rest) - 5) ;
+    at := Text.Find (rest, '<text')
+  END ;
+  RETURN ''
+END TextTag ;
+
+(* Faced holds the faces a Font asks for, since 0.34.0: bold writes
+   font-weight bold, italic font-style italic, on the role's text and,
+   beside the stylesheet, in its inline style too.  A chart's title
+   stays semibold.  An axis with no font of its own takes tickFont's
+   face. *)
+PROCEDURE Faced ()
+  RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  plain, svg : STR ;
+BEGIN
+  s := Spec (F64 (Time.DaysFromCivil (2017, 1, 1)), F64 (Time.DaysFromCivil (2022, 1, 1))) ;
+  s.subtitle := 'a subtitle' ;
+  s.xlabel := 'time' ;
+  plain := Plot.Chart (s) ;
+  Check.That (t, 'faces not asked for: no weight or style but the title', NOT Text.Contains (plain, 'font-style')
+              AND Count (plain, 'font-weight') = 1 AND Text.Contains (TextTag (plain, 'cv-title'), 'font-weight="600"')) ;
+  s.titleFont.bold := TRUE ;
+  Check.EqStr (t, 'a bold title stays semibold: the same document', Plot.Chart (s), plain) ;
+  s.titleFont.italic := TRUE ;
+  s.subtitleFont.italic := TRUE ;
+  s.labelFont.bold := TRUE ;
+  s.labelFont.italic := TRUE ;
+  s.legendFont.bold := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.EqStr (t, 'the title: semibold and italic', TextTag (svg, 'cv-title'),
+               '<text x="64.0" y="24.0" class="cv-title" fill="#0b0b0b" font-size="15" font-weight="600" font-style="italic">') ;
+  Check.That (t, 'the subtitle: italic, not bold', Text.Contains (TextTag (svg, 'cv-subtitle'), ' font-style="italic"')
+              AND NOT Text.Contains (TextTag (svg, 'cv-subtitle'), 'font-weight')) ;
+  Check.That (t, 'the left axis title: bold and italic', Text.Contains (TextTag (svg, 'cv-ylabel'), ' font-weight="bold" font-style="italic"')) ;
+  Check.That (t, 'the time axis title: bold and italic', Text.Contains (TextTag (svg, 'cv-xlabel'), ' font-weight="bold" font-style="italic"')) ;
+  Check.EqI64 (t, 'the legend: bold, each of its six labels', Count (svg, 'font-size="12" font-weight="bold">'), 6) ;
+  Check.That (t, 'the end label: its own upright face', Text.Contains (svg, 'font-size="12">CBW<')) ;
+  Check.That (t, 'the ticks: their own upright face', NOT Text.Contains (TextTag (svg, 'cv-tick'), 'font-weight')
+              AND NOT Text.Contains (TextTag (svg, 'cv-tick'), 'font-style')) ;
+  s.tickFont.italic := TRUE ;
+  Check.That (t, 'tickFont italic: an axis with no font of its own takes it',
+              Text.Contains (TextTag (Plot.Chart (s), 'cv-tick'), ' font-style="italic"')) ;
+  s.yAxis.font.size := 11.0 ;
+  Check.That (t, 'an axis with a font of its own keeps its own face', Count (Plot.Chart (s), 'class="cv-tick" fill="#898781" font-size="11" text-anchor') > 0) ;
+  s.yAxis.font.size := 0.0 ;
+  Check.That (t, 'no stylesheet: nothing inline', NOT Text.Contains (svg, 'font-style:') AND NOT Text.Contains (svg, 'font-weight:bold')) ;
+  s.style := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'beside the stylesheet: inline on the subtitle', Text.Contains (TextTag (svg, 'cv-subtitle'), ';font-style:italic"')) ;
+  Check.That (t, 'beside the stylesheet: inline on the left axis title', Text.Contains (TextTag (svg, 'cv-ylabel'), ';font-weight:bold;font-style:italic"')) ;
+  (* a hover name past ASCII: Joined cut such a name by octets and
+     stopped the program (2026-12-30); a bar in a name is a slash *)
+  s.hoverNames[0] := 'CO' + 2082C + ' |' ;
+  Check.That (t, 'a hover name with a subscript and a bar', Text.Contains (Plot.Chart (s), 'data-names="CO' + 2082C + ' /|Cabauw"'))
+END Faced ;
+
+(* EdgeTag answers the k-th band edge's tag in svg, '' when there is
+   none. *)
+PROCEDURE EdgeTag (RO svg: STR ; k: I64) : STR =
+VAR
+  rest : STR ;
+  at, n, e : I64 ;
+BEGIN
+  rest := svg ;
+  FOR n := 0 TO k DO
+    at := Text.Find (rest, '<path class="cv-edge') ;
+    IF at < 0 THEN RETURN '' END ;
+    IF n < k THEN rest := SLICE (rest, at + 1, Text.BLen (rest) - at - 1) END
+  END ;
+  rest := SLICE (rest, at, Text.BLen (rest) - at) ;
+  e := Text.Find (rest, '/>') ;
+  RETURN SLICE (rest, 0, e + 2)
+END EdgeTag ;
+
+(* Edged holds the bands' edges: none by default, each depth's two in
+   its pen, broken at a missing value, over the bands and under the
+   lines, the colour inline beside the stylesheet. *)
+PROCEDURE Edged ()
+  RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  m0, m1 : I64 ;
+  svg, plot : STR ;
+BEGIN
+  s := Spec (F64 (Time.DaysFromCivil (2017, 1, 1)), F64 (Time.DaysFromCivil (2022, 1, 1))) ;
+  Check.That (t, 'no edges by default', NOT Text.Contains (Plot.Chart (s), 'cv-edge')) ;
+  s.outerEdge.shown := TRUE ;
+  s.outerEdge.color := '#ff0000' ;
+  s.outerEdge.width := 2.0 ;
+  s.outerEdge.dash := '4 2' ;
+  s.innerEdge.shown := TRUE ;
+  svg := Plot.Chart (s) ;
+  m0 := Count (EdgeTag (svg, 0), 'M') ;
+  m1 := Count (EdgeTag (svg, 1), 'M') ;
+  s.outerLo[5] := NaN ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'two edges a depth', Count (svg, '<path class="cv-edge'), 4) ;
+  Check.That (t, "the outer edges in their pen, the inner in the band's colour, 1 wide",
+              Text.StartsWith (EdgeTag (svg, 0), '<path class="cv-edge cv-k-net" fill="none" stroke="#ff0000" stroke-width="2.0" stroke-dasharray="4 2" d="M')
+              AND Text.StartsWith (EdgeTag (svg, 2), '<path class="cv-edge cv-k-net" fill="none" stroke="#00abc9" stroke-width="1.0" d="M')) ;
+  Check.EqI64 (t, 'the low edge broken once more at a missing value, the high one not',
+               (Count (EdgeTag (svg, 0), 'M') - m0) * 10 + Count (EdgeTag (svg, 1), 'M') - m1, 10) ;
+  plot := SLICE (svg, Text.Find (svg, 'url(#cv-clip)'), Text.BLen (svg) - Text.Find (svg, 'url(#cv-clip)')) ;
+  Check.That (t, 'over the bands and under the lines',
+              Text.Find (plot, '<path class="cv-inner') < Text.Find (plot, '<path class="cv-edge')
+              AND Text.Find (plot, '<path class="cv-edge') < Text.Find (plot, '<path class="cv-line')) ;
+  s.style := TRUE ;
+  Check.That (t, 'beside the stylesheet: the colour inline', Text.Contains (Plot.Chart (s), 'stroke="#ff0000" stroke-width="2.0" style="stroke:#ff0000"'))
+END Edged ;
+
+(* Errored holds error bars: none by default; one for each value with
+   both ends, over its line, its cap 6 pixels wide, in the ink or its
+   own colour and width; their ends widen the value axis; none when
+   there are not as many as values; the dots' as the lines'. *)
+PROCEDURE Errored ()
+  RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  svg, plot, w : STR ;
+  k, n : I64 ;
+  ch : SLICE OF Plot.AxisChoice ;
+BEGIN
+  s := LogSpec () ;
+  s.yAxis.log := FALSE ;
+  n := LEN (s.lines[0].x) ;
+  FOR k := 0 TO n - 1 DO s.lines[0].y[k] := F64 (k) END ;
+  Check.That (t, 'no error bars by default', NOT Text.Contains (Plot.Chart (s), 'cv-error')) ;
+  s.lines[0].err.lo := NEW (pool, F64, n) ;
+  s.lines[0].err.hi := NEW (pool, F64, n) ;
+  FOR k := 0 TO n - 1 DO
+    s.lines[0].err.lo[k] := F64 (k) - 0.5 ;
+    s.lines[0].err.hi[k] := F64 (k) + 0.5
+  END ;
+  s.lines[0].err.hi[3] := NaN ;
+  s.lines[0].err.hi[n - 1] := F64 (n) + 20.0 ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'a bar for each value with both ends', Count (svg, '<path class="cv-error cv-k-net" fill="none" stroke="#0b0b0b" stroke-width="1.0" d="M'), n - 1) ;
+  w := SLICE (svg, Text.Find (svg, '<path class="cv-error'), 300) ;
+  w := SLICE (w, 0, Text.Find (w, '/>')) ;
+  Check.That (t, 'a bar: up, then two caps', Count (w, 'V') = 1 AND Count (w, 'H') = 2 AND Count (w, 'M') = 3) ;
+  plot := SLICE (svg, Text.Find (svg, 'url(#cv-clip)'), Text.BLen (svg) - Text.Find (svg, 'url(#cv-clip)')) ;
+  Check.That (t, 'over its line', Text.Find (plot, '<path class="cv-line') < Text.Find (plot, '<path class="cv-error')) ;
+  ch := Plot.Chosen (s) ;
+  Check.That (t, 'their ends widen the value axis', ch[1].hi > F64 (n) + 20.0) ;
+  s.lines[0].err.color := '#ff0000' ;
+  s.lines[0].err.width := 2.0 ;
+  Check.EqI64 (t, 'in their own colour and width', Count (Plot.Chart (s), 'stroke="#ff0000" stroke-width="2.0" d="M'), n - 1) ;
+  s.lines[0].err.lo := NEW (pool, F64, 2) ;
+  svg := Plot.Chart (s) ;
+  ch := Plot.Chosen (s) ;
+  Check.That (t, 'not as many as values: none drawn, the axis not widened', NOT Text.Contains (svg, 'cv-error') AND ch[1].hi < F64 (n) + 20.0) ;
+  s.lines[0].err.lo := NEW (pool, F64, n) ;
+  s.lines[0].err.hi := NEW (pool, F64, 2) ;
+  Check.That (t, 'not as many high ends as values: none drawn', NOT Text.Contains (Plot.Chart (s), 'cv-error')) ;
+  s.lines[0].err.lo := NEW (pool, F64, 0) ;
+  s.lines[0].err.hi := NEW (pool, F64, 0) ;
+  s.dots := TRUE ;
+  s.dotsKey := 's2' ;
+  s.dotsX := s.lines[0].x ;
+  s.dotsY := s.lines[0].y ;
+  s.dotsErr.lo := NEW (pool, F64, n) ;
+  s.dotsErr.hi := NEW (pool, F64, n) ;
+  FOR k := 0 TO n - 1 DO
+    s.dotsErr.lo[k] := F64 (k) - 1.0 ;
+    s.dotsErr.hi[k] := F64 (k) + 1.0
+  END ;
+  Check.EqI64 (t, "the dots' bars", Count (Plot.Chart (s), '<path class="cv-error cv-k-s2"'), n) ;
+  s.yAxis.log := TRUE ;
+  Check.EqI64 (t, 'on a log axis, a bar with an end at or below 0 is not drawn', Count (Plot.Chart (s), '<path class="cv-error cv-k-s2"'), n - 2)
+END Errored ;
+
+(* Stepped answers a path's points d with each L x y made H x V y, as
+   M9 Studio's Figure makes a line into stairs. *)
+PROCEDURE Stepped (RO d: STR) : STR =
+VAR
+  out : STR ;
+  c : CHAR ;
+  inL : BOOL ;
+BEGIN
+  out := '' ;
+  inL := FALSE ;
+  FOR c IN d DO
+    IF c = 'L' THEN
+      out := out + 'H' ;
+      inL := TRUE
+    ELSIF c = ' ' AND inL THEN
+      out := out + 'V' ;
+      inL := FALSE
+    ELSE
+      IF c = 'M' THEN inL := FALSE END ;
+      out := out + c
+    END
+  END ;
+  RETURN out
+END Stepped ;
+
+(* PlotLine answers the d of the first line path inside the plot. *)
+PROCEDURE PlotLine (RO svg: STR) : STR =
+VAR
+  rest : STR ;
+  at : I64 ;
+BEGIN
+  rest := SLICE (svg, Text.Find (svg, 'url(#cv-clip)'), Text.BLen (svg) - Text.Find (svg, 'url(#cv-clip)')) ;
+  rest := SLICE (rest, Text.Find (rest, '<path class="cv-line'), Text.BLen (rest) - Text.Find (rest, '<path class="cv-line')) ;
+  at := Text.Find (rest, ' d="') + 4 ;
+  rest := SLICE (rest, at, Text.BLen (rest) - at) ;
+  RETURN SLICE (rest, 0, Text.FindChar (rest, '"'))
+END PlotLine ;
+
+(* Stairs holds a line in stairs: its path is the plain one with each
+   step level then upright, as Studio's Figure makes it, lifted at a
+   missing value, and nothing else in the document moves. *)
+PROCEDURE Stairs ()
+  RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  plain, steps : STR ;
+BEGIN
+  s := Spec (F64 (Time.DaysFromCivil (2017, 1, 1)), F64 (Time.DaysFromCivil (2022, 1, 1))) ;
+  s.lines[0].y[7] := NaN ;
+  plain := Plot.Chart (s) ;
+  s.lines[0].stairs := TRUE ;
+  steps := Plot.Chart (s) ;
+  Check.EqStr (t, "in stairs: the plain path, each L x y as H x V y", PlotLine (steps), Stepped (PlotLine (plain))) ;
+  Check.That (t, 'in stairs: no L left, and lifted at the missing value', NOT Text.Contains (PlotLine (steps), 'L')
+              AND Count (PlotLine (steps), 'M') = Count (PlotLine (plain), 'M') AND Count (PlotLine (plain), 'M') >= 2) ;
+  Check.EqStr (t, 'in stairs: nothing else moves', Text.Replace (steps, PlotLine (steps), PlotLine (plain)), plain)
+END Stairs ;
+
+(* Attr answers the number attribute name holds in the k-th tag that
+   starts with head inside the plot, NaN when there is none. *)
+PROCEDURE Attr (RO svg, head: STR ; k: I64 ; RO name: STR) : F64
+  RAISES ValueRange =
+VAR
+  rest : STR ;
+  at, n : I64 ;
+BEGIN
+  rest := SLICE (svg, Text.Find (svg, 'url(#cv-clip)'), Text.BLen (svg) - Text.Find (svg, 'url(#cv-clip)')) ;
+  FOR n := 0 TO k DO
+    at := Text.Find (rest, head) ;
+    IF at < 0 THEN RETURN NaN END ;
+    rest := SLICE (rest, at + 1, Text.BLen (rest) - at - 1)
+  END ;
+  rest := SLICE (rest, 0, Text.Find (rest, '/>')) ;
+  at := Text.Find (rest, ' ' + name + '="') + Text.BLen (name) + 3 ;
+  rest := SLICE (rest, at, Text.BLen (rest) - at) ;
+  RETURN Fmt.ParseF64 (SLICE (rest, 0, Text.FindChar (rest, '"')))
+END Attr ;
+
+(* BarSpec answers a chart of two bar series a day apart over ten days,
+   the second with a negative value, and a line. *)
+PROCEDURE BarSpec () : Plot.ChartSpec =
+VAR
+  s : Plot.ChartSpec ;
+  k, d0 : I64 ;
+  lines : SLICE OF Plot.Trace ;
+BEGIN
+  d0 := Time.DaysFromCivil (2025, 1, 1) ;
+  s.width := 640 ;
+  s.height := 400 ;
+  s.x0 := F64 (d0) - 0.5 ;
+  s.x1 := F64 (d0) + 9.5 ;
+  lines := NEW (pool, Plot.Trace, 3) ;
+  FOR k := 0 TO 2 DO
+    lines[k].x := NEW (pool, F64, 10) ;
+    lines[k].y := NEW (pool, F64, 10)
+  END ;
+  FOR k := 0 TO 9 DO
+    lines[0].x[k] := F64 (d0 + k) ; lines[0].y[k] := F64 (k + 1) ;
+    lines[1].x[k] := F64 (d0 + k) ; lines[1].y[k] := 2.0 ;
+    lines[2].x[k] := F64 (d0 + k) ; lines[2].y[k] := 5.0
+  END ;
+  lines[1].y[4] := -3.0 ;
+  lines[0].label := 'a' ; lines[0].key := 's1' ; lines[0].bar := TRUE ;
+  lines[1].label := 'b' ; lines[1].key := 's2' ; lines[1].bar := TRUE ;
+  lines[2].label := 'c' ; lines[2].key := 's3' ; lines[2].width := 2.0 ;
+  s.lines := lines ;
+  RETURN s
+END BarSpec ;
+
+(* Barred holds bar series: each value a bar, two series side by side
+   in 0.8 of their slot, from 0 up or down, under the lines; the value
+   axis reaching 0 and padded only at its other ends, a zoom taken as
+   asked; error bars with caps a quarter of a bar wide; a square key. *)
+PROCEDURE Barred ()
+  RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  svg, plot : STR ;
+  day, w, x0, x1, base : F64 ;
+  ch : SLICE OF Plot.AxisChoice ;
+  k : I64 ;
+BEGIN
+  s := BarSpec () ;
+  svg := Plot.Chart (s) ;
+  plot := SLICE (svg, Text.Find (svg, 'url(#cv-clip)'), Text.BLen (svg) - Text.Find (svg, 'url(#cv-clip)')) ;
+  Check.EqI64 (t, 'a bar for each value of each bar series', Count (plot, '<rect class="cv-bar'), 20) ;
+  day := Attr (svg, '<rect class="cv-bar cv-k-s1"', 1, 'x') - Attr (svg, '<rect class="cv-bar cv-k-s1"', 0, 'x') ;
+  w := Attr (svg, '<rect class="cv-bar cv-k-s1"', 0, 'width') ;
+  x0 := Attr (svg, '<rect class="cv-bar cv-k-s1"', 0, 'x') ;
+  x1 := Attr (svg, '<rect class="cv-bar cv-k-s2"', 0, 'x') ;
+  Check.Near (t, 'two series share 0.8 of a slot: each 0.4 of a day wide', w, 0.4 * day, 0.15, 0.0) ;
+  Check.Near (t, 'side by side: the second a bar width on', x1 - x0, w, 0.15, 0.0) ;
+  base := Attr (svg, '<rect class="cv-bar cv-k-s2"', 4, 'y') ;
+  Check.Near (t, 'up from 0, and down from it', Attr (svg, '<rect class="cv-bar cv-k-s1"', 0, 'y') + Attr (svg, '<rect class="cv-bar cv-k-s1"', 0, 'height'), base, 0.15, 0.0) ;
+  Check.That (t, 'under the lines', Text.Find (plot, '<rect class="cv-bar') < Text.Find (plot, '<path class="cv-line')) ;
+  ch := Plot.Chosen (s) ;
+  Check.That (t, 'the value axis reaches below 0, padded at both ends', ch[1].lo = -3.65 AND ch[1].hi = 10.65) ;
+  s.lines[1].y[4] := 2.0 ;
+  ch := Plot.Chosen (s) ;
+  Check.That (t, 'all at or above 0: the axis starts at 0, padded above only', ch[1].lo = 0.0 AND ch[1].hi = 10.5) ;
+  s.lines[1].y[4] := -3.0 ;
+  Check.That (t, 'a square key', Text.Contains (SLICE (svg, 0, Text.Find (svg, 'url(#cv-clip)')), '<rect class="cv-mark cv-k-s1" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5" x="')
+              AND Text.Contains (svg, '" width="10.0" height="10.0"/>')) ;
+  s.y0 := 1.0 ;
+  s.y1 := 4.0 ;
+  ch := Plot.Chosen (s) ;
+  Check.That (t, 'a zoom taken as asked', ch[1].lo = 1.0 AND ch[1].hi = 4.0) ;
+  s.y0 := 0.0 ;
+  s.y1 := 0.0 ;
+  s.lines[0].err.lo := NEW (pool, F64, 10) ;
+  s.lines[0].err.hi := NEW (pool, F64, 10) ;
+  FOR k := 0 TO 9 DO
+    s.lines[0].err.lo[k] := F64 (k) ;
+    s.lines[0].err.hi[k] := F64 (k) + 2.0
+  END ;
+  svg := Plot.Chart (s) ;
+  Check.EqI64 (t, 'error bars on bars', Count (svg, '<path class="cv-error cv-k-s1"'), 10) ;
+  Check.That (t, 'over the middle of their bar, with caps a quarter of it to each side',
+              Math.Fabs (Attr (svg, '<rect class="cv-bar cv-k-s1"', 0, 'x') + w / 2.0 - ErrX (svg)) < 0.11
+              AND Math.Fabs (ErrCap (svg) - w / 2.0) < 0.21)
+END Barred ;
+
+(* ErrX answers the x of the first error bar of s1; ErrCap its cap's
+   width. *)
+PROCEDURE ErrX (RO svg: STR) : F64
+  RAISES ValueRange =
+VAR p : STR ;
+BEGIN
+  p := SLICE (svg, Text.Find (svg, '<path class="cv-error cv-k-s1"'), 400) ;
+  p := SLICE (p, Text.Find (p, ' d="M') + 5, 100) ;
+  RETURN Fmt.ParseF64 (SLICE (p, 0, Text.FindChar (p, ' ')))
+END ErrX ;
+
+PROCEDURE ErrCap (RO svg: STR) : F64
+  RAISES ValueRange =
+VAR
+  p : STR ;
+  a, b : F64 ;
+  i : I64 ;
+BEGIN
+  p := SLICE (svg, Text.Find (svg, '<path class="cv-error cv-k-s1"'), 400) ;
+  p := SLICE (p, Text.Find (p, ' d="M') + 5, 300) ;
+  p := SLICE (p, Text.FindChar (p, 'M') + 1, 200) ;
+  a := Fmt.ParseF64 (SLICE (p, 0, Text.FindChar (p, ' '))) ;
+  i := Text.FindChar (p, 'H') + 1 ;
+  p := SLICE (p, i, 100) ;
+  b := Fmt.ParseF64 (SLICE (p, 0, Text.FindChar (p, 'M'))) ;
+  RETURN b - a
+END ErrCap ;
+
+(* Tinted holds an inner band of its own key: the inner wash and its
+   key in the legend in it, the outer ones in the band's; its own colour
+   over the key's; its edges in it. *)
+PROCEDURE Tinted ()
+  RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  svg : STR ;
+BEGIN
+  s := Spec (F64 (Time.DaysFromCivil (2017, 1, 1)), F64 (Time.DaysFromCivil (2022, 1, 1))) ;
+  s.innerKey := 's2' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, "the inner wash in its own key, the outer in the band's",
+              Text.Contains (svg, '<path class="cv-inner cv-k-s2" fill="#4a3aa7" opacity="0.26"')
+              AND Text.Contains (svg, '<path class="cv-outer cv-k-net" fill="#00abc9" opacity="0.2"')) ;
+  Check.That (t, "the legend: the inner key's wash in it over the outer one in the band's",
+              Text.Contains (svg, '<rect class="cv-inner cv-k-s2" fill="#4a3aa7" opacity="0.26"')
+              AND NOT Text.Contains (svg, '<rect class="cv-inner cv-k-net"') AND Count (svg, '<rect class="cv-outer cv-k-net"') = 2) ;
+  s.innerColor := '#123456' ;
+  s.innerEdge.shown := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'its own colour, on the wash, the legend and its edges',
+              Text.Contains (svg, '<path class="cv-inner cv-k-s2" fill="#123456"') AND Text.Contains (svg, '<rect class="cv-inner cv-k-s2" fill="#123456"')
+              AND Text.Contains (svg, '<path class="cv-edge cv-k-s2" fill="none" stroke="#123456"')) ;
+  s.style := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'beside the stylesheet: its colour inline, on the wash and the legend',
+              Text.Contains (svg, '<path class="cv-inner cv-k-s2" fill="#123456" opacity="0.26" style="fill:#123456"')
+              AND Text.Contains (svg, '<rect class="cv-inner cv-k-s2" fill="#123456" opacity="0.26" style="fill:#123456"'))
+END Tinted ;
+
+(* SmallSteps holds a value axis whose chosen step is under 0.001: its
+   labels take a decimal more for each tenth, so no two read alike. *)
+PROCEDURE SmallSteps ()
+  RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  k, e : I64 ;
+  p : F64 ;
+  ok : BOOL ;
+  svg : STR ;
+BEGIN
+  s := LogSpec () ;
+  s.yAxis.log := FALSE ;
+  FOR k := 0 TO Months - 1 DO
+    s.lines[0].y[k] := 0.001 + 0.003 * F64 (k) / F64 (Months - 1)
+  END ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a step of 0.0005: four decimals', Text.Contains (svg, '>0.0015<') AND Text.Contains (svg, '>0.0040<')) ;
+  Check.EqI64 (t, 'a step of 0.0005: no label written twice', Count (svg, '>0.001<') + Count (svg, '>0.002<'), 0) ;
+  FOR k := 0 TO Months - 1 DO
+    s.lines[0].y[k] := s.lines[0].y[k] * 0.001
+  END ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'a step of 5e-7: seven decimals', Text.Contains (svg, '>0.0000015<') AND Text.Contains (svg, '>0.0000040<')) ;
+  (* a step of a power of ten, 1e-4 to 1e-14, has as many decimals as
+     its exponent says, however NiceStepC's power rounds *)
+  ok := TRUE ;
+  FOR e := 4 TO 14 DO
+    p := Math.Pow (10.0, -F64 (e)) ;
+    FOR k := 0 TO Months - 1 DO
+      s.lines[0].y[k] := p * (1.0 + 6.0 * F64 (k) / F64 (Months - 1))
+    END ;
+    svg := Plot.Chart (s) ;
+    IF NOT Text.Contains (svg, '>' + Fmt.Fixed (3.0 * p, e) + '<') THEN ok := FALSE END
+  END ;
+  Check.That (t, 'a step of 1e-4 to 1e-14: as many decimals as the exponent', ok)
+END SmallSteps ;
+
+(* LogAxis holds the log value axis: decades, the 1-2-5 and 1-9 rules,
+   the round steps of a short axis, minor marks, and a 0 or a negative
+   value left out as NaN is. *)
+PROCEDURE LogAxis ()
+  RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  svg : STR ;
+  whole : I64 ;
+BEGIN
+  s := LogSpec () ;
+  s.lines[0].y[20] := 5.0 ;
+  s.lines[0].y[21] := 5.0 ;
+  whole := Count (Plot.Chart (s), 'M') ;
+  s := LogSpec () ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'log: a label at each decade and none between',
+              Text.Contains (svg, '>1<') AND Text.Contains (svg, '>10<') AND Text.Contains (svg, '>100<')
+              AND Text.Contains (svg, '>1000<') AND NOT Text.Contains (svg, '>20<')) ;
+  Check.EqI64 (t, 'log: a 0 and a negative value lift the pen, as NaN does', Count (svg, 'M') - whole, 1) ;
+  s.y0 := 1.0 ;
+  s.y1 := 1000.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'log zoomed 1 to 1000: 10 a third up the plot, 100 two thirds, the ends given back',
+              Text.Contains (svg, 'y1="372.0" x2="942.0" y2="372.0"') AND Text.Contains (svg, 'y1="218.0" x2="942.0" y2="218.0"')
+              AND Text.Contains (svg, 'data-y0="1.0000" data-y1="1000.0000"')) ;
+  Check.That (t, 'log over three decades: 1, 2 and 5 labelled', Text.Contains (svg, '>20<') AND Text.Contains (svg, '>500<')
+              AND NOT Text.Contains (svg, '>30<')) ;
+  s.yAxis.minor := 1 ;
+  s.yAxis.minorGrid := TRUE ;
+  Check.EqI64 (t, 'log minor: the unlabelled 3, 4, 6, 7, 8, 9 of three decades', Count (Plot.Chart (s), 'cv-minor'), 18) ;
+  s := LogSpec () ;
+  s.y0 := 2.0 ;
+  s.y1 := 8.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'log under a decade: every digit labelled', Text.Contains (svg, '>3<') AND Text.Contains (svg, '>7<')) ;
+  s.y0 := 2.1 ;
+  s.y1 := 2.9 ;
+  Check.That (t, 'log with fewer than two labels: the round steps of a linear axis',
+              Text.Contains (Plot.Chart (s), '>2.5<')) ;
+  s.y0 := 4.5 ;
+  s.y1 := 5.5 ;
+  Check.That (t, 'log with one label (5) also takes the round steps', Text.Contains (Plot.Chart (s), '>4.8<')) ;
+  s.y0 := 0.01 ;
+  s.y1 := 10.0 ;
+  s.yAxis.format := '' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'log below 1: as many decimals as the decade needs',
+              Text.Contains (svg, '>0.01<') AND Text.Contains (svg, '>0.1<') AND Text.Contains (svg, '>10<')) ;
+  s.y0 := -1.0 ;
+  s.y1 := 10.0 ;
+  Check.That (t, 'log: a zoom from below 0 is not taken', Text.Contains (Plot.Chart (s), '>1000<')) ;
+  s := LogSpec () ;
+  s.x0 := F64 (Time.DaysFromCivil (2030, 1, 1)) ;
+  s.x1 := F64 (Time.DaysFromCivil (2031, 1, 1)) ;
+  Check.That (t, 'log with nothing in the window: 1 to 10', Text.Contains (Plot.Chart (s), 'No data in this period'))
+END LogAxis ;
+
+(* TwoSpec answers the chart Spec makes with the Reference line on a
+   right axis, 100 times its excess over 400 (400 to about 1600), and
+   the Cabauw line on a top axis over 2020 and 2021. *)
+PROCEDURE TwoSpec () : Plot.ChartSpec RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  k : I64 ;
+BEGIN
+  s := Spec (F64 (Time.DaysFromCivil (2017, 1, 1)), F64 (Time.DaysFromCivil (2022, 1, 1))) ;
+  FOR k := 0 TO LEN (s.lines[2].y) - 1 DO s.lines[2].y[k] := (s.lines[2].y[k] - 400.0) * 100.0 END ;
+  s.lines[2].right := TRUE ;
+  s.rightLabel := 'Reference (ppb)' ;
+  s.ry0 := 400.0 ;
+  s.ry1 := 1600.0 ;
+  s.lines[1].top := TRUE ;
+  s.tx0 := F64 (Time.DaysFromCivil (2020, 1, 1)) ;
+  s.tx1 := F64 (Time.DaysFromCivil (2022, 1, 1)) ;
+  s.topLabel := 'Cabauw period' ;
+  s.topAxis.increment := 'P3M' ;
+  s.topAxis.format := 'mmm yy' ;
+  RETURN s
+END TwoSpec ;
+
+(* SecondAxes holds the right and top axes: their room, their labels
+   and ticks, and the lines drawn against them.  The plot's right edge
+   is 942 less the right axis' room: 14 + 6.4 a character of '1600' +
+   12 + 8 for the title, 882.4.  Its top is 64 + 22 + 18 for the top
+   title, 104. *)
+PROCEDURE SecondAxes ()
+  RAISES ValueRange =
+VAR
+  s, base : Plot.ChartSpec ;
+  svg : STR ;
+  k : I64 ;
+BEGIN
+  s := TwoSpec () ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'right axis: the plot ends at 882.4 and the labels start 8 beyond',
+              Text.Contains (svg, 'width="818.4" height="422.0"/>')
+              AND Text.Contains (svg, '<text x="890.4" y="530.0" class="cv-tick" fill="#898781" font-size="12" text-anchor="start">400<')
+              AND Text.Contains (svg, 'text-anchor="start">1600<')) ;
+  Check.That (t, 'right axis: its title turned at its outer edge',
+              Text.Contains (svg, 'class="cv-ylabel cv-right" fill="#52514e" font-size="12" text-anchor="middle" transform="rotate(-90.0 936.0 315.0)">Reference (ppb)<')) ;
+  Check.That (t, 'right axis: the line on its scale, 400 at the bottom of the plot',
+              Text.Contains (svg, 'd="M70.3 526.0L')) ;
+  Check.That (t, 'top axis: labels above the plot, the line in its window',
+              Text.Contains (svg, ' y="96.0" class="cv-tick" fill="#898781" font-size="12" text-anchor="middle">Apr 20<')
+              AND Text.Contains (svg, 'd="M79.7 ')
+              AND Text.Contains (svg, 'class="cv-xlabel cv-top" fill="#52514e" font-size="12" text-anchor="middle">Cabauw period<')) ;
+  Check.EqI64 (t, 'top axis: nine ticks pointing up, six below', Count (svg, 'y1="99.0" x2="'), 9) ;
+  Check.EqI64 (t, 'all the ticks: six below and nine above', Count (svg, 'class="cv-axis"'), 15) ;
+  Check.That (t, 'with a right axis there are no end labels', NOT Text.Contains (svg, 'cv-end')) ;
+  s.ry0 := 0.0 ;
+  s.ry1 := 0.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'unzoomed, each value axis takes its own lines: CO2 on the left, the ppb on the right',
+              Text.Contains (svg, 'text-anchor="end">410<') AND NOT Text.Contains (svg, 'text-anchor="end">1000<')
+              AND Text.Contains (svg, 'text-anchor="start">1000<')) ;
+  s.ry0 := 400.0 ;
+  s.ry1 := 1600.0 ;
+  s.rightAxis.ticks := 'outside' ;
+  Check.That (t, 'right axis: an outside tick goes right of the edge',
+              Text.Contains (Plot.Chart (s), 'x1="882.4" y1="526.0" x2="887.4" y2="526.0"')) ;
+  s.rightAxis.log := TRUE ;
+  s.ry0 := 100.0 ;
+  s.ry1 := 10000.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'right axis on a log scale', Text.Contains (svg, 'text-anchor="start">1000<')
+              AND Text.Contains (svg, 'text-anchor="start">200<')) ;
+  s := TwoSpec () ;
+  s.rightAxis.hidden := TRUE ;
+  s.rightLabel := '' ;
+  Check.That (t, 'a hidden right axis: no labels, and the plot to the edge',
+              NOT Text.Contains (Plot.Chart (s), 'text-anchor="start">') AND Text.Contains (Plot.Chart (s), 'width="878.0"')) ;
+  s := TwoSpec () ;
+  s.band := FALSE ;
+  s.dots := FALSE ;
+  FOR k := 0 TO LEN (s.lines) - 1 DO s.lines[k].right := TRUE ; s.lines[k].top := FALSE END ;
+  s.ry0 := 0.0 ;
+  s.ry1 := 0.0 ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'every line on the right: data, no top axis', NOT Text.Contains (svg, 'No data in this period')
+              AND NOT Text.Contains (svg, 'Cabauw period')) ;
+  base := Spec (F64 (Time.DaysFromCivil (2017, 1, 1)), F64 (Time.DaysFromCivil (2022, 1, 1))) ;
+  s := base ;
+  s.rightLabel := 'Reference (ppb)' ;
+  s.ry0 := 400.0 ;
+  s.ry1 := 1600.0 ;
+  s.tx0 := F64 (Time.DaysFromCivil (2020, 1, 1)) ;
+  s.tx1 := F64 (Time.DaysFromCivil (2022, 1, 1)) ;
+  s.topLabel := 'Cabauw period' ;
+  s.topAxis.increment := 'P3M' ;
+  Check.That (t, 'second axes set but no line on them: the plain chart', Text.Eq (Plot.Chart (s), Plot.Chart (base)))
+END SecondAxes ;
+
+(* FourSpec answers the chart Spec makes with the Cabauw line on the
+   outer left axis and the Reference line, 10 times its value less
+   4000 (about 40 to 160), on the outer right one. *)
+PROCEDURE FourSpec () : Plot.ChartSpec RAISES ValueRange =
+VAR
+  s : Plot.ChartSpec ;
+  k : I64 ;
+BEGIN
+  s := Spec (F64 (Time.DaysFromCivil (2017, 1, 1)), F64 (Time.DaysFromCivil (2022, 1, 1))) ;
+  FOR k := 0 TO LEN (s.lines[2].y) - 1 DO s.lines[2].y[k] := s.lines[2].y[k] * 10.0 - 4000.0 END ;
+  s.lines[1].vaxis := 2 ;
+  s.lines[2].vaxis := 3 ;
+  s.outerLeftLabel := 'Cabauw (ppm)' ;
+  s.outerRightLabel := 'Reference' ;
+  s.outerLeftAxis.color := '#4a3aa7' ;
+  s.outerRightAxis.color := '#eda100' ;
+  RETURN s
+END FourSpec ;
+
+(* FourAxes holds the outer value axes: the outer left one 58 pixels
+   left of the plot on a line of its own, its labels and title in its
+   colour, the left title moved in past it; the outer right one beyond
+   the right edge; each axis' range its own lines'; the gridlines the
+   first axis' that draws them; vaxis 1 the right axis. *)
+PROCEDURE FourAxes ()
+  RAISES ValueRange =
+VAR
+  s, base : Plot.ChartSpec ;
+  svg : STR ;
+  xgrid : I64 ;
+BEGIN
+  s := FourSpec () ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'outer left: the plot starts 58 further in, at 122', Text.Contains (svg, 'class="cv-frame" fill="none" stroke="#c3c2b7" stroke-width="1" x="122.0" y="64.0"')) ;
+  Check.That (t, 'outer left: its own line at 64, in its colour, the plot high',
+              Text.Contains (svg, '<line class="cv-axis" stroke="#4a3aa7" stroke-width="1" x1="64.0" y1="64.0" x2="64.0" y2="526.0"/>')) ;
+  Check.That (t, 'outer left: labels ending at 56 in its colour, its title at 16, the left title at 74',
+              Text.Contains (svg, '<text x="56.0" y="')
+              AND Text.Contains (svg, 'class="cv-tick" fill="#4a3aa7" font-size="12" text-anchor="end">')
+              AND Text.Contains (svg, '<text x="16.0" y="295.0" class="cv-ylabel cv-left cv-outer" fill="#4a3aa7"')
+              AND Text.Contains (svg, 'x="74.0" y="295.0" transform="rotate(-90 74.0 295.0)">CO2 (ppm)<')) ;
+  Check.That (t, 'outer right: its labels from its own line, in its colour, its title beyond',
+              Text.Contains (svg, 'class="cv-tick" fill="#eda100" font-size="12" text-anchor="start">100<')
+              AND Text.Contains (svg, 'class="cv-ylabel cv-right cv-outer" fill="#eda100"')) ;
+  Check.That (t, 'outer right: the plot narrowed by its room, its title 6 inside the edge at 942',
+              Text.Contains (svg, '<text x="936.0" y="295.0" class="cv-ylabel cv-right cv-outer"')) ;
+  Check.That (t, 'the left axis takes the lines on it alone: CO2, not the outer lines',
+              Text.Contains (svg, 'text-anchor="end">410<') AND NOT Text.Contains (svg, 'text-anchor="end">100<')) ;
+  Check.That (t, 'an axis right of the plot: no end labels', NOT Text.Contains (svg, 'cv-end')) ;
+  s.ory0 := 0.0 ;
+  s.ory1 := 200.0 ;
+  Check.That (t, 'outer right zoomed 0 to 200', Text.Contains (Plot.Chart (s), 'text-anchor="start">200<')) ;
+
+  (* the gridlines: the time axis' six, and the first value axis' that
+     draws them *)
+  base := FourSpec () ;
+  base.yAxis.noGrid := TRUE ;
+  base.outerLeftAxis.noGrid := TRUE ;
+  base.outerRightAxis.noGrid := TRUE ;
+  xgrid := Count (Plot.Chart (base), 'class="cv-grid"') ;
+  Check.EqI64 (t, 'no value axis drawing gridlines: the time axis six', xgrid, 6) ;
+  s := FourSpec () ;
+  Check.That (t, 'the left axis draws the gridlines across, the outer ones none',
+              Count (svg, 'class="cv-grid"') > xgrid AND Text.Contains (svg, '<line class="cv-grid" stroke="#e1e0d9" stroke-width="1" x1="122.0"')) ;
+  s.yAxis.noGrid := TRUE ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'the left axis without gridlines: the outer left one draws them',
+              Count (svg, 'class="cv-grid"') > xgrid) ;
+  base := s ;
+  base.outerLeftAxis.noGrid := TRUE ;
+  Check.That (t, 'then the outer right one', Count (Plot.Chart (base), 'class="cv-grid"') > xgrid) ;
+
+  s := TwoSpec () ;
+  base := s ;
+  base.lines[2].right := FALSE ;
+  base.lines[2].vaxis := 1 ;
+  Check.That (t, 'vaxis 1 is the right axis', Text.Eq (Plot.Chart (s), Plot.Chart (base))) ;
+  base := s ;
+  base.rightAxis.noGrid := TRUE ;
+  Check.That (t, 'the right axis draws no gridlines beside the left one: noGrid changes nothing',
+              Text.Eq (Plot.Chart (s), Plot.Chart (base))) ;
+  s.rightAxis.color := '#eb6834' ;
+  s.rightAxis.ticks := 'outside' ;
+  svg := Plot.Chart (s) ;
+  Check.That (t, 'the right axis in its colour: ticks, labels, title',
+              Text.Contains (svg, '<line class="cv-axis" stroke="#eb6834" stroke-width="1" x1="882.4"')
+              AND Text.Contains (svg, 'class="cv-tick" fill="#eb6834"')
+              AND Text.Contains (svg, 'class="cv-ylabel cv-right" fill="#eb6834"')) ;
+  s := FourSpec () ;
+  s.band := FALSE ;
+  s.dots := FALSE ;
+  s.lines := SLICE (s.lines, 1, 2) ;
+  Check.That (t, 'every line on an outer axis: data, no empty message', NOT Text.Contains (Plot.Chart (s), 'No data in this period'))
+END FourAxes ;
+
+(* TagOf answers the tag of the first text whose body is body, '' when
+   there is none. *)
+PROCEDURE TagOf (RO svg, body: STR) : STR =
+VAR
+  at, k, last : I64 ;
+  head : STR ;
+BEGIN
+  at := Text.Find (svg, '>' + body + '</text>') ;
+  IF at < 0 THEN RETURN '' END ;
+  head := SLICE (svg, 0, at + 1) ;
+  last := -1 ;
+  k := Text.Find (head, '<text') ;
+  WHILE k >= 0 DO
+    last := k ;
+    k := Text.Find (SLICE (head, last + 5, Text.BLen (head) - last - 5), '<text') ;
+    IF k >= 0 THEN k := k + last + 5 END
+  END ;
+  IF last < 0 THEN RETURN '' END ;
+  RETURN SLICE (head, last, Text.BLen (head) - last)
+END TagOf ;
+
+(* SomeFonts answers a Fonts with every role set apart: sizes, colours
+   and faces each role's own. *)
+PROCEDURE SomeFonts () : Plot.Fonts =
+BEGIN
+  RETURN Plot.Fonts (Plot.Font (20.0, '#cc0000', TRUE, FALSE),
+                     Plot.Font (0.0, '', FALSE, TRUE),
+                     Plot.Font (16.0, '', FALSE, FALSE),
+                     Plot.Font (0.0, '#0000cc', TRUE, FALSE),
+                     Plot.Font (9.5, '', FALSE, TRUE),
+                     Plot.Font (0.0, '#008800', TRUE, TRUE))
+END SomeFonts ;
+
+(* NoFonts answers a Fonts with nothing set. *)
+PROCEDURE NoFonts () : Plot.Fonts =
+VAR z : Plot.Font ;
+BEGIN
+  z := Plot.Font (0.0, '', FALSE, FALSE) ;
+  RETURN Plot.Fonts (z, z, z, z, z, z)
+END NoFonts ;
+
+(* Figure draws the number-axis figure Figured holds: a line and bars. *)
+PROCEDURE Figure (RO f: Plot.Fonts ; set, logY: BOOL) : STR
+  RAISES ValueRange =
+VAR xs, ys : SLICE OF F64 ;
+BEGIN
+  xs := NEW (pool, F64, 4) ;
+  ys := NEW (pool, F64, 4) ;
+  xs[0] := 1.0 ; xs[1] := 2.0 ; xs[2] := 3.0 ; xs[3] := 4.0 ;
+  ys[0] := 3.0 ; ys[1] := 30.0 ; ys[2] := 7.0 ; ys[3] := 120.0 ;
+  Plot.ClearFigure () ;
+  IF set THEN Plot.SetFonts (f) END ;
+  Plot.SetLogY (logY) ;
+  Plot.AddLine (xs, ys, 0, 'the line') ;
+  Plot.AddBars (xs, ys, 1, 'the bars') ;
+  RETURN Plot.Render ('A figure', 'the x title', 'the y title')
+END Figure ;
+
+(* Figured holds the fonts Render and RenderTaylorWith take, since
+   0.34.0: each role's text in its own font, nothing else moved, and
+   no fonts the bytes the figures always drew. *)
+PROCEDURE Figured ()
+  RAISES ValueRange, Faults.SizeError =
+VAR
+  plain, svg : STR ;
+  ratio, corr : GRID 2 OF F64 ;
+BEGIN
+  plain := Figure (NoFonts (), FALSE, FALSE) ;
+  Check.EqStr (t, 'a figure with every font zero: the same bytes', Figure (NoFonts (), TRUE, FALSE), plain) ;
+  svg := Figure (SomeFonts (), TRUE, FALSE) ;
+  Check.EqStr (t, 'the title in its font', TagOf (svg, 'A figure'),
+               '<text x="360" y="24" font-size="20" fill="#cc0000" font-weight="bold" text-anchor="middle">') ;
+  Check.That (t, 'the x title italic in its own size and colour',
+              Text.Contains (TagOf (svg, 'the x title'), 'font-size="12" fill="#222" font-style="italic" text-anchor="middle"')) ;
+  Check.That (t, 'the y title in its size, upright, still turned',
+              Text.Contains (TagOf (svg, 'the y title'), 'font-size="16" fill="#222" text-anchor="middle" transform="rotate(-90 18 230)"')) ;
+  Check.That (t, 'the x numbers bold and blue',
+              Count (svg, 'font-size="11" fill="#0000cc" font-weight="bold" text-anchor="middle"') >= 3) ;
+  Check.That (t, 'the y numbers italic at 9.5',
+              Count (svg, 'font-size="9.5" fill="#444" font-style="italic" text-anchor="end"') >= 3) ;
+  Check.That (t, 'the legend: both labels in its font',
+              Text.Contains (TagOf (svg, 'the line'), 'font-size="11" fill="#008800" font-weight="bold" font-style="italic">')
+              AND Text.Contains (TagOf (svg, 'the bars'), 'font-size="11" fill="#008800" font-weight="bold" font-style="italic">')) ;
+  Check.That (t, 'no number in another font', Count (svg, 'fill="#444"') = Count (svg, 'font-size="9.5" fill="#444" font-style="italic" text-anchor="end"')) ;
+  Check.EqStr (t, 'ClearFigure sets the fonts back', Figure (NoFonts (), FALSE, FALSE), plain) ;
+  svg := Figure (SomeFonts (), TRUE, TRUE) ;
+  Check.That (t, 'a log axis: its numbers in their font too',
+              Count (svg, 'font-size="9.5" fill="#444" font-style="italic" text-anchor="end"') >= 2
+              AND Count (svg, 'font-size="11" fill="#444" text-anchor="end"') = 0) ;
+  Plot.ClearFigure () ;
+
+  ratio := Rows (Check.GoldF64s (t, gold, 'taylor.ratio'), 2, 16) ;
+  corr := Rows (Check.GoldF64s (t, gold, 'taylor.corr'), 2, 16) ;
+  plain := Plot.RenderTaylor ('Annual', ratio, corr, Cases, Names) ;
+  Check.EqStr (t, 'a Taylor diagram with every font zero: the same bytes',
+               Plot.RenderTaylorWith ('Annual', ratio, corr, Cases, Names, NoFonts ()), plain) ;
+  svg := Plot.RenderTaylorWith ('Annual', ratio, corr, Cases, Names, SomeFonts ()) ;
+  Check.That (t, 'Taylor: the title in its font', Text.Contains (TagOf (svg, 'Annual'), 'font-size="20" fill="#cc0000" font-weight="bold" text-anchor="middle"')) ;
+  Check.That (t, 'Taylor: Correlation in the x title font', Text.Contains (TagOf (svg, 'Correlation'), 'font-size="15" fill="#111" font-style="italic"')) ;
+  Check.That (t, 'Taylor: the deviations in the y title font',
+              Text.Contains (TagOf (svg, 'Standardized Deviations (Normalized)'), 'font-size="16" fill="#111" text-anchor')) ;
+  Check.That (t, 'Taylor: REF and the ratios below in the x number font', Text.Contains (TagOf (svg, 'REF'), 'font-size="13" fill="#0000cc" font-weight="bold"')) ;
+  Check.That (t, 'Taylor: the ratios at the left in the y number font', Text.Contains (TagOf (svg, '1.00'), 'font-size="9.5" fill="#111" font-style="italic"')
+              AND Text.Contains (TagOf (svg, '0.00'), 'font-size="9.5" fill="#111" font-style="italic"')) ;
+  Check.That (t, 'Taylor: the correlations in the x number font', Text.Contains (TagOf (svg, '0.95'), 'dy="4.5" font-size="13" fill="#0000cc" font-weight="bold"')) ;
+  Check.That (t, 'Taylor: the cases in the legend font', Text.Contains (TagOf (svg, 'Case B'), 'font-size="17" fill="#008800" font-weight="bold" font-style="italic"')) ;
+  Check.EqI64 (t, 'Taylor: the variables in the legend font', Count (svg, 'font-size="11" fill="#008800" font-weight="bold" font-style="italic"'), 16) ;
+  Check.EqI64 (t, 'Taylor: a point number keeps its own look', Count (svg, 'font-size="11" text-anchor="middle" fill="'),
+               Count (plain, 'font-size="11" text-anchor="middle" fill="'))
+END Figured ;
+
 BEGIN
   gold := Check.GoldPath ('Plot.gold') ;
   Geometry () ;
   Drawings () ;
   Sizes () ;
   Charts () ;
+  Colours () ;
+  Escaped () ;
+  Scatter () ;
+  Looks () ;
+  Axes () ;
+  LogAxis () ;
+  SmallSteps () ;
+  Washes () ;
+  Faced () ;
+  Figured () ;
+  Edged () ;
+  Errored () ;
+  Stairs () ;
+  Barred () ;
+  Tinted () ;
+  SecondAxes () ;
+  FourAxes () ;
   Composed () ;
   Io.Halt (Check.Done (t, 'Plot'))
 EXCEPT

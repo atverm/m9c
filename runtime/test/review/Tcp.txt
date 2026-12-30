@@ -2,10 +2,10 @@ REVIEW Tcp -- 16 procedures with a body, 9 of them functions; 16 headings in a D
 
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path               9
-  assignments                                    48
-  arguments                                      62
+  assignments                                    50
+  arguments                                      67
   RETURN values                                  14
-  operands of a comparison or an operator        61
+  operands of a comparison or an operator        62
   CASE labels                                     0
   THREAD arguments                                0
   CASE over variants, proved total                0
@@ -20,7 +20,7 @@ STYLE -- docs/style.md; slow to review, read each
 
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
-  local pools                                     0
+  local pools                                     1   ConnectTls.scratch
   pool parameters                                 1   Peer
   KEPT parameters                                 0
   HEAP named                                      0
@@ -35,18 +35,18 @@ DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
 
 TRUSTED -- outside what the checker can see
   UNSAFE units                                    2   ctcp, Tcp
-  foreign procedures                             15
+  foreign procedures                             16
     of them [SERIAL]                              0
-    of them [REENTRANT]                          15
+    of them [REENTRANT]                          16
   THREADs writing STATEFUL state                  0
-  ADR sites (C reading or writing M9 storage)     9   reads in Listen, reads in Connect, writes or reads in Read, writes or reads in Read, reads in Write, reads in Write, +3 more
+  ADR sites (C reading or writing M9 storage)    10   reads in Listen, reads in Connect, writes or reads in Read, writes or reads in Read, reads in Write, reads in Write, +4 more
     of them filling a descriptor ([FRESH])        0
 
 COUNTED -- how much there was to check
   CASE statements                                 0
-  RAISE statements                               26
+  RAISE statements                               27
   handlers                                        5
-  NEW in the frame                                0
+  NEW in the frame                                1
   NEW in a named pool                             0
   calls of a STR form with a UTF twin             0
   STR subscripts, writes and LEN                  0

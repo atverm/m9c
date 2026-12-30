@@ -1,0 +1,106 @@
+<Axis>..Count                            number             0.0
+<Axis>..Grid.Color                       present?           
+<Axis>..Grid.Color                       string             ''
+<Axis>..Grid.Style                       string             'Solid'
+<Axis>..Grid.Visible                     bool               TRUE
+<Axis>..Grid.Width                       number             0.0
+<Axis>..Increment                        number             0.0
+<Axis>..Increment                        string             ''
+<Axis>..Labels.Angle                     number             0.0
+<Axis>..Labels.Font                      Font {Size,Color}  
+<Axis>..Labels.Format                    string             ''
+<Axis>..Labels.Visible                   bool               TRUE
+<Axis>..Logarithmic                      bool               FALSE
+<Axis>..MinorGrid.Visible                bool               FALSE
+<Axis>..MinorTickCount                   number             0.0
+<Axis>..Ticks                            present?           
+<Axis>..Ticks.Inner                      bool               FALSE
+<Axis>..Ticks.Length                     number             0.0
+<Axis>..Ticks.Visible                    bool               TRUE
+<Axis>..Visible                          bool               TRUE
+BottomAxis.Automatic                     bool               TRUE
+BottomAxis.DateTime                      bool               FALSE
+BottomAxis.Labels.Font                   Font {Size,Color}  
+BottomAxis.Logarithmic                   bool               FALSE
+BottomAxis.Maximum                       RFC 3339 time      
+BottomAxis.Minimum                       RFC 3339 time      
+BottomAxis.Title.Font                    Font {Size,Color}  
+BottomAxis.Title.Text                    string             ''
+BottomAxis.Title.Visible                 bool               TRUE
+Color                                    present?           
+Color                                    string             ''
+Frame.Color                              present?           
+Frame.Color                              string             ''
+Frame.Visible                            bool               TRUE
+Frame.Width                              number             0.0
+Hover.Decimals                           number             2.0
+Hover.Format                             string             'yyyy-mm-dd'
+Hover.Unit                               string             ''
+Hover.Visible                            bool               TRUE
+LeftAxis.Automatic                       bool               TRUE
+LeftAxis.Labels.Font                     Font {Size,Color}  
+LeftAxis.Labels.Font                     present?           
+LeftAxis.Logarithmic                     bool               FALSE
+LeftAxis.Maximum                         number             0.0
+LeftAxis.Minimum                         number             0.0
+LeftAxis.Title.Font                      Font {Size,Color}  
+LeftAxis.Title.Font                      present?           
+LeftAxis.Title.Text                      string             ''
+Legend.Alignment                         string             'Top'
+Legend.Font                              Font {Size,Color}  
+Legend.Visible                           bool               TRUE
+Scatter                                  present?           
+Scatter.Pair                             string             'Instant'
+Scatter.Regression.Visible               bool               TRUE
+Scatter.X                                string             ''
+Scatter.Y                                string             ''
+Series[+Fmt.I64Str(i)+].Name             string             ''
+Series[+Fmt.I64Str(i)+].Visible          bool               TRUE
+Series[]..Color                          string             ''
+Series[]..Depth                          string             'Both'
+Series[]..EndLabel                       string             ''
+Series[]..ErrorBar.Color                 string             ErrorInk
+Series[]..ErrorBar.Visible               bool               TRUE
+Series[]..ErrorBar.Width                 number             1.0
+Series[]..HoverTitle                     string             TitleOf (spec, s
+Series[]..HoverTitle                     string             lines[k].label
+Series[]..Kind                           string             'Line'
+Series[]..LinePen.Style                  string             'Solid'
+Series[]..LinePen.Visible                bool               TRUE
+Series[]..LinePen.Width                  number             2.0
+Series[]..Name                           string             ''
+Series[]..Pen.Color                      string             Palette[key]
+Series[]..Pen.Style                      string             'Solid'
+Series[]..Pen.Visible                    bool               FALSE
+Series[]..Pen.Width                      number             1.0
+Series[]..Pointer.Color                  present?           
+Series[]..Pointer.Color                  string             ''
+Series[]..Pointer.Legend                 bool               TRUE
+Series[]..Pointer.Pen.Color              present?           
+Series[]..Pointer.Pen.Color              string             ''
+Series[]..Pointer.Pen.Width              number             0.0
+Series[]..Pointer.Size                   number             0.0
+Series[]..Pointer.Size                   number             3.0
+Series[]..Pointer.Size                   present?           
+Series[]..Pointer.Style                  present?           
+Series[]..Pointer.Style                  string             'Circle'
+Series[]..Pointer.Visible                bool               FALSE
+Series[]..Regression.Visible             bool               FALSE
+Series[]..Stairs                         bool               FALSE
+Series[]..Title                          string             Str (spec, s + '.Name', ''
+Series[]..Transparency                   number             0.0
+Series[]..Transparency                   present?           
+Series[]..TreatNulls                     string             'Skip'
+Series[]..Visible                        bool               TRUE
+SubTitle.Font                            Font {Size,Color}  
+SubTitle.Text                            string             ''
+SubTitle.Visible                         bool               TRUE
+Taylor                                   present?           
+Taylor.Pair                              string             'Instant'
+Taylor.Reference                         string             ''
+Title.Font                               Font {Size,Color}  
+Title.Text                               string             ''
+Title.Visible                            bool               TRUE
+path+.Color                              present?           
+path+.Color                              string             ''
+path+.Size                               number             0.0

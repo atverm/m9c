@@ -69,6 +69,7 @@ heading with `m9c --json MODULE`):
 | the rows of a timeseries frame between two times | `Frame.TsWindowIso (pool, ts, '2025-06-01T00:00:00Z', '2025-07-01T00:00:00Z')` (from <= t < to), `Frame.TsWindow` in epoch seconds, `Frame.TsWhere` (0.32) |
 | an SQLite database | `Sqlite`, in Pg's shape: `Sqlite.Open (pool, path, Sqlite.How.Make)`, `Query (pool, d, sql, [x, y])`, `Exec`, `Begin`/`Commit`, a cell read by row and column; Windows links it only with your own SQLite build (0.33) |
 | the pixels of a JPEG file | `Jpg.Decode (pool, bytes, w, h)`, baseline JPEG in M9, the pixels libjpeg-turbo's; progressive files refused by name (0.33) |
+| a chart from a JSON document (M9 Studio's chart editor, TeeChart's names) | `PlotSpec.Read (pool, text)`, refused by path; `SetData (s, name, x, y)` for a program's values; `Render (s, width, height)` the SVG, through Plot; `Text (s)` the canonical document (0.34) |
 | an instant with nanoseconds, ISO 8601 with an offset | `Time.Nanos`, `Time.ParseNanos`, `Time.IsoNanos` |
 | a check that a time is `YYYY-MM-DDThh:mm:ss[.f]` with `Z` or `+hh:mm` (RFC 3339, nothing looser) | `Time.ParseRfc3339`; it raises ValueRange for anything else |
 | a queue of work, a mailbox and a supervisor that gives a dead worker's job out again | `Jobs.Board`: `Jobs.Add`, `Take`, `Done`, `GiveBack` (to the back of the line), and `Failed (b, id)` to end a job that fails every time (the worker loop is in the module's header) |

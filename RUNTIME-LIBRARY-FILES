@@ -32,6 +32,7 @@ corpus/OpenApi.m9
 corpus/Parquet.m9
 corpus/Pg.m9
 corpus/Plot.m9
+corpus/PlotSpec.m9
 corpus/Png.m9
 corpus/Rdf.m9
 corpus/Regex.m9

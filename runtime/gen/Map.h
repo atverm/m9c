@@ -83,6 +83,9 @@ struct Map_Scale {
   double low;
   double high;
   double alpha;
+  bool fixed;
+  bool symmetric;
+  Plot_Cmap cmap;
 };
 
 typedef struct Map_Spec Map_Spec;

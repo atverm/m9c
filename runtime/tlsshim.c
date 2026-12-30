@@ -81,6 +81,7 @@
 #include <openssl/err.h>
 #include <openssl/x509v3.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #ifndef _WIN32
 #include <pthread.h>
@@ -313,6 +314,31 @@ static int64_t now_ms (void)
 /* The handshake ends by `end' on the monotonic clock, or never when
    end is negative.  The deadline holds only where the socket is
    non-blocking (nb).  A blocking one waits in the socket. */
+/* A handshake that failed because the peer's certificate was not
+   verified answers -3, not -1, and keeps OpenSSL's reason here for
+   tls_refusal.  The reason is the calling thread's: a caller reads it
+   right after the call that failed (2026-12-28; a refused certificate
+   read as "connect failed", like a server that is down). */
+static _Thread_local char refusal[160];
+
+static int refused (SSL *ssl)
+{
+  long v = SSL_get_verify_result (ssl);
+  if (v == X509_V_OK) return 0;
+  snprintf (refusal, sizeof refusal, "%s", X509_verify_cert_error_string (v));
+  return 1;
+}
+
+/* tls_refusal copies the last refusal's reason into buf, at most cap
+   octets, and answers how many it copied. */
+size_t tls_refusal (char *buf, size_t cap)
+{
+  size_t n = strlen (refusal);
+  if (n > cap) n = cap;
+  memcpy (buf, refusal, n);
+  return n;
+}
+
 static int handshake (SSL *ssl, int fd, int nb, int64_t end)
 {
   int r;
@@ -376,14 +402,16 @@ static int connect_tls (const char *host, int port, int64_t ms)
 #endif
   if (!ok)
   {
+    int no;
     timed = end >= 0 && now_ms () >= end;
 #ifdef _WIN32
     timed = timed || (ms > 0 && WSAGetLastError () == WSAETIMEDOUT);
 #endif
+    no = !timed && refused (ssl);
     SSL_free (ssl);
     tcp_close (fd);
     release (h);
-    return timed ? -2 : -1;
+    return timed ? -2 : no ? -3 : -1;
   }
 
   slots[h].ssl = ssl;
@@ -398,7 +426,7 @@ int tls_connect (const char *host, int port)
 }
 
 /* tls_connect_ms answers -2 when ms ran out (2026-11-27, Http's
-   connect timeout). */
+   connect timeout), and -3 for a certificate refused. */
 int tls_connect_ms (const char *host, int port, int64_t ms)
 {
   return connect_tls (host, port, ms);
@@ -420,8 +448,9 @@ int tls_wrap (int fd, const char *host)
    no limit), for Tcp.ConnectTls (2026-12-23).  A peer that takes the
    connection and then says nothing held tls_wrap for ever.  A thread's
    socket is made non-blocking for the handshake alone, as tls_accept
-   does.  It answers -2 when the limit ran out, -1 for a failure; on
-   both the fd is the caller's, open, as it came. */
+   does.  It answers -2 when the limit ran out, -3 for a certificate
+   refused, -1 for another failure; on all three the fd is the
+   caller's, open, as it came. */
 int tls_wrap_ms (int fd, const char *host, int64_t ms)
 {
   int h, nb, tmp = 0, ok;
@@ -453,13 +482,14 @@ int tls_wrap_ms (int fd, const char *host, int64_t ms)
   if (!ok)
   {
     int timed = end >= 0 && now_ms () >= end;
+    int no = !timed && refused (ssl);
     SSL_free (ssl);
 #ifndef _WIN32
     /* the fd goes back to the caller as it came */
     if (nb || tmp) fcntl (fd, F_SETFL, fcntl (fd, F_GETFL) & ~O_NONBLOCK);
 #endif
     release (h);
-    return timed ? -2 : -1;
+    return timed ? -2 : no ? -3 : -1;
   }
 #ifndef _WIN32
   if (tmp) fcntl (fd, F_SETFL, fcntl (fd, F_GETFL) & ~O_NONBLOCK);

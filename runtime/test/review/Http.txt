@@ -1,11 +1,11 @@
-REVIEW Http -- 82 procedures with a body, 63 of them functions; 29 headings in a DEFINITION
+REVIEW Http -- 83 procedures with a body, 64 of them functions; 29 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              63
-  assignments                                   577
-  arguments                                     999
-  RETURN values                                 140
-  operands of a comparison or an operator       547
+  functions answering on every path              64
+  assignments                                   580
+  arguments                                    1004
+  RETURN values                                 141
+  operands of a comparison or an operator       548
   CASE labels                                     0
   THREAD arguments                                0
   CASE over variants, proved total                0
@@ -21,7 +21,7 @@ STYLE -- docs/style.md; slow to review, read each
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    0
   local pools                                    15   Line.pool, OpenConn.scratch, Head.scratch, Once.scratch, Fetch.scratch, NextLine.scratch, +9 more
-  pool parameters                                19   SplitUrl, Cat1, Head, Once, Follow, Request, +13 more
+  pool parameters                                20   SplitUrl, Cat1, Refusal, Head, Once, Follow, +14 more
   KEPT parameters                                 0
   HEAP named                                      0
   NEW (OWN, T)                                    0
@@ -35,19 +35,19 @@ DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
 
 TRUSTED -- outside what the checker can see
   UNSAFE units                                    2   csock, Http
-  foreign procedures                             13
+  foreign procedures                             14
     of them [SERIAL]                              1
-    of them [REENTRANT]                          12
+    of them [REENTRANT]                          13
   THREADs writing STATEFUL state                  0
-  ADR sites (C reading or writing M9 storage)     6   writes or reads in ConnRead, writes or reads in ConnRead, reads in SendAll, reads in SendAll, writes or reads in OpenConn, writes or reads in OpenConn
+  ADR sites (C reading or writing M9 storage)     7   writes or reads in ConnRead, writes or reads in ConnRead, reads in SendAll, reads in SendAll, writes or reads in Refusal, writes or reads in OpenConn, +1 more
     of them filling a descriptor ([FRESH])        0
 
 COUNTED -- how much there was to check
   CASE statements                                 0
-  RAISE statements                               43
+  RAISE statements                               44
   handlers                                       18
   NEW in the frame                                1
-  NEW in a named pool                            12
+  NEW in a named pool                            13
   calls of a STR form with a UTF twin             0
   STR subscripts, writes and LEN                  0
   uses of a deprecated name                       0

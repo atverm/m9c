@@ -1,0 +1,74 @@
+{
+  "Title": {
+    "Text": "CO₂ at ICOS RI atmosphere stations"
+  },
+  "BottomAxis": {
+    "Automatic": false,
+    "Minimum": "2023-01-01T00:00:00Z",
+    "Maximum": "2024-06-30T00:00:00Z",
+    "DateTime": true
+  },
+  "LeftAxis": {
+    "Title": {
+      "Text": "CO₂ mole fraction in dry air [ppm]"
+    }
+  },
+  "Series": [
+    {
+      "Name": "inner",
+      "Title": "50% of variability at ICOS stations",
+      "Kind": "Band",
+      "Color": "net",
+      "HoverTitle": "50% of stations",
+      "Depth": "Inner"
+    },
+    {
+      "Name": "outer",
+      "Title": "90% of variability at ICOS stations",
+      "Kind": "Band",
+      "Color": "net",
+      "HoverTitle": "90% of stations",
+      "Depth": "Outer"
+    },
+    {
+      "Name": "median",
+      "Title": "ICOS network median",
+      "Color": "net",
+      "LinePen": {
+        "Width": 3
+      }
+    },
+    {
+      "Name": "global",
+      "Title": "Global average (NOAA)",
+      "Color": "ink",
+      "LinePen": {
+        "Style": "Dash"
+      }
+    },
+    {
+      "Name": "CBW207",
+      "Title": "CBW level 207m",
+      "Color": "s1",
+      "Pointer": {
+        "Visible": true,
+        "Legend": false
+      },
+      "EndLabel": "CBW"
+    },
+    {
+      "Name": "HPB131",
+      "Title": "HPB level 131m",
+      "Color": "s2",
+      "Pointer": {
+        "Visible": true,
+        "Legend": false
+      },
+      "EndLabel": "HPB"
+    }
+  ],
+  "Hover": {
+    "Format": "mmm yyyy",
+    "Unit": "ppm"
+  }
+}

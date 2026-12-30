@@ -133,6 +133,7 @@ begin
   GenModule ('NumpyExact', ['Math']);
   GenModule ('Geom', ['Text']);
   GenModule ('GeoJson', ['Fmt', 'Geom', 'Io', 'Json', 'Math', 'Text']);
+  GenModule ('PlotSpec', ['DynStr', 'Faults', 'Fmt', 'Json', 'Math', 'Plot', 'Sort', 'Stats', 'Text', 'Time']);
   GenModule ('Proj', ['Fmt', 'Math']);
   GenModule ('Tiff', ['Bits', 'Fmt', 'Io', 'Math', 'Text', 'Zip']);
   GenModule ('Csv', ['DynStr', 'Io', 'Time', 'Text', 'Tsk', 'Faults']);

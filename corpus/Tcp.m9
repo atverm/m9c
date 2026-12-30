@@ -147,8 +147,9 @@ PROCEDURE ConnectTls (RO host: STR ; port: I64 ; ms: I64) : Conn
      handshake).  The server's certificate
      must chain to a trusted root (the system's, or $SSL_CERT_FILE)
      and name host.  The connection's reads and writes then go through
-     TLS.  Error says the connection failed, the time ran out, or the
-     server was not verified. *)
+     TLS.  Error says the connection failed, the time ran out, the
+     certificate was refused (with OpenSSL's reason), or the server
+     does not speak TLS. *)
 
 PROCEDURE IsTls (RO c: Conn) : BOOL ;
   (* IsTls answers whether c speaks TLS. *)
@@ -217,8 +218,12 @@ PROCEDURE TlsAccept = "tls_accept" (fd: C.Int ; ms: C.SSizeT) : C.Int  [REENTRAN
 
 PROCEDURE TlsWrapMs = "tls_wrap_ms" (fd: C.Int ; host: C.ConstPtr ; ms: C.SSizeT) : C.Int  [REENTRANT] ;
   (* TlsWrapMs runs the client's handshake on fd within ms and answers
-     the handle, -2 when ms ran out, or -1; on both fd is still the
-     caller's. *)
+     the handle, -2 when ms ran out, -3 when the server's certificate
+     was refused, or -1; on all three fd is still the caller's. *)
+
+PROCEDURE TlsRefusal = "tls_refusal" (buf: C.MutPtr ; cap: C.SizeT) : C.SizeT  [REENTRANT] ;
+  (* TlsRefusal copies why the last certificate on this thread was
+     refused and answers how many octets it copied. *)
 
 PROCEDURE TlsReadTo = "tls_read_to" (h: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT  [REENTRANT] ;
   (* TlsReadTo answers as ReadTo does: -2 when the timeout ran out. *)
@@ -238,7 +243,7 @@ UNSAFE IMPLEMENTATION MODULE Tcp ;
 
 FROM ctcp IMPORT ListenAt, AcceptWait, ConnectMs, ReadTo, CWrite, CClose,
                  RcvTimeo, CNoDelay, CPeer, TlsServerInit, TlsAccept, TlsReadTo,
-                 TlsWrite, TlsClose, TlsWrapMs ;
+                 TlsWrite, TlsClose, TlsWrapMs, TlsRefusal ;
 IMPORT DynStr ;
 IMPORT Fmt ;
 
@@ -459,9 +464,10 @@ END StartTls ;
 PROCEDURE ConnectTls (RO host: STR ; port: I64 ; ms: I64) : Conn
   RAISES Error, ValueRange =
 VAR
+  scratch : POOL ;
   c : Conn ;
-  hz : SLICE OF BYTE ;
-  w, h : I64 ;
+  hz, why : SLICE OF BYTE ;
+  w, h, n : I64 ;
 BEGIN
   c := Connect (host, port, ms) ;
   w := ms ;
@@ -474,8 +480,14 @@ BEGIN
       RAISE Error ('tcp: the TLS handshake with ' + host + ':' + Fmt.I64Str (port)
                    + ' did not end within ' + Fmt.I64Str (ms) + ' ms')
     END ;
+    IF h = -3 THEN
+      why := NEW (BYTE, 160) ;
+      n := I64 (TlsRefusal (ADR (why), C.SizeT (LEN (why)))) ;
+      RAISE Error ('tcp: certificate refused: ' + host + ':' + Fmt.I64Str (port)
+                   + ': ' + DynStr.Decoded (scratch, SLICE (why, 0, n)))
+    END ;
     RAISE Error ('tcp: the TLS handshake with ' + host + ':' + Fmt.I64Str (port)
-                 + ' failed: the server was not verified, or does not speak TLS')
+                 + ' failed: the server does not speak TLS')
   END ;
   c.tls := h + 1 ;
   RETURN c

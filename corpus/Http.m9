@@ -537,6 +537,11 @@ PROCEDURE Close = "tcp_close" (fd: C.Int) : C.Int  [REENTRANT] ;
 PROCEDURE TlsConnectMs = "tls_connect_ms" (host: C.ConstPtr ; port: C.Int ;
                                            ms: C.SSizeT)
   : C.Int  [REENTRANT] ;
+  (* TlsConnectMs answers -2 when ms ran out and -3 when the server's
+     certificate was refused; TlsRefusal then says why. *)
+
+PROCEDURE TlsRefusal = "tls_refusal" (buf: C.MutPtr ; cap: C.SizeT)
+  : C.SizeT  [REENTRANT] ;
 
 PROCEDURE TlsReadTo = "tls_read_to" (h: C.Int ; buf: C.MutPtr ;
                                      n: C.SizeT)
@@ -574,7 +579,7 @@ IMPORT Text ;
    grep ADR.                                                         *)
 
 FROM csock IMPORT ConnectMs, ReadTo, RcvTimeo, Write, Close ;
-FROM csock IMPORT TlsConnectMs, TlsReadTo, TlsRcvTimeo, TlsWrite, TlsClose ;
+FROM csock IMPORT TlsConnectMs, TlsRefusal, TlsReadTo, TlsRcvTimeo, TlsWrite, TlsClose ;
 FROM csock IMPORT NowSec, SleepMs ;
 IMPORT DynStr ;
 IMPORT Io ;
@@ -892,6 +897,19 @@ TYPE
    made the first time, in the pool of the Conn's own object, and kept
    across reconnections of the same Conn.  So a Client pays for it
    once, and keeps it in its own pool. *)
+(* Refusal answers why the TLS shim refused the last certificate on
+   this thread, in OpenSSL's words. *)
+PROCEDURE Refusal (VAR pool: POOL) : STR
+  RAISES ValueRange =
+VAR
+  b : SLICE OF BYTE ;
+  n : I64 ;
+BEGIN
+  b := NEW (pool, BYTE, 160) ;
+  n := I64 (TlsRefusal (ADR (b), C.SizeT (LEN (b)))) ;
+  RETURN DynStr.Decoded (pool, SLICE (b, 0, n))
+END Refusal ;
+
 (* OpenConn's connectMs and readMs are a Client's limits, 0 for none
    (SetTimeout's contract). *)
 PROCEDURE OpenConn (VAR c: Conn ; secure: BOOL ;
@@ -913,6 +931,10 @@ BEGIN
     c.fd := I64 (ConnectMs (ADR (hz), C.Int (port), C.SSizeT (connectMs)))
   END ;
   IF c.fd = -2 THEN c.fd := -1 ; RAISE TransportError ('connect timed out') END ;
+  IF c.fd = -3 THEN
+    c.fd := -1 ;
+    RAISE TransportError ('certificate refused: ' + host + ': ' + Refusal (scratch))
+  END ;
   IF c.fd < 0 THEN RAISE TransportError ('connect failed') END ;
   IF readMs > 0 THEN Limit (c, readMs) END
 END OpenConn ;

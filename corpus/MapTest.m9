@@ -19,6 +19,7 @@ IMPORT Fmt ;
 IMPORT Io ;
 IMPORT Map ;
 IMPORT Math ;
+IMPORT Plot ;
 IMPORT Text ;
 
 CONST
@@ -154,7 +155,40 @@ BEGIN
   none[0, 0] := -3.0 ; none[1, 1] := 0.0 ;
   Check.That (t, 'nothing positive: no ends for a log scale', NOT Map.Range (spec.scale, none, lo, hi)) ;
   spec.scale.low := 150.0 ;
-  Check.That (t, 'a percentile past 100 is BadArg', RangeRefuses (spec.scale, v))
+  Check.That (t, 'a percentile past 100 is BadArg', RangeRefuses (spec.scale, v)) ;
+
+  (* fixed and symmetric ends, 0.34.0: the stated rules *)
+  spec := Map.Default () ;
+  spec.scale.log := FALSE ;
+  spec.scale.fixed := TRUE ;
+  spec.scale.low := -2.5 ;
+  spec.scale.high := 7.0 ;
+  Check.That (t, 'fixed ends have ends', Map.Range (spec.scale, v, lo, hi)) ;
+  Check.That (t, 'fixed ends are the ends asked for', lo = -2.5 AND hi = 7.0) ;
+  spec.scale.symmetric := TRUE ;
+  Check.That (t, 'symmetric fixed ends have ends', Map.Range (spec.scale, v, lo, hi)) ;
+  Check.That (t, 'symmetric: the larger magnitude on both sides', lo = -7.0 AND hi = 7.0) ;
+  spec.scale.fixed := FALSE ;
+  spec.scale.low := 10.0 ;
+  spec.scale.high := 90.0 ;
+  g := Check.GoldF64s (t, gold, 'range.lin.10.90') ;
+  Check.That (t, 'symmetric percentile ends have ends', Map.Range (spec.scale, v, lo, hi)) ;
+  Check.Near (t, 'symmetric percentiles: the high end is the larger magnitude of the two numpy ends',
+              hi, Math.Max (Math.Fabs (g[0]), Math.Fabs (g[1])), 1.0e-12, 1.0e-12) ;
+  Check.That (t, 'symmetric percentiles: the low end is its negative', lo = -hi) ;
+  spec.scale.log := TRUE ;
+  Check.That (t, 'symmetric and logarithmic is BadArg', RangeRefuses (spec.scale, v)) ;
+  spec.scale.symmetric := FALSE ;
+  spec.scale.fixed := TRUE ;
+  spec.scale.low := 0.0 ;
+  spec.scale.high := 5.0 ;
+  Check.That (t, 'fixed log ends not above 0 are BadArg', RangeRefuses (spec.scale, v)) ;
+  spec.scale.log := FALSE ;
+  spec.scale.low := 5.0 ;
+  spec.scale.high := 5.0 ;
+  Check.That (t, 'fixed ends not low < high are BadArg', RangeRefuses (spec.scale, v)) ;
+  spec.scale.low := NaN ;
+  Check.That (t, 'a fixed end that is NaN is BadArg', RangeRefuses (spec.scale, v))
 END ScaleEnds ;
 
 (* Attr answers the text of attribute NAME in the tag at or after
@@ -271,6 +305,16 @@ BEGIN
   Check.That (t, 'no coastline when not asked', Text.Find (doc, 'stroke-width="0.9"') < 0) ;
   Check.That (t, 'no graticule when not asked', Text.Find (doc, 'stroke-opacity="0.18"') < 0) ;
   Check.That (t, 'no title band', Text.Find (doc, 'y="17"') < 0) ;
+
+  (* the palette asked for: the scale bar's 64 steps run from its
+     first colour to its last (0.34.0) *)
+  spec := Map.Default () ;
+  spec.scale.cmap := Plot.Cmap.Turbo ;
+  doc := Map.Render (spec, lons, lats, v, Markers ()) ;
+  Check.That (t, 'the colour grid and its bar in the palette asked for',
+              Text.Find (doc, '"' + Plot.CmapHex (Plot.Cmap.Turbo, 0.0) + '"') >= 0
+              AND Text.Find (doc, '"' + Plot.CmapHex (Plot.Cmap.Turbo, 1.0) + '"') >= 0
+              AND Text.Find (doc, '"' + Plot.CmapHex (Plot.Cmap.Viridis, 1.0) + '"') < 0) ;
 
   (* a backdrop, over the globe's box *)
   spec := Map.Default () ;

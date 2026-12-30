@@ -2,10 +2,10 @@ REVIEW Map -- 43 procedures with a body, 21 of them functions; 13 headings in a 
 
 PROVED BY THE CHECKER -- examined, and nothing refused
   functions answering on every path              21
-  assignments                                   211
-  arguments                                     495
+  assignments                                   217
+  arguments                                     500
   RETURN values                                  34
-  operands of a comparison or an operator       407
+  operands of a comparison or an operator       410
   CASE labels                                     0
   THREAD arguments                                0
   CASE over variants, proved total                0
@@ -44,7 +44,7 @@ TRUSTED -- outside what the checker can see
 
 COUNTED -- how much there was to check
   CASE statements                                 0
-  RAISE statements                                7
+  RAISE statements                               10
   handlers                                        1
   NEW in the frame                               11
   NEW in a named pool                             1

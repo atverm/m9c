@@ -70,6 +70,7 @@ run Stats Math Bits Faults Sort
 run NumpyExact Math
 run Geom Text
 run GeoJson Fmt Geom Io Json Math Text
+run PlotSpec DynStr Faults Fmt Json Math Plot Sort Stats Text Time
 run Proj Fmt Math
 run Tiff Bits Fmt Io Math Text Zip
 run System Io DynStr Text

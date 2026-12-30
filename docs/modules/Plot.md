@@ -13,7 +13,10 @@ says a document is a value).
 
 ### TYPE Cmap
 
-_(undocumented)_
+Each is matplotlib's colour map of that name, 256 colours:
+viridis, coolwarm, cividis, turbo, RdBu_r (blue for low, red for
+high), and cmocean's thermal.  The tables are matplotlib's,
+written by tools/cmapgold.py.
 
 ### ClearFigure ()
 
@@ -33,6 +36,27 @@ AddLine adds a line series: up to 4 series, up to 8192 points.
 colorIdx 0..3 = matplotlib C0..C3, and NaN values lift the pen,
 as mpl does.  AddLine copies the points and the label, so the
 caller's storage may die before Render.
+
+### AddPoints (RO xs: SLICE OF F64 ; RO ys: SLICE OF F64 ; colorIdx: I64 ; RO label: STR)
+
+AddPoints adds a series of points, a scatter: up to 4 series, up
+to 8192 points each, colorIdx 0..3 = matplotlib C0..C3.  A NaN
+point is left out.  The points lie over the bars and SetDots'
+layer and under the lines, so a fitted line stays on top; the
+legend names them after the lines with their marker.  AddPoints
+copies the points and the label (0.34.0).
+
+### SetPointsColor (series: I64 ; RO hex: STR)
+
+SetPointsColor overrides one point series' palette colour, as
+SetLineColor does a line's; '' restores it.
+
+### SetPointsStyle (series: I64 ; RO shape: STR ; r: F64)
+
+SetPointsStyle sets one point series' marker: the shapes of
+Chart's Trace.shape ('rectangle', 'triangle', 'diamond', 'cross',
+'diagcross', anything else the circle), and r its half width in
+pixels, 0 for 3.
 
 ### SetDots (RO xs: SLICE OF F64 ; RO ys: SLICE OF F64)
 
@@ -124,8 +148,11 @@ the colour, as SetLineColor does.
 
 CmapHex answers the colour at t in 0 .. 1 of a colour map, as
 '#rrggbb'.  That is what RenderHeat fills a cell with, for a
-figure drawn elsewhere (Map's colour grid, 2026-10-08); t is
-clamped to 0 .. 1.
+figure drawn elsewhere (Map's colour grid, 2026-10-08).  It is
+matplotlib's answer: entry floor (t * 256) of the 256, the last
+for t = 1, the first below 0 and the last above 1.  A NaN raises
+ValueRange.  Until 0.34.0 it drew a line between five of the
+colours, up to 14/255 off matplotlib between them.
 
 ### SetLineColor (series: I64 ; RO hex: STR)
 
@@ -212,6 +239,42 @@ columns.
 
 station slots s1 .. s6
 
+### TYPE Font
+
+_(undocumented)_
+
+- `size : F64` -- pixels; 0 is the role's own size
+- `color : STR` -- '#rrggbb'; '' is the role's own
+  colour
+- `bold, italic : BOOL` -- since 0.34.0: font-weight bold and
+  font-style italic.  A chart's title
+  is semibold (600) whatever bold says
+
+### TYPE Fonts
+
+Fonts is the text of a figure Render or RenderTaylorWith draws,
+since 0.34.0.  A zero field is the figure's own look.
+
+- `title : Font` -- the title
+- `xlabel, ylabel : Font` -- the two axis titles; on a Taylor
+  diagram "Correlation" and the
+  deviations' title
+- `xtick, ytick : Font` -- the numbers on the two axes; on a
+  Taylor diagram xtick also writes the
+  correlations around the arc
+- `legend : Font` -- the legend; on a Taylor diagram the
+  cases and the variables' list
+
+### TYPE Errors
+
+Errors is a series' error bars, since 0.34.0: for each value a bar
+from lo to hi with a cap at each end.
+
+- `lo, hi : SLICE OF F64` -- as many as the values, else none is
+  drawn; NaN at a value without a bar
+- `color : STR` -- '#rrggbb'; '' is the ink
+- `width : F64` -- pixels; 0 is 1
+
 ### TYPE Trace
 
 _(undocumented)_
@@ -224,7 +287,124 @@ _(undocumented)_
   NaN lifts the pen
 - `width : F64` -- pixels; 0 draws the markers alone
 - `dash : STR` -- an SVG dash pattern, empty = solid
-- `marks : BOOL` -- a marker on every point
+- `marks : BOOL` -- a marker on every point, while
+  no more than 40 are in the window
+- `color : STR` -- '#rrggbb': the line and its markers
+  in this colour, the key staying on
+  the class; '' is the key's colour
+- `every : BOOL` -- with marks: a marker on every point
+  however many are in the window
+- `shape : STR` -- the marker: 'rectangle', 'triangle',
+  'diamond', 'cross' or 'diagcross';
+  anything else is the circle
+- `markR : F64` -- the marker's half width, pixels;
+  0 is 2.8
+- `markFill : STR` -- '#rrggbb'; '' is the line's colour
+- `markPen : STR` -- the marker's outline, '#rrggbb';
+  '' is the surface (a cross: its
+  fill)
+- `markPenWidth : F64` -- pixels; 0 is 1.5
+- `markLegend : BOOL` -- a drawn line's legend key carries
+  its marker too, at most 6 pixels
+  across the half width
+- `right : BOOL` -- drawn against the right value axis
+- `top : BOOL` -- drawn against the top time axis
+- `vaxis : I64` -- the value axis: 0 the left (or the
+  right, when right), 1 the right, 2
+  the outer left, 3 the outer right
+- `err : Errors` -- its error bars, over it; their ends
+  widen its value axis
+- `stairs : BOOL` -- drawn in stairs: level from each
+  point to the next one's time, then
+  up or down to its value
+- `bar : BOOL` -- drawn as bars from 0 to each value,
+  under the lines.  The bar series
+  share a slot, the narrowest step
+  between two times of any of them,
+  side by side in 0.8 of it; a value
+  axis with bars on it reaches 0 and
+  is padded at its other ends only.
+  Its key is a square
+
+### TYPE AxisLook
+
+AxisLook is one axis' look, since 0.34.0, for M9 Studio's chart
+editor.  The zero of each field draws as before.
+
+- `hidden : BOOL` -- no gridlines, ticks or labels
+- `step : F64` -- the value axis: the step between
+  labels, at most 64 of them; 0
+  chooses it
+- `increment : STR` -- the time axis: one unit with a
+  count, 'P1Y', 'P3M', 'P7D', 'PT6H',
+  'PT30M', 'PT10S'.  '' chooses it, as
+  does a text IncrementOk refuses
+- `count : I64` -- with no step or increment: about
+  this many labels; 0 is 6 on the
+  value axis and as many as fit on
+  the time axis
+- `ticks : STR` -- the tick marks: 'none', 'outside',
+  'inside' or 'cross'; '' or other
+  text is outside on the time axis and
+  none on the value axis
+- `tickLen : F64` -- pixels; 0 is 5
+- `noLabels : BOOL` -- gridlines and ticks, no labels
+- `format : STR` -- the time axis: TimeLabel's tokens.
+  The value axis: '0', '0.0', '0.00'
+  ..., as many decimals as zeros after
+  the point.  '' is as before, and so is
+  a value format of other text
+- `angle : F64` -- the labels turned by this many
+  degrees, counterclockwise
+- `font : Font` -- the labels; a zero field is
+  tickFont's
+- `noGrid : BOOL` -- no gridlines
+- `gridColor : STR` -- '#rrggbb'; '' is the grid colour
+- `gridWidth : F64` -- pixels; 0 is 1
+- `gridDash : STR` -- an SVG dash pattern, '' solid
+- `minor : I64` -- minor ticks between two labels; on
+  the time axis only between two
+- `minorGrid : BOOL` -- a gridline at each minor tick
+- `color : STR` -- '#rrggbb': the axis' labels, ticks,
+  title and line in it; '' is Plot's
+- `log : BOOL` -- the value axis in powers of ten.
+  A value at or below 0 is not drawn,
+  as NaN is not; step and count are
+  not read; minor marks the 2 to 9 of
+  each decade that have no label
+
+### TYPE Edge
+
+Edge is a band depth's two edges drawn as lines, since 0.34.0.
+
+- `shown : BOOL` -- the edges are drawn
+- `color : STR` -- '#rrggbb'; '' is the band's
+- `width : F64` -- pixels; 0 is 1
+- `dash : STR` -- an SVG dash pattern, '' solid
+
+### TYPE AxisChoice
+
+AxisChoice is what Chart chose for one axis, since 0.34.0, for M9
+Studio's chart editor.  Given back to Chart as the axis' range,
+step and format, it draws the same axis.
+
+- `drawn : BOOL` -- the axis is drawn
+- `lo, hi : F64` -- a value axis: the values at its ends;
+  a time axis: its window, days since
+  the epoch
+- `log : BOOL` -- a value axis in powers of ten
+- `step : F64` -- a linear value axis: the step between
+  labels; 0 on a log or time axis
+- `decimals : I64` -- a linear value axis: its labels'
+  decimals; -1 on a log or time axis,
+  whose labels Plot writes each by its
+  own rule
+- `n : I64` -- a time axis: n units between ticks
+- `unit : CHAR` -- 'Y', 'M', 'D', 'H', 'N' (minutes) or
+  'S'; ' ' on a value axis
+- `format : STR` -- a time axis: its labels' tokens, as
+  AxisLook.format; '' for the day and
+  clock labels, which no format writes
 
 ### TYPE ChartSpec
 
@@ -251,25 +431,74 @@ _(undocumented)_
 - `outerLo, outerHi : SLICE OF F64`
 - `innerLo, innerHi : SLICE OF F64`
 - `outerLabel, innerLabel : STR`
+- `opacities : BOOL` -- the two below, since 0.34.0; FALSE
+  is Plot's 0.26 and 0.2
+- `innerOpacity, outerOpacity : F64` -- 0 clear to 1 opaque, on
+  the plot and the legend's key
+- `innerEdge, outerEdge : Edge` -- each depth's low and high edge,
+  over the bands and under the lines
+- `innerKey : STR` -- the inner depth's key, since 0.34.0,
+  on the plot and the legend; '' is
+  bandKey and bandColor
+- `innerColor : STR` -- with innerKey: '#rrggbb'; '' is the
+  key's
 - `lines : SLICE OF Trace` -- drawn in order: the last is on top
 - `dots : BOOL`
 - `dotsKey : STR`
 - `dotsLabel : STR`
-- `dotsX, dotsY : SLICE OF F64` -- This is the hover table: for each position a heading and one
-  cell for each name, already formatted.  An empty cell is left
-  out of the readout.  Leave hoverX empty for no layer.
+- `dotsX, dotsY : SLICE OF F64`
+- `dotsErr : Errors` -- the dots' error bars, over them
 - `hoverX : SLICE OF F64`
 - `hoverHead : SLICE OF STR`
 - `hoverNames : SLICE OF STR`
 - `hoverKeys : SLICE OF STR`
 - `hoverVals : SLICE OF STR`
-- `unit : STR`
+- `unit : STR` -- The look, since 0.34.0, for M9 Studio's chart editor.  The zero
+  of each field draws as before.  A colour asked for here is
+  written as an attribute and, with style, also as an inline
+  style, which wins over the stylesheet's class.
+- `subtitle : STR` -- a line under the title
+- `xlabel : STR` -- the time axis' title, under its
+  labels
+- `surface : STR` -- the background, '#rrggbb'; '' is the
+  light surface
+- `titleFont, subtitleFont : Font`
+- `labelFont : Font` -- the two axis titles
+- `tickFont : Font` -- the numbers and dates on the axes
+- `legendFont : Font`
+- `noFrame : BOOL` -- no frame around the plot
+- `frameColor : STR` -- '#rrggbb'; '' is the axis colour
+- `frameWidth : F64` -- pixels; 0 is 1
+- `noLegend : BOOL` -- no legend
+- `legendAt : STR` -- 'bottom': under the time axis;
+  'right': a column beside the plot;
+  anything else: above the plot
+- `bandColor, dotsColor : STR` -- '#rrggbb'; '' is the key's
+- `xAxis, yAxis : AxisLook` -- the time axis and the value axis
+- `rightAxis, topAxis : AxisLook`
+- `rightLabel : STR` -- the right axis' title
+- `topLabel : STR` -- the top axis' title, above its
+  labels
+- `ry0, ry1 : F64` -- the right axis when ry1 > ry0, as
+  y0 and y1 are the left one
+- `tx0, tx1 : F64` -- the top axis' window, days since the
+  epoch; when not tx1 > tx0, x0 to x1
+- `outerLeftAxis, outerRightAxis : AxisLook`
+- `outerLeftLabel, outerRightLabel : STR`
+- `oly0, oly1 : F64` -- the outer left axis when oly1 > oly0
+- `ory0, ory1 : F64` -- the outer right axis when ory1 > ory0
 
 ### Chart (RO s: ChartSpec) : STR RAISES ValueRange
 
 Chart answers the document.  A spec with nothing in its window
 still answers a figure: the axes, and a line saying there is no
 data.
+
+### Chosen (RO s: ChartSpec) : SLICE OF AxisChoice RAISES ValueRange
+
+Chosen answers what Chart chooses for its six axes, in this order:
+bottom, left, right, top, outer left, outer right.  The left axis
+is drawn unless hidden, the others only when a line is on them.
 
 ### SetZone (RO at, off: SLICE OF I64)
 
@@ -290,6 +519,19 @@ local time (2026-11-30).
 
 MonthName answers 'Jan' .. 'Dec' for 1 .. 12.
 
+### IncrementOk (RO inc: STR) : BOOL
+
+IncrementOk answers whether Chart reads inc as a time axis'
+increment: 'P', a count of 1 or more and Y, M or D, or 'PT', a
+count and H, M or S.
+
+### TimeLabel (RO format: STR ; sec: I64) : STR RAISES ValueRange
+
+TimeLabel answers the epoch second sec written by format.  The
+tokens are yyyy, yy, mm, mmm (Jan .. Dec), dd, hh, nn (minutes)
+and ss; any other text is written as it is, a letter too.  Each
+token answers as many characters as it has.
+
 ### Panels (cols, rows: I64 ; RO figures: SLICE OF STR ; RO title: STR ; width, height: I64) : STR RAISES Faults.SizeError, Faults.BadArg, ValueRange
 
 Panels answers the document, width by height points, `title` across
@@ -299,6 +541,20 @@ cells empty, more is Faults.SizeError (got, want).  A figure must
 begin with <svg and say its size in a viewBox (every figure of this
 module does).  Otherwise it raises Faults.BadArg, as it does for a
 grid or a size that is not positive.
+
+### SetFonts (RO f: Fonts)
+
+SetFonts sets the text of the figure Render draws, since 0.34.0:
+sizes, colours, bold and italic.  ClearFigure sets them back to
+the figure's own, so a figure without SetFonts draws the bytes it
+always drew.
+
+### RenderTaylorWith (RO title: STR ; RO ratio: GRID 2 OF F64 ; RO corr: GRID 2 OF F64 ; RO cases: SLICE OF STR ; RO names: SLICE OF STR ; RO f: Fonts) : STR RAISES ValueRange, Faults.SizeError
+
+RenderTaylorWith is RenderTaylor with its text in fonts f, since
+0.34.0.  RenderTaylor is RenderTaylorWith with every font zero.
+A point's number keeps its case's colour and size, and so does
+the note of the points not shown.
 
 ### FmtG (dst: C.MutPtr ; v: C.Double) : C.Int [REENTRANT]
 

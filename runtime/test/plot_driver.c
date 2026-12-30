@@ -1,6 +1,7 @@
 /* plot_driver.c replays sciplot.mod in compiled M9.  It runs
    zarr -> Mat -> Plot, and the three SVGs must be BYTE-IDENTICAL to
-   the reference m2-stack SVGs (build.sh runs cmp).  Titles and series
+   the reference m2-stack SVGs (build.sh runs cmp), the heat maps with
+   their fills blanked and each fill held by fills_ok.  Titles and series
    order are sciplot's, verbatim, including 'via Modula-2'.
    Byte-identity outranks flattery.                                  */
 #include <stdio.h>
@@ -34,6 +35,62 @@ static int save (const char *path, m9_sl_UTF8 svg)
     { fclose (f); return 1; }
   fclose (f);
   return 0;
+}
+
+/* The M2 oracle draws its colour maps as a few straight pieces, and
+   Plot draws matplotlib's 256-entry tables (0.34.0).  So build.sh
+   compares a heat map to the oracle with its fills blanked, and
+   fills_ok holds every fill here.  It takes t from the grid itself:
+   the range over the values present, made symmetric when asked.  Then
+   each cell must be CmapHex (t), a NaN white, and the scale bar's 100
+   steps CmapHex (1 - i/99), in the document's order.  PlotTest holds
+   CmapHex to matplotlib.  Answers the number of wrong fills, or -1. */
+static int64_t fills_ok (const char *path, Mat_Matrix *m, Plot_Cmap cmap,
+                         int symmetric)
+{
+  m9_state err = {0};
+  static char doc[4 << 20];
+  FILE *f = fopen (path, "rb");
+  if (!f) return -1;
+  size_t n = fread (doc, 1, sizeof doc - 1, f);
+  fclose (f);
+  doc[n] = 0;
+  int64_t nr = Mat_Rows (m, &err), nc = Mat_Cols (m, &err);
+  double mn = 0.0, mx = 0.0;
+  int seen = 0;
+  for (int64_t r = 0; r < nr; r++)
+    for (int64_t c = 0; c < nc; c++) {
+      double v = Mat_Get (m, r, c, &err);
+      if (v != v) continue;
+      if (!seen || v < mn) mn = v;
+      if (!seen || v > mx) mx = v;
+      seen = 1;
+    }
+  if (symmetric) { if (-mn > mx) mx = -mn; else mn = -mx; }
+  if (mx == mn) mx = mn + 1.0;
+  int64_t wrong = 0, k = 0, want = nr * nc + 100;
+  const char *p = doc;
+  while ((p = strstr (p, "fill=\"#")) != NULL) {
+    p += 7;
+    if (strspn (p, "0123456789abcdef") != 6 || p[6] != '"') continue;
+    char exp[8];
+    if (k < nr * nc) {
+      double v = Mat_Get (m, k / nc, k % nc, &err);
+      if (v != v) { strcpy (exp, "ffffff"); goto have; }
+      m9_sl_UTF8 h = Plot_CmapHex (cmap, (v - mn) / (mx - mn), &err);
+      snprintf (exp, sizeof exp, "%.*s", (int) (h.len - 1), (const char *) h.p + 1);
+    } else if (k < want) {
+      m9_sl_UTF8 h = Plot_CmapHex (cmap, 1.0 - (double) (k - nr * nc) / 99.0, &err);
+      snprintf (exp, sizeof exp, "%.*s", (int) (h.len - 1), (const char *) h.p + 1);
+    } else { wrong++; k++; continue; }
+  have:
+    if (err.exc) return -1;
+    if (memcmp (p, exp, 6) != 0) wrong++;
+    k++;
+  }
+  if (k != want) wrong += k > want ? 0 : want - k;
+  printf ("%s: %lld fills, %lld wrong\n", path, (long long) k, (long long) wrong);
+  return wrong;
 }
 
 int main (void)
@@ -99,6 +156,12 @@ int main (void)
     if (err.exc || save ("/tmp/m9plots/co2_anomaly.svg", svg))
       { printf ("anomaly render failed\n"); return 1; }
   }
+
+  if (fills_ok ("/tmp/m9plots/co2_field.svg", grid,
+                (Plot_Cmap){ Plot_Cmap_Viridis }, 0) != 0
+      || fills_ok ("/tmp/m9plots/co2_anomaly.svg", anom,
+                   (Plot_Cmap){ Plot_Cmap_Coolwarm }, 1) != 0)
+    { printf ("FAIL: a heat map's fills are not CmapHex of their cells\n"); return 1; }
 
   ZarrStore_CloseArray (&a, &err);
   ZarrStore_Close (&s, &err);

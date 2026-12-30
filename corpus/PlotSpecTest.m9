@@ -1,0 +1,1326 @@
+MODULE PlotSpecTest ;
+
+(* PlotSpecTest holds PlotSpec's reader and writer three ways.
+
+   The names: runtime/test/gold/plotspec/figure-paths.txt is the list of
+   paths M9 Studio's Figure reads, written from Figure's own readers
+   (m9studio cb283cd), with the type Figure reads each as and its
+   default.  Every path in it, set to a value of that type, reads; the
+   same path misspelt is refused with its path, and so is a value of
+   another type.
+
+   The canonical form: gold/plotspec/curve1.json is the spec m9curve's
+   first figure has, as Figure printed it.  Text of it is the bytes in
+   curve1.canon.json, Read of those gives them back, and the same spec
+   written in another order with its defaults spelled out gives them
+   too.
+
+   The rules across names: each refusal with the path it names. *)
+
+IMPORT Check ;
+IMPORT Faults ;
+IMPORT Fmt ;
+IMPORT Io ;
+IMPORT Plot ;
+IMPORT PlotSpec ;
+IMPORT Png ;
+IMPORT Stats ;
+IMPORT Text ;
+IMPORT Time ;
+IMPORT Zip ;
+
+VAR
+  t : Check.T ;
+  pool : POOL ;
+
+(* Nest answers the spec that sets one path to the JSON text lit, the
+   objects on the way written out.  A series path, Series[0].X, gives
+   one series named 'a'. *)
+PROCEDURE Nest (RO path: STR ; RO lit: STR) : STR =
+VAR
+  parts : SLICE OF STR ;
+  out, close : STR ;
+  k, from : I64 ;
+BEGIN
+  parts := Text.Split (path, '.') ;
+  out := '{' ;
+  close := '}' ;
+  from := 0 ;
+  IF Text.Eq (parts[0], 'Series[0]') THEN
+    out := '{"Series": [{' ;
+    close := '}]}' ;
+    from := 1 ;
+    IF NOT Text.Eq (path, 'Series[0].Name') THEN out := out + '"Name": "a", ' END
+  END ;
+  FOR k := from TO LEN (parts) - 2 DO
+    out := out + '"' + parts[k] + '": {' ;
+    close := '}' + close
+  END ;
+  RETURN out + '"' + parts[LEN (parts) - 1] + '": ' + lit + close
+END Nest ;
+
+(* Reads answers whether a spec reads. *)
+PROCEDURE Reads (RO text: STR) : BOOL
+  RAISES ValueRange =
+VAR s : PlotSpec.Spec ;
+BEGIN
+  s := PlotSpec.Read (pool, text) ;
+  RETURN PlotSpec.SeriesCount (s) >= 0
+EXCEPT
+| PlotSpec.BadSpec (path, what) :
+    Io.WriteLine ('  refused: ' + path + ': ' + what + ' in ' + text) ;
+    RETURN FALSE
+END Reads ;
+
+(* Refused answers the path and the refusal of a spec, joined by ': ',
+   or 'read' when it reads. *)
+PROCEDURE Refused (RO text: STR) : STR
+  RAISES ValueRange =
+VAR s : PlotSpec.Spec ;
+BEGIN
+  s := PlotSpec.Read (pool, text) ;
+  RETURN 'read'
+EXCEPT
+| PlotSpec.BadSpec (path, what) : RETURN path + ': ' + what
+END Refused ;
+
+(* Normal answers a path of the list as the test writes it: Series[0].
+   for a series, '' for a line the test does not set (a check of
+   presence, a whole object, Figure's helper). *)
+PROCEDURE Normal (RO path: STR) : STR =
+VAR k : I64 ;
+BEGIN
+  IF Text.StartsWith (path, 'path+') OR NOT Text.Contains (path, '.') THEN RETURN '' END ;
+  IF Text.StartsWith (path, 'Series[') THEN
+    (* the list writes Series[]..Kind and Series[i].Name *)
+    k := Text.Find (path, '].') + 2 ;
+    IF Text.StartsWith (SLICE (path, k, Text.BLen (path) - k), '.') THEN k := k + 1 END ;
+    RETURN 'Series[0].' + SLICE (path, k, Text.BLen (path) - k)
+  END ;
+  RETURN path
+END Normal ;
+
+(* ValueFor answers a JSON value of the type the list gives, from its
+   default where that is one. *)
+PROCEDURE ValueFor (RO path, kind, dflt: STR) : STR =
+BEGIN
+  IF Text.Eq (kind, 'bool') THEN RETURN 'true' END ;
+  IF Text.Eq (kind, 'number') THEN RETURN dflt END ;
+  (* a series needs a name, where Figure's default is '' *)
+  IF Text.Eq (path, 'Series[0].Name') THEN RETURN '"a"' END ;
+  IF Text.StartsWith (dflt, "'") THEN RETURN '"' + SLICE (dflt, 1, Text.BLen (dflt) - 2) + '"' END ;
+  IF Text.Contains (path, 'Color') THEN RETURN '"#123456"' END ;
+  RETURN '""'
+END ValueFor ;
+
+(* SpecFor answers the spec the test sets a path of the list with.  A
+   bound needs Automatic false and both bounds; a font is given a size. *)
+PROCEDURE SpecFor (RO path, kind, dflt: STR) : STR =
+VAR axis : STR ;
+BEGIN
+  IF Text.Contains (path, 'Minimum') OR Text.Contains (path, 'Maximum') THEN
+    axis := SLICE (path, 0, Text.Find (path, '.')) ;
+    IF Text.Eq (kind, 'RFC 3339 time') THEN
+      RETURN '{"' + axis + '": {"DateTime": true, "Automatic": false, "Minimum": "2023-01-01T00:00:00Z", "Maximum": "2024-01-01T00:00:00Z"}}'
+    END ;
+    RETURN '{"' + axis + '": {"Automatic": false, "Minimum": 0, "Maximum": 10}}'
+  END ;
+  IF Text.StartsWith (kind, 'Font') THEN RETURN Nest (path + '.Size', '10') END ;
+  IF Text.Eq (kind, 'string') AND Text.Contains (path, 'Increment') THEN
+    RETURN '{"BottomAxis": {"DateTime": true, "Increment": "P3M"}}'
+  END ;
+  RETURN Nest (path, ValueFor (path, kind, dflt))
+END SpecFor ;
+
+(* Names reads every path of Figure's list, and refuses each misspelt
+   and each given a value of another type. *)
+PROCEDURE Names ()
+  RAISES Io.IOError, ValueRange =
+VAR
+  lines, paths : SLICE OF STR ;
+  line, path, kind, dflt, a, bad, want : STR ;
+  read, tried, misspelt, wrong, n, k, asked : I64 ;
+BEGIN
+  lines := Text.Split (Io.ReadFile (Check.GoldPath ('plotspec/figure-paths.txt')), 0AC) ;
+  read := 0 ;
+  tried := 0 ;
+  misspelt := 0 ;
+  wrong := 0 ;
+  asked := 0 ;
+  FOR line IN lines DO
+    IF Text.BLen (line) > 60 THEN
+      kind := Text.Trim (SLICE (line, 41, 19)) ;
+      dflt := Text.Trim (SLICE (line, 60, Text.BLen (line) - 60)) ;
+      paths := NEW (STR, 2) ;
+      n := 1 ;
+      path := Normal (Text.Trim (SLICE (line, 0, 41))) ;
+      IF Text.StartsWith (path, '<Axis>..') THEN
+        a := SLICE (path, 8, Text.BLen (path) - 8) ;
+        paths[0] := 'BottomAxis.' + a ;
+        paths[1] := 'LeftAxis.' + a ;
+        n := 2
+      ELSE
+        paths[0] := path
+      END ;
+      IF Text.BLen (path) > 0 AND NOT Text.Eq (kind, 'present?') THEN
+        FOR k := 0 TO n - 1 DO
+          a := paths[k] ;
+          tried := tried + 1 ;
+          IF Reads (SpecFor (a, kind, dflt)) THEN read := read + 1 END ;
+          IF NOT Text.StartsWith (kind, 'Font') AND NOT Text.Contains (a, 'imum') THEN
+            asked := asked + 1 ;
+            want := a + 'x: unknown name' ;
+            IF Text.Eq (Refused (Nest (a + 'x', ValueFor (a, kind, dflt))), want) THEN
+              misspelt := misspelt + 1
+            ELSE
+              Io.WriteLine ('  not refused as misspelt: ' + a + 'x: ' + Refused (Nest (a + 'x', ValueFor (a, kind, dflt))))
+            END ;
+            bad := '"x"' ;
+            IF NOT Text.Eq (kind, 'bool') AND NOT Text.Eq (kind, 'number') THEN bad := '[1]' END ;
+            IF Text.StartsWith (Refused (Nest (a, bad)), a + ': not ') THEN
+              wrong := wrong + 1
+            ELSE
+              Io.WriteLine ('  not refused as the wrong type: ' + a + ' = ' + bad + ': ' + Refused (Nest (a, bad)))
+            END
+          END
+        END
+      END
+    END
+  END ;
+  Check.That (t, "Figure's list: ninety paths or more tried", tried >= 90) ;
+  Check.EqI64 (t, 'every path Figure reads reads', read, tried) ;
+  Check.EqI64 (t, 'every path misspelt is refused with that path', misspelt, asked) ;
+  Check.EqI64 (t, 'every path given another type is refused with that path', wrong, asked) ;
+  Io.WriteLine ("  Figure's list: " + $'${tried}' + ' paths read, ' + $'${misspelt}' + ' misspelt and '
+                + $'${wrong}' + ' of another type refused')
+END Names ;
+
+(* Canonical holds Text to the recorded bytes and to its own fixpoint. *)
+PROCEDURE Canonical ()
+  RAISES Io.IOError, ValueRange =
+VAR
+  s : PlotSpec.Spec ;
+  canon, got, path : STR ;
+BEGIN
+  path := Check.GoldPath ('plotspec/curve1.canon.json') ;
+  s := PlotSpec.Read (pool, Io.ReadFile (Check.GoldPath ('plotspec/curve1.json'))) ;
+  got := PlotSpec.Text (s) ;
+  IF Text.Eq (Io.Env (pool, 'M9_PLOTSPEC_RECORD'), '1') THEN Io.WriteFile (path, got) END ;
+  canon := Io.ReadFile (path) ;
+  Check.EqStr (t, 'the Curve spec written canonically: the bytes recorded', got, canon) ;
+  Check.EqStr (t, 'the canonical form read and written again is itself', PlotSpec.Text (PlotSpec.Read (pool, canon)), canon) ;
+  Check.EqStr (t, 'another order, defaults spelled out, a time with an offset: the canonical form',
+               PlotSpec.Text (PlotSpec.Read (pool,
+                 '{"Hover": {"Unit": "u", "Decimals": 2}, "Series": [{"LinePen": {"Width": 2, "Style": "Dot"}, "Kind": "Line", "Name": "a"}], ' +
+                 '"BottomAxis": {"Maximum": "2024-01-01T01:00:00+01:00", "Minimum": "2023-01-01T00:00:00.000Z", "Automatic": false, "DateTime": true}, ' +
+                 '"Title": {"Visible": true, "Text": "T"}}')),
+               '{' + 0AC + '  "Title": {' + 0AC + '    "Text": "T"' + 0AC + '  },' + 0AC +
+               '  "BottomAxis": {' + 0AC + '    "Automatic": false,' + 0AC + '    "Minimum": "2023-01-01T00:00:00Z",' + 0AC +
+               '    "Maximum": "2024-01-01T00:00:00Z",' + 0AC + '    "DateTime": true' + 0AC + '  },' + 0AC +
+               '  "Series": [' + 0AC + '    {' + 0AC + '      "Name": "a",' + 0AC + '      "LinePen": {' + 0AC +
+               '        "Style": "Dot"' + 0AC + '      }' + 0AC + '    }' + 0AC + '  ],' + 0AC +
+               '  "Hover": {' + 0AC + '    "Unit": "u"' + 0AC + '  }' + 0AC + '}') ;
+  Check.EqStr (t, 'an explicit false: dropped on the bottom axis, kept on the top one',
+               PlotSpec.Text (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": false}, "TopAxis": {"DateTime": false}}')),
+               '{' + 0AC + '  "TopAxis": {' + 0AC + '    "DateTime": false' + 0AC + '  }' + 0AC + '}') ;
+  Check.EqStr (t, 'nothing at all is {}', PlotSpec.Text (PlotSpec.Read (pool, '{"Title": {"Text": ""}}')), '{}') ;
+  s := PlotSpec.Read (pool, '{"Series": [{"Name": "a", "Data": {"X": [1, 2.5, 3], "Y": [4, null, 1e20]}}]}') ;
+  Check.That (t, 'Data: numbers, a null and a large one written back',
+              Text.Contains (PlotSpec.Text (s), '"X": [1, 2.5, 3],') AND Text.Contains (PlotSpec.Text (s), '"Y": [4, null, 1e+20]')) ;
+  s := PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Data": {"X": ["2023-01-01T01:00:00+01:00"], "Y": [1]}}]}') ;
+  Check.That (t, 'Data: a time written by IsoNanos', Text.Contains (PlotSpec.Text (s), '"X": ["2023-01-01T00:00:00Z"]')) ;
+  Check.EqStr (t, 'Get: a series value, a default, a value with no default',
+               PlotSpec.Get (s, 'Series[0].Name') + ' ' + PlotSpec.Get (s, 'Series[0].LinePen.Width') + ' ' + PlotSpec.Get (s, 'LeftAxis.Ticks.Visible') + '|',
+               'a 2 |')
+EXCEPT
+| PlotSpec.BadSpec (path, what) : Check.That (t, 'Canonical: no BadSpec (' + path + ': ' + what + ')', FALSE)
+END Canonical ;
+
+(* Rules holds each rule across names to its refusal and its path. *)
+PROCEDURE Rules ()
+  RAISES ValueRange =
+BEGIN
+  Check.EqStr (t, 'not JSON', Refused ('{"Title": '), Refused ('{"Title": ')) ;
+  Check.That (t, 'not JSON, said so', Text.StartsWith (Refused ('{"Title": '), ': not JSON: ')) ;
+  Check.EqStr (t, 'not an object', Refused ('[1]'), ': not an object') ;
+  Check.EqStr (t, 'a name given twice', Refused ('{"Color": "#000000", "Color": "#ffffff"}'), 'Color: given twice') ;
+  Check.EqStr (t, 'an object given a value', Refused ('{"Title": "x"}'), 'Title: not an object') ;
+  Check.EqStr (t, 'a value outside its list', Refused ('{"LeftAxis": {"Grid": {"Style": "Dotted"}}}'),
+               'LeftAxis.Grid.Style: not one of Solid, Dash, Dot, DashDot') ;
+  Check.EqStr (t, 'a number outside its bounds', Refused ('{"Series": [{"Name": "a", "Transparency": 101}]}'),
+               'Series[0].Transparency: not from 0 to 100') ;
+  Check.EqStr (t, 'a count not whole', Refused ('{"LeftAxis": {"Count": 2.5}}'), 'LeftAxis.Count: not a whole number') ;
+  Check.EqStr (t, 'a colour that is neither', Refused ('{"Color": "#12345"}'), 'Color: not #rrggbb or a palette name') ;
+  Check.EqStr (t, 'a palette colour', Refused ('{"Color": "s3"}'), 'read') ;
+  Check.EqStr (t, 'a second face', Refused ('{"Title": {"Font": {"Name": "Arial"}}}'), "Title.Font.Name: one face is drawn: Name is ''") ;
+  Check.EqStr (t, 'a bound while Automatic is true', Refused ('{"LeftAxis": {"Minimum": 0}}'),
+               'LeftAxis.Minimum: given while Automatic is true') ;
+  Check.EqStr (t, 'a bound missing while Automatic is false', Refused ('{"LeftAxis": {"Automatic": false, "Minimum": 0}}'),
+               'LeftAxis.Maximum: needed when Automatic is false') ;
+  Check.EqStr (t, 'bounds the wrong way', Refused ('{"LeftAxis": {"Automatic": false, "Minimum": 5, "Maximum": 1}}'),
+               'LeftAxis.Maximum: not above Minimum') ;
+  Check.EqStr (t, 'a time on a value axis', Refused ('{"LeftAxis": {"Automatic": false, "Minimum": "2023-01-01T00:00:00Z", "Maximum": "2024-01-01T00:00:00Z"}}'),
+               'LeftAxis.Minimum: a time on a value axis') ;
+  Check.EqStr (t, 'a number on a DateTime axis', Refused ('{"BottomAxis": {"DateTime": true, "Automatic": false, "Minimum": 0, "Maximum": 1}}'),
+               'BottomAxis.Minimum: a number on a DateTime axis') ;
+  Check.EqStr (t, 'not a time', Refused ('{"BottomAxis": {"DateTime": true, "Automatic": false, "Minimum": "2023-02-30T00:00:00Z", "Maximum": "2024-01-01T00:00:00Z"}}'),
+               'BottomAxis.Minimum: not an RFC 3339 time from year 0000 to 9999') ;
+  Check.EqStr (t, 'a mixed duration', Refused ('{"BottomAxis": {"DateTime": true, "Increment": "P1M2D"}}'),
+               'BottomAxis.Increment: not one unit with a count: P1Y, P3M, P7D, PT6H, PT30M, PT10S') ;
+  Check.EqStr (t, 'a duration on a value axis', Refused ('{"LeftAxis": {"Increment": "P1M"}}'),
+               'LeftAxis.Increment: a time on a value axis') ;
+  Check.EqStr (t, 'a time format on a value axis', Refused ('{"LeftAxis": {"Labels": {"Format": "yyyy"}}}'),
+               "LeftAxis.Labels.Format: not '.N' or '0.00' on a value axis") ;
+  Check.EqStr (t, 'a time format on a DateTime axis', Refused ('{"BottomAxis": {"DateTime": true, "Labels": {"Format": "yyyy"}}}'), 'read') ;
+  Check.EqStr (t, 'value formats', Refused ('{"LeftAxis": {"Labels": {"Format": ".2"}}, "RightAxis": {"Labels": {"Format": "0.00"}}}'), 'read') ;
+  Check.EqStr (t, 'a series without a name', Refused ('{"Series": [{"Kind": "Line"}]}'), 'Series[0].Name: needed') ;
+  Check.EqStr (t, 'two series of one name', Refused ('{"Series": [{"Name": "a"}, {"Name": "a"}]}'), 'Series[1].Name: the name of Series[0]') ;
+  Check.EqStr (t, 'two inner bands', Refused ('{"Series": [{"Name": "a", "Kind": "Band", "Depth": "Inner"}, {"Name": "b", "Kind": "Band", "Depth": "Inner"}]}'),
+               'Series[1].Depth: a second band of this depth') ;
+  Check.EqStr (t, 'Both and Outer', Refused ('{"Series": [{"Name": "a", "Kind": "Band"}, {"Name": "b", "Kind": "Band", "Depth": "Outer"}]}'),
+               'Series[1].Depth: a second band of this depth') ;
+  Check.EqStr (t, 'Inner and Outer', Refused ('{"Series": [{"Name": "a", "Kind": "Band", "Depth": "Inner"}, {"Name": "b", "Kind": "Band", "Depth": "Outer"}]}'), 'read') ;
+  Check.EqStr (t, 'times on a value axis', Refused ('{"Series": [{"Name": "a", "Data": {"X": ["2023-01-01T00:00:00Z"]}}]}'),
+               'Series[0].Data.X: times on a value axis') ;
+  Check.EqStr (t, 'a scatter pairs series by their times on no time axis',
+               Refused ('{"Scatter": {"X": "a", "Y": "a"}, "Series": [{"Name": "a", "Data": {"X": ["2023-01-01T00:00:00Z"], "Y": [1]}}]}'), 'read') ;
+  Check.EqStr (t, 'numbers on a DateTime axis', Refused ('{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Data": {"X": [1]}}]}'),
+               'Series[0].Data.X: numbers on a DateTime axis') ;
+  Check.EqStr (t, 'a series on the top axis takes its DateTime', Refused ('{"TopAxis": {"DateTime": true}, "Series": [{"Name": "a", "HorizAxis": "Top", "Data": {"X": ["2023-01-01T00:00:00Z"]}}]}'), 'read') ;
+  Check.EqStr (t, 'the top axis follows the bottom one', Refused ('{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "HorizAxis": "Top", "Data": {"X": ["2023-01-01T00:00:00Z"]}}]}'), 'read') ;
+  Check.EqStr (t, 'an explicit TopAxis.DateTime wins', Refused ('{"BottomAxis": {"DateTime": true}, "TopAxis": {"DateTime": false}, "Series": [{"Name": "a", "HorizAxis": "Top", "Data": {"X": ["2023-01-01T00:00:00Z"]}}]}'),
+               'Series[0].Data.X: times on a value axis') ;
+  Check.EqStr (t, 'a null in X', Refused ('{"Series": [{"Name": "a", "Data": {"X": [1, null]}}]}'), 'Series[0].Data.X[1]: null in X') ;
+  Check.EqStr (t, 'Y shorter than X', Refused ('{"Series": [{"Name": "a", "Data": {"X": [1, 2], "Y": [1]}}]}'),
+               'Series[0].Data.Y: 1 values for 2 in X') ;
+  Check.EqStr (t, 'a string in Y', Refused ('{"Series": [{"Name": "a", "Data": {"X": [1], "Y": ["1"]}}]}'), 'Series[0].Data.Y[0]: not a number') ;
+  Check.EqStr (t, 'an unknown name in Data', Refused ('{"Series": [{"Name": "a", "Data": {"Z": [1]}}]}'), 'Series[0].Data.Z: unknown name') ;
+  Check.EqStr (t, 'Series not an array', Refused ('{"Series": {"Name": "a"}}'), 'Series: not an array') ;
+  Check.EqStr (t, 'Scatter naming no series', Refused ('{"Series": [{"Name": "a"}], "Scatter": {"X": "a", "Y": "b"}}'), 'Scatter.Y: no series has this name') ;
+  Check.EqStr (t, "an increment of 0 is Plot's choice", Refused ('{"LeftAxis": {"Increment": 0}}'), 'read') ;
+  Check.EqStr (t, 'an unknown name deep down', Refused ('{"LeftAxis": {"Grid": {"Styel": "Dot"}}}'), 'LeftAxis.Grid.Styel: unknown name') ;
+  Check.EqStr (t, 'the outer axes and an axis colour', Refused ('{"LeftOuterAxis": {"Color": "#123456", "Automatic": false, "Minimum": 0, "Maximum": 1}, "RightOuterAxis": {"Visible": false}}'), 'read') ;
+  Check.EqStr (t, 'a VertAxis outside its list', Refused ('{"Series": [{"Name": "a", "VertAxis": "Outer"}]}'),
+               'Series[0].VertAxis: not one of Left, Right, LeftOuter, RightOuter, ByUnit') ;
+  Check.EqStr (t, 'an unknown axis', Refused ('{"MiddleAxis": {"Visible": false}}'), 'MiddleAxis: unknown name')
+END Rules ;
+
+(* Drawn holds Render: to Plot.Chart of the chart the test builds by
+   hand from a small spec, to what a drawing says, to SetData, and to
+   each refusal of what it does not draw yet. *)
+PROCEDURE Drawn ()
+  RAISES ValueRange =
+VAR
+  s : PlotSpec.Spec ;
+  c : Plot.ChartSpec ;
+  lines : SLICE OF Plot.Trace ;
+  x, y : SLICE OF F64 ;
+  svg, small : STR ;
+BEGIN
+  small := '{"Title": {"Text": "CO2"}, "LeftAxis": {"Title": {"Text": "ppm"}}, "BottomAxis": {"DateTime": true}, ' +
+           '"Series": [{"Name": "m", "Title": "monthly", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-11T00:00:00Z", "2025-01-21T00:00:00Z"], ' +
+           '"Y": [1, 3, 2]}}], "Hover": {"Visible": false}}' ;
+  s := PlotSpec.Read (pool, small) ;
+  c.width := 640 ;
+  c.height := 400 ;
+  c.title := 'CO2' ;
+  c.ylabel := 'ppm' ;
+  c.x0 := 20089.0 ;
+  c.x1 := 20109.0 ;
+  lines := NEW (Plot.Trace, 1) ;
+  lines[0].label := 'monthly' ;
+  lines[0].key := 's1' ;
+  lines[0].width := 2.0 ;
+  lines[0].every := TRUE ;
+  lines[0].shape := 'circle' ;
+  lines[0].x := NEW (F64, 3) ;
+  lines[0].y := NEW (F64, 3) ;
+  lines[0].x[0] := 20089.0 ; lines[0].x[1] := 20099.0 ; lines[0].x[2] := 20109.0 ;
+  lines[0].y[0] := 1.0 ; lines[0].y[1] := 3.0 ; lines[0].y[2] := 2.0 ;
+  c.lines := lines ;
+  c.hoverX := NEW (F64, 0) ;
+  Check.EqStr (t, 'Render of a small spec is Plot.Chart of the chart built by hand', PlotSpec.Render (s, 640, 400), Plot.Chart (c)) ;
+
+  s := PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [' +
+                            '{"Name": "a", "Color": "#ff0000", "Pointer": {"Visible": true, "Style": "Diamond"}, "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", "2025-01-03T00:00:00Z", "2025-01-04T00:00:00Z"], "Y": [1, 2, null, 4]}}, ' +
+                            '{"Name": "b", "Color": "ink", "TreatNulls": "Join", "LinePen": {"Style": "Dash"}, "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", "2025-01-03T00:00:00Z"], "Y": [1, null, 3]}}, ' +
+                            '{"Name": "c", "Visible": false, "Data": {"X": ["2025-01-01T00:00:00Z"], "Y": [5]}}, ' +
+                            '{"Name": "d"}]}') ;
+  svg := PlotSpec.Render (s, 640, 400) ;
+  Check.That (t, 'a colour of its own on its line, and diamonds', Text.Contains (svg, 'class="cv-line cv-k-s1" fill="none" stroke="#ff0000"')
+              AND Text.Contains (svg, 'cv-mark')) ;
+  Check.That (t, 'ink is the reference key, dashed, and Join goes on across the gap',
+              Text.Contains (svg, 'class="cv-line cv-k-ref"') AND Text.Contains (svg, 'stroke-dasharray="7 5"')) ;
+  Check.That (t, 'a series not Visible, and one with no values, are not drawn',
+              NOT Text.Contains (svg, '>c<') AND NOT Text.Contains (svg, '>d<')) ;
+  Check.That (t, 'a Points series with no Title is labelled by its Name (beside a line: a legend starts with one)',
+              Text.Contains (PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "l", "Data": {"X": ["2025-01-01T00:00:00Z"], "Y": [1]}}, {"Name": "pts", "Kind": "Points", ' +
+                             '"Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"], "Y": [1, 2]}}]}'), 640, 400), '>pts<')) ;
+  Check.EqI64 (t, 'Join leaves out the null, Skip lifts the pen there',
+               Count (JoinOrSkip ('Skip'), 'M') - Count (JoinOrSkip ('Join'), 'M'), 1) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Hover": {"Format": "dd mmm", "Decimals": 1, "Unit": "ppm"}, "Series": [' +
+                            '{"Name": "a", "HoverTitle": "A here", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"], "Y": [1, 2.26]}}, ' +
+                            '{"Name": "b", "Kind": "Band", "Title": "range", "Data": {"X": ["2025-01-02T00:00:00Z"], "Low": [0.5], "High": [3]}}]}'), 640, 400) ;
+  Check.That (t, 'the readout: its names, unit, headings by the format, cells by the decimals, a band as lo - hi',
+              Text.Contains (svg, 'data-unit="ppm" data-names="A here|range" data-keys="s1|s2"')
+              AND Text.Contains (svg, 'data-h="02 Jan" data-v="2.3|0.5 ' + 2013C + ' 3.0"')
+              AND Text.Contains (svg, 'data-h="01 Jan" data-v="1.0|"')) ;
+  x := NEW (F64, 0) ;
+  y := NEW (F64, 0) ;
+  PlotSpec.SetData (s, 'd', x, y) ;
+  Check.That (t, 'a series given values, even none, keeps its legend entry', Text.Contains (PlotSpec.Render (s, 640, 400), '>d<')) ;
+  Check.That (t, 'Text writes no values SetData gave', NOT Text.Contains (PlotSpec.Text (s), '"Name": "d",')) ;
+  Check.EqStr (t, 'SetData of a name no series has', SetRefused (s, 'e', 1, 1), 'e: no series has this name') ;
+  Check.EqStr (t, 'SetData of y not as long as x', SetRefused (s, 'd', 2, 1), 'd: 1 values for 2 in x') ;
+
+  Check.EqStr (t, 'Stairs on a Bar', RenderRefused ('{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Kind": "Bar", "Stairs": true}]}'), 'Series[0].Stairs: drawn on a Line only') ;
+  Check.EqStr (t, 'Stairs on Points', RenderRefused ('{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Kind": "Points", "Stairs": true}]}'), 'Series[0].Stairs: drawn on a Line only') ;
+  Check.That (t, 'Stairs on a Line: level, then upright, where the plain line goes straight',
+              Text.Contains (LineD (StairsSpec ('true')), 'H') AND NOT Text.Contains (LineD (StairsSpec ('true')), 'L')
+              AND Text.Contains (LineD (StairsSpec ('false')), 'L')) ;
+  Check.EqStr (t, 'a Band on a number axis', RenderRefused ('{"Series": [{"Name": "a", "Kind": "Band"}]}'), 'Series[0].Kind: a Band on a number axis is not drawn yet') ;
+  Check.EqStr (t, "error bars on a number axis but a Bar's", RenderRefused ('{"Series": [{"Name": "a", "Data": {"X": [1], "Y": [1], "Error": [1]}}]}'),
+               "Series[0].Data: error bars on a number axis are drawn from a Bar series' Error only") ;
+  Check.EqStr (t, 'a fifth line on a number axis', RenderRefused ('{"Series": [{"Name": "a", "Regression": {"Visible": true}}, {"Name": "b", "Regression": {"Visible": true}}, {"Name": "c"}]}'),
+               'Series[2].Kind: more than four lines (regressions counted) on a number axis') ;
+  Check.EqStr (t, 'a scatter with only its X', RenderRefused ('{"Scatter": {"X": "a"}, "Series": [{"Name": "a"}]}'), 'Scatter.Y: needed with Scatter.X') ;
+  Check.EqStr (t, "a Transparency on a Line", RenderRefused ('{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Transparency": 50}]}'), 'Series[0].Transparency: not drawn yet but on a Band') ;
+  Check.EqStr (t, 'a Pen on a Line', RenderRefused ('{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Pen": {"Visible": true}}]}'),
+               'Series[0].Pen.Visible: not drawn yet but on a Band') ;
+  Check.EqStr (t, 'a second Points series', RenderRefused ('{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Kind": "Points"}, {"Name": "b", "Kind": "Points"}]}'),
+               'Series[1].Kind: a second Points series is not drawn yet') ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [' +
+                          '{"Name": "a", "Kind": "Band", "Depth": "Inner", "Color": "#cc3311", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"], "Low": [1, 2], "High": [3, 4]}}, ' +
+                          '{"Name": "b", "Kind": "Band", "Depth": "Outer", "Color": "#336699", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"], "Low": [0, 1], "High": [4, 5]}}]}'), 640, 400) ;
+  Check.That (t, 'bands of two colours: each depth in its own, on the plot and the legend',
+              Text.Contains (svg, '<path class="cv-inner cv-k-s1" fill="#cc3311"') AND Text.Contains (svg, '<path class="cv-outer cv-k-s2" fill="#336699"')
+              AND Text.Contains (svg, '<rect class="cv-inner cv-k-s1" fill="#cc3311"') AND Count (svg, '<rect class="cv-outer cv-k-s2" fill="#336699"') = 2)
+EXCEPT
+| PlotSpec.BadSpec (path, what) : Check.That (t, 'Drawn: no BadSpec (' + path + ': ' + what + ')', FALSE)
+END Drawn ;
+
+(* Units holds the outer axes and ByUnit: a series naming an outer axis
+   is drawn on it, an axis colour by palette name, and the viewer's
+   rule putting ByUnit series by their Unit, read off the titles it
+   gives the axes. *)
+PROCEDURE Units ()
+  RAISES ValueRange =
+VAR
+  svg, x : STR ;
+BEGIN
+  x := '"Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"], "Y": [1, 2]}' ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "LeftOuterAxis": {"Color": "s2", "Title": {"Text": "outer"}}, ' +
+                          '"Series": [{"Name": "a", ' + x + '}, {"Name": "b", "VertAxis": "LeftOuter", ' + x + '}]}'), 640, 400) ;
+  Check.That (t, "LeftOuter: the outer left axis, its line in s2's colour by palette name, its title",
+              Text.Contains (svg, 'x="122.0" y="')
+              AND Text.Contains (svg, '<line class="cv-axis" stroke="#4a3aa7" stroke-width="1" x1="64.0"')
+              AND Text.Contains (svg, 'class="cv-ylabel cv-left cv-outer" fill="#4a3aa7" font-size="12" text-anchor="middle" transform="rotate(-90.0 16.0 ')) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [' +
+                          '{"Name": "a", "Unit": "ppm", ' + x + '}, ' +
+                          '{"Name": "b", "VertAxis": "ByUnit", "Unit": "ppm", ' + x + '}, ' +
+                          '{"Name": "c", "VertAxis": "ByUnit", "Unit": "°C", ' + x + '}, ' +
+                          '{"Name": "d", "VertAxis": "ByUnit", "Unit": "hPa", ' + x + '}, ' +
+                          '{"Name": "e", "VertAxis": "ByUnit", "Unit": "x", ' + x + '}, ' +
+                          '{"Name": "f", "VertAxis": "ByUnit", "Unit": "y", ' + x + '}]}'), 640, 400) ;
+  Check.That (t, 'ByUnit: the left axis for its unit, then the free ones in order, the last for the rest',
+              Text.Contains (svg, '>a, b [ppm]<') AND Text.Contains (svg, '>c [°C]<')
+              AND Text.Contains (svg, '>d [hPa]<') AND Text.Contains (svg, '>e, f [x]<')) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "RightAxis": {"Title": {"Text": "own"}}, "Series": [' +
+                          '{"Name": "b", "VertAxis": "ByUnit", "Unit": "K", ' + x + '}, ' +
+                          '{"Name": "r", "VertAxis": "Right", "Unit": "K", ' + x + '}]}'), 640, 400) ;
+  Check.That (t, 'ByUnit: a series naming an axis takes it first; an axis keeps a title of its own',
+              Text.Contains (svg, '>own<') AND NOT Text.Contains (svg, '>b [K]<') AND NOT Text.Contains (svg, 'cv-outer')) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Unit": "u", ' + x + '}, ' +
+                          '{"Name": "r", "VertAxis": "Right", "Unit": "v", ' + x + '}]}'), 640, 400) ;
+  Check.That (t, 'no ByUnit series: no title made from the series', NOT Text.Contains (svg, '[u]') AND NOT Text.Contains (svg, '[v]'))
+EXCEPT
+| PlotSpec.BadSpec (path, what) : Check.That (t, 'Units: no BadSpec (' + path + ': ' + what + ')', FALSE)
+END Units ;
+
+(* Washes holds a Band's Transparency: the opacity of the depths that
+   series gives, Plot's for a depth no Transparency is given for, on the
+   plot and on the legend's key. *)
+PROCEDURE Washes ()
+  RAISES ValueRange =
+VAR
+  svg, band : STR ;
+BEGIN
+  band := '"Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"], "Low": [1, 2], "High": [3, 4]}' ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "b", "Kind": "Band", "Transparency": 50, ' + band + '}]}'), 640, 400) ;
+  Check.That (t, 'a Band of both depths at 50: both washes at 0.5, plot and key',
+              Count (svg, '<path class="cv-outer cv-k-s1" fill="#eb6834" opacity="0.5"') = 1 AND Count (svg, '<path class="cv-inner cv-k-s1" fill="#eb6834" opacity="0.5"') = 1
+              AND Count (svg, '<rect class="cv-outer cv-k-s1" fill="#eb6834" opacity="0.5"') = 1) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [' +
+                          '{"Name": "i", "Kind": "Band", "Depth": "Inner", "Transparency": 80, ' + band + '}, ' +
+                          '{"Name": "o", "Kind": "Band", "Depth": "Outer", ' + band + '}]}'), 640, 400) ;
+  Check.That (t, "the inner depth at 80 (1 - 80/100 as Studio's Figure writes it), the outer at Plot's",
+              Text.Contains (svg, '<path class="cv-inner cv-k-s1" fill="#eb6834" opacity="0.19999999999999996"')
+              AND Text.Contains (svg, '<path class="cv-outer cv-k-s2" fill="#4a3aa7" opacity="0.2"')
+              AND Text.Contains (svg, '<rect class="cv-inner cv-k-s1" fill="#eb6834" opacity="0.19999999999999996"')) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "b", "Kind": "Band", ' + band + '}]}'), 640, 400) ;
+  Check.That (t, "no Transparency: Plot's washes", Text.Contains (svg, 'opacity="0.26"') AND Text.Contains (svg, 'opacity="0.2"')) ;
+  Check.That (t, 'no Pen: no edges', NOT Text.Contains (svg, 'cv-edge')) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "b", "Kind": "Band", ' +
+                          '"Pen": {"Visible": true, "Color": "#112233", "Width": 2.5, "Style": "Dot"}, ' + band + '}]}'), 640, 400) ;
+  Check.EqI64 (t, 'a Band of both depths with a Pen: its two edges once, in its pen',
+               Count (svg, '<path class="cv-edge cv-k-s1" fill="none" stroke="#112233" stroke-width="2.5" stroke-dasharray="1 5" d="M'), 2) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [' +
+                          '{"Name": "i", "Kind": "Band", "Depth": "Inner", "Pen": {"Visible": true}, ' + band + '}, ' +
+                          '{"Name": "o", "Kind": "Band", "Depth": "Outer", "Pen": {"Visible": true, "Width": 3}, ' + band + '}]}'), 640, 400) ;
+  Check.That (t, "each depth's edges in its own series' pen, the band's colour when it names none",
+              Count (svg, 'class="cv-edge cv-k-s1" fill="none" stroke="#eb6834" stroke-width="1.0" d="M') = 2
+              AND Count (svg, 'class="cv-edge cv-k-s2" fill="none" stroke="#4a3aa7" stroke-width="3.0" d="M') = 2)
+EXCEPT
+| PlotSpec.BadSpec (path, what) : Check.That (t, 'Washes: no BadSpec (' + path + ': ' + what + ')', FALSE)
+END Washes ;
+
+(* Bars holds error bars: Data.Error around Y, a null or negative Error
+   none; Low and High as they are; ErrorBar.Visible false none; their
+   colour and width; a Points series' too; TreatNulls Join keeps each
+   bar with its value. *)
+PROCEDURE Bars ()
+  RAISES ValueRange =
+VAR
+  svg, x : STR ;
+BEGIN
+  x := '"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", "2025-01-03T00:00:00Z", "2025-01-04T00:00:00Z"]' ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Data": {' + x +
+                          ', "Y": [1, 2, 3, 4], "Error": [0.5, null, -1, 10]}}]}'), 640, 400) ;
+  Check.EqI64 (t, 'Error around Y: a bar for each Error at or above 0, in the ink, 1 wide',
+               Count (svg, '<path class="cv-error cv-k-s1" fill="none" stroke="#0b0b0b" stroke-width="1.0" d="M'), 2) ;
+  Check.That (t, 'the bars widen the value axis', Text.Contains (svg, 'data-y0="-7.0000" data-y1="15.0000"')) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "ErrorBar": {"Color": "#ff0000", "Width": 2}, "Data": {' + x +
+                          ', "Y": [1, 2, 3, 4], "Low": [0, 1, null, 3], "High": [2, 3, 4, 5]}}]}'), 640, 400) ;
+  Check.EqI64 (t, 'Low and High as they are, in their colour and width', Count (svg, 'class="cv-error cv-k-s1" fill="none" stroke="#ff0000" stroke-width="2.0" d="M'), 3) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "ErrorBar": {"Visible": false}, "Data": {' + x +
+                          ', "Y": [1, 2, 3, 4], "Error": [1, 1, 1, 1]}}]}'), 640, 400) ;
+  Check.That (t, 'ErrorBar not Visible: none', NOT Text.Contains (svg, 'cv-error')) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "l", "Data": {"X": ["2025-01-01T00:00:00Z"], "Y": [1]}}, ' +
+                          '{"Name": "p", "Kind": "Points", "Data": {' + x + ', "Y": [1, 2, 3, 4], "Error": [1, 1, 1, 1]}}]}'), 640, 400) ;
+  Check.EqI64 (t, "a Points series' bars", Count (svg, 'class="cv-error cv-k-s2"'), 4) ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "TreatNulls": "Join", "Data": {' + x +
+                          ', "Y": [1, null, 3, 4], "Error": [1, 1, 100, 1]}}]}'), 640, 400) ;
+  Check.That (t, 'TreatNulls Join: the bars that keep their values, the big one at its own value',
+              Count (svg, 'class="cv-error cv-k-s1"') = 3 AND Text.Contains (svg, 'data-y1="113.')) ;
+  Errored () ;
+  Check.EqStr (t, 'SetError of a name no series has', ErrRefused ('z', 4), 'z: no series has this name') ;
+  Check.EqStr (t, 'SetError of not as many values', ErrRefused ('a', 3), 'a: 3 errors for 4 values')
+EXCEPT
+| PlotSpec.BadSpec (path, what) : Check.That (t, 'Bars: no BadSpec (' + path + ': ' + what + ')', FALSE)
+END Bars ;
+
+(* Errored holds SetError: error bars around the values SetData gave,
+   or around the spec's own; SetData alone draws none of the spec's;
+   on a number axis a Bar's, as Plot's figure draws them. *)
+PROCEDURE Errored ()
+  RAISES PlotSpec.BadSpec, ValueRange =
+VAR
+  s : PlotSpec.Spec ;
+  x, y, e : SLICE OF F64 ;
+  text, mine : STR ;
+BEGIN
+  text := '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", ' +
+          '"2025-01-03T00:00:00Z", "2025-01-04T00:00:00Z"], "Y": [1, 2, 3, 4], "Error": [1, 1, 1, 1]}}]}' ;
+  x := NEW (F64, 4) ; y := NEW (F64, 4) ; e := NEW (F64, 4) ;
+  x[0] := 1735689600.0E9 ; x[1] := 1735776000.0E9 ; x[2] := 1735862400.0E9 ; x[3] := 1735948800.0E9 ;
+  y[0] := 5.0 ; y[1] := 6.0 ; y[2] := 7.0 ; y[3] := 8.0 ;
+  e[0] := 0.5 ; e[1] := NaN ; e[2] := 2.0 ; e[3] := 0.1 ;
+  s := PlotSpec.Read (pool, text) ;
+  PlotSpec.SetData (s, 'a', x, y) ;
+  Check.EqI64 (t, "SetData alone, as many values as the spec's Error: none of it", Count (PlotSpec.Render (s, 640, 400), 'cv-error'), 0) ;
+  PlotSpec.SetError (s, 'a', e) ;
+  Check.EqI64 (t, 'SetError after SetData: a bar for each value with an Error', Count (PlotSpec.Render (s, 640, 400), 'cv-error'), 3) ;
+  Check.That (t, 'SetError after SetData: they widen the axis to 9', Text.Contains (PlotSpec.Render (s, 640, 400), 'data-y1="9.')) ;
+  s := PlotSpec.Read (pool, text) ;
+  e := NEW (F64, 4) ;
+  e[0] := 3.0 ; e[1] := 0.0 ; e[2] := -1.0 ; e[3] := 3.0 ;
+  PlotSpec.SetError (s, 'a', e) ;
+  Check.EqI64 (t, "SetError over the spec's own values, in place of its Error", Count (PlotSpec.Render (s, 640, 400), 'cv-error'), 3) ;
+  s := PlotSpec.Read (pool, '{"Series": [{"Name": "b", "Kind": "Bar", "Data": {"X": [1, 2, 3], "Y": [3, 6, 2]}}]}') ;
+  e := NEW (F64, 3) ;
+  e[0] := 0.5 ; e[1] := 1.0 ; e[2] := 0.0 ;
+  PlotSpec.SetError (s, 'b', e) ;
+  x := NEW (F64, 3) ; y := NEW (F64, 3) ;
+  x[0] := 1.0 ; x[1] := 2.0 ; x[2] := 3.0 ;
+  y[0] := 3.0 ; y[1] := 6.0 ; y[2] := 2.0 ;
+  Plot.ClearFigure () ;
+  Plot.AddBars (x, y, 0, 'b') ;
+  Plot.SetBarErrors (0, e) ;
+  mine := Plot.Render ('', '', '') ;
+  Check.EqStr (t, "SetError on a number axis: a Bar's error bars, as Plot's figure draws them", PlotSpec.Render (s, 640, 400), mine) ;
+  s := PlotSpec.Read (pool, '{"Series": [{"Name": "l", "Data": {"X": [1, 2, 3], "Y": [3, 6, 2]}}]}') ;
+  PlotSpec.SetError (s, 'l', e) ;
+  Check.EqStr (t, 'SetError on a number axis but a Bar: refused', RenderOf (s), "Series[0].Data: error bars on a number axis are drawn from a Bar series' Error only")
+END Errored ;
+
+(* RenderOf answers what Render refuses of s, or 'drawn'. *)
+PROCEDURE RenderOf (RO s: PlotSpec.Spec) : STR
+  RAISES ValueRange =
+VAR svg : STR ;
+BEGIN
+  svg := PlotSpec.Render (s, 640, 400) ;
+  RETURN 'drawn'
+EXCEPT
+| PlotSpec.BadSpec (path, what) : RETURN path + ': ' + what
+END RenderOf ;
+
+(* ErrRefused answers what SetError refuses of n errors for series name
+   of a four-value spec, or 'set'. *)
+PROCEDURE ErrRefused (RO name: STR ; n: I64) : STR
+  RAISES ValueRange =
+VAR
+  s : PlotSpec.Spec ;
+  e : SLICE OF F64 ;
+BEGIN
+  s := PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", ' +
+                            '"2025-01-03T00:00:00Z", "2025-01-04T00:00:00Z"], "Y": [1, 2, 3, 4]}}]}') ;
+  e := NEW (F64, n) ;
+  PlotSpec.SetError (s, name, e) ;
+  RETURN 'set'
+EXCEPT
+| PlotSpec.BadSpec (path, what) : RETURN path + ': ' + what
+END ErrRefused ;
+
+(* Bared holds a Bar series: drawn as bars with a square key, no
+   markers; a window chosen for it half a slot wider at each end, the
+   slot the narrowest step between two of its times; a window given
+   taken as given; written back by Chosen, the same bytes. *)
+PROCEDURE Bared ()
+  RAISES ValueRange =
+VAR
+  svg, x : STR ;
+  ch : SLICE OF PlotSpec.AxisChosen ;
+  ax : SLICE OF STR ;
+  k : I64 ;
+BEGIN
+  x := '"X": ["2025-01-01T00:00:00Z", "2025-01-03T00:00:00Z", "2025-01-04T00:00:00Z"], "Y": [1, -2, 3]' ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Kind": "Bar", "Pointer": {"Visible": true}, "Data": {' + x + '}}]}'), 640, 400) ;
+  Check.That (t, 'a Bar: bars, a square key, no markers', Count (svg, '<rect class="cv-bar cv-k-s1"') = 3 AND Count (svg, 'cv-mark') = 1
+              AND NOT Text.Contains (SLICE (svg, Text.Find (svg, 'url(#cv-clip)'), Text.BLen (svg) - Text.Find (svg, 'url(#cv-clip)')), 'cv-line')) ;
+  ax := NEW (STR, 6) ;
+  FOR k := 0 TO 5 DO ax[k] := '' END ;
+  ax[0] := '"DateTime": true' ;
+  Check.That (t, 'a Bar: the same bytes again from Chosen', Again (ax, '{"Name": "a", "Kind": "Bar", "Data": {' + x + '}}', ch)) ;
+  Check.EqStr (t, 'a Bar: the window half a slot (half a day) wider at each end', ch[0].minimum + ' ' + ch[0].maximum, '2024-12-31T12:00:00Z 2025-01-04T12:00:00Z') ;
+  Check.EqStr (t, 'a Bar: the value axis from 0 and padded at its ends that are not 0', ch[1].minimum + ' ' + ch[1].maximum, '-2.25 3.25') ;
+  ch := PlotSpec.Chosen (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true, "Automatic": false, "Minimum": "2025-01-01T00:00:00Z", "Maximum": "2025-01-04T00:00:00Z"}, ' +
+                                       '"Series": [{"Name": "a", "Kind": "Bar", "Data": {' + x + '}}]}'), 640, 400) ;
+  Check.EqStr (t, 'a Bar: a window given taken as given', ch[0].minimum + ' ' + ch[0].maximum, '2025-01-01T00:00:00Z 2025-01-04T00:00:00Z')
+EXCEPT
+| PlotSpec.BadSpec (path, what) : Check.That (t, 'Bared: no BadSpec (' + path + ': ' + what + ')', FALSE)
+END Bared ;
+
+(* Others holds the charts that are not on a DateTime axis, each held to
+   the calls of Plot's figure that M9 Studio's Figure makes for it: a
+   chart on a number axis (a line in its colour with its regression,
+   bars with error bars, points in their marker), a scatter of two
+   series paired by month, and a Taylor diagram of two models paired
+   with their reference by instant. *)
+PROCEDURE Others ()
+  RAISES ValueRange =
+VAR
+  svg, mine, jan, feb, mar : STR ;
+  x, y, e, lx, ly, px, py, r, m1, m2, rr, cc : SLICE OF F64 ;
+  cases, names : SLICE OF STR ;
+BEGIN
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"Title": {"Text": "Response"}, "BottomAxis": {"Title": {"Text": "dose"}}, "LeftAxis": {"Title": {"Text": "effect"}}, "Series": [' +
+                          '{"Name": "A", "Title": "first", "Color": "#123456", "Regression": {"Visible": true}, "Data": {"X": [1, 2, 3, 4], "Y": [1, 4, 9, 16]}}, ' +
+                          '{"Name": "C", "Kind": "Bar", "Color": "s2", "Data": {"X": [1, 2, 3, 4], "Y": [3, 6, 2, 8], "Error": [0.5, 1, 0, 2]}}, ' +
+                          '{"Name": "D", "Kind": "Points", "Pointer": {"Style": "Triangle", "Size": 5}, "Data": {"X": [1.5, 2.5], "Y": [2, 5]}}]}'), 640, 400) ;
+  x := NEW (F64, 4) ; y := NEW (F64, 4) ; e := NEW (F64, 4) ;
+  x[0] := 1.0 ; x[1] := 2.0 ; x[2] := 3.0 ; x[3] := 4.0 ;
+  y[0] := 1.0 ; y[1] := 4.0 ; y[2] := 9.0 ; y[3] := 16.0 ;
+  Plot.ClearFigure () ;
+  Plot.AddLine (x, y, 0, 'first') ;
+  Plot.SetLineColor (0, '#123456') ;
+  (* y = x^2 over 1..4: slope 25/5 = 5, intercept 7.5 - 12.5 = -5,
+     r = 25 / sqrt (5 * 129), p two-sided for t at 2 degrees of freedom *)
+  lx := NEW (F64, 2) ; ly := NEW (F64, 2) ;
+  lx[0] := 1.0 ; lx[1] := 4.0 ; ly[0] := 0.0 ; ly[1] := 15.0 ;
+  Plot.AddLine (lx, ly, 1, 'y = 5.00 x - 5.00, r² = 0.969, n = 4, p = 0.016') ;
+  y[0] := 3.0 ; y[1] := 6.0 ; y[2] := 2.0 ; y[3] := 8.0 ;
+  e[0] := 0.5 ; e[1] := 1.0 ; e[2] := 0.0 ; e[3] := 2.0 ;
+  Plot.AddBars (x, y, 0, 'C') ;
+  Plot.SetBarErrors (0, e) ;
+  Plot.SetBarColor (0, '#4a3aa7') ;
+  px := NEW (F64, 2) ; py := NEW (F64, 2) ;
+  px[0] := 1.5 ; px[1] := 2.5 ; py[0] := 2.0 ; py[1] := 5.0 ;
+  Plot.AddPoints (px, py, 0, 'D') ;
+  Plot.SetPointsStyle (0, 'triangle', 5.0) ;
+  mine := Plot.Render ('Response', 'dose', 'effect') ;
+  Check.EqStr (t, "a number axis: Plot's figure, the regression's legend worked by hand", svg, mine) ;
+
+  jan := '"2025-01-05T00:00:00Z", "2025-01-20T00:00:00Z"' ;
+  feb := '"2025-02-03T00:00:00Z", "2025-02-17T00:00:00Z"' ;
+  mar := '"2025-03-09T00:00:00Z"' ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"Title": {"Text": "M against S"}, "Scatter": {"X": "S", "Y": "M", "Pair": "Month", "Regression": {"Visible": false}}, "Series": [' +
+                          '{"Name": "S", "Title": "station", "Data": {"X": [' + jan + ', ' + feb + ', ' + mar + '], "Y": [1, 3, 10, 20, 7]}}, ' +
+                          '{"Name": "M", "Title": "model", "Color": "s3", "Data": {"X": [' + jan + ', ' + mar + ', "2025-04-01T00:00:00Z"], "Y": [4, null, 9, 99]}}]}'), 640, 400) ;
+  (* January's means 2 and 4, March's 7 and 9; February and April have
+     one side only *)
+  px := NEW (F64, 2) ; py := NEW (F64, 2) ;
+  px[0] := 2.0 ; px[1] := 7.0 ; py[0] := 4.0 ; py[1] := 9.0 ;
+  Plot.ClearFigure () ;
+  Plot.AddPoints (px, py, 0, 'model') ;
+  Plot.SetPointsColor (0, '#eda100') ;
+  Plot.SetPointsStyle (0, 'circle', 0.0) ;
+  mine := Plot.Render ('M against S', 'station', 'model') ;
+  Check.EqStr (t, 'a scatter: the monthly means both have, against each other, titled by the series', svg, mine) ;
+
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{"Title": {"Text": "Skill"}, "Taylor": {"Reference": "R"}, "Series": [' +
+                          '{"Name": "R", "Title": "obs", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", "2025-01-03T00:00:00Z", "2025-01-04T00:00:00Z"], "Y": [1, 2, 4, 3]}}, ' +
+                          '{"Name": "A", "Title": "model a", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", "2025-01-03T00:00:00Z", "2025-01-04T00:00:00Z", "2025-01-09T00:00:00Z"], "Y": [1.5, 2.5, 3, 3.5, 50]}}, ' +
+                          '{"Name": "B", "Title": "model b", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", "2025-01-03T00:00:00Z", "2025-01-04T00:00:00Z"], "Y": [2, null, 1, 5]}}]}'), 640, 400) ;
+  r := NEW (F64, 4) ; m1 := NEW (F64, 4) ;
+  r[0] := 1.0 ; r[1] := 2.0 ; r[2] := 4.0 ; r[3] := 3.0 ;
+  m1[0] := 1.5 ; m1[1] := 2.5 ; m1[2] := 3.0 ; m1[3] := 3.5 ;
+  rr := NEW (F64, 2) ; cc := NEW (F64, 2) ;
+  rr[0] := Stats.Std (m1) / Stats.Std (r) ;
+  cc[0] := Stats.Corr (r, m1) ;
+  (* model b has a null on the 2nd: its pairs are the 1st, 3rd and 4th *)
+  r := NEW (F64, 3) ; m2 := NEW (F64, 3) ;
+  r[0] := 1.0 ; r[1] := 4.0 ; r[2] := 3.0 ;
+  m2[0] := 2.0 ; m2[1] := 1.0 ; m2[2] := 5.0 ;
+  rr[1] := Stats.Std (m2) / Stats.Std (r) ;
+  cc[1] := Stats.Corr (r, m2) ;
+  cases := NEW (STR, 2) ; cases[0] := 'model a' ; cases[1] := 'model b' ;
+  names := NEW (STR, 1) ; names[0] := 'obs' ;
+  mine := Plot.RenderTaylor ('Skill', GRID (rr, 2, 1), GRID (cc, 2, 1), cases, names) ;
+  Check.EqStr (t, 'a Taylor diagram: each model paired with the reference by instant, its ratio and correlation', svg, mine)
+EXCEPT
+| PlotSpec.BadSpec (path, what) : Check.That (t, 'Others: no BadSpec (' + path + ': ' + what + ')', FALSE)
+| Stats.TooFew, Faults.SizeError, Faults.BadArg : Check.That (t, 'Others: no Stats fault', FALSE)
+END Others ;
+
+(* Attr answers the value of attribute name in a tag, '' when it has
+   none. *)
+PROCEDURE Attr (RO tag, name: STR) : STR =
+VAR
+  rest : STR ;
+  at : I64 ;
+BEGIN
+  at := Text.Find (tag, ' ' + name + '="') ;
+  IF at < 0 THEN RETURN '' END ;
+  rest := SLICE (tag, at + Text.BLen (name) + 3, Text.BLen (tag) - at - Text.BLen (name) - 3) ;
+  RETURN SLICE (rest, 0, Text.FindChar (rest, '"'))
+END Attr ;
+
+(* DaysOf answers an RFC 3339 time as days since the epoch. *)
+PROCEDURE DaysOf (RO iso: STR) : F64
+  RAISES ValueRange =
+VAR tm : Time.Nanos ;
+BEGIN
+  tm := Time.ParseRfc3339 (iso) ;
+  RETURN (F64 (tm.secs) * 1.0E9 + F64 (tm.nanos)) / 86400.0E9
+END DaysOf ;
+
+(* Pictured holds Png.FromSvg's picture of a test spec's chart to
+   headless Chrome's of the same document, checked in as
+   gold/png/plotspec-NAME-chrome.png, with the bounds of PlotTest's
+   pictures: a mean difference of at most 2.5 of 255, and at most 1% of
+   the pixels far off.  The test writes the document to
+   /tmp/m9plotspectest-NAME.svg each run.  Chrome draws it from the
+   page tools/MkFontPage.m9 writes, which loads the DejaVu Sans faces
+   the document names (a Mac has none, and Chrome drew Helvetica
+   there until 2026-12-30: mean 1.1 to 1.3 and 0.4 to 0.5% far; with
+   DejaVu 0.4 to 0.8 and 0.03 to 0.18%):
+
+     m9c --run tools/MkFontPage.m9 /tmp/m9plotspectest-NAME.svg FONTDIR page.html
+     google-chrome --headless=new --hide-scrollbars --force-device-scale-factor=1
+       --allow-file-access-from-files --window-size=640,400
+       --screenshot=runtime/test/gold/png/plotspec-NAME-chrome.png file://$PWD/page.html *)
+PROCEDURE Pictured (RO name, svg: STR)
+  RAISES ValueRange =
+VAR
+  mine, theirs : SLICE OF BYTE ;
+  w, h, rw, rh, i, k, d, big, far : I64 ;
+  sum : F64 ;
+BEGIN
+  w := 0 ; h := 0 ; rw := 0 ; rh := 0 ;
+  mine := Png.Raster (pool, svg, 72.0, w, h) ;
+  theirs := Png.Decode (pool, Io.ReadFileBytes (pool, Check.GoldPath ('png/plotspec-' + name + '-chrome.png')), rw, rh) ;
+  Check.That (t, name + ': Png.FromSvg draws it as large as Chrome did', w = rw AND h = rh AND w = 640 AND h = 400) ;
+  IF LEN (mine) = LEN (theirs) THEN
+    sum := 0.0 ;
+    far := 0 ;
+    i := 0 ;
+    WHILE i < LEN (mine) DO
+      big := 0 ;
+      FOR k := 0 TO 2 DO
+        d := I64 (mine[i + k]) - I64 (theirs[i + k]) ;
+        IF d < 0 THEN d := -d END ;
+        sum := sum + F64 (d) ;
+        IF d > big THEN big := d END
+      END ;
+      IF big > 96 THEN far := far + 1 END ;
+      i := i + 3
+    END ;
+    Check.Near (t, name + ': the mean difference from Chrome, of 255', sum / F64 (LEN (mine)), 0.0, 2.5, 0.0) ;
+    Check.Near (t, name + ': the share of pixels far from Chrome', F64 (far) / F64 (w * h), 0.0, 0.01, 0.0)
+  END
+EXCEPT
+| Io.IOError (path) : Check.That (t, name + ': no IOError (' + path + ')', FALSE)
+| Png.Error (m) : Check.That (t, name + ': no Png.Error (' + m + ')', FALSE)
+| Zip.Error (m) : Check.That (t, name + ': no Zip.Error (' + m + ')', FALSE)
+| Faults.BadArg (m) : Check.That (t, name + ': Png.FromSvg draws it (' + m + ')', FALSE)
+END Pictured ;
+
+(* GeomOne holds the chart of one test spec to the geometry matplotlib
+   gave it (tools/plotspecgold.py): the value axis' range and the time
+   window, through Chosen; each axis' tick labels, in order; each
+   label's place, and each line's points, as the fractions of the plot
+   box matplotlib's transform gives.  A place is held to 0.051 px:
+   the document writes a tenth of a pixel. *)
+PROCEDURE GeomOne (RO name, file: STR ; lines: I64)
+  RAISES ValueRange =
+VAR
+  s : PlotSpec.Spec ;
+  ch : SLICE OF PlotSpec.AxisChosen ;
+  svg, rest, tag, gold, lab, d : STR ;
+  rng, frac, fx, fy, ypos, xpos, got, want : SLICE OF F64 ;
+  ylabs, xlabs, nums : SLICE OF STR ;
+  bx, by, bw, bh, y : F64 ;
+  at, e, ny, nx, k, j, n : I64 ;
+BEGIN
+  gold := Check.GoldPath ('PlotSpec.gold') ;
+  s := PlotSpec.Read (pool, Io.ReadFile (Check.GoldPath ('plotspec/' + file))) ;
+  svg := PlotSpec.Render (s, 640, 400) ;
+  Io.WriteFile ('/tmp/m9plotspectest-' + name + '.svg', svg) ;
+  Pictured (name, svg) ;
+  ch := PlotSpec.Chosen (s, 640, 400) ;
+  rng := Check.GoldF64s (t, gold, name + '.range') ;
+  IF LEN (rng) = 4 THEN
+    Check.Near (t, name + ": the value axis from where matplotlib's autoscale has it", Fmt.ParseF64 (ch[1].minimum), rng[0], 0.0, 1.0E-12) ;
+    Check.Near (t, name + ': to where', Fmt.ParseF64 (ch[1].maximum), rng[1], 0.0, 1.0E-12) ;
+    Check.Near (t, name + ': the time window from the first time', DaysOf (ch[0].minimum), rng[2], 0.0, 1.0E-12) ;
+    Check.Near (t, name + ': to the last', DaysOf (ch[0].maximum), rng[3], 0.0, 1.0E-12)
+  END ;
+  (* the plot box *)
+  at := Text.Find (svg, '<clipPath id="cv-clip"><rect ') ;
+  tag := SLICE (svg, at, 200) ;
+  tag := SLICE (tag, 0, Text.Find (tag, '/>')) ;
+  bx := Fmt.ParseF64 (Attr (tag, 'x')) ;
+  by := Fmt.ParseF64 (Attr (tag, 'y')) ;
+  bw := Fmt.ParseF64 (Attr (tag, 'width')) ;
+  bh := Fmt.ParseF64 (Attr (tag, 'height')) ;
+  (* the tick labels: a value axis' anchored at their end, a time axis'
+     in their middle, under the box *)
+  ylabs := NEW (STR, 64) ; xlabs := NEW (STR, 64) ;
+  ypos := NEW (F64, 64) ; xpos := NEW (F64, 64) ;
+  ny := 0 ; nx := 0 ;
+  rest := svg ;
+  at := Text.Find (rest, '<text ') ;
+  WHILE at >= 0 DO
+    rest := SLICE (rest, at, Text.BLen (rest) - at) ;
+    e := Text.Find (rest, '</text>') ;
+    tag := SLICE (rest, 0, e) ;
+    IF Text.Contains (tag, 'class="cv-tick"') THEN
+      lab := Text.Replace (SLICE (tag, Text.FindChar (tag, '>') + 1, Text.BLen (tag) - Text.FindChar (tag, '>') - 1), ' ', '_') ;
+      y := Fmt.ParseF64 (Attr (tag, 'y')) ;
+      IF Text.Contains (tag, 'text-anchor="end"') AND ny < 64 THEN
+        ylabs[ny] := lab ; ypos[ny] := y - 4.0 ; ny := ny + 1
+      ELSIF Text.Contains (tag, 'text-anchor="middle"') AND y > by + bh AND nx < 64 THEN
+        xlabs[nx] := lab ; xpos[nx] := Fmt.ParseF64 (Attr (tag, 'x')) ; nx := nx + 1
+      END
+    END ;
+    rest := SLICE (rest, e, Text.BLen (rest) - e) ;
+    at := Text.Find (rest, '<text ')
+  END ;
+  Check.EqStrs (t, name + ": the value axis' labels, matplotlib's", SLICE (ylabs, 0, ny), Check.GoldStrs (t, gold, name + '.ylabels')) ;
+  Check.EqStrs (t, name + ": the time axis' labels, matplotlib's", SLICE (xlabs, 0, nx), Check.GoldStrs (t, gold, name + '.xlabels')) ;
+  frac := Check.GoldF64s (t, gold, name + '.yfrac') ;
+  IF LEN (frac) = ny THEN
+    want := NEW (F64, ny) ;
+    FOR k := 0 TO ny - 1 DO want[k] := by + bh - frac[k] * bh END ;
+    Check.NearF64s (t, name + ": the value labels' places", SLICE (ypos, 0, ny), want, 0.051, 0.0)
+  END ;
+  frac := Check.GoldF64s (t, gold, name + '.xfrac') ;
+  IF LEN (frac) = nx THEN
+    want := NEW (F64, nx) ;
+    FOR k := 0 TO nx - 1 DO want[k] := bx + frac[k] * bw END ;
+    Check.NearF64s (t, name + ": the time labels' places", SLICE (xpos, 0, nx), want, 0.051, 0.0)
+  END ;
+  (* the lines, in the plot, in the spec's order *)
+  rest := SLICE (svg, Text.Find (svg, 'url(#cv-clip)'), Text.BLen (svg) - Text.Find (svg, 'url(#cv-clip)')) ;
+  FOR j := 0 TO lines - 1 DO
+    at := Text.Find (rest, '<path class="cv-line') ;
+    rest := SLICE (rest, at, Text.BLen (rest) - at) ;
+    tag := SLICE (rest, 0, Text.Find (rest, '/>')) ;
+    rest := SLICE (rest, 1, Text.BLen (rest) - 1) ;
+    d := Text.Replace (Text.Replace (Attr (tag, 'd'), 'M', ' '), 'L', ' ') ;
+    nums := Text.Fields (d, ' ') ;
+    fx := Check.GoldF64s (t, gold, $'${name}.line${j}.fx') ;
+    fy := Check.GoldF64s (t, gold, $'${name}.line${j}.fy') ;
+    n := LEN (fx) ;
+    IF LEN (nums) = 2 * n AND LEN (fy) = n THEN
+      got := NEW (F64, 2 * n) ;
+      want := NEW (F64, 2 * n) ;
+      FOR k := 0 TO n - 1 DO
+        got[2 * k] := Fmt.ParseF64 (nums[2 * k]) ;
+        got[2 * k + 1] := Fmt.ParseF64 (nums[2 * k + 1]) ;
+        want[2 * k] := bx + fx[k] * bw ;
+        want[2 * k + 1] := by + bh - fy[k] * bh
+      END ;
+      Check.NearF64s (t, $'${name}: line ${j} through the points matplotlib places', got, want, 0.051, 0.0)
+    ELSE
+      Check.That (t, $'${name}: line ${j} has as many points as matplotlib draws', FALSE)
+    END
+  END
+EXCEPT
+| PlotSpec.BadSpec (path, what) : Check.That (t, name + ': no BadSpec (' + path + ': ' + what + ')', FALSE)
+| Io.IOError (path) : Check.That (t, name + ': no IOError (' + path + ')', FALSE)
+END GeomOne ;
+
+(* Geometry holds the three test specs to matplotlib. *)
+PROCEDURE Geometry ()
+  RAISES ValueRange =
+BEGIN
+  GeomOne ('geom1', 'geom-1.json', 2) ;
+  GeomOne ('geom2', 'geom-2.json', 1) ;
+  GeomOne ('geom3', 'geom-3.json', 1)
+END Geometry ;
+
+(* Fixed answers the inner fields of an axis with what Chosen chose set
+   as its own: Automatic false, Minimum, Maximum, and Increment and
+   Labels.Format when Chosen gives them and the axis has none.  A time axis' values are
+   strings, a value axis' numbers. *)
+PROCEDURE Fixed (RO inner: STR ; RO a: PlotSpec.AxisChosen ; time: BOOL) : STR =
+VAR out, q : STR ;
+BEGIN
+  q := '' ;
+  IF time THEN q := '"' END ;
+  out := inner ;
+  IF Text.BLen (out) > 0 THEN out := out + ', ' END ;
+  out := out + '"Automatic": false, "Minimum": ' + q + a.minimum + q + ', "Maximum": ' + q + a.maximum + q ;
+  IF Text.BLen (a.increment) > 0 AND NOT Text.Contains (inner, '"Increment"') THEN out := out + ', "Increment": ' + q + a.increment + q END ;
+  IF Text.BLen (a.format) > 0 AND NOT Text.Contains (inner, '"Labels"') THEN out := out + ', "Labels": {"Format": "' + a.format + '"}' END ;
+  RETURN out
+END Fixed ;
+
+(* SpecOf answers a spec of six axes' inner fields and the series. *)
+PROCEDURE SpecOf (RO ax: SLICE OF STR ; RO series: STR) : STR =
+BEGIN
+  RETURN '{"BottomAxis": {' + ax[0] + '}, "LeftAxis": {' + ax[1] + '}, "RightAxis": {' + ax[2] +
+         '}, "TopAxis": {' + ax[3] + '}, "LeftOuterAxis": {' + ax[4] + '}, "RightOuterAxis": {' + ax[5] +
+         '}, "Series": [' + series + ']}'
+END SpecOf ;
+
+(* Again answers the chosen axes of a spec and whether the spec with
+   every drawn axis fixed at its choice draws the same bytes. *)
+PROCEDURE Again (RO ax: SLICE OF STR ; RO series: STR ; VAR ch: SLICE OF PlotSpec.AxisChosen) : BOOL
+  RAISES PlotSpec.BadSpec, ValueRange =
+VAR
+  s : PlotSpec.Spec ;
+  fixed : SLICE OF STR ;
+  k : I64 ;
+  svg : STR ;
+BEGIN
+  s := PlotSpec.Read (pool, SpecOf (ax, series)) ;
+  svg := PlotSpec.Render (s, 640, 400) ;
+  ch := PlotSpec.Chosen (s, 640, 400) ;
+  fixed := NEW (STR, 6) ;
+  FOR k := 0 TO 5 DO
+    fixed[k] := ax[k] ;
+    IF ch[k].drawn THEN fixed[k] := Fixed (ax[k], ch[k], k = 0 OR k = 3) END
+  END ;
+  RETURN Text.Eq (PlotSpec.Render (PlotSpec.Read (pool, SpecOf (fixed, series)), 640, 400), svg)
+END Again ;
+
+(* Picked holds Chosen: on each kind of time step, a log axis, the
+   right and outer axes, the top axis, a step and format given, and
+   values SetData gave, the axes fixed at what Chosen answers draw
+   the same bytes; and the values are the ones the drawing shows. *)
+PROCEDURE Picked ()
+  RAISES ValueRange =
+VAR
+  ax : SLICE OF STR ;
+  ch : SLICE OF PlotSpec.AxisChosen ;
+  k : I64 ;
+  pts, two : STR ;
+BEGIN
+  ax := NEW (STR, 6) ;
+  FOR k := 0 TO 5 DO ax[k] := '' END ;
+  ax[0] := '"DateTime": true' ;
+  pts := '"Y": [3.2, 7.5, 5.1]}}' ;
+
+  Check.That (t, 'years: the same bytes again', Again (ax, '{"Name": "a", "Data": {"X": ["2001-03-01T00:00:00Z", "2012-07-01T00:00:00Z", "2024-11-15T00:00:00Z"], ' + pts, ch)) ;
+  Check.EqStr (t, 'years: the window is the data', ch[0].minimum + ' ' + ch[0].maximum, '2001-03-01T00:00:00Z 2024-11-15T00:00:00Z') ;
+  Check.EqStr (t, 'years: increment and format', ch[0].increment + ' ' + ch[0].format, 'P5Y yyyy') ;
+  Check.EqStr (t, 'years: the left axis, padded by a twentieth, its step and decimals',
+               ch[1].minimum + ' ' + ch[1].maximum + ' ' + ch[1].increment + ' ' + ch[1].format, '2.9850000000000003 7.715 1.0 .0') ;
+  Check.That (t, 'years: the left and bottom axes drawn, no other', ch[0].drawn AND ch[1].drawn AND NOT ch[2].drawn
+              AND NOT ch[3].drawn AND NOT ch[4].drawn AND NOT ch[5].drawn) ;
+
+  Check.That (t, 'months: the same bytes again', Again (ax, '{"Name": "a", "Data": {"X": ["2023-01-01T00:00:00Z", "2023-09-01T00:00:00Z", "2024-06-30T00:00:00Z"], ' + pts, ch)) ;
+  Check.EqStr (t, 'months: increment and format', ch[0].increment + ' ' + ch[0].format, 'P3M mmm yyyy') ;
+
+  Check.That (t, 'days: the same bytes again', Again (ax, '{"Name": "a", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-11T00:00:00Z", "2025-01-21T00:00:00Z"], ' + pts, ch)) ;
+  Check.EqStr (t, 'days: increment, and no format for the day labels', ch[0].increment + '|' + ch[0].format, 'P7D|') ;
+
+  Check.That (t, 'the clock: the same bytes again', Again (ax, '{"Name": "a", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-01T05:30:00.250Z", "2025-01-01T11:00:00Z"], ' + pts, ch)) ;
+  Check.EqStr (t, 'the clock: increment, and no format for the clock labels', ch[0].increment + '|' + ch[0].format, 'PT2H|') ;
+
+  Check.That (t, 'minutes: the same bytes again', Again (ax, '{"Name": "a", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-01T00:20:00Z", "2025-01-01T01:00:00Z"], ' + pts, ch)) ;
+  Check.EqStr (t, 'minutes: the increment in minutes', ch[0].increment, 'PT10M') ;
+
+  ax[1] := '"Logarithmic": true' ;
+  Check.That (t, 'a log axis: the same bytes again', Again (ax, '{"Name": "a", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-11T00:00:00Z", "2025-01-21T00:00:00Z"], "Y": [3, 700, 51000]}}', ch)) ;
+  Check.EqStr (t, 'a log axis: labelled by decade, no increment or format', ch[1].increment + '|' + ch[1].format, '|') ;
+  ax[1] := '' ;
+
+  two := '"Data": {"X": ["2025-01-01T00:00:00Z", "2025-02-01T00:00:00Z"], ' ;
+  ax[2] := '"Color": "s2"' ;
+  Check.That (t, 'the right, outer and top axes: the same bytes again',
+              Again (ax, '{"Name": "a", ' + two + '"Y": [1, 2]}}, {"Name": "r", "VertAxis": "Right", ' + two + '"Y": [100, 250]}}, ' +
+                         '{"Name": "o", "VertAxis": "LeftOuter", ' + two + '"Y": [0.001, 0.004]}}, {"Name": "p", "VertAxis": "RightOuter", ' + two + '"Y": [-40, 40]}}, ' +
+                         '{"Name": "t", "HorizAxis": "Top", "Data": {"X": ["2020-01-01T00:00:00Z", "2024-01-01T00:00:00Z"], "Y": [1, 2]}}', ch)) ;
+  Check.That (t, 'the right, outer and top axes: every axis drawn',
+              ch[0].drawn AND ch[1].drawn AND ch[2].drawn AND ch[3].drawn AND ch[4].drawn AND ch[5].drawn) ;
+  Check.EqStr (t, 'the top axis: its own window', ch[3].minimum + ' ' + ch[3].maximum, '2020-01-01T00:00:00Z 2024-01-01T00:00:00Z') ;
+  Check.EqStr (t, 'the outer left axis: its step and decimals', ch[4].increment + ' ' + ch[4].format, '0.0005 .4') ;
+  ax[2] := '' ;
+
+  ax[1] := '"Increment": 0.25' ;
+  Check.That (t, 'a step given, no format: the same bytes again', Again (ax, '{"Name": "a", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-11T00:00:00Z", "2025-01-21T00:00:00Z"], ' + pts, ch)) ;
+  Check.EqStr (t, 'a step given, no format: the decimals that write it', ch[1].format, '.2') ;
+  ax[1] := '' ;
+
+  (* The window's first time is one whose two sums in days differ in the
+     last bit: a window summed otherwise than the data starts past it. *)
+  Check.That (t, 'a first time inside its own window: the same bytes again',
+              Again (ax, '{"Name": "a", "Data": {"X": ["2025-07-24T21:51:45.238039615Z", "2025-07-30T00:00:00Z", "2025-08-05T00:00:00Z"], "Y": [100, 1, 2]}}', ch)) ;
+  Check.That (t, 'a first time inside its own window: its value ranged', Fmt.ParseF64 (ch[1].maximum) > 100.0) ;
+
+  ax[0] := '"DateTime": true, "Increment": "P10D", "Labels": {"Format": "dd/mm"}' ;
+  ax[1] := '"Increment": 0.25, "Labels": {"Format": "0.000"}' ;
+  Check.That (t, 'a step and format given: the same bytes again', Again (ax, '{"Name": "a", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-11T00:00:00Z", "2025-01-21T00:00:00Z"], ' + pts, ch)) ;
+  Check.EqStr (t, 'a step and format given: answered as given', ch[0].increment + ' ' + ch[0].format + ' ' + ch[1].increment + ' ' + ch[1].format,
+               'P10D dd/mm 0.25 .3') ;
+  ax[0] := '"DateTime": true' ;
+  ax[1] := ''
+EXCEPT
+| PlotSpec.BadSpec (path, what) : Check.That (t, 'Picked: no BadSpec (' + path + ': ' + what + ')', FALSE)
+END Picked ;
+
+(* Given holds Chosen's window over values SetData gave, nanoseconds
+   that are no whole number of microseconds: fixed at it, the axis
+   draws the same bytes. *)
+PROCEDURE Given ()
+  RAISES ValueRange =
+VAR
+  s : PlotSpec.Spec ;
+  ch : SLICE OF PlotSpec.AxisChosen ;
+  x, y : SLICE OF F64 ;
+  svg, text : STR ;
+BEGIN
+  text := '"Series": [{"Name": "a"}]}' ;
+  s := PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, ' + text) ;
+  x := NEW (F64, 2) ;
+  y := NEW (F64, 2) ;
+  x[0] := 1735689600123456768.0 ;
+  x[1] := 1736985600987654400.0 ;
+  y[0] := 1.0 ;
+  y[1] := 2.0 ;
+  PlotSpec.SetData (s, 'a', x, y) ;
+  svg := PlotSpec.Render (s, 640, 400) ;
+  ch := PlotSpec.Chosen (s, 640, 400) ;
+  Check.EqStr (t, 'given values: the window to the nanosecond', ch[0].minimum + ' ' + ch[0].maximum,
+               '2025-01-01T00:00:00.123456768Z 2025-01-16T00:00:00.987654400Z') ;
+  s := PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true, "Automatic": false, "Minimum": "' + ch[0].minimum + '", "Maximum": "' +
+                            ch[0].maximum + '", "Increment": "' + ch[0].increment + '"}, ' + text) ;
+  PlotSpec.SetData (s, 'a', x, y) ;
+  Check.EqStr (t, 'given values: the same bytes again', PlotSpec.Render (s, 640, 400), svg) ;
+  Check.EqStr (t, 'a spec Render refuses is refused by Chosen',
+               ChosenRefused ('{"Scatter": {"X": "a", "Y": "a"}, "Series": [{"Name": "a"}]}'), 'Scatter.X: not a chart on a DateTime bottom axis: Chosen answers those only')
+EXCEPT
+| PlotSpec.BadSpec (path, what) : Check.That (t, 'Given: no BadSpec (' + path + ': ' + what + ')', FALSE)
+END Given ;
+
+(* ChosenRefused answers what Chosen refuses, or 'chosen'. *)
+PROCEDURE ChosenRefused (RO text: STR) : STR
+  RAISES ValueRange =
+VAR ch : SLICE OF PlotSpec.AxisChosen ;
+BEGIN
+  ch := PlotSpec.Chosen (PlotSpec.Read (pool, text), 640, 400) ;
+  RETURN 'chosen'
+EXCEPT
+| PlotSpec.BadSpec (path, what) : RETURN path + ': ' + what
+END ChosenRefused ;
+
+(* Count answers how often needle occurs in hay. *)
+PROCEDURE Count (RO hay: STR ; RO needle: STR) : I64 =
+VAR n, at, k : I64 ;
+BEGIN
+  n := 0 ;
+  at := 0 ;
+  WHILE at <= Text.BLen (hay) - Text.BLen (needle) DO
+    k := Text.Find (SLICE (hay, at, Text.BLen (hay) - at), needle) ;
+    IF k < 0 THEN RETURN n END ;
+    n := n + 1 ;
+    at := at + k + Text.BLen (needle)
+  END ;
+  RETURN n
+END Count ;
+
+(* JoinOrSkip answers the drawing of one line with a null in the
+   middle, by its TreatNulls. *)
+PROCEDURE JoinOrSkip (RO treat: STR) : STR
+  RAISES PlotSpec.BadSpec, ValueRange =
+BEGIN
+  RETURN PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "b", "TreatNulls": "' + treat +
+         '", "Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", "2025-01-03T00:00:00Z"], "Y": [1, null, 3]}}]}'), 640, 400)
+END JoinOrSkip ;
+
+(* SetRefused answers SetData's refusal of nx x and ny y values for the
+   series name, or 'set'. *)
+PROCEDURE SetRefused (VAR s: PlotSpec.Spec ; RO name: STR ; nx, ny: I64) : STR =
+VAR x, y : SLICE OF F64 ;
+BEGIN
+  x := NEW (pool, F64, nx) ;
+  y := NEW (pool, F64, ny) ;
+  PlotSpec.SetData (s, name, x, y) ;
+  RETURN 'set'
+EXCEPT
+| PlotSpec.BadSpec (path, what) : RETURN path + ': ' + what
+END SetRefused ;
+
+(* StairsSpec answers the chart of one line of three values with Stairs
+   as given. *)
+PROCEDURE StairsSpec (RO stairs: STR) : STR
+  RAISES PlotSpec.BadSpec, ValueRange =
+BEGIN
+  RETURN PlotSpec.Render (PlotSpec.Read (pool, '{"BottomAxis": {"DateTime": true}, "Series": [{"Name": "a", "Stairs": ' + stairs + ', ' +
+                          '"Data": {"X": ["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", "2025-01-03T00:00:00Z"], "Y": [1, 3, 2]}}]}'), 640, 400)
+END StairsSpec ;
+
+(* LineD answers the d of the first line path inside the plot. *)
+PROCEDURE LineD (RO svg: STR) : STR =
+VAR
+  rest : STR ;
+  at : I64 ;
+BEGIN
+  rest := SLICE (svg, Text.Find (svg, 'url(#cv-clip)'), Text.BLen (svg) - Text.Find (svg, 'url(#cv-clip)')) ;
+  rest := SLICE (rest, Text.Find (rest, '<path class="cv-line'), Text.BLen (rest) - Text.Find (rest, '<path class="cv-line')) ;
+  at := Text.Find (rest, ' d="') + 4 ;
+  rest := SLICE (rest, at, Text.BLen (rest) - at) ;
+  RETURN SLICE (rest, 0, Text.FindChar (rest, '"'))
+END LineD ;
+
+(* Styled answers the canonical text of a spec, or its refusal. *)
+PROCEDURE Styled (RO text: STR) : STR
+  RAISES ValueRange =
+BEGIN
+  RETURN PlotSpec.Text (PlotSpec.Read (pool, text))
+EXCEPT
+| PlotSpec.BadSpec (path, what) : RETURN path + ': ' + what
+END Styled ;
+
+(* FaceSvg answers Render of a one-line spec with the members given
+   added at the top level. *)
+PROCEDURE FaceSvg (RO members: STR) : STR
+  RAISES PlotSpec.BadSpec, ValueRange =
+BEGIN
+  RETURN PlotSpec.Render (PlotSpec.Read (pool, '{' + members + ', "BottomAxis": {"DateTime": true}, ' +
+    '"Series": [{"Name": "a", "Title": "CO{_2}", "EndLabel": "x{^2}", "Unit": "m{^-2}", ' +
+    '"Data": {"X": ["2025-01-01T00:00:00Z", "2025-02-01T00:00:00Z", "2025-03-01T00:00:00Z"], "Y": [1, 3, 2]}}]}'), 640, 400)
+END FaceSvg ;
+
+(* TagOf answers the opening tag of the first <text> in svg that holds
+   needle, '' when there is none. *)
+PROCEDURE TagOf (RO svg, needle: STR) : STR =
+VAR
+  at : I64 ;
+  rest, tag : STR ;
+BEGIN
+  rest := svg ;
+  at := Text.Find (rest, '<text') ;
+  WHILE at >= 0 DO
+    rest := SLICE (rest, at, Text.BLen (rest) - at) ;
+    tag := SLICE (rest, 0, Text.FindChar (rest, '>') + 1) ;
+    IF Text.Contains (tag, needle) THEN RETURN tag END ;
+    rest := SLICE (rest, 5, Text.BLen (rest) - 5) ;
+    at := Text.Find (rest, '<text')
+  END ;
+  RETURN ''
+END TagOf ;
+
+(* Faces holds a font's Style and the marks for characters below and
+   above the line, since 0.34.0.  Style is an array of Bold and Italic,
+   in any order, written back Bold first; each role's text carries its
+   font-weight or font-style.  {_...} and {^...} in a drawn text are
+   kept as written by Text and drawn as DejaVu Sans' subscripts and
+   superscripts; anything but digits and + - = ( ) between the braces,
+   or braces left open, is refused by the path. *)
+PROCEDURE Faces ()
+  RAISES PlotSpec.BadSpec, ValueRange =
+VAR svg : STR ;
+BEGIN
+  Check.EqStr (t, 'Style: Bold reads and is written back',
+               Styled ('{"Title": {"Font": {"Style": ["Bold"]}}}'),
+               '{' + 0AC + '  "Title": {' + 0AC + '    "Font": {' + 0AC + '      "Style": ["Bold"]' + 0AC + '    }' + 0AC + '  }' + 0AC + '}') ;
+  Check.EqStr (t, 'Style: Italic then Bold is written Bold first',
+               Styled ('{"Legend": {"Font": {"Style": ["Italic", "Bold"]}}}'),
+               '{' + 0AC + '  "Legend": {' + 0AC + '    "Font": {' + 0AC + '      "Style": ["Bold", "Italic"]' + 0AC + '    }' + 0AC + '  }' + 0AC + '}') ;
+  Check.EqStr (t, 'Style: [] is no style', Styled ('{"Title": {"Font": {"Style": []}}}'), '{}') ;
+  Check.EqStr (t, 'Style: a name twice', Refused ('{"Title": {"Font": {"Style": ["Bold", "Bold"]}}}'),
+               'Title.Font.Style: Bold given twice') ;
+  Check.EqStr (t, 'Style: a face not drawn', Refused ('{"SubTitle": {"Font": {"Style": ["Underline"]}}}'),
+               'SubTitle.Font.Style: Underline is not drawn: Style holds Bold and Italic') ;
+  Check.EqStr (t, 'Style: not an array', Refused ('{"LeftAxis": {"Labels": {"Font": {"Style": "Bold"}}}}'),
+               'LeftAxis.Labels.Font.Style: not an array of Bold and Italic') ;
+  svg := FaceSvg ('"Title": {"Text": "T", "Font": {"Style": ["Bold"]}}') ;
+  Check.That (t, 'a bold title: semibold, as every title', Text.Contains (TagOf (svg, 'cv-title'), 'font-weight="600"')
+              AND NOT Text.Contains (TagOf (svg, 'cv-title'), 'bold')) ;
+  svg := FaceSvg ('"Title": {"Text": "T", "Font": {"Style": ["Italic"]}}, "SubTitle": {"Text": "S", "Font": {"Style": ["Italic"]}}') ;
+  Check.That (t, 'an italic title and subtitle', Text.Contains (TagOf (svg, 'cv-title'), 'font-style="italic"')
+              AND Text.Contains (TagOf (svg, 'cv-subtitle'), 'font-style="italic"')) ;
+  svg := FaceSvg ('"LeftAxis": {"Title": {"Text": "Y", "Font": {"Style": ["Bold", "Italic"]}}, "Labels": {"Font": {"Style": ["Italic"]}}}') ;
+  Check.That (t, 'the left axis: its title bold and italic', Text.Contains (TagOf (svg, 'cv-ylabel'), 'font-weight="bold" font-style="italic"')) ;
+  Check.That (t, 'the left axis: its labels italic, a style alone being a font given',
+              Text.Contains (TagOf (svg, 'cv-tick" fill="#898781" font-size="12" font-style'), 'font-style="italic"')) ;
+  svg := FaceSvg ('"Legend": {"Font": {"Style": ["Bold"]}}') ;
+  Check.That (t, 'the legend: bold', Text.Contains (svg, 'font-weight="bold">CO' + 2082C + '<')) ;
+  (* the marks *)
+  svg := FaceSvg ('"Title": {"Text": "CO{_2}, N{_2}O and {^222}Rn"}, "SubTitle": {"Text": "in mol m{^-2} s{^-1}, {a} {"}, ' +
+                  '"Hover": {"Unit": "{^(+=)}"}') ;
+  Check.That (t, 'the title: CO2, N2O and 222Rn with the twos below and above the line',
+              Text.Contains (svg, '>CO' + 2082C + ', N' + 2082C + 'O and ' + 0B2C + 0B2C + 0B2C + 'Rn</text>')) ;
+  Check.That (t, 'the subtitle: minus signs above the line; braces without _ or ^ are text',
+              Text.Contains (svg, '>in mol m' + 207BC + 0B2C + ' s' + 207BC + 0B9C + ', {a} {</text>')) ;
+  Check.That (t, "a series' Title in the legend, its EndLabel at the line's end",
+              Text.Contains (svg, '>CO' + 2082C + '</text>') AND Text.Contains (svg, '>x' + 0B2C + '</text>')) ;
+  Check.That (t, 'Hover.Unit: signs and parentheses', Text.Contains (svg, 'data-unit="' + 207DC + 207AC + 207CC + 207EC + '"')) ;
+  Check.That (t, 'no mark left in the document', NOT Text.Contains (svg, '{_') AND NOT Text.Contains (svg, '{^')) ;
+  svg := FaceSvg ('"LeftAxis": {"Title": {"Text": "flux (m{^-2})"}}') ;
+  Check.That (t, "an axis' Title.Text", Text.Contains (svg, '>flux (m' + 207BC + 0B2C + ')</text>')) ;
+  Check.EqStr (t, 'Text keeps the marks as written',
+               Styled ('{"Title": {"Text": "CO{_2}"}}'),
+               '{' + 0AC + '  "Title": {' + 0AC + '    "Text": "CO{_2}"' + 0AC + '  }' + 0AC + '}') ;
+  Check.EqStr (t, 'a letter below the line', Refused ('{"Title": {"Text": "x{_i}"}}'),
+               'Title.Text: i cannot be set below or above the line: {_...} and {^...} hold digits and + - = ( )') ;
+  Check.EqStr (t, 'a mark left open', Refused ('{"Series": [{"Name": "a", "Title": "CO{_2"}]}'),
+               'Series[0].Title: a {_ or {^ without its }') ;
+  Check.EqStr (t, 'nothing between the braces', Refused ('{"Series": [{"Name": "a", "EndLabel": "x{^}"}]}'),
+               'Series[0].EndLabel: nothing between the braces of {_} or {^}') ;
+  Check.EqStr (t, 'a series Unit is a drawn text', Refused ('{"Series": [{"Name": "a", "Unit": "m{^-x}"}]}'),
+               'Series[0].Unit: x cannot be set below or above the line: {_...} and {^...} hold digits and + - = ( )') ;
+  Check.EqStr (t, 'HoverTitle is a drawn text', Refused ('{"Series": [{"Name": "a", "HoverTitle": "{_"}]}'),
+               'Series[0].HoverTitle: a {_ or {^ without its }') ;
+  Check.EqStr (t, 'a Name is no drawn text: its braces are its own', Refused ('{"Series": [{"Name": "a{_x}"}]}'), 'read') ;
+  (* the picture: every role in a face, and the marks *)
+  svg := FaceSvg ('"Title": {"Text": "CO{_2}, N{_2}O and {^222}Rn", "Font": {"Style": ["Italic"]}}, ' +
+                  '"SubTitle": {"Text": "in mol m{^-2} s{^-1}", "Font": {"Style": ["Italic"]}}, ' +
+                  '"Legend": {"Font": {"Style": ["Bold"]}}, ' +
+                  '"LeftAxis": {"Title": {"Text": "CO{_2} (ppm)", "Font": {"Style": ["Bold", "Italic"]}}, "Labels": {"Font": {"Style": ["Bold"]}}}') ;
+  Io.WriteFile ('/tmp/m9plotspectest-faces.svg', svg) ;
+  Pictured ('faces', svg)
+EXCEPT
+| Io.IOError (path) : Check.That (t, 'faces: no IOError (' + path + ')', FALSE)
+END Faces ;
+
+(* RenderRefused answers Render's refusal of a spec that reads. *)
+(* BodyTag answers the tag of the first text whose body is body, ''
+   when there is none. *)
+PROCEDURE BodyTag (RO svg, body: STR) : STR =
+VAR
+  at, k, last : I64 ;
+  head : STR ;
+BEGIN
+  at := Text.Find (svg, '>' + body + '</text>') ;
+  IF at < 0 THEN RETURN '' END ;
+  head := SLICE (svg, 0, at + 1) ;
+  last := -1 ;
+  k := Text.Find (head, '<text') ;
+  WHILE k >= 0 DO
+    last := k ;
+    k := Text.Find (SLICE (head, last + 5, Text.BLen (head) - last - 5), '<text') ;
+    IF k >= 0 THEN k := k + last + 5 END
+  END ;
+  IF last < 0 THEN RETURN '' END ;
+  RETURN SLICE (head, last, Text.BLen (head) - last)
+END BodyTag ;
+
+CONST
+  FontMembers = '"Title": {"Text": "T", "Font": {"Size": 20, "Style": ["Bold"]}}, "Legend": {"Font": {"Style": ["Bold", "Italic"]}}, ' +
+                '"BottomAxis": {"Title": {"Text": "bx", "Font": {"Style": ["Italic"]}}, "Labels": {"Font": {"Size": 9}}}, ' +
+                '"LeftAxis": {"Title": {"Text": "ly", "Font": {"Size": 16}}, "Labels": {"Font": {"Color": "#0000cc"}}}' ;
+
+(* Fonted holds the spec's fonts on the number, scatter and Taylor
+   charts, since 0.34.0: each axis' title and labels in its own Font,
+   the title's and the legend's in theirs.  Until then these charts
+   drew every text in their own look. *)
+PROCEDURE Fonted ()
+  RAISES PlotSpec.BadSpec, ValueRange =
+VAR
+  svg, days : STR ;
+BEGIN
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{' + FontMembers + ', "Series": [' +
+                          '{"Name": "A", "Title": "first", "Data": {"X": [1, 2, 3, 4], "Y": [1, 4, 9, 16]}}, ' +
+                          '{"Name": "C", "Kind": "Bar", "Data": {"X": [1, 2, 3, 4], "Y": [3, 6, 2, 8]}}]}'), 640, 400) ;
+  Check.That (t, 'numbers: the title in its size, bold', Text.Contains (BodyTag (svg, 'T'), 'font-size="20" fill="#111" font-weight="bold"')) ;
+  Check.That (t, 'numbers: the bottom title italic', Text.Contains (BodyTag (svg, 'bx'), 'font-size="12" fill="#222" font-style="italic"')) ;
+  Check.That (t, 'numbers: the left title at 16', Text.Contains (BodyTag (svg, 'ly'), 'font-size="16" fill="#222" text-anchor')) ;
+  Check.That (t, 'numbers: the bottom labels at 9', Count (svg, 'font-size="9" fill="#444" text-anchor="middle"') >= 3) ;
+  Check.That (t, 'numbers: the left labels in their colour', Count (svg, 'font-size="11" fill="#0000cc" text-anchor="end"') >= 3) ;
+  Check.That (t, 'numbers: the legend bold and italic', Text.Contains (BodyTag (svg, 'first'), 'font-weight="bold" font-style="italic"')
+              AND Text.Contains (BodyTag (svg, 'C'), 'font-weight="bold" font-style="italic"')) ;
+
+  days := '"2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z", "2025-01-03T00:00:00Z", "2025-01-04T00:00:00Z"' ;
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{' + FontMembers + ', "Scatter": {"X": "S", "Y": "M"}, "Series": [' +
+                          '{"Name": "S", "Data": {"X": [' + days + '], "Y": [1, 2, 4, 3]}}, ' +
+                          '{"Name": "M", "Data": {"X": [' + days + '], "Y": [2, 2, 5, 4]}}]}'), 640, 400) ;
+  Check.That (t, 'scatter: the title in its size, bold', Text.Contains (BodyTag (svg, 'T'), 'font-size="20" fill="#111" font-weight="bold"')) ;
+  Check.That (t, 'scatter: the bottom title italic', Text.Contains (BodyTag (svg, 'bx'), 'font-style="italic"')) ;
+  Check.That (t, 'scatter: the left labels in their colour', Count (svg, 'font-size="11" fill="#0000cc" text-anchor="end"') >= 3) ;
+
+  svg := PlotSpec.Render (PlotSpec.Read (pool, '{' + FontMembers + ', "Taylor": {"Reference": "R"}, "Series": [' +
+                          '{"Name": "R", "Title": "obs", "Data": {"X": [' + days + '], "Y": [1, 2, 4, 3]}}, ' +
+                          '{"Name": "A", "Title": "model a", "Data": {"X": [' + days + '], "Y": [1.5, 2.5, 3, 3.5]}}]}'), 640, 400) ;
+  Check.That (t, 'Taylor: the title in its size, bold', Text.Contains (BodyTag (svg, 'T'), 'font-size="20" fill="#111" font-weight="bold"')) ;
+  Check.That (t, 'Taylor: Correlation italic, as the bottom title', Text.Contains (BodyTag (svg, 'Correlation'), 'font-size="15" fill="#111" font-style="italic"')) ;
+  Check.That (t, 'Taylor: the deviations at 16, as the left title', Text.Contains (BodyTag (svg, 'Standardized Deviations (Normalized)'), 'font-size="16"')) ;
+  Check.That (t, 'Taylor: REF at 9, as the bottom labels', Text.Contains (BodyTag (svg, 'REF'), 'font-size="9" fill="#111"')) ;
+  Check.That (t, 'Taylor: the left ratios in their colour', Text.Contains (BodyTag (svg, '1.00'), 'font-size="13" fill="#0000cc"')) ;
+  Check.That (t, 'Taylor: the case bold and italic, in its own colour', Text.Contains (BodyTag (svg, 'model a'), '" font-weight="bold" font-style="italic"'))
+END Fonted ;
+
+PROCEDURE RenderRefused (RO text: STR) : STR
+  RAISES ValueRange =
+VAR
+  s : PlotSpec.Spec ;
+  svg : STR ;
+BEGIN
+  s := PlotSpec.Read (pool, text) ;
+  svg := PlotSpec.Render (s, 640, 400) ;
+  RETURN 'drawn'
+EXCEPT
+| PlotSpec.BadSpec (path, what) : RETURN path + ': ' + what
+END RenderRefused ;
+
+BEGIN
+  Names () ;
+  Canonical () ;
+  Rules () ;
+  Drawn () ;
+  Units () ;
+  Washes () ;
+  Bars () ;
+  Bared () ;
+  Others () ;
+  Fonted () ;
+  Geometry () ;
+  Picked () ;
+  Given () ;
+  Faces () ;
+  Io.Halt (Check.Done (t, 'PlotSpec'))
+EXCEPT
+| PlotSpec.BadSpec (path, what) :
+    Check.That (t, 'no BadSpec escapes: ' + path + ': ' + what, FALSE) ;
+    Io.Halt (Check.Done (t, 'PlotSpec'))
+| Io.IOError (path) :
+    Check.That (t, 'no IOError escapes: ' + path, FALSE) ;
+    Io.Halt (Check.Done (t, 'PlotSpec'))
+| ValueRange :
+    Check.That (t, 'no ValueRange escapes', FALSE) ;
+    Io.Halt (Check.Done (t, 'PlotSpec'))
+END PlotSpecTest.

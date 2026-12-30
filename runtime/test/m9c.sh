@@ -95,6 +95,34 @@ out=$("$LINK/httpping" 2>/dev/null)
   echo "FAIL: httpping printed '$out'"; exit 1; }
 echo "m9c: a plain-http request program links flagless (tlsshim + OpenSSL supplied)"
 
+# --cflag ADDS TO THE SUPPLIED LINE (2026-12-30, M9 Studio's request:
+# `-- -O2' took the whole line over and m9rt.h was not found).  The
+# words come after m9c's own, so an -O3 wins over the supplied -O2, and
+# --make passes them on to each module it rebuilds.  A word that cc
+# refuses shows the words reach cc.  With --, --check or --run, and
+# without a value, it is refused by name.
+CF=$(mktemp -d "${TMPDIR:-/tmp}/m9gate.XXXXXX")
+cp runfix/RunHelper.m9 runfix/RunEcho.m9 "$CF/"
+( cd "$CF" && M9LIBRARY="$SRC" M9RUNTIME="$RT" "$M9C" --make -v -c --cflag -O3 --cflag -DM9CFLAG=7 RunEcho.m9 2>"$CF/v.txt" ) || {
+  echo "FAIL: --make -c --cflag did not build"; tail -8 "$CF/v.txt"; exit 1; }
+grep -q -- ' -O2 .* -O3 -DM9CFLAG=7 RunEcho.c' "$CF/v.txt" || {
+  echo "FAIL: --cflag words are not after the supplied flags"; cat "$CF/v.txt"; exit 1; }
+grep -q -- '--cflag -O3 --cflag -DM9CFLAG=7 ./RunHelper.m9' "$CF/v.txt" || {
+  echo "FAIL: --make did not pass --cflag on to the dependency"; cat "$CF/v.txt"; exit 1; }
+if ( cd "$CF" && M9LIBRARY="$SRC" M9RUNTIME="$RT" "$M9C" -c --cflag -include --cflag m9nosuch.h RunEcho.m9 >"$CF/bad.txt" 2>&1 ); then
+  echo "FAIL: a --cflag the C compiler refuses did not fail the build"; exit 1
+fi
+grep -q 'm9nosuch.h' "$CF/bad.txt" || { echo "FAIL: the refused --cflag did not reach cc"; cat "$CF/bad.txt"; exit 1; }
+for bad in "-c --cflag -O3 RunEcho.m9 -- -O2" "--check --cflag -O3 RunEcho.m9" "--cflag -O3 --run RunEcho.m9" "-c RunEcho.m9 --cflag"; do
+  # shellcheck disable=SC2086
+  if ( cd "$CF" && M9LIBRARY="$SRC" M9RUNTIME="$RT" "$M9C" $bad >"$CF/r.txt" 2>&1 ); then
+    echo "FAIL: m9c $bad was accepted"; exit 1
+  fi
+  grep -q -e '--cflag' -e '--run builds' "$CF/r.txt" || { echo "FAIL: m9c $bad was not refused by name"; cat "$CF/r.txt"; exit 1; }
+done
+rm -rf "$CF"
+echo "m9c: --cflag adds after the supplied flags, passes through --make, and is refused where it means nothing"
+
 # A FOR "C" UNIT REACHED ONLY THROUGH ANOTHER MODULE'S IMPLEMENTATION
 # (2026-10-10).  Its LINK words go on the line only when the libraries
 # they name are on this machine.  linkfar/FarLib binds m9nosuchlib,

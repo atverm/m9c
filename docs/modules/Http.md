@@ -337,6 +337,11 @@ _(undocumented)_
 
 ### TlsConnectMs (host: C.ConstPtr ; port: C.Int ; ms: C.SSizeT) : C.Int [REENTRANT]
 
+TlsConnectMs answers -2 when ms ran out and -3 when the server's
+certificate was refused; TlsRefusal then says why.
+
+### TlsRefusal (buf: C.MutPtr ; cap: C.SizeT) : C.SizeT [REENTRANT]
+
 _(undocumented)_
 
 ### TlsReadTo (h: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT [REENTRANT]

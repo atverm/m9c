@@ -1,0 +1,8 @@
+{
+  "Title": {"Text": "A window given"},
+  "BottomAxis": {"DateTime": true, "Increment": "P1M", "Labels": {"Format": "mm/yy"}},
+  "LeftAxis": {"Automatic": false, "Minimum": 0.25, "Maximum": 3.75, "Increment": 0.5, "Labels": {"Format": ".2"}},
+  "Series": [
+    {"Name": "flux", "Data": {"X": ["2025-01-03T00:00:00Z", "2025-02-14T12:00:00Z", "2025-04-01T00:00:00Z", "2025-05-20T06:00:00Z", "2025-07-09T00:00:00Z"], "Y": [1.0, 2.5, 0.75, 3.25, 2.0]}}
+  ]
+}

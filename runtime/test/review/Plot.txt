@@ -1,12 +1,12 @@
-REVIEW Plot -- 82 procedures with a body, 35 of them functions; 20 headings in a DEFINITION
+REVIEW Plot -- 156 procedures with a body, 80 of them functions; 28 headings in a DEFINITION
 
 PROVED BY THE CHECKER -- examined, and nothing refused
-  functions answering on every path              35
-  assignments                                   540
-  arguments                                    2078
-  RETURN values                                  74
-  operands of a comparison or an operator       979
-  CASE labels                                    23
+  functions answering on every path              80
+  assignments                                   953
+  arguments                                    3632
+  RETURN values                                 160
+  operands of a comparison or an operator      1466
+  CASE labels                                    37
   THREAD arguments                                0
   CASE over variants, proved total                1
 
@@ -14,13 +14,13 @@ CAN TRAP AT RUN TIME -- a byte cut a character can straddle
   text compared through a byte cut                0
 
 STYLE -- docs/style.md; slow to review, read each
-  IF chains testing one value (a CASE)            5   Esc, EscC, Legend, XAxis, XAxis
+  IF chains testing one value (a CASE)            5   Esc, EscC, LegendItem, XStep, XStep
   ORs testing one value (a label list)            0
-  procedures over 60 lines                        7   Render, RenderHeat, RenderTaylor, Legend, XAxis, Chart, +1 more
+  procedures over 60 lines                        8   Render, RenderHeat, RenderTaylorWith, Outline, Legend, XStep, +2 more
 
 DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   module pools                                    2   textPool, dotPool
-  local pools                                     6   CmapHex.scratch, Render.pool, RenderHeat.pool, RenderTaylor.pool, Chart.pool, Panels.pool
+  local pools                                     6   CmapHex.scratch, Render.pool, RenderHeat.pool, RenderTaylorWith.pool, Drawn.pool, Panels.pool
   pool parameters                                 0
   KEPT parameters                                 0
   HEAP named                                      0
@@ -31,7 +31,7 @@ DECIDED BY A PERSON -- a lifetime or an owner somebody chose; read each
   TASK                                            0
   INRANGE claims                                  0
   [SHARABLE] records                              0
-  module variables                               37   heatLo, heatHi, heatFixed, zAt, zOff, zN, +31 more
+  module variables                               51   heatLo, heatHi, heatFixed, zAt, zOff, zN, +45 more
 
 TRUSTED -- outside what the checker can see
   UNSAFE units                                    2   cfmt, Plot
@@ -43,10 +43,10 @@ TRUSTED -- outside what the checker can see
     of them filling a descriptor ([FRESH])        0
 
 COUNTED -- how much there was to check
-  CASE statements                                 5
+  CASE statements                                 9
   RAISE statements                               13
   handlers                                        0
-  NEW in the frame                                1
+  NEW in the frame                                2
   NEW in a named pool                             2
   calls of a STR form with a UTF twin             0
   STR subscripts, writes and LEN                  0

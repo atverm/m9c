@@ -157,8 +157,9 @@ handshake.  The connection and the handshake each end within ms
 handshake).  The server's certificate
 must chain to a trusted root (the system's, or $SSL_CERT_FILE)
 and name host.  The connection's reads and writes then go through
-TLS.  Error says the connection failed, the time ran out, or the
-server was not verified.
+TLS.  Error says the connection failed, the time ran out, the
+certificate was refused (with OpenSSL's reason), or the server
+does not speak TLS.
 
 ### IsTls (RO c: Conn) : BOOL
 
@@ -229,8 +230,13 @@ TlsAccept answers the handle, or -1 with fd still the caller's.
 ### TlsWrapMs (fd: C.Int ; host: C.ConstPtr ; ms: C.SSizeT) : C.Int [REENTRANT]
 
 TlsWrapMs runs the client's handshake on fd within ms and answers
-the handle, -2 when ms ran out, or -1; on both fd is still the
-caller's.
+the handle, -2 when ms ran out, -3 when the server's certificate
+was refused, or -1; on all three fd is still the caller's.
+
+### TlsRefusal (buf: C.MutPtr ; cap: C.SizeT) : C.SizeT [REENTRANT]
+
+TlsRefusal copies why the last certificate on this thread was
+refused and answers how many octets it copied.
 
 ### TlsReadTo (h: C.Int ; buf: C.MutPtr ; n: C.SizeT) : C.SSizeT [REENTRANT]
 

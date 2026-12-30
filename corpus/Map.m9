@@ -59,8 +59,16 @@ TYPE
 
   Scale = RECORD
     log : BOOL ;                 (* base 10; values <= 0 are left out *)
-    low, high : F64 ;            (* percentiles of the values present *)
+    low, high : F64 ;            (* percentiles of the values present;
+                                    with fixed, the ends themselves *)
     alpha : F64 ;                (* the colour grid's opacity, 0 .. 1 *)
+    (* Since 0.34.0, for M9 Studio's heat maps; the zero of each draws
+       as before. *)
+    fixed : BOOL ;               (* low and high are the ends, not
+                                    percentiles *)
+    symmetric : BOOL ;           (* the ends are -m and m, m the larger
+                                    of the two ends' magnitudes *)
+    cmap : Plot.Cmap ;           (* the palette; the zero is Viridis *)
   END ;
 
   Spec = RECORD
@@ -103,9 +111,13 @@ PROCEDURE Range (RO scale: Scale ; RO values: GRID 2 OF F64 ;
   RAISES ValueRange, Faults.BadArg ;
   (* Range answers the colour scale's ends: the low and the high
      percentile of the values PRESENT (finite, and positive when the
-     scale is logarithmic) by numpy's linear rule.  It answers FALSE,
-     and nothing to draw, when none is.  A BadArg names a percentile
-     outside 0 .. 100. *)
+     scale is logarithmic) by numpy's linear rule, or with fixed low
+     and high themselves.  With symmetric the ends are then -m and m,
+     m the larger of their magnitudes.  It answers FALSE, and nothing
+     to draw, when no value is present.  A BadArg names a percentile
+     outside 0 .. 100, fixed ends that are not finite or not low <
+     high, fixed ends not above 0 on a logarithmic scale, and a scale
+     both symmetric and logarithmic. *)
 
 PROCEDURE Render (RO spec: Spec ; RO lons: SLICE OF F64 ;
                   RO lats: SLICE OF F64 ; RO values: GRID 2 OF F64 ;
@@ -2396,7 +2408,7 @@ PROCEDURE Range (RO scale: Scale ; RO values: GRID 2 OF F64 ;
 VAR
   present : SLICE OF F64 ;
   r, c, n : I64 ;
-  v : F64 ;
+  v, m : F64 ;
 BEGIN
   present := NEW (F64, LEN (values, 0) * LEN (values, 1)) ;
   n := 0 ;
@@ -2409,9 +2421,31 @@ BEGIN
       END
     END
   END ;
+  IF scale.symmetric AND scale.log THEN
+    RAISE Faults.BadArg ('Map: a scale cannot be both symmetric and logarithmic')
+  END ;
+  IF scale.fixed THEN
+    IF NOT Finite (scale.low) OR NOT Finite (scale.high) OR NOT (scale.low < scale.high) THEN
+      RAISE Faults.BadArg ('Map: fixed ends must be finite, the low below the high')
+    END ;
+    IF scale.log AND NOT (scale.low > 0.0) THEN
+      RAISE Faults.BadArg ('Map: the fixed ends of a logarithmic scale must be above 0')
+    END
+  END ;
   IF n = 0 THEN RETURN FALSE END ;
-  lo := Stats.Percentile (SLICE (present, 0, n), scale.low) ;
-  hi := Stats.Percentile (SLICE (present, 0, n), scale.high) ;
+  IF scale.fixed THEN
+    lo := scale.low ;
+    hi := scale.high
+  ELSE
+    lo := Stats.Percentile (SLICE (present, 0, n), scale.low) ;
+    hi := Stats.Percentile (SLICE (present, 0, n), scale.high)
+  END ;
+  IF scale.symmetric THEN
+    m := Math.Fabs (lo) ;
+    IF Math.Fabs (hi) > m THEN m := Math.Fabs (hi) END ;
+    lo := -m ;
+    hi := m
+  END ;
   RETURN TRUE
 EXCEPT
 | Stats.TooFew (got, want) : RETURN FALSE
@@ -2636,7 +2670,7 @@ BEGIN
   IF heat OR Text.BLen (spec.credit) > 0 THEN g.bottom := 26.0 ELSE g.bottom := 0.0 END ;
   fills := NEW (STR, Levels) ;
   FOR k := 0 TO Levels - 1 DO
-    fills[k] := Plot.CmapHex (Plot.Cmap.Viridis, F64 (k) / F64 (Levels - 1))
+    fills[k] := Plot.CmapHex (spec.scale.cmap, F64 (k) / F64 (Levels - 1))
   END ;
 
   d := DynStr.New (pool) ;

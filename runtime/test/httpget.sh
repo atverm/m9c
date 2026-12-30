@@ -452,7 +452,7 @@ between "the second after it" 900 1800 "$(sed -n 3p "$OUT/sse.slow" | cut -d' ' 
 # LP+1 a listener whose backlog is full, so a connect there waits.
 LP=$((B+2))
 python3 "$OUT/httpfix.py" limits $LP & LIMPID=$!
-trap 'kill $FIXPID $LIMPID 2>/dev/null' EXIT INT TERM
+trap 'kill $FIXPID $LIMPID 2>/dev/null || :' EXIT INT TERM
 i=0
 until python3 -c "import socket; socket.create_connection(('127.0.0.1', $LP), 0.2).close()" 2>/dev/null; do
   i=$((i + 1)); [ $i -lt 100 ] || { echo "FAIL: the limits fixture never listened"; exit 1; }
@@ -520,6 +520,42 @@ for D in "httpget limit" httptask; do
      "$(while read -r ln; do outof "$ln"; done < "$OUT/kept" | tr '\n' '|' | sed 's/|$//')"
   between "$W: and the stall took one limit, not two" 250 550 "$(msof "$(sed -n 2p "$OUT/kept")")"
 done
+
+# ---- a refused certificate says so (0.34.0) ----
+# A TLS server whose certificate nobody trusts: SSL_CERT_FILE names a
+# file of no certificate.  Until 0.34.0 the refusal read "connect
+# failed", like a server that is down.
+if command -v openssl >/dev/null 2>&1; then
+  CP=$((B+4))
+  openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost \
+    -keyout "$OUT/tlskey.pem" -out "$OUT/tlscert.pem" >/dev/null 2>&1
+  python3 - "$CP" "$OUT/tlscert.pem" "$OUT/tlskey.pem" <<'PY' & TLSPID=$!
+import socket, ssl, sys
+ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+ctx.load_cert_chain(sys.argv[2], sys.argv[3])
+ls = socket.create_server(("127.0.0.1", int(sys.argv[1])))
+for _ in range(2):
+    c, _a = ls.accept()
+    try:
+        ctx.wrap_socket(c, server_side=True).close()
+    except (ssl.SSLError, OSError):
+        c.close()
+PY
+  trap 'kill $FIXPID $LIMPID $TLSPID 2>/dev/null || :' EXIT INT TERM
+  i=0
+  until python3 -c "import socket; socket.create_connection(('127.0.0.1', $CP), 0.2).close()" 2>/dev/null; do
+    i=$((i + 1)); [ $i -lt 100 ] || { echo "FAIL: the TLS fixture never listened"; exit 1; }
+  done
+  r=$(SSL_CERT_FILE=/dev/null SSL_CERT_DIR=/dev/null "$OUT/httpget" limit 0 0 "https://localhost:$CP/x" 2>&1 || :)
+  case "$(outof "$r")" in
+    "transport: certificate refused: localhost: "*certificate*) got=refused ;;
+    *) got="$(outof "$r")" ;;
+  esac
+  ck "a certificate not trusted is refused by name, with OpenSSL's reason" refused "$got"
+  kill $TLSPID 2>/dev/null || :; wait $TLSPID 2>/dev/null || :
+else
+  echo "  SKIP the refused certificate (no openssl command)"
+fi
 
 if [ "${M9HTTP_LIVE:-0}" = "1" ]; then
   D=$("$OUT/httpget" text 'https://doi.org/10.18160/JZ2X-GZGU' 'application/ld+json' | head -1)

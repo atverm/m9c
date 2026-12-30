@@ -63,8 +63,14 @@ _(undocumented)_
 _(undocumented)_
 
 - `log : BOOL` -- base 10; values <= 0 are left out
-- `low, high : F64` -- percentiles of the values present
+- `low, high : F64` -- percentiles of the values present;
+  with fixed, the ends themselves
 - `alpha : F64` -- the colour grid's opacity, 0 .. 1
+- `fixed : BOOL` -- low and high are the ends, not
+  percentiles
+- `symmetric : BOOL` -- the ends are -m and m, m the larger
+  of the two ends' magnitudes
+- `cmap : Plot.Cmap` -- the palette; the zero is Viridis
 
 ### TYPE Spec
 
@@ -116,9 +122,13 @@ opacity 0.65, no backdrop, no title, Natural Earth credited.
 
 Range answers the colour scale's ends: the low and the high
 percentile of the values PRESENT (finite, and positive when the
-scale is logarithmic) by numpy's linear rule.  It answers FALSE,
-and nothing to draw, when none is.  A BadArg names a percentile
-outside 0 .. 100.
+scale is logarithmic) by numpy's linear rule, or with fixed low
+and high themselves.  With symmetric the ends are then -m and m,
+m the larger of their magnitudes.  It answers FALSE, and nothing
+to draw, when no value is present.  A BadArg names a percentile
+outside 0 .. 100, fixed ends that are not finite or not low <
+high, fixed ends not above 0 on a logarithmic scale, and a scale
+both symmetric and logarithmic.
 
 ### Render (RO spec: Spec ; RO lons: SLICE OF F64 ; RO lats: SLICE OF F64 ; RO values: GRID 2 OF F64 ; RO markers: SLICE OF Marker) : STR RAISES ValueRange, Faults.BadArg, Faults.SizeError
 

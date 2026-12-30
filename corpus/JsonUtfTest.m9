@@ -136,14 +136,15 @@ END BuildAndRead ;
    position and Add at the end cost one step each.  An array that was parsed, one
    built by Add, one parsed and then added to, and a clone must each
    answer every element in its place.  The cost is held by a ratio,
-   as SparqlTest's is: four times the elements cost less than eight
-   times the time, where the list alone cost sixteen. *)
+   as SparqlTest's is: sixteen times the elements cost less than
+   64 times the time, where the list alone cost 256. *)
 PROCEDURE Indexed () =
 VAR
   scratch : POOL ;
   root, c, v : PTR JsonUtf.Node IN scratch ;
   i, bad : I64 ;
-  small, large : F64 ;
+  small, large, s : F64 ;
+  k : I64 ;
 BEGIN
   root := JsonUtf.ParseIn (scratch, '[0,1,2,3,4,5,6,7,8,9]') ;
   bad := 0 ;
@@ -172,11 +173,24 @@ BEGIN
   END ;
   Check.EqI64 (t, 'a clone that is added to answers each element too', bad, 0) ;
   Check.EqI64 (t, 'and the array it came from is as it was', JsonUtf.Count (root), 41) ;
-  small := BuildAndRead (20000) ;
+  (* Take the fastest of three rounds for each size.  A round times
+     both sizes, so a stall must hit all three rounds of one size.
+     The sizes are 16 times apart: linear work costs 16 times,
+     quadratic 256, and the limit of 64 leaves room for a loaded
+     machine.  The Mac round slowed every large run 2.5 times and
+     no small one (2026-12-30), where sizes 4 times apart and a
+     limit of 8 failed. *)
+  small := BuildAndRead (5000) ;
   large := BuildAndRead (80000) ;
-  Check.That (t, '80,000 elements built and read cost less than 8 times 20,000 (' +
+  FOR k := 2 TO 3 DO
+    s := BuildAndRead (5000) ;
+    IF s < small THEN small := s END ;
+    s := BuildAndRead (80000) ;
+    IF s < large THEN large := s END
+  END ;
+  Check.That (t, '80,000 elements built and read cost less than 64 times 5,000 (' +
               Fmt.Fixed (small, 3) + ' s and ' + Fmt.Fixed (large, 3) + ' s)',
-              large < 8.0 * small + 0.1)
+              large < 64.0 * small + 0.1)
 EXCEPT
 | JsonUtf.ParseError (m, l, k) : Check.That (t, 'Indexed: parse refused', FALSE)
 | JsonUtf.TypeMismatch (m) : Check.That (t, 'Indexed: mismatch', FALSE)

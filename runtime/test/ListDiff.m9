@@ -164,7 +164,7 @@ CONST
                'M9c', 'Review', 'Check', 'Arrays', 'Numeric', 'Png', 'NbCells',
                'NbShow', 'ExportDef', 'ExportUse', 'Pg', 'Sparql', 'Rdf', 'Regex', 'Xml', 'Hash', 'Smtp', 'Tcp', 'Rsa', 'Map',
                'Parquet', 'Seq', 'JsonUtf', 'Chars', 'DynUtf', 'Chan', 'Jobs', 'Sup', 'M9f', 'ExplainTab', 'Explain', 'Llm',
-               'Geom', 'GeoJson', 'Proj', 'Tiff', 'Core', 'Jpg', 'Sqlite'] ;
+               'Geom', 'GeoJson', 'Proj', 'Tiff', 'Core', 'Jpg', 'Sqlite', 'PlotSpec'] ;
   NoBatteryWhy = ['lexdiff, comdiff and the token-count golden',
                   'parsediff (every node kind printed back)',
                   'parsediff and the parse probes',
@@ -211,7 +211,8 @@ CONST
                   'm9test (TiffTest, against files rasterio 1.5.2 wrote and its dataset.sample)',
                   'coregold (the core of fixture programs, as recorded)',
                   'jpg.sh (Pillow decodes the same files, byte for byte)',
-                  "sqlite.sh (Python's sqlite3 writes and reads the same database)"] ;
+                  "sqlite.sh (Python's sqlite3 writes and reads the same database)",
+                  "m9test (PlotSpecTest, held to the paths M9 Studio's Figure reads)"] ;
   GendiffFixtures = ['LibmGate', 'KindUse', 'EnumUse', 'Palette'] ;
 
 TYPE

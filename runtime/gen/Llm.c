@@ -47,6 +47,7 @@ extern int tcp_rcvtimeo (int, int64_t);
 extern int64_t tcp_write (int, const void *, size_t);
 extern int tcp_close (int);
 extern int tls_connect_ms (const void *, int, int64_t);
+extern size_t tls_refusal (void *, size_t);
 extern int64_t tls_read_to (int, void *, size_t);
 extern int tls_rcvtimeo (int, int64_t);
 extern int64_t tls_write (int, const void *, size_t);

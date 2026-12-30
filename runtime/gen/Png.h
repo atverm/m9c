@@ -23,6 +23,9 @@ extern const m9_exc Png_Error;
 #define Png_MaxContours INT64_C(65536)
 #define Png_MaxAttrs INT64_C(48)
 #define Png_MaxGroups INT64_C(64)
+#define Png_Tan11 (0.19438030913771848)
+#define Png_ItalicShift (31.0)
+#define Png_BoldItalicShift (35.0)
 
 #ifndef M9SL_m9_arr_48_m9_sl_UTF8
 #define M9SL_m9_arr_48_m9_sl_UTF8
@@ -32,13 +35,17 @@ typedef struct { m9_sl_UTF8 v[48]; } m9_arr_48_m9_sl_UTF8;
 #define M9SL_m9_arr_224_int64_t
 typedef struct { int64_t v[224]; } m9_arr_224_int64_t;
 #endif
-#ifndef M9SL_m9_arr_89_int64_t
-#define M9SL_m9_arr_89_int64_t
-typedef struct { int64_t v[89]; } m9_arr_89_int64_t;
+#ifndef M9SL_m9_arr_99_int64_t
+#define M9SL_m9_arr_99_int64_t
+typedef struct { int64_t v[99]; } m9_arr_99_int64_t;
 #endif
-#ifndef M9SL_m9_arr_23664_int64_t
-#define M9SL_m9_arr_23664_int64_t
-typedef struct { int64_t v[23664]; } m9_arr_23664_int64_t;
+#ifndef M9SL_m9_arr_47634_int64_t
+#define M9SL_m9_arr_47634_int64_t
+typedef struct { int64_t v[47634]; } m9_arr_47634_int64_t;
+#endif
+#ifndef M9SL_m9_arr_2_m9_sl_UTF8
+#define M9SL_m9_arr_2_m9_sl_UTF8
+typedef struct { m9_sl_UTF8 v[2]; } m9_arr_2_m9_sl_UTF8;
 #endif
 #ifndef M9SL_m9_arr_30_m9_sl_UTF8
 #define M9SL_m9_arr_30_m9_sl_UTF8
@@ -55,6 +62,10 @@ typedef struct { m9_sl_UTF8 v[8]; } m9_arr_8_m9_sl_UTF8;
 #ifndef M9SL_m9_arr_32_double
 #define M9SL_m9_arr_32_double
 typedef struct { double v[32]; } m9_arr_32_double;
+#endif
+#ifndef M9SL_m9_sl_m9_sl_UTF8
+#define M9SL_m9_sl_m9_sl_UTF8
+typedef struct { m9_sl_UTF8 *p; int64_t len; } m9_sl_m9_sl_UTF8;
 #endif
 
 m9_sl_BYTE Png_Encode (m9_pool *pool, m9_sl_BYTE rgb, int64_t width, int64_t height, double dpi, m9_state *err);

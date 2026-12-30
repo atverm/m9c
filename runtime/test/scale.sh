@@ -27,7 +27,10 @@ cd "$(dirname "$0")"
 . ./lib/gen.sh
 . ./lib/freshm9c.sh   # M9C: built from runtime/gen, or the caller's $M9C
 LIB=$(cd ../../corpus && pwd)
-RATIO=${M9_SCALE_RATIO:-6}
+# The limit is 5 (2026-12-30): at 6, the locals shape passed on the
+# idle Mac at 5.7 to 5.9 while CiFieldReset made it quadratic, and
+# went red only on a loaded CI runner.  Linear shapes give 3.2 to 4.4.
+RATIO=${M9_SCALE_RATIO:-5}
 W=$(mktemp -d)
 trap 'rm -r "$W"' EXIT
 
@@ -103,19 +106,28 @@ shape () {   # SHAPE N -> a program on stdout
   esac
 }
 
-# ms answers the milliseconds of one --check, the best of three (page
-# cache, the first run's library reads).
-ms () {
-  best=
+# once answers the milliseconds of one --check.
+once () {
+  t0=$(perl -MTime::HiRes=time -e 'printf "%d", time * 1000')
+  M9LIBRARY="$LIB" "$M9C" --check "$1" > "$W/out" 2>&1 ||
+    { echo "scale: --check refused $(basename "$1"):"; head -3 "$W/out"; exit 1; }
+  t1=$(perl -MTime::HiRes=time -e 'printf "%d", time * 1000')
+  echo $((t1 - t0))
+}
+
+# pair sets a and b to the best of three runs of a.m9 and b.m9 (page
+# cache, the first run's library reads).  The runs alternate, a b a b
+# a b, so a load that comes and goes falls on both sizes: run three
+# of a and then three of b, and a busy CI runner gave locals a ratio
+# of 6.3 where the other shapes gave 2.5 to 4.3 (2026-12-29).
+pair () {
+  a=; b=
   for r in 1 2 3; do
-    t0=$(perl -MTime::HiRes=time -e 'printf "%d", time * 1000')
-    M9LIBRARY="$LIB" "$M9C" --check "$1" > "$W/out" 2>&1 ||
-      { echo "scale: --check refused $(basename "$1"):"; head -3 "$W/out"; exit 1; }
-    t1=$(perl -MTime::HiRes=time -e 'printf "%d", time * 1000')
-    t=$((t1 - t0))
-    if [ -z "$best" ] || [ "$t" -lt "$best" ]; then best=$t; fi
+    t=$(once "$W/a.m9") || { echo "$t"; exit 1; }
+    if [ -z "$a" ] || [ "$t" -lt "$a" ]; then a=$t; fi
+    t=$(once "$W/b.m9") || { echo "$t"; exit 1; }
+    if [ -z "$b" ] || [ "$t" -lt "$b" ]; then b=$t; fi
   done
-  echo "$best"
 }
 
 fail=0
@@ -123,8 +135,7 @@ for spec in "locals 5000" "procs 2500" "consts 5000" "types 2500" "vars 5000" "f
   set -- $spec
   shape "$1" "$2" > "$W/a.m9"
   shape "$1" $(( $2 * 4 )) > "$W/b.m9"
-  a=$(ms "$W/a.m9")
-  b=$(ms "$W/b.m9")
+  pair
   [ "$a" -gt 0 ] || a=1
   # Keep the ratio in tenths, so the shell's integers say 4.3 as 43.
   r=$(( b * 10 / a ))

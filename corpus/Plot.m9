@@ -19,8 +19,12 @@ IMPORT Mat ;
 
 TYPE
   Cmap = CASE RECORD
-  | Viridis | Coolwarm
+  | Viridis | Coolwarm | Cividis | Turbo | Thermal | RdBuR
   END ;
+  (* Each is matplotlib's colour map of that name, 256 colours:
+     viridis, coolwarm, cividis, turbo, RdBu_r (blue for low, red for
+     high), and cmocean's thermal.  The tables are matplotlib's,
+     written by tools/cmapgold.py. *)
 
 PROCEDURE ClearFigure () ;
   (* ClearFigure discards every series added so far and starts an
@@ -41,6 +45,27 @@ PROCEDURE AddLine (RO xs: SLICE OF F64 ;
      colorIdx 0..3 = matplotlib C0..C3, and NaN values lift the pen,
      as mpl does.  AddLine copies the points and the label, so the
      caller's storage may die before Render.                         *)
+
+PROCEDURE AddPoints (RO xs: SLICE OF F64 ;
+                     RO ys: SLICE OF F64 ;
+                     colorIdx: I64 ;
+                     RO label: STR) ;
+  (* AddPoints adds a series of points, a scatter: up to 4 series, up
+     to 8192 points each, colorIdx 0..3 = matplotlib C0..C3.  A NaN
+     point is left out.  The points lie over the bars and SetDots'
+     layer and under the lines, so a fitted line stays on top; the
+     legend names them after the lines with their marker.  AddPoints
+     copies the points and the label (0.34.0). *)
+
+PROCEDURE SetPointsColor (series: I64 ; RO hex: STR) ;
+  (* SetPointsColor overrides one point series' palette colour, as
+     SetLineColor does a line's; '' restores it. *)
+
+PROCEDURE SetPointsStyle (series: I64 ; RO shape: STR ; r: F64) ;
+  (* SetPointsStyle sets one point series' marker: the shapes of
+     Chart's Trace.shape ('rectangle', 'triangle', 'diamond', 'cross',
+     'diagcross', anything else the circle), and r its half width in
+     pixels, 0 for 3. *)
 
 PROCEDURE SetDots (RO xs: SLICE OF F64 ; RO ys: SLICE OF F64) ;
   (* SetDots sets one scatter layer, drawn UNDER the lines: every
@@ -121,14 +146,11 @@ PROCEDURE SetBarColor (series: I64 ; RO hex: STR) ;
 PROCEDURE CmapHex (cmap: Cmap ; t: F64) : STR RAISES ValueRange ;
   (* CmapHex answers the colour at t in 0 .. 1 of a colour map, as
      '#rrggbb'.  That is what RenderHeat fills a cell with, for a
-     figure drawn elsewhere (Map's colour grid, 2026-10-08); t is
-     clamped to 0 .. 1. *)
-  (* Viridis and Coolwarm are the colour maps as PROCEDURES, written
-     when a payload-less variant constructor from ANOTHER module
-     type-checked and the generator refused it (met by RenderHeat's
-     first caller outside this file).  Since 2026-09-15
-     `Plot.Cmap.Viridis` works from anywhere.  These two are DEPRECATED
-     since 0.27.0 (report par 3.9) and go in the release after it. *)
+     figure drawn elsewhere (Map's colour grid, 2026-10-08).  It is
+     matplotlib's answer: entry floor (t * 256) of the 256, the last
+     for t = 1, the first below 0 and the last above 1.  A NaN raises
+     ValueRange.  Until 0.34.0 it drew a line between five of the
+     colours, up to 14/255 off matplotlib between them. *)
 
 PROCEDURE SetLineColor (series: I64 ; RO hex: STR) ;
   (* SetLineColor is the line twin of SetBarColor: it overrides one
@@ -271,6 +293,38 @@ CONST
   ChartSlots = 6 ;             (* station slots s1 .. s6 *)
 
 TYPE
+  Font = RECORD
+    size  : F64 ;              (* pixels; 0 is the role's own size *)
+    color : STR ;              (* '#rrggbb'; '' is the role's own
+                                  colour *)
+    bold, italic : BOOL ;      (* since 0.34.0: font-weight bold and
+                                  font-style italic.  A chart's title
+                                  is semibold (600) whatever bold says *)
+  END ;
+
+  (* Fonts is the text of a figure Render or RenderTaylorWith draws,
+     since 0.34.0.  A zero field is the figure's own look. *)
+  Fonts = RECORD
+    title : Font ;             (* the title *)
+    xlabel, ylabel : Font ;    (* the two axis titles; on a Taylor
+                                  diagram "Correlation" and the
+                                  deviations' title *)
+    xtick, ytick : Font ;      (* the numbers on the two axes; on a
+                                  Taylor diagram xtick also writes the
+                                  correlations around the arc *)
+    legend : Font ;            (* the legend; on a Taylor diagram the
+                                  cases and the variables' list *)
+  END ;
+
+  (* Errors is a series' error bars, since 0.34.0: for each value a bar
+     from lo to hi with a cap at each end. *)
+  Errors = RECORD
+    lo, hi : SLICE OF F64 ;    (* as many as the values, else none is
+                                  drawn; NaN at a value without a bar *)
+    color : STR ;              (* '#rrggbb'; '' is the ink *)
+    width : F64 ;              (* pixels; 0 is 1 *)
+  END ;
+
   Trace = RECORD
     label : STR ;              (* the legend's text *)
     short : STR ;              (* the label at the line's end; empty
@@ -280,7 +334,124 @@ TYPE
                                   NaN lifts the pen *)
     width : F64 ;              (* pixels; 0 draws the markers alone *)
     dash  : STR ;              (* an SVG dash pattern, empty = solid *)
-    marks : BOOL ;             (* a marker on every point *)
+    marks : BOOL ;             (* a marker on every point, while
+                                  no more than 40 are in the window *)
+
+    (* Since 0.34.0, for M9 Studio's chart editor.  The zero of each
+       field draws as before. *)
+    color : STR ;              (* '#rrggbb': the line and its markers
+                                  in this colour, the key staying on
+                                  the class; '' is the key's colour *)
+    every : BOOL ;             (* with marks: a marker on every point
+                                  however many are in the window *)
+    shape : STR ;              (* the marker: 'rectangle', 'triangle',
+                                  'diamond', 'cross' or 'diagcross';
+                                  anything else is the circle *)
+    markR : F64 ;              (* the marker's half width, pixels;
+                                  0 is 2.8 *)
+    markFill : STR ;           (* '#rrggbb'; '' is the line's colour *)
+    markPen : STR ;            (* the marker's outline, '#rrggbb';
+                                  '' is the surface (a cross: its
+                                  fill) *)
+    markPenWidth : F64 ;       (* pixels; 0 is 1.5 *)
+    markLegend : BOOL ;        (* a drawn line's legend key carries
+                                  its marker too, at most 6 pixels
+                                  across the half width *)
+    right : BOOL ;             (* drawn against the right value axis *)
+    top : BOOL ;               (* drawn against the top time axis *)
+    vaxis : I64 ;              (* the value axis: 0 the left (or the
+                                  right, when right), 1 the right, 2
+                                  the outer left, 3 the outer right *)
+    err : Errors ;             (* its error bars, over it; their ends
+                                  widen its value axis *)
+    stairs : BOOL ;            (* drawn in stairs: level from each
+                                  point to the next one's time, then
+                                  up or down to its value *)
+    bar : BOOL ;               (* drawn as bars from 0 to each value,
+                                  under the lines.  The bar series
+                                  share a slot, the narrowest step
+                                  between two times of any of them,
+                                  side by side in 0.8 of it; a value
+                                  axis with bars on it reaches 0 and
+                                  is padded at its other ends only.
+                                  Its key is a square *)
+  END ;
+
+  (* AxisLook is one axis' look, since 0.34.0, for M9 Studio's chart
+     editor.  The zero of each field draws as before. *)
+  AxisLook = RECORD
+    hidden : BOOL ;            (* no gridlines, ticks or labels *)
+    step : F64 ;               (* the value axis: the step between
+                                  labels, at most 64 of them; 0
+                                  chooses it *)
+    increment : STR ;          (* the time axis: one unit with a
+                                  count, 'P1Y', 'P3M', 'P7D', 'PT6H',
+                                  'PT30M', 'PT10S'.  '' chooses it, as
+                                  does a text IncrementOk refuses *)
+    count : I64 ;              (* with no step or increment: about
+                                  this many labels; 0 is 6 on the
+                                  value axis and as many as fit on
+                                  the time axis *)
+    ticks : STR ;              (* the tick marks: 'none', 'outside',
+                                  'inside' or 'cross'; '' or other
+                                  text is outside on the time axis and
+                                  none on the value axis *)
+    tickLen : F64 ;            (* pixels; 0 is 5 *)
+    noLabels : BOOL ;          (* gridlines and ticks, no labels *)
+    format : STR ;             (* the time axis: TimeLabel's tokens.
+                                  The value axis: '0', '0.0', '0.00'
+                                  ..., as many decimals as zeros after
+                                  the point.  '' is as before, and so is
+                                  a value format of other text *)
+    angle : F64 ;              (* the labels turned by this many
+                                  degrees, counterclockwise *)
+    font : Font ;              (* the labels; a zero field is
+                                  tickFont's *)
+    noGrid : BOOL ;            (* no gridlines *)
+    gridColor : STR ;          (* '#rrggbb'; '' is the grid colour *)
+    gridWidth : F64 ;          (* pixels; 0 is 1 *)
+    gridDash : STR ;           (* an SVG dash pattern, '' solid *)
+    minor : I64 ;              (* minor ticks between two labels; on
+                                  the time axis only between two *)
+    minorGrid : BOOL ;         (* a gridline at each minor tick *)
+    color : STR ;              (* '#rrggbb': the axis' labels, ticks,
+                                  title and line in it; '' is Plot's *)
+    log : BOOL ;               (* the value axis in powers of ten.
+                                  A value at or below 0 is not drawn,
+                                  as NaN is not; step and count are
+                                  not read; minor marks the 2 to 9 of
+                                  each decade that have no label *)
+  END ;
+
+  (* Edge is a band depth's two edges drawn as lines, since 0.34.0. *)
+  Edge = RECORD
+    shown : BOOL ;             (* the edges are drawn *)
+    color : STR ;              (* '#rrggbb'; '' is the band's *)
+    width : F64 ;              (* pixels; 0 is 1 *)
+    dash : STR ;               (* an SVG dash pattern, '' solid *)
+  END ;
+
+  (* AxisChoice is what Chart chose for one axis, since 0.34.0, for M9
+     Studio's chart editor.  Given back to Chart as the axis' range,
+     step and format, it draws the same axis. *)
+  AxisChoice = RECORD
+    drawn : BOOL ;             (* the axis is drawn *)
+    lo, hi : F64 ;             (* a value axis: the values at its ends;
+                                  a time axis: its window, days since
+                                  the epoch *)
+    log : BOOL ;               (* a value axis in powers of ten *)
+    step : F64 ;               (* a linear value axis: the step between
+                                  labels; 0 on a log or time axis *)
+    decimals : I64 ;           (* a linear value axis: its labels'
+                                  decimals; -1 on a log or time axis,
+                                  whose labels Plot writes each by its
+                                  own rule *)
+    n : I64 ;                  (* a time axis: n units between ticks *)
+    unit : CHAR ;              (* 'Y', 'M', 'D', 'H', 'N' (minutes) or
+                                  'S'; ' ' on a value axis *)
+    format : STR ;             (* a time axis: its labels' tokens, as
+                                  AxisLook.format; '' for the day and
+                                  clock labels, which no format writes *)
   END ;
 
   ChartSpec = RECORD
@@ -306,6 +477,17 @@ TYPE
     outerLo, outerHi : SLICE OF F64 ;
     innerLo, innerHi : SLICE OF F64 ;
     outerLabel, innerLabel : STR ;
+    opacities : BOOL ;         (* the two below, since 0.34.0; FALSE
+                                  is Plot's 0.26 and 0.2 *)
+    innerOpacity, outerOpacity : F64 ;  (* 0 clear to 1 opaque, on
+                                  the plot and the legend's key *)
+    innerEdge, outerEdge : Edge ;  (* each depth's low and high edge,
+                                  over the bands and under the lines *)
+    innerKey : STR ;           (* the inner depth's key, since 0.34.0,
+                                  on the plot and the legend; '' is
+                                  bandKey and bandColor *)
+    innerColor : STR ;         (* with innerKey: '#rrggbb'; '' is the
+                                  key's *)
 
     lines  : SLICE OF Trace ;   (* drawn in order: the last is on top *)
 
@@ -313,6 +495,7 @@ TYPE
     dotsKey : STR ;
     dotsLabel : STR ;
     dotsX, dotsY : SLICE OF F64 ;
+    dotsErr : Errors ;         (* the dots' error bars, over them *)
 
     (* This is the hover table: for each position a heading and one
        cell for each name, already formatted.  An empty cell is left
@@ -323,6 +506,51 @@ TYPE
     hoverKeys : SLICE OF STR ;
     hoverVals : SLICE OF STR ;
     unit : STR ;
+
+    (* The look, since 0.34.0, for M9 Studio's chart editor.  The zero
+       of each field draws as before.  A colour asked for here is
+       written as an attribute and, with style, also as an inline
+       style, which wins over the stylesheet's class. *)
+    subtitle : STR ;           (* a line under the title *)
+    xlabel : STR ;             (* the time axis' title, under its
+                                  labels *)
+    surface : STR ;            (* the background, '#rrggbb'; '' is the
+                                  light surface *)
+    titleFont, subtitleFont : Font ;
+    labelFont : Font ;         (* the two axis titles *)
+    tickFont : Font ;          (* the numbers and dates on the axes *)
+    legendFont : Font ;
+    noFrame : BOOL ;           (* no frame around the plot *)
+    frameColor : STR ;         (* '#rrggbb'; '' is the axis colour *)
+    frameWidth : F64 ;         (* pixels; 0 is 1 *)
+    noLegend : BOOL ;          (* no legend *)
+    legendAt : STR ;           (* 'bottom': under the time axis;
+                                  'right': a column beside the plot;
+                                  anything else: above the plot *)
+    bandColor, dotsColor : STR ;  (* '#rrggbb'; '' is the key's *)
+    xAxis, yAxis : AxisLook ;  (* the time axis and the value axis *)
+
+    (* The second axes, drawn when a line is on them (Trace.right,
+       Trace.top, Trace.vaxis).  Band and dots stay on the first two.
+       With an axis right of the plot there are no end labels: they
+       would sit on its labels.  The gridlines across the plot are the
+       first value axis' that draws them: left, right, outer left,
+       outer right. *)
+    rightAxis, topAxis : AxisLook ;
+    rightLabel : STR ;         (* the right axis' title *)
+    topLabel : STR ;           (* the top axis' title, above its
+                                  labels *)
+    ry0, ry1 : F64 ;           (* the right axis when ry1 > ry0, as
+                                  y0 and y1 are the left one *)
+    tx0, tx1 : F64 ;           (* the top axis' window, days since the
+                                  epoch; when not tx1 > tx0, x0 to x1 *)
+    (* Two value axes further out, each with its own line: the outer
+       left one 58 pixels left of the plot, the outer right one beyond
+       the right axis' labels. *)
+    outerLeftAxis, outerRightAxis : AxisLook ;
+    outerLeftLabel, outerRightLabel : STR ;
+    oly0, oly1 : F64 ;         (* the outer left axis when oly1 > oly0 *)
+    ory0, ory1 : F64 ;         (* the outer right axis when ory1 > ory0 *)
   END ;
 
 PROCEDURE Chart (RO s: ChartSpec) : STR
@@ -330,6 +558,12 @@ PROCEDURE Chart (RO s: ChartSpec) : STR
   (* Chart answers the document.  A spec with nothing in its window
      still answers a figure: the axes, and a line saying there is no
      data. *)
+
+PROCEDURE Chosen (RO s: ChartSpec) : SLICE OF AxisChoice
+  RAISES ValueRange ;
+  (* Chosen answers what Chart chooses for its six axes, in this order:
+     bottom, left, right, top, outer left, outer right.  The left axis
+     is drawn unless hidden, the others only when a line is on them. *)
 
 PROCEDURE SetZone (RO at, off: SLICE OF I64) ;
   (* SetZone sets the clock Chart labels its time axis in.  The clock
@@ -347,6 +581,18 @@ PROCEDURE SetZone (RO at, off: SLICE OF I64) ;
 
 PROCEDURE MonthName (m: I64) : STR ;
   (* MonthName answers 'Jan' .. 'Dec' for 1 .. 12. *)
+
+PROCEDURE IncrementOk (RO inc: STR) : BOOL ;
+  (* IncrementOk answers whether Chart reads inc as a time axis'
+     increment: 'P', a count of 1 or more and Y, M or D, or 'PT', a
+     count and H, M or S. *)
+
+PROCEDURE TimeLabel (RO format: STR ; sec: I64) : STR
+  RAISES ValueRange ;
+  (* TimeLabel answers the epoch second sec written by format.  The
+     tokens are yyyy, yy, mm, mmm (Jan .. Dec), dd, hh, nn (minutes)
+     and ss; any other text is written as it is, a letter too.  Each
+     token answers as many characters as it has. *)
 
 (* ---- several figures in one document: subplots (2026-10-03) ----
 
@@ -370,6 +616,24 @@ PROCEDURE Panels (cols, rows: I64 ; RO figures: SLICE OF STR ;
      begin with <svg and say its size in a viewBox (every figure of this
      module does).  Otherwise it raises Faults.BadArg, as it does for a
      grid or a size that is not positive. *)
+
+PROCEDURE SetFonts (RO f: Fonts) ;
+  (* SetFonts sets the text of the figure Render draws, since 0.34.0:
+     sizes, colours, bold and italic.  ClearFigure sets them back to
+     the figure's own, so a figure without SetFonts draws the bytes it
+     always drew. *)
+
+PROCEDURE RenderTaylorWith (RO title: STR ;
+                            RO ratio: GRID 2 OF F64 ;
+                            RO corr: GRID 2 OF F64 ;
+                            RO cases: SLICE OF STR ;
+                            RO names: SLICE OF STR ;
+                            RO f: Fonts) : STR
+  RAISES ValueRange, Faults.SizeError ;
+  (* RenderTaylorWith is RenderTaylor with its text in fonts f, since
+     0.34.0.  RenderTaylor is RenderTaylorWith with every font zero.
+     A point's number keeps its case's colour and size, and so does
+     the note of the points not shown. *)
 
 END Plot.
 
@@ -448,6 +712,7 @@ VAR
   barFilled : BOOL ;
   barWidth : F64 ;
   logX, logY : BOOL ;
+  figFonts : Fonts ;                    (* SetFonts' fonts *)
 
 PROCEDURE IsNaN (v: F64) : BOOL =
 BEGIN
@@ -478,27 +743,228 @@ BEGIN
   END
 END EmitColor ;
 
-PROCEDURE CmapPt (cmap: Cmap ; i: I64 ; VAR r, g, b: I64) =
+(* ---- the colour maps' tables, written by tools/cmapgold.py; edit that, not these ---- *)
+CONST
+  ViridisTab = [
+    0x440154, 0x440256, 0x450457, 0x450559, 0x46075A, 0x46085C, 0x460A5D, 0x460B5E,
+    0x470D60, 0x470E61, 0x471063, 0x471164, 0x471365, 0x481467, 0x481668, 0x481769,
+    0x48186A, 0x481A6C, 0x481B6D, 0x481C6E, 0x481D6F, 0x481F70, 0x482071, 0x482173,
+    0x482374, 0x482475, 0x482576, 0x482677, 0x482878, 0x482979, 0x472A7A, 0x472C7A,
+    0x472D7B, 0x472E7C, 0x472F7D, 0x46307E, 0x46327E, 0x46337F, 0x463480, 0x453581,
+    0x453781, 0x453882, 0x443983, 0x443A83, 0x443B84, 0x433D84, 0x433E85, 0x423F85,
+    0x424086, 0x424186, 0x414287, 0x414487, 0x404588, 0x404688, 0x3F4788, 0x3F4889,
+    0x3E4989, 0x3E4A89, 0x3E4C8A, 0x3D4D8A, 0x3D4E8A, 0x3C4F8A, 0x3C508B, 0x3B518B,
+    0x3B528B, 0x3A538B, 0x3A548C, 0x39558C, 0x39568C, 0x38588C, 0x38598C, 0x375A8C,
+    0x375B8D, 0x365C8D, 0x365D8D, 0x355E8D, 0x355F8D, 0x34608D, 0x34618D, 0x33628D,
+    0x33638D, 0x32648E, 0x32658E, 0x31668E, 0x31678E, 0x31688E, 0x30698E, 0x306A8E,
+    0x2F6B8E, 0x2F6C8E, 0x2E6D8E, 0x2E6E8E, 0x2E6F8E, 0x2D708E, 0x2D718E, 0x2C718E,
+    0x2C728E, 0x2C738E, 0x2B748E, 0x2B758E, 0x2A768E, 0x2A778E, 0x2A788E, 0x29798E,
+    0x297A8E, 0x297B8E, 0x287C8E, 0x287D8E, 0x277E8E, 0x277F8E, 0x27808E, 0x26818E,
+    0x26828E, 0x26828E, 0x25838E, 0x25848E, 0x25858E, 0x24868E, 0x24878E, 0x23888E,
+    0x23898E, 0x238A8D, 0x228B8D, 0x228C8D, 0x228D8D, 0x218E8D, 0x218F8D, 0x21908D,
+    0x21918C, 0x20928C, 0x20928C, 0x20938C, 0x1F948C, 0x1F958B, 0x1F968B, 0x1F978B,
+    0x1F988B, 0x1F998A, 0x1F9A8A, 0x1E9B8A, 0x1E9C89, 0x1E9D89, 0x1F9E89, 0x1F9F88,
+    0x1FA088, 0x1FA188, 0x1FA187, 0x1FA287, 0x20A386, 0x20A486, 0x21A585, 0x21A685,
+    0x22A785, 0x22A884, 0x23A983, 0x24AA83, 0x25AB82, 0x25AC82, 0x26AD81, 0x27AD81,
+    0x28AE80, 0x29AF7F, 0x2AB07F, 0x2CB17E, 0x2DB27D, 0x2EB37C, 0x2FB47C, 0x31B57B,
+    0x32B67A, 0x34B679, 0x35B779, 0x37B878, 0x38B977, 0x3ABA76, 0x3BBB75, 0x3DBC74,
+    0x3FBC73, 0x40BD72, 0x42BE71, 0x44BF70, 0x46C06F, 0x48C16E, 0x4AC16D, 0x4CC26C,
+    0x4EC36B, 0x50C46A, 0x52C569, 0x54C568, 0x56C667, 0x58C765, 0x5AC864, 0x5CC863,
+    0x5EC962, 0x60CA60, 0x63CB5F, 0x65CB5E, 0x67CC5C, 0x69CD5B, 0x6CCD5A, 0x6ECE58,
+    0x70CF57, 0x73D056, 0x75D054, 0x77D153, 0x7AD151, 0x7CD250, 0x7FD34E, 0x81D34D,
+    0x84D44B, 0x86D549, 0x89D548, 0x8BD646, 0x8ED645, 0x90D743, 0x93D741, 0x95D840,
+    0x98D83E, 0x9BD93C, 0x9DD93B, 0xA0DA39, 0xA2DA37, 0xA5DB36, 0xA8DB34, 0xAADC32,
+    0xADDC30, 0xB0DD2F, 0xB2DD2D, 0xB5DE2B, 0xB8DE29, 0xBADE28, 0xBDDF26, 0xC0DF25,
+    0xC2DF23, 0xC5E021, 0xC8E020, 0xCAE11F, 0xCDE11D, 0xD0E11C, 0xD2E21B, 0xD5E21A,
+    0xD8E219, 0xDAE319, 0xDDE318, 0xDFE318, 0xE2E418, 0xE5E419, 0xE7E419, 0xEAE51A,
+    0xECE51B, 0xEFE51C, 0xF1E51D, 0xF4E61E, 0xF6E620, 0xF8E621, 0xFBE723, 0xFDE725 ] ;
+  CoolwarmTab = [
+    0x3B4CC0, 0x3C4EC2, 0x3D50C3, 0x3E51C5, 0x3F53C6, 0x4055C8, 0x4257C9, 0x4358CB,
+    0x445ACC, 0x455CCE, 0x465ECF, 0x485FD1, 0x4961D2, 0x4A63D3, 0x4B64D5, 0x4C66D6,
+    0x4E68D8, 0x4F69D9, 0x506BDA, 0x516DDB, 0x536EDD, 0x5470DE, 0x5572DF, 0x5673E0,
+    0x5875E1, 0x5977E3, 0x5A78E4, 0x5B7AE5, 0x5D7CE6, 0x5E7DE7, 0x5F7FE8, 0x6180E9,
+    0x6282EA, 0x6384EB, 0x6485EC, 0x6687ED, 0x6788EE, 0x688AEF, 0x6A8BEF, 0x6B8DF0,
+    0x6C8FF1, 0x6E90F2, 0x6F92F3, 0x7093F3, 0x7295F4, 0x7396F5, 0x7597F6, 0x7699F6,
+    0x779AF7, 0x799CF8, 0x7A9DF8, 0x7B9FF9, 0x7DA0F9, 0x7EA1FA, 0x80A3FA, 0x81A4FB,
+    0x82A6FB, 0x84A7FC, 0x85A8FC, 0x86A9FC, 0x88ABFD, 0x89ACFD, 0x8BADFD, 0x8CAFFE,
+    0x8DB0FE, 0x8FB1FE, 0x90B2FE, 0x92B4FE, 0x93B5FE, 0x94B6FF, 0x96B7FF, 0x97B8FF,
+    0x98B9FF, 0x9ABBFF, 0x9BBCFF, 0x9DBDFF, 0x9EBEFF, 0x9FBFFF, 0xA1C0FF, 0xA2C1FF,
+    0xA3C2FE, 0xA5C3FE, 0xA6C4FE, 0xA7C5FE, 0xA9C6FD, 0xAAC7FD, 0xABC8FD, 0xADC9FD,
+    0xAEC9FC, 0xAFCAFC, 0xB1CBFC, 0xB2CCFB, 0xB3CDFB, 0xB5CDFA, 0xB6CEFA, 0xB7CFF9,
+    0xB9D0F9, 0xBAD0F8, 0xBBD1F8, 0xBCD2F7, 0xBED2F6, 0xBFD3F6, 0xC0D4F5, 0xC1D4F4,
+    0xC3D5F4, 0xC4D5F3, 0xC5D6F2, 0xC6D6F1, 0xC7D7F0, 0xC9D7F0, 0xCAD8EF, 0xCBD8EE,
+    0xCCD9ED, 0xCDD9EC, 0xCEDAEB, 0xCFDAEA, 0xD1DAE9, 0xD2DBE8, 0xD3DBE7, 0xD4DBE6,
+    0xD5DBE5, 0xD6DCE4, 0xD7DCE3, 0xD8DCE2, 0xD9DCE1, 0xDADCE0, 0xDBDCDE, 0xDCDDDD,
+    0xDDDCDC, 0xDEDCDB, 0xDFDBD9, 0xE0DBD8, 0xE1DAD6, 0xE2DAD5, 0xE3D9D3, 0xE4D9D2,
+    0xE5D8D1, 0xE6D7CF, 0xE7D7CE, 0xE8D6CC, 0xE9D5CB, 0xEAD5C9, 0xEAD4C8, 0xEBD3C6,
+    0xECD3C5, 0xEDD2C3, 0xEDD1C2, 0xEED0C0, 0xEFCFBF, 0xEFCEBD, 0xF0CDBB, 0xF1CDBA,
+    0xF1CCB8, 0xF2CBB7, 0xF2CAB5, 0xF2C9B4, 0xF3C8B2, 0xF3C7B1, 0xF4C6AF, 0xF4C5AD,
+    0xF5C4AC, 0xF5C2AA, 0xF5C1A9, 0xF5C0A7, 0xF6BFA6, 0xF6BEA4, 0xF6BDA2, 0xF7BCA1,
+    0xF7BA9F, 0xF7B99E, 0xF7B89C, 0xF7B79B, 0xF7B599, 0xF7B497, 0xF7B396, 0xF7B194,
+    0xF7B093, 0xF7AF91, 0xF7AD90, 0xF7AC8E, 0xF7AA8C, 0xF7A98B, 0xF7A889, 0xF7A688,
+    0xF6A586, 0xF6A385, 0xF6A283, 0xF5A081, 0xF59F80, 0xF59D7E, 0xF59C7D, 0xF49A7B,
+    0xF4987A, 0xF39778, 0xF39577, 0xF39475, 0xF29274, 0xF29072, 0xF18F71, 0xF18D6F,
+    0xF08B6E, 0xF08A6C, 0xEF886B, 0xEE8669, 0xEE8468, 0xED8366, 0xEC8165, 0xEC7F63,
+    0xEB7D62, 0xEA7B60, 0xE97A5F, 0xE9785D, 0xE8765C, 0xE7745B, 0xE67259, 0xE57058,
+    0xE46E56, 0xE36C55, 0xE36B54, 0xE26952, 0xE16751, 0xE0654F, 0xDF634E, 0xDE614D,
+    0xDD5F4B, 0xDC5D4A, 0xDA5A49, 0xD95847, 0xD85646, 0xD75445, 0xD65244, 0xD55042,
+    0xD44E41, 0xD24B40, 0xD1493F, 0xD0473D, 0xCF453C, 0xCD423B, 0xCC403A, 0xCB3E38,
+    0xCA3B37, 0xC83836, 0xC73635, 0xC53334, 0xC43032, 0xC32E31, 0xC12B30, 0xC0282F,
+    0xBE242E, 0xBD1F2D, 0xBB1B2C, 0xBA162B, 0xB8122A, 0xB70D28, 0xB50927, 0xB40426 ] ;
+  CividisTab = [
+    0x00224E, 0x00234F, 0x002451, 0x002553, 0x002554, 0x002656, 0x002758, 0x002859,
+    0x00285B, 0x00295D, 0x002A5F, 0x002A61, 0x002B62, 0x002C64, 0x002C66, 0x002D68,
+    0x002E6A, 0x002E6C, 0x002F6D, 0x00306F, 0x003070, 0x003170, 0x003171, 0x013271,
+    0x053371, 0x083370, 0x0C3470, 0x0F3570, 0x123570, 0x143670, 0x163770, 0x18376F,
+    0x1A386F, 0x1C396F, 0x1E3A6F, 0x203A6F, 0x213B6E, 0x233C6E, 0x243C6E, 0x263D6E,
+    0x273E6E, 0x293F6E, 0x2A3F6D, 0x2B406D, 0x2D416D, 0x2E416D, 0x2F426D, 0x31436D,
+    0x32436D, 0x33446D, 0x34456C, 0x35456C, 0x36466C, 0x38476C, 0x39486C, 0x3A486C,
+    0x3B496C, 0x3C4A6C, 0x3D4A6C, 0x3E4B6C, 0x3F4C6C, 0x404C6C, 0x414D6C, 0x424E6C,
+    0x434E6C, 0x444F6C, 0x45506C, 0x46516C, 0x47516C, 0x48526C, 0x49536C, 0x4A536C,
+    0x4B546C, 0x4C556C, 0x4D556C, 0x4E566C, 0x4F576C, 0x50576C, 0x51586D, 0x52596D,
+    0x535A6D, 0x545A6D, 0x555B6D, 0x555C6D, 0x565C6D, 0x575D6D, 0x585E6D, 0x595E6E,
+    0x5A5F6E, 0x5B606E, 0x5C616E, 0x5D616E, 0x5E626E, 0x5E636F, 0x5F636F, 0x60646F,
+    0x61656F, 0x62656F, 0x636670, 0x646770, 0x656870, 0x656870, 0x666970, 0x676A71,
+    0x686A71, 0x696B71, 0x6A6C71, 0x6B6D72, 0x6C6D72, 0x6C6E72, 0x6D6F72, 0x6E6F73,
+    0x6F7073, 0x707173, 0x717274, 0x727274, 0x727374, 0x737475, 0x747475, 0x757575,
+    0x767676, 0x777776, 0x777777, 0x787877, 0x797977, 0x7A7A78, 0x7B7A78, 0x7C7B78,
+    0x7D7C78, 0x7E7C78, 0x7E7D78, 0x7F7E78, 0x807F78, 0x817F78, 0x828079, 0x838179,
+    0x848279, 0x858279, 0x868379, 0x878478, 0x888578, 0x898578, 0x8A8678, 0x8B8778,
+    0x8C8878, 0x8D8878, 0x8E8978, 0x8F8A78, 0x908B78, 0x918B78, 0x928C78, 0x928D78,
+    0x938E78, 0x948E77, 0x958F77, 0x969077, 0x979177, 0x989277, 0x999277, 0x9A9376,
+    0x9B9476, 0x9C9576, 0x9D9576, 0x9E9676, 0x9F9775, 0xA09875, 0xA19975, 0xA29975,
+    0xA39A74, 0xA49B74, 0xA59C74, 0xA69C74, 0xA79D73, 0xA89E73, 0xA99F73, 0xAAA073,
+    0xABA072, 0xACA172, 0xADA272, 0xAEA371, 0xAFA471, 0xB0A571, 0xB1A570, 0xB3A670,
+    0xB4A76F, 0xB5A86F, 0xB6A96F, 0xB7A96E, 0xB8AA6E, 0xB9AB6D, 0xBAAC6D, 0xBBAD6D,
+    0xBCAE6C, 0xBDAE6C, 0xBEAF6B, 0xBFB06B, 0xC0B16A, 0xC1B26A, 0xC2B369, 0xC3B369,
+    0xC4B468, 0xC5B568, 0xC6B667, 0xC7B767, 0xC8B866, 0xC9B965, 0xCBB965, 0xCCBA64,
+    0xCDBB63, 0xCEBC63, 0xCFBD62, 0xD0BE62, 0xD1BF61, 0xD2C060, 0xD3C05F, 0xD4C15F,
+    0xD5C25E, 0xD6C35D, 0xD7C45C, 0xD9C55C, 0xDAC65B, 0xDBC75A, 0xDCC859, 0xDDC858,
+    0xDEC958, 0xDFCA57, 0xE0CB56, 0xE1CC55, 0xE2CD54, 0xE4CE53, 0xE5CF52, 0xE6D051,
+    0xE7D150, 0xE8D24F, 0xE9D34E, 0xEAD34C, 0xEBD44B, 0xEDD54A, 0xEED649, 0xEFD748,
+    0xF0D846, 0xF1D945, 0xF2DA44, 0xF3DB42, 0xF5DC41, 0xF6DD3F, 0xF7DE3E, 0xF8DF3C,
+    0xF9E03A, 0xFBE138, 0xFCE236, 0xFDE334, 0xFEE434, 0xFEE535, 0xFEE636, 0xFEE838 ] ;
+  TurboTab = [
+    0x30123B, 0x321543, 0x33184A, 0x341B51, 0x351E58, 0x36215F, 0x372466, 0x38276D,
+    0x392A73, 0x3A2D79, 0x3B2F80, 0x3C3286, 0x3D358B, 0x3E3891, 0x3F3B97, 0x3F3E9C,
+    0x4040A2, 0x4143A7, 0x4146AC, 0x4249B1, 0x424BB5, 0x434EBA, 0x4451BF, 0x4454C3,
+    0x4456C7, 0x4559CB, 0x455CCF, 0x455ED3, 0x4661D6, 0x4664DA, 0x4666DD, 0x4669E0,
+    0x466BE3, 0x476EE6, 0x4771E9, 0x4773EB, 0x4776EE, 0x4778F0, 0x477BF2, 0x467DF4,
+    0x4680F6, 0x4682F8, 0x4685FA, 0x4687FB, 0x458AFC, 0x458CFD, 0x448FFE, 0x4391FE,
+    0x4294FF, 0x4196FF, 0x4099FF, 0x3E9BFE, 0x3D9EFE, 0x3BA0FD, 0x3AA3FC, 0x38A5FB,
+    0x37A8FA, 0x35ABF8, 0x33ADF7, 0x31AFF5, 0x2FB2F4, 0x2EB4F2, 0x2CB7F0, 0x2AB9EE,
+    0x28BCEB, 0x27BEE9, 0x25C0E7, 0x23C3E4, 0x22C5E2, 0x20C7DF, 0x1FC9DD, 0x1ECBDA,
+    0x1CCDD8, 0x1BD0D5, 0x1AD2D2, 0x1AD4D0, 0x19D5CD, 0x18D7CA, 0x18D9C8, 0x18DBC5,
+    0x18DDC2, 0x18DEC0, 0x18E0BD, 0x19E2BB, 0x19E3B9, 0x1AE4B6, 0x1CE6B4, 0x1DE7B2,
+    0x1FE9AF, 0x20EAAC, 0x22EBAA, 0x25ECA7, 0x27EEA4, 0x2AEFA1, 0x2CF09E, 0x2FF19B,
+    0x32F298, 0x35F394, 0x38F491, 0x3CF58E, 0x3FF68A, 0x43F787, 0x46F884, 0x4AF880,
+    0x4EF97D, 0x52FA7A, 0x55FA76, 0x59FB73, 0x5DFC6F, 0x61FC6C, 0x65FD69, 0x69FD66,
+    0x6DFE62, 0x71FE5F, 0x75FE5C, 0x79FE59, 0x7DFF56, 0x80FF53, 0x84FF51, 0x88FF4E,
+    0x8BFF4B, 0x8FFF49, 0x92FF47, 0x96FE44, 0x99FE42, 0x9CFE40, 0x9FFD3F, 0xA1FD3D,
+    0xA4FC3C, 0xA7FC3A, 0xA9FB39, 0xACFB38, 0xAFFA37, 0xB1F936, 0xB4F836, 0xB7F735,
+    0xB9F635, 0xBCF534, 0xBEF434, 0xC1F334, 0xC3F134, 0xC6F034, 0xC8EF34, 0xCBED34,
+    0xCDEC34, 0xD0EA34, 0xD2E935, 0xD4E735, 0xD7E535, 0xD9E436, 0xDBE236, 0xDDE037,
+    0xDFDF37, 0xE1DD37, 0xE3DB38, 0xE5D938, 0xE7D739, 0xE9D539, 0xEBD339, 0xECD13A,
+    0xEECF3A, 0xEFCD3A, 0xF1CB3A, 0xF2C93A, 0xF4C73A, 0xF5C53A, 0xF6C33A, 0xF7C13A,
+    0xF8BE39, 0xF9BC39, 0xFABA39, 0xFBB838, 0xFBB637, 0xFCB336, 0xFCB136, 0xFDAE35,
+    0xFDAC34, 0xFEA933, 0xFEA732, 0xFEA431, 0xFEA130, 0xFE9E2F, 0xFE9B2D, 0xFE992C,
+    0xFE962B, 0xFE932A, 0xFE9029, 0xFD8D27, 0xFD8A26, 0xFC8725, 0xFC8423, 0xFB8122,
+    0xFB7E21, 0xFA7B1F, 0xF9781E, 0xF9751D, 0xF8721C, 0xF76F1A, 0xF66C19, 0xF56918,
+    0xF46617, 0xF36315, 0xF26014, 0xF15D13, 0xF05B12, 0xEF5811, 0xED5510, 0xEC530F,
+    0xEB500E, 0xEA4E0D, 0xE84B0C, 0xE7490C, 0xE5470B, 0xE4450A, 0xE2430A, 0xE14109,
+    0xDF3F08, 0xDD3D08, 0xDC3B07, 0xDA3907, 0xD83706, 0xD63506, 0xD43305, 0xD23105,
+    0xD02F05, 0xCE2D04, 0xCC2B04, 0xCA2A04, 0xC82803, 0xC52603, 0xC32503, 0xC12302,
+    0xBE2102, 0xBC2002, 0xB91E02, 0xB71D02, 0xB41B01, 0xB21A01, 0xAF1801, 0xAC1701,
+    0xA91601, 0xA71401, 0xA41301, 0xA11201, 0x9E1001, 0x9B0F01, 0x980E01, 0x950D01,
+    0x920B01, 0x8E0A01, 0x8B0902, 0x880802, 0x850702, 0x810602, 0x7E0502, 0x7A0403 ] ;
+  ThermalTab = [
+    0x042333, 0x042435, 0x042537, 0x042539, 0x05263B, 0x05273D, 0x05273F, 0x052841,
+    0x052943, 0x062945, 0x062A47, 0x062B49, 0x072B4B, 0x072C4D, 0x072C50, 0x082D52,
+    0x082E54, 0x092E56, 0x092F59, 0x0A2F5B, 0x0B305D, 0x0C3060, 0x0C3062, 0x0D3165,
+    0x0E3167, 0x0F326A, 0x10326C, 0x12326F, 0x133372, 0x143374, 0x163377, 0x17337A,
+    0x19337C, 0x1A347F, 0x1C3482, 0x1E3484, 0x1F3487, 0x21348A, 0x23348C, 0x25348F,
+    0x273491, 0x2A3393, 0x2C3395, 0x2E3397, 0x303399, 0x33339B, 0x35339C, 0x37339D,
+    0x39339E, 0x3C339F, 0x3E349F, 0x40349F, 0x4234A0, 0x4435A0, 0x4635A0, 0x4736A0,
+    0x49369F, 0x4B379F, 0x4D379F, 0x4E389E, 0x50399E, 0x52399D, 0x533A9D, 0x553B9D,
+    0x563B9C, 0x583C9C, 0x593D9B, 0x5B3D9B, 0x5C3E9A, 0x5E3F9A, 0x5F3F99, 0x604099,
+    0x624198, 0x634198, 0x654297, 0x664397, 0x674396, 0x694496, 0x6A4595, 0x6C4595,
+    0x6D4694, 0x6E4794, 0x704794, 0x714893, 0x724893, 0x744992, 0x754A92, 0x764A92,
+    0x784B91, 0x794B91, 0x7A4C91, 0x7C4D90, 0x7D4D90, 0x7E4E90, 0x804E8F, 0x814F8F,
+    0x83508F, 0x84508E, 0x85518E, 0x87518E, 0x88528D, 0x89528D, 0x8B538D, 0x8C538C,
+    0x8E548C, 0x8F548C, 0x90558B, 0x92558B, 0x93568B, 0x95568A, 0x96578A, 0x97578A,
+    0x995889, 0x9A5889, 0x9C5989, 0x9D5988, 0x9F5A88, 0xA05A87, 0xA25B87, 0xA35B86,
+    0xA55C86, 0xA65C86, 0xA85D85, 0xA95D84, 0xAB5D84, 0xAC5E83, 0xAE5E83, 0xAF5F82,
+    0xB15F82, 0xB26081, 0xB46080, 0xB56180, 0xB7617F, 0xB8627E, 0xBA627E, 0xBB627D,
+    0xBD637C, 0xBE637B, 0xC0647B, 0xC1647A, 0xC36579, 0xC46578, 0xC66677, 0xC76676,
+    0xC96775, 0xCA6774, 0xCC6873, 0xCD6872, 0xCE6971, 0xD06970, 0xD16A6F, 0xD36A6E,
+    0xD46B6D, 0xD66C6C, 0xD76C6B, 0xD86D6A, 0xDA6E69, 0xDB6E68, 0xDC6F66, 0xDE7065,
+    0xDF7064, 0xE07163, 0xE17262, 0xE37260, 0xE4735F, 0xE5745E, 0xE6755D, 0xE7765B,
+    0xE8775A, 0xEA7859, 0xEB7958, 0xEC7956, 0xED7A55, 0xEE7B54, 0xEE7D53, 0xEF7E52,
+    0xF07F50, 0xF1804F, 0xF2814E, 0xF3824D, 0xF3834C, 0xF4854B, 0xF5864A, 0xF58749,
+    0xF68848, 0xF68A47, 0xF78B46, 0xF78C45, 0xF88E44, 0xF88F43, 0xF99143, 0xF99242,
+    0xF99341, 0xFA9541, 0xFA9640, 0xFA983F, 0xFB993F, 0xFB9B3E, 0xFB9C3E, 0xFB9E3E,
+    0xFB9F3D, 0xFBA13D, 0xFCA33D, 0xFCA43D, 0xFCA63C, 0xFCA73C, 0xFCA93C, 0xFCAA3C,
+    0xFCAC3C, 0xFCAE3C, 0xFCAF3C, 0xFCB13C, 0xFBB23D, 0xFBB43D, 0xFBB63D, 0xFBB73D,
+    0xFBB93E, 0xFBBB3E, 0xFBBC3E, 0xFABE3F, 0xFABF3F, 0xFAC140, 0xFAC340, 0xF9C441,
+    0xF9C641, 0xF9C842, 0xF8C943, 0xF8CB43, 0xF8CD44, 0xF7CE45, 0xF7D045, 0xF7D246,
+    0xF6D347, 0xF6D547, 0xF5D748, 0xF5D849, 0xF4DA4A, 0xF4DC4B, 0xF3DD4B, 0xF3DF4C,
+    0xF2E14D, 0xF2E24E, 0xF1E44F, 0xF1E650, 0xF0E851, 0xEFE951, 0xEFEB52, 0xEEED53,
+    0xEDEE54, 0xEDF055, 0xECF256, 0xEBF457, 0xEAF558, 0xEAF759, 0xE9F95A, 0xE8FA5B ] ;
+  RdBuRTab = [
+    0x053061, 0x063264, 0x073467, 0x08366A, 0x09386D, 0x0A3B70, 0x0C3D73, 0x0D3F76,
+    0x0E4179, 0x0F437B, 0x10457E, 0x114781, 0x124984, 0x134C87, 0x144E8A, 0x15508D,
+    0x175290, 0x185493, 0x195696, 0x1A5899, 0x1B5A9C, 0x1C5C9F, 0x1D5FA2, 0x1E61A5,
+    0x1F63A8, 0x2065AB, 0x2267AC, 0x2369AD, 0x246AAE, 0x266CAF, 0x276EB0, 0x2870B1,
+    0x2A71B2, 0x2B73B3, 0x2C75B4, 0x2E77B5, 0x2F79B5, 0x307AB6, 0x327CB7, 0x337EB8,
+    0x3480B9, 0x3681BA, 0x3783BB, 0x3885BC, 0x3A87BD, 0x3B88BE, 0x3C8ABE, 0x3E8CBF,
+    0x3F8EC0, 0x408FC1, 0x4291C2, 0x4393C3, 0x4695C4, 0x4997C5, 0x4C99C6, 0x4F9BC7,
+    0x529DC8, 0x569FC9, 0x59A1CA, 0x5CA3CB, 0x5FA5CD, 0x62A7CE, 0x65A9CF, 0x68ABD0,
+    0x6BACD1, 0x6EAED2, 0x71B0D3, 0x75B2D4, 0x78B4D5, 0x7BB6D6, 0x7EB8D7, 0x81BAD8,
+    0x84BCD9, 0x87BEDA, 0x8AC0DB, 0x8DC2DC, 0x90C4DD, 0x93C6DE, 0x96C7DF, 0x98C8E0,
+    0x9BC9E0, 0x9DCBE1, 0xA0CCE2, 0xA2CDE3, 0xA5CEE3, 0xA7D0E4, 0xA9D1E5, 0xACD2E5,
+    0xAED3E6, 0xB1D5E7, 0xB3D6E8, 0xB6D7E8, 0xB8D8E9, 0xBBDAEA, 0xBDDBEA, 0xC0DCEB,
+    0xC2DDEC, 0xC5DFEC, 0xC7E0ED, 0xCAE1EE, 0xCCE2EF, 0xCFE4EF, 0xD1E5F0, 0xD2E6F0,
+    0xD4E6F1, 0xD5E7F1, 0xD7E8F1, 0xD8E9F1, 0xDAE9F2, 0xDBEAF2, 0xDDEBF2, 0xDEEBF2,
+    0xE0ECF3, 0xE1EDF3, 0xE3EDF3, 0xE4EEF4, 0xE6EFF4, 0xE7F0F4, 0xE9F0F4, 0xEAF1F5,
+    0xECF2F5, 0xEDF2F5, 0xEFF3F5, 0xF0F4F6, 0xF2F5F6, 0xF3F5F6, 0xF5F6F7, 0xF6F7F7,
+    0xF7F6F6, 0xF7F5F4, 0xF8F4F2, 0xF8F3F0, 0xF8F2EF, 0xF8F1ED, 0xF9F0EB, 0xF9EFE9,
+    0xF9EEE7, 0xF9EDE5, 0xF9EBE3, 0xFAEAE1, 0xFAE9DF, 0xFAE8DE, 0xFAE7DC, 0xFBE6DA,
+    0xFBE5D8, 0xFBE4D6, 0xFBE3D4, 0xFCE2D2, 0xFCE0D0, 0xFCDFCF, 0xFCDECD, 0xFDDDCB,
+    0xFDDCC9, 0xFDDBC7, 0xFDD9C4, 0xFCD7C2, 0xFCD5BF, 0xFCD3BC, 0xFBD0B9, 0xFBCEB7,
+    0xFBCCB4, 0xFACAB1, 0xFAC8AF, 0xF9C6AC, 0xF9C4A9, 0xF9C2A7, 0xF8BFA4, 0xF8BDA1,
+    0xF8BB9E, 0xF7B99C, 0xF7B799, 0xF7B596, 0xF6B394, 0xF6B191, 0xF6AF8E, 0xF5AC8B,
+    0xF5AA89, 0xF5A886, 0xF4A683, 0xF3A481, 0xF2A17F, 0xF19E7D, 0xF09C7B, 0xEF9979,
+    0xEE9677, 0xEC9374, 0xEB9172, 0xEA8E70, 0xE98B6E, 0xE8896C, 0xE6866A, 0xE58368,
+    0xE48066, 0xE37E64, 0xE27B62, 0xE17860, 0xDF765E, 0xDE735C, 0xDD7059, 0xDC6E57,
+    0xDB6B55, 0xDA6853, 0xD86551, 0xD7634F, 0xD6604D, 0xD55D4C, 0xD35A4A, 0xD25849,
+    0xD05548, 0xCF5246, 0xCE4F45, 0xCC4C44, 0xCB4942, 0xC94741, 0xC84440, 0xC6413E,
+    0xC53E3D, 0xC43B3C, 0xC2383A, 0xC13639, 0xBF3338, 0xBE3036, 0xBD2D35, 0xBB2A34,
+    0xBA2832, 0xB82531, 0xB72230, 0xB61F2E, 0xB41C2D, 0xB3192C, 0xB1182B, 0xAE172A,
+    0xAB162A, 0xA81529, 0xA51429, 0xA21328, 0x9F1228, 0x9C1127, 0x991027, 0x960F27,
+    0x930E26, 0x900D26, 0x8D0C25, 0x8A0B25, 0x870A24, 0x840924, 0x810823, 0x7F0823,
+    0x7C0722, 0x790622, 0x760521, 0x730421, 0x700320, 0x6D0220, 0x6A011F, 0x67001F ] ;
+(* ---- end of tools/cmapgold.py's tables ---- *)
+
+(* CmapWord answers the colour at t of a map as 0xRRGGBB, by
+   matplotlib's rule: entry floor (t * 256), t = 1 the last, below 0
+   the first and above 1 the last. *)
+PROCEDURE CmapWord (cmap: Cmap ; t: F64) : I64
+  RAISES ValueRange =
+VAR k : I64 ;
 BEGIN
+  IF t < 0.0 THEN t := 0.0 END ;
+  IF t > 1.0 THEN t := 1.0 END ;
+  k := I64 (Math.Floor (t * 256.0)) ;
+  IF k > 255 THEN k := 255 END ;
   CASE cmap OF
-  | Viridis :
-      CASE i OF
-      | 0 : r := 68 ; g := 1 ; b := 84
-      | 1 : r := 59 ; g := 82 ; b := 139
-      | 2 : r := 33 ; g := 145 ; b := 140
-      | 3 : r := 94 ; g := 201 ; b := 98
-      ELSE r := 253 ; g := 231 ; b := 37
-      END
-  | Coolwarm :
-      CASE i OF
-      | 0 : r := 59 ; g := 76 ; b := 192
-      | 1 : r := 124 ; g := 159 ; b := 249
-      | 2 : r := 221 ; g := 221 ; b := 221
-      | 3 : r := 245 ; g := 156 ; b := 125
-      ELSE r := 180 ; g := 4 ; b := 38
-      END
+  | Viridis : RETURN ViridisTab[k]
+  | Coolwarm : RETURN CoolwarmTab[k]
+  | Cividis : RETURN CividisTab[k]
+  | Turbo : RETURN TurboTab[k]
+  | Thermal : RETURN ThermalTab[k]
+  | RdBuR : RETURN RdBuRTab[k]
   END
-END CmapPt ;
+END CmapWord ;
 
 PROCEDURE EmitHexByte (VAR d: PTR DynStr.DString ;
                        v: I64) =
@@ -511,22 +977,13 @@ END EmitHexByte ;
 PROCEDURE EmitCmap (VAR d: PTR DynStr.DString ;
                     cmap: Cmap ; t: F64)
   RAISES ValueRange =
-VAR
-  seg, r0, g0, b0, r1, g1, b1 : I64 ;
-  f : F64 ;
+VAR w : I64 ;
 BEGIN
-  IF t < 0.0 THEN t := 0.0 END ;
-  IF t > 1.0 THEN t := 1.0 END ;
-  f := t * 4.0 ;
-  seg := I64 (f) ;
-  IF seg > 3 THEN seg := 3 END ;
-  f := f - F64 (seg) ;
-  CmapPt (cmap, seg, r0, g0, b0) ;
-  CmapPt (cmap, seg + 1, r1, g1, b1) ;
+  w := CmapWord (cmap, t) ;
   DynStr.AppendChar (d, '#') ;
-  EmitHexByte (d, I64 (F64 (r0) + f * (F64 (r1) - F64 (r0)))) ;
-  EmitHexByte (d, I64 (F64 (g0) + f * (F64 (g1) - F64 (g0)))) ;
-  EmitHexByte (d, I64 (F64 (b0) + f * (F64 (b1) - F64 (b0))))
+  EmitHexByte (d, w DIV 65536) ;
+  EmitHexByte (d, (w DIV 256) MOD 256) ;
+  EmitHexByte (d, w MOD 256)
 END EmitCmap ;
 
 PROCEDURE CmapHex (cmap: Cmap ; t: F64) : STR RAISES ValueRange =
@@ -590,10 +1047,14 @@ BEGIN
   nSer := 0 ;
   dotN := 0 ;
   nBar := 0 ;
+  nPts := 0 ;
   FOR i := 0 TO MaxSer - 1 DO
     barHasErr[i] := FALSE ;
     barHex[i] := '' ;
-    serHex[i] := ''
+    serHex[i] := '' ;
+    ptsHex[i] := '' ;
+    ptsShape[i] := '' ;
+    ptsR[i] := 0.0
   END ;
   (* the style defaults ARE the documented ones, set here rather than
      at declaration so a second figure starts where the first did *)
@@ -604,8 +1065,39 @@ BEGIN
   barWidth := 0.8 ;
   logX := FALSE ;
   logY := FALSE ;
-  heatFixed := FALSE
+  heatFixed := FALSE ;
+  figFonts := Fonts (NoFont (), NoFont (), NoFont (), NoFont (), NoFont (), NoFont ())
 END ClearFigure ;
+
+(* NoFont answers a font with nothing set. *)
+PROCEDURE NoFont () : Font =
+BEGIN
+  RETURN Font (0.0, '', FALSE, FALSE)
+END NoFont ;
+
+PROCEDURE SetFonts (RO f: Fonts) =
+BEGIN
+  figFonts := Fonts (KeptFont (fontKeep[0], f.title), KeptFont (fontKeep[1], f.xlabel),
+                     KeptFont (fontKeep[2], f.ylabel), KeptFont (fontKeep[3], f.xtick),
+                     KeptFont (fontKeep[4], f.ytick), KeptFont (fontKeep[5], f.legend))
+END SetFonts ;
+
+(* KeptFont answers f with its colour kept in slot. *)
+PROCEDURE KeptFont (VAR slot: STR ; RO f: Font) : Font =
+BEGIN
+  RETURN Font (f.size, Kept (slot, f.color), f.bold, f.italic)
+END KeptFont ;
+
+(* Face answers a text's font-size and fill attributes, the figure's
+   own size and fill where f sets none, then f's bold and italic. *)
+PROCEDURE Face (RO f: Font ; RO size, fill: STR) : STR
+  RAISES ValueRange =
+VAR sz : STR ;
+BEGIN
+  sz := size ;
+  IF f.size > 0.0 THEN sz := SizeText (f.size) END ;
+  RETURN 'font-size="' + sz + '" fill="' + Or (f.color, fill) + '"' + FaceAttrs (f)
+END Face ;
 
 (* Log10 answers the base-10 log, by the identity log10 x = ln x /
    ln 10, because Math is not imported here and this is the only place
@@ -670,7 +1162,8 @@ END SetZone ;
    seconds lo and hi.  The ticks fall where SetZone's clock is a whole
    step, in each part of constant offset.  A step of whole days is
    labelled with the local date, any other with ClockLabel. *)
-PROCEDURE ZoneTicks (VAR d: PTR DynStr.DString ; RO g: Geo ; lo, hi, step: I64)
+PROCEDURE ZoneTicks (VAR d: PTR DynStr.DString ; RO g: Geo ; VAR run: TickRun ;
+                     lo, hi, step: I64)
   RAISES ValueRange =
 VAR
   i, n, a, b, off, loc, guard, y, m, dd : I64 ;
@@ -689,12 +1182,14 @@ BEGIN
       loc := a + off ;
       IF loc MOD step # 0 THEN loc := loc + step - loc MOD step END ;
       WHILE (loc - off <= b) AND (guard < 64) DO
-        IF step MOD 86400 = 0 THEN
+        IF Text.BLen (g.xa.format) > 0 THEN
+          Tick (d, g, run, F64 (loc - off) / 86400.0, TimeLabel (g.xa.format, loc))
+        ELSIF step MOD 86400 = 0 THEN
           y := 0 ; m := 0 ; dd := 0 ;
           Time.CivilFromDays (loc DIV 86400, y, m, dd) ;
-          Tick (d, g, F64 (loc - off) / 86400.0, Fmt.I64Str (dd) + ' ' + MonthName (m))
+          Tick (d, g, run, F64 (loc - off) / 86400.0, Fmt.I64Str (dd) + ' ' + MonthName (m))
         ELSE
-          Tick (d, g, F64 (loc - off) / 86400.0, ClockLabel (loc, step))
+          Tick (d, g, run, F64 (loc - off) / 86400.0, ClockLabel (loc, step))
         END ;
         loc := loc + step ;
         guard := guard + 1
@@ -745,6 +1240,17 @@ VAR
   textPool : POOL ;                   (* the copies Kept makes; it grows only *)
   lblKeep, barLblKeep : ARRAY 4 OF STR ;
   serHexKeep, barHexKeep : ARRAY 4 OF STR ;
+  fontKeep : ARRAY 6 OF STR ;            (* SetFonts' colours *)
+
+  (* POINTS (0.34.0): the line series' shape again, and nothing drawn
+     or ranged while nPts is 0, so a figure without them writes the
+     bytes it always did. *)
+  ptsX, ptsY : ARRAY 32768 OF F64 ;
+  ptsN, ptsCol : ARRAY 4 OF I64 ;
+  ptsLbl, ptsHex, ptsShape : ARRAY 4 OF STR ;
+  ptsR : ARRAY 4 OF F64 ;
+  ptsLblKeep, ptsHexKeep, ptsShapeKeep : ARRAY 4 OF STR ;
+  nPts : I64 ;
 
 (* Kept answers a copy of s in the module's pool, for a label or a
    colour the figure keeps past the caller's call.  Each slot keeps its
@@ -767,6 +1273,75 @@ BEGIN
   IF series < 0 OR series >= MaxSer THEN RETURN END ;
   serHex[series] := Kept (serHexKeep[series], hex)
 END SetLineColor ;
+
+PROCEDURE SetPointsColor (series: I64 ; RO hex: STR) =
+BEGIN
+  IF series < 0 OR series >= MaxSer THEN RETURN END ;
+  ptsHex[series] := Kept (ptsHexKeep[series], hex)
+END SetPointsColor ;
+
+PROCEDURE SetPointsStyle (series: I64 ; RO shape: STR ; r: F64) =
+BEGIN
+  IF series < 0 OR series >= MaxSer THEN RETURN END ;
+  ptsShape[series] := Kept (ptsShapeKeep[series], shape) ;
+  ptsR[series] := r
+END SetPointsStyle ;
+
+PROCEDURE AddPoints (RO xs: SLICE OF F64 ;
+                     RO ys: SLICE OF F64 ;
+                     colorIdx: I64 ;
+                     RO label: STR) =
+VAR n, i : I64 ;
+BEGIN
+  IF nPts >= MaxSer THEN RETURN END ;
+  n := LEN (xs) ;
+  IF LEN (ys) < n THEN n := LEN (ys) END ;
+  IF n > MaxPts THEN n := MaxPts END ;
+  FOR i := 0 TO n - 1 DO
+    ptsX[nPts * MaxPts + i] := xs[i] ;
+    ptsY[nPts * MaxPts + i] := ys[i]
+  END ;
+  ptsN[nPts] := n ;
+  ptsCol[nPts] := colorIdx ;
+  ptsLbl[nPts] := Kept (ptsLblKeep[nPts], label) ;
+  nPts := nPts + 1
+END AddPoints ;
+
+(* EmitPointsColor writes a point series' colour: the caller's, else
+   the palette's. *)
+PROCEDURE EmitPointsColor (VAR d: PTR DynStr.DString ; s: I64) =
+BEGIN
+  IF Text.BLen (ptsHex[s]) > 0 THEN DynStr.Append (d, ptsHex[s])
+  ELSE EmitColor (d, ptsCol[s]) END
+END EmitPointsColor ;
+
+(* PointMark writes one point's marker at x, y: filled with a white
+   hairline, a cross stroked in the colour. *)
+PROCEDURE PointMark (VAR d: PTR DynStr.DString ; s: I64 ; x, y: F64)
+  RAISES ValueRange =
+VAR r : F64 ;
+BEGIN
+  r := 3.0 ;
+  IF ptsR[s] > 0.0 THEN r := ptsR[s] END ;
+  IF Text.Eq (ptsShape[s], 'rectangle') THEN
+    DynStr.Append (d, '<rect')
+  ELSIF Text.Eq (ptsShape[s], 'triangle') OR Text.Eq (ptsShape[s], 'diamond')
+        OR Text.Eq (ptsShape[s], 'cross') OR Text.Eq (ptsShape[s], 'diagcross') THEN
+    DynStr.Append (d, '<path')
+  ELSE
+    DynStr.Append (d, '<circle')
+  END ;
+  IF Text.Eq (ptsShape[s], 'cross') OR Text.Eq (ptsShape[s], 'diagcross') THEN
+    DynStr.Append (d, ' fill="none" stroke="') ;
+    EmitPointsColor (d, s) ;
+    DynStr.Append (d, '" stroke-width="1.5"')
+  ELSE
+    DynStr.Append (d, ' fill="') ;
+    EmitPointsColor (d, s) ;
+    DynStr.Append (d, '" stroke="white" stroke-width="0.8"')
+  END ;
+  Outline (d, x, y, r, ptsShape[s], '')
+END PointMark ;
 
 PROCEDURE EmitLineColor (VAR d: PTR DynStr.DString ;
                          s: I64) =
@@ -1066,7 +1641,7 @@ BEGIN
     DynStr.Append (d, '<text x="') ; EmitR (d, PXof (at, lo, hi)) ;
     DynStr.Append (d, '" y="') ;
     EmitR (d, FigH - MBottom + 18.0) ;
-    DynStr.Append (d, '" font-size="11" fill="#444" text-anchor="middle">')
+    DynStr.Append (d, '" ' + Face (figFonts.xtick, '11', '#444') + ' text-anchor="middle">')
   ELSE
     DynStr.Append (d, '<line x1="') ; EmitR (d, MLeft) ;
     DynStr.Append (d, '" y1="') ; EmitR (d, PYof (at, lo, hi)) ;
@@ -1076,7 +1651,7 @@ BEGIN
     DynStr.Append (d, '<text x="') ; EmitR (d, MLeft - 8.0) ;
     DynStr.Append (d, '" y="') ;
     EmitR (d, PYof (at, lo, hi) + 4.0) ;
-    DynStr.Append (d, '" font-size="11" fill="#444" text-anchor="end">')
+    DynStr.Append (d, '" ' + Face (figFonts.ytick, '11', '#444') + ' text-anchor="end">')
   END ;
   EmitR (d, v) ;
   DynStr.Append (d, '</text>')
@@ -1094,7 +1669,7 @@ VAR
   slot, half, grp, off, base, top, e, c0, c1, v0, v1 : F64 ;
   seen, pen : BOOL ;
 BEGIN
-  IF nSer = 0 AND nBar = 0 THEN RETURN '' END ;
+  IF nSer = 0 AND nBar = 0 AND nPts = 0 THEN RETURN '' END ;
   seen := FALSE ;
   xmin := 0.0 ; xmax := 1.0 ; ymin := 0.0 ; ymax := 1.0 ;
   FOR s := 0 TO nSer - 1 DO
@@ -1114,6 +1689,16 @@ BEGIN
           IF w < ymin THEN ymin := w END ;
           IF w > ymax THEN ymax := w END
         END
+      END
+    END
+  END ;
+  FOR s := 0 TO nPts - 1 DO
+    FOR i := 0 TO ptsN[s] - 1 DO
+      v := ptsX[s * MaxPts + i] ;
+      w := ptsY[s * MaxPts + i] ;
+      IF Loggable (v, logX) AND Loggable (w, logY) THEN
+        ExtendRange (xmin, xmax, ymin, ymax, seen, Axis (v, logX), Axis (v, logX),
+                     Axis (w, logY), Axis (w, logY))
       END
     END
   END ;
@@ -1222,7 +1807,7 @@ BEGIN
     DynStr.Append (d, '<text x="') ; EmitR (d, MLeft - 8.0) ;
     DynStr.Append (d, '" y="') ;
     EmitR (d, PYof (t, ymin, ymax) + 4.0) ;
-    DynStr.Append (d, '" font-size="11" fill="#444" text-anchor="end">') ;
+    DynStr.Append (d, '" ' + Face (figFonts.ytick, '11', '#444') + ' text-anchor="end">') ;
     EmitR (d, t) ;
     DynStr.Append (d, '</text>') ;
     t := t + step
@@ -1244,7 +1829,7 @@ BEGIN
     DynStr.Append (d, '<text x="') ; EmitR (d, PXof (t, xmin, xmax)) ;
     DynStr.Append (d, '" y="') ;
     EmitR (d, FigH - MBottom + 18.0) ;
-    DynStr.Append (d, '" font-size="11" fill="#444" text-anchor="middle">') ;
+    DynStr.Append (d, '" ' + Face (figFonts.xtick, '11', '#444') + ' text-anchor="middle">') ;
     EmitR (d, t) ;
     DynStr.Append (d, '</text>') ;
     t := t + step
@@ -1383,6 +1968,17 @@ BEGIN
     END
   END ;
 
+  (* the point series, over the dots and the bars, under the lines *)
+  FOR s := 0 TO nPts - 1 DO
+    FOR i := 0 TO ptsN[s] - 1 DO
+      v := ptsX[s * MaxPts + i] ;
+      w := ptsY[s * MaxPts + i] ;
+      IF Loggable (v, logX) AND Loggable (w, logY) THEN
+        PointMark (d, s, PXof (Axis (v, logX), xmin, xmax), PYof (Axis (w, logY), ymin, ymax))
+      END
+    END
+  END ;
+
   FOR s := 0 TO nSer - 1 DO
     DynStr.Append (d, '<path d="') ;
     pen := FALSE ;
@@ -1420,8 +2016,20 @@ BEGIN
     DynStr.Append (d, '<text x="') ;
     EmitR (d, FigW - MRight - 120.0) ;
     DynStr.Append (d, '" y="') ; EmitR (d, ly) ;
-    DynStr.Append (d, '" font-size="11" fill="#222">') ;
-    DynStr.Append (d, serLbl[s]) ;
+    DynStr.Append (d, '" ' + Face (figFonts.legend, '11', '#222') + '>') ;
+    Esc (d, serLbl[s]) ;
+    DynStr.Append (d, '</text>') ;
+    ly := ly + 16.0
+  END ;
+
+  (* a marker per point series, under the line entries *)
+  FOR s := 0 TO nPts - 1 DO
+    PointMark (d, s, FigW - MRight - 138.0, ly - 4.0) ;
+    DynStr.Append (d, '<text x="') ;
+    EmitR (d, FigW - MRight - 120.0) ;
+    DynStr.Append (d, '" y="') ; EmitR (d, ly) ;
+    DynStr.Append (d, '" ' + Face (figFonts.legend, '11', '#222') + '>') ;
+    Esc (d, ptsLbl[s]) ;
     DynStr.Append (d, '</text>') ;
     ly := ly + 16.0
   END ;
@@ -1446,23 +2054,23 @@ BEGIN
     DynStr.Append (d, '<text x="') ;
     EmitR (d, FigW - MRight - 120.0) ;
     DynStr.Append (d, '" y="') ; EmitR (d, ly) ;
-    DynStr.Append (d, '" font-size="11" fill="#222">') ;
-    DynStr.Append (d, barLbl[s]) ;
+    DynStr.Append (d, '" ' + Face (figFonts.legend, '11', '#222') + '>') ;
+    Esc (d, barLbl[s]) ;
     DynStr.Append (d, '</text>') ;
     ly := ly + 16.0
   END ;
 
-  DynStr.Append (d, '<text x="360" y="24" font-size="14" fill="#111" text-anchor="middle">') ;
-  DynStr.Append (d, title) ;
+  DynStr.Append (d, '<text x="360" y="24" ' + Face (figFonts.title, '14', '#111') + ' text-anchor="middle">') ;
+  Esc (d, title) ;
   DynStr.Append (d, '</text>') ;
   DynStr.Append (d, '<text x="360" y="') ;
   EmitR (d, FigH - 14.0) ;
-  DynStr.Append (d, '" font-size="12" fill="#222" text-anchor="middle">') ;
-  DynStr.Append (d, xlabel) ;
+  DynStr.Append (d, '" ' + Face (figFonts.xlabel, '12', '#222') + ' text-anchor="middle">') ;
+  Esc (d, xlabel) ;
   DynStr.Append (d, '</text>') ;
-  DynStr.Append (d, '<text x="18" y="230" font-size="12" fill="#222" text-anchor="middle" ') ;
+  DynStr.Append (d, '<text x="18" y="230" ' + Face (figFonts.ylabel, '12', '#222') + ' text-anchor="middle" ') ;
   DynStr.Append (d, 'transform="rotate(-90 18 230)">') ;
-  DynStr.Append (d, ylabel) ;
+  Esc (d, ylabel) ;
   DynStr.Append (d, '</text>') ;
   DynStr.Append (d, '</svg>') ;
   RETURN DynStr.View (d)
@@ -1547,7 +2155,7 @@ BEGIN
   DynStr.Append (d, '</text>') ;
 
   DynStr.Append (d, '<text x="360" y="24" font-size="14" fill="#111" text-anchor="middle">') ;
-  DynStr.Append (d, title) ;
+  Esc (d, title) ;
   DynStr.Append (d, '</text>') ;
   DynStr.Append (d, '</svg>') ;
   RETURN DynStr.View (d)
@@ -1684,6 +2292,18 @@ PROCEDURE RenderTaylor (RO title: STR ;
                         RO cases: SLICE OF STR ;
                         RO names: SLICE OF STR) : STR
   RAISES ValueRange, Faults.SizeError =
+BEGIN
+  RETURN RenderTaylorWith (title, ratio, corr, cases, names,
+                           Fonts (NoFont (), NoFont (), NoFont (), NoFont (), NoFont (), NoFont ()))
+END RenderTaylor ;
+
+PROCEDURE RenderTaylorWith (RO title: STR ;
+                            RO ratio: GRID 2 OF F64 ;
+                            RO corr: GRID 2 OF F64 ;
+                            RO cases: SLICE OF STR ;
+                            RO names: SLICE OF STR ;
+                            RO f: Fonts) : STR
+  RAISES ValueRange, Faults.SizeError =
 VAR
   pool : POOL ;
   d : PTR DynStr.DString IN pool ;
@@ -1747,13 +2367,13 @@ BEGIN
     v := StdTick[i] * TScale ;
     TLine (d, TOx + v, TOy, TOx + v, TOy - 6.0, Ink) ;
     TText (d, TOx + v, TOy + 20.0, 0.0,
-           'font-size="13" fill="#111" text-anchor="middle"', XLabel[i]) ;
+           Face (f.xtick, '13', '#111') + ' text-anchor="middle"', XLabel[i]) ;
     TLine (d, TOx, TOy - v, TOx + 6.0, TOy - v, Ink) ;
     TText (d, TOx - 9.0, TOy - v + 4.5, 0.0,
-           'font-size="13" fill="#111" text-anchor="end"', YLabel[i])
+           Face (f.ytick, '13', '#111') + ' text-anchor="end"', YLabel[i])
   END ;
   TText (d, TOx - 9.0, TOy + 4.5, 0.0,
-         'font-size="13" fill="#111" text-anchor="end"', '0.00') ;
+         Face (f.ytick, '13', '#111') + ' text-anchor="end"', '0.00') ;
 
   (* the correlation around the outer arc: a tick inwards and the
      number outside it, written along its own ray *)
@@ -1763,7 +2383,7 @@ BEGIN
     TLine (d, TOx + big * ux, TOy - big * uy,
            TOx + (big - 9.0) * ux, TOy - (big - 9.0) * uy, Ink) ;
     TOpen (d, TOx + (big + 8.0) * ux, TOy - (big + 8.0) * uy,
-           -CorrAngle[i], 'dy="4.5" font-size="13" fill="#111"') ;
+           -CorrAngle[i], 'dy="4.5" ' + Face (f.xtick, '13', '#111')) ;
     DynStr.Append (d, CorrLabel[i]) ;
     DynStr.Append (d, '</text>')
   END ;
@@ -1775,17 +2395,17 @@ BEGIN
   END ;
   half := Math.Sqrt (0.5) ;
   TText (d, TOx + (big + 70.0) * half, TOy - (big + 70.0) * half, 45.0,
-         'font-size="15" fill="#111" text-anchor="middle"', 'Correlation') ;
+         Face (f.xlabel, '15', '#111') + ' text-anchor="middle"', 'Correlation') ;
   TText (d, 32.0, TOy - 0.75 * TScale, -90.0,
-         'font-size="15" fill="#111" text-anchor="middle"',
+         Face (f.ylabel, '15', '#111') + ' text-anchor="middle"',
          'Standardized Deviations (Normalized)') ;
   TText (d, 360.0, 30.0, 0.0,
-         'font-size="18" fill="#111" text-anchor="middle"', title) ;
+         Face (f.title, '18', '#111') + ' text-anchor="middle"', title) ;
 
   (* the variables by number *)
   FOR j := 0 TO nv - 1 DO
     TOpen (d, TOx + 28.0, 142.0 + 17.0 * F64 (j), 0.0,
-           'font-size="11" fill="#333"') ;
+           Face (f.legend, '11', '#333')) ;
     DynStr.AppendI64 (d, j + 1) ;
     DynStr.Append (d, ' - ') ;
     Esc (d, names[j]) ;
@@ -1830,9 +2450,7 @@ BEGIN
     DynStr.Append (d, '"/>') ;
     DynStr.Append (d, '<text x="603" y="') ;
     EmitR (d, 124.0 + 26.0 * F64 (i)) ;
-    DynStr.Append (d, '" font-size="17" fill="') ;
-    DynStr.Append (d, color) ;
-    DynStr.Append (d, '">') ;
+    DynStr.Append (d, '" ' + Face (f.legend, '17', color) + '>') ;
     Esc (d, cases[i]) ;
     DynStr.Append (d, '</text>')
   END ;
@@ -1848,7 +2466,7 @@ BEGIN
 
   DynStr.Append (d, '</svg>') ;
   RETURN DynStr.View (d)
-END RenderTaylor ;
+END RenderTaylorWith ;
 
 
 (* ---- the time-series chart ------------------------------------------
@@ -1864,6 +2482,7 @@ CONST
                                   asked, and a legend that wraps one
                                   item early is the cheap mistake *)
   RowH = 20.0 ;
+  AxisRoom = 58.0 ;            (* the band an outer left axis takes *)
   MaxMarks = 40 ;              (* past this many points a marker on
                                   each is a second line, not a mark *)
   (* the light surface, as m9curve's stylesheet had it *)
@@ -1873,6 +2492,7 @@ CONST
   CMuted = '#898781' ;
   CGrid = '#e1e0d9' ;
   CAxis = '#c3c2b7' ;
+  TickModes = ['none', 'outside', 'inside', 'cross'] ;
   SlotKeys = ['net', 's1', 's2', 's3', 's4', 's5', 's6', 'ref', 'gray'] ;
   SlotHex = ['#00abc9', '#eb6834', '#4a3aa7', '#eda100', '#e87ba4',
              '#008300', '#e34948', '#52514e', '#898781'] ;
@@ -1882,6 +2502,30 @@ TYPE
     left, top, right, bottom : F64 ;       (* the plot, pixels *)
     x0, x1, y0, y1 : F64 ;                 (* the data it shows *)
     width : F64 ;                          (* the whole document's *)
+    browser : BOOL ;                       (* the stylesheet is in *)
+    surface : STR ;                        (* the background asked
+                                              for, '' the light one *)
+    tick : Font ;                          (* the axes' numbers *)
+    xa : AxisLook ;                        (* the time axis' look *)
+    ylog : BOOL ;                          (* y0 and y1 are powers
+                                              of ten *)
+    vy0, vy1 : ARRAY 4 OF F64 ;            (* each value axis' range,
+                                              0 the left one *)
+    vlog : ARRAY 4 OF BOOL ;
+    tx0, tx1 : F64 ;                       (* the top axis' window *)
+    ta : AxisLook ;                        (* the top axis' look *)
+    tdrop : F64 ;                          (* its drop *)
+    xtop : BOOL ;                          (* this time axis is the
+                                              top one *)
+    drop : F64 ;                           (* how much lower its
+                                              labels sit than before *)
+  END ;
+
+  (* TickRun is what the time axis' ticks remember of the one before,
+     for the minor ticks between them. *)
+  TickRun = RECORD
+    have : BOOL ;
+    prev : F64 ;
   END ;
 
 PROCEDURE MonthName (m: I64) : STR =
@@ -1910,6 +2554,98 @@ BEGIN
   IF k < 0 THEN RETURN CInk2 END ;
   RETURN SlotHex[k]
 END Slot ;
+
+(* Hue answers a series' colour: its own when it has one, else its
+   key's. *)
+PROCEDURE Hue (RO key, color: STR) : STR =
+BEGIN
+  IF Text.BLen (color) > 0 THEN RETURN color END ;
+  RETURN Slot (key)
+END Hue ;
+
+(* Or answers a when it is not empty, else b. *)
+PROCEDURE Or (RO a, b: STR) : STR =
+BEGIN
+  IF Text.BLen (a) > 0 THEN RETURN a END ;
+  RETURN b
+END Or ;
+
+(* SizeText writes a size in pixels: whole as an integer, else with
+   one decimal. *)
+PROCEDURE SizeText (v: F64) : STR
+  RAISES ValueRange =
+BEGIN
+  IF v = Math.Floor (v) THEN RETURN Fmt.I64Str (I64 (v)) END ;
+  RETURN Fmt.Fixed (v, 1)
+END SizeText ;
+
+(* Over writes, for a browser that takes m9curve's stylesheet, the
+   colour asked for as an inline style, which wins over the class
+   rule.  It writes nothing when no colour was asked for or the
+   stylesheet is not in. *)
+PROCEDURE Over (VAR d: PTR DynStr.DString ; browser: BOOL ;
+                RO prop, color: STR) =
+BEGIN
+  IF browser AND Text.BLen (color) > 0 THEN
+    DynStr.Append (d, ' style="' + prop + ':' + color + '"')
+  END
+END Over ;
+
+(* OverWash writes a band's colour and opacity inline for a browser,
+   when either was asked for: the stylesheet's own would win over the
+   attributes. *)
+PROCEDURE OverWash (VAR d: PTR DynStr.DString ; browser: BOOL ;
+                    RO color, opacity: STR ; asked: BOOL) =
+BEGIN
+  IF NOT browser OR (Text.BLen (color) = 0 AND NOT asked) THEN RETURN END ;
+  DynStr.Append (d, ' style="') ;
+  IF Text.BLen (color) > 0 THEN
+    DynStr.Append (d, 'fill:' + color) ;
+    IF asked THEN DynStr.AppendChar (d, ';') END
+  END ;
+  IF asked THEN DynStr.Append (d, 'opacity:' + opacity) END ;
+  DynStr.AppendChar (d, '"')
+END OverWash ;
+
+(* Opacity answers an asked-for opacity as an attribute writes it,
+   held to 0 to 1. *)
+PROCEDURE Opacity (op: F64) : STR
+  RAISES ValueRange =
+BEGIN
+  IF NOT (op > 0.0) THEN RETURN '0' END ;
+  IF op >= 1.0 THEN RETURN '1' END ;
+  RETURN Fmt.Short (op)
+END Opacity ;
+
+(* InnerKey and InnerColor answer the inner depth's key and colour: its
+   own when innerKey is given, else the band's. *)
+PROCEDURE InnerKey (RO s: ChartSpec) : STR =
+BEGIN
+  IF Text.BLen (s.innerKey) > 0 THEN RETURN s.innerKey END ;
+  RETURN s.bandKey
+END InnerKey ;
+
+PROCEDURE InnerColor (RO s: ChartSpec) : STR =
+BEGIN
+  IF Text.BLen (s.innerKey) > 0 THEN RETURN s.innerColor END ;
+  RETURN s.bandColor
+END InnerColor ;
+
+(* InnerOp and OuterOp answer the bands' opacities: asked for, or
+   Plot's. *)
+PROCEDURE InnerOp (RO s: ChartSpec) : STR
+  RAISES ValueRange =
+BEGIN
+  IF s.opacities THEN RETURN Opacity (s.innerOpacity) END ;
+  RETURN '0.26'
+END InnerOp ;
+
+PROCEDURE OuterOp (RO s: ChartSpec) : STR
+  RAISES ValueRange =
+BEGIN
+  IF s.opacities THEN RETURN Opacity (s.outerOpacity) END ;
+  RETURN '0.2'
+END OuterOp ;
 
 (* text into the document: the five characters XML reserves are
    named, and a control character becomes a space *)
@@ -1940,18 +2676,80 @@ BEGIN
   RETURN g.left + (x - g.x0) / (g.x1 - g.x0) * (g.right - g.left)
 END Px ;
 
-PROCEDURE Py (RO g: Geo ; y: F64) : F64 =
+PROCEDURE Py (RO g: Geo ; y: F64) : F64
+  RAISES ValueRange =
 BEGIN
-  RETURN g.bottom - (y - g.y0) / (g.y1 - g.y0) * (g.bottom - g.top)
+  RETURN g.bottom - (Yv (g, y) - g.y0) / (g.y1 - g.y0) * (g.bottom - g.top)
 END Py ;
 
+(* Yv answers a value in the units of the value axis: its power of ten
+   on a log axis. *)
+PROCEDURE Yv (RO g: Geo ; y: F64) : F64
+  RAISES ValueRange =
+BEGIN
+  IF g.ylog THEN RETURN Math.Log10 (y) END ;
+  RETURN y
+END Yv ;
+
+(* On answers whether a value is drawn: not NaN, and above 0 on a log
+   axis. *)
+PROCEDURE On (RO g: Geo ; y: F64) : BOOL =
+BEGIN
+  RETURN y = y AND (NOT g.ylog OR y > 0.0)
+END On ;
+
+(* AxisGeo answers the geometry of value axis k. *)
+PROCEDURE AxisGeo (RO g: Geo ; k: I64) : Geo =
+VAR r : Geo ;
+BEGIN
+  r := g ;
+  r.y0 := g.vy0[k] ;
+  r.y1 := g.vy1[k] ;
+  r.ylog := g.vlog[k] ;
+  RETURN r
+END AxisGeo ;
+
+(* AxisOfLine answers the value axis a line is on. *)
+PROCEDURE AxisOfLine (RO l: Trace) : I64 =
+BEGIN
+  IF l.vaxis >= 1 AND l.vaxis <= 3 THEN RETURN l.vaxis END ;
+  IF l.right THEN RETURN 1 END ;
+  RETURN 0
+END AxisOfLine ;
+
+(* TopGeo answers the geometry of the top time axis. *)
+PROCEDURE TopGeo (RO g: Geo) : Geo =
+VAR r : Geo ;
+BEGIN
+  r := g ;
+  r.x0 := g.tx0 ;
+  r.x1 := g.tx1 ;
+  r.xa := g.ta ;
+  r.drop := g.tdrop ;
+  r.xtop := TRUE ;
+  RETURN r
+END TopGeo ;
+
+(* GeoOf answers the geometry a line is drawn in, by its axes. *)
+PROCEDURE GeoOf (RO g: Geo ; RO l: Trace) : Geo =
+VAR r : Geo ;
+BEGIN
+  r := g ;
+  IF AxisOfLine (l) > 0 THEN r := AxisGeo (r, AxisOfLine (l)) END ;
+  IF l.top THEN
+    r.x0 := g.tx0 ;
+    r.x1 := g.tx1
+  END ;
+  RETURN r
+END GeoOf ;
+
 (* Span widens [mn, mx] to hold every y whose x is in the window. *)
-PROCEDURE Span (RO x, y: SLICE OF F64 ; lo, hi: F64 ;
+PROCEDURE Span (RO x, y: SLICE OF F64 ; lo, hi: F64 ; pos: BOOL ;
                 VAR mn, mx: F64 ; VAR seen: BOOL) =
 VAR i : I64 ;
 BEGIN
   FOR i := 0 TO LEN (x) - 1 DO
-    IF y[i] = y[i] AND x[i] >= lo AND x[i] <= hi THEN
+    IF y[i] = y[i] AND (NOT pos OR y[i] > 0.0) AND x[i] >= lo AND x[i] <= hi THEN
       IF NOT seen THEN
         mn := y[i] ;
         mx := y[i] ;
@@ -1963,6 +2761,16 @@ BEGIN
     END
   END
 END Span ;
+
+(* SpanErr widens [mn, mx] by the error bars' ends, when there are as
+   many of each as values. *)
+PROCEDURE SpanErr (RO x: SLICE OF F64 ; RO e: Errors ; lo, hi: F64 ; pos: BOOL ;
+                   VAR mn, mx: F64 ; VAR seen: BOOL) =
+BEGIN
+  IF LEN (e.lo) # LEN (x) OR LEN (e.hi) # LEN (x) THEN RETURN END ;
+  Span (x, e.lo, lo, hi, pos, mn, mx, seen) ;
+  Span (x, e.hi, lo, hi, pos, mn, mx, seen)
+END SpanErr ;
 
 (* NiceStepC answers 1, 2 or 5 times a power of ten: the step that
    gives about `target` ticks over `range`. *)
@@ -1980,11 +2788,25 @@ BEGIN
 END NiceStepC ;
 
 PROCEDURE Decimals (step: F64) : I64 =
+VAR
+  n : I64 ;
+  v : F64 ;
 BEGIN
   IF step >= 1.0 THEN RETURN 0 END ;
   IF step >= 0.1 THEN RETURN 1 END ;
   IF step >= 0.01 THEN RETURN 2 END ;
-  RETURN 3
+  (* A step under 0.001 takes one decimal more for each tenth.  At most
+     3 decimals, as before 0.34.0, wrote a step of 0.0005 as 0.000,
+     0.001, 0.001.  The tolerance counts a step a hair under its power
+     of ten as that power: 1e-14 times ten each round comes to
+     9.999999999999998. *)
+  n := 3 ;
+  v := step * 1000.0 ;
+  WHILE n < 15 AND v < 0.999 DO
+    v := v * 10.0 ;
+    n := n + 1
+  END ;
+  RETURN n
 END Decimals ;
 
 (* ---- the pieces ---- *)
@@ -1993,8 +2815,42 @@ END Decimals ;
    The class names the role (a script may read it), the attributes
    draw it. *)
 PROCEDURE LabelC (VAR d: PTR DynStr.DString ; x, y: F64 ; RO class: STR ;
-                  RO anchor: STR ; RO t: STR)
+                  RO anchor: STR ; RO t: STR ; RO f: Font ; browser: BOOL)
   RAISES ValueRange =
+BEGIN
+  LabelT (d, x, y, class, anchor, t, f, browser, 0.0)
+END LabelC ;
+
+(* FaceAttrs answers the attributes a font's bold and italic write,
+   each with its space before it. *)
+PROCEDURE FaceAttrs (RO f: Font) : STR =
+VAR a : STR ;
+BEGIN
+  a := '' ;
+  IF f.bold THEN a := ' font-weight="bold"' END ;
+  IF f.italic THEN a := a + ' font-style="italic"' END ;
+  RETURN a
+END FaceAttrs ;
+
+(* FaceStyle answers the same as inline style declarations, each with
+   its semicolon before it. *)
+PROCEDURE FaceStyle (RO f: Font) : STR =
+VAR a : STR ;
+BEGIN
+  a := '' ;
+  IF f.bold THEN a := ';font-weight:bold' END ;
+  IF f.italic THEN a := a + ';font-style:italic' END ;
+  RETURN a
+END FaceStyle ;
+
+(* LabelT is LabelC turned by angle degrees, counterclockwise, about
+   its point.  At 0 it writes what LabelC writes. *)
+PROCEDURE LabelT (VAR d: PTR DynStr.DString ; x, y: F64 ; RO class: STR ;
+                  RO anchor: STR ; RO t: STR ; RO f: Font ; browser: BOOL ;
+                  angle: F64)
+  RAISES ValueRange =
+VAR
+  col, size, extra : STR ;
 BEGIN
   DynStr.Append (d, '<text x="') ;
   NumC (d, x) ;
@@ -2004,30 +2860,60 @@ BEGIN
   IF Text.BLen (class) > 0 THEN
     DynStr.Append (d, ' class="' + class + '"')
   END ;
+  extra := '' ;
   IF Text.Eq (class, 'cv-title') THEN
-    DynStr.Append (d, ' fill="' + CInk + '" font-size="15" font-weight="600"')
+    col := CInk ; size := '15' ; extra := ' font-weight="600"'
   ELSIF Text.Eq (class, 'cv-tick') THEN
-    DynStr.Append (d, ' fill="' + CMuted + '" font-size="12"')
+    col := CMuted ; size := '12'
   ELSIF Text.Eq (class, 'cv-empty') THEN
-    DynStr.Append (d, ' fill="' + CMuted + '" font-size="13"')
+    col := CMuted ; size := '13'
   ELSE
-    DynStr.Append (d, ' fill="' + CInk2 + '" font-size="12"')
+    col := CInk2 ; size := '12'
+  END ;
+  IF f.size > 0.0 THEN size := SizeText (f.size) END ;
+  IF f.bold AND Text.BLen (extra) = 0 THEN extra := ' font-weight="bold"' END ;
+  IF f.italic THEN extra := extra + ' font-style="italic"' END ;
+  DynStr.Append (d, ' fill="' + Or (f.color, col) + '" font-size="' + size + '"' + extra) ;
+  (* the stylesheet's class rules win over attributes: what was
+     asked for goes inline too *)
+  IF browser AND (Text.BLen (f.color) > 0 OR f.size > 0.0 OR f.bold OR f.italic) THEN
+    DynStr.Append (d, ' style="fill:' + Or (f.color, col) + ';font-size:' + size + 'px' + FaceStyle (f) + '"')
   END ;
   IF Text.BLen (anchor) > 0 THEN
     DynStr.Append (d, ' text-anchor="' + anchor + '"')
   END ;
+  IF angle # 0.0 THEN
+    DynStr.Append (d, ' transform="rotate(') ;
+    NumC (d, -angle) ;
+    DynStr.AppendChar (d, ' ') ;
+    NumC (d, x) ;
+    DynStr.AppendChar (d, ' ') ;
+    NumC (d, y) ;
+    DynStr.Append (d, ')"')
+  END ;
   DynStr.AppendChar (d, '>') ;
   EscC (d, t) ;
   DynStr.Append (d, '</text>')
-END LabelC ;
+END LabelT ;
 
 (* Rule draws a gridline or an axis tick, in its colour. *)
 PROCEDURE Rule (VAR d: PTR DynStr.DString ; x1, y1, x2, y2: F64 ;
                 RO class: STR)
   RAISES ValueRange =
 BEGIN
+  RuleC (d, x1, y1, x2, y2, class, '')
+END Rule ;
+
+(* RuleC is Rule in a colour asked for, '#rrggbb'; '' is the class'
+   own. *)
+PROCEDURE RuleC (VAR d: PTR DynStr.DString ; x1, y1, x2, y2: F64 ;
+                 RO class: STR ; RO color: STR)
+  RAISES ValueRange =
+BEGIN
   DynStr.Append (d, '<line class="' + class + '" stroke="') ;
-  IF Text.Eq (class, 'cv-grid') THEN
+  IF Text.BLen (color) > 0 THEN
+    DynStr.Append (d, color)
+  ELSIF Text.Eq (class, 'cv-grid') THEN
     DynStr.Append (d, CGrid)
   ELSE
     DynStr.Append (d, CAxis)
@@ -2041,90 +2927,511 @@ BEGIN
   DynStr.Append (d, '" y2="') ;
   NumC (d, y2) ;
   DynStr.Append (d, '"/>')
-END Rule ;
+END RuleC ;
 
-(* Mark draws a marker: a dot in the series' colour with a hairline of
-   the surface around it, so that it stands off the line. *)
-PROCEDURE Mark (VAR d: PTR DynStr.DString ; x, y, r: F64 ; RO key: STR ;
-                RO class: STR)
+(* GridRule draws a gridline in an axis' look.  With the look's grid
+   fields at their zero it writes what Rule writes. *)
+PROCEDURE GridRule (VAR d: PTR DynStr.DString ; x1, y1, x2, y2: F64 ;
+                    RO a: AxisLook ; RO class: STR ; browser: BOOL)
+  RAISES ValueRange =
+VAR col, wid : STR ;
+BEGIN
+  IF Text.BLen (a.gridColor) = 0 AND a.gridWidth = 0.0 AND Text.BLen (a.gridDash) = 0
+     AND Text.Eq (class, 'cv-grid') THEN
+    Rule (d, x1, y1, x2, y2, class) ;
+    RETURN
+  END ;
+  col := Or (a.gridColor, CGrid) ;
+  wid := '1' ;
+  IF a.gridWidth > 0.0 THEN wid := SizeText (a.gridWidth) END ;
+  DynStr.Append (d, '<line class="' + class + '" stroke="' + col + '" stroke-width="' + wid + '"') ;
+  IF Text.BLen (a.gridDash) > 0 THEN
+    DynStr.Append (d, ' stroke-dasharray="' + a.gridDash + '"')
+  END ;
+  IF browser AND (Text.BLen (a.gridColor) > 0 OR a.gridWidth > 0.0) THEN
+    DynStr.Append (d, ' style="stroke:' + col + ';stroke-width:' + wid + '"')
+  END ;
+  DynStr.Append (d, ' x1="') ;
+  NumC (d, x1) ;
+  DynStr.Append (d, '" y1="') ;
+  NumC (d, y1) ;
+  DynStr.Append (d, '" x2="') ;
+  NumC (d, x2) ;
+  DynStr.Append (d, '" y2="') ;
+  NumC (d, y2) ;
+  DynStr.Append (d, '"/>')
+END GridRule ;
+
+(* TickMode answers an axis' tick marks: 0 none, 1 outside, 2 inside,
+   3 cross, and dflt for '' or a text it does not know. *)
+PROCEDURE TickMode (RO a: AxisLook ; dflt: I64) : I64 =
+VAR k : I64 ;
+BEGIN
+  k := Text.IndexOf (TickModes, a.ticks) ;
+  IF k < 0 THEN RETURN dflt END ;
+  RETURN k
+END TickMode ;
+
+(* TickLen answers an axis' tick length in pixels. *)
+PROCEDURE TickLen (RO a: AxisLook) : F64 =
+BEGIN
+  IF a.tickLen > 0.0 THEN RETURN a.tickLen END ;
+  RETURN 5.0
+END TickLen ;
+
+(* TickMark draws a tick of length len across the edge at (x, y): down
+   from a horizontal edge when xAxis, else left of a vertical one, and
+   the other way on the far edge (top, right).  Outside is away from
+   the plot. *)
+PROCEDURE TickMark (VAR d: PTR DynStr.DString ; x, y, len: F64 ;
+                    mode: I64 ; xAxis, far: BOOL ; RO color: STR)
+  RAISES ValueRange =
+VAR a, b, c : F64 ;
+BEGIN
+  a := 0.0 ;
+  b := 0.0 ;
+  CASE mode OF
+  | 1 : b := len
+  | 2 : a := len
+  | 3 : a := len ; b := len
+  ELSE RETURN
+  END ;
+  (* on the top or right edge outside is the other way *)
+  IF far THEN
+    c := a ;
+    a := b ;
+    b := c
+  END ;
+  IF xAxis THEN
+    RuleC (d, x, y - a, x, y + b, 'cv-axis', color)
+  ELSE
+    RuleC (d, x - b, y, x + a, y, 'cv-axis', color)
+  END
+END TickMark ;
+
+(* AxisFont answers an axis' label font: its own fields, and tickFont's
+   where its own are zero.  Its face is its own when it has a font of
+   its own, else tickFont's. *)
+PROCEDURE AxisFont (RO a: AxisLook ; RO tick: Font) : Font =
+VAR f : Font ;
+BEGIN
+  f := a.font ;
+  (* an axis with no font of its own takes the face of tickFont *)
+  IF NOT (f.size > 0.0) AND Text.BLen (f.color) = 0 AND NOT f.bold AND NOT f.italic THEN
+    f.bold := tick.bold ;
+    f.italic := tick.italic
+  END ;
+  IF NOT (f.size > 0.0) THEN f.size := tick.size END ;
+  IF Text.BLen (f.color) = 0 THEN f.color := a.color END ;
+  IF Text.BLen (f.color) = 0 THEN f.color := tick.color END ;
+  RETURN f
+END AxisFont ;
+
+(* FormatDecimals answers the decimals a value format asks for: the
+   zeros after its point, 0 for '0'.  It answers -1 for '' and for a
+   text that is not zeros with at most one point. *)
+PROCEDURE FormatDecimals (RO format: STR) : I64 =
+VAR
+  c : CHAR ;
+  n : I64 ;
+  point : BOOL ;
+BEGIN
+  IF Text.BLen (format) = 0 THEN RETURN -1 END ;
+  n := 0 ;
+  point := FALSE ;
+  FOR c IN format DO
+    IF c = '.' AND NOT point THEN
+      point := TRUE
+    ELSIF c = '0' THEN
+      IF point THEN n := n + 1 END
+    ELSE
+      RETURN -1
+    END
+  END ;
+  RETURN n
+END FormatDecimals ;
+
+(* StepDecimals answers the decimals that write every multiple of a
+   step asked for exactly, at most 6. *)
+PROCEDURE StepDecimals (step: F64) : I64
+  RAISES ValueRange =
+VAR
+  n : I64 ;
+  v : F64 ;
+BEGIN
+  n := 0 ;
+  v := step ;
+  WHILE n < 6 AND Math.Fabs (v - Math.Round (v)) > 1.0E-9 * Math.Fabs (v) DO
+    n := n + 1 ;
+    v := v * 10.0
+  END ;
+  RETURN n
+END StepDecimals ;
+
+(* ParseInc reads a time axis' increment: n units of u, where u is
+   'Y', 'M' or 'D', or after the T 'H', 'N' (minutes) or 'S'. *)
+PROCEDURE ParseInc (RO inc: STR ; VAR n: I64 ; VAR u: CHAR) : BOOL =
+VAR
+  c : CHAR ;
+  state : I64 ;
+  time : BOOL ;
+BEGIN
+  n := 0 ;
+  u := 'Y' ;
+  time := FALSE ;
+  state := 0 ;
+  (* 0 wants P, 1 wants T or a digit, 2 is in the digits, 3 is done *)
+  FOR c IN inc DO
+    CASE state OF
+    | 0 :
+      IF c # 'P' THEN RETURN FALSE END ;
+      state := 1
+    | 1, 2 :
+      IF c = 'T' AND state = 1 AND NOT time THEN
+        time := TRUE
+      ELSIF c >= '0' AND c <= '9' THEN
+        IF n > 100000 THEN RETURN FALSE END ;
+        n := n * 10 + (ORD (c) - ORD ('0')) ;
+        state := 2
+      ELSIF state = 2 THEN
+        IF time THEN
+          CASE c OF
+          | 'H' : u := 'H'
+          | 'M' : u := 'N'
+          | 'S' : u := 'S'
+          ELSE RETURN FALSE
+          END
+        ELSE
+          CASE c OF
+          | 'Y' : u := 'Y'
+          | 'M' : u := 'M'
+          | 'D' : u := 'D'
+          ELSE RETURN FALSE
+          END
+        END ;
+        state := 3
+      ELSE
+        RETURN FALSE
+      END
+    ELSE
+      RETURN FALSE
+    END
+  END ;
+  RETURN state = 3 AND n > 0
+END ParseInc ;
+
+PROCEDURE IncrementOk (RO inc: STR) : BOOL =
+VAR
+  n : I64 ;
+  u : CHAR ;
+BEGIN
+  RETURN ParseInc (inc, n, u)
+END IncrementOk ;
+
+(* Piece writes one run of a format: n times the character c, or the
+   token they spell. *)
+PROCEDURE Piece (c: CHAR ; n: I64 ; y, mo, dd, h, mi, se: I64) : STR
+  RAISES ValueRange =
+VAR
+  out : STR ;
+  k : I64 ;
+BEGIN
+  IF c = 'y' AND n = 4 THEN RETURN $'${y:04}' END ;
+  IF c = 'y' AND n = 2 THEN RETURN $'${y MOD 100:02}' END ;
+  IF c = 'm' AND n = 3 THEN RETURN MonthName (mo) END ;
+  IF n = 2 THEN
+    CASE c OF
+    | 'm' : RETURN $'${mo:02}'
+    | 'd' : RETURN $'${dd:02}'
+    | 'h' : RETURN $'${h:02}'
+    | 'n' : RETURN $'${mi:02}'
+    | 's' : RETURN $'${se:02}'
+    ELSE
+    END
+  END ;
+  out := '' ;
+  FOR k := 1 TO n DO out := out + c END ;
+  RETURN out
+END Piece ;
+
+PROCEDURE TimeLabel (RO format: STR ; sec: I64) : STR
+  RAISES ValueRange =
+VAR
+  y, mo, dd, tod, n, day : I64 ;
+  c, run : CHAR ;
+  out : STR ;
+BEGIN
+  (* the day floors, so a second before the epoch is 1969 *)
+  day := sec DIV 86400 ;
+  IF day * 86400 > sec THEN day := day - 1 END ;
+  y := 0 ; mo := 0 ; dd := 0 ;
+  Time.CivilFromDays (day, y, mo, dd) ;
+  tod := sec - day * 86400 ;
+  out := '' ;
+  run := ' ' ;
+  n := 0 ;
+  FOR c IN format DO
+    IF n > 0 AND c = run THEN
+      n := n + 1
+    ELSE
+      IF n > 0 THEN
+        out := out + Piece (run, n, y, mo, dd, tod DIV 3600, (tod MOD 3600) DIV 60, tod MOD 60)
+      END ;
+      run := c ;
+      n := 1
+    END
+  END ;
+  IF n > 0 THEN
+    out := out + Piece (run, n, y, mo, dd, tod DIV 3600, (tod MOD 3600) DIV 60, tod MOD 60)
+  END ;
+  RETURN out
+END TimeLabel ;
+
+(* Pt writes a point of a path, x and y. *)
+PROCEDURE Pt (VAR d: PTR DynStr.DString ; x, y: F64)
   RAISES ValueRange =
 BEGIN
-  DynStr.Append (d, '<circle class="' + class + ' cv-k-' + key + '" fill="' + Slot (key)
-                    + '" stroke="' + CSurface + '" stroke-width="') ;
-  IF Text.Eq (class, 'cv-end') THEN NumC (d, 2.0) ELSE NumC (d, 1.5) END ;
-  DynStr.Append (d, '" cx="') ;
   NumC (d, x) ;
-  DynStr.Append (d, '" cy="') ;
-  NumC (d, y) ;
-  DynStr.Append (d, '" r="') ;
-  IF Text.Eq (class, 'cv-end') AND r = 4.0 THEN DynStr.Append (d, '4') ELSE NumC (d, r) END ;   (* as m9curve writes it *)
-  DynStr.Append (d, '"/>')
+  DynStr.AppendChar (d, ' ') ;
+  NumC (d, y)
+END Pt ;
+
+(* Outline writes a marker's geometry: where it is and its shape, as
+   the attributes after its colours, and closes the element. *)
+PROCEDURE Outline (VAR d: PTR DynStr.DString ; x, y, r: F64 ;
+                   RO shape, class: STR)
+  RAISES ValueRange =
+BEGIN
+  IF Text.Eq (shape, 'rectangle') THEN
+    DynStr.Append (d, ' x="') ;
+    NumC (d, x - r) ;
+    DynStr.Append (d, '" y="') ;
+    NumC (d, y - r) ;
+    DynStr.Append (d, '" width="') ;
+    NumC (d, 2.0 * r) ;
+    DynStr.Append (d, '" height="') ;
+    NumC (d, 2.0 * r) ;
+    DynStr.Append (d, '"/>')
+  ELSIF Text.Eq (shape, 'triangle') THEN
+    DynStr.Append (d, ' d="M') ;
+    Pt (d, x, y - r) ;
+    DynStr.AppendChar (d, 'L') ;
+    Pt (d, x + 0.866 * r, y + 0.5 * r) ;
+    DynStr.AppendChar (d, 'L') ;
+    Pt (d, x - 0.866 * r, y + 0.5 * r) ;
+    DynStr.Append (d, 'Z"/>')
+  ELSIF Text.Eq (shape, 'diamond') THEN
+    DynStr.Append (d, ' d="M') ;
+    Pt (d, x, y - r) ;
+    DynStr.AppendChar (d, 'L') ;
+    Pt (d, x + r, y) ;
+    DynStr.AppendChar (d, 'L') ;
+    Pt (d, x, y + r) ;
+    DynStr.AppendChar (d, 'L') ;
+    Pt (d, x - r, y) ;
+    DynStr.Append (d, 'Z"/>')
+  ELSIF Text.Eq (shape, 'cross') THEN
+    DynStr.Append (d, ' d="M') ;
+    Pt (d, x - r, y) ;
+    DynStr.AppendChar (d, 'L') ;
+    Pt (d, x + r, y) ;
+    DynStr.AppendChar (d, 'M') ;
+    Pt (d, x, y - r) ;
+    DynStr.AppendChar (d, 'L') ;
+    Pt (d, x, y + r) ;
+    DynStr.Append (d, '"/>')
+  ELSIF Text.Eq (shape, 'diagcross') THEN
+    DynStr.Append (d, ' d="M') ;
+    Pt (d, x - r, y - r) ;
+    DynStr.AppendChar (d, 'L') ;
+    Pt (d, x + r, y + r) ;
+    DynStr.AppendChar (d, 'M') ;
+    Pt (d, x - r, y + r) ;
+    DynStr.AppendChar (d, 'L') ;
+    Pt (d, x + r, y - r) ;
+    DynStr.Append (d, '"/>')
+  ELSE
+    DynStr.Append (d, ' cx="') ;
+    NumC (d, x) ;
+    DynStr.Append (d, '" cy="') ;
+    NumC (d, y) ;
+    DynStr.Append (d, '" r="') ;
+    IF Text.Eq (class, 'cv-end') AND r = 4.0 THEN DynStr.Append (d, '4') ELSE NumC (d, r) END ;   (* as m9curve writes it *)
+    DynStr.Append (d, '"/>')
+  END
+END Outline ;
+
+(* PenOf answers the pen a Trace's marker asks for.  An empty markPen
+   is the surface, and for a cross it stays empty, so that Mark strokes
+   the cross in its fill. *)
+PROCEDURE PenOf (RO l: Trace ; RO surface: STR) : STR =
+BEGIN
+  IF Text.BLen (l.markPen) > 0 THEN RETURN l.markPen END ;
+  IF Text.Eq (l.shape, 'cross') OR Text.Eq (l.shape, 'diagcross') THEN RETURN '' END ;
+  RETURN surface
+END PenOf ;
+
+(* Mark draws a marker: a dot in the series' colour with a hairline of
+   the surface around it, so that it stands off the line.  fill, pen
+   and penW are what a Trace asked for ('' and 0 for the defaults),
+   and shape is its marker. *)
+PROCEDURE Mark (VAR d: PTR DynStr.DString ; browser: BOOL ;
+                x, y, r: F64 ; RO key: STR ; RO class: STR ;
+                RO fill, pen: STR ; penW: F64 ; RO shape: STR)
+  RAISES ValueRange =
+VAR
+  f, p, w : STR ;
+  cross : BOOL ;
+BEGIN
+  f := Or (fill, Slot (key)) ;
+  IF penW > 0.0 THEN
+    w := Fmt.Fixed (penW, 1)
+  ELSIF Text.Eq (class, 'cv-end') THEN
+    w := Fmt.Fixed (2.0, 1)
+  ELSE
+    w := Fmt.Fixed (1.5, 1)
+  END ;
+  cross := Text.Eq (shape, 'cross') OR Text.Eq (shape, 'diagcross') ;
+  IF cross THEN p := Or (pen, f) ELSE p := Or (pen, CSurface) END ;
+  IF Text.Eq (shape, 'rectangle') THEN
+    DynStr.Append (d, '<rect')
+  ELSIF Text.Eq (shape, 'triangle') OR Text.Eq (shape, 'diamond') OR cross THEN
+    DynStr.Append (d, '<path')
+  ELSE
+    DynStr.Append (d, '<circle')
+  END ;
+  DynStr.Append (d, ' class="' + class + ' cv-k-' + key + '" fill="') ;
+  IF cross THEN DynStr.Append (d, 'none') ELSE DynStr.Append (d, f) END ;
+  DynStr.Append (d, '" stroke="' + p + '" stroke-width="' + w + '"') ;
+  (* the stylesheet's class rule would fill and outline it as a dot *)
+  IF browser AND (cross OR Text.BLen (fill) > 0 OR Text.BLen (pen) > 0 OR penW > 0.0) THEN
+    IF cross THEN
+      DynStr.Append (d, ' style="fill:none;stroke:' + p + ';stroke-width:' + w + '"')
+    ELSE
+      DynStr.Append (d, ' style="fill:' + f + ';stroke:' + p + ';stroke-width:' + w + '"')
+    END
+  END ;
+  Outline (d, x, y, r, shape, class)
 END Mark ;
+
+(* LegendItem answers the legend's item i, in the order a reader meets
+   them: the network's line, its two bands, the dots, then every other
+   line.  kind is 0 for a line, 1 the inner band, 2 the outer, 3 the
+   dots; t is the line's index.  An empty label is no item. *)
+PROCEDURE LegendItem (RO s: ChartSpec ; i: I64 ; VAR label, key, color: STR ;
+                      VAR kind, t: I64) =
+BEGIN
+  label := '' ;
+  key := '' ;
+  color := '' ;
+  kind := 0 ;
+  t := -1 ;
+  IF i = 0 THEN
+    IF LEN (s.lines) > 0 THEN t := 0 END
+  ELSIF i = 1 THEN
+    IF s.band THEN label := s.innerLabel ; key := s.bandKey ; color := s.bandColor ; kind := 1 END
+  ELSIF i = 2 THEN
+    IF s.band THEN label := s.outerLabel ; key := s.bandKey ; color := s.bandColor ; kind := 2 END
+  ELSIF i = 3 THEN
+    IF s.dots THEN label := s.dotsLabel ; key := s.dotsKey ; color := s.dotsColor ; kind := 3 END
+  ELSIF i - 3 < LEN (s.lines) THEN
+    t := i - 3
+  END ;
+  IF t >= 0 THEN
+    label := s.lines[t].label ;
+    key := s.lines[t].key ;
+    color := s.lines[t].color
+  END
+END LegendItem ;
+
+(* LegendW answers how wide an item with this label is. *)
+PROCEDURE LegendW (RO s: ChartSpec ; RO label: STR) : F64 =
+VAR cw : F64 ;
+BEGIN
+  cw := CharW ;
+  IF s.legendFont.size > 0.0 THEN cw := CharW * s.legendFont.size / 12.0 END ;
+  RETURN 30.0 + cw * F64 (Text.CpCount (label)) + 14.0
+END LegendW ;
+
+(* LegendWidest answers the width of the widest item, 0 for none. *)
+PROCEDURE LegendWidest (RO s: ChartSpec) : F64 =
+VAR
+  i, kind, t : I64 ;
+  w : F64 ;
+  label, key, color : STR ;
+BEGIN
+  w := 0.0 ;
+  FOR i := 0 TO LEN (s.lines) + 2 DO
+    LegendItem (s, i, label, key, color, kind, t) ;
+    IF Text.BLen (label) > 0 AND LegendW (s, label) > w THEN w := LegendW (s, label) END
+  END ;
+  RETURN w
+END LegendWidest ;
 
 (* Legend draws the legend: items flow left to right and wrap.  With
    draw FALSE nothing is written and the answer is how many rows it
-   takes. *)
+   takes.  A right edge at the left one makes a column. *)
 PROCEDURE Legend (VAR d: PTR DynStr.DString ; RO s: ChartSpec ;
                   left, right, top: F64 ; draw: BOOL) : I64
   RAISES ValueRange =
 VAR
-  x, y, w : F64 ;
-  rows, i, kind, n, k : I64 ;
-  label, key : STR ;
+  x, y, w, r : F64 ;
+  rows, i, kind, n, k, t : I64 ;
+  label, key, color, ink : STR ;
 BEGIN
   x := left ;
   y := top ;
   rows := 1 ;
   n := LEN (s.lines) + 3 ;
   FOR i := 0 TO n - 1 DO
-    (* Take them in the order a reader meets them: the network's line,
-       its two bands, the dots, then every other line. *)
-    label := '' ;
-    key := '' ;
-    kind := 0 ;                          (* 0 line, 1 inner, 2 outer, 3 dots *)
-    IF i = 0 THEN
-      IF LEN (s.lines) > 0 THEN
-        label := s.lines[0].label ;
-        key := s.lines[0].key
-      END
-    ELSIF i = 1 THEN
-      IF s.band THEN label := s.innerLabel ; key := s.bandKey ; kind := 1 END
-    ELSIF i = 2 THEN
-      IF s.band THEN label := s.outerLabel ; key := s.bandKey ; kind := 2 END
-    ELSIF i = 3 THEN
-      IF s.dots THEN label := s.dotsLabel ; key := s.dotsKey ; kind := 3 END
-    ELSIF i - 3 < LEN (s.lines) THEN
-      label := s.lines[i - 3].label ;
-      key := s.lines[i - 3].key
-    END ;
+    LegendItem (s, i, label, key, color, kind, t) ;
+    ink := Hue (key, color) ;
     IF Text.BLen (label) > 0 THEN
-      w := 30.0 + CharW * F64 (Text.CpCount (label)) + 14.0 ;
+      w := LegendW (s, label) ;
       IF x > left AND x + w > right THEN
         x := left ;
         y := y + RowH ;
         rows := rows + 1
       END ;
       IF draw THEN
-        IF kind = 0 AND i >= 4 AND NOT (s.lines[i - 3].width > 0.0) THEN
+        IF kind = 0 AND t >= 0 AND s.lines[t].bar THEN
+          (* a bar series' key is a square of its colour *)
+          Mark (d, s.style, x + 11.0, y - 4.0, 5.0, key, 'cv-mark', color, s.surface, 0.0, 'rectangle')
+        ELSIF kind = 0 AND t >= 0 AND NOT (s.lines[t].width > 0.0) THEN
           (* a line drawn as its markers alone has a marker for a key *)
-          Mark (d, x + 11.0, y - 4.0, 2.8, key, 'cv-mark')
+          r := 2.8 ;
+          IF s.lines[t].markR > 0.0 THEN r := s.lines[t].markR END ;
+          Mark (d, s.style, x + 11.0, y - 4.0, r, key, 'cv-mark',
+                Or (s.lines[t].markFill, color), PenOf (s.lines[t], s.surface),
+                s.lines[t].markPenWidth, s.lines[t].shape)
         ELSIF kind = 0 THEN
           DynStr.Append (d, '<path class="cv-line cv-k-' + key + '" fill="none" stroke="'
-                            + Slot (key) + '" stroke-linecap="round" stroke-width="') ;
+                            + ink + '" stroke-linecap="round" stroke-width="') ;
           IF i = 0 THEN NumC (d, 3.0) ELSE NumC (d, 2.0) END ;
           DynStr.AppendChar (d, '"') ;
-          IF i >= 4 AND Text.BLen (s.lines[i - 3].dash) > 0 THEN
-            DynStr.Append (d, ' stroke-dasharray="' + s.lines[i - 3].dash + '"')
+          Over (d, s.style, 'stroke', color) ;
+          IF i >= 4 AND Text.BLen (s.lines[t].dash) > 0 THEN
+            DynStr.Append (d, ' stroke-dasharray="' + s.lines[t].dash + '"')
           END ;
           DynStr.Append (d, ' d="M') ;
           NumC (d, x) ;
           DynStr.AppendChar (d, ' ') ;
           NumC (d, y - 4.0) ;
-          DynStr.Append (d, 'h22"/>')
+          DynStr.Append (d, 'h22"/>') ;
+          IF t >= 0 AND s.lines[t].markLegend THEN
+            r := 2.8 ;
+            IF s.lines[t].markR > 0.0 THEN r := s.lines[t].markR END ;
+            IF r > 6.0 THEN r := 6.0 END ;
+            Mark (d, s.style, x + 11.0, y - 4.0, r, key, 'cv-mark',
+                  Or (s.lines[t].markFill, color), PenOf (s.lines[t], s.surface),
+                  s.lines[t].markPenWidth, s.lines[t].shape)
+          END
         ELSIF kind = 3 AND s.style THEN
           (* m9curve's key: three strokes of no length, which round
              caps make dots; a browser draws them, Png.FromSvg not *)
-          DynStr.Append (d, '<path class="cv-dots cv-k-' + key + '" style="stroke-width:4" d="M') ;
+          DynStr.Append (d, '<path class="cv-dots cv-k-' + key + '" style="stroke-width:4') ;
+          IF Text.BLen (color) > 0 THEN DynStr.Append (d, ';stroke:' + color) END ;
+          DynStr.Append (d, '" d="M') ;
           NumC (d, x + 4.0) ;
           DynStr.AppendChar (d, ' ') ;
           NumC (d, y - 2.0) ;
@@ -2132,7 +3439,7 @@ BEGIN
         ELSIF kind = 3 THEN
           (* three dots, as the cloud is drawn *)
           FOR k := 0 TO 2 DO
-            DynStr.Append (d, '<circle class="cv-dots cv-k-' + key + '" fill="' + Slot (key)
+            DynStr.Append (d, '<circle class="cv-dots cv-k-' + key + '" fill="' + ink
                               + '" opacity="0.5" cx="') ;
             NumC (d, x + 4.0 + 7.0 * F64 (k)) ;
             DynStr.Append (d, '" cy="') ;
@@ -2143,23 +3450,28 @@ BEGIN
           IF kind = 1 THEN
             (* the inner band lies ON the outer one, so its key is
                the two washes together, as the plot shows it *)
-            DynStr.Append (d, '<rect class="cv-outer cv-k-' + key + '" fill="' + Slot (key)
-                              + '" opacity="0.2" x="') ;
+            DynStr.Append (d, '<rect class="cv-outer cv-k-' + key + '" fill="' + ink
+                              + '" opacity="' + OuterOp (s) + '"') ;
+            OverWash (d, s.style, color, OuterOp (s), s.opacities) ;
+            DynStr.Append (d, ' x="') ;
             NumC (d, x) ;
             DynStr.Append (d, '" y="') ;
             NumC (d, y - 10.0) ;
             DynStr.Append (d, '" width="22" height="12" rx="2"/><rect class="cv-inner cv-k-'
-                              + key + '" fill="' + Slot (key) + '" opacity="0.26" x="')
+                              + InnerKey (s) + '" fill="' + Hue (InnerKey (s), InnerColor (s)) + '" opacity="' + InnerOp (s) + '"') ;
+            OverWash (d, s.style, InnerColor (s), InnerOp (s), s.opacities)
           ELSE
-            DynStr.Append (d, '<rect class="cv-outer cv-k-' + key + '" fill="' + Slot (key)
-                              + '" opacity="0.2" x="')
+            DynStr.Append (d, '<rect class="cv-outer cv-k-' + key + '" fill="' + ink
+                              + '" opacity="' + OuterOp (s) + '"') ;
+            OverWash (d, s.style, color, OuterOp (s), s.opacities)
           END ;
+          DynStr.Append (d, ' x="') ;
           NumC (d, x) ;
           DynStr.Append (d, '" y="') ;
           NumC (d, y - 10.0) ;
           DynStr.Append (d, '" width="22" height="12" rx="2"/>')
         END ;
-        LabelC (d, x + 30.0, y, '', '', label)
+        LabelC (d, x + 30.0, y, '', '', label, s.legendFont, s.style)
       END ;
       x := x + w
     END
@@ -2168,60 +3480,343 @@ BEGIN
 END Legend ;
 
 (* the value axis: gridlines and their numbers *)
-PROCEDURE YAxis (VAR d: PTR DynStr.DString ; RO g: Geo ; step: F64)
+(* YLook is what each tick of a value axis is drawn with, worked out
+   once for the axis. *)
+TYPE
+  YLook = RECORD
+    mode : I64 ;               (* TickMode's answer *)
+    len : F64 ;                (* the tick's length *)
+    lx : F64 ;                 (* where the labels end *)
+    f : Font ;                 (* the labels' font *)
+    far : BOOL ;               (* right of the plot *)
+    edge : F64 ;               (* the x of its edge *)
+    anchor : STR ;             (* how its labels hang from lx *)
+    grid : BOOL ;              (* it draws the gridlines across *)
+    color : STR ;              (* its ticks' and line's colour *)
+  END ;
+
+  (* Side is where a value axis stands: the x of its edge, right of
+     the plot or left, whether it draws the gridlines, and whether it
+     draws a line of its own (an outer axis). *)
+  Side = RECORD
+    x : F64 ;
+    far, grid, line : BOOL ;
+  END ;
+
+PROCEDURE YLookOf (RO g: Geo ; RO a: AxisLook ; RO at: Side) : YLook =
+VAR y : YLook ;
+BEGIN
+  y.mode := TickMode (a, 0) ;
+  y.len := TickLen (a) ;
+  y.f := AxisFont (a, g.tick) ;
+  y.far := at.far ;
+  y.grid := at.grid ;
+  y.color := a.color ;
+  y.edge := at.x ;
+  IF at.far THEN
+    y.anchor := 'start' ;
+    y.lx := at.x + 8.0 ;
+    IF (y.mode = 1 OR y.mode = 3) AND y.len > 5.0 THEN y.lx := at.x + y.len + 3.0 END
+  ELSE
+    y.anchor := 'end' ;
+    y.lx := at.x - 8.0 ;
+    IF (y.mode = 1 OR y.mode = 3) AND y.len > 5.0 THEN y.lx := at.x - y.len - 3.0 END
+  END ;
+  RETURN y
+END YLookOf ;
+
+(* YMark draws a labelled tick of a value axis at the value v: its
+   gridline, its tick mark and its label. *)
+PROCEDURE YMark (VAR d: PTR DynStr.DString ; RO g: Geo ; RO a: AxisLook ;
+                 RO yl: YLook ; v: F64 ; RO text: STR)
+  RAISES ValueRange =
+VAR y : F64 ;
+BEGIN
+  y := Py (g, v) ;
+  IF yl.grid AND NOT a.noGrid THEN GridRule (d, g.left, y, g.right, y, a, 'cv-grid', g.browser) END ;
+  TickMark (d, yl.edge, y, yl.len, yl.mode, FALSE, yl.far, yl.color) ;
+  IF NOT a.noLabels THEN
+    LabelT (d, yl.lx, y + 4.0, 'cv-tick', yl.anchor, text, yl.f, g.browser, a.angle)
+  END
+END YMark ;
+
+(* YMinor draws a minor tick of a value axis at the value v. *)
+PROCEDURE YMinor (VAR d: PTR DynStr.DString ; RO g: Geo ; RO a: AxisLook ;
+                  RO yl: YLook ; v: F64)
+  RAISES ValueRange =
+VAR y : F64 ;
+BEGIN
+  y := Py (g, v) ;
+  IF yl.grid AND a.minorGrid THEN
+    GridRule (d, g.left, y, g.right, y, a, 'cv-grid cv-minor', g.browser)
+  END ;
+  TickMark (d, yl.edge, y, yl.len / 2.0, yl.mode, FALSE, yl.far, yl.color)
+END YMinor ;
+
+PROCEDURE YAxis (VAR d: PTR DynStr.DString ; RO g: Geo ; step: F64 ;
+                 RO a: AxisLook ; RO at: Side)
   RAISES ValueRange =
 VAR
-  v, y : F64 ;
-  dec, guard : I64 ;
+  v, ms : F64 ;
+  dec, guard, j, per : I64 ;
+  yl : YLook ;
 BEGIN
+  IF a.hidden THEN RETURN END ;
+  (* an outer axis' own line *)
+  IF at.line THEN RuleC (d, at.x, g.top, at.x, g.bottom, 'cv-axis', a.color) END ;
+  IF g.ylog THEN
+    LogY (d, g, a, at) ;
+    RETURN
+  END ;
   dec := Decimals (step) ;
+  IF a.step > 0.0 THEN dec := StepDecimals (step) END ;
+  IF FormatDecimals (a.format) >= 0 THEN dec := FormatDecimals (a.format) END ;
+  yl := YLookOf (g, a, at) ;
+  (* The minor ticks go first, so the labelled ones lie over them. *)
+  IF a.minor > 0 THEN
+    per := a.minor + 1 ;
+    ms := step / F64 (per) ;
+    j := I64 (Math.Ceil (g.y0 / ms)) ;
+    guard := 0 ;
+    WHILE F64 (j) * ms <= g.y1 AND guard < 1024 DO
+      IF j MOD per # 0 THEN YMinor (d, g, a, yl, F64 (j) * ms) END ;
+      j := j + 1 ;
+      guard := guard + 1
+    END
+  END ;
   v := Math.Ceil (g.y0 / step) * step ;
   guard := 0 ;
   WHILE v <= g.y1 AND guard < 64 DO
-    y := Py (g, v) ;
-    Rule (d, g.left, y, g.right, y, 'cv-grid') ;
-    LabelC (d, g.left - 8.0, y + 4.0, 'cv-tick', 'end', Fmt.Fixed (v, dec)) ;
+    YMark (d, g, a, yl, v, Fmt.Fixed (v, dec)) ;
     v := v + step ;
     guard := guard + 1
   END
 END YAxis ;
 
-PROCEDURE Tick (VAR d: PTR DynStr.DString ; RO g: Geo ; day: F64 ;
-                RO text: STR)
-  RAISES ValueRange =
-VAR x, half : F64 ;
+(* LogLabelled answers whether m times a power of ten gets a label on
+   a log axis spanning span decades: every m under one decade, 1, 2
+   and 5 up to three, else 1 alone.  Render's log axis has the same
+   rule. *)
+PROCEDURE LogLabelled (m: I64 ; span: F64) : BOOL =
 BEGIN
-  IF day < g.x0 OR day > g.x1 THEN RETURN END ;
-  x := Px (g, day) ;
-  (* a gridline up the plot, the twin of the value axis's, and the
-     tick mark below the frame *)
-  Rule (d, x, g.top, x, g.bottom, 'cv-grid') ;
-  Rule (d, x, g.bottom, x, g.bottom + 5.0, 'cv-axis') ;
+  RETURN (m = 1) OR (span < 1.0) OR ((span <= 3.0) AND ((m = 2) OR (m = 5)))
+END LogLabelled ;
+
+(* LogY draws a log value axis.  With fewer than two labels by
+   LogLabelled it takes the round steps of a linear axis instead. *)
+PROCEDURE LogY (VAR d: PTR DynStr.DString ; RO g: Geo ; RO a: AxisLook ;
+                RO at: Side)
+  RAISES ValueRange =
+VAR
+  t, v, lv, span, step, lo, hi, slack : F64 ;
+  m, n, dec, pass : I64 ;
+  yl : YLook ;
+BEGIN
+  yl := YLookOf (g, a, at) ;
+  span := g.y1 - g.y0 ;
+  slack := 1.0E-9 * (Math.Fabs (g.y0) + Math.Fabs (g.y1) + 1.0) ;
+  n := 0 ;
+  t := DecadeFloor (g.y0) ;
+  WHILE t <= g.y1 DO
+    FOR m := 1 TO 9 DO
+      lv := Math.Log10 (F64 (m)) + t ;
+      IF LogLabelled (m, span) AND lv >= g.y0 - slack AND lv <= g.y1 + slack THEN n := n + 1 END
+    END ;
+    t := t + 1.0
+  END ;
+  IF n < 2 THEN
+    lo := Math.Pow (10.0, g.y0) ;
+    hi := Math.Pow (10.0, g.y1) ;
+    step := NiceStepC (hi - lo, 6) ;
+    dec := Decimals (step) ;
+    IF FormatDecimals (a.format) >= 0 THEN dec := FormatDecimals (a.format) END ;
+    v := Math.Ceil (lo / step) * step ;
+    n := 0 ;
+    WHILE v <= hi AND n < 64 DO
+      IF v > 0.0 THEN YMark (d, g, a, yl, v, Fmt.Fixed (v, dec)) END ;
+      v := v + step ;
+      n := n + 1
+    END ;
+    RETURN
+  END ;
+  (* the minor marks in the first pass, the labelled ones in the
+     second, so that these lie over those *)
+  FOR pass := 0 TO 1 DO
+    t := DecadeFloor (g.y0) ;
+    WHILE t <= g.y1 DO
+      FOR m := 1 TO 9 DO
+        v := F64 (m) * Math.Pow (10.0, t) ;
+        lv := Math.Log10 (F64 (m)) + t ;
+        IF lv >= g.y0 - slack AND lv <= g.y1 + slack THEN
+          IF LogLabelled (m, span) THEN
+            IF pass = 1 THEN
+              dec := 0 ;
+              IF t < 0.0 THEN dec := I64 (-t) END ;
+              IF FormatDecimals (a.format) >= 0 THEN dec := FormatDecimals (a.format) END ;
+              YMark (d, g, a, yl, v, Fmt.Fixed (v, dec))
+            END
+          ELSIF pass = 0 AND a.minor > 0 THEN
+            YMinor (d, g, a, yl, v)
+          END
+        END
+      END ;
+      t := t + 1.0
+    END
+  END
+END LogY ;
+
+(* TickLabel writes a time axis label for the tick at x: under the
+   bottom axis or above the top one, turned or centred.  A centred
+   label at the right edge is pinned to the edge instead of running
+   off the document. *)
+PROCEDURE TickLabel (VAR d: PTR DynStr.DString ; RO g: Geo ; x: F64 ; RO text: STR)
+  RAISES ValueRange =
+VAR
+  half, rad : F64 ;
+  f : Font ;
+BEGIN
+  f := AxisFont (g.xa, g.tick) ;
+  (* the top axis' labels stand above it, turned ones leaning away *)
+  IF g.xtop THEN
+    rad := g.xa.angle * Math.Pi / 180.0 ;
+    IF g.xa.angle > 0.0 THEN
+      LabelT (d, x - 4.0 * Math.Sin (rad), g.top - 10.0 - g.drop, 'cv-tick', 'start',
+              text, f, g.browser, g.xa.angle)
+    ELSIF g.xa.angle < 0.0 THEN
+      LabelT (d, x + 4.0 * Math.Sin (rad), g.top - 10.0 - g.drop, 'cv-tick', 'end',
+              text, f, g.browser, g.xa.angle)
+    ELSE
+      half := CharW * F64 (Text.CpCount (text)) / 2.0 ;
+      IF x + half > g.width - 2.0 THEN
+        LabelC (d, g.width - 2.0, g.top - 8.0 - g.drop, 'cv-tick', 'end', text, f, g.browser)
+      ELSE
+        LabelC (d, x, g.top - 8.0 - g.drop, 'cv-tick', 'middle', text, f, g.browser)
+      END
+    END ;
+    RETURN
+  END ;
+  (* a turned label ends at its tick, or starts there when it is
+     turned down *)
+  IF g.xa.angle # 0.0 THEN
+    rad := g.xa.angle * Math.Pi / 180.0 ;
+    IF g.xa.angle > 0.0 THEN
+      LabelT (d, x + 4.0 * Math.Sin (rad), g.bottom + 10.0 + g.drop, 'cv-tick', 'end',
+              text, f, g.browser, g.xa.angle)
+    ELSE
+      LabelT (d, x - 4.0 * Math.Sin (rad), g.bottom + 10.0 + g.drop, 'cv-tick', 'start',
+              text, f, g.browser, g.xa.angle)
+    END ;
+    RETURN
+  END ;
   (* a label centred on a tick at the edge would run off the
      document: it is pinned to the edge instead *)
   half := CharW * F64 (Text.CpCount (text)) / 2.0 ;
   IF x + half > g.width - 2.0 THEN
-    LabelC (d, g.width - 2.0, g.bottom + 19.0, 'cv-tick', 'end', text)
+    LabelC (d, g.width - 2.0, g.bottom + 19.0 + g.drop, 'cv-tick', 'end', text, f, g.browser)
   ELSE
-    LabelC (d, x, g.bottom + 19.0, 'cv-tick', 'middle', text)
+    LabelC (d, x, g.bottom + 19.0 + g.drop, 'cv-tick', 'middle', text, f, g.browser)
   END
+END TickLabel ;
+
+(* Tick draws one labelled tick of the time axis, and the minor ticks
+   between it and the one before. *)
+PROCEDURE Tick (VAR d: PTR DynStr.DString ; RO g: Geo ; VAR run: TickRun ;
+                day: F64 ; RO text: STR)
+  RAISES ValueRange =
+VAR
+  x, len, t, ey : F64 ;
+  mode, k : I64 ;
+BEGIN
+  IF day < g.x0 OR day > g.x1 THEN RETURN END ;
+  x := Px (g, day) ;
+  mode := TickMode (g.xa, 1) ;
+  len := TickLen (g.xa) ;
+  ey := g.bottom ;
+  IF g.xtop THEN ey := g.top END ;
+  IF g.xa.minor > 0 AND run.have THEN
+    FOR k := 1 TO g.xa.minor DO
+      t := Px (g, run.prev + (day - run.prev) * F64 (k) / F64 (g.xa.minor + 1)) ;
+      IF g.xa.minorGrid THEN
+        GridRule (d, t, g.top, t, g.bottom, g.xa, 'cv-grid cv-minor', g.browser)
+      END ;
+      TickMark (d, t, ey, len / 2.0, mode, TRUE, g.xtop, g.xa.color)
+    END
+  END ;
+  run.have := TRUE ;
+  run.prev := day ;
+  (* a gridline up the plot, the twin of the value axis's, and the
+     tick mark below the frame *)
+  IF NOT g.xa.noGrid THEN GridRule (d, x, g.top, x, g.bottom, g.xa, 'cv-grid', g.browser) END ;
+  TickMark (d, x, ey, len, mode, TRUE, g.xtop, g.xa.color) ;
+  IF NOT g.xa.noLabels THEN TickLabel (d, g, x, text) END
 END Tick ;
 
-(* the time axis.  Years when the window is long, months when it is
-   a few years, days when it is weeks -- and never more ticks than
-   the width can label. *)
-PROCEDURE XAxis (VAR d: PTR DynStr.DString ; RO g: Geo)
+(* Years ticks every step-th year from y to y1. *)
+PROCEDURE Years (VAR d: PTR DynStr.DString ; RO g: Geo ; VAR run: TickRun ;
+                 y, y1, step: I64)
+  RAISES ValueRange =
+VAR k, day, guard : I64 ;
+BEGIN
+  k := y ;
+  WHILE k MOD step # 0 DO k := k + 1 END ;
+  guard := 0 ;
+  WHILE k <= y1 AND guard < 512 DO
+    day := Time.DaysFromCivil (k, 1, 1) ;
+    IF Text.BLen (g.xa.format) > 0 THEN
+      Tick (d, g, run, F64 (day), TimeLabel (g.xa.format, day * 86400))
+    ELSE
+      Tick (d, g, run, F64 (day), Fmt.I64Str (k))
+    END ;
+    k := k + step ;
+    guard := guard + 1
+  END
+END Years ;
+
+(* Months ticks every step-th month from first to last, months counted
+   from year 0. *)
+PROCEDURE Months (VAR d: PTR DynStr.DString ; RO g: Geo ; VAR run: TickRun ;
+                  first, last, step: I64)
+  RAISES ValueRange =
+VAR k, day, guard : I64 ;
+BEGIN
+  k := first ;
+  WHILE k MOD step # 0 DO k := k + 1 END ;
+  guard := 0 ;
+  WHILE k <= last AND guard < 512 DO
+    day := Time.DaysFromCivil (k DIV 12, k MOD 12 + 1, 1) ;
+    IF Text.BLen (g.xa.format) > 0 THEN
+      Tick (d, g, run, F64 (day), TimeLabel (g.xa.format, day * 86400))
+    ELSE
+      Tick (d, g, run, F64 (day), MonthName (k MOD 12 + 1) + ' ' + Fmt.I64Str (k DIV 12))
+    END ;
+    k := k + step ;
+    guard := guard + 1
+  END
+END Months ;
+
+(* XStep answers the time axis' tick step: n units of u.  Years when
+   the window is long, months when it is a few years, days when it is
+   weeks, the clock under three days -- and never more ticks than the
+   width can label.  An increment asked for decides the unit and the
+   step instead. *)
+PROCEDURE XStep (RO g: Geo ; VAR n: I64 ; VAR u: CHAR)
   RAISES ValueRange =
 VAR
   span, room : F64 ;
-  y, m, dd, y1, m1, d1, step, k, first, last, day : I64 ;
+  y, m, dd, y1, m1, d1, step, k, first, last : I64 ;
 BEGIN
+  n := 0 ;
+  u := 'Y' ;
+  IF ParseInc (g.xa.increment, n, u) THEN RETURN END ;
   span := g.x1 - g.x0 ;
   y := 0 ; m := 0 ; dd := 0 ; y1 := 0 ; m1 := 0 ; d1 := 0 ;
   Time.CivilFromDays (I64 (Math.Floor (g.x0)), y, m, dd) ;
   Time.CivilFromDays (I64 (Math.Ceil (g.x1)), y1, m1, d1) ;
+  first := y * 12 + m - 1 ;
+  last := y1 * 12 + m1 - 1 ;
   IF span > 1170.0 THEN
     room := (g.right - g.left) / 56.0 ;
+    IF g.xa.count > 0 THEN room := F64 (g.xa.count) END ;
     step := 1 ;
     WHILE F64 (y1 - y) / F64 (step) > room DO
       IF step = 1 THEN step := 2
@@ -2230,16 +3825,10 @@ BEGIN
       ELSE step := step * 2
       END
     END ;
-    k := y ;
-    WHILE k MOD step # 0 DO k := k + 1 END ;
-    WHILE k <= y1 DO
-      Tick (d, g, F64 (Time.DaysFromCivil (k, 1, 1)), Fmt.I64Str (k)) ;
-      k := k + step
-    END
+    u := 'Y'
   ELSIF span > 62.0 THEN
     room := (g.right - g.left) / 76.0 ;
-    first := y * 12 + m - 1 ;
-    last := y1 * 12 + m1 - 1 ;
+    IF g.xa.count > 0 THEN room := F64 (g.xa.count) END ;
     step := 1 ;
     WHILE F64 (last - first) / F64 (step) > room DO
       IF step = 1 THEN step := 2
@@ -2248,15 +3837,10 @@ BEGIN
       ELSE step := step * 2
       END
     END ;
-    k := first ;
-    WHILE k MOD step # 0 DO k := k + 1 END ;
-    WHILE k <= last DO
-      Tick (d, g, F64 (Time.DaysFromCivil (k DIV 12, k MOD 12 + 1, 1)),
-            MonthName (k MOD 12 + 1) + ' ' + Fmt.I64Str (k DIV 12)) ;
-      k := k + step
-    END
+    u := 'M'
   ELSIF span > 3.0 THEN
     room := (g.right - g.left) / 60.0 ;
+    IF g.xa.count > 0 THEN room := F64 (g.xa.count) END ;
     step := 1 ;
     WHILE span / F64 (step) > room DO
       IF step = 1 THEN step := 2
@@ -2264,9 +3848,7 @@ BEGIN
       ELSE step := step * 2
       END
     END ;
-    (* the day ticks fall on midnights of SetZone's clock *)
-    ZoneTicks (d, g, I64 (Math.Ceil (g.x0 * 86400.0 - 0.001)),
-               I64 (Math.Floor (g.x1 * 86400.0 + 0.001)), step * 86400)
+    u := 'D'
   ELSE
     (* A window of three days or less is ticked on SetZone's clock,
        UTC unless set.  The step is the first of SubDay that leaves room
@@ -2274,13 +3856,52 @@ BEGIN
        and a window under a day had no label at all (the airgradient
        project's hour of history). *)
     room := (g.right - g.left) / 72.0 ;
+    IF g.xa.count > 0 THEN room := F64 (g.xa.count) END ;
     k := 0 ;
     WHILE (span * 86400.0 / F64 (SubDay[k]) > room) AND (k < LEN (SubDay) - 1) DO
       k := k + 1
     END ;
     step := SubDay[k] ;
-    ZoneTicks (d, g, I64 (Math.Ceil (g.x0 * 86400.0 - 0.001)),
-               I64 (Math.Floor (g.x1 * 86400.0 + 0.001)), step)
+    u := 'S' ;
+    IF step MOD 3600 = 0 THEN
+      u := 'H' ;
+      step := step DIV 3600
+    ELSIF step MOD 60 = 0 THEN
+      u := 'N' ;
+      step := step DIV 60
+    END
+  END ;
+  n := step
+END XStep ;
+
+(* the time axis, ticked by XStep's step *)
+PROCEDURE XAxis (VAR d: PTR DynStr.DString ; RO g: Geo)
+  RAISES ValueRange =
+VAR
+  y, m, dd, y1, m1, d1, first, last, n, lo, hi : I64 ;
+  u : CHAR ;
+  run : TickRun ;
+BEGIN
+  IF g.xa.hidden THEN RETURN END ;
+  run.have := FALSE ;
+  run.prev := 0.0 ;
+  y := 0 ; m := 0 ; dd := 0 ; y1 := 0 ; m1 := 0 ; d1 := 0 ;
+  Time.CivilFromDays (I64 (Math.Floor (g.x0)), y, m, dd) ;
+  Time.CivilFromDays (I64 (Math.Ceil (g.x1)), y1, m1, d1) ;
+  first := y * 12 + m - 1 ;
+  last := y1 * 12 + m1 - 1 ;
+  lo := I64 (Math.Ceil (g.x0 * 86400.0 - 0.001)) ;
+  hi := I64 (Math.Floor (g.x1 * 86400.0 + 0.001)) ;
+  n := 0 ;
+  u := 'Y' ;
+  XStep (g, n, u) ;
+  CASE u OF
+  | 'Y' : Years (d, g, run, y, y1, n)
+  | 'M' : Months (d, g, run, first, last, n)
+  | 'D' : ZoneTicks (d, g, run, lo, hi, n * 86400)
+  | 'H' : ZoneTicks (d, g, run, lo, hi, n * 3600)
+  | 'N' : ZoneTicks (d, g, run, lo, hi, n * 60)
+  ELSE ZoneTicks (d, g, run, lo, hi, n)
   END
 END XAxis ;
 
@@ -2308,18 +3929,20 @@ END ClockLabel ;
    that has both its edges *)
 PROCEDURE Band (VAR d: PTR DynStr.DString ; RO g: Geo ;
                 RO x, lo, hi: SLICE OF F64 ; RO class: STR ; RO key: STR ;
-                RO opacity: STR)
+                RO color: STR ; RO opacity: STR ; asked: BOOL)
   RAISES ValueRange =
 VAR i, a, k, n : I64 ;
 BEGIN
   n := LEN (x) ;
   i := 0 ;
   WHILE i < n DO
-    IF lo[i] = lo[i] AND hi[i] = hi[i] THEN
+    IF On (g, lo[i]) AND On (g, hi[i]) THEN
       a := i ;
-      WHILE i < n AND lo[i] = lo[i] AND hi[i] = hi[i] DO i := i + 1 END ;
-      DynStr.Append (d, '<path class="' + class + ' cv-k-' + key + '" fill="' + Slot (key)
-                        + '" opacity="' + opacity + '" d="') ;
+      WHILE i < n AND On (g, lo[i]) AND On (g, hi[i]) DO i := i + 1 END ;
+      DynStr.Append (d, '<path class="' + class + ' cv-k-' + key + '" fill="' + Hue (key, color)
+                        + '" opacity="' + opacity + '"') ;
+      OverWash (d, g.browser, color, opacity, asked) ;
+      DynStr.Append (d, ' d="') ;
       FOR k := a TO i - 1 DO
         IF k = a THEN DynStr.AppendChar (d, 'M') ELSE DynStr.AppendChar (d, 'L') END ;
         NumC (d, Px (g, x[k])) ;
@@ -2339,13 +3962,192 @@ BEGIN
   END
 END Band ;
 
+(* Whiskers draws the error bars of values at times x: for each in the
+   window with both ends drawn, a line from one end to the other and a
+   cap 6 pixels wide at each. *)
+PROCEDURE Whiskers (VAR d: PTR DynStr.DString ; RO g: Geo ;
+                    RO x: SLICE OF F64 ; RO e: Errors ; RO key: STR)
+  RAISES ValueRange =
+BEGIN
+  Whisk (d, g, x, e, key, 0.0, 3.0)
+END Whiskers ;
+
+(* Whisk draws Whiskers' bars at x shifted by dx pixels, each cap half
+   pixels to each side. *)
+PROCEDURE Whisk (VAR d: PTR DynStr.DString ; RO g: Geo ;
+                 RO x: SLICE OF F64 ; RO e: Errors ; RO key: STR ; dx, half: F64)
+  RAISES ValueRange =
+VAR
+  i : I64 ;
+  px, top, bottom : F64 ;
+BEGIN
+  IF LEN (e.lo) # LEN (x) OR LEN (e.hi) # LEN (x) THEN RETURN END ;
+  FOR i := 0 TO LEN (x) - 1 DO
+    IF x[i] >= g.x0 AND x[i] <= g.x1 AND On (g, e.lo[i]) AND On (g, e.hi[i]) THEN
+      px := Px (g, x[i]) + dx ;
+      top := Py (g, e.hi[i]) ;
+      bottom := Py (g, e.lo[i]) ;
+      DynStr.Append (d, '<path class="cv-error cv-k-' + key + '" fill="none" stroke="' + Or (e.color, CInk)
+                        + '" stroke-width="') ;
+      IF e.width > 0.0 THEN NumC (d, e.width) ELSE NumC (d, 1.0) END ;
+      DynStr.AppendChar (d, '"') ;
+      Over (d, g.browser, 'stroke', e.color) ;
+      DynStr.Append (d, ' d="M') ;
+      NumC (d, px) ; DynStr.AppendChar (d, ' ') ; NumC (d, top) ;
+      DynStr.AppendChar (d, 'V') ; NumC (d, bottom) ;
+      DynStr.AppendChar (d, 'M') ; NumC (d, px - half) ; DynStr.AppendChar (d, ' ') ; NumC (d, top) ;
+      DynStr.AppendChar (d, 'H') ; NumC (d, px + half) ;
+      DynStr.AppendChar (d, 'M') ; NumC (d, px - half) ; DynStr.AppendChar (d, ' ') ; NumC (d, bottom) ;
+      DynStr.AppendChar (d, 'H') ; NumC (d, px + half) ;
+      DynStr.Append (d, '"/>')
+    END
+  END
+END Whisk ;
+
+(* BarSlot answers the narrowest step between two times of the bar
+   series, in days: the slot their bars share; a day when they have no
+   two times. *)
+PROCEDURE BarSlot (RO s: ChartSpec) : F64 =
+VAR
+  i, j : I64 ;
+  step, dx : F64 ;
+BEGIN
+  step := 0.0 ;
+  FOR i := 0 TO LEN (s.lines) - 1 DO
+    IF s.lines[i].bar THEN
+      FOR j := 1 TO LEN (s.lines[i].x) - 1 DO
+        dx := s.lines[i].x[j] - s.lines[i].x[j - 1] ;
+        IF dx > 0.0 AND (step = 0.0 OR dx < step) THEN step := dx END
+      END
+    END
+  END ;
+  IF step = 0.0 THEN RETURN 1.0 END ;
+  RETURN step
+END BarSlot ;
+
+(* Bars draws the bar series, each value in the window a rectangle from
+   0 (or the plot's edge nearer it) to the value, the series side by
+   side in their slot, and then their error bars. *)
+PROCEDURE Bars (VAR d: PTR DynStr.DString ; RO g0: Geo ; RO s: ChartSpec)
+  RAISES ValueRange =
+VAR
+  i, j, n, at : I64 ;
+  w, dx, base, top : F64 ;
+  g : Geo ;
+  l : Trace ;
+BEGIN
+  n := 0 ;
+  FOR i := 0 TO LEN (s.lines) - 1 DO IF s.lines[i].bar THEN n := n + 1 END END ;
+  IF n = 0 THEN RETURN END ;
+  w := 0.8 * BarSlot (s) * (g0.right - g0.left) / (g0.x1 - g0.x0) / F64 (n) ;
+  at := 0 ;
+  FOR i := 0 TO LEN (s.lines) - 1 DO
+    l := s.lines[i] ;
+    IF l.bar THEN
+      g := GeoOf (g0, l) ;
+      dx := (F64 (at) - F64 (n - 1) / 2.0) * w ;
+      base := g.bottom ;
+      IF On (g, 0.0) THEN base := Math.Clamp (Py (g, 0.0), g.top, g.bottom) END ;
+      FOR j := 0 TO LEN (l.x) - 1 DO
+        IF On (g, l.y[j]) AND l.x[j] >= g.x0 AND l.x[j] <= g.x1 THEN
+          top := Py (g, l.y[j]) ;
+          DynStr.Append (d, '<rect class="cv-bar cv-k-' + l.key + '" fill="' + Hue (l.key, l.color) + '"') ;
+          Over (d, g.browser, 'fill', l.color) ;
+          DynStr.Append (d, ' x="') ;
+          NumC (d, Px (g, l.x[j]) + dx - w / 2.0) ;
+          DynStr.Append (d, '" y="') ;
+          NumC (d, Math.Min (top, base)) ;
+          DynStr.Append (d, '" width="') ;
+          NumC (d, w) ;
+          DynStr.Append (d, '" height="') ;
+          NumC (d, Math.Fabs (base - top)) ;
+          DynStr.Append (d, '"/>')
+        END
+      END ;
+      at := at + 1
+    END
+  END ;
+  at := 0 ;
+  FOR i := 0 TO LEN (s.lines) - 1 DO
+    IF s.lines[i].bar THEN
+      Whisk (d, GeoOf (g0, s.lines[i]), s.lines[i].x, s.lines[i].err, s.lines[i].key,
+             (F64 (at) - F64 (n - 1) / 2.0) * w, Math.Max (w / 4.0, 2.0)) ;
+      at := at + 1
+    END
+  END
+END Bars ;
+
+(* BarRange answers the range of a value axis with bars on it, from the
+   least and greatest values it holds: 0 inside it, a twentieth more at
+   an end that is not 0. *)
+PROCEDURE BarRange (mn, mx: F64 ; seen: BOOL ; VAR y0, y1: F64)
+  RAISES ValueRange =
+VAR lo, hi, pad : F64 ;
+BEGIN
+  lo := 0.0 ;
+  hi := 0.0 ;
+  IF seen THEN
+    lo := Math.Min (mn, 0.0) ;
+    hi := Math.Max (mx, 0.0)
+  END ;
+  pad := (hi - lo) / 20.0 ;
+  IF NOT (pad > 0.0) THEN pad := 1.0 END ;
+  IF hi > 0.0 THEN hi := hi + pad END ;
+  IF lo < 0.0 THEN lo := lo - pad END ;
+  IF NOT (hi > lo) THEN hi := lo + 1.0 END ;
+  y0 := lo ;
+  y1 := hi
+END BarRange ;
+
+(* Edges draws a band depth's low and high edges as lines when e says
+   so, each broken where a value is not drawn. *)
+PROCEDURE Edges (VAR d: PTR DynStr.DString ; RO g: Geo ;
+                 RO x, lo, hi: SLICE OF F64 ; RO e: Edge ; RO key, band: STR)
+  RAISES ValueRange =
+VAR
+  side, i : I64 ;
+  v : F64 ;
+  pen, any : BOOL ;
+  color : STR ;
+BEGIN
+  IF NOT e.shown THEN RETURN END ;
+  color := Or (e.color, band) ;
+  FOR side := 0 TO 1 DO
+    any := FALSE ;
+    pen := FALSE ;
+    FOR i := 0 TO LEN (x) - 1 DO
+      IF side = 0 THEN v := lo[i] ELSE v := hi[i] END ;
+      IF On (g, v) THEN
+        IF NOT any THEN
+          DynStr.Append (d, '<path class="cv-edge cv-k-' + key + '" fill="none" stroke="' + Hue (key, color)
+                            + '" stroke-width="') ;
+          IF e.width > 0.0 THEN NumC (d, e.width) ELSE NumC (d, 1.0) END ;
+          DynStr.AppendChar (d, '"') ;
+          Over (d, g.browser, 'stroke', color) ;
+          IF Text.BLen (e.dash) > 0 THEN DynStr.Append (d, ' stroke-dasharray="' + e.dash + '"') END ;
+          DynStr.Append (d, ' d="') ;
+          any := TRUE
+        END ;
+        IF pen THEN DynStr.AppendChar (d, 'L') ELSE DynStr.AppendChar (d, 'M') END ;
+        NumC (d, Px (g, x[i])) ;
+        DynStr.AppendChar (d, ' ') ;
+        NumC (d, Py (g, v)) ;
+        pen := TRUE
+      ELSE
+        pen := FALSE
+      END
+    END ;
+    IF any THEN DynStr.Append (d, '"/>') END
+  END
+END Edges ;
+
 (* the dots, as runs: every pixel column gets one stroke for each
    stretch of occupied rows, so seventy thousand hours cost a few
    thousand path pieces instead of seventy thousand circles.  A run
    is drawn from the top of its first pixel to the bottom of its
    last, so a run of one is one pixel long and not nothing. *)
 PROCEDURE Dots (VAR d: PTR DynStr.DString ; RO g: Geo ;
-                RO x, y: SLICE OF F64 ; RO key: STR ; browser: BOOL)
+                RO x, y: SLICE OF F64 ; RO key: STR ; RO color: STR ; browser: BOOL)
   RAISES ValueRange =
 VAR
   w, h, i, cx, cy, a : I64 ;
@@ -2356,8 +4158,8 @@ BEGIN
   IF w < 1 OR h < 1 THEN RETURN END ;
   hit := NEW (BOOL, w * h) ;
   FOR i := 0 TO LEN (x) - 1 DO
-    IF y[i] = y[i] AND x[i] >= g.x0 AND x[i] <= g.x1
-       AND y[i] >= g.y0 AND y[i] <= g.y1 THEN
+    IF On (g, y[i]) AND x[i] >= g.x0 AND x[i] <= g.x1
+       AND Yv (g, y[i]) >= g.y0 AND Yv (g, y[i]) <= g.y1 THEN
       cx := I64 (Px (g, x[i]) - g.left) ;
       cy := I64 (Py (g, y[i]) - g.top) ;
       IF cx >= 0 AND cx < w AND cy >= 0 AND cy < h THEN
@@ -2365,8 +4167,10 @@ BEGIN
       END
     END
   END ;
-  DynStr.Append (d, '<path class="cv-dots cv-k-' + key + '" fill="none" stroke="' + Slot (key)
-                    + '" stroke-width="3" stroke-linecap="round" opacity="0.3" d="') ;
+  DynStr.Append (d, '<path class="cv-dots cv-k-' + key + '" fill="none" stroke="' + Hue (key, color)
+                    + '" stroke-width="3" stroke-linecap="round" opacity="0.3"') ;
+  Over (d, browser, 'stroke', color) ;
+  DynStr.Append (d, ' d="') ;
   FOR cx := 0 TO w - 1 DO
     cy := 0 ;
     WHILE cy < h DO
@@ -2403,7 +4207,7 @@ VAR i, n : I64 ;
 BEGIN
   n := 0 ;
   FOR i := 0 TO LEN (l.x) - 1 DO
-    IF l.y[i] = l.y[i] AND l.x[i] >= g.x0 AND l.x[i] <= g.x1 THEN
+    IF On (g, l.y[i]) AND l.x[i] >= g.x0 AND l.x[i] <= g.x1 THEN
       n := n + 1
     END
   END ;
@@ -2417,25 +4221,35 @@ PROCEDURE Curve (VAR d: PTR DynStr.DString ; RO g: Geo ; RO l: Trace ;
   RAISES ValueRange =
 VAR
   i, n : I64 ;
+  r : F64 ;
   pen, marks, alone : BOOL ;
 BEGIN
   n := LEN (l.x) ;
-  marks := l.marks AND Visible (g, l) <= MaxMarks ;
+  marks := l.marks AND (l.every OR Visible (g, l) <= MaxMarks) ;
+  r := 2.8 ;
+  IF l.markR > 0.0 THEN r := l.markR END ;
   IF width > 0.0 THEN
     DynStr.Append (d, '<path class="cv-line cv-k-' + l.key + '" fill="none" stroke="'
-                      + Slot (l.key) + '" stroke-linejoin="round" stroke-linecap="round" stroke-width="') ;
+                      + Hue (l.key, l.color) + '" stroke-linejoin="round" stroke-linecap="round" stroke-width="') ;
     NumC (d, width) ;
     DynStr.AppendChar (d, '"') ;
+    Over (d, g.browser, 'stroke', l.color) ;
     IF Text.BLen (l.dash) > 0 THEN
       DynStr.Append (d, ' stroke-dasharray="' + l.dash + '"')
     END ;
     DynStr.Append (d, ' d="') ;
     pen := FALSE ;
     FOR i := 0 TO n - 1 DO
-      IF l.y[i] = l.y[i] THEN
-        IF pen THEN DynStr.AppendChar (d, 'L') ELSE DynStr.AppendChar (d, 'M') END ;
-        NumC (d, Px (g, l.x[i])) ;
-        DynStr.AppendChar (d, ' ') ;
+      IF On (g, l.y[i]) THEN
+        IF pen AND l.stairs THEN
+          DynStr.AppendChar (d, 'H') ;
+          NumC (d, Px (g, l.x[i])) ;
+          DynStr.AppendChar (d, 'V')
+        ELSE
+          IF pen THEN DynStr.AppendChar (d, 'L') ELSE DynStr.AppendChar (d, 'M') END ;
+          NumC (d, Px (g, l.x[i])) ;
+          DynStr.AppendChar (d, ' ')
+        END ;
         NumC (d, Py (g, l.y[i])) ;
         pen := TRUE
       ELSE
@@ -2445,11 +4259,12 @@ BEGIN
     DynStr.Append (d, '"/>')
   END ;
   FOR i := 0 TO n - 1 DO
-    IF l.y[i] = l.y[i] AND l.x[i] >= g.x0 AND l.x[i] <= g.x1 THEN
-      alone := (i = 0 OR l.y[i - 1] # l.y[i - 1])
-               AND (i = n - 1 OR l.y[i + 1] # l.y[i + 1]) ;
+    IF On (g, l.y[i]) AND l.x[i] >= g.x0 AND l.x[i] <= g.x1 THEN
+      alone := (i = 0 OR NOT On (g, l.y[i - 1]))
+               AND (i = n - 1 OR NOT On (g, l.y[i + 1])) ;
       IF marks OR alone OR NOT (width > 0.0) THEN
-        Mark (d, Px (g, l.x[i]), Py (g, l.y[i]), 2.8, l.key, 'cv-mark')
+        Mark (d, g.browser, Px (g, l.x[i]), Py (g, l.y[i]), r, l.key, 'cv-mark',
+              Or (l.markFill, l.color), PenOf (l, g.surface), l.markPenWidth, l.shape)
       END
     END
   END
@@ -2457,11 +4272,15 @@ END Curve ;
 
 (* the last point of a line inside the window; FALSE when it has
    none *)
-PROCEDURE EndOf (RO g: Geo ; RO l: Trace ; VAR x, y: F64) : BOOL =
-VAR i : I64 ;
+PROCEDURE EndOf (RO g0: Geo ; RO l: Trace ; VAR x, y: F64) : BOOL
+  RAISES ValueRange =
+VAR
+  i : I64 ;
+  g : Geo ;
 BEGIN
+  g := GeoOf (g0, l) ;
   FOR i := LEN (l.x) - 1 TO 0 BY -1 DO
-    IF l.y[i] = l.y[i] AND l.x[i] >= g.x0 AND l.x[i] <= g.x1 THEN
+    IF On (g, l.y[i]) AND l.x[i] >= g.x0 AND l.x[i] <= g.x1 THEN
       x := Px (g, l.x[i]) ;
       y := Py (g, l.y[i]) ;
       (* a zoomed value axis may leave it above or below the plot,
@@ -2475,7 +4294,8 @@ END EndOf ;
 (* do the short labels fit at the line ends without touching?  They
    are used only when every one of them does: a label nudged away
    from its line says less than no label *)
-PROCEDURE EndsFit (RO g: Geo ; RO s: ChartSpec) : BOOL =
+PROCEDURE EndsFit (RO g: Geo ; RO s: ChartSpec) : BOOL
+  RAISES ValueRange =
 VAR
   i, j, n : I64 ;
   xi, yi, xj, yj : F64 ;
@@ -2553,17 +4373,13 @@ END Hover ;
 (* names for the root's attribute: '|' separates them, so a name
    may not carry one *)
 PROCEDURE Joined (VAR d: PTR DynStr.DString ; RO names: SLICE OF STR) =
-VAR i, k : I64 ;
+VAR i : I64 ;
 BEGIN
   FOR i := 0 TO LEN (names) - 1 DO
     IF i > 0 THEN DynStr.AppendChar (d, '|') END ;
-    FOR k := 0 TO Text.BLen (names[i]) - 1 DO
-      IF Text.BIs (names[i], k, '|') THEN
-        DynStr.AppendChar (d, '/')
-      ELSE
-        EscC (d, SLICE (names[i], k, 1))
-      END
-    END
+    (* Escape a name whole.  A slice of one octet cut a subscript
+       two, three octets long, in half (2026-12-30). *)
+    EscC (d, Text.Replace (names[i], '|', '/'))
   END
 END Joined ;
 
@@ -2609,67 +4425,381 @@ BEGIN
   DynStr.Append (d, '--cv-net:#00a3c0;--cv-s1:#d95926;--cv-s2:#9085e9;--cv-s3:#c98500;--cv-s4:#d55181;--cv-s5:#008300;--cv-s6:#e66767')
 END SheetDark ;
 
-PROCEDURE Chart (RO s: ChartSpec) : STR
+(* AxisRange turns the values a value axis holds, mn to mx (seen says
+   whether there were any), into the range it shows, y0 to y1: padded
+   by a twentieth, or the zoom z0 to z1 when z1 > z0 as asked.  On a
+   log axis y0 and y1 are powers of ten, the padding a twentieth of
+   the decades, and a zoom is taken only above 0. *)
+PROCEDURE AxisRange (mn, mx: F64 ; seen, log: BOOL ; z0, z1: F64 ;
+                     VAR y0, y1: F64)
+  RAISES ValueRange =
+VAR lo, hi, pad : F64 ;
+BEGIN
+  lo := mn ;
+  hi := mx ;
+  IF log THEN
+    IF NOT seen THEN
+      lo := 1.0 ;
+      hi := 10.0
+    END ;
+    lo := Math.Log10 (lo) ;
+    hi := Math.Log10 (hi) ;
+    IF NOT (hi > lo) THEN
+      lo := lo - 0.5 ;
+      hi := hi + 0.5
+    END ;
+    pad := (hi - lo) * 0.05 ;
+    y0 := lo - pad ;
+    y1 := hi + pad ;
+    IF z1 > z0 AND z0 > 0.0 THEN
+      y0 := Math.Log10 (z0) ;
+      y1 := Math.Log10 (z1)
+    END
+  ELSE
+    IF NOT (hi > lo) THEN
+      lo := lo - 1.0 ;
+      hi := hi + 1.0
+    END ;
+    pad := (hi - lo) * 0.05 ;
+    y0 := lo - pad ;
+    y1 := hi + pad ;
+    (* a zoomed value axis is taken as asked: no padding, and values
+       outside it are cut by the clip *)
+    IF z1 > z0 THEN
+      y0 := z0 ;
+      y1 := z1
+    END
+  END
+END AxisRange ;
+
+(* AxisStep answers a linear value axis' step over y0 to y1. *)
+PROCEDURE AxisStep (y0, y1: F64 ; RO a: AxisLook) : F64
+  RAISES ValueRange =
+BEGIN
+  IF a.step > 0.0 THEN RETURN a.step END ;
+  IF a.count > 0 THEN RETURN NiceStepC (y1 - y0, a.count) END ;
+  RETURN NiceStepC (y1 - y0, 6)
+END AxisStep ;
+
+(* XRoom answers how much lower a time axis' labels sit under a
+   longer tick (drop), and how much more room turned ones take
+   (rise). *)
+PROCEDURE XRoom (RO a: AxisLook ; VAR drop, rise: F64)
+  RAISES ValueRange =
+VAR
+  mode, nch : I64 ;
+BEGIN
+  drop := 0.0 ;
+  rise := 0.0 ;
+  IF a.hidden THEN RETURN END ;
+  mode := TickMode (a, 1) ;
+  IF (mode = 1 OR mode = 3) AND TickLen (a) > 5.0 THEN drop := TickLen (a) - 5.0 END ;
+  IF a.angle # 0.0 AND NOT a.noLabels THEN
+    nch := 8 ;
+    IF Text.BLen (a.format) > 0 THEN nch := Text.CpCount (a.format) END ;
+    rise := CharW * F64 (nch) * Math.Fabs (Math.Sin (a.angle * Math.Pi / 180.0)) - 9.0 ;
+    IF rise < 0.0 THEN rise := 0.0 END
+  END
+END XRoom ;
+
+(* YChars answers the characters of a value axis' widest label,
+   measured at its two ends. *)
+PROCEDURE YChars (y0, y1: F64 ; log: BOOL ; step: F64 ; RO a: AxisLook) : I64
+  RAISES ValueRange =
+VAR
+  dec, n, k : I64 ;
+  lo, hi : F64 ;
+BEGIN
+  IF a.hidden OR a.noLabels THEN RETURN 0 END ;
+  IF log THEN
+    dec := 0 ;
+    IF y0 < 0.0 THEN dec := I64 (Math.Ceil (-y0)) END ;
+    IF FormatDecimals (a.format) >= 0 THEN dec := FormatDecimals (a.format) END ;
+    lo := Math.Pow (10.0, y0) ;
+    hi := Math.Pow (10.0, y1)
+  ELSE
+    dec := Decimals (step) ;
+    IF a.step > 0.0 THEN dec := StepDecimals (step) END ;
+    IF FormatDecimals (a.format) >= 0 THEN dec := FormatDecimals (a.format) END ;
+    lo := Math.Ceil (y0 / step) * step ;
+    hi := Math.Floor (y1 / step) * step
+  END ;
+  n := Text.CpCount (Fmt.Fixed (lo, dec)) ;
+  k := Text.CpCount (Fmt.Fixed (hi, dec)) ;
+  IF k > n THEN n := k END ;
+  RETURN n
+END YChars ;
+
+(* SideAt answers a value axis' place. *)
+PROCEDURE SideAt (x: F64 ; far, grid, line: BOOL) : Side =
+VAR a : Side ;
+BEGIN
+  a.x := x ;
+  a.far := far ;
+  a.grid := grid ;
+  a.line := line ;
+  RETURN a
+END SideAt ;
+
+(* TitleFont answers an axis title's font: the chart's label font, in
+   the axis' colour when the font asks for none. *)
+PROCEDURE TitleFont (RO f: Font ; RO a: AxisLook) : Font =
+VAR r : Font ;
+BEGIN
+  r := f ;
+  IF Text.BLen (r.color) = 0 THEN r.color := a.color END ;
+  RETURN r
+END TitleFont ;
+
+(* YRoom answers the room value axis k takes right of the plot: its
+   widest label, and its title when it has one. *)
+PROCEDURE YRoom (RO g: Geo ; k: I64 ; step: F64 ; RO a: AxisLook ; RO title: STR ; ls: F64) : F64
+  RAISES ValueRange =
+VAR r : F64 ;
+BEGIN
+  r := 0.0 ;
+  IF NOT a.hidden AND NOT a.noLabels THEN
+    r := 14.0 + CharW * F64 (YChars (g.vy0[k], g.vy1[k], g.vlog[k], step, a))
+  END ;
+  IF Text.BLen (title) > 0 THEN r := r + ls + 8.0 END ;
+  RETURN r
+END YRoom ;
+
+(* TimeChoice answers what a time axis, drawn or not, chose. *)
+PROCEDURE TimeChoice (RO g: Geo ; drawn: BOOL) : AxisChoice
+  RAISES ValueRange =
+VAR r : AxisChoice ;
+BEGIN
+  r.drawn := drawn ;
+  r.lo := g.x0 ;
+  r.hi := g.x1 ;
+  r.decimals := -1 ;
+  r.n := 0 ;
+  r.unit := 'Y' ;
+  XStep (g, r.n, r.unit) ;
+  r.format := g.xa.format ;
+  IF Text.BLen (r.format) = 0 THEN
+    IF r.unit = 'Y' THEN
+      r.format := 'yyyy'
+    ELSIF r.unit = 'M' THEN
+      r.format := 'mmm yyyy'
+    END
+  END ;
+  RETURN r
+END TimeChoice ;
+
+(* ValueChoice answers what value axis k, drawn or not, chose. *)
+PROCEDURE ValueChoice (RO g: Geo ; k: I64 ; step: F64 ; RO a: AxisLook ; drawn: BOOL) : AxisChoice
+  RAISES ValueRange =
+VAR r : AxisChoice ;
+BEGIN
+  r.drawn := drawn ;
+  r.log := g.vlog[k] ;
+  r.unit := ' ' ;
+  r.decimals := -1 ;
+  IF r.log THEN
+    r.lo := Math.Pow (10.0, g.vy0[k]) ;
+    r.hi := Math.Pow (10.0, g.vy1[k])
+  ELSE
+    r.lo := g.vy0[k] ;
+    r.hi := g.vy1[k] ;
+    r.step := step ;
+    (* the decimals YAxis writes *)
+    r.decimals := Decimals (step) ;
+    IF a.step > 0.0 THEN r.decimals := StepDecimals (step) END ;
+    IF FormatDecimals (a.format) >= 0 THEN r.decimals := FormatDecimals (a.format) END
+  END ;
+  RETURN r
+END ValueChoice ;
+
+TYPE
+  Choices = ARRAY 6 OF AxisChoice ;
+
+(* Drawn answers the document Chart answers, and in ch what it chose
+   for each axis, in Chosen's order. *)
+PROCEDURE Drawn (RO s: ChartSpec ; VAR ch: Choices) : STR
   RAISES ValueRange =
 VAR
   pool : POOL ;
   d : PTR DynStr.DString IN pool ;
   g : Geo ;
   w, h, mn, mx, pad, step, ex, ey, mid : F64 ;
-  i, rows : I64 ;
-  seen, ends : BOOL ;
+  extra, titleY, subY, ts, ss, ls, xl, edge, colW, rise, under : F64 ;
+  i, rows, brows : I64 ;
+  seen, ends, atTop, atRight, atBottom, hasTop, onRight : BOOL ;
+  rroom, oroom, olroom, troom, tdrop, trise, wx0, wx1 : F64 ;
+  k, owner : I64 ;
+  has, vseen, barOn : ARRAY 4 OF BOOL ;
+  vmn, vmx, vstep, z0, z1 : ARRAY 4 OF F64 ;
+  looks : ARRAY 4 OF AxisLook ;
+  none, lf : Font ;
+  lsz, lx : STR ;
 BEGIN
   d := DynStr.New (pool) ;
   w := F64 (s.width) ;
   h := F64 (s.height) ;
   g.width := w ;
+  g.browser := s.style ;
+  g.surface := s.surface ;
+  g.tick := s.tickFont ;
+  g.xa := s.xAxis ;
   g.x0 := s.x0 ;
   g.x1 := s.x1 ;
   IF NOT (g.x1 > g.x0) THEN g.x1 := g.x0 + 1.0 END ;
+  g.tx0 := s.tx0 ;
+  g.tx1 := s.tx1 ;
+  IF NOT (g.tx1 > g.tx0) THEN
+    g.tx0 := g.x0 ;
+    g.tx1 := g.x1
+  END ;
+  g.ta := s.topAxis ;
+  (* the four value axes: the left one always, the others when a line
+     is on them *)
+  looks[0] := s.yAxis ;
+  looks[1] := s.rightAxis ;
+  looks[2] := s.outerLeftAxis ;
+  looks[3] := s.outerRightAxis ;
+  z0[0] := s.y0 ; z1[0] := s.y1 ;
+  z0[1] := s.ry0 ; z1[1] := s.ry1 ;
+  z0[2] := s.oly0 ; z1[2] := s.oly1 ;
+  z0[3] := s.ory0 ; z1[3] := s.ory1 ;
+  FOR k := 0 TO 3 DO
+    barOn[k] := FALSE ;
+    has[k] := k = 0 ;
+    vseen[k] := FALSE ;
+    vmn[k] := 0.0 ;
+    vmx[k] := 1.0
+  END ;
+  hasTop := FALSE ;
+  FOR i := 0 TO LEN (s.lines) - 1 DO
+    has[AxisOfLine (s.lines[i])] := TRUE ;
+    IF s.lines[i].top THEN hasTop := TRUE END
+  END ;
+  onRight := has[1] OR has[3] ;
 
   (* the values in the window decide the value axis *)
   seen := FALSE ;
   mn := 0.0 ;
   mx := 1.0 ;
   IF s.band THEN
-    Span (s.bandX, s.outerLo, g.x0, g.x1, mn, mx, seen) ;
-    Span (s.bandX, s.outerHi, g.x0, g.x1, mn, mx, seen) ;
-    Span (s.bandX, s.innerLo, g.x0, g.x1, mn, mx, seen) ;
-    Span (s.bandX, s.innerHi, g.x0, g.x1, mn, mx, seen)
+    Span (s.bandX, s.outerLo, g.x0, g.x1, s.yAxis.log, mn, mx, seen) ;
+    Span (s.bandX, s.outerHi, g.x0, g.x1, s.yAxis.log, mn, mx, seen) ;
+    Span (s.bandX, s.innerLo, g.x0, g.x1, s.yAxis.log, mn, mx, seen) ;
+    Span (s.bandX, s.innerHi, g.x0, g.x1, s.yAxis.log, mn, mx, seen)
   END ;
   FOR i := 0 TO LEN (s.lines) - 1 DO
-    Span (s.lines[i].x, s.lines[i].y, g.x0, g.x1, mn, mx, seen)
+    wx0 := g.x0 ;
+    wx1 := g.x1 ;
+    IF s.lines[i].top THEN
+      wx0 := g.tx0 ;
+      wx1 := g.tx1
+    END ;
+    k := AxisOfLine (s.lines[i]) ;
+    IF k > 0 THEN
+      Span (s.lines[i].x, s.lines[i].y, wx0, wx1, looks[k].log, vmn[k], vmx[k], vseen[k]) ;
+      SpanErr (s.lines[i].x, s.lines[i].err, wx0, wx1, looks[k].log, vmn[k], vmx[k], vseen[k])
+    ELSE
+      Span (s.lines[i].x, s.lines[i].y, wx0, wx1, s.yAxis.log, mn, mx, seen) ;
+      SpanErr (s.lines[i].x, s.lines[i].err, wx0, wx1, s.yAxis.log, mn, mx, seen)
+    END
   END ;
-  IF s.dots THEN Span (s.dotsX, s.dotsY, g.x0, g.x1, mn, mx, seen) END ;
-  IF NOT (mx > mn) THEN
-    mn := mn - 1.0 ;
-    mx := mx + 1.0
+  IF s.dots THEN
+    Span (s.dotsX, s.dotsY, g.x0, g.x1, s.yAxis.log, mn, mx, seen) ;
+    SpanErr (s.dotsX, s.dotsErr, g.x0, g.x1, s.yAxis.log, mn, mx, seen)
   END ;
-  pad := (mx - mn) * 0.05 ;
-  g.y0 := mn - pad ;
-  g.y1 := mx + pad ;
-  (* a zoomed value axis is taken as asked: no padding, and values
-     outside it are cut by the clip *)
-  IF s.y1 > s.y0 THEN
-    g.y0 := s.y0 ;
-    g.y1 := s.y1
+  g.ylog := s.yAxis.log ;
+  AxisRange (mn, mx, seen, g.ylog, s.y0, s.y1, g.y0, g.y1) ;
+  FOR i := 0 TO LEN (s.lines) - 1 DO
+    IF s.lines[i].bar THEN barOn[AxisOfLine (s.lines[i])] := TRUE END
   END ;
-  step := NiceStepC (g.y1 - g.y0, 6) ;
+  IF barOn[0] AND NOT g.ylog AND NOT (s.y1 > s.y0) THEN BarRange (mn, mx, seen, g.y0, g.y1) END ;
+  step := AxisStep (g.y0, g.y1, s.yAxis) ;
+  g.vy0[0] := g.y0 ;
+  g.vy1[0] := g.y1 ;
+  g.vlog[0] := g.ylog ;
+  vstep[0] := step ;
+  FOR k := 1 TO 3 DO
+    g.vlog[k] := looks[k].log ;
+    AxisRange (vmn[k], vmx[k], vseen[k], g.vlog[k], z0[k], z1[k], g.vy0[k], g.vy1[k]) ;
+    IF barOn[k] AND NOT g.vlog[k] AND NOT (z1[k] > z0[k]) THEN BarRange (vmn[k], vmx[k], vseen[k], g.vy0[k], g.vy1[k]) END ;
+    vstep[k] := AxisStep (g.vy0[k], g.vy1[k], looks[k])
+  END ;
+
+  (* the time axis' labels sit lower under a longer tick, and turned
+     ones take the room their length needs; the same above the plot
+     for the top axis *)
+  rise := 0.0 ;
+  XRoom (s.xAxis, g.drop, rise) ;
+  under := 19.0 + g.drop + rise ;
+  tdrop := 0.0 ;
+  trise := 0.0 ;
+  troom := 0.0 ;
+  IF hasTop THEN
+    XRoom (s.topAxis, tdrop, trise) ;
+    IF NOT s.topAxis.hidden THEN troom := 22.0 + tdrop + trise END
+  END ;
+  g.tdrop := tdrop ;
+
+  (* the heading: a larger title and a subtitle push the plot down *)
+  ts := 15.0 ;
+  IF s.titleFont.size > 0.0 THEN ts := s.titleFont.size END ;
+  ss := 12.0 ;
+  IF s.subtitleFont.size > 0.0 THEN ss := s.subtitleFont.size END ;
+  ls := 12.0 ;
+  IF s.labelFont.size > 0.0 THEN ls := s.labelFont.size END ;
+  extra := 0.0 ;
+  IF ts > 15.0 THEN extra := ts - 15.0 END ;
+  titleY := 24.0 + extra ;
+  subY := titleY + ss + 6.0 ;
+  IF Text.BLen (s.subtitle) > 0 THEN extra := extra + ss + 6.0 END ;
+  xl := 0.0 ;
+  IF Text.BLen (s.xlabel) > 0 THEN xl := ls + 6.0 END ;
+  IF hasTop AND Text.BLen (s.topLabel) > 0 THEN troom := troom + ls + 6.0 END ;
+  (* the right axes' labels, and their titles beyond them; the outer
+     left axis takes AxisRoom *)
+  rroom := 0.0 ;
+  IF has[1] THEN rroom := YRoom (g, 1, vstep[1], looks[1], s.rightLabel, ls) END ;
+  oroom := 0.0 ;
+  IF has[3] THEN oroom := YRoom (g, 3, vstep[3], looks[3], s.outerRightLabel, ls) END ;
+  olroom := 0.0 ;
+  IF has[2] THEN olroom := AxisRoom END ;
+
+  (* where the legend goes: above the plot, under it, or beside it *)
+  atRight := NOT s.noLegend AND Text.Eq (s.legendAt, 'right') ;
+  atBottom := NOT s.noLegend AND Text.Eq (s.legendAt, 'bottom') ;
+  atTop := NOT s.noLegend AND NOT atRight AND NOT atBottom ;
+  edge := w - 18.0 ;
+  colW := 0.0 ;
+  IF atRight THEN
+    colW := LegendWidest (s) ;
+    IF colW > 0.0 THEN edge := w - 18.0 - colW END
+  END ;
 
   (* the plot's box: the legend's height is known only once its
      width is, and the end labels need room only if they are used *)
-  g.left := 64.0 ;
-  g.right := w - 18.0 ;
-  rows := Legend (d, s, g.left, w - 18.0, 0.0, FALSE) ;
-  g.top := 40.0 + F64 (rows) * RowH + 4.0 ;
-  g.bottom := h - 34.0 ;
-  IF g.bottom < g.top + 40.0 THEN g.bottom := g.top + 40.0 END ;
-  ends := EndsFit (g, s) ;
-  IF ends THEN
-    g.right := w - 52.0 ;
-    ends := EndsFit (g, s)
+  g.left := 64.0 + olroom ;
+  g.right := edge ;
+  rows := 0 ;
+  IF atTop THEN rows := Legend (d, s, g.left, edge, 0.0, FALSE) END ;
+  g.top := 40.0 + extra + F64 (rows) * RowH + 4.0 + troom ;
+  g.bottom := h - 34.0 - xl - g.drop - rise ;
+  brows := 0 ;
+  IF atBottom THEN
+    brows := Legend (d, s, g.left, edge, 0.0, FALSE) ;
+    g.bottom := g.bottom - F64 (brows) * RowH - 6.0
   END ;
-  IF NOT ends THEN g.right := w - 18.0 END ;
+  IF g.bottom < g.top + 40.0 THEN g.bottom := g.top + 40.0 END ;
+  IF onRight THEN
+    g.right := edge - rroom - oroom ;
+    ends := FALSE
+  ELSE
+    ends := EndsFit (g, s) ;
+    IF ends THEN
+      g.right := edge - 34.0 ;
+      ends := EndsFit (g, s)
+    END ;
+    IF NOT ends THEN g.right := edge END
+  END ;
 
   DynStr.Append (d, '<svg xmlns="http://www.w3.org/2000/svg" class="cv" role="img" viewBox="0 0 ') ;
   DynStr.AppendI64 (d, s.width) ;
@@ -2688,43 +4818,113 @@ BEGIN
   (* the values the plot's bottom and top edges stand for, so that a
      page's script turns a drag into a value axis to ask for *)
   DynStr.Append (d, '" data-y0="') ;
-  DynStr.Append (d, Fmt.Fixed (g.y0, 4)) ;
+  IF g.ylog THEN
+    DynStr.Append (d, Fmt.Fixed (Math.Pow (10.0, g.y0), 4))
+  ELSE
+    DynStr.Append (d, Fmt.Fixed (g.y0, 4))
+  END ;
   DynStr.Append (d, '" data-y1="') ;
-  DynStr.Append (d, Fmt.Fixed (g.y1, 4)) ;
+  IF g.ylog THEN
+    DynStr.Append (d, Fmt.Fixed (Math.Pow (10.0, g.y1), 4))
+  ELSE
+    DynStr.Append (d, Fmt.Fixed (g.y1, 4))
+  END ;
   DynStr.Append (d, '"><title>') ;
   EscC (d, s.title) ;
   DynStr.Append (d, '</title>') ;
   IF s.style THEN Sheet (d) END ;
   (* for a browser m9curve's forms where the rasteriser takes others:
      the whole background, the label turned by translate and rotate *)
+  DynStr.Append (d, '<rect class="cv-bg" fill="' + Or (s.surface, CSurface) + '"') ;
+  Over (d, s.style, 'fill', s.surface) ;
   IF s.style THEN
-    DynStr.Append (d, '<rect class="cv-bg" fill="' + CSurface + '" width="100%" height="100%"/>')
+    DynStr.Append (d, ' width="100%" height="100%"/>')
   ELSE
-    DynStr.Append (d, '<rect class="cv-bg" fill="' + CSurface + '" width="') ;
+    DynStr.Append (d, ' width="') ;
     DynStr.AppendI64 (d, s.width) ;
     DynStr.Append (d, '" height="') ;
     DynStr.AppendI64 (d, s.height) ;
     DynStr.Append (d, '"/>')
   END ;
-  LabelC (d, g.left, 24.0, 'cv-title', '', s.title) ;
-  rows := Legend (d, s, g.left, w - 18.0, 50.0, TRUE) ;
+  LabelC (d, g.left, titleY, 'cv-title', '', s.title, s.titleFont, s.style) ;
+  IF Text.BLen (s.subtitle) > 0 THEN
+    LabelC (d, g.left, subY, 'cv-subtitle', '', s.subtitle, s.subtitleFont, s.style)
+  END ;
+  IF atTop THEN rows := Legend (d, s, g.left, edge, 50.0 + extra, TRUE) END ;
+  IF atRight AND colW > 0.0 THEN
+    rows := Legend (d, s, edge + 6.0, edge + 6.0, g.top + 12.0, TRUE)
+  END ;
+  IF atBottom THEN
+    rows := Legend (d, s, g.left, edge, g.bottom + under + xl + RowH, TRUE)
+  END ;
 
-  YAxis (d, g, step) ;
+  ch[0] := TimeChoice (g, NOT s.xAxis.hidden) ;
+  ch[1] := ValueChoice (g, 0, vstep[0], looks[0], NOT looks[0].hidden) ;
+  ch[2] := ValueChoice (g, 1, vstep[1], looks[1], has[1] AND NOT looks[1].hidden) ;
+  ch[3] := TimeChoice (TopGeo (g), hasTop AND NOT s.topAxis.hidden) ;
+  ch[4] := ValueChoice (g, 2, vstep[2], looks[2], has[2] AND NOT looks[2].hidden) ;
+  ch[5] := ValueChoice (g, 3, vstep[3], looks[3], has[3] AND NOT looks[3].hidden) ;
+
+  (* the gridlines across are the first value axis' that draws them *)
+  owner := -1 ;
+  FOR k := 3 TO 0 BY -1 DO
+    IF has[k] AND NOT looks[k].hidden AND NOT looks[k].noGrid THEN owner := k END
+  END ;
+  YAxis (d, g, step, s.yAxis, SideAt (g.left, FALSE, owner = 0, FALSE)) ;
   XAxis (d, g) ;
+  IF has[1] THEN YAxis (d, AxisGeo (g, 1), vstep[1], s.rightAxis, SideAt (g.right, TRUE, owner = 1, FALSE)) END ;
+  IF has[2] THEN
+    YAxis (d, AxisGeo (g, 2), vstep[2], s.outerLeftAxis, SideAt (g.left - AxisRoom, FALSE, owner = 2, TRUE))
+  END ;
+  IF has[3] THEN
+    YAxis (d, AxisGeo (g, 3), vstep[3], s.outerRightAxis, SideAt (g.right + rroom, TRUE, owner = 3, TRUE))
+  END ;
+  IF hasTop THEN XAxis (d, TopGeo (g)) END ;
+  IF has[1] AND Text.BLen (s.rightLabel) > 0 THEN
+    LabelT (d, g.right + rroom - 6.0, (g.top + g.bottom) / 2.0, 'cv-ylabel cv-right', 'middle',
+            s.rightLabel, TitleFont (s.labelFont, s.rightAxis), s.style, 90.0)
+  END ;
+  IF has[3] AND Text.BLen (s.outerRightLabel) > 0 THEN
+    LabelT (d, g.right + rroom + oroom - 6.0, (g.top + g.bottom) / 2.0, 'cv-ylabel cv-right cv-outer', 'middle',
+            s.outerRightLabel, TitleFont (s.labelFont, s.outerRightAxis), s.style, 90.0)
+  END ;
+  IF has[2] AND Text.BLen (s.outerLeftLabel) > 0 THEN
+    LabelT (d, g.left - AxisRoom - 48.0, (g.top + g.bottom) / 2.0, 'cv-ylabel cv-left cv-outer', 'middle',
+            s.outerLeftLabel, TitleFont (s.labelFont, s.outerLeftAxis), s.style, 90.0)
+  END ;
+  IF hasTop AND Text.BLen (s.topLabel) > 0 THEN
+    LabelC (d, (g.left + g.right) / 2.0, g.top - troom + ls + 2.0, 'cv-xlabel cv-top', 'middle',
+            s.topLabel, s.labelFont, s.style)
+  END ;
   mid := (g.top + g.bottom) / 2.0 ;
+  lsz := '12' ;
+  IF s.labelFont.size > 0.0 THEN lsz := SizeText (s.labelFont.size) END ;
+  lf := TitleFont (s.labelFont, s.yAxis) ;
+  (* the left title stands 48 left of the plot: at 16, or further in
+     past an outer left axis *)
+  lx := '16' ;
+  IF has[2] THEN lx := Fmt.Fixed (g.left - 48.0, 1) END ;
+  DynStr.Append (d, '<text class="cv-ylabel" fill="' + Or (lf.color, CInk2) + '" font-size="' + lsz + '"' + FaceAttrs (lf)) ;
+  IF s.style AND (Text.BLen (lf.color) > 0 OR s.labelFont.size > 0.0 OR lf.bold OR lf.italic) THEN
+    DynStr.Append (d, ' style="fill:' + Or (lf.color, CInk2) + ';font-size:' + lsz + 'px' + FaceStyle (lf) + '"')
+  END ;
   IF s.style THEN
-    DynStr.Append (d, '<text class="cv-ylabel" fill="' + CInk2 + '" font-size="12" text-anchor="middle" transform="translate(16 ') ;
+    DynStr.Append (d, ' text-anchor="middle" transform="translate(' + lx + ' ') ;
     NumC (d, mid) ;
     DynStr.Append (d, ') rotate(-90)">')
   ELSE
-    DynStr.Append (d, '<text class="cv-ylabel" fill="' + CInk2 + '" font-size="12" text-anchor="middle" x="16" y="') ;
+    DynStr.Append (d, ' text-anchor="middle" x="' + lx + '" y="') ;
     NumC (d, mid) ;
-    DynStr.Append (d, '" transform="rotate(-90 16 ') ;
+    DynStr.Append (d, '" transform="rotate(-90 ' + lx + ' ') ;
     NumC (d, mid) ;
     DynStr.Append (d, ')">')
   END ;
   EscC (d, s.ylabel) ;
   DynStr.Append (d, '</text>') ;
+  IF Text.BLen (s.xlabel) > 0 THEN
+    LabelC (d, (g.left + g.right) / 2.0, g.bottom + under + xl, 'cv-xlabel', 'middle',
+            s.xlabel, s.labelFont, s.style)
+  END ;
 
   DynStr.Append (d, '<clipPath id="cv-clip"><rect x="') ;
   NumC (d, g.left) ;
@@ -2737,46 +4937,86 @@ BEGIN
   DynStr.Append (d, '"/></clipPath><g clip-path="url(#cv-clip)">') ;
   (* the dots lie under everything: they are the noise the monthly
      values were made from, and the band has to read through them *)
-  IF s.dots THEN Dots (d, g, s.dotsX, s.dotsY, s.dotsKey, s.style) END ;
-  IF s.band THEN
-    Band (d, g, s.bandX, s.outerLo, s.outerHi, 'cv-outer', s.bandKey, '0.2') ;
-    Band (d, g, s.bandX, s.innerLo, s.innerHi, 'cv-inner', s.bandKey, '0.26')
+  IF s.dots THEN
+    Dots (d, g, s.dotsX, s.dotsY, s.dotsKey, s.dotsColor, s.style) ;
+    Whiskers (d, g, s.dotsX, s.dotsErr, s.dotsKey)
   END ;
+  IF s.band THEN
+    Band (d, g, s.bandX, s.outerLo, s.outerHi, 'cv-outer', s.bandKey, s.bandColor, OuterOp (s), s.opacities) ;
+    Band (d, g, s.bandX, s.innerLo, s.innerHi, 'cv-inner', InnerKey (s), InnerColor (s), InnerOp (s), s.opacities) ;
+    Edges (d, g, s.bandX, s.outerLo, s.outerHi, s.outerEdge, s.bandKey, s.bandColor) ;
+    Edges (d, g, s.bandX, s.innerLo, s.innerHi, s.innerEdge, InnerKey (s), InnerColor (s))
+  END ;
+  Bars (d, g, s) ;
   FOR i := 0 TO LEN (s.lines) - 1 DO
-    Curve (d, g, s.lines[i], s.lines[i].width)
+    IF NOT s.lines[i].bar THEN
+      Curve (d, GeoOf (g, s.lines[i]), s.lines[i], s.lines[i].width) ;
+      Whiskers (d, GeoOf (g, s.lines[i]), s.lines[i].x, s.lines[i].err, s.lines[i].key)
+    END
   END ;
   DynStr.Append (d, '</g>') ;
 
   (* the frame around the plot, over the data so that a line running
      along an edge does not break it *)
-  DynStr.Append (d, '<rect class="cv-frame" fill="none" stroke="' + CAxis + '" stroke-width="1" x="') ;
-  NumC (d, g.left) ;
-  DynStr.Append (d, '" y="') ;
-  NumC (d, g.top) ;
-  DynStr.Append (d, '" width="') ;
-  NumC (d, g.right - g.left) ;
-  DynStr.Append (d, '" height="') ;
-  NumC (d, g.bottom - g.top) ;
-  DynStr.Append (d, '"/>') ;
+  IF NOT s.noFrame THEN
+    DynStr.Append (d, '<rect class="cv-frame" fill="none" stroke="' + Or (s.frameColor, CAxis) + '" stroke-width="') ;
+    IF s.frameWidth > 0.0 THEN DynStr.Append (d, SizeText (s.frameWidth)) ELSE DynStr.AppendChar (d, '1') END ;
+    DynStr.AppendChar (d, '"') ;
+    IF s.style AND (Text.BLen (s.frameColor) > 0 OR s.frameWidth > 0.0) THEN
+      DynStr.Append (d, ' style="stroke:' + Or (s.frameColor, CAxis) + ';stroke-width:') ;
+      IF s.frameWidth > 0.0 THEN DynStr.Append (d, SizeText (s.frameWidth)) ELSE DynStr.AppendChar (d, '1') END ;
+      DynStr.AppendChar (d, '"')
+    END ;
+    DynStr.Append (d, ' x="') ;
+    NumC (d, g.left) ;
+    DynStr.Append (d, '" y="') ;
+    NumC (d, g.top) ;
+    DynStr.Append (d, '" width="') ;
+    NumC (d, g.right - g.left) ;
+    DynStr.Append (d, '" height="') ;
+    NumC (d, g.bottom - g.top) ;
+    DynStr.Append (d, '"/>')
+  END ;
 
   IF ends THEN
     FOR i := 0 TO LEN (s.lines) - 1 DO
       ex := 0.0 ;
       ey := 0.0 ;
       IF Text.BLen (s.lines[i].short) > 0 AND EndOf (g, s.lines[i], ex, ey) THEN
-        Mark (d, ex, ey, 4.0, s.lines[i].key, 'cv-end') ;
-        LabelC (d, ex + 8.0, ey + 4.0, '', '', s.lines[i].short)
+        Mark (d, s.style, ex, ey, 4.0, s.lines[i].key, 'cv-end', s.lines[i].color, s.surface, 0.0, '') ;
+        LabelC (d, ex + 8.0, ey + 4.0, '', '', s.lines[i].short, none, s.style)
       END
     END
   END ;
-  IF NOT seen THEN
+  IF NOT seen AND NOT vseen[1] AND NOT vseen[2] AND NOT vseen[3] THEN
     LabelC (d, (g.left + g.right) / 2.0, (g.top + g.bottom) / 2.0,
-            'cv-empty', 'middle', 'No data in this period')
+            'cv-empty', 'middle', 'No data in this period', none, s.style)
   END ;
   Hover (d, g, s) ;
   DynStr.Append (d, '</svg>') ;
   RETURN DynStr.View (d)
+END Drawn ;
+
+PROCEDURE Chart (RO s: ChartSpec) : STR
+  RAISES ValueRange =
+VAR ch : Choices ;
+BEGIN
+  RETURN Drawn (s, ch)
 END Chart ;
+
+PROCEDURE Chosen (RO s: ChartSpec) : SLICE OF AxisChoice
+  RAISES ValueRange =
+VAR
+  ch : Choices ;
+  svg : STR ;
+  r : SLICE OF AxisChoice ;
+  k : I64 ;
+BEGIN
+  svg := Drawn (s, ch) ;
+  r := NEW (AxisChoice, 6) ;
+  FOR k := 0 TO 5 DO r[k] := ch[k] END ;
+  RETURN r
+END Chosen ;
 
 (* ---- panels ----------------------------------------------------------- *)
 

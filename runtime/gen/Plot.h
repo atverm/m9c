@@ -13,9 +13,18 @@
 void Plot_m9init (m9_state *err);
 
 typedef struct Plot_Cmap Plot_Cmap;
+typedef struct Plot_Font Plot_Font;
+typedef struct Plot_Fonts Plot_Fonts;
+typedef struct Plot_Errors Plot_Errors;
 typedef struct Plot_Trace Plot_Trace;
+typedef struct Plot_AxisLook Plot_AxisLook;
+typedef struct Plot_Edge Plot_Edge;
+typedef struct Plot_AxisChoice Plot_AxisChoice;
 typedef struct Plot_ChartSpec Plot_ChartSpec;
 typedef struct Plot_Geo Plot_Geo;
+typedef struct Plot_TickRun Plot_TickRun;
+typedef struct Plot_YLook Plot_YLook;
+typedef struct Plot_Side Plot_Side;
 
 typedef struct Plot_Cmap Plot_Cmap;
 struct Plot_Cmap { int32_t tag; };
@@ -23,9 +32,21 @@ struct Plot_Cmap { int32_t tag; };
 static const uint8_t Plot_Cmap_nm0[] = { 86, 105, 114, 105, 100, 105, 115 };
 #define Plot_Cmap_Coolwarm 1
 static const uint8_t Plot_Cmap_nm1[] = { 67, 111, 111, 108, 119, 97, 114, 109 };
+#define Plot_Cmap_Cividis 2
+static const uint8_t Plot_Cmap_nm2[] = { 67, 105, 118, 105, 100, 105, 115 };
+#define Plot_Cmap_Turbo 3
+static const uint8_t Plot_Cmap_nm3[] = { 84, 117, 114, 98, 111 };
+#define Plot_Cmap_Thermal 4
+static const uint8_t Plot_Cmap_nm4[] = { 84, 104, 101, 114, 109, 97, 108 };
+#define Plot_Cmap_RdBuR 5
+static const uint8_t Plot_Cmap_nm5[] = { 82, 100, 66, 117, 82 };
 static const m9_sl_UTF8 __attribute__((__unused__)) Plot_Cmap_names[] = {
   { (uint8_t *) Plot_Cmap_nm0, 7 },
   { (uint8_t *) Plot_Cmap_nm1, 8 },
+  { (uint8_t *) Plot_Cmap_nm2, 7 },
+  { (uint8_t *) Plot_Cmap_nm3, 5 },
+  { (uint8_t *) Plot_Cmap_nm4, 7 },
+  { (uint8_t *) Plot_Cmap_nm5, 5 },
 };
 
 #define Plot_BarVertical INT64_C(0)
@@ -57,6 +78,7 @@ static const uint8_t Plot_Ink_d[32] = { 115, 116, 114, 111, 107, 101, 61, 34, 35
 #define Plot_Ink ((m9_sl_UTF8){ (uint8_t *) Plot_Ink_d, 32 })
 #define Plot_CharW (6.4)
 #define Plot_RowH (20.0)
+#define Plot_AxisRoom (58.0)
 #define Plot_MaxMarks INT64_C(40)
 static const uint8_t Plot_CSurface_d[7] = { 35, 102, 99, 102, 99, 102, 98 };
 #define Plot_CSurface ((m9_sl_UTF8){ (uint8_t *) Plot_CSurface_d, 7 })
@@ -79,6 +101,14 @@ typedef struct { Plot_Trace *p; int64_t len; } m9_sl_Plot_Trace;
 #define M9SL_m9_sl_m9_sl_UTF8
 typedef struct { m9_sl_UTF8 *p; int64_t len; } m9_sl_m9_sl_UTF8;
 #endif
+#ifndef M9SL_m9_arr_4_double
+#define M9SL_m9_arr_4_double
+typedef struct { double v[4]; } m9_arr_4_double;
+#endif
+#ifndef M9SL_m9_arr_4_bool
+#define M9SL_m9_arr_4_bool
+typedef struct { bool v[4]; } m9_arr_4_bool;
+#endif
 #ifndef M9SL_m9_arr_64_int64_t
 #define M9SL_m9_arr_64_int64_t
 typedef struct { int64_t v[64]; } m9_arr_64_int64_t;
@@ -95,21 +125,21 @@ typedef struct { int64_t v[4]; } m9_arr_4_int64_t;
 #define M9SL_m9_arr_4_m9_sl_UTF8
 typedef struct { m9_sl_UTF8 v[4]; } m9_arr_4_m9_sl_UTF8;
 #endif
-#ifndef M9SL_m9_arr_4_bool
-#define M9SL_m9_arr_4_bool
-typedef struct { bool v[4]; } m9_arr_4_bool;
+#ifndef M9SL_m9_arr_6_m9_sl_UTF8
+#define M9SL_m9_arr_6_m9_sl_UTF8
+typedef struct { m9_sl_UTF8 v[6]; } m9_arr_6_m9_sl_UTF8;
 #endif
 #ifndef M9SL_m9_arr_17_int64_t
 #define M9SL_m9_arr_17_int64_t
 typedef struct { int64_t v[17]; } m9_arr_17_int64_t;
 #endif
+#ifndef M9SL_m9_arr_256_int64_t
+#define M9SL_m9_arr_256_int64_t
+typedef struct { int64_t v[256]; } m9_arr_256_int64_t;
+#endif
 #ifndef M9SL_m9_arr_6_double
 #define M9SL_m9_arr_6_double
 typedef struct { double v[6]; } m9_arr_6_double;
-#endif
-#ifndef M9SL_m9_arr_6_m9_sl_UTF8
-#define M9SL_m9_arr_6_m9_sl_UTF8
-typedef struct { m9_sl_UTF8 v[6]; } m9_arr_6_m9_sl_UTF8;
 #endif
 #ifndef M9SL_m9_arr_13_double
 #define M9SL_m9_arr_13_double
@@ -139,10 +169,40 @@ typedef struct { m9_sl_UTF8 v[9]; } m9_arr_9_m9_sl_UTF8;
 #define M9SL_m9_gd2_double
 M9_GRID_T (m9_gd2_double, double, 2)
 #endif
+#ifndef M9SL_m9_sl_Plot_AxisChoice
+#define M9SL_m9_sl_Plot_AxisChoice
+typedef struct { Plot_AxisChoice *p; int64_t len; } m9_sl_Plot_AxisChoice;
+#endif
 #ifndef M9SL_m9_arr_32_uint8_t
 #define M9SL_m9_arr_32_uint8_t
 typedef struct { uint8_t v[32]; } m9_arr_32_uint8_t;
 #endif
+
+typedef struct Plot_Font Plot_Font;
+struct Plot_Font {
+  double size;
+  m9_sl_UTF8 color;
+  bool bold;
+  bool italic;
+};
+
+typedef struct Plot_Fonts Plot_Fonts;
+struct Plot_Fonts {
+  Plot_Font title;
+  Plot_Font xlabel;
+  Plot_Font ylabel;
+  Plot_Font xtick;
+  Plot_Font ytick;
+  Plot_Font legend;
+};
+
+typedef struct Plot_Errors Plot_Errors;
+struct Plot_Errors {
+  m9_sl_F64 lo;
+  m9_sl_F64 hi;
+  m9_sl_UTF8 color;
+  double width;
+};
 
 typedef struct Plot_Trace Plot_Trace;
 struct Plot_Trace {
@@ -154,6 +214,63 @@ struct Plot_Trace {
   double width;
   m9_sl_UTF8 dash;
   bool marks;
+  m9_sl_UTF8 color;
+  bool every;
+  m9_sl_UTF8 shape;
+  double markR;
+  m9_sl_UTF8 markFill;
+  m9_sl_UTF8 markPen;
+  double markPenWidth;
+  bool markLegend;
+  bool right;
+  bool top;
+  int64_t vaxis;
+  Plot_Errors err_;
+  bool stairs;
+  bool bar;
+};
+
+typedef struct Plot_AxisLook Plot_AxisLook;
+struct Plot_AxisLook {
+  bool hidden;
+  double step;
+  m9_sl_UTF8 increment;
+  int64_t count;
+  m9_sl_UTF8 ticks;
+  double tickLen;
+  bool noLabels;
+  m9_sl_UTF8 format;
+  double angle;
+  Plot_Font font;
+  bool noGrid;
+  m9_sl_UTF8 gridColor;
+  double gridWidth;
+  m9_sl_UTF8 gridDash;
+  int64_t minor;
+  bool minorGrid;
+  m9_sl_UTF8 color;
+  bool log_;
+};
+
+typedef struct Plot_Edge Plot_Edge;
+struct Plot_Edge {
+  bool shown;
+  m9_sl_UTF8 color;
+  double width;
+  m9_sl_UTF8 dash;
+};
+
+typedef struct Plot_AxisChoice Plot_AxisChoice;
+struct Plot_AxisChoice {
+  bool drawn;
+  double lo;
+  double hi;
+  bool log_;
+  double step;
+  int64_t decimals;
+  int64_t n;
+  uint32_t unit;
+  m9_sl_UTF8 format;
 };
 
 typedef struct Plot_ChartSpec Plot_ChartSpec;
@@ -176,22 +293,74 @@ struct Plot_ChartSpec {
   m9_sl_F64 innerHi;
   m9_sl_UTF8 outerLabel;
   m9_sl_UTF8 innerLabel;
+  bool opacities;
+  double innerOpacity;
+  double outerOpacity;
+  Plot_Edge innerEdge;
+  Plot_Edge outerEdge;
+  m9_sl_UTF8 innerKey;
+  m9_sl_UTF8 innerColor;
   m9_sl_Plot_Trace lines;
   bool dots;
   m9_sl_UTF8 dotsKey;
   m9_sl_UTF8 dotsLabel;
   m9_sl_F64 dotsX;
   m9_sl_F64 dotsY;
+  Plot_Errors dotsErr;
   m9_sl_F64 hoverX;
   m9_sl_m9_sl_UTF8 hoverHead;
   m9_sl_m9_sl_UTF8 hoverNames;
   m9_sl_m9_sl_UTF8 hoverKeys;
   m9_sl_m9_sl_UTF8 hoverVals;
   m9_sl_UTF8 unit;
+  m9_sl_UTF8 subtitle;
+  m9_sl_UTF8 xlabel;
+  m9_sl_UTF8 surface;
+  Plot_Font titleFont;
+  Plot_Font subtitleFont;
+  Plot_Font labelFont;
+  Plot_Font tickFont;
+  Plot_Font legendFont;
+  bool noFrame;
+  m9_sl_UTF8 frameColor;
+  double frameWidth;
+  bool noLegend;
+  m9_sl_UTF8 legendAt;
+  m9_sl_UTF8 bandColor;
+  m9_sl_UTF8 dotsColor;
+  Plot_AxisLook xAxis;
+  Plot_AxisLook yAxis;
+  Plot_AxisLook rightAxis;
+  Plot_AxisLook topAxis;
+  m9_sl_UTF8 rightLabel;
+  m9_sl_UTF8 topLabel;
+  double ry0;
+  double ry1;
+  double tx0;
+  double tx1;
+  Plot_AxisLook outerLeftAxis;
+  Plot_AxisLook outerRightAxis;
+  m9_sl_UTF8 outerLeftLabel;
+  m9_sl_UTF8 outerRightLabel;
+  double oly0;
+  double oly1;
+  double ory0;
+  double ory1;
 };
 
+#ifndef M9SL_m9_arr_6_Plot_AxisChoice
+#define M9SL_m9_arr_6_Plot_AxisChoice
+typedef struct { Plot_AxisChoice v[6]; } m9_arr_6_Plot_AxisChoice;
+#endif
+#ifndef M9SL_m9_arr_4_Plot_AxisLook
+#define M9SL_m9_arr_4_Plot_AxisLook
+typedef struct { Plot_AxisLook v[4]; } m9_arr_4_Plot_AxisLook;
+#endif
 void Plot_ClearFigure (m9_state *err);
 void Plot_AddLine (m9_sl_F64 xs, m9_sl_F64 ys, int64_t colorIdx, m9_sl_UTF8 label, m9_state *err);
+void Plot_AddPoints (m9_sl_F64 xs, m9_sl_F64 ys, int64_t colorIdx, m9_sl_UTF8 label, m9_state *err);
+void Plot_SetPointsColor (int64_t series, m9_sl_UTF8 hex, m9_state *err);
+void Plot_SetPointsStyle (int64_t series, m9_sl_UTF8 shape, double r, m9_state *err);
 void Plot_SetDots (m9_sl_F64 xs, m9_sl_F64 ys, m9_state *err);
 void Plot_AddBars (m9_sl_F64 at, m9_sl_F64 v, int64_t colorIdx, m9_sl_UTF8 label, m9_state *err);
 void Plot_SetBarStyle (int64_t dir, int64_t mode, int64_t place, bool filled, double width, m9_state *err);
@@ -207,8 +376,13 @@ void Plot_SetHeatRange (double lo, double hi, m9_state *err);
 bool Plot_TaylorXY (double ratio, double corr, double *x, double *y, m9_state *err);
 m9_sl_UTF8 Plot_RenderTaylor (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_double corr, m9_sl_m9_sl_UTF8 cases, m9_sl_m9_sl_UTF8 names, m9_state *err);
 m9_sl_UTF8 Plot_Chart (Plot_ChartSpec *s, m9_state *err);
+m9_sl_Plot_AxisChoice Plot_Chosen (Plot_ChartSpec *s, m9_state *err);
 void Plot_SetZone (m9_sl_I64 at, m9_sl_I64 off, m9_state *err);
 m9_sl_UTF8 Plot_MonthName (int64_t m, m9_state *err);
+bool Plot_IncrementOk (m9_sl_UTF8 inc, m9_state *err);
+m9_sl_UTF8 Plot_TimeLabel (m9_sl_UTF8 format, int64_t sec, m9_state *err);
 m9_sl_UTF8 Plot_Panels (int64_t cols, int64_t rows, m9_sl_m9_sl_UTF8 figures, m9_sl_UTF8 title, int64_t width, int64_t height, m9_state *err);
+void Plot_SetFonts (Plot_Fonts *f, m9_state *err);
+m9_sl_UTF8 Plot_RenderTaylorWith (m9_sl_UTF8 title, m9_gd2_double ratio, m9_gd2_double corr, m9_sl_m9_sl_UTF8 cases, m9_sl_m9_sl_UTF8 names, Plot_Fonts *f, m9_state *err);
 
 #endif

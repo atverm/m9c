@@ -476,6 +476,97 @@ BEGIN
   Chrome ('the CO2 anomaly heat map', 'reference/m2-stack/co2_anomaly.svg', 'png/anomaly-chrome.png')
 END Rasters ;
 
+CONST
+  (* FaceNames names the four lines of faces.svg, top to bottom. *)
+  FaceNames = ['regular', 'bold', 'italic', 'bold italic'] ;
+
+(* Band holds what Faces measures in one line's band of a picture:
+   the ink (255 less the red, summed), its horizontal centre, and the
+   centre of the ink above the band's row 58 less that below it, which
+   grows when the line leans right. *)
+TYPE
+  Band = RECORD
+    ink, centre, lean : F64 ;
+  END ;
+
+(* BandOf measures rows y0 to y0 + 99 of a picture w pixels wide. *)
+PROCEDURE BandOf (RO p: SLICE OF BYTE ; w, y0: I64) : Band =
+VAR
+  b : Band ;
+  x, y : I64 ;
+  a, up, upX, down, downX : F64 ;
+BEGIN
+  up := 0.0 ; upX := 0.0 ; down := 0.0 ; downX := 0.0 ;
+  FOR y := y0 TO y0 + 99 DO
+    FOR x := 0 TO w - 1 DO
+      a := 255.0 - F64 (p[3 * (y * w + x)]) ;
+      IF y - y0 < 58 THEN up := up + a ; upX := upX + a * F64 (x)
+      ELSE down := down + a ; downX := downX + a * F64 (x)
+      END
+    END
+  END ;
+  b.ink := up + down ;
+  b.centre := (upX + downX) / (up + down) ;
+  b.lean := upX / up - downX / down ;
+  RETURN b
+END BandOf ;
+
+(* Faces holds the bold and slanted faces to Chrome.  faces.svg has one
+   line in each face, regular, bold, italic, bold italic, 44 pixels to
+   the em, and Chrome drew it from a page that loads the four DejaVu
+   Sans files (tools/MkFontPage.m9 says how).  Chrome's text is darker
+   than Raster's in every face, and the line sits a pixel further
+   right: 87 to 92% of Chrome's ink, measured.  So each face is held to
+   Chrome by what it changes from the upright face of its weight, or
+   from the regular one: the ink bold adds, the width it adds, how far
+   the slant leans the line and where it leaves it.  Measured
+   (2026-12-30): bold's ink 6% more than Chrome's, the slant's lean 0.2
+   to 0.4 pixels more, its centre 0.2 to 0.5 pixels off. *)
+PROCEDURE Faces ()
+  RAISES Zip.Error, Png.Error, Io.IOError, Faults.BadArg, ValueRange =
+VAR
+  mine, theirs : SLICE OF BYTE ;
+  w, h, rw, rh, k, x, y, i, j, far, big, d : I64 ;
+  m, c : ARRAY 4 OF Band ;
+  base : I64 ;
+BEGIN
+  w := 0 ; h := 0 ; rw := 0 ; rh := 0 ;
+  mine := Png.Raster (pool, Io.ReadFile ('runtime/test/gold/png/faces.svg'), 72.0, w, h) ;
+  theirs := Png.Decode (pool, Io.ReadFileBytes (pool, Check.GoldPath ('png/faces-chrome.png')), rw, rh) ;
+  Check.That (t, 'the four faces: the same size as Chrome drew them', w = 720 AND h = 400 AND rw = w AND rh = h) ;
+  IF w = 720 AND h = 400 AND rw = w AND rh = h THEN
+    FOR k := 0 TO 3 DO
+      m[k] := BandOf (mine, w, 100 * k) ;
+      c[k] := BandOf (theirs, w, 100 * k) ;
+      far := 0 ;
+      FOR y := 100 * k TO 100 * k + 99 DO
+        FOR x := 0 TO w - 1 DO
+          i := 3 * (y * w + x) ;
+          big := 0 ;
+          FOR j := 0 TO 2 DO
+            d := I64 (mine[i + j]) - I64 (theirs[i + j]) ;
+            IF d < 0 THEN d := -d END ;
+            IF d > big THEN big := d END
+          END ;
+          IF big > 96 THEN far := far + 1 END
+        END
+      END ;
+      Check.Near (t, $'the ${FaceNames[k]} line: the share of its pixels far from Chrome (1.1 to 2.2% measured)',
+                  F64 (far) / F64 (100 * w), 0.0, 0.03, 0.0)
+    END ;
+    FOR k := 1 TO 3 DO
+      (* the upright face of the same weight, or the regular one *)
+      IF k = 3 THEN base := 1 ELSE base := 0 END ;
+      Check.Near (t, $'the ${FaceNames[k]} line: its ink against the ${FaceNames[base]} one, as in Chrome',
+                  (m[k].ink / m[base].ink) / (c[k].ink / c[base].ink), 1.0, 0.1, 0.0) ;
+      Check.Near (t, $'the ${FaceNames[k]} line: where its centre moves from the ${FaceNames[base]} one, as in Chrome (pixels)',
+                  m[k].centre - m[base].centre, c[k].centre - c[base].centre, 1.0, 0.0) ;
+      Check.Near (t, $'the ${FaceNames[k]} line: how much more it leans than the ${FaceNames[base]} one, as in Chrome (pixels)',
+                  m[k].lean - m[base].lean, c[k].lean - c[base].lean, 1.0, 0.0)
+    END
+  END
+END Faces ;
+
 PROCEDURE All ()
   RAISES Zip.Error, Faults.SizeError, Faults.BadArg, ValueRange =
 VAR
@@ -511,6 +602,7 @@ BEGIN
   All () ;
   Areas () ;
   Rasters () ;
+  Faces () ;
   Io.Halt (Check.Done (t, 'Png'))
 EXCEPT
 | Png.Error (msg) :

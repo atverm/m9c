@@ -13161,6 +13161,10 @@ VAR fs : I64 ;
 BEGIN
   st[3 * ciCap + x] := st[ciCap + x] ;
   st[4 * ciCap + x] := 0 ;
+  (* A root with no field record has nothing more to forget.  Every
+     local is reset where it is declared, so the scan below once made
+     a procedure's locals cost their square (scale, 40,000 locals). *)
+  IF x > 0 AND NOT ciHasFld[x] THEN RETURN END ;
   FOR fs := 1 TO ciN - 1 DO
     IF ciBase[fs] = x THEN st[fs] := 0 ; st[ciCap + fs] := 0 END
   END

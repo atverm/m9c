@@ -1,0 +1,2750 @@
+(* SPDX-License-Identifier: GPL-3.0-or-later WITH Classpath-exception-2.0 *)
+DEFINITION MODULE PlotSpec ;
+
+(* PlotSpec reads and writes a chart described as one JSON document, the
+   spec, for M9 Studio's chart editor (docs/figure-spec-plan.md).  The
+   names are TeeChart's, as M9 Studio's Figure reads them:
+   {"LeftAxis": {"Grid": {"Style": "Dot"}}} is LeftAxis.Grid.Style.
+
+   Read refuses a name it does not know and a value of the wrong type
+   or outside its list, with the path: BadSpec ('LeftAxis.Grid.Styel',
+   'unknown name').  What is absent is Plot's default.
+
+   Text writes the canonical form: the names in the order of the table
+   below, only what differs from the default, two spaces a level, an
+   integral number without a point and any other by Fmt.Short, a time
+   by Time.IsoNanos.  Read then Text of a canonical spec gives back the
+   same bytes.
+
+   The names, with their kinds:
+
+     Title, SubTitle: Text, Visible, Font
+     Font: Name (only ''), Size, Style (Bold, Italic), Color
+     Color (the background), Frame: Visible, Color, Width
+     Legend: Visible, Alignment (Top, Bottom, Right, Left), Font
+     BottomAxis, LeftAxis, RightAxis, TopAxis, LeftOuterAxis,
+     RightOuterAxis:
+       Visible, Color, Title (Text, Visible, Font), Automatic, Minimum,
+       Maximum, DateTime, Logarithmic, Increment, Count,
+       Ticks (Visible, Length, Inner), Labels (Visible, Format, Angle,
+       Font), Grid (Visible, Style, Color, Width), MinorTickCount,
+       MinorGrid (Visible, Style, Color, Width)
+     Series[]: Name, Title, Kind (Line, Points, Band, Bar), Color,
+       VertAxis (Left, Right, LeftOuter, RightOuter, ByUnit), Unit,
+       HorizAxis (Bottom, Top), Visible,
+       LinePen (Visible, Width, Style), Stairs, TreatNulls (Skip,
+       Join), Pointer (Visible, Style, Size, Color, Pen (Color, Width),
+       Legend), EndLabel, HoverTitle, Depth (Inner, Outer, Both),
+       Transparency, Pen (Visible, Style, Color, Width), ErrorBar
+       (Visible, Color, Width), Regression (Visible), Data (X, Y, Low,
+       High, Error)
+     Hover: Visible, Format, Decimals, Unit
+     Scatter: X, Y, Pair (Instant, Day, Month), Regression (Visible)
+     Taylor: Reference, Pair
+
+   A style is Solid, Dash, Dot or DashDot.  A pointer style is Circle,
+   Rectangle, Triangle, Diamond, Cross or DiagCross.  A colour is
+   '#rrggbb' or a palette name: net, s1 to s6, ink, grey.
+
+   A font's Style is an array of Bold and Italic, in any order; Text
+   writes Bold first.  A chart's title is semibold whatever its Style.
+   The number, scatter and Taylor charts draw the title's and the
+   legend's Font, and each axis' Title and Labels Font for that axis:
+   on a Taylor diagram the bottom axis' for the correlations, the
+   ratios below and "Correlation", the left axis' for the ratios at
+   the left and the deviations' title.
+
+   In a text that is drawn -- Title.Text and SubTitle.Text, an axis'
+   Title.Text, Hover.Unit, a series' Title, Unit, EndLabel and
+   HoverTitle -- {_...} sets what is between the braces below the line
+   and {^...} above it: CO{_2}, N{_2}O, {^222}Rn, m{^-2} s{^-1}.  The
+   braces hold digits and + - = ( ), drawn as DejaVu Sans' subscripts
+   and superscripts; anything else between them is refused, and so is
+   a mark left open.  A brace followed by neither _ nor ^ is text.
+   Text and Get give the marks back as written.
+
+   The rules across names:
+   - An absent TopAxis.DateTime is BottomAxis.DateTime; an explicit
+     value wins.  The other axes are not DateTime unless they say so.
+   - On a DateTime axis Minimum and Maximum are RFC 3339 strings and
+     Increment is one unit with a count (P1Y, P3M, P7D, PT6H, PT30M,
+     PT10S).  On a value axis all three are numbers, and Labels.Format
+     is '.N' or '0', '0.0', '0.00' ...
+   - With Automatic false both Minimum and Maximum are given; with
+     Automatic true neither is.
+   - A series has a Name, and no other series has it.
+   - No two bands have the same depth; Both is Inner and Outer.
+   - Data.X holds times when the series' horizontal axis is a DateTime
+     one, else numbers, and never null.  A scatter or a Taylor diagram
+     (Scatter.X, Scatter.Y or Taylor.Reference set) pairs series by
+     their times, and takes times on any axis.  Y, Low, High and Error hold
+     numbers or null (a missing value), as many as X.
+   - Scatter.X, Scatter.Y and Taylor.Reference name a series.
+   - A ByUnit series is put on a value axis by its Unit, as M9 Studio's
+     multi-domain viewer does: the series that name an axis take it
+     first, the first of them setting its unit; a ByUnit series then
+     goes to the first axis used with its Unit, else the first free
+     one of Left, Right, LeftOuter and RightOuter, else the last.  When
+     a spec has a ByUnit series, an axis without a Title.Text of its
+     own is titled by its series' titles, each once, and ' [unit]'. *)
+
+IMPORT Time ;
+
+TYPE
+  (* Data is what a series' Data held.  A slice not given is empty. *)
+  Data = RECORD
+    times : BOOL ;                  (* X holds times *)
+    x : SLICE OF F64 ;              (* X as numbers *)
+    t : SLICE OF Time.Nanos ;       (* X as times *)
+    y, low, high, err : SLICE OF F64 ;   (* NaN is null *)
+    hasX, hasY, hasLow, hasHigh, hasErr : BOOL ;
+    (* What SetData, SetBand and SetError gave, which Text does not
+       write: x in nanoseconds since the epoch on a DateTime axis. *)
+    given : BOOL ;
+    gx, gy, glow, ghigh : SLICE OF F64 ;
+    erred : BOOL ;                  (* SetError gave gerr *)
+    gerr : SLICE OF F64 ;
+  END ;
+
+  Series = RECORD
+    vals : SLICE OF STR ;      (* by the series table; read with Get *)
+    data : Data ;
+  END ;
+
+  Spec = RECORD
+    vals : SLICE OF STR ;      (* by the chart table; read with Get *)
+    series : SLICE OF Series ;
+  END ;
+
+  (* AxisChosen is what Render chose for one axis, written as the spec
+     writes it.  Set as the axis' Minimum, Maximum (with Automatic
+     false), Increment and Labels.Format, it draws the same axis. *)
+  AxisChosen = RECORD
+    drawn : BOOL ;          (* the axis is drawn *)
+    minimum, maximum : STR ;   (* RFC 3339 on a DateTime axis, else a
+                                  number by Fmt.Short *)
+    increment : STR ;       (* 'P3M', 'PT6H' on a DateTime axis, the
+                               step on a value axis; '' on a
+                               Logarithmic one, labelled by decade *)
+    format : STR ;          (* 'yyyy', 'mmm yyyy' on a DateTime axis,
+                               '' for the day and clock labels no
+                               format writes; '.N' on a value axis, ''
+                               on a Logarithmic one *)
+  END ;
+
+EXCEPTION
+  BadSpec (RO path : STR ; RO what : STR) ;
+
+PROCEDURE Read (VAR pool: POOL ; RO text: STR) : Spec
+  RAISES BadSpec, ValueRange ;
+  (* Read answers the spec text holds, its storage in pool.  A text that
+     is not JSON is BadSpec ('', 'not JSON: ...'), and a document that is
+     not an object BadSpec ('', 'not an object'). *)
+
+PROCEDURE Text (RO s: Spec) : STR
+  RAISES ValueRange ;
+  (* Text answers the canonical form of s. *)
+
+PROCEDURE Get (RO s: Spec ; RO path: STR) : STR
+  RAISES BadSpec ;
+  (* Get answers the value at a path as text: a string as it is, a bool
+     'true' or 'false', a number in its canonical form, a time by
+     Time.IsoNanos.  A series' value has the path 'Series[i].Name'.  A
+     value not given answers its default; one with no default, such as
+     Ticks.Visible, answers ''.  A path the table does not have is
+     BadSpec (path, 'unknown name'). *)
+
+PROCEDURE SeriesCount (RO s: Spec) : I64 ;
+  (* SeriesCount answers how many series s has. *)
+
+PROCEDURE SetData (VAR s: Spec ; RO name: STR ; RO KEPT x, y: SLICE OF F64)
+  RAISES BadSpec ;
+  (* SetData gives the series of that name its values, which it is
+     drawn from in place of its Data.  On a DateTime axis x is in
+     nanoseconds since the epoch.  NaN in y is a missing value.  A name
+     no series has, or y not as long as x, is BadSpec.  A series given
+     values, even none, is drawn and keeps its legend entry; one with
+     neither these nor Data is not drawn. *)
+
+PROCEDURE SetBand (VAR s: Spec ; RO name: STR ; RO KEPT x, low, high: SLICE OF F64)
+  RAISES BadSpec ;
+  (* SetBand is SetData for a Band: its edges. *)
+
+PROCEDURE SetError (VAR s: Spec ; RO name: STR ; RO KEPT err: SLICE OF F64)
+  RAISES BadSpec ;
+  (* SetError gives the series of that name its Error, one value for
+     each of the values it is drawn from: SetData's when it gave any
+     (call it after SetData), else its own Data's.  Its error bars then
+     run from y - err to y + err, none where err is NaN or below 0, as
+     Data.Error's do.  A name no series has, or not as many values, is
+     BadSpec. *)
+
+PROCEDURE Render (RO s: Spec ; width, height: I64) : STR
+  RAISES BadSpec, ValueRange ;
+  (* Render answers the chart.  On a DateTime bottom axis it is width
+     by height, drawn by Plot.Chart, with Line, Bar, Points and Band
+     series.  It refuses by BadSpec, with the path, what it does not
+     draw yet: Stairs but on a Line, a Transparency or a Pen on a series
+     other than a Band, a second Points series, and a Points series or a
+     Band off the first axes.  An inner Band of another colour than the
+     outer one is drawn in its own.  A Band's Transparency sets the
+     opacity of the depths it gives, on the plot and the legend, and its
+     Pen draws its edges.  A Line's, Bar's or Points series' Data.Error,
+     or Low and High, are its error bars, which widen its value axis.  A
+     Bar series is drawn as bars (Plot.Trace.bar), and a window chosen
+     for it is half a slot wider at each end.
+
+     Three other charts are drawn as M9 Studio's Figure draws them, by
+     Plot's figure (Plot.Render, its own size) and Plot.RenderTaylor:
+     on a number bottom axis, up to four lines (a Regression one more),
+     four Bar series with their Error and four Points series, a Band,
+     Stairs, other error bars and the second axes refused; a scatter of
+     Scatter.Y against Scatter.X, their values paired by Scatter.Pair
+     (each period's mean), with their regression unless it is not
+     Visible; and a Taylor diagram of every other series against
+     Taylor.Reference, paired so, each with three pairs or more. *)
+
+PROCEDURE Chosen (RO s: Spec ; width, height: I64) : SLICE OF AxisChosen
+  RAISES BadSpec, ValueRange ;
+  (* Chosen answers what Render, width by height, chooses for each axis,
+     in this order: BottomAxis, LeftAxis, RightAxis, TopAxis,
+     LeftOuterAxis, RightOuterAxis.  A spec Render refuses is refused
+     the same way, and so is one of the other three charts, by the path
+     that makes it one (Taylor.Reference, Scatter.X or Scatter.Y,
+     BottomAxis.DateTime).  An axis not drawn has what it would have: a top axis
+     with nothing on it the bottom one's window.  One case does not give
+     back the same figure: on a DateTime axis with turned labels and no
+     Labels.Format, the format written makes the labels' room its own
+     length, not Plot's guess of eight characters. *)
+
+END PlotSpec.
+
+IMPLEMENTATION MODULE PlotSpec ;
+
+IMPORT Faults ;
+IMPORT Fmt ;
+IMPORT Json ;
+IMPORT Math ;
+IMPORT Plot ;
+IMPORT Sort ;
+IMPORT Stats ;
+IMPORT Text ;
+IMPORT Time ;
+IMPORT DynStr ;
+
+TYPE
+  (* Row is one name of the table: its path, its kind, its default as
+     text ('' when absence has a meaning of its own), its list of values
+     for kind 'e', and its bounds for kinds 'n' and 'i'.  The kinds:
+       s  a string          q  a string, only ''
+       a  Bold, Italic or both b  a bool
+       n  a number          i  an integral number
+       e  one of the list   c  a colour
+       r  a bound: a time on a DateTime axis, else a number
+       x  an increment: a duration on a DateTime axis, else a number *)
+  Row = RECORD
+    path : STR ;
+    kind : STR ;
+    dflt : STR ;
+    list : STR ;
+    lo, hi : F64 ;
+  END ;
+
+CONST
+  Big = 1.0E9 ;
+  Axes = ['BottomAxis', 'LeftAxis', 'RightAxis', 'TopAxis', 'LeftOuterAxis', 'RightOuterAxis'] ;
+  (* the index in Axes of Plot's value axes 0 to 3: left, right, outer
+     left, outer right *)
+  ValueAxes = [1, 2, 4, 5] ;
+  VertNames = ['Left', 'Right', 'LeftOuter', 'RightOuter'] ;
+  PaletteHex = ['#00abc9', '#eb6834', '#4a3aa7', '#eda100', '#e87ba4', '#008300', '#e34948', '#52514e', '#898781'] ;
+  Palette = ['net', 's1', 's2', 's3', 's4', 's5', 's6', 'ink', 'grey'] ;
+
+  (* The chart's names.  '@axes' and '@series' mark where the four axes
+     and the series go in the canonical order. *)
+  ChartRows = [
+    Row ('Title.Text', 's', '', '', 0.0, 0.0),
+    Row ('Title.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('Title.Font.Name', 'q', '', '', 0.0, 0.0),
+    Row ('Title.Font.Size', 'n', '0', '', 0.0, 200.0),
+    Row ('Title.Font.Style', 'a', '', '', 0.0, 0.0),
+    Row ('Title.Font.Color', 'c', '', '', 0.0, 0.0),
+    Row ('SubTitle.Text', 's', '', '', 0.0, 0.0),
+    Row ('SubTitle.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('SubTitle.Font.Name', 'q', '', '', 0.0, 0.0),
+    Row ('SubTitle.Font.Size', 'n', '0', '', 0.0, 200.0),
+    Row ('SubTitle.Font.Style', 'a', '', '', 0.0, 0.0),
+    Row ('SubTitle.Font.Color', 'c', '', '', 0.0, 0.0),
+    Row ('Color', 'c', '', '', 0.0, 0.0),
+    Row ('Frame.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('Frame.Color', 'c', '', '', 0.0, 0.0),
+    Row ('Frame.Width', 'n', '0', '', 0.0, 100.0),
+    Row ('Legend.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('Legend.Alignment', 'e', 'Top', 'Top|Bottom|Right|Left', 0.0, 0.0),
+    Row ('Legend.Font.Name', 'q', '', '', 0.0, 0.0),
+    Row ('Legend.Font.Size', 'n', '0', '', 0.0, 200.0),
+    Row ('Legend.Font.Style', 'a', '', '', 0.0, 0.0),
+    Row ('Legend.Font.Color', 'c', '', '', 0.0, 0.0),
+    Row ('@axes', '', '', '', 0.0, 0.0),
+    Row ('@series', '', '', '', 0.0, 0.0),
+    Row ('Hover.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('Hover.Format', 's', 'yyyy-mm-dd', '', 0.0, 0.0),
+    Row ('Hover.Decimals', 'i', '2', '', 0.0, 17.0),
+    Row ('Hover.Unit', 's', '', '', 0.0, 0.0),
+    Row ('Scatter.X', 's', '', '', 0.0, 0.0),
+    Row ('Scatter.Y', 's', '', '', 0.0, 0.0),
+    Row ('Scatter.Pair', 'e', 'Instant', 'Instant|Day|Month', 0.0, 0.0),
+    Row ('Scatter.Regression.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('Taylor.Reference', 's', '', '', 0.0, 0.0),
+    Row ('Taylor.Pair', 'e', 'Instant', 'Instant|Day|Month', 0.0, 0.0)
+  ] ;
+
+  (* Each axis' names, under BottomAxis, LeftAxis, RightAxis and
+     TopAxis. *)
+  AxisRows = [
+    Row ('Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('Color', 'c', '', '', 0.0, 0.0),
+    Row ('Title.Text', 's', '', '', 0.0, 0.0),
+    Row ('Title.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('Title.Font.Name', 'q', '', '', 0.0, 0.0),
+    Row ('Title.Font.Size', 'n', '0', '', 0.0, 200.0),
+    Row ('Title.Font.Style', 'a', '', '', 0.0, 0.0),
+    Row ('Title.Font.Color', 'c', '', '', 0.0, 0.0),
+    Row ('Automatic', 'b', 'true', '', 0.0, 0.0),
+    Row ('Minimum', 'r', '', '', 0.0, 0.0),
+    Row ('Maximum', 'r', '', '', 0.0, 0.0),
+    Row ('DateTime', 'b', '', '', 0.0, 0.0),
+    Row ('Logarithmic', 'b', 'false', '', 0.0, 0.0),
+    Row ('Increment', 'x', '', '', 0.0, 0.0),
+    Row ('Count', 'i', '0', '', 0.0, 1000.0),
+    Row ('Ticks.Visible', 'b', '', '', 0.0, 0.0),
+    Row ('Ticks.Length', 'n', '0', '', 0.0, 100.0),
+    Row ('Ticks.Inner', 'b', 'false', '', 0.0, 0.0),
+    Row ('Labels.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('Labels.Format', 's', '', '', 0.0, 0.0),
+    Row ('Labels.Angle', 'n', '0', '', -360.0, 360.0),
+    Row ('Labels.Font.Name', 'q', '', '', 0.0, 0.0),
+    Row ('Labels.Font.Size', 'n', '0', '', 0.0, 200.0),
+    Row ('Labels.Font.Style', 'a', '', '', 0.0, 0.0),
+    Row ('Labels.Font.Color', 'c', '', '', 0.0, 0.0),
+    Row ('Grid.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('Grid.Style', 'e', 'Solid', 'Solid|Dash|Dot|DashDot', 0.0, 0.0),
+    Row ('Grid.Color', 'c', '', '', 0.0, 0.0),
+    Row ('Grid.Width', 'n', '0', '', 0.0, 100.0),
+    Row ('MinorTickCount', 'i', '0', '', 0.0, 100.0),
+    Row ('MinorGrid.Visible', 'b', 'false', '', 0.0, 0.0),
+    Row ('MinorGrid.Style', 'e', 'Solid', 'Solid|Dash|Dot|DashDot', 0.0, 0.0),
+    Row ('MinorGrid.Color', 'c', '', '', 0.0, 0.0),
+    Row ('MinorGrid.Width', 'n', '0', '', 0.0, 100.0)
+  ] ;
+
+  (* Each series' names, Data aside. *)
+  SeriesRows = [
+    Row ('Name', 's', '', '', 0.0, 0.0),
+    Row ('Title', 's', '', '', 0.0, 0.0),
+    Row ('Kind', 'e', 'Line', 'Line|Points|Band|Bar', 0.0, 0.0),
+    Row ('Color', 'c', '', '', 0.0, 0.0),
+    Row ('VertAxis', 'e', 'Left', 'Left|Right|LeftOuter|RightOuter|ByUnit', 0.0, 0.0),
+    Row ('Unit', 's', '', '', 0.0, 0.0),
+    Row ('HorizAxis', 'e', 'Bottom', 'Bottom|Top', 0.0, 0.0),
+    Row ('Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('LinePen.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('LinePen.Width', 'n', '2', '', 0.0, 100.0),
+    Row ('LinePen.Style', 'e', 'Solid', 'Solid|Dash|Dot|DashDot', 0.0, 0.0),
+    Row ('Stairs', 'b', 'false', '', 0.0, 0.0),
+    Row ('TreatNulls', 'e', 'Skip', 'Skip|Join', 0.0, 0.0),
+    Row ('Pointer.Visible', 'b', 'false', '', 0.0, 0.0),
+    Row ('Pointer.Style', 'e', 'Circle', 'Circle|Rectangle|Triangle|Diamond|Cross|DiagCross', 0.0, 0.0),
+    Row ('Pointer.Size', 'n', '0', '', 0.0, 100.0),
+    Row ('Pointer.Color', 'c', '', '', 0.0, 0.0),
+    Row ('Pointer.Pen.Color', 'c', '', '', 0.0, 0.0),
+    Row ('Pointer.Pen.Width', 'n', '0', '', 0.0, 100.0),
+    Row ('Pointer.Legend', 'b', 'true', '', 0.0, 0.0),
+    Row ('EndLabel', 's', '', '', 0.0, 0.0),
+    Row ('HoverTitle', 's', '', '', 0.0, 0.0),
+    Row ('Depth', 'e', 'Both', 'Inner|Outer|Both', 0.0, 0.0),
+    Row ('Transparency', 'n', '', '', 0.0, 100.0),
+    Row ('Pen.Visible', 'b', 'false', '', 0.0, 0.0),
+    Row ('Pen.Style', 'e', 'Solid', 'Solid|Dash|Dot|DashDot', 0.0, 0.0),
+    Row ('Pen.Color', 'c', '', '', 0.0, 0.0),
+    Row ('Pen.Width', 'n', '1', '', 0.0, 100.0),
+    Row ('ErrorBar.Visible', 'b', 'true', '', 0.0, 0.0),
+    Row ('ErrorBar.Color', 'c', '', '', 0.0, 0.0),
+    Row ('ErrorBar.Width', 'n', '1', '', 0.0, 100.0),
+    Row ('Regression.Visible', 'b', 'false', '', 0.0, 0.0)
+  ] ;
+
+  DataNames = ['X', 'Y', 'Low', 'High', 'Error'] ;
+  KindNames = ['s', 'q', 'a', 'b', 'n', 'i', 'e', 'c', 'r', 'x'] ;
+  ScatterNames = ['Scatter.X', 'Scatter.Y', 'Taylor.Reference'] ;
+
+(* ---- the table ---------------------------------------------------- *)
+
+(* ChartIndex answers where a chart path's value is kept in Spec.vals:
+   a chart row's own index, or past the chart rows one block of axis
+   rows for each axis.  It answers -1 for a path the table lacks. *)
+PROCEDURE ChartIndex (RO path: STR) : I64 =
+VAR a, k, n : I64 ;
+BEGIN
+  FOR k := 0 TO LEN (ChartRows) - 1 DO
+    IF Text.Eq (ChartRows[k].path, path) AND NOT Text.StartsWith (path, '@') THEN RETURN k END
+  END ;
+  FOR a := 0 TO LEN (Axes) - 1 DO
+    IF Text.StartsWith (path, Axes[a] + '.') THEN
+      n := Text.BLen (Axes[a]) + 1 ;
+      k := RowIn (AxisRows, SLICE (path, n, Text.BLen (path) - n)) ;
+      IF k >= 0 THEN RETURN LEN (ChartRows) + a * LEN (AxisRows) + k END
+    END
+  END ;
+  RETURN -1
+END ChartIndex ;
+
+(* RowIn answers the index of a path in a table, or -1. *)
+PROCEDURE RowIn (RO rows: SLICE OF Row ; RO path: STR) : I64 =
+VAR k : I64 ;
+BEGIN
+  FOR k := 0 TO LEN (rows) - 1 DO
+    IF Text.Eq (rows[k].path, path) THEN RETURN k END
+  END ;
+  RETURN -1
+END RowIn ;
+
+(* AxisBase answers where axis a's block starts in Spec.vals. *)
+PROCEDURE AxisBase (a: I64) : I64 =
+BEGIN
+  RETURN LEN (ChartRows) + a * LEN (AxisRows)
+END AxisBase ;
+
+(* RowAt answers the row of an index into Spec.vals. *)
+PROCEDURE RowAt (k: I64) : Row =
+BEGIN
+  IF k < LEN (ChartRows) THEN RETURN ChartRows[k] END ;
+  RETURN AxisRows[(k - LEN (ChartRows)) MOD LEN (AxisRows)]
+END RowAt ;
+
+(* PathAt answers the whole path of an index into Spec.vals. *)
+PROCEDURE PathAt (k: I64) : STR =
+BEGIN
+  IF k < LEN (ChartRows) THEN RETURN ChartRows[k].path END ;
+  RETURN Axes[(k - LEN (ChartRows)) DIV LEN (AxisRows)] + '.' + RowAt (k).path
+END PathAt ;
+
+(* Opens answers whether a table has a path that begins with prefix:
+   then the name before it is an object of the table. *)
+PROCEDURE Opens (RO rows: SLICE OF Row ; RO prefix: STR) : BOOL =
+VAR k : I64 ;
+BEGIN
+  FOR k := 0 TO LEN (rows) - 1 DO
+    IF Text.StartsWith (rows[k].path, prefix) THEN RETURN TRUE END
+  END ;
+  RETURN FALSE
+END Opens ;
+
+(* ChartOpens is Opens for the chart and its four axes. *)
+PROCEDURE ChartOpens (RO prefix: STR) : BOOL =
+VAR a, n : I64 ;
+BEGIN
+  IF Opens (ChartRows, prefix) THEN RETURN TRUE END ;
+  FOR a := 0 TO LEN (Axes) - 1 DO
+    IF Text.Eq (prefix, Axes[a] + '.') THEN RETURN TRUE END ;
+    IF Text.StartsWith (prefix, Axes[a] + '.') THEN
+      n := Text.BLen (Axes[a]) + 1 ;
+      IF Opens (AxisRows, SLICE (prefix, n, Text.BLen (prefix) - n)) THEN RETURN TRUE END
+    END
+  END ;
+  RETURN FALSE
+END ChartOpens ;
+
+(* ---- values -------------------------------------------------------- *)
+
+(* NumText writes a number in the canonical form: an integral one
+   without a point, any other by Fmt.Short. *)
+PROCEDURE NumText (v: F64) : STR
+  RAISES ValueRange =
+BEGIN
+  IF v = Math.Floor (v) AND Math.Fabs (v) < 9.0E15 THEN RETURN Fmt.I64Str (I64 (v)) END ;
+  RETURN Fmt.Short (v)
+END NumText ;
+
+PROCEDURE IsObj (n: PTR Json.Node) : BOOL =
+VAR k : I64 ;
+BEGIN
+  k := Json.MemberCount (n) ;
+  RETURN k >= 0
+EXCEPT
+| Json.TypeMismatch (m) : RETURN FALSE
+END IsObj ;
+
+PROCEDURE IsArr (n: PTR Json.Node) : BOOL =
+VAR k : I64 ;
+BEGIN
+  k := Json.Count (n) ;
+  RETURN k >= 0
+EXCEPT
+| Json.TypeMismatch (m) : RETURN FALSE
+END IsArr ;
+
+(* StrOf answers a string node's text, or raises BadSpec at where. *)
+PROCEDURE StrOf (n: PTR Json.Node ; RO where: STR) : STR
+  RAISES BadSpec =
+BEGIN
+  RETURN Json.AsStr (n)
+EXCEPT
+| Json.TypeMismatch (m) : RAISE BadSpec (where, 'not a string')
+END StrOf ;
+
+(* NumOf answers a number node's value, or raises BadSpec at where. *)
+PROCEDURE NumOf (n: PTR Json.Node ; RO where: STR) : F64
+  RAISES BadSpec =
+BEGIN
+  RETURN Json.AsF64 (n)
+EXCEPT
+| Json.TypeMismatch (m) : RAISE BadSpec (where, 'not a number')
+END NumOf ;
+
+(* IsColour answers whether text is '#rrggbb' or a palette name. *)
+PROCEDURE IsColour (RO text: STR) : BOOL =
+VAR
+  c : CHAR ;
+  k : I64 ;
+BEGIN
+  IF Text.OneOf (text, Palette) THEN RETURN TRUE END ;
+  IF Text.CpCount (text) # 7 OR NOT Text.StartsWith (text, '#') THEN RETURN FALSE END ;
+  k := 0 ;
+  FOR c IN text DO
+    IF k > 0 AND NOT ((c >= '0' AND c <= '9') OR (c >= 'a' AND c <= 'f') OR (c >= 'A' AND c <= 'F')) THEN
+      RETURN FALSE
+    END ;
+    k := k + 1
+  END ;
+  RETURN TRUE
+END IsColour ;
+
+(* TimeText reads an RFC 3339 time and writes it by Time.IsoNanos. *)
+PROCEDURE TimeText (RO text: STR ; RO where: STR) : STR
+  RAISES BadSpec =
+BEGIN
+  RETURN Time.IsoNanos (Time.ParseRfc3339 (text))
+EXCEPT
+| ValueRange : RAISE BadSpec (where, 'not an RFC 3339 time from year 0000 to 9999')
+END TimeText ;
+
+(* NumValue reads a number by its row: whole for kind 'i', within the
+   row's bounds. *)
+PROCEDURE NumValue (n: PTR Json.Node ; RO r: Row ; RO where: STR) : STR
+  RAISES BadSpec, ValueRange =
+VAR v : F64 ;
+BEGIN
+  v := NumOf (n, where) ;
+  IF Text.Eq (r.kind, 'i') AND v # Math.Floor (v) THEN RAISE BadSpec (where, 'not a whole number') END ;
+  IF v < r.lo OR v > r.hi THEN
+    RAISE BadSpec (where, 'not from ' + NumText (r.lo) + ' to ' + NumText (r.hi))
+  END ;
+  RETURN NumText (v)
+END NumValue ;
+
+(* ListValue reads a string that must be one of the row's list. *)
+PROCEDURE ListValue (n: PTR Json.Node ; RO r: Row ; RO where: STR) : STR
+  RAISES BadSpec =
+VAR t : STR ;
+BEGIN
+  t := StrOf (n, where) ;
+  IF NOT Text.OneOf (t, Text.Split (r.list, '|')) THEN
+    RAISE BadSpec (where, 'not one of ' + Text.Join (Text.Split (r.list, '|'), ', '))
+  END ;
+  RETURN t
+END ListValue ;
+
+(* ---- super- and subscripts ---------------------------------------- *)
+
+CONST
+  (* MarkPaths are the rows whose text is drawn, where {_...} and
+     {^...} set characters below and above the line. *)
+  MarkPaths = ['Title.Text', 'SubTitle.Text', 'Hover.Unit', 'Title', 'Unit', 'EndLabel', 'HoverTitle'] ;
+  (* MarkFrom holds what may stand between the braces; Below and Above
+     the characters each becomes, from DejaVu Sans' subscripts and
+     superscripts, at the same place. *)
+  MarkFrom = [30C, 31C, 32C, 33C, 34C, 35C, 36C, 37C, 38C, 39C,   (* 0 to 9 *)
+              2BC, 2DC, 3DC, 28C, 29C] ;                        (* + - = ( ) *)
+  Below = [2080C, 2081C, 2082C, 2083C, 2084C, 2085C, 2086C, 2087C, 2088C, 2089C,
+           208AC, 208BC, 208CC, 208DC, 208EC] ;
+  Above = [2070C, 0B9C, 0B2C, 0B3C, 2074C, 2075C, 2076C, 2077C, 2078C, 2079C,
+           207AC, 207BC, 207CC, 207DC, 207EC] ;
+
+(* MarkAt answers where a character stands in MarkFrom, or -1. *)
+PROCEDURE MarkAt (ch: CHAR) : I64 =
+VAR k : I64 ;
+BEGIN
+  FOR k := 0 TO LEN (MarkFrom) - 1 DO
+    IF MarkFrom[k] = ch THEN RETURN k END
+  END ;
+  RETURN -1
+END MarkAt ;
+
+(* MarkWhy answers why a text's {_...} and {^...} cannot be drawn, or
+   '' when they can.  A brace followed by neither _ nor ^ is text. *)
+PROCEDURE MarkWhy (RO t: STR) : STR =
+VAR
+  ch : CHAR ;
+  state, n : I64 ;
+BEGIN
+  state := 0 ;
+  n := 0 ;
+  FOR ch IN t DO
+    IF state = 2 THEN
+      IF ch = '}' THEN
+        IF n = 0 THEN RETURN 'nothing between the braces of {_} or {^}' END ;
+        state := 0
+      ELSIF MarkAt (ch) < 0 THEN
+        RETURN $'${ch} cannot be set below or above the line: {_...} and {^...} hold digits and + - = ( )'
+      ELSE
+        n := n + 1
+      END
+    ELSIF state = 1 AND (ch = '_' OR ch = '^') THEN
+      state := 2 ;
+      n := 0
+    ELSIF ch = '{' THEN
+      state := 1
+    ELSE
+      state := 0
+    END
+  END ;
+  IF state = 2 THEN RETURN 'a {_ or {^ without its }' END ;
+  RETURN ''
+END MarkWhy ;
+
+(* Drawn answers a text as it is drawn: each {_...} and {^...} becomes
+   the characters below or above the line.  Read refused any it cannot
+   draw. *)
+PROCEDURE Drawn (RO t: STR) : STR =
+VAR
+  ch : CHAR ;
+  state, k : I64 ;
+  r : STR ;
+  above : BOOL ;
+BEGIN
+  IF Text.Find (t, '{') < 0 THEN RETURN t END ;
+  r := '' ;
+  state := 0 ;
+  above := FALSE ;
+  FOR ch IN t DO
+    IF state = 2 THEN
+      k := MarkAt (ch) ;
+      IF ch = '}' THEN state := 0
+      ELSIF k < 0 THEN r := r + ch
+      ELSIF above THEN r := r + Above[k]
+      ELSE r := r + Below[k]
+      END
+    ELSIF state = 1 AND (ch = '_' OR ch = '^') THEN
+      state := 2 ;
+      above := ch = '^'
+    ELSE
+      IF state = 1 THEN r := r + '{' END ;
+      IF ch = '{' THEN state := 1 ELSE state := 0 ; r := r + ch END
+    END
+  END ;
+  IF state = 1 THEN r := r + '{' END ;
+  RETURN r
+END Drawn ;
+
+(* StyleValue reads a font's Style: an array of Bold and Italic, each
+   at most once, in any order.  It answers '', 'Bold', 'Italic' or
+   'Bold,Italic', the order Text writes them in. *)
+PROCEDURE StyleValue (n: PTR Json.Node ; RO where: STR) : STR
+  RAISES BadSpec =
+VAR
+  k : I64 ;
+  t : STR ;
+  bold, italic : BOOL ;
+BEGIN
+  IF NOT IsArr (n) THEN RAISE BadSpec (where, 'not an array of Bold and Italic') END ;
+  bold := FALSE ;
+  italic := FALSE ;
+  FOR k := 0 TO Json.Count (n) - 1 DO
+    t := StrOf (Json.Item (n, k), where) ;
+    IF Text.Eq (t, 'Bold') AND NOT bold THEN bold := TRUE
+    ELSIF Text.Eq (t, 'Italic') AND NOT italic THEN italic := TRUE
+    ELSIF Text.Eq (t, 'Bold') OR Text.Eq (t, 'Italic') THEN RAISE BadSpec (where, t + ' given twice')
+    ELSE RAISE BadSpec (where, t + ' is not drawn: Style holds Bold and Italic')
+    END
+  END ;
+  IF bold AND italic THEN RETURN 'Bold,Italic' END ;
+  IF bold THEN RETURN 'Bold' END ;
+  IF italic THEN RETURN 'Italic' END ;
+  RETURN ''
+EXCEPT
+| Json.TypeMismatch (m) : RAISE BadSpec (where, 'not an array of Bold and Italic')
+| IndexError : RAISE BadSpec (where, 'not an array of Bold and Italic')
+END StyleValue ;
+
+(* Canon reads a value by its row and answers it as text: see Get. *)
+PROCEDURE Canon (n: PTR Json.Node ; RO r: Row ; RO where: STR) : STR
+  RAISES BadSpec, ValueRange =
+VAR
+  v : F64 ;
+  t : STR ;
+BEGIN
+  CASE Text.IndexOf (KindNames, r.kind) OF
+  | 0 :
+    t := StrOf (n, where) ;
+    IF Text.OneOf (r.path, MarkPaths) AND Text.BLen (MarkWhy (t)) > 0 THEN
+      RAISE BadSpec (where, MarkWhy (t))
+    END ;
+    RETURN t
+  | 1 :
+    IF Text.BLen (StrOf (n, where)) > 0 THEN
+      RAISE BadSpec (where, "one face is drawn: Name is ''")
+    END ;
+    RETURN ''
+  | 2 : RETURN StyleValue (n, where)
+  | 3 :
+    IF Json.AsBool (n) THEN RETURN 'true' END ;
+    RETURN 'false'
+  | 4, 5 : RETURN NumValue (n, r, where)
+  | 6 : RETURN ListValue (n, r, where)
+  | 7 :
+    t := StrOf (n, where) ;
+    IF Text.BLen (t) > 0 AND NOT IsColour (t) THEN RAISE BadSpec (where, 'not #rrggbb or a palette name') END ;
+    RETURN t
+  | 8 :
+    IF IsArr (n) OR IsObj (n) THEN RAISE BadSpec (where, 'not a number or a time') END ;
+    v := Json.AsF64 (n) ;
+    RETURN NumText (v)
+  | 9 :
+    IF IsArr (n) OR IsObj (n) THEN RAISE BadSpec (where, 'not a number or a duration') END ;
+    v := Json.AsF64 (n) ;
+    (* 0 is Plot's choice, as absence is *)
+    IF v = 0.0 THEN RETURN '' END ;
+    IF NOT (v > 0.0) THEN RAISE BadSpec (where, 'below 0') END ;
+    RETURN NumText (v)
+  ELSE
+    RAISE BadSpec (where, 'not read')
+  END
+EXCEPT
+| Json.TypeMismatch (m) :
+    (* a bound or an increment that is no number is a string *)
+    (* an empty string is absence *)
+    IF Text.OneOf (r.kind, ['r', 'x']) AND Text.BLen (StrOf (n, where)) = 0 THEN RETURN '' END ;
+    IF Text.Eq (r.kind, 'r') THEN RETURN TimeText (StrOf (n, where), where) END ;
+    IF Text.Eq (r.kind, 'x') THEN
+      t := StrOf (n, where) ;
+      IF NOT Plot.IncrementOk (t) THEN
+        RAISE BadSpec (where, 'not one unit with a count: P1Y, P3M, P7D, PT6H, PT30M, PT10S')
+      END ;
+      RETURN t
+    END ;
+    RAISE BadSpec (where, 'not a bool')
+END Canon ;
+
+(* ---- reading ------------------------------------------------------- *)
+
+(* Twice raises BadSpec when member i of n has the name of an earlier
+   one. *)
+PROCEDURE Twice (n: PTR Json.Node ; i: I64 ; RO where: STR)
+  RAISES BadSpec, Json.TypeMismatch =
+VAR j : I64 ;
+BEGIN
+  FOR j := 0 TO i - 1 DO
+    IF Text.Eq (Json.NameAt (n, j), Json.NameAt (n, i)) THEN RAISE BadSpec (where, 'given twice') END
+  END
+END Twice ;
+
+PROCEDURE Fresh (VAR pool: POOL ; n: I64 ; series: BOOL) : SLICE OF STR =
+VAR
+  v : SLICE OF STR ;
+  k : I64 ;
+BEGIN
+  v := NEW (pool, STR, n) ;
+  FOR k := 0 TO n - 1 DO
+    IF series THEN v[k] := SeriesRows[k].dflt ELSE v[k] := RowAt (k).dflt END
+  END ;
+  RETURN v
+END Fresh ;
+
+(* Walk reads the members of a chart object at prefix into vals. *)
+PROCEDURE Walk (VAR pool: POOL ; n: PTR Json.Node ; RO prefix: STR ;
+                VAR sp: Spec)
+  RAISES BadSpec, ValueRange, Json.TypeMismatch =
+VAR
+  i, k : I64 ;
+  name, path : STR ;
+  m : PTR Json.Node ;
+BEGIN
+  FOR i := 0 TO Json.MemberCount (n) - 1 DO
+    name := Json.NameAt (n, i) ;
+    m := Json.MemberAt (n, i) ;
+    path := prefix + name ;
+    Twice (n, i, path) ;
+    IF Text.BLen (prefix) = 0 AND Text.Eq (name, 'Series') THEN
+      ReadSeries (pool, m, sp)
+    ELSIF ChartOpens (path + '.') THEN
+      IF NOT IsObj (m) THEN RAISE BadSpec (path, 'not an object') END ;
+      Walk (pool, m, path + '.', sp)
+    ELSE
+      k := ChartIndex (path) ;
+      IF k < 0 THEN RAISE BadSpec (path, 'unknown name') END ;
+      sp.vals[k] := Text.Keep (pool, Canon (m, RowAt (k), path)) ;
+      (* An explicit false is the default but on the top axis, where it
+         overrides BottomAxis.DateTime. *)
+      IF Text.Eq (RowAt (k).path, 'DateTime') AND Text.Eq (sp.vals[k], 'false')
+         AND NOT Text.StartsWith (path, 'TopAxis.') THEN
+        sp.vals[k] := ''
+      END
+    END
+  END
+END Walk ;
+
+PROCEDURE ReadSeries (VAR pool: POOL ; arr: PTR Json.Node ; VAR sp: Spec)
+  RAISES BadSpec, ValueRange, Json.TypeMismatch =
+VAR
+  k : I64 ;
+  it : OPT PTR Json.Node ;
+BEGIN
+  IF NOT IsArr (arr) THEN RAISE BadSpec ('Series', 'not an array') END ;
+  sp.series := NEW (pool, Series, Json.Count (arr)) ;
+  k := 0 ;
+  it := Json.First (arr) ;
+  WHILE it IS SOME e DO
+    IF NOT IsObj (e) THEN RAISE BadSpec ($'Series[${k}]', 'not an object') END ;
+    sp.series[k].vals := Fresh (pool, LEN (SeriesRows), TRUE) ;
+    WalkSeries (pool, e, '', $'Series[${k}].', sp.series[k]) ;
+    k := k + 1 ;
+    it := Json.After (e)
+  END
+END ReadSeries ;
+
+(* WalkSeries reads the members of a series object at prefix; shown is
+   what a path is written with, 'Series[i].' *)
+PROCEDURE WalkSeries (VAR pool: POOL ; n: PTR Json.Node ; RO prefix, shown: STR ;
+                      VAR se: Series)
+  RAISES BadSpec, ValueRange, Json.TypeMismatch =
+VAR
+  i, k : I64 ;
+  name, path, where : STR ;
+  m : PTR Json.Node ;
+BEGIN
+  FOR i := 0 TO Json.MemberCount (n) - 1 DO
+    name := Json.NameAt (n, i) ;
+    m := Json.MemberAt (n, i) ;
+    path := prefix + name ;
+    where := shown + path ;
+    Twice (n, i, where) ;
+    IF Text.BLen (prefix) = 0 AND Text.Eq (name, 'Data') THEN
+      ReadData (pool, m, where, se.data)
+    ELSIF Opens (SeriesRows, path + '.') THEN
+      IF NOT IsObj (m) THEN RAISE BadSpec (where, 'not an object') END ;
+      WalkSeries (pool, m, path + '.', shown, se)
+    ELSE
+      k := RowIn (SeriesRows, path) ;
+      IF k < 0 THEN RAISE BadSpec (where, 'unknown name') END ;
+      se.vals[k] := Text.Keep (pool, Canon (m, SeriesRows[k], where))
+    END
+  END
+END WalkSeries ;
+
+(* Values reads an array of numbers or nulls; a null is NaN. *)
+PROCEDURE Values (VAR pool: POOL ; arr: PTR Json.Node ; RO where: STR) : SLICE OF F64
+  RAISES BadSpec, Json.TypeMismatch =
+VAR
+  v : SLICE OF F64 ;
+  k : I64 ;
+  it : OPT PTR Json.Node ;
+BEGIN
+  v := NEW (pool, F64, Json.Count (arr)) ;
+  k := 0 ;
+  it := Json.First (arr) ;
+  WHILE it IS SOME e DO
+    IF Json.IsNull (e) THEN v[k] := NaN ELSE v[k] := NumOf (e, $'${where}[${k}]') END ;
+    k := k + 1 ;
+    it := Json.After (e)
+  END ;
+  RETURN v
+END Values ;
+
+(* ReadData reads a series' Data: X, Y, Low, High and Error. *)
+PROCEDURE ReadData (VAR pool: POOL ; n: PTR Json.Node ; RO shown: STR ; VAR dt: Data)
+  RAISES BadSpec, ValueRange, Json.TypeMismatch =
+VAR
+  i, k : I64 ;
+  name, where : STR ;
+  m : PTR Json.Node ;
+  it : OPT PTR Json.Node ;
+BEGIN
+  IF NOT IsObj (n) THEN RAISE BadSpec (shown, 'not an object') END ;
+  FOR i := 0 TO Json.MemberCount (n) - 1 DO
+    name := Json.NameAt (n, i) ;
+    m := Json.MemberAt (n, i) ;
+    where := shown + '.' + name ;
+    Twice (n, i, where) ;
+    IF NOT Text.OneOf (name, DataNames) THEN RAISE BadSpec (where, 'unknown name') END ;
+    IF NOT IsArr (m) THEN RAISE BadSpec (where, 'not an array') END ;
+    CASE Text.IndexOf (DataNames, name) OF
+    | 0 :
+      dt.hasX := TRUE ;
+      dt.times := FALSE ;
+      IF Json.First (m) IS SOME e0 THEN dt.times := NOT Json.IsNull (e0) AND NOT IsNum (e0) END ;
+      IF dt.times THEN
+        dt.t := NEW (pool, Time.Nanos, Json.Count (m)) ;
+        k := 0 ;
+        it := Json.First (m) ;
+        WHILE it IS SOME e DO
+          dt.t[k] := Time.ParseRfc3339 (TimeText (StrOf (e, $'${where}[${k}]'), $'${where}[${k}]')) ;
+          k := k + 1 ;
+          it := Json.After (e)
+        END
+      ELSE
+        dt.x := Values (pool, m, where) ;
+        FOR k := 0 TO LEN (dt.x) - 1 DO
+          IF NOT (dt.x[k] = dt.x[k]) THEN RAISE BadSpec ($'${where}[${k}]', 'null in X') END
+        END
+      END
+    | 1 : dt.hasY := TRUE ; dt.y := Values (pool, m, where)
+    | 2 : dt.hasLow := TRUE ; dt.low := Values (pool, m, where)
+    | 3 : dt.hasHigh := TRUE ; dt.high := Values (pool, m, where)
+    ELSE dt.hasErr := TRUE ; dt.err := Values (pool, m, where)
+    END
+  END
+END ReadData ;
+
+PROCEDURE IsNum (n: PTR Json.Node) : BOOL =
+VAR v : F64 ;
+BEGIN
+  v := Json.AsF64 (n) ;
+  RETURN v = v OR TRUE
+EXCEPT
+| Json.TypeMismatch (m) : RETURN FALSE
+END IsNum ;
+
+(* ---- the rules across names ---------------------------------------- *)
+
+(* IsTime answers whether a bound's text is a time (a number has no T). *)
+PROCEDURE IsTime (RO v: STR) : BOOL =
+BEGIN
+  RETURN Text.Contains (v, 'T')
+END IsTime ;
+
+(* ValueFormat answers whether a value axis' Labels.Format is '.N' or
+   zeros with at most one point. *)
+PROCEDURE ValueFormat (RO f: STR) : BOOL =
+VAR
+  c : CHAR ;
+  k : I64 ;
+  point : BOOL ;
+BEGIN
+  IF Text.StartsWith (f, '.') AND Text.CpCount (f) >= 2 AND Text.CpCount (f) <= 3 THEN
+    k := 0 ;
+    FOR c IN f DO
+      IF k > 0 AND NOT (c >= '0' AND c <= '9') THEN RETURN FALSE END ;
+      k := k + 1
+    END ;
+    RETURN TRUE
+  END ;
+  point := FALSE ;
+  FOR c IN f DO
+    IF c = '.' AND NOT point THEN
+      point := TRUE
+    ELSIF c # '0' THEN
+      RETURN FALSE
+    END
+  END ;
+  RETURN Text.BLen (f) > 0 AND NOT Text.StartsWith (f, '.')
+END ValueFormat ;
+
+(* Before answers whether bound a lies below bound b, both times or
+   both numbers. *)
+PROCEDURE Before (RO a, b: STR) : BOOL
+  RAISES ValueRange =
+BEGIN
+  IF IsTime (a) THEN RETURN Time.NanosBefore (Time.ParseRfc3339 (a), Time.ParseRfc3339 (b)) END ;
+  RETURN Fmt.ParseF64 (a) < Fmt.ParseF64 (b)
+END Before ;
+
+(* CheckAxis holds axis a to the rules across its names. *)
+PROCEDURE CheckAxis (RO sp: Spec ; a: I64)
+  RAISES BadSpec, ValueRange =
+VAR
+  b : I64 ;
+  dt, auto : BOOL ;
+  mn, mx, inc, fmt, at : STR ;
+BEGIN
+  b := AxisBase (a) ;
+  at := Axes[a] + '.' ;
+  dt := DateTimeOf (sp, a) ;
+  auto := NOT Text.Eq (sp.vals[b + RowIn (AxisRows, 'Automatic')], 'false') ;
+  mn := sp.vals[b + RowIn (AxisRows, 'Minimum')] ;
+  mx := sp.vals[b + RowIn (AxisRows, 'Maximum')] ;
+  inc := sp.vals[b + RowIn (AxisRows, 'Increment')] ;
+  fmt := sp.vals[b + RowIn (AxisRows, 'Labels.Format')] ;
+  IF auto AND Text.BLen (mn) > 0 THEN RAISE BadSpec (at + 'Minimum', 'given while Automatic is true') END ;
+  IF auto AND Text.BLen (mx) > 0 THEN RAISE BadSpec (at + 'Maximum', 'given while Automatic is true') END ;
+  IF NOT auto AND Text.BLen (mn) = 0 THEN RAISE BadSpec (at + 'Minimum', 'needed when Automatic is false') END ;
+  IF NOT auto AND Text.BLen (mx) = 0 THEN RAISE BadSpec (at + 'Maximum', 'needed when Automatic is false') END ;
+  IF Text.BLen (mn) > 0 AND IsTime (mn) # dt THEN RAISE BadSpec (at + 'Minimum', AxisWants (dt)) END ;
+  IF Text.BLen (mx) > 0 AND IsTime (mx) # dt THEN RAISE BadSpec (at + 'Maximum', AxisWants (dt)) END ;
+  IF NOT auto AND NOT Before (mn, mx) THEN RAISE BadSpec (at + 'Maximum', 'not above Minimum') END ;
+  IF Text.BLen (inc) > 0 AND Text.StartsWith (inc, 'P') # dt THEN
+    RAISE BadSpec (at + 'Increment', AxisWants (dt))
+  END ;
+  IF NOT dt AND Text.BLen (fmt) > 0 AND NOT ValueFormat (fmt) THEN
+    RAISE BadSpec (at + 'Labels.Format', "not '.N' or '0.00' on a value axis")
+  END
+END CheckAxis ;
+
+PROCEDURE AxisWants (dt: BOOL) : STR =
+BEGIN
+  IF dt THEN RETURN 'a number on a DateTime axis' END ;
+  RETURN 'a time on a value axis'
+END AxisWants ;
+
+(* DateTimeOf answers whether axis a is a time axis.  An absent
+   TopAxis.DateTime follows BottomAxis.DateTime; an absent one elsewhere
+   is false. *)
+PROCEDURE DateTimeOf (RO sp: Spec ; a: I64) : BOOL =
+VAR v : STR ;
+BEGIN
+  v := sp.vals[AxisBase (a) + RowIn (AxisRows, 'DateTime')] ;
+  IF Text.BLen (v) = 0 AND a = 3 THEN RETURN DateTimeOf (sp, 0) END ;
+  RETURN Text.Eq (v, 'true')
+END DateTimeOf ;
+
+(* SV answers series i's value by its path. *)
+PROCEDURE SV (RO sp: Spec ; i: I64 ; RO path: STR) : STR =
+BEGIN
+  RETURN sp.series[i].vals[RowIn (SeriesRows, path)]
+END SV ;
+
+(* Paired answers whether the spec is a scatter or a Taylor diagram:
+   Scatter.X, Scatter.Y or Taylor.Reference names a series. *)
+PROCEDURE Paired (RO sp: Spec) : BOOL =
+VAR p : STR ;
+BEGIN
+  FOR p IN ScatterNames DO
+    IF Text.BLen (sp.vals[ChartIndex (p)]) > 0 THEN RETURN TRUE END
+  END ;
+  RETURN FALSE
+END Paired ;
+
+(* CheckSeries holds the series to the rules across names. *)
+PROCEDURE CheckSeries (RO sp: Spec)
+  RAISES BadSpec =
+VAR
+  i, j, inner, outer, n, axis : I64 ;
+  at, depth : STR ;
+  dt : Data ;
+  times : BOOL ;
+BEGIN
+  inner := 0 ;
+  outer := 0 ;
+  FOR i := 0 TO LEN (sp.series) - 1 DO
+    at := $'Series[${i}].' ;
+    IF Text.BLen (SV (sp, i, 'Name')) = 0 THEN RAISE BadSpec (at + 'Name', 'needed') END ;
+    FOR j := 0 TO i - 1 DO
+      IF Text.Eq (SV (sp, i, 'Name'), SV (sp, j, 'Name')) THEN
+        RAISE BadSpec (at + 'Name', $'the name of Series[${j}]')
+      END
+    END ;
+    IF Text.Eq (SV (sp, i, 'Kind'), 'Band') THEN
+      depth := SV (sp, i, 'Depth') ;
+      IF NOT Text.Eq (depth, 'Outer') THEN inner := inner + 1 END ;
+      IF NOT Text.Eq (depth, 'Inner') THEN outer := outer + 1 END ;
+      IF inner > 1 OR outer > 1 THEN RAISE BadSpec (at + 'Depth', 'a second band of this depth') END
+    END ;
+    dt := sp.series[i].data ;
+    axis := 0 ;
+    IF Text.Eq (SV (sp, i, 'HorizAxis'), 'Top') THEN axis := 3 END ;
+    times := DateTimeOf (sp, axis) ;
+    (* a scatter or a Taylor diagram pairs series by their times, on
+       no time axis *)
+    IF dt.hasX AND LEN (dt.x) + LEN (dt.t) > 0 AND dt.times # times AND NOT Paired (sp) THEN
+      IF times THEN RAISE BadSpec (at + 'Data.X', 'numbers on a DateTime axis') END ;
+      RAISE BadSpec (at + 'Data.X', 'times on a value axis')
+    END ;
+    n := LEN (dt.x) + LEN (dt.t) ;
+    IF dt.hasY AND LEN (dt.y) # n THEN RAISE BadSpec (at + 'Data.Y', $'${LEN (dt.y)} values for ${n} in X') END ;
+    IF dt.hasLow AND LEN (dt.low) # n THEN RAISE BadSpec (at + 'Data.Low', $'${LEN (dt.low)} values for ${n} in X') END ;
+    IF dt.hasHigh AND LEN (dt.high) # n THEN RAISE BadSpec (at + 'Data.High', $'${LEN (dt.high)} values for ${n} in X') END ;
+    IF dt.hasErr AND LEN (dt.err) # n THEN RAISE BadSpec (at + 'Data.Error', $'${LEN (dt.err)} values for ${n} in X') END
+  END
+END CheckSeries ;
+
+(* Named answers whether some series has the name; '' names none and
+   is allowed. *)
+PROCEDURE Named (RO sp: Spec ; RO name: STR) : BOOL =
+VAR i : I64 ;
+BEGIN
+  IF Text.BLen (name) = 0 THEN RETURN TRUE END ;
+  FOR i := 0 TO LEN (sp.series) - 1 DO
+    IF Text.Eq (SV (sp, i, 'Name'), name) THEN RETURN TRUE END
+  END ;
+  RETURN FALSE
+END Named ;
+
+PROCEDURE Read (VAR pool: POOL ; RO text: STR) : Spec
+  RAISES BadSpec, ValueRange =
+VAR
+  scratch : POOL ;
+  root : PTR Json.Node ;
+  sp : Spec ;
+  a : I64 ;
+  p : STR ;
+BEGIN
+  root := Json.ParseIn (scratch, text) ;
+  IF NOT IsObj (root) THEN RAISE BadSpec ('', 'not an object') END ;
+  sp.vals := Fresh (pool, LEN (ChartRows) + LEN (Axes) * LEN (AxisRows), FALSE) ;
+  sp.series := NEW (pool, Series, 0) ;
+  Walk (pool, root, '', sp) ;
+  FOR a := 0 TO LEN (Axes) - 1 DO CheckAxis (sp, a) END ;
+  CheckSeries (sp) ;
+  FOR p IN ScatterNames DO
+    IF NOT Named (sp, sp.vals[ChartIndex (p)]) THEN RAISE BadSpec (p, 'no series has this name') END
+  END ;
+  RETURN sp
+EXCEPT
+| Json.ParseError (msg, line, col) : RAISE BadSpec ('', $'not JSON: ${msg} at ${line}:${col}')
+| Json.TypeMismatch (msg) : RAISE BadSpec ('', msg)
+END Read ;
+
+(* ---- writing ------------------------------------------------------- *)
+
+(* W is the writer's place: base is the indent of the object being
+   written, open the names of its nested objects now open, first
+   whether the next member at each depth is its object's first. *)
+TYPE
+  W = RECORD
+    base : I64 ;
+    n : I64 ;
+    open : SLICE OF STR ;
+    first : SLICE OF BOOL ;
+  END ;
+
+PROCEDURE NewW (base: I64) : W =
+VAR w : W ;
+BEGIN
+  w.base := base ;
+  w.n := 0 ;
+  w.open := NEW (STR, 8) ;
+  w.first := NEW (BOOL, 9) ;
+  w.first[0] := TRUE ;
+  RETURN w
+END NewW ;
+
+PROCEDURE Indent (VAR d: PTR DynStr.DString ; level: I64) =
+VAR k : I64 ;
+BEGIN
+  DynStr.AppendChar (d, 0AC) ;
+  FOR k := 1 TO 2 * level DO DynStr.AppendChar (d, ' ') END
+END Indent ;
+
+(* Member starts a member at the writer's depth: a comma unless it is
+   the first, a new line, the indent. *)
+PROCEDURE Member (VAR d: PTR DynStr.DString ; VAR w: W) =
+BEGIN
+  IF NOT w.first[w.n] THEN DynStr.AppendChar (d, ',') END ;
+  w.first[w.n] := FALSE ;
+  Indent (d, w.base + w.n)
+END Member ;
+
+PROCEDURE CloseTo (VAR d: PTR DynStr.DString ; VAR w: W ; depth: I64) =
+BEGIN
+  WHILE w.n > depth DO
+    w.n := w.n - 1 ;
+    Indent (d, w.base + w.n) ;
+    DynStr.AppendChar (d, '}')
+  END
+END CloseTo ;
+
+(* Put writes the member at a path, opening and closing the objects
+   on the way. *)
+PROCEDURE Put (VAR d: PTR DynStr.DString ; VAR w: W ; RO KEPT path: STR ; RO lit: STR)
+  RAISES ValueRange =
+VAR
+  parts : SLICE OF STR ;
+  c, depth : I64 ;
+BEGIN
+  parts := Text.Split (path, '.') ;
+  depth := LEN (parts) - 1 ;
+  c := 0 ;
+  WHILE c < w.n AND c < depth AND Text.Eq (w.open[c], parts[c]) DO c := c + 1 END ;
+  CloseTo (d, w, c) ;
+  WHILE w.n < depth DO
+    Member (d, w) ;
+    DynStr.Append (d, Json.Quote (parts[w.n]) + ': {') ;
+    w.open[w.n] := parts[w.n] ;
+    w.n := w.n + 1 ;
+    w.first[w.n] := TRUE
+  END ;
+  Member (d, w) ;
+  DynStr.Append (d, Json.Quote (parts[depth]) + ': ' + lit)
+END Put ;
+
+(* Lit answers a value as JSON text, by its row's kind. *)
+PROCEDURE Lit (RO r: Row ; RO v: STR) : STR =
+BEGIN
+  IF Text.OneOf (r.kind, ['b', 'n', 'i']) THEN RETURN v END ;
+  IF Text.Eq (r.kind, 'a') THEN
+    IF Text.Eq (v, 'Bold,Italic') THEN RETURN '["Bold", "Italic"]' END ;
+    RETURN '[' + Json.Quote (v) + ']'
+  END ;
+  IF Text.OneOf (r.kind, ['r', 'x']) AND NOT IsTime (v) AND NOT Text.StartsWith (v, 'P') THEN RETURN v END ;
+  RETURN Json.Quote (v)
+END Lit ;
+
+(* NumsText writes numbers as a JSON array, NaN as null. *)
+PROCEDURE NumsText (RO v: SLICE OF F64) : STR
+  RAISES ValueRange =
+VAR
+  parts : SLICE OF STR ;
+  k : I64 ;
+BEGIN
+  parts := NEW (STR, LEN (v)) ;
+  FOR k := 0 TO LEN (v) - 1 DO
+    IF v[k] = v[k] THEN parts[k] := NumText (v[k]) ELSE parts[k] := 'null' END
+  END ;
+  RETURN '[' + Text.Join (parts, ', ') + ']'
+END NumsText ;
+
+PROCEDURE TimesText (RO v: SLICE OF Time.Nanos) : STR
+  RAISES ValueRange =
+VAR
+  parts : SLICE OF STR ;
+  k : I64 ;
+BEGIN
+  parts := NEW (STR, LEN (v)) ;
+  FOR k := 0 TO LEN (v) - 1 DO parts[k] := Json.Quote (Time.IsoNanos (v[k])) END ;
+  RETURN '[' + Text.Join (parts, ', ') + ']'
+END TimesText ;
+
+(* SeriesText writes one series object, its members at indent 3. *)
+PROCEDURE SeriesText (VAR d: PTR DynStr.DString ; RO se: Series)
+  RAISES ValueRange =
+VAR
+  w : W ;
+  k : I64 ;
+BEGIN
+  DynStr.AppendChar (d, '{') ;
+  w := NewW (3) ;
+  FOR k := 0 TO LEN (SeriesRows) - 1 DO
+    IF NOT Text.Eq (se.vals[k], SeriesRows[k].dflt) THEN
+      Put (d, w, SeriesRows[k].path, Lit (SeriesRows[k], se.vals[k]))
+    END
+  END ;
+  IF se.data.hasX THEN
+    IF se.data.times THEN
+      Put (d, w, 'Data.X', TimesText (se.data.t))
+    ELSE
+      Put (d, w, 'Data.X', NumsText (se.data.x))
+    END
+  END ;
+  IF se.data.hasY THEN Put (d, w, 'Data.Y', NumsText (se.data.y)) END ;
+  IF se.data.hasLow THEN Put (d, w, 'Data.Low', NumsText (se.data.low)) END ;
+  IF se.data.hasHigh THEN Put (d, w, 'Data.High', NumsText (se.data.high)) END ;
+  IF se.data.hasErr THEN Put (d, w, 'Data.Error', NumsText (se.data.err)) END ;
+  CloseTo (d, w, 0) ;
+  Indent (d, 2) ;
+  DynStr.AppendChar (d, '}')
+END SeriesText ;
+
+PROCEDURE Text (RO s: Spec) : STR
+  RAISES ValueRange =
+VAR
+  pool : POOL ;
+  d : PTR DynStr.DString IN pool ;
+  w : W ;
+  k, a, r, i : I64 ;
+BEGIN
+  d := DynStr.New (pool) ;
+  DynStr.AppendChar (d, '{') ;
+  w := NewW (1) ;
+  FOR k := 0 TO LEN (ChartRows) - 1 DO
+    IF Text.Eq (ChartRows[k].path, '@axes') THEN
+      FOR a := 0 TO LEN (Axes) - 1 DO
+        FOR r := 0 TO LEN (AxisRows) - 1 DO
+          IF NOT Text.Eq (s.vals[AxisBase (a) + r], AxisRows[r].dflt) THEN
+            Put (d, w, Axes[a] + '.' + AxisRows[r].path, Lit (AxisRows[r], s.vals[AxisBase (a) + r]))
+          END
+        END
+      END
+    ELSIF Text.Eq (ChartRows[k].path, '@series') THEN
+      IF LEN (s.series) > 0 THEN
+        CloseTo (d, w, 0) ;
+        Member (d, w) ;
+        DynStr.Append (d, '"Series": [') ;
+        FOR i := 0 TO LEN (s.series) - 1 DO
+          IF i > 0 THEN DynStr.AppendChar (d, ',') END ;
+          Indent (d, 2) ;
+          SeriesText (d, s.series[i])
+        END ;
+        Indent (d, 1) ;
+        DynStr.AppendChar (d, ']')
+      END
+    ELSIF NOT Text.Eq (s.vals[k], ChartRows[k].dflt) THEN
+      Put (d, w, ChartRows[k].path, Lit (ChartRows[k], s.vals[k]))
+    END
+  END ;
+  CloseTo (d, w, 0) ;
+  IF w.first[0] THEN
+    DynStr.AppendChar (d, '}')
+  ELSE
+    Indent (d, 0) ;
+    DynStr.AppendChar (d, '}')
+  END ;
+  RETURN DynStr.View (d)
+END Text ;
+
+(* ---- asking -------------------------------------------------------- *)
+
+PROCEDURE Get (RO s: Spec ; RO path: STR) : STR
+  RAISES BadSpec =
+VAR
+  k, i, close : I64 ;
+  rest : STR ;
+BEGIN
+  IF Text.StartsWith (path, 'Series[') THEN
+    close := Text.Find (path, '].') ;
+    IF close > 7 THEN
+      i := 0 ;
+      FOR k := 7 TO close - 1 DO
+        IF Text.BAt (path, k) < 48 OR Text.BAt (path, k) > 57 THEN RAISE BadSpec (path, 'unknown name') END ;
+        i := i * 10 + I64 (Text.BAt (path, k)) - 48
+      END ;
+      rest := SLICE (path, close + 2, Text.BLen (path) - close - 2) ;
+      k := RowIn (SeriesRows, rest) ;
+      IF k >= 0 AND i < LEN (s.series) THEN RETURN s.series[i].vals[k] END
+    END ;
+    RAISE BadSpec (path, 'unknown name')
+  END ;
+  k := ChartIndex (path) ;
+  IF k < 0 THEN RAISE BadSpec (path, 'unknown name') END ;
+  RETURN s.vals[k]
+END Get ;
+
+PROCEDURE SeriesCount (RO s: Spec) : I64 =
+BEGIN
+  RETURN LEN (s.series)
+END SeriesCount ;
+
+(* ---- the program's data --------------------------------------------- *)
+
+(* SeriesNamed answers the index of the series of that name, or raises
+   BadSpec (name, 'no series has this name'). *)
+PROCEDURE SeriesNamed (RO s: Spec ; RO name: STR) : I64
+  RAISES BadSpec =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    IF Text.Eq (SV (s, i, 'Name'), name) THEN RETURN i END
+  END ;
+  RAISE BadSpec (name, 'no series has this name')
+END SeriesNamed ;
+
+PROCEDURE SetData (VAR s: Spec ; RO name: STR ; RO KEPT x, y: SLICE OF F64)
+  RAISES BadSpec =
+VAR i : I64 ;
+BEGIN
+  i := SeriesNamed (s, name) ;
+  IF LEN (y) # LEN (x) THEN RAISE BadSpec (name, $'${LEN (y)} values for ${LEN (x)} in x') END ;
+  s.series[i].data.given := TRUE ;
+  s.series[i].data.gx := x ;
+  s.series[i].data.gy := y
+END SetData ;
+
+PROCEDURE SetBand (VAR s: Spec ; RO name: STR ; RO KEPT x, low, high: SLICE OF F64)
+  RAISES BadSpec =
+VAR i : I64 ;
+BEGIN
+  i := SeriesNamed (s, name) ;
+  IF LEN (low) # LEN (x) OR LEN (high) # LEN (x) THEN
+    RAISE BadSpec (name, $'${LEN (low)} and ${LEN (high)} values for ${LEN (x)} in x')
+  END ;
+  s.series[i].data.given := TRUE ;
+  s.series[i].data.gx := x ;
+  s.series[i].data.glow := low ;
+  s.series[i].data.ghigh := high
+END SetBand ;
+
+PROCEDURE SetError (VAR s: Spec ; RO name: STR ; RO KEPT err: SLICE OF F64)
+  RAISES BadSpec =
+VAR i, n : I64 ;
+BEGIN
+  i := SeriesNamed (s, name) ;
+  n := LEN (s.series[i].data.x) ;
+  IF s.series[i].data.times THEN n := LEN (s.series[i].data.t) END ;
+  IF s.series[i].data.given THEN n := LEN (s.series[i].data.gx) END ;
+  IF LEN (err) # n THEN RAISE BadSpec (name, $'${LEN (err)} errors for ${n} values') END ;
+  s.series[i].data.erred := TRUE ;
+  s.series[i].data.gerr := err
+END SetError ;
+
+(* ---- drawing ---------------------------------------------------------- *)
+
+(* Vals is what a series is drawn from: x in days, y, low, high. *)
+TYPE
+  Vals = RECORD
+    x, y, low, high : SLICE OF F64 ;
+    err : SLICE OF F64 ;       (* a number chart's Error *)
+  END ;
+
+CONST
+  NanosADay = 86400.0E9 ;
+  Keys = ['net', 's1', 's2', 's3', 's4', 's5', 's6', 'ref', 'gray'] ;
+  EnDash = 2013C ;
+
+(* ValuesOf answers series i's values: the program's when SetData or
+   SetBand gave any, even none, else the spec's own Data.  It answers
+   FALSE when the series has neither, so it is not drawn. *)
+PROCEDURE ValuesOf (RO s: Spec ; i: I64 ; VAR v: Vals) : BOOL =
+VAR
+  dt : Data ;
+  k : I64 ;
+BEGIN
+  dt := s.series[i].data ;
+  IF dt.given THEN
+    v.x := NEW (F64, LEN (dt.gx)) ;
+    FOR k := 0 TO LEN (dt.gx) - 1 DO v.x[k] := dt.gx[k] / NanosADay END ;
+    v.y := dt.gy ;
+    v.low := dt.glow ;
+    v.high := dt.ghigh ;
+    RETURN TRUE
+  END ;
+  v.x := NEW (F64, LEN (dt.t)) ;
+  FOR k := 0 TO LEN (dt.t) - 1 DO
+    v.x[k] := (F64 (dt.t[k].secs) * 1.0E9 + F64 (dt.t[k].nanos)) / NanosADay
+  END ;
+  v.y := dt.y ;
+  v.low := dt.low ;
+  v.high := dt.high ;
+  RETURN LEN (dt.t) > 0
+END ValuesOf ;
+
+(* Dash answers a line style's SVG pattern, Plot's own. *)
+PROCEDURE Dash (RO style: STR) : STR =
+BEGIN
+  CASE Text.IndexOf (['Dash', 'Dot', 'DashDot'], style) OF
+  | 0 : RETURN '7 5'
+  | 1 : RETURN '1 5'
+  | 2 : RETURN '7 5 1 5'
+  ELSE RETURN ''
+  END
+END Dash ;
+
+(* Hex answers a colour as Plot takes it: '' for a palette name or none,
+   which Plot draws by the key, else the '#rrggbb' itself. *)
+PROCEDURE Hex (RO c: STR) : STR =
+BEGIN
+  IF Text.OneOf (c, Palette) THEN RETURN '' END ;
+  RETURN c
+END Hex ;
+
+(* FontAt answers a font of the spec, at its path, as Plot's. *)
+PROCEDURE FontAt (RO s: Spec ; RO path: STR) : Plot.Font
+  RAISES BadSpec, ValueRange =
+VAR f : Plot.Font ;
+BEGIN
+  f.size := Fmt.ParseF64 (Get (s, path + '.Size')) ;
+  f.color := Hex (Get (s, path + '.Color')) ;
+  f.bold := Text.StartsWith (Get (s, path + '.Style'), 'Bold') ;
+  f.italic := Text.EndsWith (Get (s, path + '.Style'), 'Italic') ;
+  RETURN f
+END FontAt ;
+
+(* FontGiven answers whether a font's size, colour or style was given. *)
+PROCEDURE FontGiven (RO s: Spec ; RO path: STR) : BOOL
+  RAISES BadSpec =
+BEGIN
+  RETURN NOT Text.Eq (Get (s, path + '.Size'), '0') OR Text.BLen (Get (s, path + '.Color')) > 0
+         OR Text.BLen (Get (s, path + '.Style')) > 0
+END FontGiven ;
+
+(* Decimals answers a value format as Plot's: '.2' is '0.00'. *)
+PROCEDURE Decimals (RO f: STR) : STR =
+VAR
+  n, k : I64 ;
+  out : STR ;
+BEGIN
+  IF NOT Text.StartsWith (f, '.') THEN RETURN f END ;
+  n := 0 ;
+  FOR k := 1 TO Text.BLen (f) - 1 DO n := n * 10 + I64 (Text.BAt (f, k)) - 48 END ;
+  out := '0' ;
+  IF n > 0 THEN out := '0.' END ;
+  FOR k := 1 TO n DO out := out + '0' END ;
+  RETURN out
+END Decimals ;
+
+(* AxisOf answers axis a of the spec as Plot's look of it. *)
+PROCEDURE AxisOf (RO s: Spec ; a: I64) : Plot.AxisLook
+  RAISES BadSpec, ValueRange =
+VAR
+  l : Plot.AxisLook ;
+  at, inc : STR ;
+  time : BOOL ;
+BEGIN
+  at := Axes[a] + '.' ;
+  time := DateTimeOf (s, a) ;
+  l.hidden := Text.Eq (Get (s, at + 'Visible'), 'false') ;
+  inc := Get (s, at + 'Increment') ;
+  IF time THEN
+    l.increment := inc
+  ELSIF Text.BLen (inc) > 0 THEN
+    l.step := Fmt.ParseF64 (inc)
+  END ;
+  l.count := I64 (Fmt.ParseF64 (Get (s, at + 'Count'))) ;
+  IF Text.Eq (Get (s, at + 'Ticks.Visible'), 'false') THEN
+    l.ticks := 'none'
+  ELSIF Text.Eq (Get (s, at + 'Ticks.Inner'), 'true') THEN
+    l.ticks := 'inside'
+  ELSIF Text.Eq (Get (s, at + 'Ticks.Visible'), 'true') OR NOT Text.Eq (Get (s, at + 'Ticks.Length'), '0') THEN
+    l.ticks := 'outside'
+  END ;
+  l.tickLen := Fmt.ParseF64 (Get (s, at + 'Ticks.Length')) ;
+  l.noLabels := Text.Eq (Get (s, at + 'Labels.Visible'), 'false') ;
+  l.format := Get (s, at + 'Labels.Format') ;
+  IF NOT time THEN l.format := Decimals (l.format) END ;
+  l.angle := Fmt.ParseF64 (Get (s, at + 'Labels.Angle')) ;
+  l.font := FontAt (s, at + 'Labels.Font') ;
+  l.noGrid := Text.Eq (Get (s, at + 'Grid.Visible'), 'false') ;
+  l.gridColor := Hex (Get (s, at + 'Grid.Color')) ;
+  l.gridWidth := Fmt.ParseF64 (Get (s, at + 'Grid.Width')) ;
+  l.gridDash := Dash (Get (s, at + 'Grid.Style')) ;
+  l.color := AxisHex (Get (s, at + 'Color')) ;
+  l.minor := I64 (Fmt.ParseF64 (Get (s, at + 'MinorTickCount'))) ;
+  l.minorGrid := Text.Eq (Get (s, at + 'MinorGrid.Visible'), 'true') ;
+  l.log := NOT time AND Text.Eq (Get (s, at + 'Logarithmic'), 'true') ;
+  RETURN l
+END AxisOf ;
+
+(* TitleText answers a title's text, '' when it is not Visible. *)
+PROCEDURE TitleText (RO s: Spec ; RO path: STR) : STR
+  RAISES BadSpec =
+BEGIN
+  IF Text.Eq (Get (s, path + '.Visible'), 'false') THEN RETURN '' END ;
+  RETURN Drawn (Get (s, path + '.Text'))
+END TitleText ;
+
+(* Framed sets the chart's frame from the spec: titles, the background,
+   the fonts, the frame, the legend and the four axes' looks. *)
+PROCEDURE Framed (RO s: Spec ; VAR c: Plot.ChartSpec)
+  RAISES BadSpec, ValueRange =
+VAR at : STR ;
+BEGIN
+  c.title := TitleText (s, 'Title') ;
+  c.subtitle := TitleText (s, 'SubTitle') ;
+  c.ylabel := TitleText (s, 'LeftAxis.Title') ;
+  c.xlabel := TitleText (s, 'BottomAxis.Title') ;
+  c.rightLabel := TitleText (s, 'RightAxis.Title') ;
+  c.topLabel := TitleText (s, 'TopAxis.Title') ;
+  c.surface := Hex (Get (s, 'Color')) ;
+  c.titleFont := FontAt (s, 'Title.Font') ;
+  c.subtitleFont := FontAt (s, 'SubTitle.Font') ;
+  (* Plot has one font for both axis titles and one for the labels of
+     both: the left axis' when it gives one, else the bottom's *)
+  IF FontGiven (s, 'LeftAxis.Title.Font') THEN
+    c.labelFont := FontAt (s, 'LeftAxis.Title.Font')
+  ELSE
+    c.labelFont := FontAt (s, 'BottomAxis.Title.Font')
+  END ;
+  IF FontGiven (s, 'LeftAxis.Labels.Font') THEN
+    c.tickFont := FontAt (s, 'LeftAxis.Labels.Font')
+  ELSE
+    c.tickFont := FontAt (s, 'BottomAxis.Labels.Font')
+  END ;
+  c.legendFont := FontAt (s, 'Legend.Font') ;
+  c.noFrame := Text.Eq (Get (s, 'Frame.Visible'), 'false') ;
+  c.frameColor := Hex (Get (s, 'Frame.Color')) ;
+  c.frameWidth := Fmt.ParseF64 (Get (s, 'Frame.Width')) ;
+  c.noLegend := Text.Eq (Get (s, 'Legend.Visible'), 'false') ;
+  (* Left is drawn above: Plot has no column at the left *)
+  at := Get (s, 'Legend.Alignment') ;
+  IF Text.Eq (at, 'Bottom') THEN c.legendAt := 'bottom' ELSIF Text.Eq (at, 'Right') THEN c.legendAt := 'right' END ;
+  c.xAxis := AxisOf (s, 0) ;
+  c.yAxis := AxisOf (s, 1) ;
+  c.rightAxis := AxisOf (s, 2) ;
+  c.topAxis := AxisOf (s, 3) ;
+  c.outerLeftAxis := AxisOf (s, 4) ;
+  c.outerRightAxis := AxisOf (s, 5) ;
+  c.outerLeftLabel := TitleText (s, 'LeftOuterAxis.Title') ;
+  c.outerRightLabel := TitleText (s, 'RightOuterAxis.Title')
+END Framed ;
+
+(* AxisHex answers an axis colour as Plot takes it: a palette name's
+   colour, '#rrggbb' itself, '' for none. *)
+PROCEDURE AxisHex (RO c: STR) : STR =
+VAR k : I64 ;
+BEGIN
+  k := Text.IndexOf (Palette, c) ;
+  IF k >= 0 THEN RETURN PaletteHex[k] END ;
+  RETURN c
+END AxisHex ;
+
+(* Assign answers each series' value axis, 0 to 3 as Plot numbers them
+   (left, right, outer left, outer right): its VertAxis, or for ByUnit
+   by its Unit.  See the definition's rules. *)
+PROCEDURE Assign (RO s: Spec) : SLICE OF I64 =
+VAR
+  of : SLICE OF I64 ;
+  used : ARRAY 4 OF BOOL ;
+  unit : ARRAY 4 OF STR ;
+  i, k, next : I64 ;
+BEGIN
+  of := NEW (I64, LEN (s.series)) ;
+  FOR k := 0 TO 3 DO used[k] := FALSE ; unit[k] := '' END ;
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    of[i] := Text.IndexOf (VertNames, SV (s, i, 'VertAxis')) ;
+    IF of[i] >= 0 AND NOT used[of[i]] THEN
+      used[of[i]] := TRUE ;
+      unit[of[i]] := SV (s, i, 'Unit')
+    END
+  END ;
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    IF of[i] < 0 THEN
+      next := -1 ;
+      FOR k := 0 TO 3 DO
+        IF next < 0 AND used[k] AND Text.Eq (unit[k], SV (s, i, 'Unit')) THEN next := k END
+      END ;
+      FOR k := 0 TO 3 DO
+        IF next < 0 AND NOT used[k] THEN next := k END
+      END ;
+      IF next < 0 THEN next := 3 END ;
+      of[i] := next ;
+      IF NOT used[next] THEN
+        used[next] := TRUE ;
+        unit[next] := SV (s, i, 'Unit')
+      END
+    END
+  END ;
+  RETURN of
+END Assign ;
+
+(* ByUnit answers whether a series of the spec is put by its Unit. *)
+PROCEDURE ByUnit (RO s: Spec) : BOOL =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    IF Text.Eq (SV (s, i, 'VertAxis'), 'ByUnit') THEN RETURN TRUE END
+  END ;
+  RETURN FALSE
+END ByUnit ;
+
+(* AxisTitle answers value axis k's title made from its series: their
+   titles, each once, then ' [unit]' by the first series' Unit. *)
+PROCEDURE AxisTitle (RO s: Spec ; RO of: SLICE OF I64 ; k: I64) : STR =
+VAR
+  i : I64 ;
+  names, unit, t : STR ;
+  first : BOOL ;
+BEGIN
+  names := '' ;
+  unit := '' ;
+  first := TRUE ;
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    IF of[i] = k THEN
+      IF first THEN unit := SV (s, i, 'Unit') ; first := FALSE END ;
+      t := TitleOf (s, i) ;
+      IF Text.BLen (t) > 0 AND Text.Find (', ' + names + ',', ', ' + t + ',') < 0 THEN
+        IF Text.BLen (names) > 0 THEN names := names + ', ' + t ELSE names := t END
+      END
+    END
+  END ;
+  IF Text.BLen (unit) > 0 THEN
+    IF Text.BLen (names) > 0 THEN names := names + ' ' END ;
+    names := names + '[' + Drawn (unit) + ']'
+  END ;
+  RETURN names
+END AxisTitle ;
+
+(* Titled gives each value axis without a Title.Text of its own the
+   title its series make, when the spec puts a series by its Unit. *)
+PROCEDURE Titled (RO s: Spec ; VAR c: Plot.ChartSpec ; RO of: SLICE OF I64)
+  RAISES BadSpec =
+BEGIN
+  IF NOT ByUnit (s) THEN RETURN END ;
+  IF Text.BLen (Get (s, 'LeftAxis.Title.Text')) = 0 THEN c.ylabel := AxisTitle (s, of, 0) END ;
+  IF Text.BLen (Get (s, 'RightAxis.Title.Text')) = 0 THEN c.rightLabel := AxisTitle (s, of, 1) END ;
+  IF Text.BLen (Get (s, 'LeftOuterAxis.Title.Text')) = 0 THEN c.outerLeftLabel := AxisTitle (s, of, 2) END ;
+  IF Text.BLen (Get (s, 'RightOuterAxis.Title.Text')) = 0 THEN c.outerRightLabel := AxisTitle (s, of, 3) END
+END Titled ;
+
+(* KeyOf answers the key a series of that colour is drawn in: the one
+   a palette name names, else the first station key not taken. *)
+PROCEDURE KeyOf (RO color: STR ; VAR taken: SLICE OF BOOL) : I64 =
+VAR i : I64 ;
+BEGIN
+  FOR i := 0 TO LEN (Keys) - 1 DO
+    IF Text.Eq (color, Palette[i]) THEN
+      taken[i] := TRUE ;
+      RETURN i
+    END
+  END ;
+  FOR i := 1 TO 6 DO
+    IF NOT taken[i] THEN
+      taken[i] := TRUE ;
+      RETURN i
+    END
+  END ;
+  RETURN 1
+END KeyOf ;
+
+(* Refuse raises BadSpec for what a spec asks that Render does not draw
+   yet (the plan's stage 2): it is refused, not drawn wrong. *)
+PROCEDURE Refuse (RO s: Spec)
+  RAISES BadSpec =
+VAR
+  i, points : I64 ;
+  at, kind : STR ;
+BEGIN
+  points := 0 ;
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    at := $'Series[${i}].' ;
+    kind := SV (s, i, 'Kind') ;
+    IF Text.Eq (SV (s, i, 'Stairs'), 'true') AND NOT Text.Eq (kind, 'Line') THEN
+      RAISE BadSpec (at + 'Stairs', 'drawn on a Line only')
+    END ;
+    IF NOT Text.Eq (kind, 'Band') AND Text.BLen (SV (s, i, 'Transparency')) > 0 THEN
+      RAISE BadSpec (at + 'Transparency', 'not drawn yet but on a Band')
+    END ;
+    IF NOT Text.Eq (kind, 'Band') AND Text.Eq (SV (s, i, 'Pen.Visible'), 'true') THEN
+      RAISE BadSpec (at + 'Pen.Visible', 'not drawn yet but on a Band')
+    END ;
+    IF Text.Eq (kind, 'Points') THEN
+      points := points + 1 ;
+      IF points > 1 THEN RAISE BadSpec (at + 'Kind', 'a second Points series is not drawn yet') END ;
+      IF NOT Text.Eq (SV (s, i, 'VertAxis'), 'Left') OR NOT Text.Eq (SV (s, i, 'HorizAxis'), 'Bottom') THEN
+        RAISE BadSpec (at + 'VertAxis', 'a Points series off the first axes is not drawn yet')
+      END
+    END ;
+    IF Text.Eq (kind, 'Band') THEN
+      IF NOT Text.Eq (SV (s, i, 'VertAxis'), 'Left') OR NOT Text.Eq (SV (s, i, 'HorizAxis'), 'Bottom') THEN
+        RAISE BadSpec (at + 'VertAxis', 'a Band off the first axes is not drawn yet')
+      END ;
+    END
+  END
+END Refuse ;
+
+(* NanosOf answers nanoseconds since the epoch, as SetData takes them,
+   as a time.  It is exact: such a number is a multiple of 256 near
+   today, and so are the parts of its sum in Days. *)
+PROCEDURE NanosOf (ns: F64) : Time.Nanos
+  RAISES ValueRange =
+VAR t : Time.Nanos ;
+BEGIN
+  t.secs := I64 (Math.Floor (ns / 1.0E9)) ;
+  t.nanos := I64 (ns - F64 (t.secs) * 1.0E9) ;
+  IF t.nanos < 0 THEN
+    t.secs := t.secs - 1 ;
+    t.nanos := t.nanos + 1000000000
+  ELSIF t.nanos >= 1000000000 THEN
+    t.secs := t.secs + 1 ;
+    t.nanos := t.nanos - 1000000000
+  END ;
+  RETURN t
+END NanosOf ;
+
+(* NanosAdd answers t moved by ns nanoseconds. *)
+PROCEDURE NanosAdd (t: Time.Nanos ; ns: I64) : Time.Nanos =
+VAR r : Time.Nanos ;
+BEGIN
+  r.secs := t.secs + ns DIV 1000000000 ;
+  r.nanos := t.nanos + ns MOD 1000000000 ;
+  IF r.nanos < 0 THEN
+    r.secs := r.secs - 1 ;
+    r.nanos := r.nanos + 1000000000
+  ELSIF r.nanos >= 1000000000 THEN
+    r.secs := r.secs + 1 ;
+    r.nanos := r.nanos - 1000000000
+  END ;
+  RETURN r
+END NanosAdd ;
+
+(* Between answers b - a in nanoseconds. *)
+PROCEDURE Between (a, b: Time.Nanos) : I64 =
+BEGIN
+  RETURN (b.secs - a.secs) * 1000000000 + b.nanos - a.nanos
+END Between ;
+
+(* BarHalf answers half the slot the Bar series share, in nanoseconds:
+   half the narrowest step between two of their times, half a day when
+   they have no two times, 0 when there is no Bar series drawn. *)
+PROCEDURE BarHalf (RO s: Spec) : I64
+  RAISES ValueRange =
+VAR
+  i, j, step, dt : I64 ;
+  any : BOOL ;
+  d : Data ;
+BEGIN
+  any := FALSE ;
+  step := 0 ;
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    d := s.series[i].data ;
+    IF Text.Eq (SV (s, i, 'Kind'), 'Bar') AND NOT Text.Eq (SV (s, i, 'Visible'), 'false') AND (d.given OR LEN (d.t) > 0) THEN
+      any := TRUE ;
+      IF d.given THEN
+        FOR j := 1 TO LEN (d.gx) - 1 DO
+          dt := Between (NanosOf (d.gx[j - 1]), NanosOf (d.gx[j])) ;
+          IF dt > 0 AND (step = 0 OR dt < step) THEN step := dt END
+        END
+      ELSE
+        FOR j := 1 TO LEN (d.t) - 1 DO
+          dt := Between (d.t[j - 1], d.t[j]) ;
+          IF dt > 0 AND (step = 0 OR dt < step) THEN step := dt END
+        END
+      END
+    END
+  END ;
+  IF NOT any THEN RETURN 0 END ;
+  IF step = 0 THEN step := 86400000000000 END ;
+  RETURN step DIV 2
+END BarHalf ;
+
+(* Days answers a time as days since the epoch, as ValuesOf does. *)
+PROCEDURE Days (t: Time.Nanos) : F64 =
+BEGIN
+  RETURN (F64 (t.secs) * 1.0E9 + F64 (t.nanos)) / NanosADay
+END Days ;
+
+(* Window answers the window of the bottom time axis, or of the top one:
+   its Minimum and Maximum, else the times of the series on it (on the
+   bottom, every series' when every one is on the top), as times. *)
+PROCEDURE Window (RO s: Spec ; top: BOOL ; VAR t0, t1: Time.Nanos)
+  RAISES BadSpec, ValueRange =
+VAR
+  i, j : I64 ;
+  any, all : BOOL ;
+  axis : STR ;
+  t : Time.Nanos ;
+  dt : Data ;
+BEGIN
+  axis := 'BottomAxis' ;
+  IF top THEN axis := 'TopAxis' END ;
+  all := NOT top ;
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    IF NOT Text.Eq (SV (s, i, 'HorizAxis'), 'Top') THEN all := FALSE END
+  END ;
+  t0.secs := 0 ; t0.nanos := 0 ;
+  t1 := t0 ;
+  IF NOT Text.Eq (Get (s, axis + '.Automatic'), 'false') THEN
+    any := FALSE ;
+    FOR i := 0 TO LEN (s.series) - 1 DO
+      dt := s.series[i].data ;
+      IF (all OR Text.Eq (SV (s, i, 'HorizAxis'), 'Top') = top) AND NOT Text.Eq (SV (s, i, 'Visible'), 'false')
+         AND (dt.given OR LEN (dt.t) > 0) THEN
+        IF dt.given THEN
+          FOR j := 0 TO LEN (dt.gx) - 1 DO
+            t := NanosOf (dt.gx[j]) ;
+            IF NOT any OR Time.NanosBefore (t, t0) THEN t0 := t END ;
+            IF NOT any OR Time.NanosBefore (t1, t) THEN t1 := t END ;
+            any := TRUE
+          END
+        ELSE
+          FOR j := 0 TO LEN (dt.t) - 1 DO
+            IF NOT any OR Time.NanosBefore (dt.t[j], t0) THEN t0 := dt.t[j] END ;
+            IF NOT any OR Time.NanosBefore (t1, dt.t[j]) THEN t1 := dt.t[j] END ;
+            any := TRUE
+          END
+        END
+      END
+    END
+  ELSE
+    t0 := Time.ParseRfc3339 (Get (s, axis + '.Minimum')) ;
+    t1 := Time.ParseRfc3339 (Get (s, axis + '.Maximum'))
+  END ;
+  IF NOT Time.NanosBefore (t0, t1) THEN
+    t1 := t0 ;
+    t1.secs := t0.secs + 86400
+  END ;
+  (* bars chosen a window: half a slot more at each end, so that the
+     first and the last bar are whole *)
+  IF NOT Text.Eq (Get (s, axis + '.Automatic'), 'false') THEN
+    j := BarHalf (s) ;
+    t0 := NanosAdd (t0, -j) ;
+    t1 := NanosAdd (t1, j)
+  END
+END Window ;
+
+(* WindowDays answers Window in days since the epoch. *)
+PROCEDURE WindowDays (RO s: Spec ; top: BOOL ; VAR x0, x1: F64)
+  RAISES BadSpec, ValueRange =
+VAR t0, t1 : Time.Nanos ;
+BEGIN
+  Window (s, top, t0, t1) ;
+  x0 := Days (t0) ;
+  x1 := Days (t1)
+END WindowDays ;
+
+(* Finest answers the finest unit of a readout's format: 3 a day, 2 a
+   month, 1 a year, 0 none. *)
+PROCEDURE Finest (RO format: STR) : I64 =
+BEGIN
+  IF Text.Contains (format, 'dd') THEN RETURN 3 END ;
+  IF Text.Contains (format, 'mm') THEN RETURN 2 END ;
+  IF Text.Contains (format, 'yy') THEN RETURN 1 END ;
+  RETURN 0
+END Finest ;
+
+(* PeriodOf answers the period of a unit a day falls in, as a number. *)
+PROCEDURE PeriodOf (day: F64 ; unit: I64) : I64
+  RAISES ValueRange =
+VAR y, m, d : I64 ;
+BEGIN
+  y := 0 ; m := 0 ; d := 0 ;
+  Time.CivilFromDays (I64 (Math.Floor (day)), y, m, d) ;
+  IF unit = 1 THEN RETURN y END ;
+  IF unit = 2 THEN RETURN y * 12 + m - 1 END ;
+  RETURN I64 (Math.Floor (day))
+END PeriodOf ;
+
+(* ValueAt answers a series' value (x in days, y) at the readout's
+   position k: its k-th when it has the readout's positions, else its
+   first in the same period of the readout's finest unit, else NaN. *)
+PROCEDURE ValueAt (RO x, y, hx: SLICE OF F64 ; k, unit: I64) : F64
+  RAISES ValueRange =
+VAR
+  i, want : I64 ;
+  same : BOOL ;
+BEGIN
+  same := LEN (x) = LEN (hx) ;
+  i := 0 ;
+  WHILE same AND i < LEN (x) DO
+    IF x[i] # hx[i] THEN same := FALSE END ;
+    i := i + 1
+  END ;
+  IF same THEN RETURN y[k] END ;
+  IF unit > 0 THEN
+    want := PeriodOf (hx[k], unit) ;
+    FOR i := 0 TO LEN (x) - 1 DO
+      IF PeriodOf (x[i], unit) = want THEN RETURN y[i] END
+    END
+  END ;
+  RETURN NaN
+END ValueAt ;
+
+(* Cell answers a value as the readout writes it, '' for a missing one. *)
+PROCEDURE Cell (v: F64 ; decimals: I64) : STR
+  RAISES ValueRange =
+BEGIN
+  IF v = v THEN RETURN Fmt.Fixed (v, decimals) END ;
+  RETURN ''
+END Cell ;
+
+(* Joined answers a line's values with the missing ones left out: a
+   line that goes on across them (TreatNulls Join). *)
+PROCEDURE Joined (VAR l: Plot.Trace) =
+VAR
+  jx, jy, jl, jh : SLICE OF F64 ;
+  i, j : I64 ;
+  bars : BOOL ;
+BEGIN
+  bars := LEN (l.err.lo) = LEN (l.x) AND LEN (l.err.hi) = LEN (l.x) ;
+  jx := NEW (F64, LEN (l.x)) ;
+  jy := NEW (F64, LEN (l.x)) ;
+  jl := NEW (F64, LEN (l.x)) ;
+  jh := NEW (F64, LEN (l.x)) ;
+  j := 0 ;
+  FOR i := 0 TO LEN (l.x) - 1 DO
+    IF l.y[i] = l.y[i] THEN
+      jx[j] := l.x[i] ;
+      jy[j] := l.y[i] ;
+      IF bars THEN
+        jl[j] := l.err.lo[i] ;
+        jh[j] := l.err.hi[i]
+      END ;
+      j := j + 1
+    END
+  END ;
+  l.x := SLICE (jx, 0, j) ;
+  l.y := SLICE (jy, 0, j) ;
+  IF bars THEN
+    l.err.lo := SLICE (jl, 0, j) ;
+    l.err.hi := SLICE (jh, 0, j)
+  END
+END Joined ;
+
+(* ErrOf answers series i's error bars, drawn from values v, when its
+   ErrorBar is Visible: y - Error to y + Error at each value with an
+   Error at or above 0, else Low to High as they are, else none. *)
+PROCEDURE ErrOf (RO s: Spec ; i: I64 ; RO v: Vals) : Plot.Errors
+  RAISES ValueRange =
+VAR
+  e : Plot.Errors ;
+  dt : Data ;
+  k : I64 ;
+  ev : SLICE OF F64 ;
+BEGIN
+  e.lo := NEW (F64, 0) ;
+  e.hi := NEW (F64, 0) ;
+  e.color := Hex (SV (s, i, 'ErrorBar.Color')) ;
+  e.width := Fmt.ParseF64 (SV (s, i, 'ErrorBar.Width')) ;
+  IF Text.Eq (SV (s, i, 'ErrorBar.Visible'), 'false') THEN RETURN e END ;
+  dt := s.series[i].data ;
+  (* the Error SetError gave, else the spec's own when SetData gave no
+     values *)
+  ev := NEW (F64, 0) ;
+  IF dt.erred THEN ev := dt.gerr ELSIF NOT dt.given THEN ev := dt.err END ;
+  IF LEN (ev) = LEN (v.y) AND LEN (ev) > 0 THEN
+    e.lo := NEW (F64, LEN (v.y)) ;
+    e.hi := NEW (F64, LEN (v.y)) ;
+    FOR k := 0 TO LEN (v.y) - 1 DO
+      e.lo[k] := NaN ;
+      e.hi[k] := NaN ;
+      IF ev[k] >= 0.0 AND v.y[k] = v.y[k] THEN
+        e.lo[k] := v.y[k] - ev[k] ;
+        e.hi[k] := v.y[k] + ev[k]
+      END
+    END
+  ELSIF LEN (v.low) = LEN (v.y) AND LEN (v.high) = LEN (v.y) AND LEN (v.low) > 0 THEN
+    e.lo := v.low ;
+    e.hi := v.high
+  END ;
+  RETURN e
+END ErrOf ;
+
+(* Line answers series i as Plot's trace, drawn in key key. *)
+PROCEDURE Line (RO s: Spec ; i, key, vaxis: I64 ; RO v: Vals) : Plot.Trace
+  RAISES BadSpec, ValueRange =
+VAR
+  l : Plot.Trace ;
+  at : STR ;
+BEGIN
+  at := $'Series[${i}].' ;
+  l.label := Drawn (Get (s, at + 'Title')) ;
+  IF Text.BLen (l.label) = 0 THEN l.label := SV (s, i, 'Name') END ;
+  l.short := Drawn (SV (s, i, 'EndLabel')) ;
+  l.top := Text.Eq (SV (s, i, 'HorizAxis'), 'Top') ;
+  l.key := Keys[key] ;
+  l.color := Hex (SV (s, i, 'Color')) ;
+  l.vaxis := vaxis ;
+  l.x := v.x ;
+  l.y := v.y ;
+  l.err := ErrOf (s, i, v) ;
+  l.stairs := Text.Eq (SV (s, i, 'Stairs'), 'true') ;
+  l.bar := Text.Eq (SV (s, i, 'Kind'), 'Bar') ;
+  IF Text.Eq (SV (s, i, 'TreatNulls'), 'Join') THEN Joined (l) END ;
+  IF NOT Text.Eq (SV (s, i, 'LinePen.Visible'), 'false') THEN
+    l.width := Fmt.ParseF64 (SV (s, i, 'LinePen.Width'))
+  END ;
+  l.dash := Dash (SV (s, i, 'LinePen.Style')) ;
+  (* its markers are Plot's, on every point, as the Pointer says *)
+  l.marks := Text.Eq (SV (s, i, 'Pointer.Visible'), 'true') ;
+  l.every := TRUE ;
+  l.shape := Text.Lower (SV (s, i, 'Pointer.Style')) ;
+  l.markR := Fmt.ParseF64 (SV (s, i, 'Pointer.Size')) ;
+  l.markFill := Hex (SV (s, i, 'Pointer.Color')) ;
+  l.markPen := Hex (SV (s, i, 'Pointer.Pen.Color')) ;
+  l.markPenWidth := Fmt.ParseF64 (SV (s, i, 'Pointer.Pen.Width')) ;
+  l.markLegend := l.marks AND NOT Text.Eq (SV (s, i, 'Pointer.Legend'), 'false') ;
+  RETURN l
+END Line ;
+
+(* Band is what Render keeps of the band's depths. *)
+TYPE
+  Bands = RECORD
+    inner, outer : I64 ;       (* the series, -1 none *)
+    ik, ok : I64 ;             (* their keys *)
+    lo0, hi0, lo1, hi1 : SLICE OF F64 ;
+  END ;
+
+(* HoverName answers the readout's column j and sets its key: a line
+   each, then the band's inner and outer depths.  A name is the series'
+   HoverTitle, else its title. *)
+PROCEDURE HoverName (RO s: Spec ; RO c: Plot.ChartSpec ; k: I64 ; RO b: Bands ;
+                     RO lineOf: SLICE OF I64 ; j: I64 ; VAR key: STR) : STR =
+VAR
+  bs : I64 ;
+  name : STR ;
+BEGIN
+  IF j < k THEN
+    bs := lineOf[j] ;
+    key := c.lines[j].key
+  ELSIF j = k THEN
+    bs := b.inner ;
+    key := Keys[b.ik]
+  ELSE
+    bs := b.outer ;
+    key := Keys[b.ok]
+  END ;
+  name := Drawn (SV (s, bs, 'HoverTitle')) ;
+  IF Text.BLen (name) > 0 THEN RETURN name END ;
+  IF j < k THEN RETURN c.lines[j].label END ;
+  RETURN TitleOf (s, bs)
+END HoverName ;
+
+(* Hovered sets the readout: at the first line's positions, a cell for
+   each line, then one for each depth of the band, the inner first. *)
+PROCEDURE Hovered (RO s: Spec ; VAR c: Plot.ChartSpec ; k: I64 ; RO b: Bands ;
+                   RO lineOf: SLICE OF I64)
+  RAISES BadSpec, ValueRange =
+VAR
+  names, keys, heads, vals : SLICE OF STR ;
+  nb, cols, dec, unit, i, j : I64 ;
+  format : STR ;
+  lo, hi : F64 ;
+BEGIN
+  c.hoverX := NEW (F64, 0) ;
+  c.unit := Drawn (Get (s, 'Hover.Unit')) ;
+  IF Text.Eq (Get (s, 'Hover.Visible'), 'false') OR k = 0 THEN RETURN END ;
+  nb := 0 ;
+  IF c.band THEN
+    nb := 2 ;
+    IF b.inner = b.outer THEN nb := 1 END
+  END ;
+  cols := k + nb ;
+  names := NEW (STR, cols) ;
+  keys := NEW (STR, cols) ;
+  FOR j := 0 TO cols - 1 DO names[j] := HoverName (s, c, k, b, lineOf, j, keys[j]) END ;
+  dec := I64 (Fmt.ParseF64 (Get (s, 'Hover.Decimals'))) ;
+  format := Get (s, 'Hover.Format') ;
+  unit := Finest (format) ;
+  c.hoverX := c.lines[0].x ;
+  c.hoverNames := names ;
+  c.hoverKeys := keys ;
+  heads := NEW (STR, LEN (c.hoverX)) ;
+  vals := NEW (STR, LEN (c.hoverX) * cols) ;
+  FOR i := 0 TO LEN (c.hoverX) - 1 DO
+    heads[i] := Plot.TimeLabel (format, I64 (Math.Floor (c.hoverX[i])) * 86400) ;
+    FOR j := 0 TO k - 1 DO vals[i * cols + j] := Cell (ValueAt (c.lines[j].x, c.lines[j].y, c.hoverX, i, unit), dec) END ;
+    FOR j := 0 TO nb - 1 DO
+      vals[i * cols + k + j] := '' ;
+      IF j = 0 THEN
+        lo := ValueAt (c.bandX, b.lo0, c.hoverX, i, unit) ;
+        hi := ValueAt (c.bandX, b.hi0, c.hoverX, i, unit)
+      ELSE
+        lo := ValueAt (c.bandX, b.lo1, c.hoverX, i, unit) ;
+        hi := ValueAt (c.bandX, b.hi1, c.hoverX, i, unit)
+      END ;
+      IF lo = lo AND hi = hi THEN vals[i * cols + k + j] := Fmt.Fixed (lo, dec) + ' ' + EnDash + ' ' + Fmt.Fixed (hi, dec) END
+    END
+  END ;
+  c.hoverHead := heads ;
+  c.hoverVals := vals
+END Hovered ;
+
+(* EdgeOf answers series i's Pen as a band's edges. *)
+PROCEDURE EdgeOf (RO s: Spec ; i: I64) : Plot.Edge
+  RAISES ValueRange =
+VAR e : Plot.Edge ;
+BEGIN
+  e.shown := Text.Eq (SV (s, i, 'Pen.Visible'), 'true') ;
+  e.color := Hex (SV (s, i, 'Pen.Color')) ;
+  e.width := Fmt.ParseF64 (SV (s, i, 'Pen.Width')) ;
+  e.dash := Dash (SV (s, i, 'Pen.Style')) ;
+  RETURN e
+END EdgeOf ;
+
+(* BandOf takes series i, a Band in key key, as the depths it gives, and
+   its Pen as the edges of its outer depth, or of its inner one when it
+   gives only that. *)
+PROCEDURE BandOf (RO s: Spec ; i, key: I64 ; RO v: Vals ; VAR c: Plot.ChartSpec ; VAR b: Bands)
+  RAISES ValueRange =
+VAR depth : STR ;
+BEGIN
+  depth := SV (s, i, 'Depth') ;
+  IF Text.Eq (depth, 'Inner') THEN c.innerEdge := EdgeOf (s, i) ELSE c.outerEdge := EdgeOf (s, i) END ;
+  IF NOT Text.Eq (depth, 'Outer') THEN
+    b.inner := i ; b.lo0 := v.low ; b.hi0 := v.high ; b.ik := key
+  END ;
+  IF NOT Text.Eq (depth, 'Inner') THEN
+    b.outer := i ; b.lo1 := v.low ; b.hi1 := v.high ; b.ok := key
+  END ;
+  IF NOT c.band THEN
+    c.band := TRUE ;
+    c.bandX := v.x ;
+    c.bandColor := Hex (SV (s, i, 'Color'))
+  END
+END BandOf ;
+
+(* Ranged sets the time windows and the fixed value ranges: the bottom
+   window, the left range, and the right range and top window when a
+   line is on those axes. *)
+PROCEDURE Ranged (RO s: Spec ; VAR c: Plot.ChartSpec ; RO used: SLICE OF BOOL ; top: BOOL)
+  RAISES BadSpec, ValueRange =
+BEGIN
+  WindowDays (s, FALSE, c.x0, c.x1) ;
+  IF Text.Eq (Get (s, 'LeftAxis.Automatic'), 'false') THEN
+    c.y0 := Fmt.ParseF64 (Get (s, 'LeftAxis.Minimum')) ;
+    c.y1 := Fmt.ParseF64 (Get (s, 'LeftAxis.Maximum'))
+  END ;
+  IF used[1] AND Text.Eq (Get (s, 'RightAxis.Automatic'), 'false') THEN
+    c.ry0 := Fmt.ParseF64 (Get (s, 'RightAxis.Minimum')) ;
+    c.ry1 := Fmt.ParseF64 (Get (s, 'RightAxis.Maximum'))
+  END ;
+  IF used[2] AND Text.Eq (Get (s, 'LeftOuterAxis.Automatic'), 'false') THEN
+    c.oly0 := Fmt.ParseF64 (Get (s, 'LeftOuterAxis.Minimum')) ;
+    c.oly1 := Fmt.ParseF64 (Get (s, 'LeftOuterAxis.Maximum'))
+  END ;
+  IF used[3] AND Text.Eq (Get (s, 'RightOuterAxis.Automatic'), 'false') THEN
+    c.ory0 := Fmt.ParseF64 (Get (s, 'RightOuterAxis.Minimum')) ;
+    c.ory1 := Fmt.ParseF64 (Get (s, 'RightOuterAxis.Maximum'))
+  END ;
+  IF top THEN WindowDays (s, TRUE, c.tx0, c.tx1) END
+END Ranged ;
+
+(* Washed sets the bands' opacities when a Band gives a Transparency:
+   each depth's from the series that gives it, else Plot's. *)
+PROCEDURE Washed (RO s: Spec ; VAR c: Plot.ChartSpec ; RO b: Bands)
+  RAISES ValueRange =
+BEGIN
+  c.innerOpacity := 0.26 ;
+  c.outerOpacity := 0.2 ;
+  IF b.inner >= 0 AND Text.BLen (SV (s, b.inner, 'Transparency')) > 0 THEN
+    c.opacities := TRUE ;
+    c.innerOpacity := 1.0 - Fmt.ParseF64 (SV (s, b.inner, 'Transparency')) / 100.0
+  END ;
+  IF b.outer >= 0 AND Text.BLen (SV (s, b.outer, 'Transparency')) > 0 THEN
+    c.opacities := TRUE ;
+    c.outerOpacity := 1.0 - Fmt.ParseF64 (SV (s, b.outer, 'Transparency')) / 100.0
+  END
+END Washed ;
+
+(* Banded sets the band's two depths: a depth no series gives is the
+   other's, at Plot's opacity, in its key. *)
+PROCEDURE Banded (RO s: Spec ; VAR c: Plot.ChartSpec ; VAR b: Bands)
+  RAISES ValueRange =
+BEGIN
+  Washed (s, c, b) ;
+  IF b.ok < 0 THEN b.ok := b.ik END ;
+  IF b.ik < 0 THEN b.ik := b.ok END ;
+  c.bandKey := Keys[b.ok] ;
+  IF b.inner < 0 THEN b.inner := b.outer ; b.lo0 := b.lo1 ; b.hi0 := b.hi1 END ;
+  IF b.outer < 0 THEN b.outer := b.inner ; b.lo1 := b.lo0 ; b.hi1 := b.hi0 END ;
+  c.innerLo := b.lo0 ; c.innerHi := b.hi0 ;
+  c.outerLo := b.lo1 ; c.outerHi := b.hi1 ;
+  IF b.inner # b.outer THEN c.innerLabel := TitleOf (s, b.inner) END ;
+  c.outerLabel := TitleOf (s, b.outer) ;
+  (* the band in its outer series' colour; an inner series of another
+     key in its own, as Studio's Figure recolours it *)
+  c.bandColor := Hex (SV (s, b.outer, 'Color')) ;
+  IF b.ik # b.ok THEN
+    c.innerKey := Keys[b.ik] ;
+    c.innerColor := Hex (SV (s, b.inner, 'Color'))
+  END
+END Banded ;
+
+(* TitleOf answers series i's Title, else its Name. *)
+PROCEDURE TitleOf (RO s: Spec ; i: I64) : STR =
+BEGIN
+  IF Text.BLen (SV (s, i, 'Title')) > 0 THEN RETURN Drawn (SV (s, i, 'Title')) END ;
+  RETURN SV (s, i, 'Name')
+END TitleOf ;
+
+(* Other answers the path that makes the spec another chart than one on
+   a DateTime bottom axis -- Taylor.Reference, Scatter.X or .Y,
+   BottomAxis.DateTime -- or ''. *)
+PROCEDURE Other (RO s: Spec) : STR
+  RAISES BadSpec =
+BEGIN
+  IF Text.BLen (Get (s, 'Taylor.Reference')) > 0 THEN RETURN 'Taylor.Reference' END ;
+  IF Text.BLen (Get (s, 'Scatter.X')) > 0 THEN RETURN 'Scatter.X' END ;
+  IF Text.BLen (Get (s, 'Scatter.Y')) > 0 THEN RETURN 'Scatter.Y' END ;
+  IF NOT DateTimeOf (s, 0) THEN RETURN 'BottomAxis.DateTime' END ;
+  RETURN ''
+END Other ;
+
+(* ---- the other charts: on a number axis, a scatter, a Taylor diagram.
+   These are M9 Studio's Figure's Numbered, Scattered and Taylored,
+   drawn by the same calls of Plot's figure (AddLine, AddBars,
+   AddPoints, Render) and Plot.RenderTaylor, so that a spec draws the
+   bytes it drew there, in the spec's fonts since 0.34.0.  Plot.Render
+   draws its own size. ---- *)
+
+(* FigureFonts answers the spec's fonts as the other charts draw them:
+   each axis' title and labels from its own Font, the title's and the
+   legend's from theirs. *)
+PROCEDURE FigureFonts (RO s: Spec) : Plot.Fonts
+  RAISES BadSpec, ValueRange =
+BEGIN
+  RETURN Plot.Fonts (FontAt (s, 'Title.Font'),
+                     FontAt (s, 'BottomAxis.Title.Font'), FontAt (s, 'LeftAxis.Title.Font'),
+                     FontAt (s, 'BottomAxis.Labels.Font'), FontAt (s, 'LeftAxis.Labels.Font'),
+                     FontAt (s, 'Legend.Font'))
+END FigureFonts ;
+
+(* Heading answers the chart's title, '' when it is not Visible. *)
+PROCEDURE Heading (RO s: Spec) : STR
+  RAISES BadSpec =
+BEGIN
+  IF Text.Eq (Get (s, 'Title.Visible'), 'false') THEN RETURN '' END ;
+  RETURN Drawn (Get (s, 'Title.Text'))
+END Heading ;
+
+(* NumsOf answers series i's values on a number axis: x and y, the
+   program's when SetData gave them, and its Error, SetError's when it
+   gave one; FALSE when it has no x. *)
+PROCEDURE NumsOf (RO s: Spec ; i: I64 ; VAR v: Vals) : BOOL =
+VAR dt : Data ;
+BEGIN
+  dt := s.series[i].data ;
+  v.err := NEW (F64, 0) ;
+  IF dt.given THEN
+    v.x := dt.gx ;
+    v.y := dt.gy
+  ELSE
+    v.x := dt.x ;
+    v.y := dt.y ;
+    v.err := dt.err
+  END ;
+  IF dt.erred THEN v.err := dt.gerr END ;
+  RETURN LEN (v.x) > 0
+END NumsOf ;
+
+(* NsOf answers series i's values with x as nanoseconds since the
+   epoch, as a scatter and a Taylor diagram pair them; FALSE when it
+   has none. *)
+PROCEDURE NsOf (RO s: Spec ; i: I64 ; VAR v: Vals) : BOOL =
+VAR
+  dt : Data ;
+  k : I64 ;
+BEGIN
+  dt := s.series[i].data ;
+  IF dt.given THEN
+    v.x := dt.gx ;
+    v.y := dt.gy
+  ELSE
+    v.x := NEW (F64, LEN (dt.t)) ;
+    FOR k := 0 TO LEN (dt.t) - 1 DO v.x[k] := F64 (dt.t[k].secs) * 1.0E9 + F64 (dt.t[k].nanos) END ;
+    v.y := dt.y
+  END ;
+  RETURN LEN (v.x) > 0
+END NsOf ;
+
+(* Sig writes a number for the regression's legend: three significant
+   digits. *)
+PROCEDURE Sig (v: F64) : STR
+  RAISES ValueRange =
+VAR d : I64 ;
+BEGIN
+  IF v = 0.0 OR NOT (v = v) THEN RETURN '0' END ;
+  d := 2 - I64 (Math.Floor (Math.Log10 (Math.Abs (v)))) ;
+  IF d < 0 THEN d := 0 END ;
+  IF d > 10 THEN RETURN Fmt.Short (v) END ;
+  RETURN Fmt.Fixed (v, d)
+END Sig ;
+
+(* Fit writes the regression's legend: y = a x + b, r squared, n and
+   p. *)
+PROCEDURE Fit (RO r: Stats.Reg) : STR
+  RAISES ValueRange =
+VAR t, p : STR ;
+BEGIN
+  t := 'y = ' + Sig (r.slope) + ' x ' ;
+  IF r.intercept < 0.0 THEN t := t + '- ' + Sig (-r.intercept) ELSE t := t + '+ ' + Sig (r.intercept) END ;
+  IF r.p < 0.001 THEN p := $'= ${r.p:.1e}' ELSE p := '= ' + Fmt.Fixed (r.p, 3) END ;
+  RETURN $'${t}, r² = ${Fmt.Fixed (r.r * r.r, 3)}, n = ${r.n}, p ${p}'
+END Fit ;
+
+(* Fitted adds the regression line of y on x in colour k, over the
+   values present; FALSE when there is none to draw (fewer than three
+   pairs, or every x the same). *)
+PROCEDURE Fitted (RO x, y: SLICE OF F64 ; k: I64) : BOOL
+  RAISES ValueRange =
+VAR
+  r : Stats.Reg ;
+  lx, ly : SLICE OF F64 ;
+  lo, hi : F64 ;
+  i : I64 ;
+  any : BOOL ;
+BEGIN
+  r := Stats.LinReg (x, y) ;
+  IF r.n < 3 THEN RETURN FALSE END ;
+  any := FALSE ;
+  lo := 0.0 ;
+  hi := 0.0 ;
+  FOR i := 0 TO LEN (x) - 1 DO
+    IF x[i] = x[i] AND i < LEN (y) AND y[i] = y[i] THEN
+      IF NOT any OR x[i] < lo THEN lo := x[i] END ;
+      IF NOT any OR x[i] > hi THEN hi := x[i] END ;
+      any := TRUE
+    END
+  END ;
+  lx := NEW (F64, 2) ;
+  ly := NEW (F64, 2) ;
+  lx[0] := lo ; lx[1] := hi ;
+  ly[0] := r.intercept + r.slope * lo ;
+  ly[1] := r.intercept + r.slope * hi ;
+  Plot.AddLine (lx, ly, k, Fit (r)) ;
+  RETURN TRUE
+EXCEPT
+| Stats.TooFew, Overflow : RETURN FALSE
+END Fitted ;
+
+(* PairKey answers the period a time (nanoseconds) falls in, by pair:
+   the instant, the day or the month, as a number that orders them. *)
+PROCEDURE PairKey (ns: F64 ; RO pair: STR) : F64
+  RAISES ValueRange =
+VAR y, m, d : I64 ;
+BEGIN
+  IF Text.Eq (pair, 'Day') THEN RETURN Math.Floor (ns / NanosADay) END ;
+  IF Text.Eq (pair, 'Month') THEN
+    y := 0 ; m := 0 ; d := 0 ;
+    Time.CivilFromDays (I64 (Math.Floor (ns / NanosADay)), y, m, d) ;
+    RETURN F64 (12 * y + m)
+  END ;
+  RETURN ns
+END PairKey ;
+
+(* Means answers how many periods of x hold a value of y, and in keys
+   and means each period and the mean of its values, ascending. *)
+PROCEDURE Means (RO x, y: SLICE OF F64 ; RO pair: STR ; VAR keys, means: SLICE OF F64) : I64
+  RAISES ValueRange =
+VAR
+  per, vals, out : SLICE OF F64 ;
+  idx : SLICE OF I64 ;
+  n, i, k, m : I64 ;
+  sum : F64 ;
+BEGIN
+  n := 0 ;
+  per := NEW (F64, LEN (x)) ;
+  vals := NEW (F64, LEN (x)) ;
+  FOR i := 0 TO LEN (x) - 1 DO
+    IF i < LEN (y) AND y[i] = y[i] AND x[i] = x[i] THEN
+      per[n] := PairKey (x[i], pair) ;
+      vals[n] := y[i] ;
+      n := n + 1
+    END
+  END ;
+  keys := NEW (F64, n) ;
+  out := NEW (F64, n) ;
+  idx := NEW (I64, n) ;
+  Sort.ArgF64 (SLICE (per, 0, n), idx) ;
+  m := 0 ;
+  i := 0 ;
+  WHILE i < n DO
+    k := i ;
+    sum := 0.0 ;
+    WHILE k < n AND per[idx[k]] = per[idx[i]] DO
+      sum := sum + vals[idx[k]] ;
+      k := k + 1
+    END ;
+    keys[m] := per[idx[i]] ;
+    out[m] := sum / F64 (k - i) ;
+    m := m + 1 ;
+    i := k
+  END ;
+  means := out ;
+  RETURN m
+EXCEPT
+| Sort.NotANumber, IndexError : RETURN 0
+END Means ;
+
+(* Pairs answers how many periods both series a and b have, and their
+   means there in pa and pb, in order. *)
+PROCEDURE Pairs (RO ax, ay, bx, by: SLICE OF F64 ; RO pair: STR ; VAR pa, pb: SLICE OF F64) : I64
+  RAISES ValueRange =
+VAR
+  ka, ma, kb, mb : SLICE OF F64 ;
+  na, nb, i, j, n : I64 ;
+BEGIN
+  na := Means (ax, ay, pair, ka, ma) ;
+  nb := Means (bx, by, pair, kb, mb) ;
+  pa := NEW (F64, Math.MinI64 (na, nb)) ;
+  pb := NEW (F64, Math.MinI64 (na, nb)) ;
+  i := 0 ; j := 0 ; n := 0 ;
+  WHILE i < na AND j < nb DO
+    IF ka[i] < kb[j] THEN
+      i := i + 1
+    ELSIF kb[j] < ka[i] THEN
+      j := j + 1
+    ELSE
+      pa[n] := ma[i] ; pb[n] := mb[j] ;
+      n := n + 1 ; i := i + 1 ; j := j + 1
+    END
+  END ;
+  RETURN n
+END Pairs ;
+
+(* Pointed adds series i's values as one of Plot's point series in
+   colour k: its colour, marker and size, Plot's circle of 3 pixels
+   where the spec says nothing. *)
+PROCEDURE Pointed (RO s: Spec ; i: I64 ; RO x, y: SLICE OF F64 ; k: I64)
+  RAISES ValueRange =
+BEGIN
+  Plot.AddPoints (x, y, k, TitleOf (s, i)) ;
+  IF Text.BLen (SV (s, i, 'Color')) > 0 THEN Plot.SetPointsColor (k, AxisHex (SV (s, i, 'Color'))) END ;
+  (* a Size of 0, the default, is Plot's 3 pixels *)
+  Plot.SetPointsStyle (k, Text.Lower (SV (s, i, 'Pointer.Style')), Fmt.ParseF64 (SV (s, i, 'Pointer.Size')))
+END Pointed ;
+
+(* RefuseNumbers raises BadSpec for what a chart on a number axis does
+   not draw yet. *)
+PROCEDURE RefuseNumbers (RO s: Spec)
+  RAISES BadSpec =
+VAR
+  i, lines, bars, points : I64 ;
+  at, kind : STR ;
+  dt : Data ;
+BEGIN
+  lines := 0 ;
+  bars := 0 ;
+  points := 0 ;
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    at := $'Series[${i}].' ;
+    kind := SV (s, i, 'Kind') ;
+    dt := s.series[i].data ;
+    IF Text.Eq (kind, 'Band') THEN RAISE BadSpec (at + 'Kind', 'a Band on a number axis is not drawn yet') END ;
+    IF Text.Eq (SV (s, i, 'Stairs'), 'true') THEN RAISE BadSpec (at + 'Stairs', 'not drawn on a number axis yet') END ;
+    IF Text.BLen (SV (s, i, 'Transparency')) > 0 THEN RAISE BadSpec (at + 'Transparency', 'not drawn yet but on a Band') END ;
+    IF Text.Eq (SV (s, i, 'Pen.Visible'), 'true') THEN RAISE BadSpec (at + 'Pen.Visible', 'not drawn yet but on a Band') END ;
+    IF dt.hasLow OR dt.hasHigh OR ((dt.hasErr OR dt.erred) AND NOT Text.Eq (kind, 'Bar')) THEN
+      RAISE BadSpec (at + 'Data', "error bars on a number axis are drawn from a Bar series' Error only")
+    END ;
+    IF NOT Text.Eq (SV (s, i, 'VertAxis'), 'Left') OR NOT Text.Eq (SV (s, i, 'HorizAxis'), 'Bottom') THEN
+      RAISE BadSpec (at + 'VertAxis', 'second axes on a number axis are not drawn yet')
+    END ;
+    IF NOT Text.Eq (SV (s, i, 'Visible'), 'false') THEN
+      IF Text.Eq (kind, 'Bar') THEN
+        bars := bars + 1
+      ELSIF Text.Eq (kind, 'Points') THEN
+        points := points + 1 ;
+        IF Text.Eq (SV (s, i, 'Regression.Visible'), 'true') THEN lines := lines + 1 END
+      ELSE
+        lines := lines + 1 ;
+        IF Text.Eq (SV (s, i, 'Regression.Visible'), 'true') THEN lines := lines + 1 END
+      END ;
+      IF lines > 4 THEN RAISE BadSpec (at + 'Kind', 'more than four lines (regressions counted) on a number axis') END ;
+      IF bars > 4 THEN RAISE BadSpec (at + 'Kind', 'more than four Bar series on a number axis') END ;
+      IF points > 4 THEN RAISE BadSpec (at + 'Kind', 'more than four Points series on a number axis') END
+    END
+  END
+END RefuseNumbers ;
+
+(* Numbered draws a chart on a number axis: Line, Bar and Points series
+   with their regressions, by Plot's figure. *)
+PROCEDURE Numbered (RO s: Spec) : STR
+  RAISES BadSpec, ValueRange =
+VAR
+  v : Vals ;
+  i, k, nbar, npt : I64 ;
+  kind : STR ;
+BEGIN
+  RefuseNumbers (s) ;
+  Plot.ClearFigure () ;
+  Plot.SetFonts (FigureFonts (s)) ;
+  k := 0 ;
+  nbar := 0 ;
+  npt := 0 ;
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    kind := SV (s, i, 'Kind') ;
+    IF NOT Text.Eq (SV (s, i, 'Visible'), 'false') AND NumsOf (s, i, v) THEN
+      IF Text.Eq (kind, 'Points') THEN
+        Pointed (s, i, v.x, v.y, npt) ;
+        npt := npt + 1 ;
+        IF Text.Eq (SV (s, i, 'Regression.Visible'), 'true') THEN
+          IF Fitted (v.x, v.y, k) THEN k := k + 1 END
+        END
+      ELSIF Text.Eq (kind, 'Bar') THEN
+        Plot.AddBars (v.x, v.y, nbar, TitleOf (s, i)) ;
+        IF LEN (v.err) > 0 THEN Plot.SetBarErrors (nbar, v.err) END ;
+        IF Text.BLen (SV (s, i, 'Color')) > 0 THEN Plot.SetBarColor (nbar, AxisHex (SV (s, i, 'Color'))) END ;
+        nbar := nbar + 1
+      ELSE
+        Plot.AddLine (v.x, v.y, k, TitleOf (s, i)) ;
+        IF Text.BLen (SV (s, i, 'Color')) > 0 THEN Plot.SetLineColor (k, AxisHex (SV (s, i, 'Color'))) END ;
+        k := k + 1 ;
+        IF Text.Eq (SV (s, i, 'Regression.Visible'), 'true') THEN
+          IF Fitted (v.x, v.y, k) THEN k := k + 1 END
+        END
+      END
+    END
+  END ;
+  Plot.SetLogX (Text.Eq (Get (s, 'BottomAxis.Logarithmic'), 'true')) ;
+  Plot.SetLogY (Text.Eq (Get (s, 'LeftAxis.Logarithmic'), 'true')) ;
+  RETURN Plot.Render (Heading (s), Drawn (Get (s, 'BottomAxis.Title.Text')), Drawn (Get (s, 'LeftAxis.Title.Text')))
+END Numbered ;
+
+(* Scattered draws a scatter: Scatter.X's and Scatter.Y's values paired
+   by period, one against the other, with their regression. *)
+PROCEDURE Scattered (RO s: Spec) : STR
+  RAISES BadSpec, ValueRange =
+VAR
+  a, b : Vals ;
+  px, py : SLICE OF F64 ;
+  n, ix, iy : I64 ;
+  xt, yt : STR ;
+BEGIN
+  IF Text.BLen (Get (s, 'Scatter.X')) = 0 THEN RAISE BadSpec ('Scatter.X', 'needed with Scatter.Y') END ;
+  IF Text.BLen (Get (s, 'Scatter.Y')) = 0 THEN RAISE BadSpec ('Scatter.Y', 'needed with Scatter.X') END ;
+  Plot.ClearFigure () ;
+  Plot.SetFonts (FigureFonts (s)) ;
+  ix := SeriesNamed (s, Get (s, 'Scatter.X')) ;
+  iy := SeriesNamed (s, Get (s, 'Scatter.Y')) ;
+  xt := Drawn (Get (s, 'BottomAxis.Title.Text')) ;
+  yt := Drawn (Get (s, 'LeftAxis.Title.Text')) ;
+  IF NsOf (s, ix, a) AND NsOf (s, iy, b) THEN
+    IF Text.BLen (xt) = 0 THEN xt := TitleOf (s, ix) END ;
+    IF Text.BLen (yt) = 0 THEN yt := TitleOf (s, iy) END ;
+    n := Pairs (a.x, a.y, b.x, b.y, Get (s, 'Scatter.Pair'), px, py) ;
+    Pointed (s, iy, SLICE (px, 0, n), SLICE (py, 0, n), 0) ;
+    IF NOT Text.Eq (Get (s, 'Scatter.Regression.Visible'), 'false') THEN
+      IF Fitted (SLICE (px, 0, n), SLICE (py, 0, n), 1) THEN END
+    END
+  END ;
+  RETURN Plot.Render (Heading (s), xt, yt)
+END Scattered ;
+
+(* Taylored draws a Taylor diagram: every other series shown against
+   Taylor.Reference, paired by Taylor.Pair, a case each, placed by the
+   ratio of the two standard deviations and their correlation. *)
+PROCEDURE Taylored (RO s: Spec) : STR
+  RAISES BadSpec, ValueRange =
+VAR
+  r, m : Vals ;
+  pr, pm, rv, cv, rk, ck : SLICE OF F64 ;
+  cases, names : SLICE OF STR ;
+  ir, i, k, n : I64 ;
+  pair : STR ;
+BEGIN
+  pair := Get (s, 'Taylor.Pair') ;
+  ir := SeriesNamed (s, Get (s, 'Taylor.Reference')) ;
+  names := NEW (STR, 1) ;
+  names[0] := '' ;
+  rv := NEW (F64, LEN (s.series) + 1) ;
+  cv := NEW (F64, LEN (s.series) + 1) ;
+  cases := NEW (STR, LEN (s.series) + 1) ;
+  k := 0 ;
+  IF NsOf (s, ir, r) THEN
+    names[0] := TitleOf (s, ir) ;
+    FOR i := 0 TO LEN (s.series) - 1 DO
+      IF i # ir AND NOT Text.Eq (SV (s, i, 'Visible'), 'false') AND NsOf (s, i, m) THEN
+        n := Pairs (r.x, r.y, m.x, m.y, pair, pr, pm) ;
+        IF n >= 3 THEN
+          rv[k] := Stats.Std (SLICE (pm, 0, n)) / Stats.Std (SLICE (pr, 0, n)) ;
+          cv[k] := Stats.Corr (SLICE (pr, 0, n), SLICE (pm, 0, n)) ;
+          cases[k] := TitleOf (s, i) ;
+          k := k + 1
+        END
+      END
+    END
+  END ;
+  rk := NEW (F64, k) ;
+  ck := NEW (F64, k) ;
+  FOR i := 0 TO k - 1 DO rk[i] := rv[i] ; ck[i] := cv[i] END ;
+  RETURN Plot.RenderTaylorWith (Heading (s), GRID (rk, k, 1), GRID (ck, k, 1), SLICE (cases, 0, k), names,
+                                FigureFonts (s))
+EXCEPT
+| Stats.TooFew, Faults.SizeError, Faults.BadArg : RAISE ValueRange
+END Taylored ;
+
+(* Built builds the chart Render draws. *)
+PROCEDURE Built (RO s: Spec ; width, height: I64 ; VAR c: Plot.ChartSpec)
+  RAISES BadSpec, ValueRange =
+VAR
+  lines : SLICE OF Plot.Trace ;
+  lineOf : SLICE OF I64 ;
+  taken : SLICE OF BOOL ;
+  b : Bands ;
+  v : Vals ;
+  i, k, key : I64 ;
+  kind, title : STR ;
+  top : BOOL ;
+  of : SLICE OF I64 ;
+  used : SLICE OF BOOL ;
+BEGIN
+  Refuse (s) ;
+  c.width := width ;
+  c.height := height ;
+  Framed (s, c) ;
+  lines := NEW (Plot.Trace, LEN (s.series)) ;
+  lineOf := NEW (I64, LEN (s.series)) ;
+  taken := NEW (BOOL, LEN (Keys)) ;
+  b.inner := -1 ;
+  b.outer := -1 ;
+  b.ik := -1 ;
+  b.ok := -1 ;
+  k := 0 ;
+  top := FALSE ;
+  of := Assign (s) ;
+  used := NEW (BOOL, 4) ;
+  FOR i := 0 TO LEN (s.series) - 1 DO
+    kind := SV (s, i, 'Kind') ;
+    IF NOT Text.Eq (SV (s, i, 'Visible'), 'false') AND ValuesOf (s, i, v) THEN
+      key := KeyOf (SV (s, i, 'Color'), taken) ;
+      title := TitleOf (s, i) ;
+      IF Text.Eq (kind, 'Band') THEN
+        BandOf (s, i, key, v, c, b)
+      ELSIF Text.Eq (kind, 'Points') THEN
+        c.dots := TRUE ;
+        c.dotsKey := Keys[key] ;
+        c.dotsColor := Hex (SV (s, i, 'Color')) ;
+        c.dotsLabel := title ;
+        c.dotsX := v.x ;
+        c.dotsY := v.y ;
+        c.dotsErr := ErrOf (s, i, v)
+      ELSE
+        lines[k] := Line (s, i, key, of[i], v) ;
+        used[of[i]] := TRUE ;
+        IF lines[k].top THEN top := TRUE END ;
+        lineOf[k] := i ;
+        k := k + 1
+      END
+    END
+  END ;
+  c.lines := SLICE (lines, 0, k) ;
+  IF c.band THEN Banded (s, c, b) END ;
+  Ranged (s, c, used, top) ;
+  Titled (s, c, of) ;
+  Hovered (s, c, k, b, lineOf)
+END Built ;
+
+PROCEDURE Render (RO s: Spec ; width, height: I64) : STR
+  RAISES BadSpec, ValueRange =
+VAR c : Plot.ChartSpec ;
+BEGIN
+  IF Text.BLen (Get (s, 'Taylor.Reference')) > 0 THEN RETURN Taylored (s) END ;
+  IF Text.BLen (Get (s, 'Scatter.X')) > 0 OR Text.BLen (Get (s, 'Scatter.Y')) > 0 THEN RETURN Scattered (s) END ;
+  IF NOT DateTimeOf (s, 0) THEN RETURN Numbered (s) END ;
+  Built (s, width, height, c) ;
+  RETURN Plot.Chart (c)
+END Render ;
+
+(* IncText writes a time axis' step, n units of u, as the spec does. *)
+PROCEDURE IncText (n: I64 ; u: CHAR) : STR
+  RAISES ValueRange =
+BEGIN
+  CASE u OF
+  | 'Y', 'M', 'D' : RETURN 'P' + Fmt.I64Str (n) + u
+  | 'H', 'S' : RETURN 'PT' + Fmt.I64Str (n) + u
+  ELSE RETURN 'PT' + Fmt.I64Str (n) + 'M'
+  END
+END IncText ;
+
+PROCEDURE Chosen (RO s: Spec ; width, height: I64) : SLICE OF AxisChosen
+  RAISES BadSpec, ValueRange =
+VAR
+  path : STR ;
+  c : Plot.ChartSpec ;
+  ch : SLICE OF Plot.AxisChoice ;
+  r : SLICE OF AxisChosen ;
+  t0, t1, u0, u1 : Time.Nanos ;
+  k : I64 ;
+BEGIN
+  path := Other (s) ;
+  IF Text.BLen (path) > 0 THEN RAISE BadSpec (path, 'not a chart on a DateTime bottom axis: Chosen answers those only') END ;
+  Built (s, width, height, c) ;
+  ch := Plot.Chosen (c) ;
+  Window (s, FALSE, t0, t1) ;
+  u0 := t0 ;
+  u1 := t1 ;
+  IF c.tx1 > c.tx0 THEN Window (s, TRUE, u0, u1) END ;
+  r := NEW (AxisChosen, 6) ;
+  FOR k := 0 TO 5 DO
+    r[k].drawn := ch[k].drawn ;
+    IF k = 0 OR k = 3 THEN
+      IF k = 0 THEN
+        r[k].minimum := Time.IsoNanos (t0) ;
+        r[k].maximum := Time.IsoNanos (t1)
+      ELSE
+        r[k].minimum := Time.IsoNanos (u0) ;
+        r[k].maximum := Time.IsoNanos (u1)
+      END ;
+      r[k].increment := IncText (ch[k].n, ch[k].unit) ;
+      r[k].format := ch[k].format
+    ELSE
+      r[k].minimum := Fmt.Short (ch[k].lo) ;
+      r[k].maximum := Fmt.Short (ch[k].hi) ;
+      r[k].increment := '' ;
+      r[k].format := '' ;
+      IF NOT ch[k].log THEN r[k].increment := Fmt.Short (ch[k].step) END ;
+      IF ch[k].decimals >= 0 THEN r[k].format := '.' + Fmt.I64Str (ch[k].decimals) END
+    END
+  END ;
+  RETURN r
+END Chosen ;
+
+END PlotSpec.

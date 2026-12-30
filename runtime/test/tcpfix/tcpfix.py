@@ -13,6 +13,7 @@ many connections the task case holds open at once (default 1000).
 import hashlib
 import os
 import random
+import select
 import socket
 import subprocess
 import sys
@@ -383,33 +384,60 @@ def dualstack_case(port):
     f.finish()
 
 
-def connect_limit_case():
-    """connect_limit_case needs an address that drops a connect rather
-    than refusing it.  192.0.2.1 is reserved for documentation (RFC
-    5737) and answers nobody.  Python tries it first: where the network
-    refuses it at once, there is nothing to time, and the case says
-    so."""
-    probe = socket.socket()
-    probe.settimeout(1.0)
+def full_listener():
+    """full_listener answers a listening socket that answers no more
+    connects, and the sockets that fill it, or None.  It listens with a
+    backlog of 0 and is connected to without accepting, until a connect
+    is not answered within 0.3 s: the kernel then drops a new SYN
+    (Linux with tcp_abort_on_overflow 0, macOS alike), and the client
+    sends it again only after a second."""
+    ls = socket.socket()
+    ls.bind(("127.0.0.1", 0))
+    ls.listen(0)
+    port = ls.getsockname()[1]
+    held = []
     try:
-        probe.connect(("192.0.2.1", 9))
-        dropped = False
-    except socket.timeout:
-        dropped = True
+        # Linux stops answering after 2; macOS takes kern.ipc.somaxconn, 128
+        for _ in range(512):
+            c = socket.socket()
+            c.setblocking(False)
+            c.connect_ex(("127.0.0.1", port))
+            held.append(c)
+            _, w, _ = select.select([], [c], [], 0.3)
+            if not w:
+                return ls, held
     except OSError:
-        dropped = False
-    probe.close()
-    if not dropped:
-        print("SKIP: connect limit -- this network refuses 192.0.2.1 at once")
+        pass                 # out of file descriptors before it filled
+    for c in held:
+        c.close()
+    ls.close()
+    return None
+
+
+def connect_limit_case():
+    """connect_limit_case needs a connect nobody answers.  192.0.2.1,
+    reserved for documentation (RFC 5737), did it until 2026-12-29, when
+    CI's runner answered M9's connect to it with a refusal in 4 and then
+    21 ms while it let Python's wait: what is between two machines is
+    not ours.  A listener on this machine whose queue is full answers
+    nothing, whatever the network does."""
+    full = full_listener()
+    if full is None:
+        print("SKIP: connect limit -- no listener here stops answering when its queue is full")
         return
-    f = Fix("--mode=connect", "--host=192.0.2.1", "--port=9", "--ms=500")
+    ls, held = full
+    port = ls.getsockname()[1]
+    f = Fix("--mode=connect", "--host=127.0.0.1", "--port=%d" % port, "--ms=500")
     t0 = time.monotonic()
     l = f.line("connect", 10)
     dt = time.monotonic() - t0
+    f.finish()
+    for c in held:
+        c.close()
+    ls.close()
     check("connect limit: a connect nobody answers raises Error",
           l is not None and "did not answer within 500 ms" in l, "(%r)" % l)
     check("connect limit: after its limit, not long after", 0.45 <= dt <= 2.5, "(%.3f s)" % dt)
-    f.finish()
 
 
 def client_case(port, tasks, n):
@@ -696,8 +724,11 @@ def tls_untrusted_case(name, port):
     l = f.line("tlsconnect")
     f.finish()
     ls.close()
-    check(name + ": a server not trusted is refused",
-          l is not None and l.startswith("tlsconnect error:") and "not verified" in l, "(%r)" % l)
+    # The refusal names itself and gives OpenSSL's reason; before
+    # 0.34.0 it read like a server that does not speak TLS.
+    check(name + ": a server not trusted is refused as a certificate refused, with the reason",
+          l is not None and l.startswith("tlsconnect error: tcp: certificate refused: localhost:")
+          and len(l.split(": ")[-1]) > 0 and "certificate" in l.split(": ")[-1], "(%r)" % l)
 
 
 def tls_silent_case(name, port):
